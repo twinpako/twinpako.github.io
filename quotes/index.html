@@ -1,0 +1,2657 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide data-theme="sepia" data-font="md">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>📜 명언·명사 서재</title>
+<style>
+  *,*::before,*::after{box-sizing:border-box}
+  :root{--fs:1;--r:18px;--maxw:1180px}
+
+  html[data-theme="light"]{
+    --bg:#f4f2ec;--bg2:#e8e4d9;--panel:#fffdf8;--panel2:#f8f5ed;
+    --ink:#1f2227;--ink2:#586170;--ink3:#8b9299;--line:#e2ded3;--line2:#efece4;
+    --accent:#8a5a2b;--accentSoft:#f1e4d2;--gold:#b98b45;--fav:#c9772f;
+    --shadow:0 1px 2px rgba(40,30,10,.05),0 10px 26px rgba(80,60,30,.07);
+    --hero1:#fffdf7;--hero2:#f6efe0;
+  }
+  html[data-theme="sepia"]{
+    --bg:#efe3c9;--bg2:#e4d4b3;--panel:#fbf4e4;--panel2:#f6ecd8;
+    --ink:#3a2e22;--ink2:#6b5943;--ink3:#98836a;--line:#dccaa6;--line2:#e9dcc2;
+    --accent:#8b5a2b;--accentSoft:#f1e2c4;--gold:#a9803b;--fav:#b4652a;
+    --shadow:0 1px 2px rgba(90,60,20,.07),0 10px 26px rgba(90,60,20,.11);
+    --hero1:#fdf6e4;--hero2:#f2e6ca;
+  }
+  html[data-theme="dark"]{
+    --bg:#121417;--bg2:#0c0e11;--panel:#1b1f24;--panel2:#20252b;
+    --ink:#ece8e0;--ink2:#a7a49c;--ink3:#7c828a;--line:#2b3037;--line2:#23282e;
+    --accent:#d8a869;--accentSoft:#2b2418;--gold:#c9a25c;--fav:#e0a45a;
+    --shadow:0 1px 2px rgba(0,0,0,.45),0 10px 26px rgba(0,0,0,.4);
+    --hero1:#1c2025;--hero2:#14171b;
+  }
+  html[data-font="sm"]{--fs:.93}
+  html[data-font="md"]{--fs:1}
+  html[data-font="lg"]{--fs:1.12}
+
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;min-height:100vh;
+    font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+    font-size:calc(15px*var(--fs));line-height:1.62;
+    background:var(--bg);color:var(--ink);
+    -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+    overflow-x:hidden;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.5;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E");
+    mix-blend-mode:multiply;
+  }
+  html[data-theme="dark"] body::before{mix-blend-mode:screen;opacity:.16}
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+  input,select,textarea{font:inherit;color:inherit}
+  a{color:var(--accent)}
+  ::selection{background:var(--accentSoft)}
+
+  .app{position:relative;z-index:1;max-width:var(--maxw);margin:0 auto;padding:0 14px 42px}
+
+  /* ---------- top bar ---------- */
+  .topbar{
+    display:flex;align-items:center;gap:10px;
+    padding:calc(env(safe-area-inset-top) + 14px) 2px 10px;
+  }
+  .brand{display:flex;align-items:center;gap:11px;min-width:0;flex:1}
+  .brand .seal{
+    width:40px;height:40px;flex:none;border-radius:11px;display:grid;place-items:center;
+    background:linear-gradient(155deg,var(--hero1),var(--hero2));
+    border:1px solid var(--line);font-size:20px;box-shadow:var(--shadow)
+  }
+  .brand h1{
+    margin:0;font-size:calc(17px*var(--fs));font-weight:800;letter-spacing:-.3px;line-height:1.25;
+  }
+  .brand p{margin:1px 0 0;font-size:calc(11.5px*var(--fs));color:var(--ink3);letter-spacing:.02em}
+  .topActs{display:flex;align-items:center;gap:7px;flex:none}
+  .iconBtn{
+    width:38px;height:38px;border-radius:12px;display:grid;place-items:center;
+    border:1px solid var(--line);background:var(--panel);font-size:16px;line-height:1;
+    color:var(--ink2);transition:transform .15s,background .2s,border-color .2s;
+  }
+  .iconBtn:active{transform:scale(.94)}
+  .iconBtn.primary{
+    background:linear-gradient(150deg,var(--accent),color-mix(in srgb,var(--accent) 74%, #000));
+    border-color:transparent;color:#fff9ee;font-weight:700;font-size:20px;
+    box-shadow:0 6px 16px color-mix(in srgb,var(--accent) 32%, transparent)
+  }
+
+  /* ---------- today ---------- */
+  .today{
+    position:relative;overflow:hidden;margin:6px 0 16px;border-radius:calc(var(--r) + 4px);
+    border:1px solid var(--line);
+    background:
+      radial-gradient(120% 90% at 88% -10%, color-mix(in srgb,var(--gold) 20%, transparent), transparent 62%),
+      linear-gradient(168deg,var(--hero1),var(--hero2));
+    box-shadow:var(--shadow);
+    padding:20px 18px 15px;
+  }
+  .today::before{
+    content:"";position:absolute;inset:7px;border:1px solid color-mix(in srgb,var(--gold) 32%, transparent);
+    border-radius:calc(var(--r) - 1px);pointer-events:none;
+  }
+  .today .watermark{
+    position:absolute;right:-10px;bottom:-34px;font-size:150px;line-height:1;
+    font-family:"Hahmlet",Georgia,serif;color:color-mix(in srgb,var(--gold) 15%, transparent);
+    pointer-events:none;user-select:none;letter-spacing:-8px;
+  }
+  .todayTop{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}
+  .todayLabel{
+    display:inline-flex;align-items:center;gap:7px;font-size:calc(11.5px*var(--fs));font-weight:700;
+    letter-spacing:.14em;color:var(--accent);text-transform:uppercase
+  }
+  .todayLabel .dot{width:5px;height:5px;border-radius:50%;background:var(--fav)}
+  .todayDate{font-size:calc(11.5px*var(--fs));color:var(--ink3);letter-spacing:.02em}
+  .todayQuote{
+    position:relative;margin:0 0 12px;
+    font-family:"Hahmlet",Georgia,"Nanum Myeongjo",serif;
+    font-size:calc(20px*var(--fs));line-height:1.62;font-weight:600;letter-spacing:-.2px;
+    color:var(--ink);word-break:keep-all;
+  }
+  .todayQuote .mk{color:var(--gold);font-family:Georgia,serif;font-size:1.1em}
+  .todayMeta{position:relative;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 9px;margin-bottom:14px}
+  .todayMeta .who{font-weight:700;font-size:calc(13.5px*var(--fs))}
+  .todayMeta .src{font-size:calc(11.5px*var(--fs));color:var(--ink3);word-break:keep-all}
+  .todayActs{position:relative;display:flex;flex-wrap:wrap;gap:8px}
+  .tbtn{
+    display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:999px;
+    border:1px solid color-mix(in srgb,var(--accent) 30%, var(--line));
+    background:color-mix(in srgb,var(--panel) 80%, transparent);
+    font-size:calc(12.5px*var(--fs));font-weight:600;color:var(--ink2);
+    transition:transform .14s,background .2s,color .2s;white-space:nowrap
+  }
+  .tbtn:active{transform:scale(.96)}
+  .tbtn.solid{background:var(--accent);border-color:transparent;color:#fff8ec}
+  .tbtn.on{background:var(--accentSoft);border-color:var(--accent);color:var(--accent)}
+
+  /* ---------- controls ---------- */
+  .searchWrap{position:relative;margin-bottom:9px}
+  .searchWrap .ic{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--ink3);font-size:15px;pointer-events:none}
+  #search{
+    width:100%;padding:13px 44px 13px 38px;border-radius:14px;
+    border:1px solid var(--line);background:var(--panel);color:var(--ink);
+    font-size:calc(14px*var(--fs));outline:none;transition:border-color .2s,box-shadow .2s;
+    -webkit-appearance:none;appearance:none
+  }
+  #search:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 16%, transparent)}
+  #search::placeholder{color:var(--ink3)}
+  #searchClear{
+    position:absolute;right:7px;top:50%;transform:translateY(-50%);
+    width:30px;height:30px;border-radius:50%;display:none;place-items:center;color:var(--ink3);font-size:14px
+  }
+  #searchClear.show{display:grid}
+
+  .chips{display:flex;gap:7px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{
+    flex:none;padding:7px 13px;border-radius:999px;border:1px solid var(--line);
+    background:var(--panel);color:var(--ink2);font-size:calc(12.5px*var(--fs));font-weight:600;
+    white-space:nowrap;transition:all .18s
+  }
+  .chip b{font-weight:700;opacity:.6;margin-left:4px;font-size:.9em}
+  .chip.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+  html[data-theme="dark"] .chip.on{background:var(--accent);border-color:var(--accent);color:#151311}
+  .chip.fav.on{background:var(--fav);border-color:var(--fav);color:#fff}
+
+  .ctlRow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .views{
+    display:flex;gap:2px;padding:3px;border-radius:12px;border:1px solid var(--line);
+    background:var(--panel);flex:none
+  }
+  .views button{
+    padding:6px 9px;border-radius:9px;font-size:calc(11.5px*var(--fs));font-weight:700;
+    color:var(--ink3);white-space:nowrap;transition:all .16s;letter-spacing:-.1px
+  }
+  .views button.on{background:var(--accentSoft);color:var(--accent)}
+  html[data-theme="dark"] .views button.on{background:var(--accent);color:#151311}
+  select.pill{
+    padding:7px 26px 7px 11px;border-radius:11px;border:1px solid var(--line);
+    background:var(--panel);color:var(--ink2);font-size:calc(12.5px*var(--fs));font-weight:600;
+    -webkit-appearance:none;appearance:none;outline:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23888' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 10px center;
+  }
+  .ctlRow .spacer{flex:1}
+  .listenBtn{
+    display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:11px;
+    border:1px solid color-mix(in srgb,var(--accent) 34%, var(--line));
+    background:var(--accentSoft);color:var(--accent);
+    font-size:calc(12.5px*var(--fs));font-weight:700;white-space:nowrap
+  }
+  .listenBtn:active{transform:scale(.96)}
+
+  .resultbar{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:12px 3px 9px;font-size:calc(12px*var(--fs));color:var(--ink3);letter-spacing:.01em
+  }
+  .resultbar b{color:var(--ink2)}
+
+  /* ---------- grid / cards ---------- */
+  .grid{display:grid;gap:11px;grid-template-columns:minmax(0,1fr)}
+  .view-col2 .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .view-col3 .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+
+  .card{
+    position:relative;display:flex;flex-direction:column;gap:6px;
+    padding:14px 14px 11px;border-radius:var(--r);
+    border:1px solid var(--line);
+    background:linear-gradient(172deg,var(--panel),color-mix(in srgb,var(--panel) 88%, var(--bg2)));
+    box-shadow:var(--shadow);overflow:hidden;cursor:pointer;
+    transition:transform .16s,border-color .2s,box-shadow .2s;
+  }
+  .card:active{transform:scale(.988)}
+  .card::after{
+    content:"";position:absolute;left:0;top:0;bottom:0;width:3px;
+    background:linear-gradient(var(--gold),transparent 88%);opacity:.55
+  }
+  .card.fav{border-color:color-mix(in srgb,var(--fav) 42%, var(--line))}
+  .card.fav::after{background:linear-gradient(var(--fav),transparent 88%);opacity:1}
+  .cardTop{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}
+  .tag{
+    display:inline-block;padding:2.5px 7px;border-radius:6px;font-size:calc(10px*var(--fs));
+    font-weight:700;letter-spacing:.02em;color:var(--accent);
+    background:var(--accentSoft);border:1px solid color-mix(in srgb,var(--accent) 16%, transparent);
+    white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;min-width:0
+  }
+  .favBtn{
+    width:26px;height:26px;flex:none;display:grid;place-items:center;border-radius:50%;
+    color:var(--ink3);font-size:15px;line-height:1;transition:transform .15s,color .2s
+  }
+  .favBtn.on{color:var(--fav)}
+  .favBtn:active{transform:scale(.86)}
+  .hanja{
+    font-family:"Hahmlet",Georgia,serif;font-size:calc(19px*var(--fs));font-weight:800;
+    letter-spacing:.16em;line-height:1.35;color:var(--ink)
+  }
+  .reading{font-size:calc(11px*var(--fs));font-weight:700;color:var(--accent);letter-spacing:.14em;margin-top:-3px}
+  .quote{
+    margin:1px 0 0;font-family:"Hahmlet",Georgia,"Nanum Myeongjo",serif;
+    font-size:calc(15.2px*var(--fs));line-height:1.66;font-weight:600;
+    letter-spacing:-.15px;word-break:keep-all;color:var(--ink);
+    display:-webkit-box;-webkit-line-clamp:8;-webkit-box-orient:vertical;overflow:hidden
+  }
+  .quote.long{-webkit-line-clamp:9}
+  .orig{
+    margin:0;font-family:Georgia,serif;font-size:calc(11.5px*var(--fs));font-style:italic;
+    color:var(--ink3);line-height:1.5;
+    display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word
+  }
+  .who{margin:2px 0 0;font-size:calc(12.5px*var(--fs));font-weight:700;color:var(--ink)}
+  .who span{font-weight:500;color:var(--ink3);font-size:.9em;margin-left:3px}
+  .src{
+    margin:0;font-size:calc(11px*var(--fs));color:var(--ink3);line-height:1.45;
+    word-break:keep-all;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden
+  }
+  .insight{
+    margin:6px 0 0;padding-top:8px;border-top:1px dashed var(--line2);
+    font-size:calc(12px*var(--fs));line-height:1.6;color:var(--ink2);word-break:keep-all;
+    display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden
+  }
+  .cardActions{
+    display:flex;align-items:center;gap:4px;margin-top:auto;padding-top:9px;
+  }
+  .cardActions button{
+    display:inline-flex;align-items:center;gap:4px;padding:5px 8px;border-radius:8px;
+    font-size:calc(11px*var(--fs));font-weight:600;color:var(--ink3);
+    border:1px solid transparent;transition:all .16s
+  }
+  .cardActions button:hover{background:var(--panel2);color:var(--ink2)}
+  .cardActions button:active{transform:scale(.94)}
+  .cardActions .more{margin-left:auto}
+  .memoTag{
+    position:absolute;top:12px;right:38px;font-size:10px;color:var(--accent);
+    background:var(--accentSoft);padding:1px 5px;border-radius:5px;border:1px solid color-mix(in srgb,var(--accent) 20%,transparent)
+  }
+
+  /* compact: 2-col / 3-col on narrow screens */
+  .view-col2 .card,.view-col3 .card{padding:11px 10px 9px;gap:5px;border-radius:14px}
+  .view-col2 .quote,.view-col3 .quote{font-size:calc(13.4px*var(--fs));line-height:1.6;-webkit-line-clamp:6}
+  .view-col3 .quote{font-size:calc(12px*var(--fs));line-height:1.56;-webkit-line-clamp:7}
+  .view-col2 .insight,.view-col3 .insight{display:none}
+  .view-col2 .cardActions,.view-col3 .cardActions{padding-top:6px;gap:0}
+  .view-col2 .cardActions button,.view-col3 .cardActions button{padding:4px 5px;font-size:calc(10px*var(--fs))}
+  .view-col3 .cardActions{gap:0;justify-content:space-between}
+  .view-col3 .cardActions button{padding:3px 2px;font-size:10px}
+  .view-col2 .cardActions .lbl,.view-col3 .cardActions .lbl{display:none}
+  .view-col2 .who,.view-col3 .who{font-size:calc(11.5px*var(--fs))}
+  .view-col3 .who{font-size:calc(10.6px*var(--fs))}
+  .view-col2 .src,.view-col3 .src{-webkit-line-clamp:2;font-size:calc(10px*var(--fs))}
+  .view-col3 .src{-webkit-line-clamp:2}
+  .view-col2 .tag,.view-col3 .tag{font-size:9.5px;padding:2px 5px}
+  .view-col3 .tag{letter-spacing:0}
+  .view-col2 .hanja,.view-col3 .hanja{font-size:calc(16px*var(--fs))}
+  .view-col3 .hanja{font-size:calc(14px*var(--fs));letter-spacing:.1em}
+
+  @media (max-width:560px){
+    .ctlRow .spacer{flex:0 0 100%;height:0}
+    .ctlRow .listenBtn{flex:1 1 0;justify-content:center;padding:9px 8px;font-size:calc(11.5px*var(--fs))}
+    .view-col3 .quote{font-size:calc(11.6px*var(--fs))}
+  }
+
+  /* wide screens */
+  @media (min-width:700px){
+    .app{padding:0 22px 56px}
+    .today{padding:26px 26px 20px}
+    .todayQuote{font-size:calc(24px*var(--fs));max-width:44em}
+    .view-card .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+    .view-list .grid,.view-col2 .grid,.view-col3 .grid{gap:16px}
+    .quote{font-size:calc(16px*var(--fs))}
+    .view-col2 .quote{font-size:calc(14.6px*var(--fs));-webkit-line-clamp:8}
+    .view-col3 .quote{font-size:calc(13.6px*var(--fs));-webkit-line-clamp:8}
+    .view-col3 .tag{font-size:10px}
+    .view-col2 .card,.view-col3 .card{padding:15px 14px 11px;border-radius:var(--r)}
+    .view-col3 .cardActions .lbl,.view-col2 .cardActions .lbl{display:inline}
+    .view-col2 .insight{display:-webkit-box;-webkit-line-clamp:3}
+  }
+  @media (min-width:1024px){
+    .todayQuote{font-size:calc(27px*var(--fs))}
+    .view-col3 .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .view-col3 .cardActions button{font-size:calc(11px*var(--fs))}
+    .view-col3 .quote{font-size:calc(14.4px*var(--fs))}
+  }
+  @media (min-width:1180px){
+    .view-list .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+
+  /* ---------- list view ---------- */
+  .view-list .card{
+    flex-direction:row;flex-wrap:wrap;align-items:flex-start;gap:10px 16px;
+    padding:12px 14px 10px;border-radius:14px
+  }
+  .view-list .cardTop{order:1;width:auto;flex:none;gap:7px}
+  .view-list .cardTop .favBtn{width:24px;height:24px}
+  .view-list .quote{
+    order:2;flex:1 1 340px;min-width:0;margin:0;-webkit-line-clamp:3;font-size:calc(14.4px*var(--fs))
+  }
+  .view-list .hanja{order:2;flex:0 0 auto;font-size:calc(16px*var(--fs))}
+  .view-list .reading{order:2;flex:0 0 auto}
+  .view-list .who{order:3;flex:none;margin:0;font-size:calc(12px*var(--fs))}
+  .view-list .src{order:3;flex:1 1 180px;margin:0;-webkit-line-clamp:1;font-size:calc(11px*var(--fs))}
+  .view-list .insight{order:4;flex:1 1 100%;margin:0;padding-top:6px;-webkit-line-clamp:2;font-size:calc(11.5px*var(--fs))}
+  .view-list .orig{order:4;flex:1 1 100%;-webkit-line-clamp:1}
+  .view-list .cardActions{order:5;flex:none;margin:0;padding:0}
+  .view-list .memoTag{position:static;order:5}
+
+  /* ---------- empty ---------- */
+  .empty{
+    text-align:center;padding:38px 20px 30px;border:1px dashed var(--line);border-radius:var(--r);
+    background:color-mix(in srgb,var(--panel) 70%, transparent)
+  }
+  .empty .em{font-size:34px;line-height:1}
+  .empty h3{margin:12px 0 6px;font-size:calc(15px*var(--fs))}
+  .empty p{margin:0 auto 16px;max-width:26em;color:var(--ink3);font-size:calc(12.5px*var(--fs));word-break:keep-all}
+  .empty .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+
+  /* ---------- AI panel ---------- */
+  .aiPanel{
+    margin:26px 0 0;padding:18px;border-radius:var(--r);border:1px solid var(--line);
+    background:
+      radial-gradient(90% 120% at 100% 0%, color-mix(in srgb,var(--gold) 14%, transparent), transparent 60%),
+      var(--panel);
+    box-shadow:var(--shadow)
+  }
+  .aiPanel h2{margin:0 0 4px;font-size:calc(14.5px*var(--fs));display:flex;align-items:center;gap:7px}
+  .aiPanel .lead{margin:0 0 13px;font-size:calc(12px*var(--fs));color:var(--ink3);word-break:keep-all}
+  .promptGrid{display:flex;flex-wrap:wrap;gap:7px}
+  .promptLink{
+    display:inline-flex;align-items:center;gap:5px;padding:8px 12px;border-radius:10px;
+    border:1px solid color-mix(in srgb,var(--accent) 26%, var(--line));
+    background:var(--panel2);color:var(--ink2);text-decoration:none;
+    font-size:calc(12.5px*var(--fs));font-weight:600;transition:all .16s
+  }
+  .promptLink:active{transform:scale(.97);background:var(--accentSoft)}
+  .promptCustom{display:flex;gap:7px;margin-top:11px;flex-wrap:wrap}
+  .promptCustom input{
+    flex:1 1 190px;min-width:0;padding:10px 12px;border-radius:10px;border:1px solid var(--line);
+    background:var(--panel2);font-size:calc(12.5px*var(--fs));outline:none
+  }
+  .promptCustom input:focus{border-color:var(--accent)}
+  .promptCustom .go{
+    padding:10px 14px;border-radius:10px;background:var(--accent);color:#fff8ec;font-weight:700;
+    font-size:calc(12.5px*var(--fs));white-space:nowrap
+  }
+  .savedHint{margin:8px 0 0;font-size:calc(11.5px*var(--fs));color:var(--accent);display:none}
+  .savedHint.show{display:block}
+
+  .foot{
+    margin:24px 0 0;padding:16px 4px 0;border-top:1px solid var(--line2);
+    font-size:calc(11px*var(--fs));color:var(--ink3);line-height:1.7;word-break:keep-all
+  }
+  .foot b{color:var(--ink2);font-weight:700}
+
+  /* ---------- player ---------- */
+  .player{
+    position:fixed;left:0;right:0;bottom:0;z-index:60;
+    padding:9px 12px calc(env(safe-area-inset-bottom) + 9px);
+    background:color-mix(in srgb,var(--panel) 94%, transparent);
+    border-top:1px solid var(--line);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    box-shadow:0 -8px 28px rgba(0,0,0,.14);
+    display:flex;align-items:center;gap:9px;
+    animation:up .22s ease-out
+  }
+  @keyframes up{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+  .player.hide{display:none}
+  .player .now{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+  .player .now .t1{
+    font-size:calc(11px*var(--fs));color:var(--accent);font-weight:700;letter-spacing:.04em;
+    display:flex;align-items:center;gap:5px
+  }
+  .player .now .t1 i{width:6px;height:6px;border-radius:50%;background:var(--fav);display:inline-block;animation:pulse 1.4s infinite}
+  @keyframes pulse{0%,100%{opacity:.35}50%{opacity:1}}
+  .player .now .t2{
+    font-size:calc(12.5px*var(--fs));font-weight:600;color:var(--ink);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+  }
+  .player .ctrl{display:flex;align-items:center;gap:3px;flex:none}
+  .player .ctrl button{
+    width:34px;height:34px;border-radius:10px;display:grid;place-items:center;
+    font-size:14px;color:var(--ink2);border:1px solid transparent
+  }
+  .player .ctrl button:active{background:var(--panel2)}
+  .player .ctrl button.big{background:var(--accent);color:#fff8ec;width:38px;height:38px;border-radius:50%}
+  .player .speed{
+    font-size:calc(11px*var(--fs));font-weight:700;color:var(--ink2);
+    padding:4px 7px;border-radius:8px;border:1px solid var(--line);white-space:nowrap
+  }
+
+  /* ---------- overlays & sheets ---------- */
+  .overlay{
+    position:fixed;inset:0;z-index:80;display:flex;align-items:flex-end;justify-content:center;
+    background:rgba(18,14,8,.44);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
+    animation:fade .18s ease-out
+  }
+  .overlay[hidden]{display:none}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  .sheet{
+    position:relative;width:100%;max-width:620px;max-height:92vh;display:flex;flex-direction:column;
+    background:var(--panel);border:1px solid var(--line);border-bottom:0;
+    border-radius:22px 22px 0 0;box-shadow:0 -18px 50px rgba(0,0,0,.28);
+    padding-bottom:calc(env(safe-area-inset-bottom) + 6px);
+    animation:slide .24s cubic-bezier(.2,.8,.2,1)
+  }
+  @keyframes slide{from{transform:translateY(26px);opacity:.6}to{transform:none;opacity:1}}
+  .sheetHandle{width:38px;height:4px;border-radius:99px;background:var(--line);margin:8px auto 2px;flex:none}
+  .sheetHead{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:10px 16px 8px;flex:none
+  }
+  .sheetHead h2{margin:0;font-size:calc(15.5px*var(--fs));font-weight:800;letter-spacing:-.2px}
+  .sheetHead .x{
+    width:32px;height:32px;border-radius:50%;display:grid;place-items:center;
+    background:var(--panel2);color:var(--ink3);font-size:14px
+  }
+  .sheetScroll{overflow-y:auto;overscroll-behavior:contain;padding:0 16px 16px;-webkit-overflow-scrolling:touch}
+  @media (min-width:700px){
+    .overlay{align-items:center;padding:24px}
+    .sheet{border-radius:22px;border-bottom:1px solid var(--line);max-height:86vh}
+    .sheetHandle{display:none}
+    .sheetHead{padding-top:16px}
+  }
+
+  /* detail */
+  .dHead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0 10px}
+  .dHanja{
+    font-family:"Hahmlet",Georgia,serif;font-size:calc(30px*var(--fs));font-weight:800;letter-spacing:.2em;
+    line-height:1.3;margin:2px 0 0
+  }
+  .dReading{font-size:calc(12px*var(--fs));font-weight:700;letter-spacing:.24em;color:var(--accent);margin:0 0 10px}
+  .dQuote{
+    margin:0 0 6px;font-family:"Hahmlet",Georgia,"Nanum Myeongjo",serif;
+    font-size:calc(19px*var(--fs));line-height:1.72;font-weight:600;letter-spacing:-.2px;word-break:keep-all
+  }
+  .dOrig{
+    margin:8px 0 0;font-family:Georgia,serif;font-style:italic;font-size:calc(12.5px*var(--fs));
+    color:var(--ink3);line-height:1.6;padding-left:10px;border-left:2px solid var(--line);word-break:break-word
+  }
+  .dAuthor{margin:16px 0 0;font-size:calc(14px*var(--fs));font-weight:800}
+  .dNote{margin:2px 0 0;font-size:calc(11.5px*var(--fs));color:var(--ink3);line-height:1.55;word-break:keep-all}
+  .dBlock{margin:16px 0 0;padding:13px 14px;border-radius:14px;background:var(--panel2);border:1px solid var(--line2)}
+  .dBlock .k{
+    display:flex;align-items:center;gap:6px;font-size:calc(10.5px*var(--fs));font-weight:800;
+    letter-spacing:.12em;color:var(--accent);margin-bottom:6px
+  }
+  .dBlock .v{margin:0;font-size:calc(13px*var(--fs));line-height:1.72;color:var(--ink2);word-break:keep-all}
+  .dBlock .v.srcv{color:var(--ink);font-weight:600}
+  .memoArea{display:flex;flex-direction:column;gap:8px}
+  .memoArea textarea{
+    width:100%;min-height:74px;padding:11px 12px;border-radius:11px;border:1px solid var(--line);
+    background:var(--panel);font-size:calc(13px*var(--fs));resize:vertical;outline:none;line-height:1.6
+  }
+  .memoArea textarea:focus{border-color:var(--accent)}
+  .memoArea .row{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+  .miniBtn{
+    padding:7px 12px;border-radius:9px;border:1px solid var(--line);background:var(--panel);
+    font-size:calc(12px*var(--fs));font-weight:700;color:var(--ink2)
+  }
+  .miniBtn.pri{background:var(--accent);border-color:transparent;color:#fff8ec}
+  .miniBtn.danger{color:#c0392b;border-color:color-mix(in srgb,#c0392b 30%,var(--line))}
+  .dActions{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:16px}
+  .dActions button{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    padding:10px 4px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);
+    font-size:calc(11px*var(--fs));font-weight:700;color:var(--ink2)
+  }
+  .dActions button .em{font-size:16px;line-height:1.1}
+  .dActions button:active{transform:scale(.97)}
+  .dActions button.on{background:var(--accentSoft);border-color:var(--accent);color:var(--accent)}
+  .dActions .wide{grid-column:span 3}
+
+  /* forms */
+  .form{display:flex;flex-direction:column;gap:11px;padding:4px 0 2px}
+  .form label{display:flex;flex-direction:column;gap:5px;font-size:calc(11.5px*var(--fs));font-weight:700;color:var(--ink2)}
+  .form label .opt{font-weight:500;color:var(--ink3)}
+  .form input,.form select,.form textarea{
+    width:100%;padding:10px 12px;border-radius:11px;border:1px solid var(--line);
+    background:var(--panel2);font-size:calc(13px*var(--fs));font-weight:500;outline:none;
+    transition:border-color .18s,box-shadow .18s;color:var(--ink);line-height:1.55
+  }
+  .form input:focus,.form select:focus,.form textarea:focus{
+    border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 13%, transparent)
+  }
+  .form textarea{resize:vertical;min-height:64px}
+  .form .two{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .kindRow{display:flex;gap:6px}
+  .kindRow button{
+    flex:1;padding:9px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);
+    font-size:calc(12px*var(--fs));font-weight:700;color:var(--ink3)
+  }
+  .kindRow button.on{background:var(--accentSoft);border-color:var(--accent);color:var(--accent)}
+  .formActions{display:flex;gap:8px;margin-top:6px;padding-top:12px;border-top:1px solid var(--line2)}
+  .formActions button{flex:1;padding:12px;border-radius:12px;font-weight:800;font-size:calc(13.5px*var(--fs))}
+  .formActions .cancel{background:var(--panel2);border:1px solid var(--line);color:var(--ink2)}
+  .formActions .save{background:var(--accent);color:#fff8ec}
+  .formErr{
+    font-size:calc(11.5px*var(--fs));color:#c0392b;background:color-mix(in srgb,#c0392b 9%,transparent);
+    border:1px solid color-mix(in srgb,#c0392b 22%,transparent);padding:8px 10px;border-radius:9px;display:none
+  }
+  .formErr.show{display:block}
+
+  /* settings */
+  .setGroup{margin:14px 0 0}
+  .setGroup .k{font-size:calc(10.5px*var(--fs));font-weight:800;letter-spacing:.12em;color:var(--ink3);margin-bottom:7px}
+  .seg{display:flex;gap:5px;flex-wrap:wrap}
+  .seg button{
+    flex:1 1 auto;min-width:78px;padding:9px 10px;border-radius:10px;border:1px solid var(--line);
+    background:var(--panel2);font-size:calc(12px*var(--fs));font-weight:700;color:var(--ink2)
+  }
+  .seg button.on{background:var(--accentSoft);border-color:var(--accent);color:var(--accent)}
+  .setNote{font-size:calc(11px*var(--fs));color:var(--ink3);margin:8px 0 0;line-height:1.6;word-break:keep-all}
+  .statRow{display:flex;gap:8px;margin-top:12px}
+  .stat{flex:1;padding:10px 12px;border-radius:12px;background:var(--panel2);border:1px solid var(--line2)}
+  .stat b{display:block;font-size:calc(17px*var(--fs));line-height:1.2}
+  .stat span{font-size:calc(10.5px*var(--fs));color:var(--ink3)}
+
+  /* card maker */
+  .modalCard{
+    width:100%;max-width:460px;background:var(--panel);border:1px solid var(--line);
+    border-radius:22px;box-shadow:0 20px 60px rgba(0,0,0,.35);display:flex;flex-direction:column;
+    max-height:94vh;overflow-y:auto;overscroll-behavior:contain;
+    padding-bottom:calc(env(safe-area-inset-bottom) + 8px);animation:slide .24s ease-out
+  }
+  .cardPreview{
+    margin:2px 16px 0;border-radius:14px;overflow:hidden;border:1px solid var(--line);
+    background:var(--panel2);display:grid;place-items:center;min-height:120px
+  }
+  .cardPreview img{display:block;max-width:100%;max-height:48vh;width:auto;height:auto;margin:0 auto}
+  .cardStyles{display:flex;gap:6px;padding:11px 16px 0}
+  .cardStyles button{
+    flex:1;padding:8px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);
+    font-size:calc(11.5px*var(--fs));font-weight:700;color:var(--ink2)
+  }
+  .cardStyles button.on{border-color:var(--accent);background:var(--accentSoft);color:var(--accent)}
+  .cardDl{
+    display:flex;align-items:center;justify-content:center;gap:7px;margin:12px 16px 0;padding:13px;
+    border-radius:13px;background:var(--accent);color:#fff8ec;text-decoration:none;
+    font-weight:800;font-size:calc(13.5px*var(--fs));box-shadow:0 8px 20px color-mix(in srgb,var(--accent) 30%,transparent)
+  }
+  .cardDl:active{transform:scale(.985)}
+  .modalHint{margin:9px 16px 0;font-size:calc(10.5px*var(--fs));color:var(--ink3);text-align:center;line-height:1.6}
+
+  /* confirm */
+  .confirmBox{
+    width:calc(100% - 40px);max-width:340px;background:var(--panel);border:1px solid var(--line);
+    border-radius:18px;padding:18px;box-shadow:0 24px 60px rgba(0,0,0,.4);animation:pop .18s ease-out
+  }
+  @keyframes pop{from{transform:scale(.94);opacity:0}to{transform:none;opacity:1}}
+  .confirmBox h3{margin:0 0 6px;font-size:calc(15px*var(--fs))}
+  .confirmBox p{margin:0 0 16px;font-size:calc(12.5px*var(--fs));color:var(--ink3);line-height:1.6;word-break:keep-all}
+  .confirmBox .row{display:flex;gap:8px}
+  .confirmBox .row button{flex:1;padding:11px;border-radius:11px;font-weight:800;font-size:calc(13px*var(--fs))}
+  .confirmBox .no{background:var(--panel2);border:1px solid var(--line);color:var(--ink2)}
+  .confirmBox .yes{background:var(--accent);color:#fff8ec}
+  .confirmBox .yes.danger{background:#c0392b;color:#fff}
+  #ovConfirm{align-items:center}
+  #ovCard{align-items:center;padding:14px}
+  .copyArea{
+    width:100%;min-height:132px;padding:12px 13px;border-radius:12px;border:1px solid var(--line);
+    background:var(--panel2);font-size:calc(13px*var(--fs));line-height:1.72;resize:vertical;
+    user-select:text;-webkit-user-select:text;color:var(--ink);outline:none
+  }
+  .copyArea:focus{border-color:var(--accent)}
+
+  /* toast */
+  .toast{
+    position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translate(-50%,16px);
+    z-index:120;padding:10px 16px;border-radius:999px;
+    background:rgba(28,24,18,.94);color:#fdf8ef;font-size:calc(12.5px*var(--fs));font-weight:600;
+    box-shadow:0 10px 28px rgba(0,0,0,.3);opacity:0;pointer-events:none;
+    transition:opacity .22s,transform .22s;max-width:calc(100vw - 40px);text-align:center
+  }
+  html[data-theme="dark"] .toast{background:rgba(238,232,220,.95);color:#1a1a1a}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  body.hasPlayer .app{padding-bottom:calc(env(safe-area-inset-bottom) + 84px)}
+
+  @media (prefers-reduced-motion:reduce){
+    *{animation-duration:.001ms !important;transition-duration:.001ms !important}
+  }
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  /* older webviews without color-mix(): plain but readable */
+  @supports not (background: color-mix(in srgb, red, blue)){
+    .iconBtn.primary{background:var(--accent)}
+    .today{background:linear-gradient(168deg,var(--hero1),var(--hero2))}
+    .card{background:var(--panel)}
+    .tbtn{background:var(--panel)}
+    .listenBtn{background:var(--panel);border-color:var(--line)}
+    .aiPanel{background:var(--panel)}
+    .player{background:var(--panel)}
+    .empty{background:transparent}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="seal" aria-hidden="true">📜</div>
+      <div>
+        <h1>명언·명사 서재</h1>
+        <p>오늘 한 줄이 하루의 등불이 되도록</p>
+      </div>
+    </div>
+    <div class="topActs">
+      <button class="iconBtn" id="btnTheme" aria-label="테마 바꾸기" title="테마">◐</button>
+      <button class="iconBtn" id="btnSettings" aria-label="서재 설정" title="설정">⚙</button>
+      <button class="iconBtn primary" id="btnAdd" aria-label="명언 추가" title="명언 추가">＋</button>
+    </div>
+  </header>
+
+  <main class="main">
+    <section class="today" id="todayCard" aria-label="오늘의 명언">
+      <div class="watermark" id="todayWater" aria-hidden="true">明</div>
+      <div class="todayTop">
+        <span class="todayLabel"><span class="dot"></span>오늘의 명언</span>
+        <span class="todayDate" id="todayDate"></span>
+      </div>
+      <blockquote class="todayQuote" id="todayText"></blockquote>
+      <div class="todayMeta" id="todayMeta"></div>
+      <div class="todayActs">
+        <button class="tbtn solid" id="btnNewToday">↻ 새로 뽑기</button>
+        <button class="tbtn" id="btnTodaySpeak">🔊 읽어주기</button>
+        <button class="tbtn" id="btnTodayCopy">⧉ 복사</button>
+        <button class="tbtn" id="btnTodayFav">☆ 즐겨찾기</button>
+        <button class="tbtn" id="btnTodayCard">🖼 카드 저장</button>
+      </div>
+    </section>
+
+    <section class="controls" aria-label="찾기와 보기 설정">
+      <div class="searchWrap">
+        <span class="ic" aria-hidden="true">⌕</span>
+        <input id="search" type="search" placeholder="인물, 문구, 출처, 사자성어로 찾기" autocomplete="off" aria-label="검색">
+        <button id="searchClear" aria-label="검색 지우기">✕</button>
+      </div>
+      <div class="chips" id="chips" role="group" aria-label="카테고리"></div>
+      <div class="ctlRow">
+        <div class="views" id="viewSwitch" role="group" aria-label="보기 방식">
+          <button data-view="list">☰ 목록</button>
+          <button data-view="card">▤ 카드</button>
+          <button data-view="col2">▥ 2열</button>
+          <button data-view="col3">▦ 3열</button>
+        </div>
+        <select class="pill" id="sortSel" aria-label="정렬 방식">
+          <option value="default">기본 순서</option>
+          <option value="alpha">가나다순</option>
+          <option value="fav">즐겨찾기 우선</option>
+        </select>
+        <span class="spacer"></span>
+        <button class="listenBtn" id="btnListenFav">★ 즐겨찾기 듣기</button>
+        <button class="listenBtn" id="btnListenAll">▶ 연속 듣기</button>
+      </div>
+    </section>
+
+    <div class="resultbar">
+      <span id="countLbl"></span>
+      <span id="filterHint"></span>
+    </div>
+
+    <section id="grid" class="grid" aria-live="polite"></section>
+
+    <section class="aiPanel" aria-label="AI 비서에게 요청">
+      <h2>✨ AI 비서에게 새 명언 부탁하기</h2>
+      <p class="lead">주제를 고르면 비서가 출처가 분명한 명언을 더 찾아 이 서재에 넣어 드립니다.</p>
+      <div class="promptGrid" id="promptGrid">
+        <a class="promptLink" href="prompt:명언·명사 서재 미니앱에 '리더십과 학교 경영' 관련 명언을 출처와 함께 더 찾아서 넣어 줘">🏫 리더십·학교 경영</a>
+        <a class="promptLink" href="prompt:명언·명사 서재 미니앱에 '가르침과 배움' 관련 명언을 출처와 함께 더 찾아서 넣어 줘">📚 가르침과 배움</a>
+        <a class="promptLink" href="prompt:명언·명사 서재 미니앱에 '위로와 회복' 관련 명언을 출처와 함께 더 찾아서 넣어 줘">🌿 위로와 회복</a>
+        <a class="promptLink" href="prompt:명언·명사 서재 미니앱에 '용기와 결단' 관련 명언을 출처와 함께 더 찾아서 넣어 줘">🔥 용기와 결단</a>
+        <a class="promptLink" href="prompt:명언·명사 서재 미니앱에 '시간과 노년의 지혜' 관련 명언을 출처와 함께 더 찾아서 넣어 줘">⏳ 시간과 노년의 지혜</a>
+        <a class="promptLink" href="prompt:명언·명사 서재 미니앱에 '감사와 절제' 관련 명언을 출처와 함께 더 찾아서 넣어 줘">🙏 감사와 절제</a>
+        <a class="promptLink" href="prompt:명언·명사 서재 미니앱에 '부모와 가족' 관련 명언을 출처와 함께 더 찾아서 넣어 줘">🏡 부모와 가족</a>
+        <a class="promptLink" href="prompt:명언·명사 서재 미니앱에 '인내와 끈기' 관련 명언을 출처와 함께 더 찾아서 넣어 줘">🌱 인내와 끈기</a>
+        <a class="promptLink" href="prompt:명언·명사 서재에 내가 적어 둔 주제로 새 명언을 찾아서 추가해 줘. 주제는 서재 앱에 저장해 두었어.">✨ 내가 적은 주제로 요청</a>
+      </div>
+      <div class="promptCustom">
+        <input id="customTopic" type="text" placeholder="직접 주제를 적어 보세요 (예: 교장의 리더십, 노년의 지혜)" aria-label="직접 주제 입력">
+        <button class="go" id="btnSaveTopic">주제 저장</button>
+      </div>
+      <p class="savedHint" id="savedHint"></p>
+      <p class="setNote" id="myRequestNote" hidden></p>
+    </section>
+
+    <footer class="foot">
+      <p><b>📜 명언·명사 서재</b> — 동양 고전과 서양 철학, 한국 명사, 사자성어를 출처와 함께 모은 개인 서재입니다. 모든 문구에는 저서·편명·연설 연도를 밝혔고, 널리 인용되지만 출처가 분명하지 않은 말은 싣지 않았습니다.</p>
+      <p>즐겨찾기·메모·직접 추가한 명언과 보기 설정은 이 기기에 저장되어 다음에 열어도 그대로 남습니다. 읽어주기는 기기의 한국어 음성을 사용합니다.</p>
+    </footer>
+  </main>
+</div>
+
+<div class="player hide" id="player" role="region" aria-label="낭독 플레이어">
+  <div class="now">
+    <div class="t1"><i></i><span id="pLabel">연속 듣기</span></div>
+    <div class="t2" id="pTitle">—</div>
+  </div>
+  <div class="ctrl">
+    <button id="pPrev" aria-label="이전">⏮</button>
+    <button id="pPlay" class="big" aria-label="재생/일시정지">⏸</button>
+    <button id="pNext" aria-label="다음">⏭</button>
+    <button id="pSpeed" class="speed" aria-label="재생 속도">1.0x</button>
+    <button id="pStop" aria-label="그만 듣기">✕</button>
+  </div>
+</div>
+
+<div class="overlay" id="ovDetail" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="명언 자세히 보기">
+    <div class="sheetHandle"></div>
+    <div class="sheetHead">
+      <h2 id="dTitle">명언</h2>
+      <button class="x" data-close aria-label="닫기">✕</button>
+    </div>
+    <div class="sheetScroll" id="detailBody"></div>
+  </div>
+</div>
+
+<div class="overlay" id="ovForm" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="명언 등록">
+    <div class="sheetHandle"></div>
+    <div class="sheetHead">
+      <h2 id="formTitle">새 명언 등록</h2>
+      <button class="x" data-close aria-label="닫기">✕</button>
+    </div>
+    <div class="sheetScroll">
+      <form class="form" id="itemForm" novalidate>
+        <div class="formErr" id="formErr"></div>
+        <label>카테고리
+          <select name="cat" id="fCat">
+            <option>동양고전</option>
+            <option>서양철학·자기계발</option>
+            <option>리더십·교육</option>
+            <option>사자성어</option>
+            <option>위로·성찰</option>
+          </select>
+        </label>
+        <div>
+          <div class="kindRow" id="kindRow">
+            <button type="button" data-kind="q" class="on">명언</button>
+            <button type="button" data-kind="i">사자성어</button>
+          </div>
+        </div>
+        <div class="two" id="hanjaFields" hidden>
+          <label>한자 <span class="opt">(예: 溫故知新)</span><input name="hanja" id="fHanja" placeholder="溫故知新"></label>
+          <label>독음 <span class="opt">(예: 온고지신)</span><input name="reading" id="fReading" placeholder="온고지신"></label>
+        </div>
+        <label>인물 / 이름<input name="author" id="fAuthor" placeholder="예: 공자" maxlength="40"></label>
+        <label>인물 설명 <span class="opt">(선택)</span><input name="authorNote" id="fAuthorNote" placeholder="예: 중국 춘추시대의 사상가" maxlength="80"></label>
+        <label>본문 / 속뜻<textarea name="text" id="fText" rows="3" placeholder="명언의 본문 또는 사자성어의 속뜻" maxlength="400"></textarea></label>
+        <label>원문 <span class="opt">(선택 · 한문이나 영어 원문)</span><textarea name="original" id="fOriginal" rows="2" maxlength="400"></textarea></label>
+        <label>출처<input name="source" id="fSource" placeholder="예: 『논어』 「학이」" maxlength="120"></label>
+        <label>해설 · 실천 인사이트<textarea name="insight" id="fInsight" rows="3" placeholder="유래나 오늘의 적용에 대한 짧은 해설" maxlength="500"></textarea></label>
+        <div class="formActions">
+          <button type="button" class="cancel" data-close>취소</button>
+          <button type="submit" class="save" id="formSave">서재에 넣기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="ovSettings" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="서재 설정">
+    <div class="sheetHandle"></div>
+    <div class="sheetHead">
+      <h2>서재 설정</h2>
+      <button class="x" data-close aria-label="닫기">✕</button>
+    </div>
+    <div class="sheetScroll">
+      <div class="setGroup">
+        <div class="k">서재 테마</div>
+        <div class="seg" id="setTheme">
+          <button data-theme="light">☀ 라이트</button>
+          <button data-theme="sepia">📜 한지 세피아</button>
+          <button data-theme="dark">🌙 다크</button>
+        </div>
+      </div>
+      <div class="setGroup">
+        <div class="k">글자 크기</div>
+        <div class="seg" id="setFont">
+          <button data-font="sm">작게</button>
+          <button data-font="md">보통</button>
+          <button data-font="lg">크게</button>
+        </div>
+      </div>
+      <div class="setGroup">
+        <div class="k">보기 방식</div>
+        <div class="seg" id="setView">
+          <button data-view="list">목록형</button>
+          <button data-view="card">1열 카드</button>
+          <button data-view="col2">2열</button>
+          <button data-view="col3">3열</button>
+        </div>
+      </div>
+      <div class="setGroup">
+        <div class="k">정렬</div>
+        <div class="seg" id="setSort">
+          <button data-sort="default">기본</button>
+          <button data-sort="alpha">가나다순</button>
+          <button data-sort="fav">즐겨찾기 우선</button>
+        </div>
+      </div>
+      <div class="setGroup">
+        <div class="k">낭독 속도</div>
+        <div class="seg" id="setSpeed">
+          <button data-speed="0.8">0.8x</button>
+          <button data-speed="1">1.0x</button>
+          <button data-speed="1.2">1.2x</button>
+        </div>
+        <p class="setNote" id="ttsNote"></p>
+      </div>
+      <div class="statRow">
+        <div class="stat"><b id="statAll">0</b><span>서재의 명언</span></div>
+        <div class="stat"><b id="statFav">0</b><span>즐겨찾기</span></div>
+        <div class="stat"><b id="statMine">0</b><span>내가 넣은 글</span></div>
+      </div>
+      <div class="setGroup">
+        <div class="k">정리</div>
+        <div class="seg">
+          <button id="btnRestoreHidden">숨긴 글 되돌리기 <span id="hiddenCount"></span></button>
+        </div>
+        <p class="setNote">삭제한 기본 명언은 지워지지 않고 서재에서만 숨겨집니다. 여기서 언제든 되돌릴 수 있습니다.</p>
+      </div>
+      <p class="setNote" style="margin-top:16px">이 서재의 글과 해설은 출처를 확인해 직접 골라 담았습니다. 다만 오래된 문헌은 판본에 따라 글자가 조금씩 다를 수 있습니다.</p>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="ovCard" hidden>
+  <div class="modalCard" role="dialog" aria-modal="true" aria-label="명언 카드 만들기">
+    <div class="sheetHead">
+      <h2>명언 카드</h2>
+      <button class="x" data-close aria-label="닫기">✕</button>
+    </div>
+    <div class="cardPreview"><img id="cardImg" alt="명언 카드 미리보기"></div>
+    <div class="cardStyles" id="cardStyles">
+      <button data-style="hanji" class="on">한지</button>
+      <button data-style="muk">수묵</button>
+      <button data-style="bam">밤</button>
+    </div>
+    <a class="cardDl" id="cardDl" download="명언카드.png">⬇ 이미지로 저장</a>
+    <p class="modalHint" id="cardHint">저장이 안 되면 이미지를 길게 눌러 '사진에 저장'을 골라 주세요.</p>
+  </div>
+</div>
+
+<div class="overlay" id="ovCopy" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="복사할 문장">
+    <div class="sheetHandle"></div>
+    <div class="sheetHead">
+      <h2>복사할 문장</h2>
+      <button class="x" data-close aria-label="닫기">✕</button>
+    </div>
+    <div class="sheetScroll">
+      <p class="setNote" style="margin:0 0 8px">아래 글을 길게 눌러 ‘복사’를 고르거나, 글자를 짚어 원하는 부분만 옮겨 적으세요.</p>
+      <textarea id="copyArea" class="copyArea" readonly rows="6"></textarea>
+      <div class="formActions">
+        <button type="button" class="cancel" data-close>닫기</button>
+        <button type="button" class="save" id="copySelect">전체 선택</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="ovConfirm" hidden>
+  <div class="confirmBox" role="dialog" aria-modal="true">
+    <h3 id="cfTitle">확인</h3>
+    <p id="cfMsg"></p>
+    <div class="row">
+      <button class="no" id="cfNo">취소</button>
+      <button class="yes" id="cfYes">확인</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* =========================================================
+   명언·명사 서재 — 엄선 데이터 (출처 명시)
+   kind: q = 명언, i = 사자성어
+   ========================================================= */
+var CATS = ["동양고전","서양철학·자기계발","리더십·교육","사자성어","위로·성찰"];
+
+var DATA = [
+/* ---------------- 동양고전 ---------------- */
+{id:"q01",cat:"동양고전",kind:"q",
+ text:"배우고 때때로 익히면 또한 기쁘지 아니한가.",
+ hanja:"學而時習之 不亦說乎",
+ author:"공자",authorNote:"중국 춘추시대의 사상가, 유학의 창시자(기원전 551~479)",
+ source:"『논어』 「학이(學而)」 첫 장",
+ insight:"배움은 한 번 듣는 것으로 끝나지 않는다. 오늘 배운 것을 다시 펼쳐 익히는 시간을 하루에 한 번 만들어 보자. 익힘이 쌓이면 기쁨이 따라온다."},
+
+{id:"q02",cat:"동양고전",kind:"q",
+ text:"아는 것을 안다 하고 모르는 것을 모른다 하는 것, 이것이 바로 아는 것이다.",
+ hanja:"知之爲知之 不知爲不知 是知也",
+ author:"공자",authorNote:"중국 춘추시대의 사상가, 유학의 창시자",
+ source:"『논어』 「위정(爲政)」",
+ insight:"모른다고 말할 수 있는 사람이 신뢰를 얻는다. 확실하지 않은 것은 아는 척하지 않고 확인해 보겠다고 답하는 태도가 진짜 지혜다."},
+
+{id:"q03",cat:"동양고전",kind:"q",
+ text:"세 사람이 길을 걸어가면 그중에 반드시 나의 스승이 있다.",
+ hanja:"三人行 必有我師焉",
+ author:"공자",authorNote:"중국 춘추시대의 사상가, 유학의 창시자",
+ source:"『논어』 「술이(述而)」",
+ insight:"좋은 점은 본받고 좋지 않은 점은 스스로 돌아보라는 뜻. 오늘 만난 사람에게서 한 가지라도 배울 점을 찾아보면 하루가 달라진다."},
+
+{id:"q04",cat:"동양고전",kind:"q",
+ text:"군자는 화합하되 무조건 같아지려 하지 않고, 소인은 같아지려 하되 화합하지 못한다.",
+ hanja:"君子和而不同 小人同而不和",
+ author:"공자",authorNote:"중국 춘추시대의 사상가, 유학의 창시자",
+ source:"『논어』 「자로(子路)」",
+ insight:"좋은 조직은 서로 다른 생각을 인정하면서 화합한다. 회의에서 다른 의견을 끝까지 들어 주는 것이 지도자의 첫걸음이다."},
+
+{id:"q05",cat:"동양고전",kind:"q",
+ text:"아침에 도를 들으면 저녁에 죽어도 좋다.",
+ hanja:"朝聞道 夕死可矣",
+ author:"공자",authorNote:"중국 춘추시대의 사상가, 유학의 창시자",
+ source:"『논어』 「이인(里仁)」",
+ insight:"깨달음의 무게를 말한 문장. 무엇을 위해 살아왔고 무엇을 남길 것인지, 오늘 스스로에게 한 번 물어보자."},
+
+{id:"q06",cat:"동양고전",kind:"q",
+ text:"늙은이는 편안하게 하고, 벗에게는 믿음을 주고, 젊은이는 품어 준다.",
+ hanja:"老者安之 朋友信之 少者懷之",
+ author:"공자",authorNote:"중국 춘추시대의 사상가, 유학의 창시자",
+ source:"『논어』 「공야장(公冶長)」",
+ insight:"공자가 자신의 소망으로 꼽은 세 가지. 세대를 아우르는 일은 결국 편안함과 신뢰, 그리고 품으로 이루어진다."},
+
+{id:"q07",cat:"동양고전",kind:"q",
+ text:"배우기만 하고 생각하지 않으면 어둡고, 생각만 하고 배우지 않으면 위태롭다.",
+ hanja:"學而不思則罔 思而不學則殆",
+ author:"공자",authorNote:"중국 춘추시대의 사상가, 유학의 창시자",
+ source:"『논어』 「위정(爲政)」",
+ insight:"읽은 것을 내 언어로 다시 써 보기. 배움과 생각을 번갈아 두면 지식이 자기 것이 된다."},
+
+{id:"q08",cat:"동양고전",kind:"q",
+ text:"하늘이 장차 그 사람에게 큰 임무를 맡기려 할 때는 반드시 먼저 그 마음을 괴롭히고 그 뼈와 근육을 수고롭게 한다.",
+ hanja:"故天將降大任於是人也 必先苦其心志 勞其筋骨",
+ author:"맹자",authorNote:"중국 전국시대의 사상가(기원전 372~289경)",
+ source:"『맹자』 「고자하(告子下)」",
+ insight:"지금의 고생이 무의미하지 않다는 것. 어려운 시기를 견디는 힘은 이 일을 통해 무엇을 감당하게 되는가를 아는 데서 나온다."},
+
+{id:"q09",cat:"동양고전",kind:"q",
+ text:"측은히 여기는 마음은 인(仁)의 실마리다.",
+ hanja:"惻隱之心 仁之端也",
+ author:"맹자",authorNote:"중국 전국시대의 사상가",
+ source:"『맹자』 「공손추상(公孫丑上)」",
+ insight:"인은 거창한 것이 아니라 남의 아픔에 마음이 움직이는 데서 시작한다. 그 마음을 지우지 않는 것이 사람을 사람답게 한다."},
+
+{id:"q10",cat:"동양고전",kind:"q",
+ text:"백성이 가장 귀하고, 나라는 그 다음이며, 임금은 가볍다.",
+ hanja:"民爲貴 社稷次之 君爲輕",
+ author:"맹자",authorNote:"중국 전국시대의 사상가",
+ source:"『맹자』 「진심하(盡心下)」",
+ insight:"조직의 성패는 결국 아래에 있는 사람의 형편에서 결정된다. 자리에 있는 사람이 자기 자리를 가볍게 여길 줄 알아야 한다."},
+
+{id:"q11",cat:"동양고전",kind:"q",
+ text:"가장 착한 것은 물과 같다. 물은 만물을 이롭게 하면서 다투지 않는다.",
+ hanja:"上善若水 水善利萬物而不爭",
+ author:"노자",authorNote:"중국 춘추시대의 사상가, 도가의 시조",
+ source:"『도덕경』 제8장",
+ insight:"부드러움이 지는 것이 아니라 비켜 가며 이긴다. 낮은 곳으로 흐르면서도 결국 바다에 이른다."},
+
+{id:"q12",cat:"동양고전",kind:"q",
+ text:"남을 아는 사람은 지혜롭고, 자기 자신을 아는 사람은 밝다.",
+ hanja:"知人者智 自知者明",
+ author:"노자",authorNote:"중국 춘추시대의 사상가, 도가의 시조",
+ source:"『도덕경』 제33장",
+ insight:"사람을 살피는 일보다 나를 살피는 일이 어렵다. 하루 5분, 내가 무엇에 마음이 흔들렸는지 적어 보는 것만으로 충분하다."},
+
+{id:"q13",cat:"동양고전",kind:"q",
+ text:"천하에서 가장 부드러운 것이 천하에서 가장 단단한 것을 부순다.",
+ hanja:"天下之至柔 馳騁天下之至堅",
+ author:"노자",authorNote:"중국 춘추시대의 사상가, 도가의 시조",
+ source:"『도덕경』 제43장",
+ insight:"강하게 밀어붙이는 대신 오래 견디는 태도. 물이 바위를 뚫는 것은 힘이 아니라 멈추지 않기 때문이다."},
+
+{id:"q14",cat:"동양고전",kind:"q",
+ text:"천 리 길도 발밑에서 시작된다.",
+ hanja:"千里之行 始於足下",
+ author:"노자",authorNote:"중국 춘추시대의 사상가, 도가의 시조",
+ source:"『도덕경』 제64장",
+ insight:"큰일은 오늘의 한 걸음으로만 시작된다. 멀리 있는 목표보다 지금 내려놓을 한 걸음을 보자."},
+
+{id:"q15",cat:"동양고전",kind:"q",
+ text:"우물 안의 개구리에게 바다를 말할 수 없다.",
+ hanja:"井蛙不可以語於海",
+ author:"장자",authorNote:"중국 전국시대의 사상가(기원전 369~286경)",
+ source:"『장자』 「추수(秋水)」",
+ insight:"대화가 통하지 않을 때는 상대의 우물이 무엇인지 먼저 살펴보자. 내 우물이 좁은 것은 아닌지도 함께."},
+
+{id:"q16",cat:"동양고전",kind:"q",
+ text:"군자의 사귐은 물처럼 담담하고, 소인의 사귐은 단술처럼 달콤하다.",
+ hanja:"君子之交淡若水 小人之交甘若醴",
+ author:"장자",authorNote:"중국 전국시대의 사상가",
+ source:"『장자』 「산목(山木)」",
+ insight:"오래 가는 관계는 화려하지 않다. 자주 만나지 않아도 믿음이 남는 사귐을 소중히 여기자."},
+
+{id:"q17",cat:"동양고전",kind:"q",
+ text:"푸른색은 쪽풀에서 나왔지만 쪽풀보다 더 푸르다.",
+ hanja:"靑取之於藍 而靑於藍",
+ author:"순자",authorNote:"중국 전국시대의 사상가",
+ source:"『순자』 「권학(勸學)」 첫머리",
+ insight:"스승과 제자는 대를 잇는 일. 가르친 사람을 넘어서는 제자가 나올 때 교육은 완성된다."},
+
+{id:"q18",cat:"동양고전",kind:"q",
+ text:"반 걸음씩 쌓지 않으면 천 리에 이르지 못하고, 작은 물줄기를 모으지 않으면 강과 바다가 되지 못한다.",
+ hanja:"不積跬步 無以至千里 不積小流 無以成江海",
+ author:"순자",authorNote:"중국 전국시대의 사상가",
+ source:"『순자』 「권학(勸學)」",
+ insight:"매일의 작은 양이 결국 규모가 된다. 오늘 한 쪽, 오늘 열 명의 이름을 부르는 일이 1년을 만든다."},
+
+{id:"q19",cat:"동양고전",kind:"q",
+ text:"사물에는 근본과 끝이 있고 일에는 마침과 시작이 있으니, 먼저 할 것과 나중할 것을 알면 도에 가깝다.",
+ hanja:"物有本末 事有終始 知所先後 則近道矣",
+ author:"대학",authorNote:"유학의 기본 경전, 증자가 전했다고 전함",
+ source:"『대학』 경(經) 1장",
+ insight:"일이 많을수록 순서를 정하는 능력이 실력이다. 오늘 할 일을 본말로 나누어 보자."},
+
+{id:"q20",cat:"동양고전",kind:"q",
+ text:"남이 한 번에 할 수 있는 것을 나는 백 번으로, 남이 열 번에 할 수 있는 것을 나는 천 번으로 한다.",
+ hanja:"人一能之 己百之 人十能之 己千之",
+ author:"중용",authorNote:"유학의 기본 경전, 공자의 손자 자사가 지었다고 전함",
+ source:"『중용』 제20장",
+ insight:"재능이 아니라 반복이 사람을 만든다. 느린 사람이 오래 간다."},
+
+{id:"q21",cat:"동양고전",kind:"q",
+ text:"적을 알고 나를 알면 백 번 싸워도 위태롭지 않다.",
+ hanja:"知彼知己 百戰不殆",
+ author:"손자",authorNote:"중국 춘추시대의 병법가",
+ source:"『손자병법』 「모공(謀攻)」",
+ insight:"상대를 탓하기 전에 내 형편을 정확히 아는 것이 먼저다. 준비는 상대에 대한 정보보다 나에 대한 정직함에서 시작된다."},
+
+{id:"q22",cat:"동양고전",kind:"q",
+ text:"경(敬)은 한 마음의 주재요, 만사의 근본이다.",
+ hanja:"敬者 一心之主宰 萬事之本根",
+ author:"퇴계 이황",authorNote:"조선의 성리학자(1501~1570), 『성학십도』를 지어 젊은 선조에게 올림",
+ source:"『성학십도』 제9도 「경재잠도」 — 주희의 말을 인용한 대목",
+ insight:"공경하는 마음으로 일을 대하면 일이 흐트러지지 않는다. 퇴계가 성학의 처음과 끝으로 꼽은 것이 바로 이 경(敬)이다."},
+
+{id:"q23",cat:"동양고전",kind:"q",
+ text:"청렴은 목민관의 본무요, 모든 선의 근원이며 모든 덕의 뿌리다. 청렴하지 않고서 백성을 다스릴 수 있는 사람은 없다.",
+ hanja:"廉者 牧之本務 萬善之源 諸德之根 不廉而能牧者 未之有也",
+ author:"정약용",authorNote:"조선 후기 실학자(1762~1836), 유배지에서 『목민심서』를 지음",
+ source:"『목민심서』 제2편 「율기(律己)」 제2조 청심(淸心)",
+ insight:"맡은 자리의 힘은 청렴에서 나온다. 작은 이익을 멀리하는 결단이 결국 가장 큰 신뢰를 만든다."},
+
+{id:"q24",cat:"동양고전",kind:"q",
+ text:"수령 노릇을 잘하려는 자는 반드시 자애로워야 하고, 자애로우려면 반드시 청렴해야 하며, 청렴하려면 반드시 검약해야 한다.",
+ author:"정약용",authorNote:"조선 후기 실학자, 『목민심서』 저자",
+ source:"『목민심서』 「율기(律己)」 제5조 절용(節用)",
+ insight:"절약은 인색이 아니라 오래 베풀기 위한 준비다. 씀씀이를 다스리는 사람이 사람을 오래 돌본다."},
+
+/* ---------------- 리더십·교육 ---------------- */
+{id:"q25",cat:"리더십·교육",kind:"q",
+ text:"병법에 이르기를, 반드시 죽고자 하면 살고 살고자 하면 죽는다 하였습니다. 지금의 우리를 두고 이른 말입니다.",
+ hanja:"兵法云 必死則生 必生則死",
+ author:"이순신",authorNote:"조선의 무신(1545~1598), 임진왜란의 명장",
+ source:"『난중일기』 1597년(정유) 9월 15일 — 명량해전 전날 장수들을 모아 한 훈시",
+ insight:"각오가 전술을 이긴다. 열세를 이기는 힘은 수가 아니라 무엇을 걸고 있는가에서 나온다."},
+
+{id:"q26",cat:"리더십·교육",kind:"q",
+ text:"신에게는 아직 열두 척의 배가 남아 있사옵니다.",
+ author:"이순신",authorNote:"조선의 무신, 임진왜란의 명장",
+ source:"1597년(선조 30) 임금께 올린 장계의 말로 전해짐, 『이충무공전서』",
+ insight:"남은 것을 세는 사람이 다시 시작한다. 잃은 것의 목록이 아니라 남은 것의 목록을 펼쳐 보자."},
+
+{id:"q27",cat:"리더십·교육",kind:"q",
+ text:"나는 우리나라가 세계에서 가장 아름다운 나라가 되기를 원한다. 가장 부강한 나라가 되기를 원하는 것은 아니다.",
+ author:"김구",authorNote:"대한민국임시정부 주석(1876~1949)",
+ source:"『백범일지』 「나의 소원」 중 내가 원하는 우리나라(1947)",
+ insight:"무엇을 크게 키울 것인가보다 무엇을 아름답게 할 것인가. 학교도 사람도 이 질문으로 세워진다."},
+
+{id:"q28",cat:"리더십·교육",kind:"q",
+ text:"오직 한없이 가지고 싶은 것은 높은 문화의 힘이다. 문화의 힘은 우리 자신을 행복하게 하고, 나아가 남에게 행복을 주기 때문이다.",
+ author:"김구",authorNote:"대한민국임시정부 주석, 교육의 힘을 강조한 독립운동가",
+ source:"『백범일지』 「나의 소원」 중 내가 원하는 우리나라(1947)",
+ insight:"교육이란 결국 사람을 행복하게 하는 힘을 기르는 일. 성적표 너머의 그 힘을 함께 키워야 한다."},
+
+{id:"q29",cat:"리더십·교육",kind:"q",
+ text:"백성이 하고 싶은 말이 있어도 끝내 그 뜻을 펴지 못하는 이가 많으므로, 내가 이를 가엾게 여겨 새로 스물여덟 자를 만들었다.",
+ hanja:"愚民 有所欲言 而終不得伸其情者多矣 予爲此憫然 新制二十八字",
+ author:"세종",authorNote:"조선 제4대 왕(1397~1450), 훈민정음을 창제",
+ source:"『훈민정음』 어제(御製) 서문(1446)",
+ insight:"좋은 제도는 약한 사람의 말이 세상에 닿게 한다. 말할 수 있게 하는 일이 곧 돌보는 일이다."},
+
+{id:"q30",cat:"리더십·교육",kind:"q",
+ text:"국민의, 국민에 의한, 국민을 위한 정부는 이 땅에서 사라지지 않을 것이다.",
+ original:"government of the people, by the people, for the people, shall not perish from the earth.",
+ author:"에이브러햄 링컨",authorNote:"미국 제16대 대통령(1809~1865)",
+ source:"게티즈버그 연설(1863년 11월 19일)",
+ insight:"리더는 자신이 아니라 사람들을 가리킨다. 오늘의 결정이 누구를 위한 것인지 문장 끝에 붙여 보자."},
+
+{id:"q31",cat:"리더십·교육",kind:"q",
+ text:"교육은 세상을 바꾸는 가장 강력한 무기다.",
+ original:"Education is the most powerful weapon which you can use to change the world.",
+ author:"넬슨 만델라",authorNote:"남아프리카공화국 대통령(1918~2013), 노벨평화상 수상자",
+ source:"2003년 교육 사업 출범 연설",
+ insight:"가장 오래 남는 투자는 사람을 가르치는 일이다. 눈에 보이는 성과가 늦게 오는 이유이기도 하다."},
+
+{id:"q32",cat:"리더십·교육",kind:"q",
+ text:"용기란 두려움이 없는 것이 아니라 두려움을 이겨내는 것이다.",
+ author:"넬슨 만델라",authorNote:"남아프리카공화국 대통령, 노벨평화상 수상자",
+ source:"자서전 『자유를 향한 머나먼 여정』(1994)",
+ insight:"두렵지 않은 사람은 없다. 두려워도 나아가는 사람을 우리는 용감하다고 부른다."},
+
+{id:"q33",cat:"리더십·교육",kind:"q",
+ text:"효과적인 사람은 일을 옳게 하는 것이 아니라 옳은 일을 한다.",
+ original:"Effectiveness is doing the right things.",
+ author:"피터 드러커",authorNote:"미국의 경영학자(1909~2005), 현대 경영학의 창시자로 불림",
+ source:"『효과적인 경영자』(The Effective Executive, 1966)",
+ insight:"바쁨과 성과는 다르다. 오늘 반드시 해야 할 옳은 일 세 가지를 먼저 정하고 나머지는 뒤로 미루자."},
+
+{id:"q34",cat:"리더십·교육",kind:"q",
+ text:"결코 굴복하지 마라. 절대, 절대, 절대 굴복하지 마라.",
+ original:"Never give in, never give in, never, never, never...",
+ author:"윈스턴 처칠",authorNote:"영국 총리(1874~1965), 제2차 세계대전 지도자",
+ source:"해로우 학교 연설(1941년 10월 29일)",
+ insight:"포기는 한 번의 결정이 아니라 반복되는 습관이다. 오늘 포기하려던 일 하나를 내일로 넘겨 보자."},
+
+{id:"q35",cat:"리더십·교육",kind:"q",
+ text:"나에게는 꿈이 있습니다. 언젠가 이 나라가 일어나 평등의 참뜻을 이루는 날을 꿈꿉니다.",
+ original:"I have a dream that one day this nation will rise up and live out the true meaning of its creed.",
+ author:"마틴 루터 킹",authorNote:"미국의 목사, 시민권 운동 지도자(1929~1968)",
+ source:"링컨 기념관 연설(1963년 8월 28일)",
+ insight:"꿈은 구체적인 그림이 될 때 사람을 움직인다. 막연한 바람을 오늘의 장면으로 그려 보자."},
+
+{id:"q36",cat:"리더십·교육",kind:"q",
+ text:"가장 훌륭한 지도자는 백성이 그가 있는 줄만 알게 하는 사람이다.",
+ hanja:"太上 下知有之",
+ author:"노자",authorNote:"중국 춘추시대의 사상가, 도가의 시조",
+ source:"『도덕경』 제17장",
+ insight:"좋은 지도자는 자신을 드러내지 않고 사람들이 스스로 해내게 한다. 자리를 비켜 주는 것도 지도력이다."},
+
+{id:"q37",cat:"리더십·교육",kind:"q",
+ text:"홀로는 적게 할 수 있지만, 함께라면 많은 것을 할 수 있다.",
+ original:"Alone we can do so little; together we can do so much.",
+ author:"헬렌 켈러",authorNote:"미국의 작가·교육운동가(1880~1968)",
+ source:"널리 인용되는 어록(헬렌 켈러 명의로 전해짐)",
+ insight:"혼자 잘하는 사람보다 함께 잘하게 하는 사람이 오래 남는다. 오늘 한 사람에게 손을 내밀어 보자."},
+
+{id:"q38",cat:"리더십·교육",kind:"q",
+ text:"경영의 임무는 사람의 강점을 생산적으로 만들고, 약점은 의미 없게 만드는 것이다.",
+ original:"The task of management is to make people's strengths effective and their weaknesses irrelevant.",
+ author:"피터 드러커",authorNote:"미국의 경영학자, 현대 경영학의 창시자",
+ source:"『경영의 실제』(The Practice of Management, 1954)",
+ insight:"사람을 고치려 하지 말고 강점이 일하게 하라. 약점은 역할을 나누는 방식으로 덮인다."},
+
+/* ---------------- 서양철학·자기계발 ---------------- */
+{id:"q39",cat:"서양철학·자기계발",kind:"q",
+ text:"당신을 괴롭히는 것은 일어난 일이 아니라 그 일에 대한 당신의 판단이다.",
+ original:"If thou art pained by any external thing, it is not this that disturbs thee, but thy own judgement about it.",
+ author:"마르쿠스 아우렐리우스",authorNote:"로마 제국 황제(121~180), 스토아 철학자",
+ source:"『명상록』 제8권 47장",
+ insight:"사건과 해석 사이에 한 칸의 여유를 두자. 그 한 칸이 흔들리지 않는 하루를 만든다."},
+
+{id:"q40",cat:"서양철학·자기계발",kind:"q",
+ text:"우리에게 주어진 시간이 짧은 것이 아니라, 우리가 그것을 많이 잃어버릴 뿐이다.",
+ original:"Non exiguum temporis habemus, sed multum perdidimus.",
+ author:"세네카",authorNote:"로마의 철학자·정치가(기원전 4~65)",
+ source:"『인생의 짧음에 대하여』 제1장",
+ insight:"시간은 모자란 것이 아니라 새고 있다. 하루에 새는 시간 하나를 찾아 막아 보는 것만으로 충분하다."},
+
+{id:"q41",cat:"서양철학·자기계발",kind:"q",
+ text:"내가 다스릴 수 있는 것과 그렇지 않은 것을 구별하라.",
+ original:"Some things are in our control and others are not.",
+ author:"에픽테토스",authorNote:"그리스의 스토아 철학자(55~135경)",
+ source:"『엥케이리디온』 제1장",
+ insight:"내 몫과 남의 몫을 나누면 근심이 줄어든다. 오늘 걱정 목록 옆에 내가 바꿀 수 있는 것인지 표시해 보자."},
+
+{id:"q42",cat:"서양철학·자기계발",kind:"q",
+ text:"성찰하지 않는 삶은 살 가치가 없다.",
+ original:"ho de anexetastos bios ou biotos anthropo",
+ author:"소크라테스",authorNote:"고대 그리스의 철학자(기원전 470~399)",
+ source:"플라톤 『소크라테스의 변명』 38a",
+ insight:"하루를 되짚는 5분이 사람을 만든다. 잘한 일 하나, 아쉬운 일 하나를 적어 보자."},
+
+{id:"q43",cat:"서양철학·자기계발",kind:"q",
+ text:"우리는 정의로운 행동을 함으로써 정의로워지고, 용감한 행동을 함으로써 용감해진다.",
+ original:"We become just by doing just acts, temperate by doing temperate acts, brave by doing brave acts.",
+ author:"아리스토텔레스",authorNote:"고대 그리스의 철학자(기원전 384~322)",
+ source:"『니코마코스 윤리학』 제2권 제1장",
+ insight:"성격은 반복된 행동의 결과다. 되고 싶은 사람의 행동을 오늘 한 번 해 보자."},
+
+{id:"q44",cat:"서양철학·자기계발",kind:"q",
+ text:"인간은 자연에서 가장 약한 갈대일 뿐이지만, 생각하는 갈대다.",
+ original:"L'homme n'est qu'un roseau, le plus faible de la nature; mais c'est un roseau pensant.",
+ author:"블레즈 파스칼",authorNote:"프랑스의 수학자·사상가(1623~1662)",
+ source:"『팡세』(1670, 유고 정리본)",
+ insight:"약함을 아는 것이 생각의 시작이다. 오늘의 판단이 어디에서 왔는지 한 번 의심해 보자."},
+
+{id:"q45",cat:"서양철학·자기계발",kind:"q",
+ text:"나를 죽이지 못하는 것은 나를 더 강하게 만든다.",
+ original:"Was mich nicht umbringt, macht mich stärker.",
+ author:"프리드리히 니체",authorNote:"독일의 철학자(1844~1900)",
+ source:"『우상의 황혼』(1889) 「잠언과 화살」 8",
+ insight:"상처를 경험으로 바꾸는 일은 내 몫이다. 지나온 어려움 중 지금의 힘이 된 것을 하나 떠올려 보자."},
+
+{id:"q46",cat:"서양철학·자기계발",kind:"q",
+ text:"머물러라, 너는 참 아름답구나!",
+ original:"Verweile doch! du bist so schön!",
+ author:"요한 볼프강 폰 괴테",authorNote:"독일의 시인·극작가(1749~1832)",
+ source:"『파우스트』 1부 1700행 — 악마와 계약의 조건이 된 말",
+ insight:"아름다운 순간을 붙잡고 싶은 마음이 인간의 소망이다. 오늘 그런 순간이 오면 지나치지 말고 붙잡아 두자."},
+
+{id:"q47",cat:"서양철학·자기계발",kind:"q",
+ text:"너 자신을 믿으라. 모든 마음은 그 쇠줄에 울린다.",
+ original:"Trust thyself: every heart vibrates to that iron string.",
+ author:"랄프 왈도 에머슨",authorNote:"미국의 사상가·문학가(1803~1882)",
+ source:"수필 『자기신뢰』(Self-Reliance, 1841)",
+ insight:"남의 기준으로 산 세월이 길어도, 내 판단을 신뢰하는 연습은 지금부터 할 수 있다."},
+
+{id:"q48",cat:"서양철학·자기계발",kind:"q",
+ text:"나는 숲으로 간 이유는 치열하게 살고, 삶의 본질만을 마주하고 싶었기 때문이다.",
+ original:"I went to the woods because I wished to live deliberately, to front only the essential facts of life.",
+ author:"헨리 데이비드 소로",authorNote:"미국의 사상가·작가(1817~1862)",
+ source:"『월든』(1854) 「내가 살았던 곳, 그리고 무엇을 위해 살았나」",
+ insight:"본질만 남기는 연습. 오늘 하루에서 없어도 되는 일 하나를 덜어내 보자."},
+
+{id:"q49",cat:"서양철학·자기계발",kind:"q",
+ text:"시간은 돈이다.",
+ original:"Remember that time is money.",
+ author:"벤저민 프랭클린",authorNote:"미국의 정치가·과학자(1706~1790)",
+ source:"『젊은 상인에게 주는 충고』(Advice to a Young Tradesman, 1748)",
+ insight:"시간의 값을 아는 사람은 약속을 가볍게 잡지 않는다. 남의 시간도 같은 값임을 기억하자."},
+
+{id:"q50",cat:"서양철학·자기계발",kind:"q",
+ text:"상상력은 지식보다 중요하다. 지식은 한계가 있지만 상상력은 세상의 모든 것을 껴안는다.",
+ original:"Imagination is more important than knowledge. Knowledge is limited. Imagination encircles the world.",
+ author:"알베르트 아인슈타인",authorNote:"독일 태생의 물리학자(1879~1955), 노벨물리학상 수상자",
+ source:"1929년 『새터데이 이브닝 포스트』 인터뷰",
+ insight:"아는 것에서 멈추지 말고 그려 보기. 아이들에게 정답보다 질문을 먼저 물어보자."},
+
+{id:"q51",cat:"서양철학·자기계발",kind:"q",
+ text:"너희의 시간은 한정되어 있으니, 남의 인생을 사는 데 낭비하지 마라.",
+ original:"Your time is limited, so don't waste it living someone else's life.",
+ author:"스티브 잡스",authorNote:"애플 공동창업자(1955~2011)",
+ source:"2005년 스탠퍼드 대학 졸업 축사",
+ insight:"무엇을 하지 않을지 정하는 것이 곧 인생의 설계다. 남이 좋다고 하는 일을 하나 내려놓아 보자."},
+
+{id:"q52",cat:"서양철학·자기계발",kind:"q",
+ text:"뒤돌아보면 점들이 연결되지만, 앞을 볼 때는 연결할 수 없다. 그러니 점들이 언젠가 이어질 것이라고 믿어야 한다.",
+ original:"You can't connect the dots looking forward; you can only connect them looking backwards.",
+ author:"스티브 잡스",authorNote:"애플 공동창업자",
+ source:"2005년 스탠퍼드 대학 졸업 축사",
+ insight:"지금의 경험이 무의미해 보여도 이어진다. 낭비처럼 보이는 배움이 뒤에서 길이 된다."},
+
+{id:"q53",cat:"서양철학·자기계발",kind:"q",
+ text:"남이 탐욕스러울 때 두려워하고, 남이 두려워할 때 탐욕스러워하라.",
+ original:"Be fearful when others are greedy, and greedy when others are fearful.",
+ author:"워런 버핏",authorNote:"미국의 투자자(1930~ ), 버크셔 해서웨이 회장",
+ source:"1986년 버크셔 해서웨이 주주서한",
+ insight:"군중과 반대로 생각하는 훈련. 모두가 좋다고 할 때 한 걸음 물러나 살펴보는 습관이 사람을 지킨다."},
+
+{id:"q54",cat:"서양철학·자기계발",kind:"q",
+ text:"빼앗을 수 없는 단 하나의 자유는, 어떤 상황에서도 자신의 태도를 선택하는 자유다.",
+ original:"Everything can be taken from a man but one thing: the last of the human freedoms — to choose one's attitude in any given set of circumstances.",
+ author:"빅터 프랭클",authorNote:"오스트리아의 정신과 의사(1905~1997), 수용소 생존자",
+ source:"『죽음의 수용소에서』(Man's Search for Meaning, 1946)",
+ insight:"상황은 주어지지만 태도는 내가 고른다. 오늘 마주한 일에 어떤 태도를 고를지 정해 보자."},
+
+{id:"q55",cat:"서양철학·자기계발",kind:"q",
+ text:"매일 1퍼센트씩 나아지면 1년 뒤에는 37배가 된다.",
+ original:"If you get one percent better each day for one year, you'll end up thirty-seven times better by the time you're done.",
+ author:"제임스 클리어",authorNote:"미국의 습관 연구가·작가",
+ source:"『아토믹 해빗』(Atomic Habits, 2018) 제1장",
+ insight:"작은 습관의 복리. 오늘 1퍼센트만 바꿀 수 있는 일 하나를 골라 보자."},
+
+{id:"q56",cat:"서양철학·자기계발",kind:"q",
+ text:"무엇보다도 네 자신에게 진실하라.",
+ original:"This above all: to thine own self be true.",
+ author:"윌리엄 셰익스피어",authorNote:"영국의 극작가(1564~1616)",
+ source:"희곡 『햄릿』 제1막 3장 — 폴로니어스의 말",
+ insight:"남에게 보이려는 모습이 많아질수록 나를 잃는다. 오늘 한 번, 꾸미지 않은 말로 이야기해 보자."},
+
+{id:"q57",cat:"서양철학·자기계발",kind:"q",
+ text:"같은 강물에 두 번 들어갈 수 없다.",
+ original:"panta rhei",
+ author:"헤라클레이토스",authorNote:"고대 그리스의 철학자(기원전 535~475경)",
+ source:"단편 기록(DK B91) — 만물이 흐른다는 말로 전해짐",
+ insight:"흐르는 것을 붙잡으려 하면 괴롭다. 어제의 나와 오늘의 내가 다르다는 것을 인정하면 한결 가볍다."},
+
+{id:"q58",cat:"서양철학·자기계발",kind:"q",
+ text:"사랑하라, 그리고 하고 싶은 대로 하라.",
+ original:"Dilige et quod vis fac.",
+ author:"아우구스티누스",authorNote:"북아프리카 태생의 철학자·신학자(354~430)",
+ source:"『요한1서 강해』(Tractatus in Epistulam Ioannis) 제7강 8절",
+ insight:"모든 판단의 바탕에 사랑이 있는가를 먼저 물어보자. 기준이 사랑이면 방식은 자유로워도 된다."},
+
+{id:"q59",cat:"서양철학·자기계발",kind:"q",
+ text:"인간은 언제나 목적으로 대해야 하며, 결코 수단으로만 대해서는 안 된다.",
+ original:"Act in such a way that you treat humanity... never merely as a means to an end.",
+ author:"임마누엘 칸트",authorNote:"독일의 철학자(1724~1804)",
+ source:"『도덕형이상학의 기초』(1785)",
+ insight:"사람을 성과의 도구로 쓰지 않는 것. 학교에서도 아이를 통계가 아니라 사람으로 대해야 한다."},
+
+/* ---------------- 위로·성찰 ---------------- */
+{id:"q60",cat:"위로·성찰",kind:"q",
+ text:"무소유란 아무것도 갖지 않는다는 것이 아니라, 불필요한 것을 갖지 않는다는 뜻이다.",
+ author:"법정",authorNote:"대한불교조계종 승려(1932~2010), 『무소유』 저자",
+ source:"수필 「무소유」(1976) — 『무소유』에 수록",
+ insight:"비움은 결핍이 아니라 선택이다. 오늘 서랍 하나를 비워 보자. 마음도 조금 가벼워진다."},
+
+{id:"q61",cat:"위로·성찰",kind:"q",
+ text:"죽는 날까지 하늘을 우러러 한 점 부끄럼이 없기를.",
+ author:"윤동주",authorNote:"일제강점기의 시인(1917~1945)",
+ source:"시집 『하늘과 바람과 별과 시』 「서시」(1941)",
+ insight:"부끄러움을 아는 마음이 사람을 지킨다. 남에게 보이지 않아도 스스로에게 떳떳한 하루를 만들자."},
+
+{id:"q62",cat:"위로·성찰",kind:"q",
+ text:"가장 중요한 것은 눈에 보이지 않는다.",
+ author:"앙투안 드 생텍쥐페리",authorNote:"프랑스의 작가·비행사(1900~1944)",
+ source:"『어린 왕자』(1943) — 여우가 어린 왕자에게 한 말",
+ insight:"보이는 것만으로 사람을 판단하지 말자. 오늘 고마웠던 마음을 한 번 말로 꺼내 보자."},
+
+{id:"q63",cat:"위로·성찰",kind:"q",
+ text:"새는 알에서 깨어나려고 싸운다. 알은 세계다. 태어나려는 자는 한 세계를 깨뜨려야 한다.",
+ author:"헤르만 헤세",authorNote:"독일 태생의 작가(1877~1962), 노벨문학상 수상자",
+ source:"소설 『데미안』(1919)",
+ insight:"익숙한 것을 깨는 아픔이 성장의 값이다. 지금 깨야 할 내 세계의 껍질은 무엇인지 생각해 보자."},
+
+{id:"q64",cat:"위로·성찰",kind:"q",
+ text:"아름다움이 세상을 구원하리라.",
+ author:"표도르 도스토옙스키",authorNote:"러시아의 소설가(1821~1881)",
+ source:"소설 『백치』(1868)",
+ insight:"아름다움은 장식이 아니라 사람을 붙잡는 힘이다. 좋은 음악, 좋은 글, 좋은 마음을 가까이 두자."},
+
+{id:"q65",cat:"위로·성찰",kind:"q",
+ text:"그럼에도 불구하고 나는 사람들이 마음속으로는 착하다고 믿습니다.",
+ author:"안네 프랑크",authorNote:"『안네의 일기』를 쓴 유대인 소녀(1929~1945)",
+ source:"『안네의 일기』 1944년 7월 15일",
+ insight:"절망 속에서도 사람을 믿는 용기. 오늘 한 사람을 의심 없이 대하는 것이 그 용기의 시작이다."},
+
+{id:"q66",cat:"위로·성찰",kind:"q",
+ text:"우리는 큰일을 할 수 없습니다. 다만 큰 사랑으로 작은 일을 할 수 있을 뿐입니다.",
+ author:"마더 테레사",authorNote:"인도에서 활동한 수녀(1910~1997), 노벨평화상 수상자",
+ source:"널리 전해지는 어록(마더 테레사 명의로 인용됨)",
+ insight:"큰일은 오지 않는다. 오늘의 작은 친절 하나가 누군가에게는 큰일이 된다."},
+
+{id:"q67",cat:"위로·성찰",kind:"q",
+ text:"가장 중요한 때는 지금이고, 가장 중요한 사람은 지금 함께 있는 사람이며, 가장 중요한 일은 그 사람에게 선을 행하는 일이다.",
+ author:"레프 톨스토이",authorNote:"러시아의 소설가(1828~1910)",
+ source:"단편 「세 가지 질문」(1903)",
+ insight:"과거와 미래로 마음이 흩어질 때, 지금 눈앞의 사람에게 돌아오게 하는 문장이다."},
+
+/* ---------------- 사자성어 ---------------- */
+{id:"i01",cat:"사자성어",kind:"i",
+ text:"옛것을 익혀 새로운 것을 안다. 지난 경험과 배움을 오늘의 문제에 비추어 다시 읽는 일.",
+ hanja:"溫故知新",reading:"온고지신",
+ author:"공자",authorNote:"『논어』 「위정(爲政)」에서 공자가 말했다고 전함",
+ source:"『논어』 「위정(爲政)」",
+ insight:"유래: 공자는 옛것을 익히면서 새것을 알아가는 사람을 스승으로 삼을 수 있다고 했다. 적용: 학교의 전통과 지난 교육과정을 그대로 반복하지도, 버리지도 말고 오늘의 아이들에게 맞게 다시 읽어 보자."},
+
+{id:"i02",cat:"사자성어",kind:"i",
+ text:"물방울이 돌을 뚫는다. 작은 노력도 꾸준히 쌓이면 큰일을 이룬다.",
+ hanja:"水滴穿石",reading:"수적천석",
+ author:"중국 고사",authorNote:"중국에서 전해지는 속담을 사자성어로 굳힌 말",
+ source:"중국 고사에서 굳어진 성어(송대 문헌 등에 보임)",
+ insight:"유래: 물방울이 오랜 세월 같은 자리에 떨어져 바위를 뚫는다는 데서 왔다. 적용: 매일 아침 10분 독서, 매일 한 명과의 대화처럼 잘게 쪼갠 꾸준함이 1년을 바꾼다."},
+
+{id:"i03",cat:"사자성어",kind:"i",
+ text:"처지를 바꾸어 상대의 마음을 헤아린다.",
+ hanja:"易地思之",reading:"역지사지",
+ author:"맹자",authorNote:"『맹자』의 사상을 네 글자로 굳힌 성어",
+ source:"『맹자』 「이루하(離婁下)」의 '易地則皆然'에서 유래",
+ insight:"유래: 자리를 바꾸면 모두 그러하다는 맹자의 말에서 나왔다. 적용: 학부모의 입장, 아이의 입장, 교사의 입장에서 같은 사안을 한 번씩 다시 써 보면 해법이 보인다."},
+
+{id:"i04",cat:"사자성어",kind:"i",
+ text:"뜻이 있으면 마침내 이루어진다.",
+ hanja:"有志竟成",reading:"유지경성",
+ author:"한광무제",authorNote:"후한의 광무제 유수가 장수에게 한 말로 전함",
+ source:"『후한서(後漢書)』 「경엄전(耿弇傳)」",
+ insight:"유래: 광무제가 경엄을 칭찬하며 '뜻을 가진 사람은 끝내 일을 이룬다'고 한 데서 왔다. 적용: 목표를 세울 때는 왜 그것을 하는지를 먼저 적어 두자. 뜻이 분명하면 방법은 바뀌어도 방향은 남는다."},
+
+{id:"i05",cat:"사자성어",kind:"i",
+ text:"옥이나 뼈를 쪼고 갈아 빛나게 하듯, 서로의 학문과 인격을 닦고 다듬는다.",
+ hanja:"切磋琢磨",reading:"절차탁마",
+ author:"시경",authorNote:"『시경』 「위풍(衛風)」 기욱(淇奧)편",
+ source:"『시경』 「위풍」 기욱 — 『논어』 「학이」에서 공자가 인용",
+ insight:"유래: 옥을 자르고(切) 줄로 갈고(磋) 쪼고(琢) 다듬는(磨) 네 과정에서 왔다. 적용: 좋은 동료는 칭찬만 하지 않는다. 서로의 생각을 정직하게 다듬어 주는 관계가 오래 간다."},
+
+{id:"i06",cat:"사자성어",kind:"i",
+ text:"화합하되 같아지려 하지 않는다. 서로 다른 것을 인정하며 어울린다.",
+ hanja:"和而不同",reading:"화이부동",
+ author:"공자",authorNote:"『논어』 「자로(子路)」의 말을 네 글자로 굳힌 성어",
+ source:"『논어』 「자로(子路)」",
+ insight:"유래: 군자는 화합하되 무조건 같아지려 하지 않고, 소인은 같아지려 하되 화합하지 못한다는 말에서 왔다. 적용: 회의에서 반대 의견이 나올 때 그것을 없애려 하지 말고, 함께 결론을 만드는 재료로 쓰자."},
+
+{id:"i07",cat:"사자성어",kind:"i",
+ text:"변방의 노인이 잃은 말이 도리어 복이 되었다. 좋고 나쁜 일은 쉽게 단정할 수 없다.",
+ hanja:"塞翁之馬",reading:"새옹지마",
+ author:"회남자",authorNote:"중국 전한의 『회남자』에 실린 고사",
+ source:"『회남자』 「인간훈(人間訓)」",
+ insight:"유래: 말이 달아났다가 준마를 데려오고, 그 말이 아들을 다치게 했지만 그 덕에 전쟁에서 살아 돌아왔다는 이야기. 적용: 지금의 실패를 최종 판정으로 읽지 말자. 시간이 지나야 의미가 드러나는 일이 많다."},
+
+{id:"i08",cat:"사자성어",kind:"i",
+ text:"눈을 비비고 다시 보게 될 만큼 크게 달라진 모습.",
+ hanja:"刮目相對",reading:"괄목상대",
+ author:"손권",authorNote:"『삼국지』 오서 여몽전의 일화",
+ source:"『삼국지』 오서 「여몽전(呂蒙傳)」 배송지 주",
+ insight:"유래: 손권의 권유로 공부한 여몽을 노숙이 보고 놀라자, 여몽이 '선비는 헤어졌다 만나면 눈을 비비고 다시 봐야 한다'고 한 데서 왔다. 적용: 사람의 어제 모습으로 오늘을 판단하지 말자. 아이도 동료도 자란다."},
+
+{id:"i09",cat:"사자성어",kind:"i",
+ text:"섶에 누워 쓸개를 맛본다. 원한을 잊지 않고 스스로를 괴롭히며 복수를 다짐한다.",
+ hanja:"臥薪嘗膽",reading:"와신상담",
+ author:"월왕 구천",authorNote:"춘추시대 오·월의 다툼에서 나온 고사",
+ source:"『사기』 「월왕구천세가(越王句踐世家)」·「오자서열전」",
+ insight:"유래: 월왕 구천이 오왕 부차에게 패한 뒤 땔나무 위에 눕고 쓸개를 맛보며 치욕을 잊지 않았다는 이야기. 적용: 오늘은 '잊지 않기 위한 노력'을 긍정적으로 바꿔 보자. 지난 실패를 기록해 두고 같은 자리에서 넘어지지 않는 데 쓴다."},
+
+{id:"i10",cat:"사자성어",kind:"i",
+ text:"다른 산의 돌로 내 옥을 갈 수 있다. 남의 잘못과 지혜를 거울삼아 나를 닦는다.",
+ hanja:"他山之石",reading:"타산지석",
+ author:"시경",authorNote:"『시경』 「소아(小雅)」 학명(鶴鳴)편",
+ source:"『시경』 「소아」 학명",
+ insight:"유래: 다른 산의 돌로 옥을 다듬는다는 뜻에서, 남의 하찮은 말과 잘못도 내 수양의 재료가 된다는 말이 되었다. 적용: 불편한 피드백을 받으면 반박하기 전에 무엇을 다듬을 수 있을지 먼저 찾아보자."},
+
+{id:"i11",cat:"사자성어",kind:"i",
+ text:"큰 그릇은 늦게 완성된다. 큰 인물은 오랜 시간을 거쳐 이룬다.",
+ hanja:"大器晩成",reading:"대기만성",
+ author:"노자",authorNote:"『도덕경』 제41장의 말에서 굳어진 성어",
+ source:"『도덕경』 제41장",
+ insight:"유래: 큰 그릇은 오래 걸려 만들어지고, 큰 소리는 들리지 않으며, 큰 형상은 모습이 없다는 노자의 말에서 왔다. 적용: 늦게 피는 사람을 재촉하지 말자. 뿌리가 깊은 쪽이 결국 크게 자란다."},
+
+{id:"i12",cat:"사자성어",kind:"i",
+ text:"우직한 노인이 산을 옮겼다. 꾸준함 앞에 불가능은 없다.",
+ hanja:"愚公移山",reading:"우공이산",
+ author:"열자",authorNote:"『열자』 「탕문(湯問)」에 실린 우화",
+ source:"『열자』 「탕문」",
+ insight:"유래: 아흔 살 우공이 대대로 산을 깎아 옮기겠다고 하자 하늘이 감동해 산을 옮겨 주었다는 이야기. 적용: 규모가 커 보이는 일도 오늘 할 몫으로 쪼개면 시작할 수 있다. 학교의 오랜 숙제도 마찬가지다."},
+
+{id:"i13",cat:"사자성어",kind:"i",
+ text:"날마다 이루고 달마다 나아간다. 꾸준히 쌓여 눈에 띄게 성장한다.",
+ hanja:"日就月將",reading:"일취월장",
+ author:"시경",authorNote:"『시경』 「주송(周頌)」 경지(敬之)편",
+ source:"『시경』 「주송」 경지",
+ insight:"유래: '날로 이루고 달로 나아가며 배움이 밝음에 이른다'는 시에서 왔다. 적용: 한 달 단위로 무엇이 나아졌는지 적어 보자. 하루의 변화는 보이지 않지만 한 달은 보인다."},
+
+{id:"i14",cat:"사자성어",kind:"i",
+ text:"화가 바뀌어 복이 된다. 어려운 일이 계기가 되어 좋은 결과를 얻는다.",
+ hanja:"轉禍爲福",reading:"전화위복",
+ author:"사기",authorNote:"『사기』에 보이는 말",
+ source:"『사기』 「소진열전(蘇秦列傳)」 등",
+ insight:"유래: 화를 돌려 복으로 만든다는 뜻으로, 위기를 지혜로 바꾼 사례를 두고 썼다. 적용: 문제가 생겼을 때 '이 일로 무엇을 고칠 수 있는가'를 먼저 묻자. 그 질문 하나가 방향을 바꾼다."},
+
+{id:"i15",cat:"사자성어",kind:"i",
+ text:"둔한 말도 열 번 수레를 메면 준마를 따라간다. 재능이 부족해도 노력으로 이룬다.",
+ hanja:"駑馬十駕",reading:"노마십가",
+ author:"순자",authorNote:"『순자』 「권학(勸學)」",
+ source:"『순자』 「권학」",
+ insight:"유래: 하루에 천 리를 가는 준마도 아니지만, 둔한 말이 열흘을 쉬지 않고 가면 그에 이른다는 말. 적용: 재능의 차이보다 중단하지 않는 것이 결과를 가른다. 매일 같은 시간에 같은 일을 해 보자."},
+
+{id:"i16",cat:"사자성어",kind:"i",
+ text:"아는 것과 행하는 것이 하나가 된다. 알고 있는 것을 실제로 실천한다.",
+ hanja:"知行合一",reading:"지행합일",
+ author:"왕양명",authorNote:"중국 명대의 사상가(1472~1529)",
+ source:"『전습록(傳習錄)』",
+ insight:"유래: 왕양명이 '앎은 곧 행함의 시작이고 행함은 앎의 완성'이라 한 데서 나온 학설. 적용: 좋은 말을 읽었으면 오늘 한 가지 행동으로 옮겨 보자. 행하지 않은 앎은 아직 내 것이 아니다."},
+
+{id:"i17",cat:"사자성어",kind:"i",
+ text:"호연지기. 의롭게 기른 넓고 큰 마음의 기운.",
+ hanja:"浩然之氣",reading:"호연지기",
+ author:"맹자",authorNote:"『맹자』 「공손추상(公孫丑上)」",
+ source:"『맹자』 「공손추상」",
+ insight:"유래: 맹자가 '의를 모아 기르면 해를 입지 않는 큰 기운이 생긴다'고 설명한 데서 왔다. 적용: 작은 정의를 매일 실천하는 것이 큰 배짱을 만든다. 기개는 기분이 아니라 습관이다."},
+
+{id:"i18",cat:"사자성어",kind:"i",
+ text:"자기를 닦아 남을 편안하게 한다. 수양을 먼저 하고 사람을 돌본다.",
+ hanja:"修己治人",reading:"수기치인",
+ author:"공자",authorNote:"『논어』 「헌문(憲問)」의 말에서 굳어진 성어",
+ source:"『논어』 「헌문」",
+ insight:"유래: 공자가 '자기를 닦아 남을 편안하게 하는 것'을 군자의 길로 말한 데서 왔다. 적용: 남을 바꾸려 하기 전에 나의 하루를 먼저 가다듬자. 교실도 집안도 그 순서로 달라진다."}
+];
+</script>
+
+<script>
+/* =========================================================
+   명언·명사 서재 — 애플리케이션
+   ========================================================= */
+(function(){
+"use strict";
+
+var $ = function(sel, root){ return (root||document).querySelector(sel); };
+var $$ = function(sel, root){ return Array.prototype.slice.call((root||document).querySelectorAll(sel)); };
+
+var K = {
+  set:"ql.settings",
+  speed:"ql.speed",
+  fav:"ql.fav.",
+  memo:"ql.memo.",
+  user:"ql.user.",
+  edit:"ql.edit.",
+  hide:"ql.hide.",
+  today:"ql.today.",
+  topic:"ql.request.topic"
+};
+
+var S = {
+  settings:{view:"col2", theme:"sepia", font:"md", sort:"default"},
+  speed:1,
+  favs:{}, memos:{}, users:{}, edits:{}, hides:{}, todayMap:{},
+  q:"", cat:"all",
+  detailId:null, todayItem:null,
+  formMode:"new", formId:null, formKind:"q",
+  cardItem:null, cardStyle:"hanji", cardUrl:null,
+  player:{queue:[], idx:0, playing:false, label:"연속 듣기", source:"all"}
+};
+
+var tts = {supported: !!(window.speechSynthesis && window.SpeechSynthesisUtterance), voice:null, cur:null};
+
+/* ---------------- storage ---------------- */
+function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function lsSet(k,v){ try{ localStorage.setItem(k,v); return true; }catch(e){ return false; } }
+function lsDel(k){ try{ localStorage.removeItem(k); }catch(e){} }
+
+function loadStorage(){
+  var keys = [];
+  try{
+    for(var i=0;i<localStorage.length;i++){ var k = localStorage.key(i); if(k) keys.push(k); }
+  }catch(e){}
+  keys.forEach(function(k){
+    if(k.indexOf("ql.")!==0) return;
+    var v = lsGet(k);
+    if(v===null) return;
+    if(k===K.set){
+      try{ var o = JSON.parse(v); if(o){ ["view","theme","font","sort"].forEach(function(f){ if(o[f]) S.settings[f]=o[f]; }); } }catch(e){}
+    } else if(k===K.speed){
+      var sp = parseFloat(v); if(sp===0.8||sp===1||sp===1.2) S.speed = sp;
+    } else if(k===K.topic || k.indexOf(K.today)===0){
+      if(k===K.topic) S.topic = v;
+      else S.todayMap[k.slice(K.today.length)] = v;
+    } else if(k.indexOf(K.fav)===0){
+      S.favs[k.slice(K.fav.length)] = (v==="1");
+    } else if(k.indexOf(K.hide)===0){
+      S.hides[k.slice(K.hide.length)] = (v==="1");
+    } else if(k.indexOf(K.memo)===0){
+      S.memos[k.slice(K.memo.length)] = v;
+    } else if(k.indexOf(K.user)===0){
+      try{ var it = JSON.parse(v); if(it && it.id) S.users[it.id] = it; }catch(e){}
+    } else if(k.indexOf(K.edit)===0){
+      try{ var e2 = JSON.parse(v); if(e2) S.edits[k.slice(K.edit.length)] = e2; }catch(e){}
+    }
+  });
+}
+
+function persistSettings(){
+  lsSet(K.set, JSON.stringify(S.settings));
+}
+
+/* ---------------- data helpers ---------------- */
+function esc(s){
+  return String(s==null?"":s)
+    .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+}
+function allItems(){
+  var out = DATA.map(function(it){
+    var e = S.edits[it.id];
+    return e ? Object.assign({}, it, e) : it;
+  });
+  Object.keys(S.users).forEach(function(id){ out.push(S.users[id]); });
+  return out.filter(function(it){ return !S.hides[it.id]; });
+}
+function getItem(id){
+  if(S.users[id]) return S.users[id];
+  var base = null;
+  for(var i=0;i<DATA.length;i++){ if(DATA[i].id===id){ base = DATA[i]; break; } }
+  if(!base) return null;
+  return S.edits[id] ? Object.assign({}, base, S.edits[id]) : base;
+}
+function isMine(id){ return !!S.users[id]; }
+function isEdited(id){ return !!S.edits[id]; }
+function favCount(){
+  return allItems().filter(function(it){ return S.favs[it.id]; }).length;
+}
+function norm(s){ return String(s==null?"":s).toLowerCase().replace(/\s+/g,""); }
+
+/* ---------------- settings / chrome ---------------- */
+function resolvedTheme(){
+  if(S.settings.theme==="light"||S.settings.theme==="sepia"||S.settings.theme==="dark") return S.settings.theme;
+  return (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "sepia";
+}
+function applySettings(){
+  var root = document.documentElement;
+  root.setAttribute("data-theme", resolvedTheme());
+  root.setAttribute("data-font", S.settings.font||"md");
+  document.body.classList.remove("view-list","view-card","view-col2","view-col3");
+  document.body.classList.add("view-"+(S.settings.view||"col2"));
+  $("#sortSel").value = S.settings.sort||"default";
+  markSeg("#setTheme","data-theme",resolvedTheme());
+  markSeg("#setFont","data-font",S.settings.font);
+  markSeg("#setView","data-view",S.settings.view);
+  markSeg("#setSort","data-sort",S.settings.sort);
+  markSeg("#setSpeed","data-speed",String(S.speed));
+  $$("#viewSwitch button").forEach(function(b){
+    b.classList.toggle("on", b.getAttribute("data-view")===S.settings.view);
+  });
+  $("#pSpeed").textContent = S.speed.toFixed(1)+"x";
+}
+function markSeg(sel, attr, val){
+  $$(sel+" button").forEach(function(b){ b.classList.toggle("on", b.getAttribute(attr)===String(val)); });
+}
+
+/* ---------------- toast ---------------- */
+var toastTimer = null;
+function toast(msg){
+  var t = $("#toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2200);
+}
+
+/* ---------------- filtering ---------------- */
+function sortItems(list){
+  var arr = list.slice();
+  var sort = S.settings.sort||"default";
+  if(sort==="alpha"){
+    arr.sort(function(a,b){ return String(a.author).localeCompare(String(b.author),"ko"); });
+  } else if(sort==="fav"){
+    arr.sort(function(a,b){
+      var fa = S.favs[a.id]?1:0, fb = S.favs[b.id]?1:0;
+      return fb-fa;
+    });
+  }
+  return arr;
+}
+function filteredItems(){
+  var q = norm(S.q);
+  var list = allItems().filter(function(it){
+    if(S.cat==="fav"){ if(!S.favs[it.id]) return false; }
+    else if(S.cat!=="all"){ if(it.cat!==S.cat) return false; }
+    if(!q) return true;
+    var hay = [it.text,it.hanja,it.reading,it.original,it.author,it.authorNote,it.source,it.insight,it.cat,
+      S.memos[it.id]||""].join(" ");
+    return norm(hay).indexOf(q)!==-1;
+  });
+  return sortItems(list);
+}
+
+/* ---------------- chips ---------------- */
+function buildChips(){
+  var items = allItems();
+  var counts = {};
+  items.forEach(function(it){ counts[it.cat] = (counts[it.cat]||0)+1; });
+  var html = chipHTML("all","전체",items.length);
+  html += chipHTML("fav","★ 즐겨찾기",favCount(),"fav");
+  CATS.forEach(function(c){ html += chipHTML(c,c,counts[c]||0); });
+  $("#chips").innerHTML = html;
+}
+function chipHTML(val,label,count,extra){
+  var on = (S.cat===val);
+  return '<button class="chip'+(extra?" "+extra:"")+(on?" on":"")+'" data-cat="'+esc(val)+'" aria-pressed="'+on+'">'
+    + esc(label) + '<b>'+count+'</b></button>';
+}
+
+/* ---------------- card render ---------------- */
+function cardMeta(it){
+  var bits = [];
+  if(isMine(it.id)) bits.push("내가 넣은 글");
+  else if(isEdited(it.id)) bits.push("수정함");
+  return bits;
+}
+function cardHTML(it){
+  var fav = !!S.favs[it.id];
+  var memo = (S.memos[it.id]||"").trim();
+  var longCls = it.text.length>78 ? " long" : "";
+  var h = '';
+  h += '<article class="card'+(fav?" fav":"")+'" data-id="'+esc(it.id)+'" tabindex="0" role="button" aria-label="'+esc(it.author)+" — "+esc(it.text.slice(0,30))+'">';
+  h += '<div class="cardTop"><span class="tag">'+esc(it.cat)+'</span>';
+  if(memo) h += '<span class="memoTag">메모</span>';
+  h += '<button class="favBtn'+(fav?" on":"")+'" data-act="fav" aria-pressed="'+fav+'" aria-label="즐겨찾기">'+(fav?"★":"☆")+'</button></div>';
+  if(it.kind==="i" && it.hanja){
+    h += '<div class="hanja">'+esc(it.hanja)+'</div>';
+    if(it.reading) h += '<div class="reading">'+esc(it.reading)+'</div>';
+  }
+  h += '<p class="quote'+longCls+'">'+esc(it.text)+'</p>';
+  if(it.original) h += '<p class="orig">'+esc(it.original)+'</p>';
+  h += '<p class="who">'+esc(it.author)+'</p>';
+  h += '<p class="src">'+esc(it.source||"")+'</p>';
+  if(it.insight) h += '<p class="insight">'+esc(it.insight)+'</p>';
+  h += '<div class="cardActions">'
+     + '<button data-act="speak" aria-label="낭독">🔊<span class="lbl"> 듣기</span></button>'
+     + '<button data-act="copy" aria-label="복사">⧉<span class="lbl"> 복사</span></button>'
+     + '<button data-act="card" aria-label="카드로 저장">🖼<span class="lbl"> 카드</span></button>'
+     + '<button data-act="open" class="more" aria-label="자세히 보기">···</button>'
+     + '</div>';
+  h += '</article>';
+  return h;
+}
+
+function render(){
+  var list = filteredItems();
+  var grid = $("#grid");
+  if(!list.length){
+    grid.innerHTML = emptyHTML();
+  } else {
+    grid.innerHTML = list.map(cardHTML).join("");
+  }
+  var total = allItems().length;
+  $("#countLbl").innerHTML = "서재 <b>"+total+"</b>편 · 지금 보기 <b>"+list.length+"</b>편";
+  var hint = [];
+  if(S.q) hint.push("‘"+esc(S.q)+"’ 검색");
+  if(S.cat==="fav") hint.push("즐겨찾기만");
+  else if(S.cat!=="all") hint.push(esc(S.cat));
+  $("#filterHint").textContent = hint.join(" · ");
+  buildChips();
+  updateStats();
+}
+
+function emptyHTML(){
+  return '<div class="empty">'
+   + '<div class="em">📜</div>'
+   + '<h3>조건에 맞는 글이 없습니다</h3>'
+   + '<p>검색어를 줄이거나 다른 카테고리를 골라 보세요. 서재에 없는 주제라면 AI 비서에게 부탁해 새 명언을 받을 수 있습니다.</p>'
+   + '<div class="row">'
+   + '<button class="tbtn" id="emptyReset">검색 조건 지우기</button>'
+   + '<button class="tbtn solid" id="emptyGoAI">✨ AI에게 부탁하기</button>'
+   + '</div></div>';
+}
+
+/* ---------------- today ---------------- */
+function pad2(n){ return (n<10?"0":"")+n; }
+function dateKey(d){
+  d = d||new Date();
+  return d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate());
+}
+function hashStr(str){
+  var h = 2166136261;
+  for(var i=0;i<str.length;i++){ h ^= str.charCodeAt(i); h = (h*16777619)>>>0; }
+  return h>>>0;
+}
+function pickTodayItem(){
+  var items = allItems();
+  if(!items.length) return null;
+  var key = dateKey();
+  var savedId = S.todayMap[key];
+  if(savedId){
+    for(var i=0;i<items.length;i++){ if(items[i].id===savedId) return items[i]; }
+  }
+  var h = hashStr(key+"|quotes-library");
+  return items[h % items.length];
+}
+function renderToday(){
+  var it = pickTodayItem();
+  S.todayItem = it;
+  if(!it){
+    $("#todayText").textContent = "서재에 글이 없습니다. 명언을 추가해 보세요.";
+    $("#todayMeta").innerHTML = "";
+    return;
+  }
+  var d = new Date();
+  $("#todayDate").textContent = d.toLocaleDateString("ko-KR",{month:"long",day:"numeric",weekday:"long"});
+  var wm = it.kind==="i" && it.hanja ? it.hanja.slice(0,2) : (it.author||"").slice(0,1);
+  $("#todayWater").textContent = wm;
+  var txt = it.kind==="i" && it.hanja
+    ? it.hanja + " (" + (it.reading||"") + ")"
+    : it.text;
+  $("#todayText").innerHTML = '<span class="mk">“</span>' + esc(txt) + '<span class="mk">”</span>';
+  var meta = '<span class="who">'+esc(it.author)+'</span>';
+  if(it.source) meta += '<span class="src">'+esc(it.source)+'</span>';
+  $("#todayMeta").innerHTML = meta;
+  var fav = !!S.favs[it.id];
+  $("#btnTodayFav").textContent = fav ? "★ 즐겨찾기됨" : "☆ 즐겨찾기";
+  $("#btnTodayFav").classList.toggle("on", fav);
+}
+function newToday(){
+  var items = allItems();
+  if(items.length<2){ toast("서재에 글이 더 있어야 새로 뽑을 수 있어요."); return; }
+  var cur = S.todayItem ? S.todayItem.id : null;
+  var pool = items.filter(function(x){ return x.id!==cur; });
+  var next = pool[Math.floor(Math.random()*pool.length)];
+  S.todayMap[dateKey()] = next.id;
+  lsSet(K.today+dateKey(), next.id);
+  renderToday();
+  toast("오늘의 명언을 새로 골랐습니다.");
+}
+
+/* ---------------- stats ---------------- */
+function updateStats(){
+  var all = allItems().length;
+  $("#statAll").textContent = all;
+  $("#statFav").textContent = favCount();
+  $("#statMine").textContent = Object.keys(S.users).length;
+  var hc = Object.keys(S.hides).filter(function(k){ return S.hides[k]; }).length;
+  $("#hiddenCount").textContent = hc ? "("+hc+")" : "";
+}
+
+/* ---------------- overlays ---------------- */
+var stack = [];
+function openOverlay(el){
+  if(!el) return;
+  if(el.hidden){ el.hidden = false; stack.push(el); }
+  document.body.style.overflow = "hidden";
+}
+function closeOverlay(el){
+  if(!el) return;
+  el.hidden = true;
+  stack = stack.filter(function(x){ return x!==el; });
+  if(!stack.length) document.body.style.overflow = "";
+}
+function closeTop(){
+  if(stack.length) closeOverlay(stack[stack.length-1]);
+}
+$$(".overlay").forEach(function(ov){
+  ov.addEventListener("click", function(e){ if(e.target===ov) closeOverlay(ov); });
+});
+$$("[data-close]").forEach(function(b){
+  b.addEventListener("click", function(){ closeOverlay(b.closest(".overlay")); });
+});
+document.addEventListener("keydown", function(e){
+  if(e.key==="Escape") closeTop();
+});
+
+/* ---------------- favorite / memo / copy ---------------- */
+function setFav(id, on){
+  if(on){ S.favs[id]=true; lsSet(K.fav+id,"1"); }
+  else { delete S.favs[id]; lsDel(K.fav+id); }
+}
+function toggleFav(id){
+  var on = !S.favs[id];
+  var memoBox = $("#memoInput");
+  if(memoBox && !$("#ovDetail").hidden && S.detailId===id) saveMemo(id, memoBox.value);
+  setFav(id,on);
+  toast(on?"즐겨찾기에 담았습니다.":"즐겨찾기에서 뺐습니다.");
+  render(); renderToday();
+  if($("#ovDetail").hidden===false) renderDetail();
+}
+function saveMemo(id, text){
+  var t = String(text||"").trim();
+  if(t){ S.memos[id]=t; lsSet(K.memo+id,t); }
+  else { delete S.memos[id]; lsDel(K.memo+id); }
+}
+function copyPayload(it){
+  var lines = [];
+  if(it.kind==="i" && it.hanja) lines.push(it.hanja+" ("+(it.reading||"")+")");
+  lines.push("“"+it.text+"”");
+  lines.push("— "+it.author+", "+(it.source||""));
+  return lines.join("\n");
+}
+function copyText(text, okMsg){
+  var ok = false;
+  try{
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly","");
+    ta.style.cssText = "position:fixed;top:0;left:0;opacity:0;pointer-events:none";
+    document.body.appendChild(ta);
+    ta.select(); ta.setSelectionRange(0, ta.value.length);
+    ok = document.execCommand("copy");
+    document.body.removeChild(ta);
+  }catch(e){ ok = false; }
+  if(ok) toast(okMsg||"복사했습니다.");
+  else openCopySheet(text);
+}
+function openCopySheet(text){
+  var a = $("#copyArea");
+  if(!a) return;
+  a.value = text;
+  openOverlay($("#ovCopy"));
+  setTimeout(function(){
+    try{ a.focus(); a.select(); a.setSelectionRange(0, a.value.length); }catch(e){}
+  }, 200);
+}
+$("#copySelect").addEventListener("click", function(){
+  var a = $("#copyArea");
+  if(!a) return;
+  try{ a.focus(); a.select(); a.setSelectionRange(0, a.value.length); }catch(e){}
+  try{ if(document.execCommand("copy")) toast("복사했습니다."); }catch(e){}
+});
+
+/* ---------------- detail sheet ---------------- */
+function renderDetail(){
+  var it = getItem(S.detailId);
+  if(!it){ closeOverlay($("#ovDetail")); return; }
+  var fav = !!S.favs[it.id];
+  var memo = S.memos[it.id]||"";
+  var h = "";
+  h += '<div class="dHead"><span class="tag">'+esc(it.cat)+'</span>';
+  if(it.kind==="i") h += '<span class="tag">사자성어</span>';
+  cardMeta(it).forEach(function(m){ h += '<span class="tag">'+esc(m)+'</span>'; });
+  h += '</div>';
+  if(it.kind==="i" && it.hanja) h += '<div class="dHanja">'+esc(it.hanja)+'</div>';
+  if(it.reading) h += '<div class="dReading">'+esc(it.reading)+'</div>';
+  h += '<p class="dQuote">'+esc(it.text)+'</p>';
+  if(it.original) h += '<p class="dOrig">'+esc(it.original)+'</p>';
+  h += '<p class="dAuthor">'+esc(it.author)+'</p>';
+  if(it.authorNote) h += '<p class="dNote">'+esc(it.authorNote)+'</p>';
+  h += '<div class="dBlock"><div class="k">출처</div><p class="v srcv">'+esc(it.source||"출처 미기재")+'</p></div>';
+  if(it.insight){
+    h += '<div class="dBlock"><div class="k">해설 · 실천 인사이트</div><p class="v">'+esc(it.insight)+'</p></div>';
+  }
+  h += '<div class="dBlock"><div class="k">나만의 메모</div><div class="memoArea">'
+     + '<textarea id="memoInput" maxlength="500" placeholder="이 구절에서 떠오른 생각, 오늘 적용해 볼 일을 적어 두세요.">'+esc(memo)+'</textarea>'
+     + '<div class="row"><button class="miniBtn pri" id="memoSave">메모 저장</button>'
+     + '<span class="dNote" id="memoState">'+(memo?"저장된 메모가 있습니다.":"입력하면 자동으로 저장됩니다.")+'</span></div>'
+     + '</div></div>';
+  h += '<div class="dActions">'
+     + '<button data-dact="speak"><span class="em">🔊</span>낭독</button>'
+     + '<button data-dact="copy"><span class="em">⧉</span>복사</button>'
+     + '<button data-dact="card"><span class="em">🖼</span>카드</button>'
+     + '<button data-dact="fav" class="'+(fav?"on":"")+'"><span class="em">'+(fav?"★":"☆")+'</span>즐겨찾기</button>'
+     + '<button data-dact="edit"><span class="em">✎</span>수정</button>'
+     + '<button data-dact="del"><span class="em">🗑</span>삭제</button>'
+     + '</div>';
+  if(isEdited(it.id) && !isMine(it.id)){
+    h += '<button class="miniBtn" data-dact="revert" style="width:100%;margin-top:10px">원래 글로 되돌리기</button>';
+  }
+  $("#detailBody").innerHTML = h;
+  $("#dTitle").textContent = it.kind==="i" ? "사자성어" : "명언";
+  wireMemo(it.id);
+}
+function wireMemo(id){
+  var ta = $("#memoInput"); if(!ta) return;
+  var t = null;
+  ta.addEventListener("input", function(){
+    clearTimeout(t);
+    $("#memoState").textContent = "저장 중…";
+    t = setTimeout(function(){
+      saveMemo(id, ta.value);
+      $("#memoState").textContent = ta.value.trim() ? "저장했습니다." : "메모를 비웠습니다.";
+      render();
+    }, 650);
+  });
+  var btn = $("#memoSave");
+  if(btn) btn.addEventListener("click", function(){
+    clearTimeout(t);
+    saveMemo(id, ta.value);
+    $("#memoState").textContent = ta.value.trim() ? "저장했습니다." : "메모를 비웠습니다.";
+    toast("메모를 저장했습니다.");
+    render();
+  });
+}
+function openDetail(id){
+  S.detailId = id;
+  renderDetail();
+  openOverlay($("#ovDetail"));
+  var sc = $(".sheetScroll", $("#ovDetail")); if(sc) sc.scrollTop = 0;
+}
+$("#detailBody").addEventListener("click", function(e){
+  var b = e.target.closest("button[data-dact]");
+  if(!b) return;
+  var act = b.getAttribute("data-dact");
+  var it = getItem(S.detailId);
+  if(!it) return;
+  if(act==="speak") readOne(it);
+  else if(act==="copy") copyText(copyPayload(it), "명언을 복사했습니다.");
+  else if(act==="card"){ openCard(it); }
+  else if(act==="fav") toggleFav(it.id);
+  else if(act==="edit") openForm(isMine(it.id)?"edit-user":"edit-base", it.id);
+  else if(act==="del") deleteItem(it);
+  else if(act==="revert") revertEdit(it);
+});
+
+function revertEdit(it){
+  askConfirm("원래 글로 되돌릴까요?", "내가 고친 내용을 지우고 서재에 처음 들어 있던 문장으로 돌아갑니다.", "되돌리기", false, function(){
+    delete S.edits[it.id];
+    lsDel(K.edit+it.id);
+    render(); renderToday(); renderDetail();
+    toast("원래 글로 되돌렸습니다.");
+  });
+}
+
+function deleteItem(it){
+  var mine = isMine(it.id);
+  askConfirm(
+    mine ? "이 글을 지울까요?" : "서재에서 숨길까요?",
+    mine ? "직접 넣은 글이 서재에서 완전히 지워집니다. 되돌릴 수 없습니다."
+         : "기본 명언은 지워지지 않고 서재에서만 숨겨집니다. 설정에서 언제든 되돌릴 수 있습니다.",
+    mine ? "지우기" : "숨기기",
+    true,
+    function(){
+      if(mine){
+        delete S.users[it.id];
+        lsDel(K.user+it.id);
+        delete S.favs[it.id]; lsDel(K.fav+it.id);
+        delete S.memos[it.id]; lsDel(K.memo+it.id);
+        lsDel(K.edit+it.id);
+        toast("글을 지웠습니다.");
+      } else {
+        S.hides[it.id] = true;
+        lsSet(K.hide+it.id,"1");
+        toast("서재에서 숨겼습니다. 설정에서 되돌릴 수 있어요.");
+      }
+      closeOverlay($("#ovDetail"));
+      render(); renderToday();
+    }
+  );
+}
+
+/* ---------------- confirm ---------------- */
+var confirmCb = null;
+function askConfirm(title, msg, yesLabel, danger, cb){
+  $("#cfTitle").textContent = title;
+  $("#cfMsg").textContent = msg;
+  $("#cfYes").textContent = yesLabel||"확인";
+  $("#cfYes").classList.toggle("danger", !!danger);
+  confirmCb = cb||null;
+  openOverlay($("#ovConfirm"));
+}
+$("#cfNo").addEventListener("click", function(){ confirmCb=null; closeOverlay($("#ovConfirm")); });
+$("#cfYes").addEventListener("click", function(){
+  var cb = confirmCb; confirmCb = null;
+  closeOverlay($("#ovConfirm"));
+  if(cb) cb();
+});
+
+/* ---------------- form ---------------- */
+function openForm(mode, id){
+  S.formMode = mode||"new";
+  S.formId = id||null;
+  var it = id ? getItem(id) : null;
+  var f = $("#itemForm");
+  f.reset();
+  $("#formErr").classList.remove("show");
+  var kind = (it && it.kind) || "q";
+  S.formKind = kind;
+  setFormKind(kind);
+  $("#fCat").value = (it && it.cat) || (kind==="i" ? "사자성어" : "동양고전");
+  $("#fAuthor").value = (it && it.author) || "";
+  $("#fAuthorNote").value = (it && it.authorNote) || "";
+  $("#fHanja").value = (it && it.hanja) || "";
+  $("#fReading").value = (it && it.reading) || "";
+  $("#fText").value = (it && it.text) || "";
+  $("#fOriginal").value = (it && it.original) || "";
+  $("#fSource").value = (it && it.source) || "";
+  $("#fInsight").value = (it && it.insight) || "";
+  $("#formTitle").textContent = mode==="new" ? "새 명언 등록" : "명언 수정";
+  $("#formSave").textContent = mode==="new" ? "서재에 넣기" : "수정 저장";
+  openOverlay($("#ovForm"));
+  setTimeout(function(){ $("#fText").focus(); }, 220);
+}
+function setFormKind(kind){
+  S.formKind = kind;
+  $$("#kindRow button").forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-kind")===kind); });
+  $("#hanjaFields").hidden = (kind!=="i");
+  if(kind==="i" && $("#fCat").value!=="사자성어") $("#fCat").value = "사자성어";
+}
+$("#kindRow").addEventListener("click", function(e){
+  var b = e.target.closest("button[data-kind]");
+  if(b) setFormKind(b.getAttribute("data-kind"));
+});
+$("#itemForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  var err = $("#formErr");
+  var item = {
+    id: S.formId || ("u"+Date.now().toString(36)+Math.floor(Math.random()*99)),
+    cat: $("#fCat").value,
+    kind: S.formKind,
+    text: $("#fText").value.trim(),
+    hanja: $("#fHanja").value.trim(),
+    reading: $("#fReading").value.trim(),
+    original: $("#fOriginal").value.trim(),
+    author: $("#fAuthor").value.trim(),
+    authorNote: $("#fAuthorNote").value.trim(),
+    source: $("#fSource").value.trim(),
+    insight: $("#fInsight").value.trim()
+  };
+  var problems = [];
+  if(!item.author) problems.push("인물(이름)을 적어 주세요.");
+  if(!item.text) problems.push("본문 또는 속뜻을 적어 주세요.");
+  if(item.kind==="i" && !item.hanja) problems.push("사자성어는 한자를 적어 주세요.");
+  if(problems.length){
+    err.textContent = problems.join(" ");
+    err.classList.add("show");
+    err.scrollIntoView({block:"nearest", behavior:"smooth"});
+    return;
+  }
+  err.classList.remove("show");
+  if(S.formMode==="new"){
+    var tombstones = Object.keys(S.hides).filter(function(k){ return S.hides[k]; });
+    if(tombstones.indexOf(item.id)!==-1) delete S.hides[item.id];
+    S.users[item.id] = item;
+    lsSet(K.user+item.id, JSON.stringify(item));
+    toast("서재에 새 글을 넣었습니다.");
+  } else if(S.formMode==="edit-user"){
+    S.users[item.id] = item;
+    lsSet(K.user+item.id, JSON.stringify(item));
+    toast("수정했습니다.");
+  } else {
+    S.edits[item.id] = item;
+    lsSet(K.edit+item.id, JSON.stringify(item));
+    toast("수정했습니다. 원래 글은 그대로 남아 있습니다.");
+  }
+  closeOverlay($("#ovForm"));
+  render(); renderToday();
+  if(!$("#ovDetail").hidden){ S.detailId = item.id; renderDetail(); }
+});
+
+/* ---------------- read aloud ---------------- */
+function loadVoices(){
+  if(!tts.supported) return;
+  try{
+    var vs = speechSynthesis.getVoices()||[];
+    var ko = vs.filter(function(v){ return /^ko/i.test(v.lang||""); });
+    ko.sort(function(a,b){ return (b.localService?1:0)-(a.localService?1:0); });
+    tts.voice = ko[0]||null;
+  }catch(e){}
+}
+function speechText(it){
+  var parts = [];
+  var clean = function(s){ return String(s||"").replace(/[『』「」\[\]()（）\u2014·"“”]/g," ").replace(/\s+/g," ").trim().replace(/[\.!?。]+$/,""); };
+  if(it.kind==="i" && it.hanja){
+    parts.push(clean(it.hanja));
+    if(it.reading) parts.push(clean(it.reading));
+  }
+  parts.push(clean(it.text));
+  parts.push(clean(it.author));
+  if(it.source) parts.push(clean(it.source));
+  if(it.insight) parts.push(clean(it.insight));
+  return parts.filter(Boolean).join(". ") + ".";
+}
+function cancelSpeech(){
+  if(tts.cur){ tts.cur.__dead = true; tts.cur = null; }
+  if(tts.supported){ try{ speechSynthesis.cancel(); }catch(e){} }
+}
+function playItem(it, onDone){
+  if(!tts.supported){ toast("이 기기에서는 읽어주기를 지원하지 않습니다."); return false; }
+  cancelSpeech();
+  var u;
+  try{ u = new SpeechSynthesisUtterance(speechText(it)); }
+  catch(e){ toast("읽어주기를 시작할 수 없습니다."); return false; }
+  u.lang = "ko-KR";
+  if(tts.voice) u.voice = tts.voice;
+  u.rate = S.speed; u.pitch = 1; u.volume = 1;
+  u.__dead = false;
+  u.onend = function(){ if(u.__dead) return; tts.cur = null; if(onDone) onDone(false); };
+  u.onerror = function(ev){
+    if(u.__dead) return;
+    var er = ev && ev.error;
+    if(er==="interrupted"||er==="canceled") return;
+    tts.cur = null;
+    toast("읽어주기를 재생하지 못했습니다. 기기의 음성 설정을 확인해 주세요.");
+    if(onDone) onDone(true);
+  };
+  tts.cur = u;
+  setTimeout(function(){
+    if(u.__dead) return;
+    try{ speechSynthesis.speak(u); }
+    catch(e){ toast("읽어주기를 시작할 수 없습니다."); if(onDone) onDone(true); }
+  }, 90);
+  return true;
+}
+function readOne(it){
+  if(S.player.playing) stopPlayer(false);
+  playItem(it, null);
+  toast("낭독을 시작합니다. ("+S.speed.toFixed(1)+"x)");
+}
+
+/* player */
+function updatePlayerUI(){
+  var id = S.player.queue[S.player.idx];
+  var it = id ? getItem(id) : null;
+  $("#pLabel").textContent = S.player.label + " " + (S.player.idx+1) + " / " + S.player.queue.length;
+  $("#pTitle").textContent = it ? (it.author + " — " + it.text.slice(0,34) + (it.text.length>34?"…":"")) : "—";
+  $("#pPlay").textContent = S.player.playing ? "⏸" : "▶";
+  $("#pSpeed").textContent = S.speed.toFixed(1)+"x";
+}
+function speakCurrent(){
+  if(!S.player.playing) return;
+  var id = S.player.queue[S.player.idx];
+  if(!id){ stopPlayer(true); return; }
+  var it = getItem(id);
+  if(!it){ S.player.idx++; speakCurrent(); return; }
+  updatePlayerUI();
+  playItem(it, function(err){
+    if(err){ stopPlayer(false); return; }
+    if(!S.player.playing) return;
+    if(S.player.idx >= S.player.queue.length-1){ stopPlayer(true); return; }
+    S.player.idx++;
+    speakCurrent();
+  });
+}
+function startPlaylist(source){
+  if(!tts.supported){ toast("이 기기에서는 읽어주기를 지원하지 않습니다."); return; }
+  var list;
+  if(source==="fav"){
+    list = allItems().filter(function(it){ return S.favs[it.id]; });
+  } else {
+    list = filteredItems();
+  }
+  if(!list.length){ toast(source==="fav"?"즐겨찾기한 글이 없습니다.":"지금 목록에 읽을 글이 없습니다."); return; }
+  S.player.queue = list.map(function(it){ return it.id; });
+  S.player.idx = 0;
+  S.player.playing = true;
+  S.player.source = source;
+  S.player.label = source==="fav" ? "즐겨찾기 듣기" : "연속 듣기";
+  document.body.classList.add("hasPlayer");
+  $("#player").classList.remove("hide");
+  updatePlayerUI();
+  speakCurrent();
+}
+function stopPlayer(completed){
+  S.player.playing = false;
+  cancelSpeech();
+  document.body.classList.remove("hasPlayer");
+  $("#player").classList.add("hide");
+  if(completed) toast("연속 듣기를 마쳤습니다.");
+}
+function togglePause(){
+  if(!tts.supported) return;
+  if(S.player.playing){
+    try{ speechSynthesis.pause(); }catch(e){}
+    S.player.playing = false;
+  } else {
+    S.player.playing = true;
+    try{ speechSynthesis.resume(); }catch(e){}
+    if(!speechSynthesis.speaking) speakCurrent();
+  }
+  updatePlayerUI();
+}
+$("#pPlay").addEventListener("click", togglePause);
+$("#pPrev").addEventListener("click", function(){
+  if(S.player.idx>0) S.player.idx--;
+  S.player.playing = true; speakCurrent();
+});
+$("#pNext").addEventListener("click", function(){
+  if(S.player.idx < S.player.queue.length-1) S.player.idx++;
+  else S.player.idx = 0;
+  S.player.playing = true; speakCurrent();
+});
+$("#pStop").addEventListener("click", function(){ stopPlayer(false); });
+$("#pSpeed").addEventListener("click", function(){
+  S.speed = S.speed===0.8 ? 1 : (S.speed===1 ? 1.2 : 0.8);
+  lsSet(K.speed, String(S.speed));
+  applySettings();
+  if(S.player.playing){ speakCurrent(); }
+  else toast("낭독 속도 "+S.speed.toFixed(1)+"배");
+});
+
+/* ---------------- card image ---------------- */
+var CARD_STYLES = {
+  hanji:{bg1:"#f8efd9",bg2:"#ead9b9",ink:"#3a2c1d",sub:"#816a4c",accent:"#8a5a2b",
+         line:"rgba(150,120,70,.45)",moon:"rgba(178,138,74,.20)",ridge:"rgba(126,97,60,.16)",
+         seal:"#a4402f",vig:"rgba(120,90,40,.16)",light:true},
+  muk:{bg1:"#f8f8f5",bg2:"#e7e7e1",ink:"#22252a",sub:"#6c7278",accent:"#3f4652",
+       line:"rgba(80,88,100,.32)",moon:"rgba(70,80,95,.10)",ridge:"rgba(60,66,76,.15)",
+       seal:"#8f3a33",vig:"rgba(60,66,76,.12)",light:true},
+  bam:{bg1:"#21252b",bg2:"#131518",ink:"#f1ece2",sub:"#a49d92",accent:"#d8a869",
+       line:"rgba(216,168,105,.34)",moon:"rgba(216,168,105,.14)",ridge:"rgba(216,168,105,.10)",
+       seal:"#c05a45",vig:"rgba(0,0,0,.45)",light:false}
+};
+function canvasWrap(ctx, text, maxW){
+  var lines = [], line = "";
+  var words = String(text).split(/\s+/);
+  for(var i=0;i<words.length;i++){
+    var w = words[i];
+    if(ctx.measureText(w).width > maxW && w.length>1){
+      if(line){ lines.push(line); line=""; }
+      var buf = "";
+      for(var j=0;j<w.length;j++){
+        if(ctx.measureText(buf+w[j]).width > maxW && buf){ lines.push(buf); buf = w[j]; }
+        else buf += w[j];
+      }
+      line = buf;
+      continue;
+    }
+    var t = line ? line+" "+w : w;
+    if(ctx.measureText(t).width <= maxW || !line) line = t;
+    else { lines.push(line); line = w; }
+  }
+  if(line) lines.push(line);
+  return lines;
+}
+function drawCard(it, style){
+  var P = CARD_STYLES[style]||CARD_STYLES.hanji;
+  var W = 1080, H = 1350;
+  var c = document.createElement("canvas");
+  c.width = W; c.height = H;
+  var ctx = c.getContext("2d");
+  var serif = 'Georgia, "Nanum Myeongjo", "Apple SD Gothic Neo", "Malgun Gothic", serif';
+  var sans = '"Apple SD Gothic Neo", "Malgun Gothic", Pretendard, sans-serif';
+
+  var g = ctx.createLinearGradient(0,0,W*0.65,H);
+  g.addColorStop(0,P.bg1); g.addColorStop(1,P.bg2);
+  ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+
+  for(var i=0;i<2400;i++){
+    var x = Math.random()*W, y = Math.random()*H, a = Math.random()*0.05;
+    ctx.fillStyle = P.light ? "rgba(110,85,50,"+a.toFixed(3)+")" : "rgba(255,245,225,"+a.toFixed(3)+")";
+    ctx.fillRect(x,y,1+Math.random()*2,1+Math.random()*2);
+  }
+
+  var rg = ctx.createRadialGradient(W*0.5,H*0.3,100,W*0.5,H*0.5,H*0.86);
+  rg.addColorStop(0,"rgba(0,0,0,0)"); rg.addColorStop(1,P.vig);
+  ctx.fillStyle = rg; ctx.fillRect(0,0,W,H);
+
+  ctx.beginPath(); ctx.arc(W*0.80,H*0.15,130,0,Math.PI*2);
+  ctx.fillStyle = P.moon; ctx.fill();
+
+  (function ridges(){
+    function ridge(y0, amp, color, yShift){
+      ctx.beginPath(); ctx.moveTo(-20,H+20); ctx.lineTo(-20,y0);
+      var steps = 5;
+      for(var s=1;s<=steps;s++){
+        var px = (W+40)/steps*s-20;
+        var py = y0 - Math.sin(s*1.6+1.2)*amp - (s%2 ? amp*0.75 : 0);
+        ctx.quadraticCurveTo(px-(W+40)/steps*0.5, py-amp*0.9, px, py);
+      }
+      ctx.lineTo(W+20,H+20); ctx.closePath();
+      ctx.fillStyle = color; ctx.fill();
+    }
+    ridge(H*0.80, 52, P.ridge, 0);
+    ridge(H*0.90, 38, P.ridge, 0);
+  })();
+
+  ctx.strokeStyle = P.line; ctx.lineWidth = 1.4;
+  ctx.strokeRect(48.5,48.5,W-97,H-97);
+  ctx.globalAlpha = 0.55;
+  ctx.strokeRect(60.5,60.5,W-121,H-121);
+  ctx.globalAlpha = 1;
+
+  ctx.textBaseline = "alphabetic";
+  ctx.fillStyle = P.sub;
+  ctx.font = "500 26px "+sans;
+  ctx.textAlign = "left";
+  ctx.fillText(it.cat, 104, 156);
+  ctx.textAlign = "right";
+  var d = new Date();
+  ctx.fillText(d.getFullYear()+". "+pad2(d.getMonth()+1)+". "+pad2(d.getDate()), W-104, 156);
+
+  var quoteTop = 300;
+  if(it.kind==="i" && it.hanja){
+    ctx.textAlign = "center";
+    ctx.fillStyle = P.ink;
+    ctx.font = "800 86px "+serif;
+    try{ ctx.letterSpacing = "14px"; }catch(e){}
+    ctx.fillText(it.hanja, W/2, 400);
+    try{ ctx.letterSpacing = "10px"; }catch(e){}
+    if(it.reading){
+      ctx.fillStyle = P.accent;
+      ctx.font = "700 34px "+sans;
+      ctx.fillText(it.reading, W/2, 458);
+    }
+    try{ ctx.letterSpacing = "0px"; }catch(e){}
+    quoteTop = 530;
+  }
+
+  ctx.textAlign = "left";
+  ctx.fillStyle = P.accent;
+  ctx.globalAlpha = 0.14;
+  ctx.font = "700 160px "+serif;
+  ctx.fillText("“", 84, quoteTop+26);
+  ctx.globalAlpha = 1;
+
+  var maxW = W-208;
+  var areaH = H-380-quoteTop;
+  var sizes = [76,70,64,58,52,46,41,37,33,30,27];
+  var chosen = {size:30, lines:[]};
+  for(var si=0; si<sizes.length; si++){
+    var size = sizes[si];
+    ctx.font = "600 "+size+"px "+serif;
+    var lines = canvasWrap(ctx, it.text, maxW);
+    if(lines.length*size*1.66 <= areaH){ chosen = {size:size, lines:lines}; break; }
+    if(si===sizes.length-1) chosen = {size:size, lines:lines};
+  }
+  ctx.fillStyle = P.ink;
+  ctx.font = "600 "+chosen.size+"px "+serif;
+  var lh = chosen.size*1.66;
+  var startY = quoteTop + chosen.size*1.15 + 26;
+  chosen.lines.forEach(function(line, idx){
+    ctx.fillText(line, 108, startY + idx*lh);
+  });
+
+  var afterY = startY + (chosen.lines.length-1)*lh;
+
+  if(it.original && chosen.size >= 37){
+    ctx.fillStyle = P.sub;
+    ctx.font = "italic 26px "+serif;
+    var ol = canvasWrap(ctx, it.original, maxW).slice(0,2);
+    ol.forEach(function(line, idx){ ctx.fillText(line, 108, afterY + 46 + idx*38); });
+    afterY += 46 + ol.length*38;
+  }
+
+  var authorY = Math.max(afterY + 92, H-330);
+  ctx.textAlign = "right";
+  ctx.fillStyle = P.ink;
+  ctx.font = "700 40px "+sans;
+  ctx.fillText("— "+it.author, W-108, authorY);
+
+  ctx.fillStyle = P.sub;
+  ctx.font = "400 26px "+sans;
+  var srcLines = it.source ? canvasWrap(ctx, it.source, W-320).slice(0,2) : [];
+  srcLines.forEach(function(line, idx){ ctx.fillText(line, W-108, authorY+42+idx*34); });
+
+  var sealY = Math.min(authorY+70, H-190);
+  ctx.fillStyle = P.seal;
+  ctx.globalAlpha = 0.9;
+  ctx.beginPath();
+  if(ctx.roundRect) ctx.roundRect(W-196, sealY-58, 88, 88, 10);
+  else ctx.rect(W-196, sealY-58, 88, 88);
+  ctx.fill();
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = "#fdf6e8";
+  ctx.font = "800 44px "+serif;
+  ctx.textAlign = "center";
+  ctx.fillText(String(it.author||"").slice(0,1), W-152, sealY+2);
+
+  ctx.strokeStyle = P.line; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(104,H-128); ctx.lineTo(W-104,H-128); ctx.stroke();
+  ctx.textAlign = "left";
+  ctx.fillStyle = P.accent;
+  ctx.font = "700 28px "+sans;
+  ctx.fillText("명언 · 명사 서재", 104, H-82);
+  ctx.textAlign = "right";
+  ctx.fillStyle = P.sub;
+  ctx.font = "400 22px "+sans;
+  ctx.fillText("출처를 밝힌 서재", W-104, H-82);
+
+  return c;
+}
+function openCard(it){
+  S.cardItem = it;
+  var theme = resolvedTheme();
+  S.cardStyle = theme==="dark" ? "bam" : (theme==="light" ? "muk" : "hanji");
+  markSeg("#cardStyles","data-style",S.cardStyle);
+  openOverlay($("#ovCard"));
+  buildCardImage();
+}
+function buildCardImage(){
+  if(!S.cardItem) return;
+  var it = S.cardItem;
+  var c;
+  try{ c = drawCard(it, S.cardStyle); }
+  catch(e){ toast("카드 이미지를 만들지 못했습니다."); return; }
+  var done = function(blob){
+    if(!blob){ toast("카드 이미지를 만들지 못했습니다."); return; }
+    if(S.cardUrl) { try{ URL.revokeObjectURL(S.cardUrl); }catch(e){} }
+    S.cardUrl = URL.createObjectURL(blob);
+    $("#cardImg").src = S.cardUrl;
+    var a = $("#cardDl");
+    a.href = S.cardUrl;
+    a.download = "명언카드_"+String(it.author||"서재").replace(/[\\/:*?"<>|]/g,"")+".png";
+    a.setAttribute("download", a.download);
+  };
+  if(c.toBlob) c.toBlob(done, "image/png");
+  else {
+    try{
+      var data = c.toDataURL("image/png");
+      $("#cardImg").src = data;
+      var a2 = $("#cardDl"); a2.href = data; a2.download = "명언카드.png";
+    }catch(e){ toast("카드 이미지를 만들지 못했습니다."); }
+  }
+}
+$("#cardStyles").addEventListener("click", function(e){
+  var b = e.target.closest("button[data-style]");
+  if(!b) return;
+  S.cardStyle = b.getAttribute("data-style");
+  markSeg("#cardStyles","data-style",S.cardStyle);
+  buildCardImage();
+});
+$("#cardDl").addEventListener("click", function(){
+  setTimeout(function(){ toast("이미지를 저장합니다. 저장 위치를 확인해 주세요."); }, 400);
+});
+
+/* ---------------- settings ---------------- */
+function openSettings(){
+  applySettings();
+  updateStats();
+  $("#ttsNote").textContent = tts.supported
+    ? "이 기기의 한국어 음성(ko-KR)으로 읽어 줍니다. 소리가 나지 않으면 기기 설정에서 음성 합성을 켜 주세요."
+    : "이 브라우저는 읽어주기(음성 합성)를 지원하지 않습니다. 글자로 감상해 주세요.";
+  openOverlay($("#ovSettings"));
+}
+$("#btnSettings").addEventListener("click", openSettings);
+$("#btnAdd").addEventListener("click", function(){ openForm("new"); });
+$("#btnTheme").addEventListener("click", function(){
+  var order = ["sepia","light","dark"];
+  var cur = resolvedTheme();
+  var next = order[(order.indexOf(cur)+1)%order.length];
+  S.settings.theme = next;
+  persistSettings(); applySettings();
+  toast(next==="sepia"?"한지 세피아 테마":(next==="light"?"라이트 테마":"다크 테마"));
+});
+
+$("#setTheme").addEventListener("click", function(e){
+  var b = e.target.closest("button[data-theme]"); if(!b) return;
+  S.settings.theme = b.getAttribute("data-theme");
+  persistSettings(); applySettings();
+});
+$("#setFont").addEventListener("click", function(e){
+  var b = e.target.closest("button[data-font]"); if(!b) return;
+  S.settings.font = b.getAttribute("data-font");
+  persistSettings(); applySettings();
+});
+$("#setView").addEventListener("click", function(e){
+  var b = e.target.closest("button[data-view]"); if(!b) return;
+  S.settings.view = b.getAttribute("data-view");
+  persistSettings(); applySettings();
+});
+$("#setSort").addEventListener("click", function(e){
+  var b = e.target.closest("button[data-sort]"); if(!b) return;
+  S.settings.sort = b.getAttribute("data-sort");
+  persistSettings(); applySettings(); render();
+});
+$("#setSpeed").addEventListener("click", function(e){
+  var b = e.target.closest("button[data-speed]"); if(!b) return;
+  S.speed = parseFloat(b.getAttribute("data-speed"));
+  lsSet(K.speed, String(S.speed));
+  applySettings();
+  if(S.player.playing) speakCurrent();
+});
+$("#btnRestoreHidden").addEventListener("click", function(){
+  var ids = Object.keys(S.hides).filter(function(k){ return S.hides[k]; });
+  if(!ids.length){ toast("숨긴 글이 없습니다."); return; }
+  askConfirm("숨긴 글을 되돌릴까요?", ids.length+"편의 글을 서재에 다시 보이게 합니다.", "되돌리기", false, function(){
+    ids.forEach(function(id){ delete S.hides[id]; lsDel(K.hide+id); });
+    render(); renderToday(); updateStats();
+    toast(ids.length+"편을 되돌렸습니다.");
+  });
+});
+
+/* ---------------- main controls ---------------- */
+$("#viewSwitch").addEventListener("click", function(e){
+  var b = e.target.closest("button[data-view]"); if(!b) return;
+  S.settings.view = b.getAttribute("data-view");
+  persistSettings(); applySettings();
+  render();
+});
+$("#sortSel").addEventListener("change", function(){
+  S.settings.sort = this.value;
+  persistSettings(); applySettings(); render();
+});
+var searchTimer = null;
+$("#search").addEventListener("input", function(){
+  var v = this.value;
+  $("#searchClear").classList.toggle("show", !!v);
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(function(){ S.q = v.trim(); render(); }, 130);
+});
+$("#searchClear").addEventListener("click", function(){
+  $("#search").value = ""; S.q = ""; $("#searchClear").classList.remove("show"); render();
+  $("#search").focus();
+});
+$("#chips").addEventListener("click", function(e){
+  var b = e.target.closest("button[data-cat]"); if(!b) return;
+  S.cat = b.getAttribute("data-cat");
+  render();
+});
+$("#grid").addEventListener("click", function(e){
+  var btn = e.target.closest("button[data-act]");
+  var card = e.target.closest(".card");
+  if(!card) return;
+  var id = card.getAttribute("data-id");
+  if(btn){
+    e.stopPropagation();
+    var act = btn.getAttribute("data-act");
+    if(act==="fav") toggleFav(id);
+    else if(act==="copy"){ var it=getItem(id); if(it) copyText(copyPayload(it), "명언을 복사했습니다."); }
+    else if(act==="card"){ var it2=getItem(id); if(it2) openCard(it2); }
+    else if(act==="speak"){ var it3=getItem(id); if(it3) readOne(it3); }
+    else if(act==="open") openDetail(id);
+    return;
+  }
+  openDetail(id);
+});
+$("#grid").addEventListener("keydown", function(e){
+  if(e.key!=="Enter" && e.key!==" ") return;
+  var card = e.target.closest(".card"); if(!card) return;
+  e.preventDefault();
+  openDetail(card.getAttribute("data-id"));
+});
+$("#grid").addEventListener("click", function(e){
+  if(e.target.id==="emptyReset"){
+    S.q=""; S.cat="all"; $("#search").value=""; $("#searchClear").classList.remove("show"); render();
+  } else if(e.target.id==="emptyGoAI"){
+    var el = $(".aiPanel"); if(el) el.scrollIntoView({behavior:"smooth", block:"center"});
+  }
+}, true);
+
+$("#btnNewToday").addEventListener("click", newToday);
+$("#btnTodaySpeak").addEventListener("click", function(){ if(S.todayItem) readOne(S.todayItem); });
+$("#btnTodayCopy").addEventListener("click", function(){ if(S.todayItem) copyText(copyPayload(S.todayItem),"오늘의 명언을 복사했습니다."); });
+$("#btnTodayFav").addEventListener("click", function(){ if(S.todayItem) toggleFav(S.todayItem.id); });
+$("#btnTodayCard").addEventListener("click", function(){ if(S.todayItem) openCard(S.todayItem); });
+$("#btnListenAll").addEventListener("click", function(){ startPlaylist("all"); });
+$("#btnListenFav").addEventListener("click", function(){ startPlaylist("fav"); });
+$("#todayText").addEventListener("click", function(){ if(S.todayItem) openDetail(S.todayItem.id); });
+
+/* AI request topic */
+$("#btnSaveTopic").addEventListener("click", function(){
+  var v = $("#customTopic").value.trim();
+  if(!v){ toast("주제를 먼저 적어 주세요."); return; }
+  lsSet(K.topic, v);
+  S.topic = v;
+  $("#savedHint").textContent = "저장했습니다: ‘"+v+"’ — 아래의 ✨ 내가 적은 주제로 요청을 눌러 주세요.";
+  $("#savedHint").classList.add("show");
+  $("#myRequestNote").hidden = false;
+  $("#myRequestNote").textContent = "AI 비서가 참고할 내 주제: "+v;
+  toast("주제를 서재에 저장했습니다.");
+});
+$("#customTopic").addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); $("#btnSaveTopic").click(); } });
+
+/* ---------------- init ---------------- */
+function init(){
+  loadStorage();
+  if(lsGet(K.set)===null && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches){
+    S.settings.theme = "dark";
+  }
+  applySettings();
+  render();
+  renderToday();
+  updateStats();
+  if(S.topic){
+    $("#customTopic").value = S.topic;
+    $("#myRequestNote").hidden = false;
+    $("#myRequestNote").textContent = "AI 비서가 참고할 내 주제: "+S.topic;
+    $("#savedHint").textContent = "저장된 주제: ‘"+S.topic+"’";
+    $("#savedHint").classList.add("show");
+  }
+  if(tts.supported){
+    loadVoices();
+    if(speechSynthesis.addEventListener) speechSynthesis.addEventListener("voiceschanged", loadVoices);
+    else speechSynthesis.onvoiceschanged = loadVoices;
+  }
+  window.addEventListener("pagehide", function(){ cancelSpeech(); });
+}
+init();
+
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,675 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>🏆 이벤트 현황판</title>
+<style>
+  :root{
+    --bg:#f4f4f2;
+    --card:#ffffff;
+    --line:rgba(20,20,20,.08);
+    --line-strong:rgba(20,20,20,.13);
+    --text:#141518;
+    --muted:#85857f;
+    --muted-2:#a3a39c;
+    --ink:#141518;
+    --amber:#a8761a;
+    --amber-bg:rgba(196,140,26,.13);
+    --orange:#b25f22;
+    --blue:#2f62b8;
+    --green:#1a7f52;
+    --green-bg:rgba(26,127,82,.13);
+    --gray-bg:rgba(20,20,20,.06);
+    --shadow:none;
+    --radius:18px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#101113;
+      --card:#1a1b1e;
+      --line:rgba(255,255,255,.09);
+      --line-strong:rgba(255,255,255,.16);
+      --text:#f1f1ee;
+      --muted:#9a9a94;
+      --muted-2:#71716c;
+      --ink:#f1f1ee;
+      --amber:#e0ad55;
+      --amber-bg:rgba(224,173,85,.16);
+      --orange:#e08a4e;
+      --blue:#7ea6ec;
+      --green:#5ecb9a;
+      --green-bg:rgba(94,203,154,.15);
+      --gray-bg:rgba(255,255,255,.08);
+    }
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+    font-size:15px;
+    line-height:1.5;
+    word-break:keep-all;
+    overflow-wrap:break-word;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:calc(36px + env(safe-area-inset-bottom));
+  }
+  .wrap{
+    max-width:640px;
+    margin:0 auto;
+    padding:calc(14px + env(safe-area-inset-top)) 16px 0;
+  }
+  /* ── header ── */
+  .hd{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0 16px}
+  .hd-left{display:flex;align-items:center;gap:12px;min-width:0}
+  .hd-icon{
+    flex:0 0 auto;width:48px;height:48px;border-radius:15px;
+    display:grid;place-items:center;font-size:24px;line-height:1;
+    background:linear-gradient(160deg,#fdf3dc,#f6e7c4);
+    border:1px solid rgba(168,118,26,.18);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.7);
+  }
+  @media (prefers-color-scheme: dark){
+    .hd-icon{background:linear-gradient(160deg,#3a2f1c,#2b2417);border-color:rgba(224,173,85,.24);box-shadow:none}
+  }
+  h1{font-size:19px;line-height:1.25;font-weight:700;letter-spacing:-.02em;margin:0;color:var(--ink)}
+  .hd-sub{font-size:12.5px;color:var(--muted);margin:3px 0 0;letter-spacing:-.01em}
+  .refresh{
+    flex:0 0 auto;width:44px;height:44px;border-radius:14px;
+    background:var(--card);border:1px solid var(--line-strong);
+    color:var(--muted);font-size:17px;line-height:1;cursor:pointer;
+    display:grid;place-items:center;transition:transform .35s ease,color .15s;
+  }
+  .refresh:active{transform:scale(.94)}
+  .refresh.spin{animation:sp .7s ease}
+  @keyframes sp{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+  /* ── stats ── */
+  .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:22px}
+  .stat{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:13px 14px 12px;min-width:0;
+  }
+  .stat .lb{font-size:12px;color:var(--muted);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stat .vl{font-size:27px;font-weight:700;letter-spacing:-.03em;line-height:1.2;margin-top:2px;font-variant-numeric:tabular-nums}
+  .stat .sb{font-size:11.5px;color:var(--muted-2);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stat.s1 .vl{color:var(--ink)}
+  .stat.s2 .vl{color:var(--amber)}
+  .stat.s3 .vl{color:var(--orange)}
+  .stat.s4 .vl{color:var(--blue)}
+  /* ── schedule ── */
+  .sec-head{display:flex;align-items:baseline;gap:7px;margin:0 2px 10px}
+  .sec-head h2{font-size:14.5px;font-weight:700;letter-spacing:-.01em;margin:0;color:var(--ink)}
+  .sec-head .hint{font-size:11.5px;color:var(--muted-2)}
+  .sched-list{display:flex;flex-direction:column;gap:8px}
+  .srow{
+    display:flex;align-items:center;gap:12px;
+    background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:12px 14px;
+  }
+  .dbadge{
+    flex:0 0 auto;min-width:58px;height:42px;border-radius:11px;
+    display:grid;place-items:center;font-size:13px;font-weight:700;
+    letter-spacing:-.01em;font-variant-numeric:tabular-nums;
+    background:var(--gray-bg);color:var(--muted);
+  }
+  .dbadge.today{background:var(--amber-bg);color:var(--amber)}
+  .sbody{min-width:0;flex:1}
+  .stitle{font-size:14px;font-weight:600;letter-spacing:-.02em;margin:0;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .smeta{font-size:12px;color:var(--muted);margin:2px 0 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .more{
+    width:100%;margin-top:8px;padding:11px;border-radius:13px;cursor:pointer;
+    background:transparent;border:1px dashed var(--line-strong);color:var(--muted);
+    font-size:12.5px;font-family:inherit;
+  }
+  /* ── tabs ── */
+  .tabs{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:22px -16px 14px;padding:2px 16px}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{
+    flex:0 0 auto;padding:9px 15px;border-radius:999px;cursor:pointer;
+    background:var(--card);border:1px solid var(--line);
+    color:var(--muted);font-size:13px;font-family:inherit;letter-spacing:-.01em;
+    display:inline-flex;align-items:center;gap:6px;white-space:nowrap;
+  }
+  .tab .n{font-variant-numeric:tabular-nums;opacity:.75;font-size:12px}
+  .tab.active{background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:600}
+  .tab.active .n{opacity:.8}
+  /* ── cta ── */
+  .cta{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+  .pbtn{
+    display:block;text-decoration:none;text-align:center;
+    background:var(--card);border:1px solid var(--line);border-radius:15px;
+    padding:11px 8px 12px;color:var(--ink);
+  }
+  .pbtn span{display:block;font-size:11px;color:var(--muted-2);margin-bottom:2px}
+  .pbtn strong{display:block;font-size:13px;font-weight:600;letter-spacing:-.02em;line-height:1.35}
+  .pbtn:active{background:var(--gray-bg)}
+  /* ── search ── */
+  .search{margin-bottom:12px}
+  .search input{
+    width:100%;padding:11px 14px;border-radius:13px;
+    background:var(--card);border:1px solid var(--line);
+    color:var(--text);font-size:13.5px;font-family:inherit;
+    -webkit-appearance:none;appearance:none;
+  }
+  .search input::placeholder{color:var(--muted-2)}
+  .search input:focus{outline:none;border-color:var(--line-strong)}
+  .list-head{display:flex;justify-content:space-between;align-items:baseline;margin:0 2px 9px}
+  .list-head span{font-size:12px;color:var(--muted)}
+  /* ── cards ── */
+  .list{display:flex;flex-direction:column;gap:9px}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:14px 15px 12px;
+  }
+  .card.off{opacity:.62}
+  .card-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+  .no{font-size:12px;color:var(--muted-2);font-variant-numeric:tabular-nums;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .badge{
+    flex:0 0 auto;font-size:11.5px;font-weight:700;letter-spacing:-.01em;
+    padding:3px 9px;border-radius:8px;background:var(--gray-bg);color:var(--muted);
+    font-variant-numeric:tabular-nums;
+  }
+  .badge.today{background:var(--amber-bg);color:var(--amber)}
+  .badge.won{background:var(--green-bg);color:var(--green)}
+  .badge.cand{background:rgba(47,98,184,.12);color:var(--blue)}
+  .badge.off{background:var(--gray-bg);color:var(--muted-2)}
+  .card h3{
+    font-size:15px;font-weight:700;letter-spacing:-.025em;line-height:1.4;
+    margin:0 0 6px;color:var(--ink);
+  }
+  .meta{font-size:12.5px;color:var(--muted);margin:0;letter-spacing:-.01em}
+  .meta .sep{opacity:.45;margin:0 4px}
+  .prize{font-size:12.5px;color:var(--text);margin:6px 0 0;letter-spacing:-.01em;line-height:1.45}
+  .prize b{font-weight:600}
+  .sub{font-size:12px;color:var(--muted);margin:4px 0 0;letter-spacing:-.01em;line-height:1.45}
+  .sub .k{color:var(--muted-2)}
+  .note{font-size:11.5px;color:var(--muted-2);margin:5px 0 0;line-height:1.45}
+  .acts{display:flex;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+  .acts .lbl{font-size:11px;color:var(--muted-2);align-self:center;margin-right:2px}
+  .sbtn{
+    flex:1;padding:7px 4px;border-radius:10px;cursor:pointer;
+    background:transparent;border:1px solid var(--line-strong);
+    color:var(--muted);font-size:12px;font-family:inherit;letter-spacing:-.01em;
+  }
+  .sbtn.on{background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:600}
+  .sbtn.on.won{background:var(--green-bg);border-color:transparent;color:var(--green)}
+  .sbtn.on.lost{background:var(--gray-bg);border-color:transparent;color:var(--text)}
+  .empty{
+    text-align:center;color:var(--muted);font-size:13px;
+    padding:38px 16px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  }
+  .foot{font-size:11px;color:var(--muted-2);text-align:center;margin:22px 0 0;line-height:1.6}
+  .toast{
+    position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));
+    transform:translate(-50%,14px);opacity:0;pointer-events:none;
+    background:var(--ink);color:var(--bg);font-size:12.5px;
+    padding:9px 16px;border-radius:999px;transition:.22s ease;z-index:20;
+    max-width:82vw;text-align:center;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  @media (min-width:560px){
+    .stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+  }
+  @media (min-width:820px){
+    .wrap{max-width:1040px;padding-left:24px;padding-right:24px}
+    .tabs{margin-left:-24px;margin-right:-24px;padding-left:24px;padding-right:24px}
+    .sched-list{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+    .list{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+    .cta{grid-template-columns:1fr 1fr;max-width:520px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hd">
+    <div class="hd-left">
+      <div class="hd-icon" aria-hidden="true">🏆</div>
+      <div>
+        <h1>이벤트 현황판</h1>
+        <p class="hd-sub" id="hdSub">불러오는 중…</p>
+      </div>
+    </div>
+    <button class="refresh" id="refresh" aria-label="새로고침" title="새로고침">↻</button>
+  </header>
+
+  <section class="stats" id="stats" aria-label="요약"></section>
+
+  <section>
+    <div class="sec-head"><h2>주요 일정</h2><span class="hint">발표 D-day</span></div>
+    <div class="sched-list" id="schedList"></div>
+    <button class="more" id="schedMore" hidden></button>
+  </section>
+
+  <div class="tabs" id="tabs" role="tablist"></div>
+
+  <div class="cta">
+    <a class="pbtn" href="prompt:이벤트 현황판에서 오늘 발표 결과 확인해 줘">
+      <span>피클에게</span><strong>오늘 발표 결과 확인</strong>
+    </a>
+    <a class="pbtn" href="prompt:이벤트 현황판에서 오늘 마감 미응모 확인해 줘">
+      <span>피클에게</span><strong>오늘 마감 미응모 확인</strong>
+    </a>
+  </div>
+
+  <div class="search">
+    <input id="q" type="search" placeholder="기관명·제목·경품 검색" autocomplete="off" enterkeyhint="search">
+  </div>
+
+  <div class="list-head"><span id="listCount"></span><span id="listSort"></span></div>
+  <div class="list" id="list"></div>
+
+  <p class="foot" id="foot"></p>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var WEEK = ['일','월','화','수','목','금','토'];
+  var state = { data: null, tab: null, q: '', schedAll: false };
+  var schedLimit = 6;
+
+  /* ── helpers ── */
+  function pad(n){ return String(n).padStart(2,'0'); }
+  function todayYMD(){
+    var d = new Date();
+    return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate());
+  }
+  function ymdToDate(s){
+    var p = String(s).split('-');
+    return new Date(Number(p[0]), Number(p[1])-1, Number(p[2]));
+  }
+  function dayDiff(s){
+    var t = ymdToDate(s).getTime();
+    var n = new Date();
+    var base = new Date(n.getFullYear(), n.getMonth(), n.getDate()).getTime();
+    return Math.round((t - base) / 86400000);
+  }
+  function fmtMD(s){
+    if(!s) return '';
+    var d = ymdToDate(s);
+    return pad(d.getMonth()+1) + '.' + pad(d.getDate()) + ' (' + WEEK[d.getDay()] + ')';
+  }
+  function fmtUpdated(iso){
+    if(!iso) return '기준 시각 미상';
+    var d = new Date(iso);
+    if(isNaN(d.getTime())) return String(iso);
+    return pad(d.getMonth()+1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+  function esc(s){
+    return String(s == null ? '' : s)
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+      .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  }
+  function items(){
+    var d = state.data;
+    return (d && Array.isArray(d.events)) ? d.events : [];
+  }
+  function lsGet(k){
+    try { return localStorage.getItem(k); } catch(e){ return null; }
+  }
+  function lsSet(k,v){
+    try { localStorage.setItem(k,v); } catch(e){}
+  }
+  function lsDel(k){
+    try { localStorage.removeItem(k); } catch(e){}
+  }
+  function ssGet(k){ try { return sessionStorage.getItem(k); } catch(e){ return null; } }
+  function ssSet(k,v){ try { sessionStorage.setItem(k,v); } catch(e){} }
+
+  /* 사용자가 직접 표시한 결과 — 항목별 개별 키에 저장 */
+  function uStatus(id){ return lsGet('ev_status_' + id) || ''; }
+  function setUStatus(id, val){
+    var k = 'ev_status_' + id;
+    if(val === 'waiting'){ lsDel(k); return; }
+    if(val === 'won' || val === 'lost'){ lsSet(k, val); }
+  }
+
+  function closed(e){
+    if(!e.deadline_date) return false;
+    var now = new Date();
+    var d = ymdToDate(e.deadline_date);
+    if(e.deadline_time){
+      var t = String(e.deadline_time).split(':');
+      d.setHours(Number(t[0])||0, Number(t[1])||0, 0, 0);
+      return now.getTime() > d.getTime();
+    }
+    return false;
+  }
+
+  /* ── counts ── */
+  function counts(){
+    var ev = items();
+    var today = todayYMD();
+    var c = { total: ev.length, applied: 0, candidate: 0, excluded: 0, won: 0, lost: 0,
+              todayClose: 0, todayCloseCand: 0, todayAnnounce: 0, upcoming: 0 };
+    for(var i=0;i<ev.length;i++){
+      var e = ev[i];
+      if(e.status === 'applied') c.applied++;
+      else if(e.status === 'candidate') c.candidate++;
+      else if(e.status === 'excluded') c.excluded++;
+      var us = uStatus(e.id);
+      if(us === 'won') c.won++;
+      else if(us === 'lost') c.lost++;
+      if(e.status !== 'excluded' && e.deadline_date === today){
+        c.todayClose++;
+        if(e.status === 'candidate') c.todayCloseCand++;
+      }
+      if(e.status !== 'excluded' && e.announce_date === today) c.todayAnnounce++;
+      if(e.status === 'applied' && e.announce_date && e.announce_date >= today) c.upcoming++;
+    }
+    return c;
+  }
+
+  /* ── badges ── */
+  function badge(e){
+    var us = uStatus(e.id);
+    if(us === 'won') return { t:'당첨', c:'won' };
+    if(us === 'lost') return { t:'미당첨', c:'off' };
+    if(e.status === 'excluded') return { t:'제외', c:'off' };
+    if(e.status === 'candidate'){
+      if(e.deadline_date){
+        var d0 = dayDiff(e.deadline_date);
+        if(d0 === 0) return { t:'오늘 마감', c:'today' };
+        if(d0 > 0) return { t:'D-' + d0, c:'' };
+      }
+      return { t:'후보', c:'cand' };
+    }
+    if(e.announce_date){
+      var d = dayDiff(e.announce_date);
+      if(d === 0) return { t:'D-DAY', c:'today' };
+      if(d > 0) return { t:'D-' + d, c:'' };
+    }
+    if(closed(e)) return { t:'마감', c:'off' };
+    return { t:'응모완료', c:'' };
+  }
+
+  /* ── render: header + stats ── */
+  function renderHeader(){
+    var c = counts();
+    document.getElementById('hdSub').textContent =
+      '총 ' + c.total + '건 · ' + fmtUpdated(state.data && state.data.updated_at) + ' 기준';
+  }
+
+  function renderStats(){
+    var c = counts();
+    var cards = [
+      { cls:'s1', lb:'총 응모', vl:c.applied, sb:'후보 ' + c.candidate + '건' },
+      { cls:'s2', lb:'당첨·수상', vl:c.won, sb: c.lost ? ('미당첨 ' + c.lost + '건') : '결과 입력 전' },
+      { cls:'s3', lb:'오늘 마감', vl:c.todayClose, sb:'미응모 ' + c.todayCloseCand + '건' },
+      { cls:'s4', lb:'오늘 발표', vl:c.todayAnnounce, sb:'결과 확인 대상' }
+    ];
+    document.getElementById('stats').innerHTML = cards.map(function(k){
+      return '<div class="stat ' + k.cls + '">'
+        + '<div class="lb">' + k.lb + '</div>'
+        + '<div class="vl">' + k.vl + '</div>'
+        + '<div class="sb">' + esc(k.sb) + '</div>'
+        + '</div>';
+    }).join('');
+  }
+
+  /* ── render: schedule ── */
+  function renderSchedule(){
+    var today = todayYMD();
+    var up = items().filter(function(e){
+      return e.status === 'applied' && e.announce_date && e.announce_date >= today;
+    }).sort(function(a,b){
+      if(a.announce_date !== b.announce_date) return a.announce_date < b.announce_date ? -1 : 1;
+      return a.id - b.id;
+    });
+
+    var box = document.getElementById('schedList');
+    if(!up.length){
+      box.innerHTML = '<div class="empty">예정된 발표 일정이 없어요.</div>';
+      document.getElementById('schedMore').hidden = true;
+      return;
+    }
+    var show = state.schedAll ? up : up.slice(0, schedLimit);
+    box.innerHTML = show.map(function(e){
+      var d = dayDiff(e.announce_date);
+      var cls = d === 0 ? 'dbadge today' : 'dbadge';
+      var lb = d === 0 ? 'D-DAY' : ('D-' + d);
+      var meta = fmtMD(e.announce_date) + (e.announce_time ? ' ' + e.announce_time : '') + ' · ' + esc(e.org);
+      return '<div class="srow">'
+        + '<div class="' + cls + '">' + lb + '</div>'
+        + '<div class="sbody"><p class="stitle">' + esc(e.title) + '</p>'
+        + '<p class="smeta">' + meta + '</p></div>'
+        + '</div>';
+    }).join('');
+
+    var more = document.getElementById('schedMore');
+    if(up.length > schedLimit){
+      more.hidden = false;
+      more.textContent = state.schedAll ? '접기' : ('다가오는 발표 ' + up.length + '건 모두 보기');
+    } else {
+      more.hidden = true;
+    }
+  }
+
+  /* ── render: tabs ── */
+  var TABS = [
+    { id:'today-announce', lb:'오늘 발표' },
+    { id:'today-deadline', lb:'오늘 마감' },
+    { id:'won', lb:'당첨 내역' },
+    { id:'candidate', lb:'미응모·후보' },
+    { id:'all', lb:'전체 내역' }
+  ];
+
+  function tabCount(id, c){
+    if(id === 'today-announce') return c.todayAnnounce;
+    if(id === 'today-deadline') return c.todayClose;
+    if(id === 'won') return c.won;
+    if(id === 'candidate') return c.candidate;
+    return c.total;
+  }
+
+  function renderTabs(){
+    var c = counts();
+    document.getElementById('tabs').innerHTML = TABS.map(function(t){
+      var on = t.id === state.tab ? ' active' : '';
+      return '<button class="tab' + on + '" role="tab" aria-selected="' + (on ? 'true':'false') + '" data-tab="' + t.id + '">'
+        + t.lb + ' <span class="n">' + tabCount(t.id, c) + '</span></button>';
+    }).join('');
+  }
+
+  /* ── render: list ── */
+  function filterList(){
+    var today = todayYMD();
+    var ev = items();
+    var out;
+    if(state.tab === 'today-announce'){
+      out = ev.filter(function(e){ return e.status !== 'excluded' && e.announce_date === today; });
+    } else if(state.tab === 'today-deadline'){
+      out = ev.filter(function(e){ return e.status !== 'excluded' && e.deadline_date === today; });
+    } else if(state.tab === 'won'){
+      out = ev.filter(function(e){ return uStatus(e.id) === 'won'; });
+    } else if(state.tab === 'candidate'){
+      out = ev.filter(function(e){ return e.status === 'candidate'; });
+    } else {
+      out = ev.slice();
+    }
+
+    var q = state.q.trim().toLowerCase();
+    if(q){
+      out = out.filter(function(e){
+        return ((e.org||'') + ' ' + (e.title||'') + ' ' + (e.prize||'') + ' ' + (e.channel||'') + ' ' + (e.note||''))
+          .toLowerCase().indexOf(q) >= 0;
+      });
+    }
+
+    function nz(v){ return v ? v : '9999-99-99'; }
+    if(state.tab === 'all'){
+      out.sort(function(a,b){
+        var x = nz(a.applied_date), y = nz(b.applied_date);
+        if(x !== y) return x < y ? 1 : -1;                       // 최근 응모 먼저
+        var ax = nz(a.announce_date), ay = nz(b.announce_date);
+        if(ax !== ay) return ax < ay ? -1 : 1;
+        return b.id - a.id;
+      });
+    } else if(state.tab === 'won'){
+      out.sort(function(a,b){ return nz(a.announce_date) < nz(b.announce_date) ? -1 : 1; });
+    } else {
+      out.sort(function(a,b){
+        var x = nz(a.deadline_date), y = nz(b.deadline_date);
+        if(x !== y) return x < y ? -1 : 1;
+        var ax = nz(a.announce_date), ay = nz(b.announce_date);
+        if(ax !== ay) return ax < ay ? -1 : 1;
+        return a.id - b.id;
+      });
+    }
+    return out;
+  }
+
+  function metaLine(e){
+    var parts = [];
+    parts.push('마감 ' + (e.deadline_date ? (fmtMD(e.deadline_date) + (e.deadline_time ? ' ' + e.deadline_time : '')) : '미정'));
+    var ann = e.announce_date
+      ? (fmtMD(e.announce_date) + (e.announce_time ? ' ' + e.announce_time : ''))
+      : (e.announce_text || '미기재');
+    parts.push('발표 ' + ann);
+    return parts.join('<span class="sep">·</span>');
+  }
+
+  function cardHTML(e){
+    var b = badge(e);
+    var cls = (e.status === 'excluded' || uStatus(e.id) === 'lost') ? ' off' : '';
+    var h = '<article class="card' + cls + '">';
+    h += '<div class="card-top"><span class="no">#' + e.id + ' · ' + esc(e.org) + '</span>'
+       + '<span class="badge ' + b.c + '">' + b.t + '</span></div>';
+    h += '<h3>' + esc(e.title) + '</h3>';
+    h += '<p class="meta">' + metaLine(e) + '</p>';
+    if(e.prize) h += '<p class="prize">🎁 ' + esc(e.prize) + '</p>';
+    if(e.channel) h += '<p class="sub"><span class="k">참여</span> ' + esc(e.channel) + '</p>';
+    if(e.note) h += '<p class="note">' + esc(e.note) + '</p>';
+    if(e.status === 'applied'){
+      var us = uStatus(e.id);
+      h += '<div class="acts" data-id="' + e.id + '">'
+        + '<span class="lbl">결과</span>'
+        + '<button class="sbtn won' + (us === 'won' ? ' on' : '') + '" data-set="won">당첨</button>'
+        + '<button class="sbtn lost' + (us === 'lost' ? ' on' : '') + '" data-set="lost">미당첨</button>'
+        + '<button class="sbtn' + (!us ? ' on' : '') + '" data-set="waiting">대기</button>'
+        + '</div>';
+    }
+    h += '</article>';
+    return h;
+  }
+
+  function renderList(){
+    var list = filterList();
+    var box = document.getElementById('list');
+    var label = (TABS.filter(function(t){ return t.id === state.tab; })[0] || {lb:'전체 내역'}).lb;
+    document.getElementById('listCount').textContent = label + ' ' + list.length + '건';
+    document.getElementById('listSort').textContent = state.q ? '검색어 적용' : '';
+    if(!list.length){
+      var msg = state.q ? '검색 결과가 없어요.'
+        : state.tab === 'won' ? '아직 ‘당첨’으로 표시한 이벤트가 없어요. 카드에서 결과를 눌리 기록할 수 있어요.'
+        : state.tab === 'today-announce' ? '오늘 발표 예정인 이벤트가 없어요.'
+        : state.tab === 'today-deadline' ? '오늘 마감인 이벤트가 없어요.'
+        : '해당하는 이벤트가 없어요.';
+      box.innerHTML = '<div class="empty">' + msg + '</div>';
+      return;
+    }
+    box.innerHTML = list.map(cardHTML).join('');
+  }
+
+  function renderAll(){
+    renderHeader();
+    renderStats();
+    renderSchedule();
+    renderTabs();
+    renderList();
+    var d = state.data || {};
+    document.getElementById('foot').innerHTML =
+      (d.source_note ? esc(d.source_note) + '<br>' : '')
+      + '당첨·미당첨 표시는 이 기기에 저장돼요 (항목별).';
+  }
+
+  /* ── interactions ── */
+  document.getElementById('tabs').addEventListener('click', function(ev){
+    var btn = ev.target.closest('.tab');
+    if(!btn) return;
+    state.tab = btn.getAttribute('data-tab');
+    ssSet('evdash_tab', state.tab);
+    renderTabs();
+    renderList();
+    var top = document.getElementById('tabs').getBoundingClientRect().top + window.pageYOffset - 8;
+    if(window.pageYOffset > top) window.scrollTo({ top: top, behavior:'smooth' });
+  });
+
+  document.getElementById('list').addEventListener('click', function(ev){
+    var btn = ev.target.closest('.sbtn');
+    if(!btn) return;
+    var wrapEl = btn.closest('.acts');
+    if(!wrapEl) return;
+    var id = wrapEl.getAttribute('data-id');
+    var val = btn.getAttribute('data-set');
+    setUStatus(id, val);
+    renderHeader(); renderStats(); renderTabs(); renderList(); renderSchedule();
+    toast(val === 'won' ? '당첨으로 표시했어요' : val === 'lost' ? '미당첨으로 표시했어요' : '대기로 되돌렸어요');
+  });
+
+  document.getElementById('schedMore').addEventListener('click', function(){
+    state.schedAll = !state.schedAll;
+    renderSchedule();
+  });
+
+  document.getElementById('q').addEventListener('input', function(ev){
+    state.q = ev.target.value || '';
+    renderList();
+  });
+
+  var toastTimer = null;
+  function toast(msg){
+    var el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 1900);
+  }
+
+  var busy = false;
+  function refresh(manual){
+    if(busy) return;
+    busy = true;
+    var btn = document.getElementById('refresh');
+    if(manual){ btn.classList.add('spin'); setTimeout(function(){ btn.classList.remove('spin'); }, 720); }
+    fetch('events.json', { cache:'no-store' })
+      .then(function(r){ if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function(j){
+        if(!j || !Array.isArray(j.events)) throw new Error('bad payload');
+        var prev = state.data ? state.data.updated_at : null;
+        state.data = j;
+        renderAll();
+        if(manual) toast(prev === j.updated_at ? '이미 최신 상태예요' : '최신 내용으로 업데이트했어요');
+      })
+      .catch(function(){ if(manual) toast('불러오지 못했어요'); })
+      .then(function(){ busy = false; });
+  }
+
+  document.getElementById('refresh').addEventListener('click', function(){ refresh(true); });
+  document.addEventListener('visibilitychange', function(){
+    if(document.visibilityState === 'visible') refresh(false);
+  });
+
+  /* ── boot ── */
+  var init = window.initialData;
+  if(init && Array.isArray(init.events)) state.data = init;
+
+  var savedTab = ssGet('evdash_tab');
+  if(savedTab && TABS.some(function(t){ return t.id === savedTab; })) state.tab = savedTab;
+
+  var c0 = counts();
+  if(!state.tab || (state.tab === 'today-announce' && c0.todayAnnounce === 0)){
+    state.tab = c0.todayAnnounce > 0 ? 'today-announce' : 'all';
+  }
+
+  renderAll();
+  if(!state.data) refresh(false);
+})();
+</script>
+</body>
+</html>

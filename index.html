@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="단어장·전자책 서재·명언 서재·기타 튜너·이벤트 현황판을 한곳에서 여는 미니앱 포털">
+<title>내 미니앱 모음</title>
+<style>
+  :root{
+    --bg:#f6f5f2;
+    --bg2:#efece6;
+    --card:#ffffff;
+    --line:rgba(18,18,20,.08);
+    --line-strong:rgba(18,18,20,.14);
+    --text:#16181c;
+    --muted:#6f7278;
+    --muted2:#9a9da3;
+    --brand:#2f6f5e;
+    --brand-soft:rgba(47,111,94,.12);
+    --shadow:0 1px 2px rgba(18,18,20,.04), 0 10px 30px -12px rgba(18,18,20,.16);
+    --radius:20px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0f1113;
+      --bg2:#14171a;
+      --card:#191c1f;
+      --line:rgba(255,255,255,.08);
+      --line-strong:rgba(255,255,255,.16);
+      --text:#f2f2ee;
+      --muted:#a4a7ab;
+      --muted2:#74777b;
+      --brand:#7fd0b6;
+      --brand-soft:rgba(127,208,182,.14);
+      --shadow:0 1px 2px rgba(0,0,0,.3), 0 18px 40px -20px rgba(0,0,0,.7);
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(1100px 500px at 15% -10%, var(--brand-soft), transparent 60%),
+      radial-gradient(900px 460px at 100% 0%, rgba(168,118,26,.10), transparent 55%),
+      var(--bg);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic","Noto Sans KR",
+      "Segoe UI",Roboto,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    line-height:1.55;
+    min-height:100%;
+    padding:calc(env(safe-area-inset-top) + 26px) 20px calc(env(safe-area-inset-bottom) + 46px);
+  }
+  .wrap{max-width:940px;margin:0 auto}
+
+  header.hero{
+    display:flex;align-items:flex-start;justify-content:space-between;gap:16px;
+    margin:8px 0 30px;
+  }
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:7px;
+    font-size:12.5px;letter-spacing:.02em;font-weight:700;
+    color:var(--brand);background:var(--brand-soft);
+    padding:6px 11px;border-radius:999px;margin-bottom:14px;
+  }
+  h1{
+    font-size:clamp(26px,5.6vw,36px);line-height:1.22;margin:0 0 10px;
+    letter-spacing:-.02em;font-weight:800;
+  }
+  .lede{color:var(--muted);font-size:15px;margin:0;max-width:46ch}
+  .stamp{
+    flex:none;font-size:11.5px;color:var(--muted2);white-space:nowrap;
+    border:1px solid var(--line);border-radius:999px;padding:6px 10px;margin-top:4px;
+  }
+
+  .grid{
+    display:grid;gap:14px;
+    grid-template-columns:repeat(auto-fill,minmax(258px,1fr));
+  }
+  a.card{
+    position:relative;display:flex;flex-direction:column;gap:10px;
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:20px 20px 18px;text-decoration:none;color:inherit;
+    box-shadow:var(--shadow);
+    transition:transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+    overflow:hidden;
+  }
+  a.card::after{
+    content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+    background:linear-gradient(160deg,rgba(255,255,255,.5),transparent 40%);
+    opacity:.5;
+  }
+  @media (prefers-color-scheme: dark){ a.card::after{background:linear-gradient(160deg,rgba(255,255,255,.05),transparent 40%)} }
+  a.card:hover,a.card:focus-visible{
+    transform:translateY(-3px);border-color:var(--line-strong);
+    box-shadow:0 1px 2px rgba(18,18,20,.05),0 22px 44px -20px rgba(18,18,20,.32);
+    outline:none;
+  }
+  a.card:focus-visible{outline:2px solid var(--brand);outline-offset:3px}
+  .ico{
+    width:46px;height:46px;border-radius:14px;display:grid;place-items:center;
+    font-size:23px;background:var(--brand-soft);border:1px solid var(--line);
+  }
+  .title{font-weight:750;font-size:16.5px;letter-spacing:-.01em;margin:0}
+  .desc{color:var(--muted);font-size:13.5px;margin:0;flex:1}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+  .tag{
+    font-size:11.5px;color:var(--muted);background:rgba(18,18,20,.045);
+    border:1px solid var(--line);border-radius:999px;padding:3px 9px;font-weight:600;
+  }
+  @media (prefers-color-scheme: dark){ .tag{background:rgba(255,255,255,.05)} }
+  .go{
+    display:flex;align-items:center;gap:6px;margin-top:4px;
+    font-size:13px;font-weight:700;color:var(--brand);
+  }
+  .go svg{transition:transform .18s ease}
+  a.card:hover .go svg{transform:translateX(3px)}
+
+  section.block{margin-top:38px}
+  .block-head{display:flex;align-items:baseline;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+  .block-head h2{font-size:16.5px;margin:0;letter-spacing:-.01em;font-weight:750}
+  .block-head p{margin:0;font-size:12.5px;color:var(--muted2)}
+
+  .locked{
+    display:flex;flex-direction:column;gap:9px;
+    background:var(--bg2);border:1px dashed var(--line-strong);border-radius:var(--radius);
+    padding:18px 18px 16px;position:relative;
+  }
+  .locked .title{font-size:15px}
+  .locked .desc{font-size:12.5px;color:var(--muted2)}
+  .badge{
+    position:absolute;top:14px;right:14px;font-size:10.5px;font-weight:800;letter-spacing:.02em;
+    color:#8a6a16;background:rgba(196,140,26,.15);border:1px solid rgba(196,140,26,.28);
+    padding:3px 8px;border-radius:999px;white-space:nowrap;
+  }
+  @media (prefers-color-scheme: dark){ .badge{color:#e2bb6b;background:rgba(224,173,85,.15);border-color:rgba(224,173,85,.28)} }
+
+  .note{
+    margin-top:34px;padding:16px 18px;border:1px solid var(--line);border-radius:16px;
+    background:var(--card);color:var(--muted);font-size:12.8px;
+  }
+  .note b{color:var(--text);font-weight:750}
+  .note ul{margin:8px 0 0;padding-left:18px}
+  .note li{margin:4px 0}
+  footer{
+    margin-top:26px;text-align:center;color:var(--muted2);font-size:11.5px;letter-spacing:.01em;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div>
+      <div class="eyebrow">🧩 나만의 작은 앱들</div>
+      <h1>내 미니앱 모음</h1>
+      <p class="lede">밖에서도 바로 열 수 있도록 웹에 올려 둔 다섯 개의 앱입니다. 카드를 누르면 앱이 새 창에서 열립니다.</p>
+    </div>
+    <div class="stamp">웹 버전</div>
+  </header>
+
+  <main class="grid">
+    <a class="card" href="vocab/" target="_blank" rel="noopener">
+      <div class="ico">📚</div>
+      <p class="title">토익·다국어 스마트 단어장</p>
+      <p class="desc">단어를 외우고 시험 보고, 예문·발음·쉐도잉·리스닝까지. 오늘의 복습 분량을 스스로 계산해 줍니다.</p>
+      <div class="tags"><span class="tag">단어 퀴즈</span><span class="tag">발음 듣기</span><span class="tag">학습 기록</span></div>
+      <div class="go">열기
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+      </div>
+    </a>
+
+    <a class="card" href="ebook/" target="_blank" rel="noopener">
+      <div class="ico">📖</div>
+      <p class="title">클래식 전자책 서재</p>
+      <p class="desc">윤동주 시집부터 羅生門·Don Quijote까지, 저작권이 풀린 고전 12권을 바로 읽습니다.</p>
+      <div class="tags"><span class="tag">12권 내장</span><span class="tag">낭독</span><span class="tag">EPUB·TXT 올리기</span></div>
+      <div class="go">서재 열기
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+      </div>
+    </a>
+
+    <a class="card" href="quotes/" target="_blank" rel="noopener">
+      <div class="ico">📜</div>
+      <p class="title">명언·명사 서재</p>
+      <p class="desc">동서고금의 문장을 주제별로 모아 두었습니다. 마음에 닿는 한 줄을 골라 읽고 간직합니다.</p>
+      <div class="tags"><span class="tag">주제별</span><span class="tag">오늘의 문장</span><span class="tag">출처 표기</span></div>
+      <div class="go">열기
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+      </div>
+    </a>
+
+    <a class="card" href="guitar/" target="_blank" rel="noopener">
+      <div class="ico">🎸</div>
+      <p class="title">클래식 기타 튜너 &amp; 메트로놈</p>
+      <p class="desc">마이크로 줄을 맞추고, 박자를 세며 연습합니다. 기타 소리로 기준음을 들을 수도 있습니다.</p>
+      <div class="tags"><span class="tag">튜너</span><span class="tag">메트로놈</span><span class="tag">기준음</span></div>
+      <div class="go">열기
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+      </div>
+    </a>
+
+    <a class="card" href="events/" target="_blank" rel="noopener">
+      <div class="ico">🏆</div>
+      <p class="title">이벤트 현황판</p>
+      <p class="desc">참여한 이벤트의 마감·당첨 발표 일정을 한눈에. 응모·당첨 상태를 직접 표시해 둘 수 있습니다.</p>
+      <div class="tags"><span class="tag">마감 일정</span><span class="tag">발표일</span><span class="tag">상태 표시</span></div>
+      <div class="go">열기
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+      </div>
+    </a>
+  </main>
+
+  <section class="block">
+    <div class="block-head">
+      <h2>실시간 시세 앱</h2>
+      <p>실시간 서버와 연결되므로 앱 안에서만 열립니다</p>
+    </div>
+    <div class="grid">
+      <div class="locked">
+        <span class="badge">앱 전용</span>
+        <div class="ico">📈</div>
+        <p class="title">TIGER 반도체TOP10</p>
+        <p class="desc">구성 종목과 실시간 등락을 서버에서 받아오는 화면이라 웹 버전에는 넣지 않았습니다.</p>
+      </div>
+      <div class="locked">
+        <span class="badge">앱 전용</span>
+        <div class="ico">🌐</div>
+        <p class="title">실시간 경제 지표 현황판</p>
+        <p class="desc">환율·금리·지수 등을 실시간으로 갱신하는 화면이라 웹 버전에는 넣지 않았습니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="note">
+    <b>알아 두기</b>
+    <ul>
+      <li>기록은 <b>지금 쓰는 브라우저에만</b> 저장됩니다. 서버로 보내지 않으며, 다른 기기와 자동으로 맞춰지지 않습니다.</li>
+      <li>브라우저 저장 기록을 지우면 학습 기록·책갈피·메모도 함께 지워집니다.</li>
+      <li>전자책은 내장된 고전과 <b>EPUB·TXT</b> 파일을 열 수 있습니다. 파일은 기기 안에서 풀립니다.</li>
+      <li>휴대폰에서 홈 화면에 추가해 두면 앱처럼 열 수 있습니다.</li>
+    </ul>
+  </div>
+
+  <footer>작은 앱 다섯 개 · 정적 웹 버전</footer>
+</div>
+</body>
+</html>
