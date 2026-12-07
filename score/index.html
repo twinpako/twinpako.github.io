@@ -55,7 +55,7 @@ h1,h2,h3{margin:0;font-family:Hahmlet,Georgia,"Times New Roman",serif;font-weigh
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
 /* ---------- 앱 뼈대 ---------- */
-.app{max-width:1100px;margin:0 auto;padding:0 0 calc(74px + env(safe-area-inset-bottom))}
+.app{max-width:none;width:100%;margin:0 auto;padding:0 0 calc(74px + env(safe-area-inset-bottom))}
 header.top{
   padding:calc(14px + env(safe-area-inset-top)) 18px 6px;
   display:flex;align-items:flex-end;gap:12px;
@@ -260,15 +260,16 @@ header.top{
   display:flex;gap:6px;align-items:center;justify-content:center;
   transform-origin:center center;will-change:transform;
   transition:transform .18s cubic-bezier(.2,.8,.2,1);
-  width:100%;height:100%;padding:calc(56px + env(safe-area-inset-top)) 8px calc(78px + env(safe-area-inset-bottom))
+  width:100%;height:100%;padding:calc(56px + env(safe-area-inset-top)) 4px calc(78px + env(safe-area-inset-bottom))
 }
+.hide-chrome .v-pages{padding:0}
 .v-pages.zooming{transition:none}
 .v-pages img{
-  max-width:100%;max-height:100%;min-width:0;object-fit:contain;display:block;
+  width:100%;height:100%;max-width:100%;max-height:100%;min-width:0;object-fit:contain;display:block;
   background:#fff;border-radius:3px;box-shadow:0 8px 30px rgba(0,0,0,.55);
   transition:filter .18s
 }
-.v-pages.two img{max-width:calc(50% - 4px)}
+.v-pages.two img{width:calc(50% - 3px);max-width:calc(50% - 3px);height:100%}
 .v-pages img.loading{opacity:0}
 .filter-sepia img{filter:sepia(.32) saturate(.92) brightness(.97) contrast(1.03)}
 .filter-night img{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(1.12)}
@@ -807,6 +808,7 @@ function pieceRecency(p){ return S.recents[p.id] || 0; }
 function filteredPieces(){
   let list = S.pieces.slice();
   if (S.filter === 'fav') list = list.filter(p=>isFav(p.id));
+  else if (S.filter === 'unassigned') list = list.filter(p=>!p.inst);
   else if (S.filter !== 'all') list = list.filter(p=>String(p.inst) === String(S.filter));
   const q = S.q.trim().toLowerCase();
   if (q) list = list.filter(p => (p.title||'').toLowerCase().includes(q) || (p.composer||'').toLowerCase().includes(q));
@@ -817,7 +819,7 @@ function filteredPieces(){
   }[S.sort] || ((a,b)=>b.created-a.created);
   return list.sort(cmp);
 }
-function instName(id){ const i = S.instruments.find(x=>x.id===id); return i? i.name : '기타'; }
+function instName(id){ const i = S.instruments.find(x=>x.id===id); return i? i.name : '미분류'; }
 
 function renderChips(){
   const chips = $('#chips');
@@ -827,10 +829,13 @@ function renderChips(){
   html += `<button class="chip ${S.filter==='fav'?'on':''}" data-filter="fav">★ 즐겨찾기 <span class="n">${favN}</span></button>`;
   for (const it of S.instruments){
     const n = S.pieces.filter(p=>p.inst===it.id).length;
-    if (!n && S.filter!==String(it.id)) continue;
     html += `<button class="chip ${String(S.filter)===String(it.id)?'on':''}" data-filter="${it.id}">${esc(it.name)} <span class="n">${n}</span></button>`;
   }
-  html += `<button class="chip add" data-act="addInst">+ 악기</button>`;
+  const unassignedN = S.pieces.filter(p=>!p.inst).length;
+  if (unassignedN || S.filter === 'unassigned'){
+    html += `<button class="chip ${S.filter==='unassigned'?'on':''}" data-filter="unassigned">미분류 <span class="n">${unassignedN}</span></button>`;
+  }
+  html += `<button class="chip add" data-act="addInst">⚙️ 악기·서가 관리</button>`;
   chips.innerHTML = html;
 }
 
@@ -892,7 +897,7 @@ function renderLibrary(){
   $('#grid').innerHTML = list.map(cardHtml).join('');
   $('#emptyWrap').hidden = list.length > 0;
   $('#grid').hidden = list.length === 0;
-  const label = S.filter==='all' ? '모든 악보' : S.filter==='fav' ? '즐겨찾기' : instName(Number(S.filter));
+  const label = S.filter==='all' ? '모든 악보' : S.filter==='fav' ? '즐겨찾기' : S.filter==='unassigned' ? '미분류' : instName(Number(S.filter));
   $('#listTitle').textContent = S.q ? `'${S.q}' 검색 결과` : label;
   $('#subline').textContent = `${S.pieces.length}곡 · ${S.instruments.length}가지 악기`;
 
@@ -936,7 +941,11 @@ document.addEventListener('click', (e)=>{
   if (chip){ S.filter = chip.dataset.filter; SS.set('sm.filter', S.filter); renderLibrary(); return; }
   const act = e.target.closest('[data-act]');
   if (act && act.dataset.act==='upload'){ openUpload(); return; }
-  if (act && act.dataset.act==='addInst'){ openSheet('#sheetSettings'); setTimeout(()=>$('#newInst').focus(), 260); return; }
+  if (act && act.dataset.act==='addInst'){
+    renderInstList(); syncSettingsUI(); openSheet('#sheetSettings');
+    setTimeout(()=>{ const el = $('#instList'); if (el) el.scrollIntoView({behavior:'smooth', block:'center'}); $('#newInst').focus(); }, 260);
+    return;
+  }
 });
 $('#sortSeg').addEventListener('click', (e)=>{
   const b = e.target.closest('[data-sort]'); if(!b) return;
@@ -2339,10 +2348,23 @@ function renderInstList(){
   }));
   box.querySelectorAll('[data-instdel]').forEach(b=>b.addEventListener('click', async ()=>{
     const id = Number(b.dataset.instdel);
+    const cur = S.instruments.find(x=>x.id===id);
     const n = S.pieces.filter(p=>p.inst===id).length;
-    if (n){ toast('이 악기에 '+n+'곡이 있습니다. 먼저 옮겨 주세요'); return; }
-    try{ await api('api/instrument/'+id, {method:'POST', body: JSON.stringify({delete:true})}); await refresh(); renderInstList(); }
-    catch(e){ toast(e.message); }
+    if (b.dataset.armed !== '1'){
+      b.dataset.armed = '1';
+      b.textContent = '삭제 확인';
+      b.style.background = '#c0392b';
+      b.style.color = '#fff';
+      toast(n ? `'${cur?cur.name:''}' 삭제 시 ${n}곡은 미분류로 이동합니다. 한 번 더 누르면 삭제됩니다` : '한 번 더 누르면 삭제됩니다');
+      setTimeout(()=>{ if (b.isConnected){ b.dataset.armed=''; b.textContent='✕'; b.style.background=''; b.style.color=''; } }, 3500);
+      return;
+    }
+    try{
+      await api('api/instrument/'+id, {method:'POST', body: JSON.stringify({delete:true})});
+      if (String(S.filter) === String(id)){ S.filter = 'all'; SS.set('sm.filter', 'all'); }
+      await refresh(); renderInstList();
+      toast('악기/서가를 삭제했습니다');
+    }catch(e){ toast(e.message); }
   }));
 }
 $('#addInst').addEventListener('click', async ()=>{
