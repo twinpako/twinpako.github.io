@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="ko" data-wide>
 <head>
+<script>window.__errs=[];window.addEventListener('error',function(e){try{window.__errs.push((e.message||'')+' @'+String(e.filename||'').split('/').pop()+':'+e.lineno+':'+e.colno);}catch(x){}});window.addEventListener('unhandledrejection',function(e){try{var r=e.reason;window.__errs.push('reject: '+((r&&(r.stack||r.message))||r));}catch(x){}});</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
@@ -2458,8 +2459,8 @@ function syncFullUI(){
 }
 function toggleFullscreen(elGo){ if (isFullscreen()) exitFullscreen(); else enterFullscreen(elGo); }
 $('#btnFull').addEventListener('click', ()=>toggleFullscreen());
-$(document).addEventListener('click', (e)=>{
-  if (e.target.closest('#setFull')){ toggleFullscreen(); }
+document.addEventListener('click', (e)=>{
+  if (e.target && e.target.closest && e.target.closest('#setFull')){ toggleFullscreen(); }
 });
 document.addEventListener('fullscreenchange', ()=>{
   syncFullUI();

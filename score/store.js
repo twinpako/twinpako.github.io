@@ -710,6 +710,7 @@
         t.oncomplete = res; t.onerror = function () { rej(t.error); };
       }).catch(rej);
     });
+    await kvSet('seeded', 0);
     await seedIfEmpty();
     return { ok: true };
   }
@@ -727,10 +728,10 @@
     'E|---------------------------------|\n';
 
   async function seedIfEmpty() {
-    var seeded = await kvGet('seeded', 0);
     var pieces = await getAll('pieces');
-    if (seeded && pieces.length) return;
-    if (!pieces.length) {
+    if (pieces.length) { if (!(await kvGet('seeded', 0))) await kvSet('seeded', 1); return; }
+    if (await kvGet('seeded', 0)) return;
+    {
       try {
         var file = new File([SAMPLE_TAB], '아르페지오 연습 (샘플).tab', { type: 'text/plain' });
         var song = await window.TabParse.parseTab(await file.arrayBuffer(), file.name);
@@ -745,11 +746,11 @@
           });
         });
         await bulk('tabs', function (s) { s.put({ id: id, song: song }); });
+        await kvSet('seeded', 1);
       } catch (e) {
         console.warn('샘플을 만들지 못했습니다', e);
       }
     }
-    await kvSet('seeded', 1);
   }
 
   /* ---------------------------------------------------------------- api 가짜 서버 */
