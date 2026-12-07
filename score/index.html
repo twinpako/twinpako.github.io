@@ -835,7 +835,7 @@ function renderChips(){
   if (unassignedN || S.filter === 'unassigned'){
     html += `<button class="chip ${S.filter==='unassigned'?'on':''}" data-filter="unassigned">미분류 <span class="n">${unassignedN}</span></button>`;
   }
-  html += `<button class="chip add" data-act="addInst">⚙️ 악기·서가 관리</button>`;
+  html += `<button class="chip add" data-act="addInst">⚙️ 분류 관리</button>`;
   chips.innerHTML = html;
 }
 
@@ -1379,6 +1379,9 @@ function applyTheme(){
 async function openPiece(id){
   const p = S.byId.get(id);
   if (!p) return;
+  if (p.kind !== 'tab') {
+    enterFullscreen(document.documentElement);
+  }
   if (p.kind === 'tab') return openTab(p);
   return openViewer(p);
 }
@@ -1397,6 +1400,7 @@ async function openViewer(p, opts={}){
   V.i = Math.min(Math.max(0,last), V.pages.length-1);
   V.zoom = 1; V.px = 0; V.py = 0;
   V.two = computeTwo();
+  V.fullMode = true;
   $('#viewer').hidden = false;
   document.body.style.overflow = 'hidden';
   try{ history.pushState({view:'viewer'}, ''); }catch(e){}
@@ -1405,13 +1409,13 @@ async function openViewer(p, opts={}){
   $('#vSub').textContent = [p.composer||'', V.pages.length+'쪽'].filter(Boolean).join(' · ');
   updateStar($('#vStar'), p.id);
   renderViewerPages();
-  showChrome(true);
+  showChrome(false);
   startAutoTurn();
   updateSetChip();
   prefetch();
   if (LS.get('sm.hintFull','0') !== '1'){
     LS.set('sm.hintFull','1');
-    setTimeout(()=>{ if (!V.piece) return; hint('두 번 터치 = 전체 화면 · 한 번 터치 = 넘김'); }, 800);
+    setTimeout(()=>{ if (!V.piece) return; hint('가운데 탭 = 메뉴 · 두 번 터치 = 서재로'); }, 800);
   }
 }
 
@@ -1663,17 +1667,13 @@ function stopAutoTurn(){ if (V.autoTimer){ clearInterval(V.autoTimer); V.autoTim
     if (now - lastTap < 280){
       lastTap = 0;
       clearTimeout(tapTimer); tapTimer = null;
-      if (!V.fullMode){
+      if (isFullscreen() || V.fullMode){
+        closeViewer();
+      } else {
         V.fullMode = true;
         showChrome(false);
-        try{
-          const el = $('#viewer');
-          const fn = el.requestFullscreen || el.webkitRequestFullscreen;
-          if (fn) Promise.resolve(fn.call(el)).catch(()=>{});
-        }catch(e){}
+        enterFullscreen(document.documentElement);
         hint('전체 화면 · 다시 두 번 터치하면 서재로');
-      } else {
-        closeViewer();
       }
       return;
     }
