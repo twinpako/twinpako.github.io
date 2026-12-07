@@ -1,8 +1,8 @@
 /* 악보 서재 — 오프라인에서도 열리도록 (서비스 워커)
    화면(HTML·JS)은 늘 새로 받고, 인터넷이 없으면 마지막에 받아 둔 것을 씁니다. */
-const CACHE = 'score-v4';
+const CACHE = 'score-v5';
 const CORE = [
-  './', './index.html', './store.js', './tabparse.js', './manifest.json',
+  './', './index.html', './store.js?v=1207', './tabparse.js?v=1207', './manifest.json',
   './icon-192.png', './icon-512.png', './apple-touch-icon.png', './favicon-32.png',
   './vendor/pdf.min.js', './vendor/pdf.worker.min.js'
 ];
