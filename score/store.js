@@ -697,6 +697,58 @@
     };
   }
 
+  function b64ToBlob(data, type) {
+    var bin = atob(data || '');
+    var n = bin.length;
+    var u8 = new Uint8Array(n);
+    for (var i = 0; i < n; i++) u8[i] = bin.charCodeAt(i);
+    return new Blob([u8], { type: type || 'application/octet-stream' });
+  }
+
+  async function importBackup(obj) {
+    if (!obj || obj.app !== 'score-library') throw fail('악보 서재 백업 파일이 아닙니다.');
+    var pieces = obj.pieces || [], pages = obj.pages || [], tabs = obj.tabs || [];
+    pageURLs.forEach(function (u) { try { URL.revokeObjectURL(u); } catch (e) {} });
+    thumbURLs.forEach(function (u) { try { URL.revokeObjectURL(u); } catch (e) {} });
+    pageURLs.clear(); thumbURLs.clear(); pageBlobs.clear();
+    await new Promise(function (res, rej) {
+      openDB().then(function (db) {
+        var t = db.transaction(['pieces', 'pages', 'tabs'], 'readwrite');
+        t.objectStore('pieces').clear();
+        t.objectStore('pages').clear();
+        t.objectStore('tabs').clear();
+        t.oncomplete = res;
+        t.onerror = function () { rej(t.error); };
+      }).catch(rej);
+    });
+    if (Array.isArray(obj.instruments) && obj.instruments.length) await kvSet('instruments', obj.instruments);
+    await bulk('pieces', function (s) {
+      pieces.forEach(function (p) {
+        var rec = {
+          id: p.id, title: p.title || '', composer: p.composer || '', inst: p.inst || null,
+          kind: p.kind || 'score', file_kind: p.file_kind || '', pages: p.pages || 0,
+          tracks: p.tracks || 0, tempo: p.tempo || 0, created: p.created || 0,
+          source: p.source || '', hasThumb: !!(p.thumb && p.thumb.data)
+        };
+        if (p.thumb && p.thumb.data) rec.thumb = b64ToBlob(p.thumb.data, p.thumb.type || 'image/jpeg');
+        s.put(rec);
+      });
+    });
+    await bulk('pages', function (s) {
+      pages.forEach(function (g) {
+        s.put({
+          id: g.id, piece_id: g.piece_id, idx: g.idx || 0, w: g.w || 0, h: g.h || 0,
+          blob: b64ToBlob(g.data, g.type || 'image/jpeg')
+        });
+      });
+    });
+    await bulk('tabs', function (s) {
+      tabs.forEach(function (t) { if (t && t.id && t.song) s.put({ id: t.id, song: t.song }); });
+    });
+    await kvSet('seeded', 1);
+    return { ok: true, pieces: pieces.length, pages: pages.length };
+  }
+
   async function clearAll() {
     pageURLs.forEach(function (u) { try { URL.revokeObjectURL(u); } catch (e) {} });
     thumbURLs.forEach(function (u) { try { URL.revokeObjectURL(u); } catch (e) {} });
@@ -824,6 +876,7 @@
     storageInfo: storageInfo,
     askPersist: askPersist,
     exportBackup: exportBackup,
+    importBackup: importBackup,
     clearAll: clearAll,
     imageToPageBlob: imageToPageBlob,
     makeThumb: makeThumb,

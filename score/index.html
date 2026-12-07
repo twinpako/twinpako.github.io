@@ -668,6 +668,15 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;heigh
     <div class="lab" style="margin-bottom:4px">기기에 저장된 악보 양</div>
     <div class="note" id="storageNote">확인 중…</div>
   </div>
+  <div class="sheet-row" style="display:block">
+    <div class="lab" style="margin-bottom:8px">백업 (기기를 바꾸거나 지울 때)</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn small" id="backupSave">백업 파일 내려받기</button>
+      <button class="btn small ghost" id="backupLoad">백업에서 되살리기</button>
+    </div>
+    <div class="note" style="margin-top:7px">악보 그림까지 한 파일(.json)에 담습니다. 서재가 크면 시간이 걸리고 파일도 커집니다.</div>
+    <input type="file" id="backupInput" accept=".json,application/json" hidden>
+  </div>
 
   <div class="sheet-row" style="display:block">
     <div class="lab" style="margin-bottom:8px">악기 관리</div>
@@ -1096,7 +1105,7 @@ async function onFilesPicked(input){
   }
   upFiles = upFiles.concat(expanded);
   st.style.color = 'var(--ink3)';
-  st.textContent = expanded.length + '개 준비됨' + (skipped.length ? ' · 뺀 것: ' + skipped.slice(0,4).join(', ') : '');
+  st.textContent = '모두 ' + upFiles.length + '개 준비됨' + (skipped.length ? ' · 뺀 것: ' + skipped.slice(0,4).join(', ') : '');
   renderFileList();
 }
 $('#fileInput').addEventListener('change', ()=>onFilesPicked($('#fileInput')));
@@ -2455,6 +2464,7 @@ function syncFullUI(){
   const on = isFullscreen();
   const b = $('#btnFull'); if (b) b.classList.toggle('on', on);
   const l = $('#btnFullLabel'); if (l) l.textContent = on ? '전체 화면 끄기' : '전체 화면';
+  if (b) b.setAttribute('aria-label', on ? '전체 화면 끄기' : '전체 화면');
   const s = $('#setFull'); if (s) s.textContent = on ? '전체 화면 끄기' : '전체 화면';
 }
 function toggleFullscreen(elGo){ if (isFullscreen()) exitFullscreen(); else enterFullscreen(elGo); }
@@ -2471,6 +2481,58 @@ document.addEventListener('fullscreenchange', ()=>{
   }
 });
 document.addEventListener('webkitfullscreenchange', ()=>syncFullUI());
+
+let backupArmed = false;
+document.addEventListener('click', async (e)=>{
+  const save = e.target.closest && e.target.closest('#backupSave');
+  if (save){
+    save.disabled = true; const old = save.textContent; save.textContent = '만드는 중…';
+    try {
+      const data = await Store.exportBackup();
+      const blob = new Blob([JSON.stringify(data)], {type: 'application/json'});
+      const d = new Date();
+      const name = '악보서재-백업-' + d.getFullYear() + String(d.getMonth()+1).padStart(2,'0') + String(d.getDate()).padStart(2,'0') + '.json';
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = name;
+      document.body.appendChild(a); a.click();
+      setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+      toast('백업 파일을 내려받았습니다 · ' + fmtSize(blob.size));
+    } catch(err){ toast('백업을 만들지 못했습니다: ' + (err.message||err)); }
+    save.disabled = false; save.textContent = old;
+    return;
+  }
+  const load = e.target.closest && e.target.closest('#backupLoad');
+  if (load){
+    if (!backupArmed){
+      backupArmed = true;
+      load.textContent = '한 번 더 누르면 지금 서재를 바꿉니다';
+      load.style.color = '#b4423a';
+      setTimeout(()=>{ backupArmed = false; load.textContent = '백업에서 되살리기'; load.style.color = ''; }, 6000);
+      return;
+    }
+    backupArmed = false;
+    load.textContent = '백업에서 되살리기'; load.style.color = '';
+    $('#backupInput').click();
+    return;
+  }
+});
+document.addEventListener('change', async (e)=>{
+  if (!e.target || e.target.id !== 'backupInput') return;
+  const f = e.target.files && e.target.files[0];
+  e.target.value = '';
+  if (!f) return;
+  const st = $('#upStatus');
+  try {
+    toast('백업을 읽는 중…');
+    const obj = JSON.parse(await f.text());
+    const r = await Store.importBackup(obj);
+    closeSheet();
+    await refresh();
+    toast('되살렸습니다 · ' + r.pieces + '곡');
+  } catch(err){
+    toast('되살리지 못했습니다: ' + (err.message || err));
+  }
+});
 
 async function renderStorage(){
   const el = $('#storageNote'); if (!el) return;
