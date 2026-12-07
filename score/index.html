@@ -986,6 +986,13 @@ function fillInstrumentSelects(){
 function openUpload(mode='new', pieceId=null, accept){
   upMode = mode; upPieceId = pieceId; upFiles = [];
   $('#fTitleWrap').hidden = mode === 'append';
+  const instWrap = $('#fInst') && $('#fInst').closest('.field');
+  if (instWrap) instWrap.hidden = mode === 'append';
+  if (mode !== 'append' && $('#fInst')) {
+    const curInst = S.instruments.find(x => String(x.id) === String(S.filter));
+    if (curInst) $('#fInst').value = String(curInst.id);
+    else if (S.instruments.length) $('#fInst').value = String(S.instruments[0].id);
+  }
   $('#upGo').disabled = true;
   $('#upGo').textContent = mode === 'append' ? '페이지 추가' : '올리기';
   $('#fileList').innerHTML = '';
