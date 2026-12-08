@@ -2147,7 +2147,7 @@ async function idbSaveTracks(tracks) {
     if (used + sz > budget) continue;
     list.push(t); used += sz;
   }
-  if (!list.length) return { saved: false, reason: 'too-large', count: 0, bytes: bytes };
+  if (!list.length) return { saved: false, reason: (IDB_MAX_BYTES > budget ? 'quota' : 'too-large'), count: 0, bytes: bytes };
   let db;
   try { db = await idbOpen(); } catch (e) { return { saved: false, reason: 'no_idb' }; }
   let savedCount = 0, stop = '';
