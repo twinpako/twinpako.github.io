@@ -6,3 +6,4 @@ local.properties
 keystore.properties
 .kotlin/
 hs_err_pid*.log
+**/.android/
