@@ -501,9 +501,23 @@ input[type=range].vol{-webkit-appearance:none;appearance:none;flex:1;height:16px
   .deck-top{grid-template-columns:190px minmax(0,1fr)}
 }
 h1,h2,h3{font-weight:800}
+/* ---------- 곡 목록 ↔ 플레이어 화면 전환 (모바일) ---------- */
+.deck-back{display:none;align-items:center;gap:6px;margin:0 0 10px;padding:7px 12px;border-radius:9px;
+  font-size:12px;font-weight:700;color:#ffe2b4;letter-spacing:-.1px;
+  background:linear-gradient(180deg,rgba(255,179,71,.2),rgba(255,179,71,.07));
+  border:1px solid rgba(255,179,71,.38);width:max-content;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+.deck-back:active{transform:scale(.97)}
+@media (max-width:999px){
+  .deck-back{display:inline-flex}
+  body[data-view="lib"] .stage{grid-template-areas:"lib"}
+  body[data-view="lib"] .deck,body[data-view="lib"] .panel{display:none}
+  body[data-view="lib"] .lib{min-height:calc(100vh - 168px)}
+  body[data-view="player"] .lib{display:none}
+}
 </style>
 </head>
-<body>
+<body data-view="lib">
 
 <audio id="audio" preload="metadata"></audio>
 
@@ -538,6 +552,8 @@ h1,h2,h3{font-weight:800}
   <!-- ================= DECK ================= -->
   <section class="deck" id="deck" aria-label="플레이어 덱">
     <i class="screw q-tl"></i><i class="screw q-tr"></i><i class="screw q-bl"></i><i class="screw q-br"></i>
+
+    <button class="deck-back" id="btnBackLib" aria-label="곡 목록으로 돌아가기">← 곡 목록</button>
 
     <div class="deck-top">
       <div class="art-wrap" id="artWrap">
@@ -817,7 +833,7 @@ const PMETA = (function () {
     return out.subarray(0, j);
   }
 
-  function parseID3v2(buf, offset) {
+  function parseID3v2(buf, offset, skipArt) {
     offset = offset || 0;
     if (buf.length < offset + 10) return null;
     if (ascii(buf, offset, 3) !== 'ID3') return null;
@@ -870,7 +886,7 @@ const PMETA = (function () {
           const txt = decodeText(data.subarray(q), enc);
           if (txt) tags.lyrics = txt;
         }
-      } else if (id === 'APIC' || id === 'PIC') {
+      } else if (!skipArt && (id === 'APIC' || id === 'PIC')) {
         let q = 0;
         const enc = data[q++];
         let mime, desc;
@@ -948,14 +964,15 @@ const PMETA = (function () {
     return null;
   }
 
-  async function parseMP3(file) {
+  async function parseMP3(file, o) {
+    const skipArt = !!(o && o.skipArt);
     const head = await slice(file, 0, 10);
     let id3 = null, id3end = 0;
     if (ascii(head, 0, 3) === 'ID3') {
       const size = syncsafe(head, 6);
       const total = size + 10;
       const buf = await slice(file, 0, Math.min(total + 4096, 24 * 1024 * 1024));
-      id3 = parseID3v2(buf, 0);
+      id3 = parseID3v2(buf, 0, skipArt);
       id3end = total;
       // footer present
       if (head[5] & 0x10) id3end += 10;
@@ -997,7 +1014,8 @@ const PMETA = (function () {
   }
 
   /* ---------------- FLAC ---------------- */
-  async function parseFLAC(file) {
+  async function parseFLAC(file, o) {
+    const skipArt = !!(o && o.skipArt);
     const magic = await slice(file, 0, 4);
     if (ascii(magic, 0, 4) !== 'fLaC') return null;
     const meta = { codec: 'FLAC', lossless: true };
@@ -1021,8 +1039,8 @@ const PMETA = (function () {
       } else if (type === 4) {
         const d = await slice(file, pos, pos + Math.min(len, 4 * 1024 * 1024));
         const vc = parseVorbisComments(d, 0);
-        if (vc) applyVorbis(meta, vc);
-      } else if (type === 6 && len > 32) {
+        if (vc) applyVorbis(meta, vc, skipArt);
+      } else if (type === 6 && len > 32 && !skipArt) {
         const d = await slice(file, pos, pos + Math.min(len, 14 * 1024 * 1024));
         const pic = parseFlacPicture(d);
         if (pic && (!meta.picture || pic.type === 3)) meta.picture = pic;
@@ -1074,7 +1092,7 @@ const PMETA = (function () {
     } catch (e) { return null; }
   }
 
-  function applyVorbis(meta, vc) {
+  function applyVorbis(meta, vc, skipArt) {
     const one = (k) => (vc[k] && vc[k][0]) ? clean(vc[k][0]) : '';
     if (one('TITLE')) meta.title = one('TITLE');
     if (one('ARTIST')) meta.artist = one('ARTIST');
@@ -1085,7 +1103,7 @@ const PMETA = (function () {
     if (one('GENRE')) meta.genre = one('GENRE');
     const ly = one('LYRICS') || one('UNSYNCEDLYRICS') || one('SYNCEDLYRICS') || one('LYRIC');
     if (ly) meta.lyrics = ly;
-    if (!meta.picture) {
+    if (!meta.picture && !skipArt) {
       const b64 = one('METADATA_BLOCK_PICTURE') || one('COVERART');
       if (b64) {
         try {
@@ -1101,7 +1119,8 @@ const PMETA = (function () {
   }
 
   /* ---------------- WAV ---------------- */
-  async function parseWAV(file) {
+  async function parseWAV(file, o) {
+    const skipArt = !!(o && o.skipArt);
     const h = await slice(file, 0, 12);
     if (ascii(h, 0, 4) !== 'RIFF' || ascii(h, 8, 4) !== 'WAVE') return null;
     const meta = { codec: 'WAV', lossless: true, bits: 16, channels: 2 };
@@ -1132,7 +1151,7 @@ const PMETA = (function () {
         break;
       } else if (id === 'id3 ' || id === 'ID3 ') {
         const d = await slice(file, body, body + Math.min(size, 8 * 1024 * 1024));
-        const tag = parseID3v2(d, 0);
+        const tag = parseID3v2(d, 0, skipArt);
         if (tag) { Object.assign(meta, tag.tags); if (tag.picture) meta.picture = tag.picture; }
       } else if (id === 'LIST') {
         const d = await slice(file, body, body + Math.min(size, 512 * 1024));
@@ -1167,7 +1186,8 @@ const PMETA = (function () {
     return sign * (hi * Math.pow(2, exp - 16383 - 31) + lo * Math.pow(2, exp - 16383 - 63));
   }
 
-  async function parseAIFF(file) {
+  async function parseAIFF(file, o) {
+    const skipArt = !!(o && o.skipArt);
     const head = await slice(file, 0, 12);
     const form = ascii(head, 0, 4);
     const type = ascii(head, 8, 4);
@@ -1195,7 +1215,7 @@ const PMETA = (function () {
         meta.aiff = { channels: meta.channels, bits: meta.bits, sampleRate: meta.sampleRate, frames, comp: comp, little: comp === 'sowt', float: comp === 'fl32' || comp === 'FL32' };
       } else if (id === 'ID3 ' || id === 'id3 ') {
         const d = await slice(file, body, body + Math.min(size, 8 * 1024 * 1024));
-        const tag = parseID3v2(d, 0);
+        const tag = parseID3v2(d, 0, skipArt);
         if (tag) { Object.assign(meta, tag.tags); if (tag.picture) meta.picture = tag.picture; }
       } else if (id === 'SSND') {
         if (meta.sampleRate && !meta.bitrate) meta.bitrate = meta.sampleRate * meta.channels * meta.bits / 1000;
@@ -1251,7 +1271,8 @@ const PMETA = (function () {
     }
   }
 
-  async function parseMP4(file) {
+  async function parseMP4(file, o) {
+    const skipArt = !!(o && o.skipArt);
     const meta = { codec: 'M4A', lossless: false };
     const ext = (file.name.split('.').pop() || '').toLowerCase();
     if (file.size > 80 * 1024 * 1024) {
@@ -1346,7 +1367,7 @@ const PMETA = (function () {
             else if (t === '©day') meta.year = utf8(buf, dstart, data.end - dstart);
             else if (t === '©gen') meta.genre = utf8(buf, dstart, data.end - dstart);
             else if (t === 'trkn') { try { meta.trackNo = String(u16(buf, dstart + 2)); } catch (err) {} }
-            else if (t === 'covr' && !meta.picture) {
+            else if (t === 'covr' && !meta.picture && !skipArt) {
               const bytes = buf.subarray(dstart, data.end);
               meta.picture = { bytes: bytes, mime: dtype === 14 ? 'image/png' : 'image/jpeg' };
             }
@@ -1359,7 +1380,8 @@ const PMETA = (function () {
   }
 
   /* ---------------- OGG / OPUS ---------------- */
-  async function parseOGG(file) {
+  async function parseOGG(file, o) {
+    const skipArt = !!(o && o.skipArt);
     const d = await slice(file, 0, Math.min(file.size, 512 * 1024));
     const meta = { codec: 'OGG', lossless: false };
     const find = (needle, from) => {
@@ -1381,7 +1403,7 @@ const PMETA = (function () {
       const tags = find('OpusTags');
       if (tags >= 0) {
         const vc = parseVorbisComments(d, tags + 8);
-        if (vc) applyVorbis(meta, vc);
+        if (vc) applyVorbis(meta, vc, skipArt);
       }
     } else {
       const vorbis = find([1, 118, 111, 114, 98, 105, 115]);
@@ -1395,7 +1417,7 @@ const PMETA = (function () {
         const ct = find([3, 118, 111, 114, 98, 105, 115]);
         if (ct >= 0) {
           const vc = parseVorbisComments(d, ct + 7);
-          if (vc) applyVorbis(meta, vc);
+          if (vc) applyVorbis(meta, vc, skipArt);
         }
       } else if (find('fLaC') >= 0) {
         meta.codec = 'OGG FLAC'; meta.lossless = true;
@@ -1472,17 +1494,17 @@ const PMETA = (function () {
   }
 
   /* ---------------- analyze ---------------- */
-  async function analyzeFile(file) {
+  async function analyzeFile(file, opts) {
     const ext = (file.name.split('.').pop() || '').toLowerCase();
     let meta = { codec: ext ? ext.toUpperCase() : 'AUDIO', lossless: false };
     try {
       let r = null;
-      if (ext === 'flac') r = await parseFLAC(file);
-      else if (ext === 'wav' || ext === 'wave') r = await parseWAV(file);
-      else if (ext === 'aiff' || ext === 'aif' || ext === 'aifc') r = await parseAIFF(file);
-      else if (ext === 'mp3') r = await parseMP3(file);
-      else if (ext === 'm4a' || ext === 'mp4' || ext === 'aac' || ext === 'alac') r = await parseMP4(file);
-      else if (ext === 'ogg' || ext === 'oga' || ext === 'opus') r = await parseOGG(file);
+      if (ext === 'flac') r = await parseFLAC(file, opts);
+      else if (ext === 'wav' || ext === 'wave') r = await parseWAV(file, opts);
+      else if (ext === 'aiff' || ext === 'aif' || ext === 'aifc') r = await parseAIFF(file, opts);
+      else if (ext === 'mp3') r = await parseMP3(file, opts);
+      else if (ext === 'm4a' || ext === 'mp4' || ext === 'aac' || ext === 'alac') r = await parseMP4(file, opts);
+      else if (ext === 'ogg' || ext === 'oga' || ext === 'opus') r = await parseOGG(file, opts);
       if (r) meta = Object.assign(meta, r);
     } catch (e) {
       meta.parseError = String((e && e.message) || e);
@@ -1552,7 +1574,8 @@ const S = {
   page: 0,
   pls: [],
   demoTrack: null,
-  pane: lsGet(K.pane, 'lyr')
+  pane: lsGet(K.pane, 'lyr'),
+  view: 'lib'
 };
 
 const audio = $('#audio');
@@ -1852,8 +1875,11 @@ async function importFiles(fileList, opts) {
   const audioFiles = all.filter((f) => isAudioName(f.name));
   const lrcs = all.filter((f) => isLrcName(f.name));
   const covers = all.filter((f) => isCoverName(f.name));
-  if (lrcs.length) addLrcFiles(lrcs);
-  if (covers.length) addCovers(covers);
+  // 대량 폴더(60곡 초과)는 앨범아트를 읽지 않고 가볍게 훑습니다(RAM 폭증 → 탭 죽음 방지).
+  const bulk = audioFiles.length > 60;
+  if (bulk) setView('lib');
+  if (lrcs.length) addLrcFiles(lrcs, { defer: bulk || lrcs.length > 30 });
+  if (covers.length) addCovers(covers, { silent: true });
   if (!audioFiles.length) {
     if (lrcs.length) toast(lrcs.length + '개의 가사 파일을 추가했습니다');
     else if (!covers.length) toast('오디오 파일을 찾지 못했습니다 (FLAC · WAV · MP3 · M4A · OGG · AIFF)');
@@ -1878,7 +1904,7 @@ async function importFiles(fileList, opts) {
       }
       let meta;
       try {
-        meta = await PMETA.analyzeFile(file);
+        meta = await PMETA.analyzeFile(file, bulk ? { skipArt: true } : null);
       } catch (e) {
         // 한 곡에서 메타데이터를 못 읽어도 나머지 곡은 계속 불러옵니다.
         failed++; done++; bar.update(done, audioFiles.length);
@@ -1892,6 +1918,11 @@ async function importFiles(fileList, opts) {
         else artCache.set(artKey, { blob: meta.artBlob, size: meta.artBlob.size });
       }
       const track = makeTrack(file, rel, meta);
+      // 앨범아트를 건너뛰고 스캔한 곡은 실제로 재생할 때 그 곡만 다시 읽어 커버를 채웁니다.
+      if (bulk) {
+        track.artPending = true;
+        if (track.artUrl) track.artPending = false;
+      }
       if (exist) { // replace in place
         replaceTrack(exist, track);
       } else {
@@ -1908,6 +1939,8 @@ async function importFiles(fileList, opts) {
     await Promise.all(Array.from({ length: pool }, worker));
   } catch (e) { toast('가져오기 중 오류: ' + e.message); }
   bar.remove();
+  // 스캔 직후엔 잠깐 숨을 고릅니다(정렬·목록 그리기가 같은 프레임에 몰리지 않도록).
+  await new Promise((r) => setTimeout(r, 30));
   S.tracks.sort((a, b) => a.order - b.order);
   renderLibrary();
   updateStats();
@@ -1922,9 +1955,9 @@ async function importFiles(fileList, opts) {
     }
     toast(msg);
     if (!S.cur) {
+      // 불러오기만 하고 재생은 시작하지 않습니다(마지막에 탭이 죽던 원인).
       const list = currentViewTracks();
       setQueue(list.map((t) => t.id), list.length ? list[0].id : null);
-      if (list.length) playTrack(list[0], false);
     }
   } else if (skipped) {
     toast('모두 이미 불러온 곡입니다 (' + skipped + ')');
@@ -2028,13 +2061,42 @@ async function idbClearAll() {
 async function idbRestoreLibrary() {
   try {
     const db = await idbOpen();
-    const [trackRows, lrcRows] = await Promise.all([
-      new Promise((res) => { const r = db.transaction('tracks', 'readonly').objectStore('tracks').getAll(); r.onsuccess = () => res(r.result || []); r.onerror = () => res([]); }),
-      new Promise((res) => { const r = db.transaction('lrc', 'readonly').objectStore('lrc').getAll(); r.onsuccess = () => res(r.result || []); r.onerror = () => res([]); })
-    ]);
+    // getAll()로 한꺼번에 메모리에 올리지 않고 커서로 조금씩만 복원합니다.
+    // (이전 세션에 큰 데이터가 남아 있어도 탭이 죽지 않게 곡 100개 · 300MB까지만)
+    const trackRows = await new Promise((res) => {
+      const out = [];
+      let bytes = 0;
+      try {
+        const r = db.transaction('tracks', 'readonly').objectStore('tracks').openCursor();
+        r.onsuccess = () => {
+          const c = r.result;
+          if (!c) { res(out); return; }
+          const v = c.value || {};
+          const sz = (v.file && v.file.size) || 0;
+          if (out.length >= IDB_MAX_TRACKS || bytes + sz > IDB_MAX_BYTES) { res(out); return; }
+          out.push(v);
+          bytes += sz;
+          c.continue();
+        };
+        r.onerror = () => res(out);
+      } catch (e) { res(out); }
+    });
+    const lrcRows = await new Promise((res) => {
+      const out = [];
+      try {
+        const r = db.transaction('lrc', 'readonly').objectStore('lrc').openCursor();
+        r.onsuccess = () => {
+          const c = r.result;
+          if (!c || out.length >= 600) { res(out); return; }
+          out.push(c.value);
+          c.continue();
+        };
+        r.onerror = () => res(out);
+      } catch (e) { res(out); }
+    });
     db.close();
     for (const lr of lrcRows) {
-      if (!S.lrcFiles.some((x) => x.rel === lr.rel)) S.lrcFiles.push(lr);
+      if (lr && lr.rel && !S.lrcFiles.some((x) => x.rel === lr.rel)) S.lrcFiles.push(lr);
     }
     if (!trackRows.length) return;
     trackRows.sort((a, b) => (a.order || 0) - (b.order || 0));
@@ -2059,7 +2121,6 @@ async function idbRestoreLibrary() {
       if (!S.cur) {
         const list = currentViewTracks();
         setQueue(list.map((t) => t.id), list.length ? list[0].id : null);
-        if (list.length) playTrack(list[0], false);
       }
       toast('저장된 ' + restored + '곡을 불러왔습니다');
     }
@@ -2101,7 +2162,7 @@ function replaceTrack(oldT, newT) {
   if (oldT.artUrl && !oldT.artShared) { try { URL.revokeObjectURL(oldT.artUrl); } catch (e) {} }
 }
 
-function addCovers(files) {
+function addCovers(files, opts) {
   let n = 0;
   for (const f of files) {
     const rel = f.webkitRelativePath || f.name;
@@ -2114,21 +2175,37 @@ function addCovers(files) {
     S.tracks.forEach((t) => { if (t.folder === folder && !t.artUrl) { t.artUrl = url; t.artShared = true; } });
   }
   if (n) {
-    renderLibrary();
+    // 불러오기 중(importFiles 내부)에는 여기서 목록을 다시 그리지 않습니다(스캔 끝에 한 번만).
+    if (!(opts && opts.silent)) renderLibrary();
     if (S.cur) updateDeck(S.cur);
     toast(n + '개의 폴더 커버 이미지를 찾았습니다');
   }
 }
 
-function addLrcFiles(files) {
+function addLrcFiles(files, opts) {
+  // 대량 불러오기에서는 파일을 한꺼번에 읽지 않고, 가사를 찾는 순간에 그 한 곡만 읽습니다.
+  const defer = !!(opts && opts.defer);
   for (const f of files) {
     const rel = f.webkitRelativePath || f.name;
     S.lrcFiles = S.lrcFiles.filter((x) => x.rel !== rel);
     const entry = { rel, base: stemOf(f.name), folder: dirName(rel), text: null, file: f };
     S.lrcFiles.push(entry);
+    if (defer) continue;
     f.text().then((txt) => { entry.text = txt.replace(/^\uFEFF/, ''); idbSaveLrc(entry); }).catch(() => {});
   }
   toast(files.length + '개의 .lrc 가사 파일을 등록했습니다');
+}
+
+/* .lrc 본문이 아직 읽히지 않았으면 지금 한 건만 읽습니다(지연 로드). */
+async function lrcText(entry) {
+  if (!entry) return '';
+  if (entry.text == null && entry.file) {
+    try {
+      entry.text = (await entry.file.text()).replace(/^\uFEFF/, '');
+      idbSaveLrc(entry);
+    } catch (e) { entry.text = ''; }
+  }
+  return entry.text || '';
 }
 
 function showImportBar(total) {
@@ -2473,10 +2550,25 @@ function addToPlaylist(i, key) {
 /* =========================================================================
    PLAYBACK
    ========================================================================= */
+/* 모바일 화면 전환: 'lib' = 노래 목록 먼저 / 'player' = 덱·EQ·가사 */
+function setView(v) {
+  S.view = v === 'player' ? 'player' : 'lib';
+  document.body.dataset.view = S.view;
+  if (S.view === 'player') {
+    try { window.scrollTo({ top: 0, left: 0, behavior: 'auto' }); } catch (e) { window.scrollTo(0, 0); }
+    const st = document.querySelector('.stage');
+    if (st) st.scrollTop = 0;
+  }
+}
+function isNarrow() {
+  try { return window.matchMedia('(max-width: 999px)').matches; } catch (e) { return false; }
+}
+
 function playFromView(t) {
   const list = currentViewTracks();
   const idx = list.findIndex((x) => x.id === t.id);
   playList(list, idx < 0 ? 0 : idx, t.id);
+  if (isNarrow()) setView('player');
 }
 function playList(list, startIdx, startId) {
   const ids = list.map((t) => t.id);
@@ -2561,6 +2653,7 @@ function playTrack(t, autoplay) {
   updateDeck(t);
   setMediaSession(t);
   markPlayingRow();
+  maybeLoadArt(t);
   resolveLyrics(t, false);
   const idx = S.order.indexOf(t.id);
   if (idx >= 0) S.pos = idx;
@@ -2575,6 +2668,42 @@ function playTrack(t, autoplay) {
     t.err = true;
     toast('AIFF 변환 실패: ' + (e && e.message || e));
   });
+}
+
+/* 대량 스캔에서 앨범아트를 건너뛴 곡은 재생하는 이 순간에 그 한 곡만 다시 읽습니다. */
+const artLoading = new Set();
+const artRecent = [];   // 최근 12곡의 앨범아트만 들고 있습니다(장시간 재생 시 메모리 누적 방지)
+function trimArtCache() {
+  while (artRecent.length > 12) {
+    const old = artRecent.shift();
+    if (!old) continue;
+    if (old === S.cur) { artRecent.push(old); continue; }
+    if (old.artShared || !old.artUrl) continue;
+    try { URL.revokeObjectURL(old.artUrl); } catch (e) {}
+    old.artUrl = null;
+    if (old.meta && old.meta.artBlob) {
+      old.meta = Object.assign({}, old.meta);
+      delete old.meta.artBlob;
+    }
+    old.artPending = true;   // 다시 재생하면 그때 한 번 더 불러옵니다
+  }
+}
+async function maybeLoadArt(t) {
+  if (!t || !t.artPending || !t.file || t.artUrl) return;
+  if (artLoading.has(t.key)) return;
+  artLoading.add(t.key);
+  t.artPending = false;
+  try {
+    const m = await PMETA.analyzeFile(t.file);
+    if (!m || !m.artBlob) return;
+    t.meta = Object.assign({}, t.meta, { artBlob: m.artBlob });
+    if (t.artUrl && !t.artShared) { try { URL.revokeObjectURL(t.artUrl); } catch (e) {} }
+    t.artUrl = URL.createObjectURL(m.artBlob);
+    t.artShared = false;
+    artRecent.push(t);
+    trimArtCache();
+    if (S.cur === t) { updateDeck(t); markPlayingRow(); }
+  } catch (e) {} finally { artLoading.delete(t.key); }
 }
 
 function unsupportedMsg(t) {
@@ -2966,11 +3095,9 @@ function lrcFor(t) {
   const base = stemOf(t.name);
   let best = null;
   for (const l of S.lrcFiles) {
-    if (!l.text) continue;
-    if (l.base === base) {
-      if (l.folder === t.folder) return l;
-      if (!best) best = l;
-    }
+    if (l.base !== base) continue;
+    if (l.folder === t.folder) return l;
+    if (!best) best = l;
   }
   return best;
 }
@@ -3121,14 +3248,18 @@ async function resolveLyrics(t, force) {
     renderLyrics(); return;
   }
   const usable = (p) => !!(p && (p.synced || (p.plain && p.plain.length)));
-  // 1) .lrc file
+  // 1) .lrc file (대량 불러오기에서는 이 순간에 한 건만 읽습니다)
   const lrc = lrcFor(t);
-  if (lrc && lrc.text) {
-    const parsed = PMETA.parseLRC(lrc.text);
-    if (usable(parsed)) {
-      S.lyr = Object.assign(parsed, { source: 'LRC 파일', sourceKind: 'local' });
-      setsrc('local', 'LRC 파일' + (parsed.synced ? ' · 싱크' : ' · 일반'));
-      renderLyrics(); return;
+  if (lrc) {
+    const lrcTxt = await lrcText(lrc);
+    if (S.lyrFor !== t.id) return;
+    if (lrcTxt) {
+      const parsed = PMETA.parseLRC(lrcTxt);
+      if (usable(parsed)) {
+        S.lyr = Object.assign(parsed, { source: 'LRC 파일', sourceKind: 'local' });
+        setsrc('local', 'LRC 파일' + (parsed.synced ? ' · 싱크' : ' · 일반'));
+        renderLyrics(); return;
+      }
     }
   }
   // 2) embedded
@@ -3815,8 +3946,10 @@ function setLyrOffset(d) {
 }
 $('#dock').onclick = (e) => {
   if (e.target.closest('button')) return;
-  $('#deck').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if (isNarrow()) setView('player');
+  else $('#deck').scrollIntoView({ behavior: 'smooth', block: 'start' });
 };
+$('#btnBackLib').onclick = () => setView('lib');
 
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && $('#sheetBg').classList.contains('on')) { closeSheet(); return; }
@@ -3839,6 +3972,7 @@ function toast(msg) {
 }
 
 function init() {
+  setView('lib');
   // volume
   const v = parseInt(lsGet(K.vol, '80'), 10);
   const vv = isNaN(v) ? 80 : clamp(v, 0, 100);

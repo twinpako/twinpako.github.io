@@ -1,7 +1,7 @@
 /* USB Audio Player — 오프라인에서도 앱이 열리도록 (서비스 워커)
    화면(HTML)은 될 수 있으면 새로 받고, 인터넷이 없으면 마지막에 받아 둔 것을 씁니다.
    음원 파일은 이 캐시에 담지 않습니다(기기 안에서만 읽습니다). */
-const CACHE = 'uapp-player-v2';
+const CACHE = 'uapp-player-v3';
 const CORE = [
   './', './index.html', './manifest.json',
   './icon-192.png', './icon-512.png', './apple-touch-icon.png', './favicon-32.png'
