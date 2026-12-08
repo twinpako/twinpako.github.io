@@ -215,6 +215,8 @@ public class MainActivity extends Activity {
                 Uri u = request.getUrl();
                 if (u == null) return false;
                 if (HOST.equals(u.getHost())) return false;          // 앱 안 문서
+                String scheme = u.getScheme() == null ? "" : u.getScheme().toLowerCase(Locale.ROOT);
+                if (!"http".equals(scheme) && !"https".equals(scheme)) return true;   // intent:// 등은 열지 않는다
                 try {
                     startActivity(new Intent(Intent.ACTION_VIEW, u));
                 } catch (Exception e) {
