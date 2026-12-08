@@ -1,0 +1,59 @@
+# 이 파일은 GitHub Actions 워크플로 초안입니다.
+#
+# 현재 피클의 GitHub 연결(GitHub App)에 `workflows` 권한이 없어
+# `.github/workflows/` 에 파일을 푸시할 수 없습니다("refusing to allow a GitHub App to
+# create or update workflow ... without `workflows` permission").
+#
+# 사용 방법(둘 중 하나):
+#  1) GitHub 앱 권한에 Workflows 를 추가한 뒤, 이 파일을 `.github/workflows/build-player-apk.yml`
+#     로 옮기고 커밋/푸시하면 아래 자동 빌드가 동작합니다.
+#  2) 또는 GitHub 웹 편집기에서 새 파일 `.github/workflows/build-player-apk.yml` 을 만들어
+#     아래 내용을 그대로 붙여 넣고 Commit 합니다(웹 편집기는 앱 권한과 무관하게 동작).
+#
+# 릴리스에 올라가는 APK 는 debug 키로 서명됩니다. 앱을 직접 빌드해 배포하려면
+# Secrets 에 KEYSTORE_BASE64·KEYSTORE_PASSWORD·KEY_ALIAS·KEY_PASSWORD 를 넣고
+# 아래 signing 단계의 주석을 풀어 쓰세요.
+
+name: Build Android APK
+
+on:
+  push:
+    paths:
+      - 'android-player/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Make assets from web player
+        run: python3 android-player/tools/make_assets.py
+
+      - name: Build debug APK
+        working-directory: android-player
+        run: gradle assembleDebug --no-daemon
+
+      - name: Rename APK
+        run: |
+          mkdir -p out
+          cp android-player/app/build/outputs/apk/debug/app-debug.apk out/USB-Audio-Player.apk
+
+      - name: Upload to release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: player-apk
+          name: USB Audio Player APK
+          make_latest: false
+          files: out/USB-Audio-Player.apk
