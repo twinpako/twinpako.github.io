@@ -2012,9 +2012,14 @@ async function importFiles(fileList, opts) {
       // 대용량 폴더는 IndexedDB에 파일 본체를 복사하지 않습니다(복사 중 메모리 폭증으로 탭이 죽는 것을 막음).
       // 목록 메타데이터는 이미 저장되었으므로 다음에 열어도 곡 목록과 가수·장르 탭은 그대로 남습니다.
       msg += ' (대용량 폴더 — 목록은 저장됐고 파일은 지금 세션에서 바로 재생됩니다)';
-    } else if (failed) {
-      msg += ' · 읽지 못한 파일 ' + failed + '개 건너뜀';
+    } else if (saved && saved.reason === 'partial') {
+      msg += ' (앞의 ' + (saved.count || 0) + '곡까지 파일 저장 · 나머지는 목록으로 남습니다)';
+    } else if (saved && saved.reason === 'quota') {
+      msg += ' (저장 공간이 부족해 ' + (saved.count || 0) + '곡까지만 저장했습니다)';
+    } else if (saved && saved.reason === 'idb_error') {
+      msg += ' (파일 저장이 중간에 멈췄습니다 — 지금 세션에서는 바로 재생됩니다)';
     }
+    if (failed) msg += ' · 읽지 못한 파일 ' + failed + '개 건너뜀';
     toast(msg);
     if (!S.cur) {
       // 불러오기만 하고 재생은 시작하지 않습니다(마지막에 탭이 죽던 원인).
@@ -2046,11 +2051,72 @@ function idbOpen() {
     req.onblocked = () => reject(new Error('idb_blocked'));
   });
 }
+
+/* -------------------------------------------------------------------------
+   마지막으로 연 폴더 핸들 (File System Access 지원 브라우저)
+   showDirectoryPicker로 받은 핸들은 IndexedDB에 담아 둘 수 있습니다. 앱을 나갔다 와도
+   권한이 남아 있으면 폴더 선택 창 없이 그대로 다시 읽을 수 있습니다.
+   곡 목록 DB는 그대로 두고 핸들만 작은 전용 DB에 보관합니다(버전을 올리면 다른 탭에 열린
+   앱 때문에 업그레이드가 막혀 저장 자체가 실패할 수 있어서입니다).
+   ------------------------------------------------------------------------- */
+const HANDLE_DB_NAME = 'uapp_handles_v1';
+let savedDirHandle = null;      // 마지막으로 연 폴더 핸들
+let autoReconnectTried = false;
+
+function handleDbOpen() {
+  return new Promise((resolve, reject) => {
+    if (!window.indexedDB) { reject(new Error('no_idb')); return; }
+    const req = indexedDB.open(HANDLE_DB_NAME, 1);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains('handles')) db.createObjectStore('handles', { keyPath: 'key' });
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+async function idbSaveDirHandle(handle) {
+  if (!handle) return false;
+  try {
+    const db = await handleDbOpen();
+    const tx = db.transaction('handles', 'readwrite');
+    tx.objectStore('handles').put({ key: 'root', handle: handle, name: handle.name || '', savedAt: Date.now() });
+    tx.oncomplete = () => { try { db.close(); } catch (e) {} };
+    tx.onerror = () => { try { db.close(); } catch (e) {} };
+    return true;
+  } catch (e) { return false; }
+}
+async function idbGetDirHandle() {
+  try {
+    const db = await handleDbOpen();
+    const rec = await new Promise((resolve) => {
+      const r = db.transaction('handles', 'readonly').objectStore('handles').get('root');
+      r.onsuccess = () => resolve(r.result || null);
+      r.onerror = () => resolve(null);
+    });
+    try { db.close(); } catch (e) {}
+    return (rec && rec.handle) || null;
+  } catch (e) { return null; }
+}
+/* 폴더 읽기 권한 확인 — request=true이면 권한이 'prompt'일 때 브라우저 창을 띄워 요청합니다.
+   (버튼 클릭처럼 사용자가 직접 누른 순간에만 request=true로 부릅니다) */
+async function dirHandlePermission(handle, request) {
+  if (!handle) return 'unsupported';
+  if (typeof handle.queryPermission === 'function') {
+    try {
+      const p = await handle.queryPermission({ mode: 'read' });
+      if (p !== 'prompt' || !request) return p;
+      if (typeof handle.requestPermission === 'function') return await handle.requestPermission({ mode: 'read' });
+      return p;
+    } catch (e) { return 'error'; }
+  }
+  return 'granted';   // 권한 API가 없는 예전 구현
+}
 /* 새로고침 뒤에도 남길 곡의 상한. 이보다 크면 IndexedDB에 파일 본체를 복사하지 않습니다.
-   (복사 중에 수백 MB~수 GB가 한꺼번에 메모리에 올라가면 안드로이드 크롬 탭이 죽습니다) */
-const IDB_MAX_BYTES = 300 * 1024 * 1024;
-const IDB_MAX_TRACKS = 100;
-const IDB_CHUNK = 5;
+   (한꺼번에 수백 MB~수 GB를 메모리에 올리면 안드로이드 크롬 탭이 죽으므로 작은 트랜잭션으로 쪼개 저장합니다) */
+const IDB_MAX_BYTES = 1500 * 1024 * 1024;   // 1.5GB 까지 파일 본체 보관
+const IDB_MAX_TRACKS = 500;                 // 500곡 까지
+const IDB_CHUNK = 3;                        // 한 트랜잭션에 넣는 곡 수(작게) — 각 청크 사이에 쉬어 갑니다
 /* 가벼운 곡 목록(tracks_meta)은 용량·곡수 상한이 없습니다.
    1,000곡이어도 300KB 남짓이라 복원 중에 탭이 죽을 이유가 없습니다. */
 const IDB_META_MAX_TRACKS = 5000;   // 복원 상한(안전 장치)
@@ -2060,50 +2126,82 @@ async function idbSaveTracks(tracks) {
   if (!tracks || !tracks.length) return { saved: false, reason: 'empty' };
   let bytes = 0;
   for (const t of tracks) { try { bytes += (t.file && t.file.size) || 0; } catch (e) {} }
-  if (tracks.length > IDB_MAX_TRACKS || bytes > IDB_MAX_BYTES) {
-    return { saved: false, reason: 'too-large', count: tracks.length, bytes };
+  // 브라우저가 이미 준 저장 공간도 함께 봅니다 — 남은 공간이 1.5GB보다 적으면 그만큼만 저장합니다.
+  let budget = IDB_MAX_BYTES;
+  try {
+    if (navigator.storage && navigator.storage.estimate) {
+      const est = await navigator.storage.estimate();
+      if (est && est.quota) {
+        const free = (est.quota || 0) - (est.usage || 0) - 64 * 1024 * 1024;  // 64MB는 여유로 남깁니다
+        if (free < budget) budget = free;
+      }
+    }
+  } catch (e) {}
+  if (!(budget > 0)) budget = 0;
+  // 상한 안에 들어오는 곡만 골라 저장합니다 — 넘는 곡은 tracks_meta(가벼운 목록)에 남습니다.
+  const list = [];
+  let used = 0;
+  for (const t of tracks) {
+    if (list.length >= IDB_MAX_TRACKS) break;
+    const sz = (t.file && t.file.size) || t.size || 0;
+    if (used + sz > budget) continue;
+    list.push(t); used += sz;
   }
+  if (!list.length) return { saved: false, reason: 'too-large', count: 0, bytes: bytes };
   let db;
   try { db = await idbOpen(); } catch (e) { return { saved: false, reason: 'no_idb' }; }
-  let savedCount = 0;
+  let savedCount = 0, stop = '';
   try {
-    // 5곡씩 끊어 저장하고, 각 트랜잭션이 끝날 때까지 기다린 뒤 잠시 숨을 고릅니다.
-    for (let i = 0; i < tracks.length; i += IDB_CHUNK) {
-      const chunk = tracks.slice(i, i + IDB_CHUNK);
-      const ok = await new Promise((resolve) => {
+    // 3곡씩 끊어 저장하고, 각 트랜잭션이 끝날 때까지 기다린 뒤 잠시 숨을 고릅니다.
+    // (백그라운드로 전환돼도 진행 중인 트랜잭션은 끝까지 기록됩니다)
+    for (let i = 0; i < list.length; i += IDB_CHUNK) {
+      const chunk = list.slice(i, i + IDB_CHUNK);
+      const r = await new Promise((resolve) => {
         let tx;
-        try { tx = db.transaction('tracks', 'readwrite'); } catch (e) { resolve(false); return; }
+        try { tx = db.transaction('tracks', 'readwrite'); } catch (e) { resolve('error'); return; }
         const st = tx.objectStore('tracks');
+        tx.oncomplete = () => resolve('ok');
+        tx.onerror = () => resolve((tx.error && tx.error.name) === 'QuotaExceededError' ? 'quota' : 'error');
+        tx.onabort = () => resolve((tx.error && tx.error.name) === 'QuotaExceededError' ? 'quota' : 'error');
         for (const t of chunk) {
+          const rec = {
+            key: t.key,
+            rel: t.rel,
+            name: t.name,
+            order: t.order,
+            folder: t.folder || '',
+            file: t.file,
+            meta: t.meta,
+            duration: t.duration,
+            size: (t.file && t.file.size) || t.size || 0,
+            lastModified: (t.file && t.file.lastModified) || t.lastModified || 0
+          };
           try {
-            st.put({
-              key: t.key,
-              rel: t.rel,
-              name: t.name,
-              order: t.order,
-              folder: t.folder || '',
-              file: t.file,
-              meta: t.meta,
-              duration: t.duration,
-              size: (t.file && t.file.size) || t.size || 0,
-              lastModified: (t.file && t.file.lastModified) || t.lastModified || 0
-            });
-          } catch (e) {}
+            // 이미 같은 파일이 들어 있으면 다시 복사하지 않습니다(재연결 때 수 GB 복사를 피함).
+            const g = st.get(t.key);
+            g.onsuccess = () => {
+              const cur = g.result;
+              if (cur && cur.file && cur.size === rec.size && cur.lastModified === rec.lastModified) return;
+              try { st.put(rec); } catch (e) {}
+            };
+            g.onerror = () => { try { st.put(rec); } catch (e) {} };
+          } catch (e) {
+            try { st.put(rec); } catch (e2) {}
+          }
         }
-        tx.oncomplete = () => resolve(true);
-        tx.onerror = () => resolve(false);
-        tx.onabort = () => resolve(false);
       });
-      if (!ok) return { saved: false, reason: 'idb_error', count: savedCount };
+      // 중간에 실패·용량 초과가 나도 이미 저장된 곡은 그대로 남기고 여기서 멈춥니다.
+      if (r !== 'ok') { stop = r; break; }
       savedCount += chunk.length;
-      await new Promise((r) => setTimeout(r, 20));
+      await new Promise((res) => setTimeout(res, 20));
     }
   } catch (e) {
-    return { saved: false, reason: 'idb_error', count: savedCount };
+    stop = stop || 'error';
   } finally {
     try { db.close(); } catch (e) {}
   }
-  return { saved: true, reason: 'saved', count: savedCount };
+  if (stop) return { saved: savedCount > 0, reason: stop === 'quota' ? 'quota' : 'idb_error', count: savedCount, bytes: used };
+  return { saved: true, reason: list.length < tracks.length ? 'partial' : 'saved', count: savedCount, bytes: used };
 }
 
 /* -------------------------------------------------------------------------
@@ -2205,12 +2303,14 @@ async function idbClearAll() {
 }
 async function idbRestoreLibrary() {
   let db = null;
+  // 마지막으로 연 폴더 핸들이 남아 있는지 먼저 확인합니다(권한은 나중에 확인).
+  try { if (!savedDirHandle) savedDirHandle = await idbGetDirHandle(); } catch (e) {}
   try {
     db = await idbOpen();
   } catch (e) { updateRelinkBar(); return; }
   try {
     // getAll()로 한꺼번에 메모리에 올리지 않고 커서로 조금씩만 복원합니다.
-    // 1) 파일 본체가 남아 있는 곡 — 이전 세션에 큰 데이터가 남아 있어도 탭이 죽지 않게 100곡 · 300MB까지만
+    // 1) 파일 본체가 남아 있는 곡 — 이전 세션에 큰 데이터가 남아 있어도 탭이 죽지 않게 500곡 · 1.5GB까지만
     const trackRows = await idbCursorRows(db, 'tracks', { limit: IDB_MAX_TRACKS, maxBytes: IDB_MAX_BYTES });
     // 2) 가벼운 곡 목록 — 곡 수·용량과 무관하게 항상 복원(최대 5,000곡)
     const metaRows = await idbCursorRows(db, 'tracks_meta', { limit: IDB_META_MAX_TRACKS });
@@ -2263,6 +2363,15 @@ async function idbRestoreLibrary() {
     }
     toast('저장된 ' + restored + '곡 목록을 불러왔습니다'
       + (needRelink ? ' · 파일 연결이 풀린 ' + needRelink + '곡은 위의 ‘폴더 다시 연결’을 눌러 주세요' : ''));
+    // 저장해 둔 폴더 핸들의 읽기 권한이 아직 살아 있으면, 누르지 않아도 파일을 스스로 다시 연결합니다.
+    if (needRelink > 0 && savedDirHandle && !autoReconnectTried) {
+      autoReconnectTried = true;
+      dirHandlePermission(savedDirHandle, false).then((p) => {
+        if (p !== 'granted') return null;
+        toast('저장된 폴더(' + (savedDirHandle.name || '') + ')에 자동으로 다시 연결합니다…');
+        return importDirectory(savedDirHandle);
+      }).catch(() => {});
+    }
   } catch (e) {
     try { if (db) db.close(); } catch (e2) {}
     updateRelinkBar();
@@ -2799,8 +2908,59 @@ function setView(v) {
     if (st) st.scrollTop = 0;
   }
 }
+/* ---------- 안드로이드 뒤로가기 ↔ 화면 상태 연결 ----------
+   화면 안에 히스토리 칸을 하나씩 쌓아 두면, 뒤로가기를 눌러도 앱이 꺼지거나 이탈하지 않고
+   '시트 닫기 → 곡 목록으로' 순서로 한 단계씩 돌아갑니다. */
+let histSuppress = 0;    // 우리가 직접 history.back()을 부른 횟수(그 popstate는 무시)
+let sheetLayer = false;  // 지금 시트가 히스토리 칸 하나를 차지하고 있는지
+let pendingSheetBack = 0;
+
+function histState() {
+  try { return (history.state && history.state.uapp) || ''; } catch (e) { return ''; }
+}
+function histPush(uapp) {
+  try { history.pushState({ uapp: uapp }, ''); } catch (e) {}
+}
+
+/* 곡을 골라 플레이어 화면으로 들어갈 때 — 좁은(모바일) 화면에서만 히스토리를 쌓습니다. */
+function enterPlayerView() {
+  setView('player');
+  if (!isNarrow()) return;
+  const st = histState();
+  if (st === 'player' || st === 'sheet') return;
+  histPush('player');
+}
+/* '← 곡 목록' 버튼 — 히스토리와 어긋나지 않게 한 칸 되돌립니다. */
+function backToLib() {
+  const canBack = isNarrow() && histState() === 'player';
+  setView('lib');
+  if (canBack) { try { history.back(); } catch (e) {} }
+}
+
 function isNarrow() {
   try { return window.matchMedia('(max-width: 999px)').matches; } catch (e) { return false; }
+}
+
+window.addEventListener('popstate', () => {
+  if (histSuppress > 0) { histSuppress--; maybePushPlayerState(); return; }   // 우리가 닫으면서 부른 back
+  const bg = $('#sheetBg');
+  // 1) 시트가 열려 있으면 시트만 닫습니다(플레이어 화면은 그대로).
+  if (bg && bg.classList.contains('on')) {
+    sheetLayer = false; pendingSheetBack = 0;
+    bg.classList.remove('on');
+    return;
+  }
+  // 2) 플레이어 화면이면 앱을 나가지 않고 곡 목록으로 돌아갑니다.
+  if (document.body.dataset.view === 'player') { setView('lib'); return; }
+});
+/* 시트를 닫은 직후 플레이어 화면으로 넘어간 경우(시트에서 '지금 재생'),
+   뒤로가기 칸이 비어 버리므로 그 자리를 다시 채워 둡니다. */
+function maybePushPlayerState() {
+  if (sheetLayer) return;
+  if (!isNarrow()) return;
+  if (document.body.dataset.view !== 'player') return;
+  if (histState() === 'player' || histState() === 'sheet') return;
+  histPush('player');
 }
 
 function playFromView(t) {
@@ -2808,7 +2968,7 @@ function playFromView(t) {
   const list = currentViewTracks();
   const idx = list.findIndex((x) => x.id === t.id);
   playList(list, idx < 0 ? 0 : idx, t.id);
-  if (isNarrow()) setView('player');
+  if (isNarrow()) enterPlayerView();
 }
 function playList(list, startIdx, startId) {
   const ids = list.map((t) => t.id);
@@ -3845,10 +4005,37 @@ function openSheet({ title, sub, items, html, foot, onMount }) {
     d.innerHTML = foot;
     sh.appendChild(d);
   }
+  const already = bg.classList.contains('on');
   bg.classList.add('on');
   if (onMount) onMount(sh);
+  // 시트는 히스토리 칸 하나를 씁니다. (시트 위에 다른 시트를 이어서 열면 같은 칸을 그대로 넘겨받습니다)
+  if (!already) {
+    sheetLayer = true;
+    if (pendingSheetBack > 0) {
+      pendingSheetBack = 0;                 // 방금 닫힌 시트의 칸을 이어서 씁니다
+    } else if (histState() !== 'sheet') {
+      histPush('sheet');
+    }
+  }
 }
-function closeSheet() { $('#sheetBg').classList.remove('on'); }
+function closeSheet() {
+  const bg = $('#sheetBg');
+  const had = sheetLayer;
+  bg.classList.remove('on');
+  sheetLayer = false;
+  if (!had) return;
+  // 화면은 바로 닫고, 히스토리 칸은 다음 태스크에서 정리합니다.
+  // (시트 안의 항목을 누르면 닫자마자 다음 시트가 열리므로, 그때는 칸을 그대로 넘겨줍니다)
+  pendingSheetBack++;
+  setTimeout(() => {
+    pendingSheetBack = 0;
+    if (sheetLayer) return;                  // 그 사이 다른 시트가 열렸습니다
+    if (histState() !== 'sheet') return;
+    histSuppress++;
+    try { history.back(); } catch (e) { histSuppress--; }
+    setTimeout(() => { histSuppress = 0; }, 800);   // back이 먹히지 않았을 때를 대비
+  }, 0);
+}
 $('#sheetBg').onclick = (e) => { if (e.target.id === 'sheetBg') closeSheet(); };
 
 function openImportSheet() {
@@ -3875,11 +4062,31 @@ function openImportSheet() {
 // 한 번 막힌 화면에서는 다음부터 폴더 선택기를 건너뛰고 곧바로 기본 선택기를 엽니다.
 let fsPickerFailed = false;
 function pickTopFolder() {
+  // 1) 예전에 연결해 둔 폴더 핸들이 있으면, 권한이 남아 있는 한 폴더 창 없이 바로 다시 읽습니다.
+  if (!fsPickerFailed && savedDirHandle) {
+    reconnectSavedFolder().then((ok) => { if (!ok) openFolderPicker(); }).catch(() => openFolderPicker());
+    return;
+  }
+  openFolderPicker();
+}
+function openFolderPicker() {
   if (!fsPickerFailed && typeof window.showDirectoryPicker === 'function') {
     pickDirectory({ fallbackToInput: true });
   } else {
     $('#dirInput').click();
   }
+}
+/* 저장된 핸들로 다시 연결합니다. 권한이 'prompt'면 이 버튼을 누른 순간 한 번만 물어보고 바로 연결합니다. */
+async function reconnectSavedFolder() {
+  const handle = savedDirHandle;
+  if (!handle) return false;
+  try {
+    const perm = await dirHandlePermission(handle, true);
+    if (perm !== 'granted') return false;
+    toast('저장된 폴더(' + (handle.name || '') + ')를 다시 읽는 중…');
+    await importDirectory(handle);
+    return true;
+  } catch (e) { return false; }
 }
 
 async function pickDirectory(opts) {
@@ -3903,7 +4110,14 @@ async function pickDirectory(opts) {
     return;
   }
   if (!dir) return;
+  // 다음에 열 때는 폴더 선택 창 없이 바로 다시 연결할 수 있도록 핸들을 보관합니다.
+  savedDirHandle = dir;
+  idbSaveDirHandle(dir);
+  await importDirectory(dir);
+}
 
+/* 폴더 핸들 하나에서 시작해 하위 폴더까지 재귀 탐색합니다. */
+async function importDirectory(dir) {
   const files = [];
   let audioN = 0, lrcN = 0, coverN = 0;
 
@@ -4205,10 +4419,10 @@ function setLyrOffset(d) {
 }
 $('#dock').onclick = (e) => {
   if (e.target.closest('button')) return;
-  if (isNarrow()) setView('player');
+  if (isNarrow()) enterPlayerView();
   else $('#deck').scrollIntoView({ behavior: 'smooth', block: 'start' });
 };
-$('#btnBackLib').onclick = () => setView('lib');
+$('#btnBackLib').onclick = backToLib;
 
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && $('#sheetBg').classList.contains('on')) { closeSheet(); return; }
@@ -4231,6 +4445,8 @@ function toast(msg) {
 }
 
 function init() {
+  // 새로 고침·재실행 때는 항상 곡 목록에서 시작하므로 히스토리도 그 상태로 맞춥니다.
+  try { history.replaceState({ uapp: 'root' }, ''); } catch (e) {}
   setView('lib');
   // 저장 공간을 '지속'으로 요청합니다 — 크롬이 저장 공간이 부족하다고 목록을 지우지 않도록.
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
