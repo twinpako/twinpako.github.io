@@ -304,6 +304,11 @@ input[type=range].vol{-webkit-appearance:none;appearance:none;flex:1;height:16px
   }
 }
 .lyr-line.plain{color:var(--ink2);font-size:14px;padding:4px 8px}
+/* 싱크 정보가 없는 일반 가사일 때 목록 맨 위에 붙는 안내줄 */
+.lyr-note{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 4px 8px;padding:6px 8px;
+  border:1px dashed rgba(255,179,71,.38);border-radius:8px;background:rgba(255,179,71,.06);
+  font-family:var(--mono);font-size:10px;color:#e8b878;line-height:1.45}
+.lyr-note>span{flex:1 1 100%;letter-spacing:.01em}
 .lyr-empty{padding:24px 10px;text-align:center;color:var(--muted);font-size:13px;line-height:1.7}
 .lyr-empty b{display:block;color:var(--ink2);font-size:14px;margin-bottom:4px}
 .lyr-actions{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:12px}
@@ -3582,10 +3587,10 @@ const NET_HIT_TTL = 1000 * 60 * 60 * 24 * 30;  // 찾은 가사 30일 보관
 const NET_MISS_TTL = 1000 * 60 * 60 * 24 * 3;  // 못 찾은 기록 3일 보관
 
 function netCacheGet(h) {
-  try { return JSON.parse(localStorage.getItem('uapp.lyrnet.' + h) || 'null'); } catch (e) { return null; }
+  try { return JSON.parse(localStorage.getItem('uapp.lyrnet2.' + h) || 'null'); } catch (e) { return null; }
 }
 function netCachePut(h, ok, data) {
-  try { localStorage.setItem('uapp.lyrnet.' + h, JSON.stringify({ at: Date.now(), ok: ok, data: data })); } catch (e) {}
+  try { localStorage.setItem('uapp.lyrnet2.' + h, JSON.stringify({ at: Date.now(), ok: ok, data: data })); } catch (e) {}
 }
 function lyricKey(s) {
   return String(s || '').normalize('NFKC').toLowerCase().replace(/[^a-z0-9가-힣]+/g, '');
@@ -3638,12 +3643,21 @@ async function lookupLyricsOnline(t, force) {
     if (!res.ok) throw new Error('HTTP ' + res.status);
     return res.json();
   };
-  const usableItem = (it) => !!(it && (it.syncedLyrics || it.plainLyrics) && !it.instrumental);
+  /* 싱크 가사가 붙은 후보만 '정답'으로 칩니다. 일반 가사(plain)만 있는 결과는 보관만 해 두고
+     /search까지 끝까지 뒤져 싱크 가사를 찾습니다 — 일반 가사로 먼저 끝내면 노래방 싱크가 안 됩니다. */
+  const hasSync = (it) => !!(it && it.syncedLyrics && !it.instrumental);
+  const hasPlain = (it) => !!(it && it.plainLyrics && !it.instrumental);
 
   const ct = cleanTitle(title), ca = cleanArtist(artist), cal = cleanTitle(album);
   let hit = null;
+  let plainBest = null, plainBestScore = -999, plainFrom = '';
+  const keepPlain = (it, from) => {
+    if (!hasPlain(it)) return;
+    const sc = scoreLyricItem(it, artist, title, duration);
+    if (sc > plainBestScore) { plainBest = it; plainBestScore = sc; plainFrom = from; }
+  };
   try {
-    // 1) 정확 조회 — 파일 태그를 그대로 씁니다
+    // 1) 정확 조회 — 파일 태그를 그대로 씁니다(싱크 가사가 있을 때만 즉시 확정)
     const gets = [];
     if (artist && title) {
       gets.push({ artist_name: artist, track_name: title, album_name: album, duration: duration });
@@ -3652,9 +3666,10 @@ async function lookupLyricsOnline(t, force) {
     if (title) gets.push({ track_name: ct || title });
     for (const p of gets.slice(0, 3)) {
       const item = await getJSON('/get', p);
-      if (usableItem(item)) { hit = item; break; }
+      if (hasSync(item)) { hit = item; break; }
+      keepPlain(item, 'get');   // 일반 가사뿐 — 보관만 하고 계속 찾습니다
     }
-    // 2) 검색 후 가장 잘 맞는 후보 고르기
+    // 2) 검색 후 가장 잘 맞는 후보 고르기 — 싱크 가사 후보를 끝까지 찾습니다
     if (!hit) {
       const searches = [];
       if (artist && title) {
@@ -3667,9 +3682,12 @@ async function lookupLyricsOnline(t, force) {
         const arr = await getJSON('/search', q);
         if (!Array.isArray(arr)) continue;
         for (const item of arr.slice(0, 25)) {
-          if (!usableItem(item)) continue;
-          const sc = scoreLyricItem(item, artist, title, duration);
-          if (sc > bestScore) { best = item; bestScore = sc; }
+          if (hasSync(item)) {
+            const sc = scoreLyricItem(item, artist, title, duration);
+            if (sc > bestScore) { best = item; bestScore = sc; }
+          } else {
+            keepPlain(item, 'search');
+          }
         }
         if (best && bestScore >= 130) break;
       }
@@ -3678,6 +3696,8 @@ async function lookupLyricsOnline(t, force) {
   } finally {
     clearTimeout(timer);
   }
+  // 3) 싱크 가사가 어디에도 없을 때만 일반 가사를 씁니다(곡 이름·가수 이름이 어느 정도 맞는 후보)
+  if (!hit && plainBest && plainBestScore >= 20) hit = plainBest;
 
   if (hit) {
     const data = {
@@ -3805,6 +3825,17 @@ function renderLyrics() {
   box.innerHTML = '';
   lyricRows = [];
   const frag = document.createDocumentFragment();
+  /* 일반 가사만 있을 때 — 왜 싱크가 안 되는지 바로 알 수 있게 맨 위에 안내줄을 띄웁니다 */
+  const plainList = (L.plain && L.plain.length) ? L.plain : String(L.text || '').split('\n');
+  const plainOnly = !L.synced && plainList.some((p) => String(p).trim());
+  if (plainOnly) {
+    const note = document.createElement('div');
+    note.className = 'lyr-note';
+    note.innerHTML = '<span>싱크 정보 없는 일반 가사</span>' +
+      '<button class="mini-btn" id="lyrFindSync">싱크 다시 찾기</button>' +
+      '<button class="mini-btn" id="lyrAddLrc">.lrc 추가</button>';
+    frag.appendChild(note);
+  }
   if (L.synced && L.lines.length) {
     L.lines.forEach((ln, i) => {
       const d = document.createElement('div');
@@ -3827,6 +3858,10 @@ function renderLyrics() {
     });
   }
   box.appendChild(frag);
+  const fsBtn = $('#lyrFindSync');
+  if (fsBtn) fsBtn.onclick = () => { if (S.cur) resolveLyrics(S.cur, true); };
+  const alBtn = $('#lyrAddLrc');
+  if (alBtn) alBtn.onclick = addLrcForCurrent;
   box.scrollTop = 0;
   lastActiveLine = -1;
   if (L && L.synced && lyricRows.length) syncLyrics(audio.currentTime || 0);
@@ -3943,7 +3978,9 @@ let karaokeRAF = 0;
 function karaokeLoop() {
   karaokeRAF = 0;
   const L = S.lyr;
-  if (!S.playing || !L || !L.synced || !lyricRows.length) return;
+  // S.playing 표시가 늦게 켜져도(가사 검색이 끝나는 시점과 play 이벤트 시점이 엇갈려도)
+  // 실제로 소리가 재생 중이면 루프를 계속 돌립니다.
+  if ((!S.playing && audio.paused) || !L || !L.synced || !lyricRows.length) return;
   const t = audio.currentTime;
   const cur = lyricCursor(t);
   if (cur.i !== lastActiveLine) syncLyrics(t);
@@ -3951,7 +3988,7 @@ function karaokeLoop() {
   if (!karaokeRAF) karaokeRAF = requestAnimationFrame(karaokeLoop);   // syncLyrics가 이미 걸어 뒀으면 중복 예약하지 않음
 }
 function startKaraoke() {
-  if (karaokeRAF || !S.playing) return;
+  if (karaokeRAF || (!S.playing && audio.paused)) return;
   karaokeRAF = requestAnimationFrame(karaokeLoop);
 }
 function stopKaraoke() {
@@ -3976,6 +4013,32 @@ function resetLyricHighlight() {
 ['wheel', 'touchstart', 'pointerdown'].forEach((ev) => {
   $('#lyr').addEventListener(ev, () => { S.lyricDragScroll = Date.now() + 3500; }, { passive: true });
 });
+
+/* 지금 곡에 .lrc 파일을 골라 붙입니다(싱크 가사가 없을 때 안내줄의 [.lrc 추가] 버튼). */
+function addLrcForCurrent() {
+  if (!S.cur) { toast('먼저 곡을 선택해 주세요'); return; }
+  const t = S.cur;
+  const inp = document.createElement('input');
+  inp.type = 'file';
+  inp.accept = '.lrc,text/plain';
+  inp.style.display = 'none';
+  inp.onchange = async () => {
+    const f = inp.files && inp.files[0];
+    inp.remove();
+    if (!f) return;
+    try {
+      const txt = (await f.text()).replace(/^\uFEFF/, '');
+      if (!txt.trim()) { toast('.lrc 파일 내용이 비어 있습니다'); return; }
+      const parsed = PMETA.parseLRC(txt);
+      if (!parsed.synced) { toast('시간 태그([00:12.34])가 없어 싱크 가사로 쓸 수 없습니다'); return; }
+      lsSet(K.lyr(hashOfKey(t)), txt);
+      if (S.cur === t) resolveLyrics(t, true);
+      toast('싱크 가사를 적용했습니다');
+    } catch (e) { toast('.lrc 파일을 읽지 못했습니다'); }
+  };
+  document.body.appendChild(inp);
+  inp.click();
+}
 
 function openLyricsPaste() {
   if (!S.cur) { toast('먼저 곡을 선택해 주세요'); return; }
