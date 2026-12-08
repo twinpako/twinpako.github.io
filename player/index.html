@@ -1,0 +1,3819 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#07080c">
+<title>USB Audio Player</title>
+<meta name="description" content="기기에 담긴 음원(FLAC·WAV·AIFF·ALAC·MP3·OGG)을 폴더 통째로 불러와 재생하는 하이레즈 오디오 플레이어">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="USB Audio Player">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<style>
+/* ============================================================
+   USB AUDIO PLAYER — hi-res deck for local audio
+   ============================================================ */
+:root{
+  --bg:#07080c;
+  --bg2:#0b0d12;
+  --deck1:#121821;
+  --deck2:#0b0f15;
+  --panel:#0f1319;
+  --panel2:#141a23;
+  --line:rgba(255,255,255,.072);
+  --line2:rgba(255,255,255,.14);
+  --ink:#e9eef6;
+  --ink2:#c6d0de;
+  --sub:#8b98ab;
+  --muted:#5c6779;
+  --amber:#ffb347;
+  --amber2:#ffd08a;
+  --amber-dim:rgba(255,179,71,.14);
+  --cyan:#4fd6e3;
+  --cyan-dim:rgba(79,214,227,.13);
+  --red:#ff5f5f;
+  --green:#57e08a;
+  --r:16px;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;padding:0;background:var(--bg)}
+html{color-scheme:dark}
+body{
+  color:var(--ink);
+  font:15px/1.5 var(--sans);
+  min-height:100vh;
+  overflow-x:hidden;
+  word-break:keep-all;overflow-wrap:break-word;
+  -webkit-font-smoothing:antialiased;
+  background:
+    radial-gradient(1100px 520px at 88% -14%, rgba(79,214,227,.075), transparent 62%),
+    radial-gradient(900px 460px at 4% 106%, rgba(255,179,71,.06), transparent 62%),
+    linear-gradient(180deg,#07080c,#07080c 40%,#06070a);
+  background-attachment:fixed;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:repeating-linear-gradient(96deg, rgba(255,255,255,.016) 0 1px, rgba(0,0,0,0) 1px 4px);
+  opacity:.75;
+}
+button{font-family:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+input,select,textarea{font-family:inherit;color:inherit}
+h1,h2,h3,p{margin:0}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+/* ---------- top bar ---------- */
+.topbar{
+  position:sticky;top:0;z-index:35;
+  display:flex;align-items:center;gap:10px;
+  padding:calc(8px + env(safe-area-inset-top)) 12px 8px;
+  background:linear-gradient(180deg, rgba(7,8,12,.96), rgba(7,8,12,.78));
+  backdrop-filter:blur(14px) saturate(1.2);
+  border-bottom:1px solid var(--line);
+}
+.brand{display:flex;align-items:center;gap:9px;min-width:0;flex:1}
+.logo{
+  width:30px;height:30px;flex:0 0 30px;border-radius:8px;
+  display:grid;place-items:center;
+  font-size:14px;color:#1a1207;
+  background:linear-gradient(160deg,var(--amber2),#f09023 60%,#c66a10);
+  box-shadow:0 0 14px rgba(255,179,71,.35), inset 0 1px 0 rgba(255,255,255,.5);
+}
+.brand-txt{min-width:0}
+.brand-txt b{
+  display:block;font-family:var(--mono);font-size:12.5px;letter-spacing:.09em;
+  font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  color:#f2f6fc;
+}
+.brand-txt small{
+  display:block;font-family:var(--mono);font-size:8.5px;letter-spacing:.16em;
+  color:var(--muted);margin-top:1px;white-space:nowrap;
+}
+.top-right{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.leds{display:flex;gap:6px;align-items:center;padding-right:2px}
+.led{width:6px;height:6px;border-radius:50%;background:#2a3140;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+.led.on{background:var(--green);box-shadow:0 0 8px rgba(87,224,138,.8)}
+.led.amber.on{background:var(--amber);box-shadow:0 0 8px rgba(255,179,71,.8)}
+.btn{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:8px 12px;border-radius:10px;font-size:12.5px;font-weight:700;
+  background:linear-gradient(180deg, rgba(255,255,255,.09), rgba(255,255,255,.03));
+  border:1px solid var(--line2);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08), 0 4px 14px -8px #000;
+  white-space:nowrap;
+}
+.btn:active{transform:scale(.97)}
+.btn.amber{border-color:rgba(255,179,71,.4);background:linear-gradient(180deg,rgba(255,179,71,.22),rgba(255,179,71,.08));color:#ffe2b4}
+.btn-mini{
+  width:30px;height:30px;border-radius:9px;display:grid;place-items:center;
+  border:1px solid var(--line);background:rgba(255,255,255,.04);font-size:16px;line-height:1;color:var(--ink2)
+}
+.btn-mini:active{transform:scale(.94)}
+
+/* ---------- stage ---------- */
+.stage{
+  position:relative;z-index:1;
+  display:grid;gap:12px;
+  grid-template-areas:"deck" "panel" "lib";
+  padding:12px 10px calc(96px + env(safe-area-inset-bottom));
+  max-width:1340px;margin:0 auto;
+}
+.stage>*{min-width:0}
+
+/* ---------- deck ---------- */
+.deck{
+  grid-area:deck;position:relative;overflow:hidden;
+  border-radius:20px;padding:14px 13px 13px;
+  border:1px solid rgba(255,255,255,.085);
+  background:
+    linear-gradient(158deg,#141c27 0%,#0d1219 42%,#090c11 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.09),
+    inset 0 -1px 0 rgba(0,0,0,.6),
+    0 30px 60px -34px #000, 0 0 0 1px rgba(0,0,0,.55);
+}
+.deck::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:
+    repeating-linear-gradient(97deg, rgba(255,255,255,.028) 0 1px, rgba(0,0,0,0) 1px 4px),
+    radial-gradient(130% 90% at 50% -30%, rgba(255,255,255,.075), transparent 62%);
+  opacity:.8;
+}
+.deck::after{
+  content:"";position:absolute;left:14px;right:14px;bottom:0;height:1px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(255,179,71,.55),rgba(79,214,227,.4),transparent);
+}
+.deck>*{position:relative;z-index:1}
+.screw{position:absolute;width:7px;height:7px;border-radius:50%;z-index:2;
+  background:radial-gradient(circle at 34% 28%,#46505f,#141a22 62%,#070a0e);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.1), 0 1px 2px rgba(0,0,0,.9)}
+.screw::after{content:"";position:absolute;left:1.5px;right:1.5px;top:3px;height:1px;background:rgba(0,0,0,.75);transform:rotate(-24deg)}
+.screw.q-tl{left:5px;top:5px}.screw.q-tr{right:5px;top:5px}
+.screw.q-bl{left:5px;bottom:5px}.screw.q-br{right:5px;bottom:5px}
+
+.deck-top{display:grid;grid-template-columns:108px minmax(0,1fr);gap:13px;align-items:center}
+.art-wrap{position:relative;aspect-ratio:1/1;border-radius:12px;overflow:hidden;
+  background:radial-gradient(circle at 50% 40%,#1b2431,#0a0d12 70%);
+  box-shadow:0 18px 34px -18px #000, inset 0 0 0 1px rgba(255,255,255,.1), inset 0 0 40px rgba(0,0,0,.6);
+}
+.art-wrap img{width:100%;height:100%;object-fit:cover;display:block}
+.art-ph{position:absolute;inset:0;display:grid;place-items:center;font-size:34px;opacity:.5;
+  background:
+    repeating-radial-gradient(circle at 50% 50%, rgba(255,255,255,.05) 0 1px, transparent 1px 4px),
+    radial-gradient(circle at 50% 50%, #1a222e, #080b10 72%);
+}
+.art-wrap.playing .art-ph{animation:spin 9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.art-glow{position:absolute;inset:0;border-radius:12px;pointer-events:none;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.07), inset 0 -30px 40px -20px rgba(0,0,0,.8)}
+
+.deck-info{min-width:0}
+.badges{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:7px;min-width:0}
+.badge{
+  display:inline-flex;align-items:center;gap:4px;
+  font-family:var(--mono);font-size:9px;letter-spacing:.06em;
+  padding:3px 6px;border-radius:5px;white-space:nowrap;
+  background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09);color:var(--ink2)
+}
+.badge.codec{color:#ffd8a1;border-color:rgba(255,179,71,.35);background:rgba(255,179,71,.1);font-weight:700}
+.badge.codec.lossless::before{content:"";width:4px;height:4px;border-radius:50%;background:var(--amber);box-shadow:0 0 6px var(--amber)}
+.badge.rate{color:#b9f3f9;border-color:rgba(79,214,227,.28);background:rgba(79,214,227,.09)}
+.badge.off{opacity:.4}
+.np-title{font-size:18px;font-weight:800;letter-spacing:-.4px;line-height:1.28;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.np-artist{font-size:12.5px;color:var(--sub);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.np-meta{font-size:9.5px;letter-spacing:.05em;color:var(--muted);margin-top:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:uppercase}
+
+/* meters */
+.meters{display:grid;grid-template-columns:minmax(0,1fr) 46px;gap:9px;margin-top:12px;align-items:end}
+.scope-box{position:relative;height:82px;border-radius:9px;overflow:hidden;
+  background:linear-gradient(180deg,#080b10,#0b0f15);
+  border:1px solid rgba(255,255,255,.07);
+  box-shadow:inset 0 0 26px rgba(0,0,0,.85), inset 0 1px 0 rgba(255,255,255,.05)}
+.scope-box canvas{display:block;width:100%;height:100%}
+.scope-tag{position:absolute;left:6px;top:5px;font-family:var(--mono);font-size:8px;letter-spacing:.14em;color:rgba(255,179,71,.5)}
+.scope-grid{position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,transparent 24%,rgba(255,255,255,.035) 25%,transparent 26%,transparent 49%,rgba(255,255,255,.035) 50%,transparent 51%,transparent 74%,rgba(255,255,255,.035) 75%,transparent 76%)}
+.vu{display:flex;flex-direction:column;gap:5px;padding-bottom:2px}
+.vu-row{display:flex;align-items:center;gap:4px}
+.vu-row span{font-family:var(--mono);font-size:8px;color:var(--muted);width:7px}
+.vu-track{position:relative;flex:1;height:7px;border-radius:2px;overflow:hidden;background:#0a0d12;border:1px solid rgba(255,255,255,.07)}
+.vu-track i{position:absolute;inset:0;transform-origin:left center;transform:scaleX(0);
+  background:linear-gradient(90deg,#43d98a 0%,#a6e35a 55%,#ffc247 78%,#ff6a5e 100%);
+  transition:transform .05s linear}
+.vu-track b{position:absolute;top:0;bottom:0;width:1.5px;background:#fff;opacity:.55;transform:translateX(0)}
+.vu-scale{font-family:var(--mono);font-size:7px;color:#414b5b;text-align:center;letter-spacing:.2em}
+
+/* seek */
+.seek-row{display:flex;align-items:center;gap:8px;margin-top:6px}
+.seek-row .t{font-family:var(--mono);font-size:10px;color:var(--sub);width:38px;flex:0 0 38px}
+.seek-row .t.r{text-align:right}
+input[type=range].seek{
+  -webkit-appearance:none;appearance:none;flex:1;height:20px;background:transparent;margin:0;min-width:0;
+}
+.seek::-webkit-slider-runnable-track{height:3px;border-radius:3px;
+  background:linear-gradient(90deg,var(--amber) 0 var(--p,0%),rgba(255,255,255,.13) var(--p,0%) 100%)}
+.seek::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;margin-top:-5px;border-radius:50%;
+  background:#fff;box-shadow:0 0 0 3px rgba(255,179,71,.22),0 0 10px rgba(255,179,71,.65)}
+.seek::-moz-range-track{height:3px;border-radius:3px;background:rgba(255,255,255,.13)}
+.seek::-moz-range-progress{height:3px;border-radius:3px;background:var(--amber)}
+.seek::-moz-range-thumb{width:13px;height:13px;border:0;border-radius:50%;background:#fff}
+
+/* transport */
+.transport{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:6px auto 0;max-width:520px}
+.tp-side{display:flex;align-items:center;gap:2px;flex:0 0 auto;min-width:78px}
+.tp-side.right{justify-content:flex-end}
+.tp-mid{display:flex;align-items:center;gap:12px}
+.ib{position:relative;width:38px;height:38px;border-radius:10px;display:grid;place-items:center;color:var(--ink2)}
+.ib svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ib:active{background:rgba(255,255,255,.06)}
+.ib.on{color:var(--amber)}
+.ib.on::after{content:"";position:absolute;bottom:1px;left:50%;transform:translateX(-50%);width:3px;height:3px;border-radius:50%;background:var(--amber);box-shadow:0 0 6px var(--amber)}
+.ib.big{width:42px;height:42px}
+.ib.big svg{width:22px;height:22px}
+.play{
+  width:66px;height:66px;border-radius:50%;display:grid;place-items:center;color:#1a1207;
+  background:radial-gradient(circle at 50% 30%,#ffd79a,var(--amber) 58%,#d98618 100%);
+  box-shadow:0 0 0 1px rgba(255,208,138,.55), 0 0 26px rgba(255,179,71,.32), inset 0 2px 4px rgba(255,255,255,.55), inset 0 -3px 8px rgba(120,60,0,.4);
+}
+.play svg{width:26px;height:26px;fill:#201607;stroke:none}
+.play:active{transform:scale(.95)}
+.play[disabled]{opacity:.35;box-shadow:none;filter:grayscale(1)}
+.repeat-1{position:absolute;font-family:var(--mono);font-size:7px;font-weight:800;right:4px;top:4px}
+
+/* volume */
+.volrow{display:flex;align-items:center;gap:8px;margin-top:4px;padding:0 2px}
+.volrow svg{width:15px;height:15px;fill:none;stroke:var(--muted);stroke-width:1.7;stroke-linecap:round}
+.volrow .v{font-family:var(--mono);font-size:9px;color:var(--muted);width:26px;text-align:right}
+input[type=range].vol{-webkit-appearance:none;appearance:none;flex:1;height:16px;background:transparent;margin:0}
+.vol::-webkit-slider-runnable-track{height:2px;border-radius:2px;background:linear-gradient(90deg,var(--cyan) 0 var(--p,70%),rgba(255,255,255,.12) var(--p,70%) 100%)}
+.vol::-webkit-slider-thumb{-webkit-appearance:none;width:10px;height:10px;margin-top:-4px;border-radius:50%;background:#dffbff;box-shadow:0 0 6px rgba(79,214,227,.7)}
+.vol::-moz-range-track{height:2px;background:rgba(255,255,255,.12)}
+.vol::-moz-range-progress{height:2px;background:var(--cyan)}
+.vol::-moz-range-thumb{width:10px;height:10px;border:0;border-radius:50%;background:#dffbff}
+
+/* ---------- panel (lyrics / eq) ---------- */
+.panel{grid-area:panel;border-radius:var(--r);border:1px solid var(--line);
+  background:linear-gradient(180deg,#0e1218,#0b0e13);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05), 0 20px 40px -30px #000;overflow:hidden}
+.panel-head{display:flex;align-items:center;gap:8px;padding:9px 11px;border-bottom:1px solid var(--line)}
+.seg{display:flex;gap:2px;padding:2px;border-radius:9px;background:rgba(255,255,255,.035);border:1px solid var(--line);flex:1;min-width:0}
+.seg button{flex:1;padding:6px 8px;border-radius:7px;font-size:11.5px;font-weight:700;color:var(--sub);white-space:nowrap}
+.seg button.on{background:linear-gradient(180deg,rgba(255,179,71,.18),rgba(255,179,71,.07));color:#ffd9a3;box-shadow:inset 0 0 0 1px rgba(255,179,71,.25)}
+.pane{display:none;padding:10px 11px 13px}
+.pane.on{display:block}
+.ph-label{display:none}
+@media (min-width:1000px){
+  .ph-label{display:block;flex:1;min-width:0;font-size:9px;letter-spacing:.14em;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+.src-chip{font-family:var(--mono);font-size:8.5px;letter-spacing:.08em;color:var(--muted);
+  padding:3px 6px;border-radius:4px;border:1px solid var(--line);white-space:nowrap}
+.src-chip.net{color:#b9f3f9;border-color:rgba(79,214,227,.3);background:rgba(79,214,227,.08)}
+.src-chip.local{color:#ffd8a1;border-color:rgba(255,179,71,.3);background:rgba(255,179,71,.08)}
+
+.lyr{position:relative;max-height:300px;overflow-y:auto;overscroll-behavior:contain;
+  scrollbar-width:thin;padding:2px 0 26px;scroll-behavior:smooth}
+.lyr-line{padding:7px 10px;border-radius:8px;color:var(--muted);font-size:14.5px;line-height:1.52;
+  transition:color .15s, background .15s;cursor:pointer;border-left:2px solid transparent}
+.lyr-line:active{background:rgba(255,255,255,.05)}
+.lyr-line.on{color:#fff;background:linear-gradient(90deg,rgba(255,179,71,.16),rgba(255,179,71,0));border-left-color:var(--amber);font-weight:700}
+.lyr-line .ts{font-family:var(--mono);font-size:9px;color:var(--amber);opacity:.5;margin-right:6px}
+.lyr-line.plain{color:var(--ink2);font-size:14px;padding:4px 8px}
+.lyr-empty{padding:24px 10px;text-align:center;color:var(--muted);font-size:13px;line-height:1.7}
+.lyr-empty b{display:block;color:var(--ink2);font-size:14px;margin-bottom:4px}
+.lyr-actions{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:12px}
+.lyr-tools{display:flex;align-items:center;gap:5px;margin-left:auto}
+.mini-btn{font-family:var(--mono);font-size:10px;padding:4px 7px;border-radius:6px;border:1px solid var(--line);
+  color:var(--sub);background:rgba(255,255,255,.03);white-space:nowrap}
+.mini-btn:active{background:rgba(255,255,255,.08)}
+.skel{height:12px;border-radius:5px;margin:9px 10px;background:linear-gradient(90deg,rgba(255,255,255,.05),rgba(255,255,255,.11),rgba(255,255,255,.05));background-size:200% 100%;animation:sh 1.2s linear infinite}
+@keyframes sh{to{background-position:-200% 0}}
+
+/* EQ */
+.eq-top{display:flex;align-items:center;margin-bottom:9px}
+.presets{display:flex;gap:4px;flex-wrap:wrap;flex:1;min-width:0}
+.eq-status{display:flex;align-items:center;gap:8px;margin-top:8px}
+.eq-status .eq-note{flex:1;min-width:0;text-align:left;margin:0}
+.chip{flex:0 0 auto;font-size:10.5px;font-weight:700;padding:5px 9px;border-radius:999px;
+  border:1px solid var(--line);color:var(--sub);white-space:nowrap;background:rgba(255,255,255,.02)}
+.chip.on{color:#ffe0b3;border-color:rgba(255,179,71,.42);background:rgba(255,179,71,.12)}
+.bypass{display:flex;align-items:center;gap:5px;font-family:var(--mono);font-size:9px;letter-spacing:.08em;color:var(--muted);white-space:nowrap}
+.sw{position:relative;width:32px;height:16px;border-radius:9px;background:#1b222c;border:1px solid var(--line2);transition:background .18s;flex:0 0 auto}
+.sw::after{content:"";position:absolute;top:1px;left:1px;width:12px;height:12px;border-radius:50%;background:#7d8797;transition:transform .18s,background .18s}
+.sw.on{background:rgba(255,95,95,.22);border-color:rgba(255,95,95,.45)}
+.sw.on::after{transform:translateX(16px);background:var(--red);box-shadow:0 0 8px rgba(255,95,95,.8)}
+.eq-rack{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:2px;margin-top:6px;
+  padding:12px 4px 8px;border-radius:10px;border:1px solid var(--line);
+  background:linear-gradient(180deg,#0a0d12,#0d1117);box-shadow:inset 0 2px 12px rgba(0,0,0,.7)}
+.fader{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}
+.fader-slot{position:relative;width:100%;height:98px;display:flex;justify-content:center;cursor:ns-resize;touch-action:none}
+.fader-rail{position:absolute;top:4px;bottom:4px;left:50%;width:4px;transform:translateX(-50%);border-radius:2px;
+  background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.04));box-shadow:inset 0 0 2px #000}
+.fader-mid{position:absolute;left:50%;top:50%;width:12px;height:1px;transform:translateX(-50%);background:rgba(255,255,255,.16)}
+.fader-fill{position:absolute;left:50%;width:4px;transform:translateX(-50%);border-radius:2px;background:linear-gradient(180deg,var(--amber),rgba(255,179,71,.35));box-shadow:0 0 8px rgba(255,179,71,.35)}
+.fader-knob{position:absolute;left:50%;width:22px;height:11px;transform:translate(-50%,-50%);border-radius:3px;
+  background:linear-gradient(180deg,#e8edf5 0%,#aeb8c7 40%,#697383 100%);
+  box-shadow:0 2px 5px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,255,255,.8)}
+.fader-knob::after{content:"";position:absolute;left:3px;right:3px;top:5px;height:1px;background:rgba(0,0,0,.45)}
+.fader-label{font-family:var(--mono);font-size:8.5px;color:var(--muted);letter-spacing:-.02em;white-space:nowrap}
+.fader-val{font-family:var(--mono);font-size:8px;color:var(--amber);opacity:.85;height:10px}
+.fader.dragging .fader-val{opacity:1;color:#fff}
+.fader.zero .fader-val{color:#3d4757}
+.eq-note{font-size:8.5px;letter-spacing:.06em;color:var(--muted)}
+.eq-foot{display:flex;align-items:center;gap:10px;margin-top:10px}
+.preamp{display:flex;align-items:center;gap:7px;flex:1;min-width:0}
+.preamp span{font-family:var(--mono);font-size:9px;letter-spacing:.08em;color:var(--muted);white-space:nowrap}
+.preamp .v{color:var(--cyan);width:42px;text-align:right}
+
+/* ---------- library ---------- */
+.lib{grid-area:lib;border-radius:var(--r);border:1px solid var(--line);overflow:hidden;
+  background:linear-gradient(180deg,#0e1218,#0a0d12);display:flex;flex-direction:column;min-height:0;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05), 0 20px 40px -30px #000}
+.lib-head{padding:9px 10px 8px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.lib-search{display:flex;gap:6px;align-items:center}
+.search{display:flex;align-items:center;gap:6px;flex:1;min-width:0;padding:0 9px;height:32px;border-radius:9px;
+  background:rgba(255,255,255,.035);border:1px solid var(--line)}
+.search svg{width:14px;height:14px;fill:none;stroke:var(--muted);stroke-width:1.8;flex:0 0 auto}
+.search input{flex:1;min-width:0;border:0;background:none;outline:none;font-size:13px;color:var(--ink)}
+.search input::placeholder{color:#4d5768}
+.sort-btn{height:32px;padding:0 9px;border-radius:9px;border:1px solid var(--line);background:rgba(255,255,255,.03);
+  font-size:11px;color:var(--sub);display:flex;align-items:center;gap:4px;white-space:nowrap}
+.lib-stat{display:flex;align-items:center;gap:7px;font-family:var(--mono);font-size:9px;letter-spacing:.06em;color:var(--muted);padding:0 2px}
+.lib-stat .dot{width:3px;height:3px;border-radius:50%;background:#39424f}
+.lib-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.lib-empty{padding:30px 18px;text-align:center}
+.lib-empty .big{font-size:30px;opacity:.5}
+.lib-empty h3{font-size:15px;margin:10px 0 5px;color:var(--ink2)}
+.lib-empty p{font-size:12px;color:var(--muted);line-height:1.7}
+.lib-empty .acts{display:flex;flex-direction:column;gap:7px;margin:14px auto 0;max-width:250px}
+.crumb{display:flex;align-items:center;gap:6px;padding:7px 10px;margin:8px 10px 0;border-radius:8px;
+  background:rgba(255,179,71,.07);border:1px solid rgba(255,179,71,.2);font-size:11.5px;color:#ffd9a3}
+.crumb span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.crumb button{color:#ffd9a3;font-size:14px;line-height:1;padding:0 2px}
+
+.tr{display:flex;align-items:center;gap:9px;padding:7px 10px;border-bottom:1px solid rgba(255,255,255,.035);cursor:pointer;position:relative}
+.tr:active{background:rgba(255,255,255,.045)}
+.tr.on{background:linear-gradient(90deg,rgba(255,179,71,.1),rgba(255,179,71,0))}
+.tr.on::before{content:"";position:absolute;left:0;top:6px;bottom:6px;width:2px;background:var(--amber);border-radius:2px;box-shadow:0 0 8px var(--amber)}
+.tr-i{width:20px;flex:0 0 20px;font-family:var(--mono);font-size:10px;color:#566070;text-align:right}
+.bars{display:flex;align-items:flex-end;gap:1.5px;height:12px;justify-content:center}
+.bars i{width:2px;height:4px;background:var(--amber);border-radius:1px;animation:bar .9s ease-in-out infinite}
+.bars i:nth-child(2){animation-delay:.18s}.bars i:nth-child(3){animation-delay:.36s}
+@keyframes bar{0%,100%{height:3px;opacity:.55}50%{height:12px;opacity:1}}
+.tr-main{flex:1;min-width:0}
+.tr-t{font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35}
+.tr.on .tr-t{color:#ffd9a3}
+.tr-s{font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.tr-spec{font-family:var(--mono);font-size:8px;color:#7c8aa0;letter-spacing:.02em;white-space:nowrap;flex:0 0 auto;
+  border:1px solid rgba(255,255,255,.08);padding:2px 4px;border-radius:4px;display:none}
+.tr-d{font-family:var(--mono);font-size:10px;color:#6b7688;flex:0 0 auto}
+.tr-more{width:26px;height:26px;flex:0 0 26px;border-radius:6px;display:grid;place-items:center;color:#617084;font-size:15px}
+.tr-more:active{background:rgba(255,255,255,.08)}
+.tr.err .tr-t{color:#8d6b6b}
+.more-btn{display:block;width:calc(100% - 20px);margin:9px 10px;padding:8px;border-radius:8px;
+  border:1px solid var(--line);background:rgba(255,255,255,.03);font-size:11.5px;color:var(--sub)}
+
+.folder{display:flex;align-items:center;gap:8px;padding:9px 11px;border-bottom:1px solid rgba(255,255,255,.035);cursor:pointer}
+.folder:active{background:rgba(255,255,255,.04)}
+.folder .fi{width:22px;height:22px;flex:0 0 22px;border-radius:6px;display:grid;place-items:center;
+  background:rgba(79,214,227,.08);border:1px solid rgba(79,214,227,.2);color:var(--cyan);font-size:11px}
+.folder .fn{flex:1;min-width:0;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.folder .fc{font-family:var(--mono);font-size:9.5px;color:var(--muted)}
+.folder.root .fi{background:rgba(255,179,71,.1);border-color:rgba(255,179,71,.3);color:var(--amber)}
+.folder.ind1{padding-left:24px}.folder.ind2{padding-left:38px}.folder.ind3{padding-left:52px}.folder.ind4{padding-left:66px}
+.pl-row{display:flex;align-items:center;gap:9px;padding:10px 11px;border-bottom:1px solid rgba(255,255,255,.035);cursor:pointer}
+.pl-row .pn{flex:1;min-width:0;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl-row .pc{font-family:var(--mono);font-size:9.5px;color:var(--muted)}
+.pl-row .pi{font-size:13px;color:var(--amber);width:20px;text-align:center}
+
+/* ---------- dock ---------- */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:45;display:flex;align-items:center;gap:9px;
+  padding:8px 11px calc(8px + env(safe-area-inset-bottom));
+  background:linear-gradient(180deg,rgba(13,17,23,.94),rgba(8,10,14,.98));
+  backdrop-filter:blur(18px) saturate(1.3);border-top:1px solid rgba(255,255,255,.09);
+  box-shadow:0 -18px 40px -20px #000;
+  transform:translateY(130%);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.dock.show{transform:none}
+.dock-prog{position:absolute;left:0;top:0;height:2px;background:linear-gradient(90deg,var(--amber),var(--cyan));
+  box-shadow:0 0 8px rgba(255,179,71,.6);width:0;transition:width .12s linear}
+.dock-art{width:42px;height:42px;flex:0 0 42px;border-radius:7px;overflow:hidden;background:#141a23;
+  display:grid;place-items:center;font-size:17px;color:#4d596b;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+.dock-art img{width:100%;height:100%;object-fit:cover}
+.dock-txt{flex:1;min-width:0}
+.dock-txt b{display:block;font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dock-txt small{display:block;font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.dock-btn{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:var(--ink2)}
+.dock-btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.dock-play{width:42px;height:42px;background:radial-gradient(circle at 50% 30%,#ffd79a,var(--amber) 60%,#d98618);
+  color:#1a1207;box-shadow:0 0 16px rgba(255,179,71,.3), inset 0 1px 2px rgba(255,255,255,.6)}
+.dock-play svg{fill:#201607;stroke:none;width:17px;height:17px}
+
+/* ---------- toast / sheet ---------- */
+.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translate(-50%,14px);
+  z-index:70;max-width:88vw;padding:9px 14px;border-radius:10px;font-size:12.5px;
+  background:rgba(20,26,35,.97);border:1px solid rgba(255,255,255,.14);color:var(--ink);
+  box-shadow:0 16px 40px -14px #000;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.sheet-bg{position:fixed;inset:0;z-index:80;display:none;align-items:flex-end;justify-content:center;
+  background:rgba(0,0,0,.62);backdrop-filter:blur(3px);padding:0}
+.sheet-bg.on{display:flex}
+.sheet{width:100%;max-width:540px;max-height:82vh;overflow-y:auto;
+  background:linear-gradient(180deg,#121821,#0c1015);border:1px solid rgba(255,255,255,.1);
+  border-radius:18px 18px 0 0;padding:12px 12px calc(14px + env(safe-area-inset-bottom));
+  box-shadow:0 -30px 60px -20px #000;animation:up .24s cubic-bezier(.2,.8,.2,1)}
+@keyframes up{from{transform:translateY(28px);opacity:.4}}
+.sheet-h{display:flex;align-items:flex-start;gap:8px;padding:2px 2px 10px}
+.sheet-h h3{font-size:14px;font-weight:800;flex:1;min-width:0;line-height:1.4}
+.sheet-h small{display:block;font-size:10.5px;color:var(--muted);font-weight:400;margin-top:2px}
+.sheetitems{display:flex;flex-direction:column;gap:5px}
+.sitem{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:11px;text-align:left;
+  background:rgba(255,255,255,.035);border:1px solid var(--line);width:100%;font-size:13.5px}
+.sitem:active{background:rgba(255,255,255,.08)}
+.sitem .si{width:22px;text-align:center;font-size:15px;flex:0 0 22px;opacity:.85}
+.sitem .st{flex:1;min-width:0}
+.sitem .st small{display:block;font-size:10.5px;color:var(--muted);margin-top:2px;line-height:1.45}
+.sitem.danger{color:#ff9a9a;border-color:rgba(255,95,95,.25);background:rgba(255,95,95,.07)}
+.sheet-foot{margin-top:9px;padding:9px 11px;border-radius:10px;font-size:10.5px;line-height:1.6;
+  color:var(--muted);background:rgba(255,255,255,.025);border:1px dashed rgba(255,255,255,.12)}
+.sheet-foot b{color:var(--ink);font-weight:700}
+.sheet input.txt{width:100%;height:40px;padding:0 11px;border-radius:10px;border:1px solid var(--line2);
+  background:rgba(0,0,0,.35);font-size:14px;outline:none;color:var(--ink)}
+.sheet input.txt:focus{border-color:rgba(255,179,71,.5);box-shadow:0 0 0 3px rgba(255,179,71,.1)}
+.sheet textarea.txt{width:100%;min-height:180px;padding:10px 11px;border-radius:10px;border:1px solid var(--line2);
+  background:rgba(0,0,0,.35);font-size:13px;line-height:1.6;outline:none;color:var(--ink);resize:vertical}
+.sheet .row2{display:flex;gap:7px;margin-top:9px}
+.sheet .row2 .btn{flex:1;justify-content:center;padding:10px}
+
+/* progress (importing) */
+.imp{display:flex;align-items:center;gap:8px;padding:9px 11px;font-size:11.5px;color:var(--cyan);
+  border-bottom:1px solid var(--line);background:rgba(79,214,227,.05)}
+.imp .bar{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.1);overflow:hidden}
+.imp .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--amber));transition:width .2s}
+
+.np-path{display:none}
+
+/* ---------- wide layout ---------- */
+@media (min-width:360px){
+  .tr-spec{display:block}
+}
+@media (max-width:559px){
+  #bBr{display:none!important}
+}
+@media (min-width:560px){
+  .tr-spec{display:block}
+  .deck-top{grid-template-columns:132px minmax(0,1fr)}
+  .np-title{font-size:20px}
+  .scope-box{height:96px}
+}
+@media (min-width:1000px){
+  .stage{
+    grid-template-columns:minmax(320px,380px) minmax(0,1fr);
+    grid-template-areas:"lib deck" "lib panel";
+    align-items:start;
+    padding:14px 16px 20px;
+    gap:14px;
+  }
+  .lib{position:sticky;top:64px;height:calc(100vh - 84px);max-height:calc(100vh - 84px)}
+  .deck-top{position:relative}
+  .np-path{display:block;position:absolute;right:0;top:0;max-width:44%;font-size:9px;color:var(--muted);
+    text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.04em;text-transform:none}
+  .lib-body{min-height:220px}
+  .deck{padding:18px 18px 16px}
+  .deck-top{grid-template-columns:168px minmax(0,1fr);gap:18px}
+  .np-title{font-size:23px}
+  .scope-box{height:112px}
+  .dock{display:none}
+  .panel-head .seg{display:none}
+  .pane{display:block!important}
+  .pane+.pane{border-top:1px solid var(--line)}
+  .lyr{max-height:340px}
+  .badge{font-size:9.5px}
+}
+@media (min-width:1180px){
+  .stage{grid-template-columns:400px minmax(0,1fr)}
+  .deck-top{grid-template-columns:190px minmax(0,1fr)}
+}
+h1,h2,h3{font-weight:800}
+</style>
+</head>
+<body>
+
+<audio id="audio" preload="metadata"></audio>
+
+<input type="file" id="dirInput" webkitdirectory directory multiple hidden>
+<input type="file" id="fileInput" multiple accept="audio/*,.flac,.wav,.wave,.aiff,.aif,.aifc,.m4a,.mp4,.mp3,.ogg,.oga,.opus,.aac,.alac,.wma,.lrc,.jpg,.jpeg,.png,.webp,.zip,application/zip" hidden>
+<input type="file" id="zipInput" accept="*/*" multiple hidden>
+<input type="file" id="lrcInput" multiple accept=".lrc,text/plain" hidden>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">◈</div>
+    <div class="brand-txt">
+      <b>USB AUDIO PLAYER</b>
+      <small>HI-RES DECK · BIT-PERFECT UI</small>
+    </div>
+  </div>
+  <div class="top-right">
+    <div class="leds">
+      <span class="led amber on" id="ledPwr" title="전원"></span>
+      <span class="led" id="ledNet" title="가사 서버"></span>
+      <span class="led" id="ledPlay" title="재생"></span>
+    </div>
+    <button class="btn amber" id="btnImport">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      음원
+    </button>
+  </div>
+</header>
+
+<main class="stage">
+
+  <!-- ================= DECK ================= -->
+  <section class="deck" id="deck" aria-label="플레이어 덱">
+    <i class="screw q-tl"></i><i class="screw q-tr"></i><i class="screw q-bl"></i><i class="screw q-br"></i>
+
+    <div class="deck-top">
+      <div class="art-wrap" id="artWrap">
+        <div class="art-ph" id="artPh">🎧</div>
+        <img id="artImg" alt="앨범 아트" hidden>
+        <div class="art-glow"></div>
+      </div>
+      <div class="deck-info">
+        <div class="badges" id="badges">
+          <span class="badge codec off" id="bCodec">NO SIGNAL</span>
+          <span class="badge off" id="bDepth">— BIT</span>
+          <span class="badge rate off" id="bRate">— kHz</span>
+          <span class="badge off" id="bChan">— CH</span>
+          <span class="badge off" id="bBr">— kbps</span>
+        </div>
+        <h1 class="np-title" id="npTitle">음원을 불러와 주세요</h1>
+        <p class="np-artist" id="npArtist">폴더 · 파일 · 폴더 핸들 — 무엇이든 좋습니다</p>
+        <p class="np-meta mono" id="npMeta">READY · INPUT SOURCE: NONE</p>
+        <div class="np-path mono" id="npPath"></div>
+      </div>
+    </div>
+
+    <div class="meters">
+      <div class="scope-box">
+        <canvas id="scope"></canvas>
+        <div class="scope-grid"></div>
+        <span class="scope-tag mono">SPECTRUM 30Hz—16kHz</span>
+      </div>
+      <div class="vu">
+        <div class="vu-row"><span>L</span><div class="vu-track"><i id="vuL"></i><b id="vuLp"></b></div></div>
+        <div class="vu-row"><span>R</span><div class="vu-track"><i id="vuR"></i><b id="vuRp"></b></div></div>
+        <div class="vu-scale mono">−24 &nbsp; −6 &nbsp; 0</div>
+      </div>
+    </div>
+
+    <div class="seek-row">
+      <span class="t mono" id="tCur">0:00</span>
+      <input type="range" class="seek" id="seek" min="0" max="1000" value="0" step="1" aria-label="재생 위치">
+      <span class="t r mono" id="tDur">0:00</span>
+    </div>
+
+    <div class="transport">
+      <div class="tp-side">
+        <button class="ib" id="btnShuffle" title="셔플" aria-label="셔플">
+          <svg viewBox="0 0 24 24"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+        </button>
+        <button class="ib" id="btnRepeat" title="반복" aria-label="반복">
+          <svg viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+          <span class="repeat-1" id="repeatOne" hidden>1</span>
+        </button>
+      </div>
+      <div class="tp-mid">
+        <button class="ib big" id="btnPrev" title="이전 곡" aria-label="이전 곡">
+          <svg viewBox="0 0 24 24"><path d="M19 5.5v13L9.5 12z" fill="currentColor" stroke="none"/><rect x="5" y="5" width="2.4" height="14" fill="currentColor" stroke="none"/></svg>
+        </button>
+        <button class="play" id="btnPlay" title="재생" aria-label="재생" disabled>
+          <svg id="icoPlay" viewBox="0 0 24 24"><path d="M8 5.2v13.6L19 12z"/></svg>
+          <svg id="icoPause" viewBox="0 0 24 24" hidden><path d="M7 5h3.4v14H7zM13.6 5H17v14h-3.4z"/></svg>
+        </button>
+        <button class="ib big" id="btnNext" title="다음 곡" aria-label="다음 곡">
+          <svg viewBox="0 0 24 24"><path d="M5 5.5v13L14.5 12z" fill="currentColor" stroke="none"/><rect x="16.6" y="5" width="2.4" height="14" fill="currentColor" stroke="none"/></svg>
+        </button>
+      </div>
+      <div class="tp-side right">
+        <button class="ib" id="btnEqJump" title="이퀄라이저" aria-label="이퀄라이저">
+          <svg viewBox="0 0 24 24"><line x1="4" y1="20" x2="4" y2="12"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="20" y1="20" x2="20" y2="9"/><circle cx="4" cy="12" r="2"/><circle cx="12" cy="4" r="2"/><circle cx="20" cy="9" r="2"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="volrow">
+      <svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>
+      <input type="range" class="vol" id="vol" min="0" max="100" value="80" aria-label="볼륨">
+      <span class="v mono" id="volV">80</span>
+    </div>
+  </section>
+
+  <!-- ================= PANEL ================= -->
+  <section class="panel" id="panel">
+    <div class="panel-head">
+      <div class="seg" id="paneSeg">
+        <button data-pane="lyr" class="on">가사</button>
+        <button data-pane="eq">EQ</button>
+      </div>
+      <span class="ph-label mono">NOW PLAYING · LYRICS / EQ</span>
+      <span class="src-chip mono" id="lyrSrc">—</span>
+    </div>
+
+    <div class="pane on" id="paneLyr">
+      <div class="lyr" id="lyr">
+        <div class="lyr-empty">
+          <b>가사를 표시할 곡이 없습니다</b>
+          음원을 불러오고 곡을 재생하면<br>같은 이름의 .lrc 파일 → 파일 내장 가사 → 인터넷(lrclib) 순으로 찾습니다.
+        </div>
+      </div>
+      <div class="lyr-tools" style="margin-top:8px;justify-content:flex-end">
+        <button class="mini-btn" id="btnLyrMinus" title="가사 0.2초 앞당김">−0.2s</button>
+        <span class="mini-btn mono" id="lyrOffset" style="cursor:default;opacity:.8">0.0s</span>
+        <button class="mini-btn" id="btnLyrPlus" title="가사 0.2초 늦춤">+0.2s</button>
+        <button class="mini-btn" id="btnLyrRetry" title="가사 다시 검색">↻ 검색</button>
+        <button class="mini-btn" id="btnLyrPaste" title="가사 직접 입력">붙여넣기</button>
+      </div>
+    </div>
+
+    <div class="pane" id="paneEq">
+      <div class="eq-top">
+        <div class="presets" id="presets"></div>
+      </div>
+      <div class="eq-rack" id="eqRack"></div>
+      <div class="eq-status">
+        <span class="eq-note mono" id="eqNote">DSP STANDBY · 재생을 시작하면 EQ가 연결됩니다</span>
+        <div class="bypass" id="btnBypass"><span>BYPASS</span><i class="sw" id="swBypass"></i></div>
+      </div>
+      <div class="eq-foot">
+        <div class="preamp">
+          <span>PREAMP</span>
+          <input type="range" class="vol" id="preamp" min="-12" max="12" step="1" value="0" aria-label="프리앰프">
+          <span class="v mono" id="preampV">0 dB</span>
+        </div>
+        <button class="mini-btn" id="btnEqReset">FLAT</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= LIBRARY ================= -->
+  <section class="lib" id="lib">
+    <div class="lib-head">
+      <div class="seg" id="libSeg">
+        <button data-tab="all" class="on">전체</button>
+        <button data-tab="folders">폴더</button>
+        <button data-tab="artists">가수</button>
+        <button data-tab="genres">장르</button>
+        <button data-tab="pl">목록</button>
+      </div>
+      <div class="lib-search">
+        <label class="search">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>
+          <input id="q" type="search" placeholder="제목 · 가수 · 앨범 · 장르 검색" autocomplete="off">
+        </label>
+        <button class="sort-btn" id="btnSort">제목 ↓</button>
+        <button class="btn-mini" id="btnNewPl" title="재생목록 만들기">＋</button>
+      </div>
+      <div class="lib-stat mono" id="libStat"><span class="dot"></span><span id="statTxt">0 TRACKS</span></div>
+    </div>
+    <div class="lib-body" id="libBody"></div>
+  </section>
+
+</main>
+
+<!-- dock -->
+<div class="dock" id="dock">
+  <div class="dock-prog" id="dockProg"></div>
+  <div class="dock-art" id="dockArt">🎧</div>
+  <div class="dock-txt" id="dockTxt">
+    <b id="dockTitle">—</b>
+    <small id="dockSub">USB Audio Player</small>
+  </div>
+  <button class="dock-btn" id="dockPrev" aria-label="이전 곡">
+    <svg viewBox="0 0 24 24"><polyline points="19 20 9 12 19 4"/><line x1="5" y1="19" x2="5" y2="5"/></svg>
+  </button>
+  <button class="dock-btn dock-play" id="dockPlay" aria-label="재생">
+    <svg id="dicoPlay" viewBox="0 0 24 24"><path d="M8 5.2v13.6L19 12z"/></svg>
+    <svg id="dicoPause" viewBox="0 0 24 24" hidden><path d="M7 5h3.4v14H7zM13.6 5H17v14h-3.4z"/></svg>
+  </button>
+  <button class="dock-btn" id="dockNext" aria-label="다음 곡">
+    <svg viewBox="0 0 24 24"><polyline points="5 4 15 12 5 20"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+  </button>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="sheet-bg" id="sheetBg"><div class="sheet" id="sheet"></div></div>
+
+<script>
+/* =========================================================================
+   USB AUDIO PLAYER
+   ========================================================================= */
+(function(){
+'use strict';
+
+/* ---------------------------------------------------------------- utils */
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.prototype.slice.call((r || document).querySelectorAll(s));
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtTime = (s) => {
+  if (!isFinite(s) || s < 0) return '--:--';
+  s = Math.floor(s + 0.0001);
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+  return h ? h + ':' + String(m).padStart(2, '0') + ':' + String(sec).padStart(2, '0')
+           : m + ':' + String(sec).padStart(2, '0');
+};
+const fmtRate = (r) => {
+  if (!r) return '— kHz';
+  const k = r / 1000;
+  return (k % 1 === 0 ? k.toFixed(1) : k.toFixed(k < 100 ? 1 : 0)) + ' kHz';
+};
+const fmtKbps = (n) => (n ? Math.round(n).toLocaleString('en-US') + ' kbps' : '— kbps');
+const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, String(v)); } catch (e) {} };
+let lsTimer = null;
+const lsSetSoon = (k, v) => { lsSet(k, v); };
+const hashKey = (s) => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
+
+const K = {
+  eq: (f) => 'uapp.eq.' + f,
+  preamp: 'uapp.eq.preamp',
+  preset: 'uapp.eq.preset',
+  bypass: 'uapp.eq.bypass',
+  shuffle: 'uapp.shuffle',
+  repeat: 'uapp.repeat',
+  sort: 'uapp.sort',
+  vol: 'uapp.volume',
+  lyrOff: 'uapp.lyr.offset',
+  plCount: 'uapp.pl.count',
+  pl: (i) => 'uapp.pl.' + i,
+  lyr: (h) => 'uapp.lyr.' + h,
+  pane: 'uapp.pane'
+};
+
+/* =========================================================================
+   META PARSERS — pure JS binary readers (FLAC / WAV / MP3 / M4A / OGG / AIFF)
+   ========================================================================= */
+/* ==PARSERS-START== */
+const PMETA = (function () {
+
+  const TD_U8 = new TextDecoder('utf-8');
+  const TD_L1 = new TextDecoder('iso-8859-1');
+  const TD_16LE = new TextDecoder('utf-16le');
+  const TD_16BE = new TextDecoder('utf-16be');
+
+  const u16 = (b, o) => (b[o] << 8) | b[o + 1];
+  const u16le = (b, o) => (b[o + 1] << 8) | b[o];
+  const u24 = (b, o) => (b[o] << 16) | (b[o + 1] << 8) | b[o + 2];
+  const u32 = (b, o) => ((b[o] * 16777216) + (b[o + 1] << 16) + (b[o + 2] << 8) + b[o + 3]);
+  const u32le = (b, o) => ((b[o + 3] * 16777216) + (b[o + 2] << 16) + (b[o + 1] << 8) + b[o]);
+  const u64 = (b, o) => u32(b, o) * 4294967296 + u32(b, o + 4);
+  const syncsafe = (b, o) => (b[o] << 21) | (b[o + 1] << 14) | (b[o + 2] << 7) | b[o + 3];
+  const ascii = (b, o, n) => { let s = ''; for (let i = 0; o + i < b.length && i < n; i++) s += String.fromCharCode(b[o + i]); return s; };
+  const utf8 = (b, o, n) => TD_U8.decode(b.subarray(o, Math.min(o + n, b.length)));
+  const clean = (s) => (s == null ? '' : String(s).replace(/\u0000+/g, '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').trim());
+
+  function decodeText(bytes, enc) {
+    bytes = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+    if (enc === 3) return clean(TD_U8.decode(bytes));
+    if (enc === 1) {
+      if (bytes.length >= 2 && bytes[0] === 0xFF && bytes[1] === 0xFE) return clean(TD_16LE.decode(bytes.subarray(2)));
+      if (bytes.length >= 2 && bytes[0] === 0xFE && bytes[1] === 0xFF) return clean(TD_16BE.decode(bytes.subarray(2)));
+      return clean(TD_16LE.decode(bytes));
+    }
+    if (enc === 2) return clean(TD_16BE.decode(bytes));
+    return clean(TD_L1.decode(bytes));
+  }
+
+  function readAB(blob) {
+    if (blob.arrayBuffer) return blob.arrayBuffer();
+    return new Promise((res, rej) => {
+      const r = new FileReader();
+      r.onload = () => res(r.result);
+      r.onerror = () => rej(r.error || new Error('read failed'));
+      r.readAsArrayBuffer(blob);
+    });
+  }
+
+  async function slice(file, start, end) {
+    const blob = file.slice(start, Math.min(end, file.size));
+    return new Uint8Array(await readAB(blob));
+  }
+
+  /* ---------------- ID3v2 / ID3v1 ---------------- */
+  function deunsync(b) {
+    const out = new Uint8Array(b.length);
+    let j = 0;
+    for (let i = 0; i < b.length; i++) {
+      out[j++] = b[i];
+      if (b[i] === 0xFF && b[i + 1] === 0x00) i++;
+    }
+    return out.subarray(0, j);
+  }
+
+  function parseID3v2(buf, offset) {
+    offset = offset || 0;
+    if (buf.length < offset + 10) return null;
+    if (ascii(buf, offset, 3) !== 'ID3') return null;
+    const ver = buf[offset + 3];
+    const flags = buf[offset + 5];
+    const size = syncsafe(buf, offset + 6);
+    let body = buf.subarray(offset + 10, Math.min(offset + 10 + size, buf.length));
+    if (flags & 0x80) body = deunsync(body);
+    const tags = {};
+    let pic = null;
+    let p = 0;
+    if (ver >= 3 && (flags & 0x40)) { // extended header
+      const extSize = ver === 4 ? syncsafe(body, 0) : u32(body, 0) + 4;
+      p += Math.max(6, extSize);
+    }
+    const v22 = ver === 2;
+    while (p + (v22 ? 6 : 10) <= body.length) {
+      let id, fsize, fflags = 0;
+      if (v22) {
+        id = ascii(body, p, 3);
+        if (!/^[A-Z0-9]{3}$/.test(id)) break;
+        fsize = u24(body, p + 3);
+        p += 6;
+      } else {
+        id = ascii(body, p, 4);
+        if (!/^[A-Z0-9]{4}$/.test(id)) break;
+        fsize = ver === 4 ? syncsafe(body, p + 4) : u32(body, p + 4);
+        fflags = u16(body, p + 8);
+        p += 10;
+      }
+      if (fsize <= 0 || p + fsize > body.length + 8) break;
+      const data = body.subarray(p, p + fsize);
+      p += fsize;
+      if (fflags & 0x000C) continue; // compressed / encrypted
+      const keyMap = { TIT2: 'title', TT2: 'title', TPE1: 'artist', TP1: 'artist', TPE2: 'albumArtist', TP2: 'albumArtist',
+        TALB: 'album', TAL: 'album', TRCK: 'trackNo', TRK: 'trackNo', TDRC: 'year', TYER: 'year', TYE: 'year',
+        TCON: 'genre', TCO: 'genre', TCOM: 'composer', TPOS: 'disc', TPUB: 'label', TSSE: 'encoder' };
+      if (keyMap[id]) {
+        if (data.length > 1) {
+          const enc = data[0];
+          let txt = decodeText(data.subarray(1), enc).replace(/\u0000.*$/, '');
+          if (txt) tags[keyMap[id]] = txt;
+        }
+      } else if (id === 'USLT' || id === 'ULT') {
+        if (data.length > 4) {
+          const enc = data[0];
+          let q = 4; // encoding + 3 lang bytes
+          const descEnd = findTerm(data, q, enc);
+          q = descEnd + termLen(enc);
+          const txt = decodeText(data.subarray(q), enc);
+          if (txt) tags.lyrics = txt;
+        }
+      } else if (id === 'APIC' || id === 'PIC') {
+        let q = 0;
+        const enc = data[q++];
+        let mime, desc;
+        if (id === 'PIC') {
+          const fmt = ascii(data, q, 3); q += 3;
+          mime = 'image/' + (fmt.toLowerCase() === 'png' ? 'png' : 'jpeg');
+          q += 1; // pic type
+          const de = findTerm(data, q, 0);
+          desc = ascii(data, q, de - q);
+          q = de + 1;
+        } else {
+          const me = data.indexOf(0, q);
+          mime = ascii(data, q, (me < 0 ? data.length : me) - q) || 'image/jpeg';
+          q = (me < 0 ? data.length : me) + 1;
+          q += 1; // pic type
+          const de = findTerm(data, q, enc);
+          desc = ascii(data, q, de - q);
+          q = de + termLen(enc);
+        }
+        if (!pic && q < data.length) pic = { bytes: data.subarray(q), mime };
+      } else if (id === 'TXXX') {
+        if (data.length > 1) {
+          const enc = data[0];
+          const de = findTerm(data, 1, enc);
+          const desc = decodeText(data.subarray(1, de), enc).toLowerCase();
+          const val = decodeText(data.subarray(de + termLen(enc)), enc);
+          if (val && /^(lyrics|uslt|unsynced ?lyrics|synced ?lyrics|가사)$/.test(desc)) tags.lyrics = val;
+        }
+      }
+    }
+    return { tags, picture: pic, size: size + 10 };
+  }
+
+  function termLen(enc) { return (enc === 1 || enc === 2) ? 2 : 1; }
+  function findTerm(data, from, enc) {
+    if (enc === 1 || enc === 2) {
+      for (let i = from; i + 1 < data.length; i += 2) if (data[i] === 0 && data[i + 1] === 0) return i;
+      return data.length;
+    }
+    for (let i = from; i < data.length; i++) if (data[i] === 0) return i;
+    return data.length;
+  }
+
+  const MP3_BR = {
+    '1-1': [0,32,64,96,128,160,192,224,256,288,320,352,384,416,448],
+    '1-2': [0,32,48,56,64,80,96,112,128,160,192,224,256,320,384],
+    '1-3': [0,32,40,48,56,64,80,96,112,128,160,192,224,256,320],
+    '2-1': [0,32,48,56,64,80,96,112,128,144,160,176,192,224,256],
+    '2-2': [0,8,16,24,32,40,48,56,64,80,96,112,128,144,160],
+    '2-3': [0,8,16,24,32,40,48,56,64,80,96,112,128,144,160]
+  };
+  const SRATE = { 1: [44100, 48000, 32000], 2: [22050, 24000, 16000], 25: [11025, 12000, 8000] };
+
+  function mp3Frame(buf, from) {
+    for (let i = from; i + 4 < buf.length && i < from + 200000; i++) {
+      if (buf[i] !== 0xFF || (buf[i + 1] & 0xE0) !== 0xE0) continue;
+      const b1 = buf[i + 1], b2 = buf[i + 2];
+      const verBits = (b1 >> 3) & 3;
+      const layerBits = (b1 >> 1) & 3;
+      if (verBits === 1 || layerBits === 0) continue;
+      const brIdx = (b2 >> 4) & 15, srIdx = (b2 >> 2) & 3;
+      if (brIdx === 0 || brIdx === 15 || srIdx === 3) continue;
+      const ver = verBits === 3 ? 1 : (verBits === 2 ? 2 : 25);
+      const layer = 4 - layerBits;
+      const key = (ver === 1 ? '1' : '2') + '-' + layer;
+      const br = (MP3_BR[key] || [])[brIdx] || 0;
+      const sr = (SRATE[ver] || [])[srIdx] || 0;
+      if (!br || !sr) continue;
+      const pad = (b2 >> 1) & 1;
+      const chMode = (buf[i + 3] >> 6) & 3;
+      const samples = layer === 1 ? 384 : (layer === 3 && ver !== 1 ? 576 : 1152);
+      const frameLen = Math.floor((layer === 1 ? (12 * br * 1000 / sr + pad) * 4 : (samples / 8 * br * 1000 / sr + pad)));
+      return { offset: i, bitrate: br, sampleRate: sr, channels: chMode === 3 ? 1 : 2, layer, ver, samples, frameLen };
+    }
+    return null;
+  }
+
+  async function parseMP3(file) {
+    const head = await slice(file, 0, 10);
+    let id3 = null, id3end = 0;
+    if (ascii(head, 0, 3) === 'ID3') {
+      const size = syncsafe(head, 6);
+      const total = size + 10;
+      const buf = await slice(file, 0, Math.min(total + 4096, 24 * 1024 * 1024));
+      id3 = parseID3v2(buf, 0);
+      id3end = total;
+      // footer present
+      if (head[5] & 0x10) id3end += 10;
+    }
+    const frameBuf = await slice(file, id3end, Math.min(id3end + 262144, file.size));
+    const fr = mp3Frame(frameBuf, 0);
+    const meta = { codec: 'MP3', lossless: false };
+    if (fr) {
+      meta.sampleRate = fr.sampleRate;
+      meta.channels = fr.channels;
+      meta.bits = 16;
+      meta.bitrate = fr.bitrate;
+      meta.mp3 = { layer: fr.layer, version: fr.ver };
+      // Xing / Info VBR header
+      try {
+        const xoff = fr.offset + (fr.ver === 1 ? (fr.channels === 1 ? 21 : 36) : (fr.channels === 1 ? 13 : 21));
+        const x = frameBuf.subarray(xoff, xoff + 120);
+        const xs = ascii(x, 0, 4);
+        if (xs === 'Xing' || xs === 'Info') {
+          const flags = u32(x, 4);
+          if (flags & 1) {
+            const frames = u32(x, 8);
+            if (frames > 0) meta.duration = frames * fr.samples / fr.sampleRate;
+          }
+          if (flags & 2) { const bytes = u32(x, 12); if (bytes) meta.streamBytes = bytes; }
+        }
+      } catch (e) {}
+    }
+    if (id3) {
+      Object.assign(meta, id3.tags);
+      if (id3.picture) meta.picture = id3.picture;
+    }
+    if (!meta.duration) {
+      const audioBytes = Math.max(0, file.size - id3end - 128);
+      if (meta.bitrate) meta.duration = audioBytes * 8 / (meta.bitrate * 1000);
+    }
+    if (!meta.bitrate && meta.duration) meta.bitrate = file.size * 8 / meta.duration / 1000;
+    return meta;
+  }
+
+  /* ---------------- FLAC ---------------- */
+  async function parseFLAC(file) {
+    const magic = await slice(file, 0, 4);
+    if (ascii(magic, 0, 4) !== 'fLaC') return null;
+    const meta = { codec: 'FLAC', lossless: true };
+    let pos = 4;
+    let guard = 0;
+    while (pos + 4 <= file.size && guard++ < 64) {
+      const h = await slice(file, pos, pos + 4);
+      if (h.length < 4) break;
+      const last = h[0] & 0x80, type = h[0] & 0x7F, len = u24(h, 1);
+      pos += 4;
+      if (type === 0 && len >= 34) {
+        const d = await slice(file, pos, pos + len);
+        if (d.length >= 18) {
+          meta.sampleRate = (d[10] << 12) | (d[11] << 4) | (d[12] >> 4);
+          meta.channels = ((d[12] >> 1) & 0x07) + 1;
+          meta.bits = (((d[12] & 1) << 4) | (d[13] >> 4)) + 1;
+          const total = (d[13] & 0x0F) * 4294967296 + d[14] * 16777216 + d[15] * 65536 + d[16] * 256 + d[17];
+          meta.totalSamples = total;
+          if (meta.sampleRate) meta.duration = total / meta.sampleRate;
+        }
+      } else if (type === 4) {
+        const d = await slice(file, pos, pos + Math.min(len, 4 * 1024 * 1024));
+        const vc = parseVorbisComments(d, 0);
+        if (vc) applyVorbis(meta, vc);
+      } else if (type === 6 && len > 32) {
+        const d = await slice(file, pos, pos + Math.min(len, 14 * 1024 * 1024));
+        const pic = parseFlacPicture(d);
+        if (pic && (!meta.picture || pic.type === 3)) meta.picture = pic;
+      } else if (len > 32 * 1024 * 1024) {
+        break;
+      }
+      pos += len;
+      if (last) break;
+    }
+    if (meta.sampleRate && meta.duration) meta.bitrate = file.size * 8 / meta.duration / 1000;
+    return meta;
+  }
+
+  function parseFlacPicture(d) {
+    try {
+      let p = 0;
+      p += 4; // picture type
+      const mlen = u32(d, p); p += 4;
+      const mime = ascii(d, p, mlen); p += mlen;
+      const dlen = u32(d, p); p += 4 + dlen;
+      p += 16; // w h depth colors
+      const len = u32(d, p); p += 4;
+      const bytes = Buffer_from(d, p, Math.min(len, d.length - p));
+      if (!bytes.length) return null;
+      return { bytes, mime: mime || 'image/jpeg' };
+    } catch (e) { return null; }
+  }
+  function Buffer_from(d, p, n) { return d.subarray(p, p + n); }
+
+  /* ---------------- Vorbis comments ---------------- */
+  function parseVorbisComments(d, off) {
+    try {
+      let p = off;
+      const vlen = u32le(d, p); p += 4;
+      p += vlen;
+      const count = u32le(d, p); p += 4;
+      const out = {};
+      for (let i = 0; i < count && i < 4096 && p + 4 <= d.length; i++) {
+        const len = u32le(d, p); p += 4;
+        if (len > d.length - p || len < 0) break;
+        const s = utf8(d, p, len); p += len;
+        const eq = s.indexOf('=');
+        if (eq > 0) {
+          const k = s.slice(0, eq).toUpperCase();
+          (out[k] = out[k] || []).push(s.slice(eq + 1));
+        }
+      }
+      return out;
+    } catch (e) { return null; }
+  }
+
+  function applyVorbis(meta, vc) {
+    const one = (k) => (vc[k] && vc[k][0]) ? clean(vc[k][0]) : '';
+    if (one('TITLE')) meta.title = one('TITLE');
+    if (one('ARTIST')) meta.artist = one('ARTIST');
+    if (one('ALBUMARTIST')) meta.albumArtist = one('ALBUMARTIST');
+    if (one('ALBUM')) meta.album = one('ALBUM');
+    if (one('TRACKNUMBER')) meta.trackNo = one('TRACKNUMBER');
+    if (one('DATE')) meta.year = one('DATE');
+    if (one('GENRE')) meta.genre = one('GENRE');
+    const ly = one('LYRICS') || one('UNSYNCEDLYRICS') || one('SYNCEDLYRICS') || one('LYRIC');
+    if (ly) meta.lyrics = ly;
+    if (!meta.picture) {
+      const b64 = one('METADATA_BLOCK_PICTURE') || one('COVERART');
+      if (b64) {
+        try {
+          const bin = atob(b64.replace(/\s+/g, ''));
+          const arr = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+          const pic = parseFlacPicture(arr);
+          if (pic) meta.picture = pic;
+          else if (vc.COVERARTMIME && vc.COVERARTMIME[0]) meta.picture = { bytes: arr, mime: vc.COVERARTMIME[0] };
+        } catch (e) {}
+      }
+    }
+  }
+
+  /* ---------------- WAV ---------------- */
+  async function parseWAV(file) {
+    const h = await slice(file, 0, 12);
+    if (ascii(h, 0, 4) !== 'RIFF' || ascii(h, 8, 4) !== 'WAVE') return null;
+    const meta = { codec: 'WAV', lossless: true, bits: 16, channels: 2 };
+    let pos = 12, guard = 0, dataSize = 0, byteRate = 0;
+    while (pos + 8 <= file.size && guard++ < 128) {
+      const ch = await slice(file, pos, pos + 8);
+      if (ch.length < 8) break;
+      const id = ascii(ch, 0, 4);
+      let size = u32le(ch, 4);
+      const body = pos + 8;
+      if (size < 0) size = 0;
+      if (id === 'fmt ') {
+        const f = await slice(file, body, body + Math.min(size, 64));
+        const format = u16le(f, 0);
+        meta.channels = u16le(f, 2) || 1;
+        meta.sampleRate = u32le(f, 4);
+        byteRate = u32le(f, 8);
+        const blockAlign = u16le(f, 12);
+        const bits = u16le(f, 14);
+        meta.bits = bits || (blockAlign && meta.channels ? blockAlign * 8 / meta.channels : 16);
+        meta.wavFormat = format;
+        meta.lossless = (format === 1 || format === 3 || format === 0xFFFE);
+        if (format === 3) meta.codec = 'WAV (FLOAT)';
+        if (format === 0x0003) meta.codec = 'WAV (FLOAT)';
+      } else if (id === 'data') {
+        dataSize = size || (file.size - body);
+        if (byteRate) meta.duration = dataSize / byteRate;
+        break;
+      } else if (id === 'id3 ' || id === 'ID3 ') {
+        const d = await slice(file, body, body + Math.min(size, 8 * 1024 * 1024));
+        const tag = parseID3v2(d, 0);
+        if (tag) { Object.assign(meta, tag.tags); if (tag.picture) meta.picture = tag.picture; }
+      } else if (id === 'LIST') {
+        const d = await slice(file, body, body + Math.min(size, 512 * 1024));
+        if (ascii(d, 0, 4) === 'INFO') {
+          let q = 4;
+          while (q + 8 <= d.length) {
+            const sub = ascii(d, q, 4), sl = u32le(d, q + 4);
+            const val = clean(TD_L1.decode(d.subarray(q + 8, q + 8 + sl)));
+            if (sub === 'INAM') meta.title = val;
+            else if (sub === 'IART') meta.artist = val;
+            else if (sub === 'IPRD') meta.album = val;
+            else if (sub === 'ICRD') meta.year = val;
+            else if (sub === 'IGNR') meta.genre = val;
+            q += 8 + sl + (sl & 1);
+          }
+        }
+      }
+      if (size <= 0) break;
+      pos = body + size + (size & 1);
+    }
+    if (meta.sampleRate && meta.duration) meta.bitrate = file.size * 8 / meta.duration / 1000;
+    return meta;
+  }
+
+  /* ---------------- AIFF ---------------- */
+  function extFloat(b, o) {
+    const sign = (b[o] & 0x80) ? -1 : 1;
+    const exp = ((b[o] & 0x7F) << 8) | b[o + 1];
+    const hi = u32(b, o + 2);
+    const lo = u32(b, o + 6);
+    if (exp === 0 && hi === 0 && lo === 0) return 0;
+    return sign * (hi * Math.pow(2, exp - 16383 - 31) + lo * Math.pow(2, exp - 16383 - 63));
+  }
+
+  async function parseAIFF(file) {
+    const head = await slice(file, 0, 12);
+    const form = ascii(head, 0, 4);
+    const type = ascii(head, 8, 4);
+    if (form !== 'FORM' || (type !== 'AIFF' && type !== 'AIFC')) return null;
+    const meta = { codec: type === 'AIFC' ? 'AIFF-C' : 'AIFF', lossless: true };
+    let pos = 12, guard = 0;
+    while (pos + 8 <= file.size && guard++ < 128) {
+      const ch = await slice(file, pos, pos + 8);
+      if (ch.length < 8) break;
+      const id = ascii(ch, 0, 4);
+      const size = u32(ch, 4);
+      const body = pos + 8;
+      if (id === 'COMM') {
+        const d = await slice(file, body, body + Math.min(size, 64));
+        meta.channels = u16(d, 0) || 1;
+        const frames = u32(d, 2);
+        meta.bits = u16(d, 6) || 16;
+        meta.sampleRate = Math.round(extFloat(d, 8));
+        if (meta.sampleRate) meta.duration = frames / meta.sampleRate;
+        let comp = '';
+        if (size >= 22) comp = ascii(d, 18, 4);
+        if (comp === 'sowt') meta.endian = 'little';
+        if (comp === 'fl32' || comp === 'FL32') { meta.codec = 'AIFF (FLOAT)'; meta.bits = 32; }
+        if (comp === 'fl64') { meta.codec = 'AIFF (FLOAT64)'; }
+        meta.aiff = { channels: meta.channels, bits: meta.bits, sampleRate: meta.sampleRate, frames, comp: comp, little: comp === 'sowt', float: comp === 'fl32' || comp === 'FL32' };
+      } else if (id === 'ID3 ' || id === 'id3 ') {
+        const d = await slice(file, body, body + Math.min(size, 8 * 1024 * 1024));
+        const tag = parseID3v2(d, 0);
+        if (tag) { Object.assign(meta, tag.tags); if (tag.picture) meta.picture = tag.picture; }
+      } else if (id === 'SSND') {
+        if (meta.sampleRate && !meta.bitrate) meta.bitrate = meta.sampleRate * meta.channels * meta.bits / 1000;
+        if (meta.aiff) {
+          const d = await slice(file, body, body + 8);
+          const off = d.length >= 8 ? u32(d, 0) : 0;
+          const start = body + 8 + off;
+          const len = Math.max(0, Math.min(file.size, body + size) - start);
+          meta.aiff.start = start;
+          meta.aiff.len = len;
+        }
+      }
+      if (size <= 0) break;
+      pos = body + size + (size & 1);
+    }
+    if (meta.bitrate == null && meta.sampleRate) meta.bitrate = meta.sampleRate * (meta.channels || 2) * (meta.bits || 16) / 1000;
+    // only plain PCM / 32-bit float AIFF can be re-wrapped as WAV in the page
+    if (meta.aiff) {
+      const c = meta.aiff.comp;
+      const okComp = !c || c === 'NONE' || c === 'twos' || c === 'sowt' || c === 'in24' || c === 'in32' || c === 'fl32' || c === 'FL32';
+      const okBits = [8, 16, 24, 32].indexOf(meta.aiff.bits) >= 0;
+      if (!okComp || !okBits || !meta.aiff.start || !meta.aiff.len) delete meta.aiff;
+    }
+    return meta;
+  }
+
+  /* ---------------- MP4 / M4A ---------------- */
+  function atomChild(buf, start, end, type) {
+    let p = start;
+    while (p + 8 <= end) {
+      const size = u32(buf, p);
+      const t = ascii(buf, p + 4, 4);
+      let body = p + 8, sz = size;
+      if (size === 1) { sz = u64(buf, p + 8); body = p + 16; }
+      else if (size === 0) sz = end - p;
+      if (sz < 8 || p + sz > end) break;
+      if (t === type) return { start: body, end: p + sz };
+      p += sz;
+    }
+    return null;
+  }
+  function atomEach(buf, start, end, cb) {
+    let p = start;
+    while (p + 8 <= end) {
+      const size = u32(buf, p);
+      const t = ascii(buf, p + 4, 4);
+      let body = p + 8, sz = size;
+      if (size === 1) { sz = u64(buf, p + 8); body = p + 16; }
+      else if (size === 0) sz = end - p;
+      if (sz < 8 || p + sz > end) break;
+      cb(t, body, p + sz);
+      p += sz;
+    }
+  }
+
+  async function parseMP4(file) {
+    const meta = { codec: 'M4A', lossless: false };
+    const ext = (file.name.split('.').pop() || '').toLowerCase();
+    if (file.size > 80 * 1024 * 1024) {
+      meta.codec = ext === 'alac' ? 'ALAC' : 'M4A';
+      return meta;
+    }
+    const buf = new Uint8Array(await readAB(file));
+    let moov = null;
+    atomEach(buf, 0, buf.length, (t, s, e) => { if (t === 'moov') moov = { s, e }; });
+    if (!moov) return meta;
+    let timescale = 0, durUnits = 0;
+    const mvhd = atomChild(buf, moov.s, moov.e, 'mvhd');
+    if (mvhd) {
+      const ver = buf[mvhd.start];
+      timescale = u32(buf, mvhd.start + (ver === 1 ? 20 : 12));
+      durUnits = ver === 1 ? u64(buf, mvhd.start + 24) : u32(buf, mvhd.start + 16);
+    }
+    atomEach(buf, moov.s, moov.e, (t, s, e) => {
+      if (t !== 'trak') return;
+      let isAudio = false;
+      atomEach(buf, s, e, (t2, s2, e2) => {});
+      const mdia = atomChild(buf, s, e, 'mdia');
+      if (!mdia) return;
+      const hdlr = atomChild(buf, mdia.start, mdia.end, 'hdlr');
+      if (hdlr) { const h = ascii(buf, hdlr.start + 8, 4); if (h === 'soun') isAudio = true; }
+      if (!isAudio) return;
+      const mdhd = atomChild(buf, mdia.start, mdia.end, 'mdhd');
+      if (mdhd) {
+        const v = buf[mdhd.start];
+        const ts = u32(buf, mdhd.start + (v === 1 ? 20 : 12));
+        const du = v === 1 ? u64(buf, mdhd.start + 24) : u32(buf, mdhd.start + 16);
+        if (ts) { timescale = ts; durUnits = du; }
+      }
+      const minf = atomChild(buf, mdia.start, mdia.end, 'minf');
+      if (!minf) return;
+      const stbl = atomChild(buf, minf.start, minf.end, 'stbl');
+      if (!stbl) return;
+      const stsd = atomChild(buf, stbl.start, stbl.end, 'stsd');
+      if (!stsd) return;
+      // stsd: version/flags 4 + entry count 4, then sample entry
+      let p = stsd.start + 8;
+      if (p + 8 > stsd.end) return;
+      const esize = u32(buf, p);
+      const etype = ascii(buf, p + 4, 4);
+      const eb = p + 8;
+      if (etype === 'alac') {
+        meta.codec = 'ALAC'; meta.lossless = true;
+        meta.channels = u16(buf, eb + 16) || meta.channels;
+        meta.bits = u16(buf, eb + 18) || 16;
+        meta.sampleRate = Math.round(u32(buf, eb + 24) / 65536) || meta.sampleRate;
+        const cfg = atomChild(buf, eb + 28, p + esize, 'alac');
+        if (cfg) {
+          const c = cfg.start;
+          const readCfg = (base) => ({
+            bits: buf[base + 5], ch: buf[base + 9], sr: u32(buf, base + 20)
+          });
+          let cand = readCfg(c);
+          const ok = (x) => x && x.sr >= 8000 && x.sr <= 768000 && x.ch >= 1 && x.ch <= 8 && x.bits >= 8 && x.bits <= 32;
+          if (!ok(cand)) cand = readCfg(c + 4);
+          if (ok(cand)) {
+            meta.bits = cand.bits;
+            meta.channels = cand.ch;
+            meta.sampleRate = cand.sr;
+          }
+        }
+      } else if (etype === 'mp4a' || etype === 'ac-3' || etype === 'ec-3' || etype === 'Opus') {
+        meta.codec = etype === 'mp4a' ? 'AAC' : etype.toUpperCase();
+        meta.codec = ext === 'm4a' ? 'M4A (' + (etype === 'mp4a' ? 'AAC' : etype) + ')' : meta.codec;
+        meta.channels = u16(buf, eb + 16) || 2;
+        meta.bits = u16(buf, eb + 18) || 16;
+        meta.sampleRate = Math.round(u32(buf, eb + 24) / 65536) || 44100;
+      }
+    });
+    if (timescale && durUnits) meta.duration = durUnits / timescale;
+    // tags
+    const udta = atomChild(buf, moov.s, moov.e, 'udta');
+    if (udta) {
+      const metaAtom = atomChild(buf, udta.start, udta.end, 'meta');
+      if (metaAtom) {
+        const ilst = atomChild(buf, metaAtom.start + 4, metaAtom.end, 'ilst');
+        if (ilst) {
+          atomEach(buf, ilst.start, ilst.end, (t, s, e) => {
+            const data = atomChild(buf, s, e, 'data');
+            if (!data) return;
+            const dtype = u32(buf, data.start) & 0xFFFFFF;
+            const dstart = data.start + 8;
+            if (t === '©nam') meta.title = utf8(buf, dstart, data.end - dstart);
+            else if (t === '©ART') meta.artist = utf8(buf, dstart, data.end - dstart);
+            else if (t === 'aART') meta.albumArtist = utf8(buf, dstart, data.end - dstart);
+            else if (t === '©alb') meta.album = utf8(buf, dstart, data.end - dstart);
+            else if (t === '©lyr') meta.lyrics = utf8(buf, dstart, data.end - dstart);
+            else if (t === '©day') meta.year = utf8(buf, dstart, data.end - dstart);
+            else if (t === '©gen') meta.genre = utf8(buf, dstart, data.end - dstart);
+            else if (t === 'trkn') { try { meta.trackNo = String(u16(buf, dstart + 2)); } catch (err) {} }
+            else if (t === 'covr' && !meta.picture) {
+              const bytes = buf.subarray(dstart, data.end);
+              meta.picture = { bytes: bytes, mime: dtype === 14 ? 'image/png' : 'image/jpeg' };
+            }
+          });
+        }
+      }
+    }
+    if (meta.duration) meta.bitrate = file.size * 8 / meta.duration / 1000;
+    return meta;
+  }
+
+  /* ---------------- OGG / OPUS ---------------- */
+  async function parseOGG(file) {
+    const d = await slice(file, 0, Math.min(file.size, 512 * 1024));
+    const meta = { codec: 'OGG', lossless: false };
+    const find = (needle, from) => {
+      const n = needle.length;
+      for (let i = from || 0; i + n <= d.length; i++) {
+        let ok = true;
+        for (let j = 0; j < n; j++) if (d[i + j] !== (typeof needle === 'string' ? needle.charCodeAt(j) : needle[j])) { ok = false; break; }
+        if (ok) return i;
+      }
+      return -1;
+    };
+    const opusHead = find('OpusHead');
+    if (opusHead >= 0) {
+      meta.codec = 'OPUS';
+      meta.channels = d[opusHead + 9] || 2;
+      meta.sampleRate = u32le(d, opusHead + 12) || 48000;
+      meta.bits = 16;
+      meta.opus = true;
+      const tags = find('OpusTags');
+      if (tags >= 0) {
+        const vc = parseVorbisComments(d, tags + 8);
+        if (vc) applyVorbis(meta, vc);
+      }
+    } else {
+      const vorbis = find([1, 118, 111, 114, 98, 105, 115]);
+      if (vorbis >= 0) {
+        meta.codec = 'OGG VORBIS';
+        meta.channels = d[vorbis + 11] || 2;
+        meta.sampleRate = u32le(d, vorbis + 12) || 44100;
+        meta.bits = 16;
+        const nom = u32le(d, vorbis + 20);
+        if (nom) meta.bitrate = nom / 1000;
+        const ct = find([3, 118, 111, 114, 98, 105, 115]);
+        if (ct >= 0) {
+          const vc = parseVorbisComments(d, ct + 7);
+          if (vc) applyVorbis(meta, vc);
+        }
+      } else if (find('fLaC') >= 0) {
+        meta.codec = 'OGG FLAC'; meta.lossless = true;
+      }
+    }
+    if (meta.sampleRate) {
+      try {
+        const tail = await slice(file, Math.max(0, file.size - 65536), file.size);
+        let last = -1;
+        for (let i = tail.length - 27; i >= 0; i--) { if (ascii(tail, i, 4) === 'OggS') { last = i; break; } }
+        if (last >= 0) {
+          const g = u32le(tail, last + 6) + u32le(tail, last + 10) * 4294967296;
+          if (g > 0) {
+            meta.duration = g / (meta.opus ? 48000 : meta.sampleRate);
+            if (meta.duration > 0) meta.bitrate = file.size * 8 / meta.duration / 1000;
+          }
+        }
+      } catch (e) {}
+    }
+    if (!meta.duration && meta.bitrate) meta.duration = file.size * 8 / (meta.bitrate * 1000);
+    return meta;
+  }
+
+  /* ---------------- filename fallback ---------------- */
+  function fromFilename(name) {
+    let base = String(name || '').replace(/\.[^.]+$/, '');
+    base = base.replace(/^\s*(\d{1,3})[\s._\-–]+/, '');
+    let artist = '', title = base, album = '';
+    const m = base.split(/\s+[-–—]\s+/);
+    if (m.length >= 2) {
+      artist = m[0].trim();
+      title = m.slice(1).join(' - ').trim();
+    }
+    const trackMatch = String(name).match(/^\s*(\d{1,3})[\s._\-–]+/);
+    return { title: title || base, artist, album, trackNo: trackMatch ? +trackMatch[1] : null };
+  }
+
+  /* ---------------- LRC ---------------- */
+  function parseLRC(text) {
+    if (!text) return { lines: [], synced: false, plain: [] };
+    const lines = [];
+    const plain = [];
+    let offset = 0;
+    const raw = String(text).replace(/\r\n?/g, '\n').split('\n');
+    for (const rawLine of raw) {
+      const om = rawLine.match(/^\s*\[offset:\s*([+-]?\d+)\s*\]/i);
+      if (om) { offset = parseInt(om[1], 10) / 1000; continue; }
+      const tags = [];
+      let rest = rawLine;
+      let mm;
+      const re = /^\s*\[(\d{1,3}):(\d{1,2})(?:[.:](\d{1,3}))?\]/;
+      while ((mm = rest.match(re))) {
+        const min = +mm[1], sec = +mm[2];
+        let frac = 0;
+        if (mm[3]) frac = mm[3].length === 1 ? +mm[3] / 10 : (mm[3].length === 2 ? +mm[3] / 100 : +mm[3] / 1000);
+        tags.push(min * 60 + sec + frac);
+        rest = rest.slice(mm[0].length);
+      }
+      if (tags.length) {
+        const txt = rest.replace(/\s*\[[^\]]*\]\s*$/, '').trim();
+        if (txt && !/^\[[a-z]+:/i.test(txt)) {
+          for (const t of tags) lines.push({ t: t - offset, text: txt });
+        }
+      } else {
+        const t = rest.trim();
+        if (t && !/^\[[a-z]+:/i.test(t)) plain.push(t);
+      }
+    }
+    lines.sort((a, b) => a.t - b.t);
+    // remove duplicate times
+    const uniq = [];
+    for (const l of lines) if (!uniq.length || Math.abs(uniq[uniq.length - 1].t - l.t) > 0.001 || uniq[uniq.length - 1].text !== l.text) uniq.push(l);
+    return { lines: uniq, synced: uniq.length > 0, plain: plain, offset };
+  }
+
+  /* ---------------- analyze ---------------- */
+  async function analyzeFile(file) {
+    const ext = (file.name.split('.').pop() || '').toLowerCase();
+    let meta = { codec: ext ? ext.toUpperCase() : 'AUDIO', lossless: false };
+    try {
+      let r = null;
+      if (ext === 'flac') r = await parseFLAC(file);
+      else if (ext === 'wav' || ext === 'wave') r = await parseWAV(file);
+      else if (ext === 'aiff' || ext === 'aif' || ext === 'aifc') r = await parseAIFF(file);
+      else if (ext === 'mp3') r = await parseMP3(file);
+      else if (ext === 'm4a' || ext === 'mp4' || ext === 'aac' || ext === 'alac') r = await parseMP4(file);
+      else if (ext === 'ogg' || ext === 'oga' || ext === 'opus') r = await parseOGG(file);
+      if (r) meta = Object.assign(meta, r);
+    } catch (e) {
+      meta.parseError = String((e && e.message) || e);
+    }
+    const fn = fromFilename(file.name);
+    if (!meta.title) meta.title = fn.title;
+    if (!meta.artist) meta.artist = fn.artist;
+    if (!meta.album) meta.album = fn.album;
+    if (!meta.trackNo && fn.trackNo) meta.trackNo = fn.trackNo;
+    if (meta.picture && meta.picture.bytes) {
+      try { meta.artBlob = new Blob([meta.picture.bytes], { type: meta.picture.mime || 'image/jpeg' }); } catch (e) {}
+      delete meta.picture;
+    }
+    // friendly codec label
+    return meta;
+  }
+
+  return {
+    analyzeFile, parseLRC, fromFilename, decodeText, readAB,
+    _internals: { parseFLAC, parseWAV, parseAIFF, parseMP3, parseMP4, parseOGG, parseID3v2, parseVorbisComments }
+  };
+})();
+/* ==PARSERS-END== */
+
+/* =========================================================================
+   STATE
+   ========================================================================= */
+const FREQS = [31, 62, 125, 250, 500, 1000, 2000, 4000, 8000, 16000];
+const PRESETS = {
+  'Flat': [0,0,0,0,0,0,0,0,0,0],
+  'Hi-Fi': [2,1.5,0.8,0,-0.5,-0.5,0,1,1.5,2],
+  'Bass Boost': [7,6,4.5,2.5,0.5,0,0,0,0,0],
+  'Vocal': [-2,-1.5,0,2.5,4,4,3,1.5,0,-1],
+  'Jazz': [3,2,1,1.5,1,0,0.5,1.5,2.5,3],
+  'Rock': [5,4,2,-0.5,-1,0.5,2.5,3.5,4,4.5],
+  'Classical': [3,2.5,1,0,-0.5,-0.5,0,1.5,2.5,3.5]
+};
+const AUDIO_EXT = ['flac','wav','wave','aiff','aif','aifc','m4a','mp4','mp3','ogg','oga','opus','aac','alac','wma'];
+
+const S = {
+  tracks: [],
+  byKey: new Map(),
+  lrcFiles: [],
+  covers: new Map(),
+  seq: 1,
+  tab: 'all',
+  folder: null,
+  artist: null,
+  genre: null,
+  playlist: -1,
+  q: '',
+  sort: lsGet(K.sort, 'title'),
+  queue: [],
+  order: [],
+  pos: -1,
+  cur: null,
+  shuffle: lsGet(K.shuffle, '0') === '1',
+  repeat: lsGet(K.repeat, 'off'),
+  playing: false,
+  lyr: null,
+  lyrFor: null,
+  lyrOffset: parseFloat(lsGet(K.lyrOff, '0')) || 0,
+  lyricDragScroll: 0,
+  scanning: false,
+  artUrl: null,
+  trackArtUrl: null,
+  page: 0,
+  pls: [],
+  demoTrack: null,
+  pane: lsGet(K.pane, 'lyr')
+};
+
+const audio = $('#audio');
+let ctx = null, graph = null, analyser = null, anL = null, anR = null, eqNodes = [], preampNode = null, volNode = null, graphFailed = false;
+let rafId = 0;
+const vuPeak = { l: 0, r: 0, lt: 0, rt: 0 };
+
+/* =========================================================================
+   IMPORT
+   ========================================================================= */
+function isAudioName(n) {
+  const ext = (n.split('.').pop() || '').toLowerCase();
+  return AUDIO_EXT.indexOf(ext) >= 0;
+}
+function isLrcName(n) { return /\.lrc$/i.test(n); }
+function isCoverName(n) { return /^(cover|folder|front|album|art|앨범|커버)\.(jpe?g|png|webp)$/i.test(n); }
+function baseName(p) { return String(p).split('/').pop(); }
+function dirName(p) { const a = String(p).split('/'); a.pop(); return a.join('/'); }
+function stemOf(p) { return baseName(p).replace(/\.[^.]+$/, '').toLowerCase().trim(); }
+
+function inflateRawFallback(src) {
+  let pos = 0, bitBuf = 0, bitCnt = 0;
+  function need(n) { while (bitCnt < n) { bitBuf |= (pos < src.length ? src[pos++] : 0) << bitCnt; bitCnt += 8; } }
+  function bits(n) { need(n); const v = bitBuf & ((1 << n) - 1); bitBuf >>>= n; bitCnt -= n; return v; }
+  function align() { bitBuf = 0; bitCnt = 0; }
+  function buildTree(lens) {
+    const maxLen = Math.max(1, ...lens);
+    const counts = new Int32Array(maxLen + 1);
+    for (let i = 0; i < lens.length; i++) if (lens[i]) counts[lens[i]]++;
+    const offsets = new Int32Array(maxLen + 1);
+    for (let i = 1; i <= maxLen; i++) offsets[i] = (offsets[i - 1] + counts[i - 1]) << 1;
+    const map = new Map();
+    for (let sym = 0; sym < lens.length; sym++) {
+      const l = lens[sym];
+      if (!l) continue;
+      let code = offsets[l]++, rev = 0;
+      for (let b = 0; b < l; b++) rev = (rev << 1) | ((code >>> b) & 1);
+      map.set((l << 16) | rev, sym);
+    }
+    return { map, maxLen };
+  }
+  function decodeSym(tree) {
+    let code = 0;
+    for (let len = 1; len <= tree.maxLen; len++) {
+      code |= bits(1) << (len - 1);
+      const sym = tree.map.get((len << 16) | code);
+      if (sym !== undefined) return sym;
+    }
+    throw new Error('Deflate Huffman error');
+  }
+  const fixedLit = (() => {
+    const l = new Uint8Array(288);
+    l.fill(8, 0, 144); l.fill(9, 144, 256); l.fill(7, 256, 280); l.fill(8, 280, 288);
+    return buildTree(l);
+  })();
+  const fixedDist = (() => { const l = new Uint8Array(32); l.fill(5); return buildTree(l); })();
+  const lenBase = [3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258];
+  const lenExt = [0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0];
+  const distBase = [1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577];
+  const distExt = [0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13];
+  const clOrder = [16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15];
+  const out = [];
+  let bfinal = 0;
+  do {
+    bfinal = bits(1);
+    const btype = bits(2);
+    if (btype === 0) {
+      align();
+      const len = src[pos++] | (src[pos++] << 8);
+      pos += 2;
+      for (let i = 0; i < len; i++) out.push(src[pos++]);
+    } else if (btype === 1 || btype === 2) {
+      let litTree = fixedLit, distTree = fixedDist;
+      if (btype === 2) {
+        const hlit = bits(5) + 257, hdist = bits(5) + 1, hclen = bits(4) + 4;
+        const clLens = new Uint8Array(19);
+        for (let i = 0; i < hclen; i++) clLens[clOrder[i]] = bits(3);
+        const clTree = buildTree(clLens);
+        const allLens = new Uint8Array(hlit + hdist);
+        let idx = 0;
+        while (idx < allLens.length) {
+          const sym = decodeSym(clTree);
+          if (sym < 16) { allLens[idx++] = sym; }
+          else {
+            const rep = sym === 16 ? bits(2) + 3 : (sym === 17 ? bits(3) + 3 : bits(7) + 11);
+            const val = sym === 16 ? allLens[idx - 1] : 0;
+            for (let k = 0; k < rep; k++) allLens[idx++] = val;
+          }
+        }
+        litTree = buildTree(allLens.slice(0, hlit));
+        distTree = buildTree(allLens.slice(hlit));
+      }
+      while (true) {
+        const sym = decodeSym(litTree);
+        if (sym === 256) break;
+        if (sym < 256) { out.push(sym); }
+        else {
+          const lIdx = sym - 257;
+          const length = lenBase[lIdx] + bits(lenExt[lIdx]);
+          const dIdx = decodeSym(distTree);
+          const dist = distBase[dIdx] + bits(distExt[dIdx]);
+          for (let k = 0; k < length; k++) out.push(out[out.length - dist]);
+        }
+      }
+    } else {
+      throw new Error('Invalid deflate block');
+    }
+  } while (!bfinal);
+  return new Uint8Array(out);
+}
+
+function u64LE(dv, off) {
+  const lo = dv.getUint32(off, true);
+  const hi = dv.getUint32(off + 4, true);
+  return hi * 4294967296 + lo;
+}
+
+async function unpackZipFile(zipFile) {
+  const size = zipFile.size;
+  if (size < 22) throw new Error('올바른 ZIP 파일이 아닙니다');
+  const head4 = new Uint8Array(await zipFile.slice(0, 4).arrayBuffer());
+  if (!(head4[0] === 0x50 && head4[1] === 0x4b)) {
+    throw new Error('ZIP 형식이 아닙니다 (RAR/7z 등은 .zip으로 다시 압축해 주세요)');
+  }
+  const tailLen = Math.min(size, 65557);
+  const tailStart = size - tailLen;
+  const tailBuf = new Uint8Array(await zipFile.slice(tailStart, size).arrayBuffer());
+  let eocdPos = -1;
+  for (let i = tailBuf.length - 22; i >= 0; i--) {
+    if (tailBuf[i] === 0x50 && tailBuf[i + 1] === 0x4b && tailBuf[i + 2] === 0x05 && tailBuf[i + 3] === 0x06) {
+      eocdPos = i;
+      break;
+    }
+  }
+  if (eocdPos < 0) throw new Error('ZIP 끝표시(EOCD)를 찾을 수 없습니다 (손상되었거나 미완성 파일)');
+  const dvTail = new DataView(tailBuf.buffer, eocdPos);
+  let totalEntries = dvTail.getUint16(10, true);
+  let cdSize = dvTail.getUint32(12, true);
+  let cdOffset = dvTail.getUint32(16, true);
+
+  // ZIP64 EOCD Locator check (20 bytes right before EOCD)
+  if (totalEntries === 0xffff || cdSize === 0xffffffff || cdOffset === 0xffffffff) {
+    if (eocdPos >= 20) {
+      const dvLoc = new DataView(tailBuf.buffer, eocdPos - 20);
+      if (dvLoc.getUint32(0, true) === 0x07064b50) {
+        const z64Off = u64LE(dvLoc, 8);
+        const z64Buf = new Uint8Array(await zipFile.slice(z64Off, z64Off + 56).arrayBuffer());
+        const dv64 = new DataView(z64Buf.buffer);
+        if (dv64.getUint32(0, true) === 0x06064b50) {
+          totalEntries = u64LE(dv64, 32);
+          cdSize = u64LE(dv64, 40);
+          cdOffset = u64LE(dv64, 48);
+        }
+      }
+    }
+  }
+
+  const cdBuf = new Uint8Array(await zipFile.slice(cdOffset, cdOffset + cdSize).arrayBuffer());
+  const dvCd = new DataView(cdBuf.buffer);
+  const decUtf8 = new TextDecoder('utf-8', { fatal: true });
+  let decKr = null;
+  try { decKr = new TextDecoder('euc-kr'); } catch (e) {}
+  const out = [];
+  let skippedEnc = 0, skippedMethod = 0, failedEntries = 0;
+  let pos = 0;
+  for (let idx = 0; idx < totalEntries && pos + 46 <= cdBuf.length; idx++) {
+    if (dvCd.getUint32(pos, true) !== 0x02014b50) break;
+    const flags = dvCd.getUint16(pos + 8, true);
+    const method = dvCd.getUint16(pos + 10, true);
+    let compSize = dvCd.getUint32(pos + 20, true);
+    let uncompSize = dvCd.getUint32(pos + 24, true);
+    const nameLen = dvCd.getUint16(pos + 28, true);
+    const extraLen = dvCd.getUint16(pos + 30, true);
+    const commentLen = dvCd.getUint16(pos + 32, true);
+    let lfhOffset = dvCd.getUint32(pos + 42, true);
+    const nameBytes = cdBuf.slice(pos + 46, pos + 46 + nameLen);
+    const extraBytes = cdBuf.slice(pos + 46 + nameLen, pos + 46 + nameLen + extraLen);
+    pos += 46 + nameLen + extraLen + commentLen;
+
+    // Parse ZIP64 extra field (0x0001) if needed
+    if (uncompSize === 0xffffffff || compSize === 0xffffffff || lfhOffset === 0xffffffff) {
+      let ep = 0;
+      const dvEx = new DataView(extraBytes.buffer, extraBytes.byteOffset, extraBytes.byteLength);
+      while (ep + 4 <= extraBytes.length) {
+        const tag = dvEx.getUint16(ep, true);
+        const sz = dvEx.getUint16(ep + 2, true);
+        if (tag === 0x0001 && ep + 4 + sz <= extraBytes.length) {
+          let p64 = ep + 4;
+          if (uncompSize === 0xffffffff && p64 + 8 <= ep + 4 + sz) { uncompSize = u64LE(dvEx, p64); p64 += 8; }
+          if (compSize === 0xffffffff && p64 + 8 <= ep + 4 + sz) { compSize = u64LE(dvEx, p64); p64 += 8; }
+          if (lfhOffset === 0xffffffff && p64 + 8 <= ep + 4 + sz) { lfhOffset = u64LE(dvEx, p64); p64 += 8; }
+          break;
+        }
+        ep += 4 + sz;
+      }
+    }
+
+    let relPath = '';
+    if (flags & 0x800) {
+      relPath = new TextDecoder('utf-8').decode(nameBytes);
+    } else {
+      try { relPath = decUtf8.decode(nameBytes); } catch (e) { relPath = decKr ? decKr.decode(nameBytes) : new TextDecoder('utf-8').decode(nameBytes); }
+    }
+    relPath = relPath.replace(/\\/g, '/');
+    if (!relPath || relPath.endsWith('/')) continue;
+    const bName = relPath.split('/').pop();
+    if (!isAudioName(bName) && !isLrcName(bName) && !isCoverName(bName)) continue;
+    if (flags & 0x1) { skippedEnc++; continue; }
+
+    try {
+      const lfhHead = new Uint8Array(await zipFile.slice(lfhOffset, lfhOffset + 30).arrayBuffer());
+      const dvLfh = new DataView(lfhHead.buffer);
+      if (dvLfh.getUint32(0, true) !== 0x04034b50) { failedEntries++; continue; }
+      const lNameLen = dvLfh.getUint16(26, true);
+      const lExtraLen = dvLfh.getUint16(28, true);
+      const dataStart = lfhOffset + 30 + lNameLen + lExtraLen;
+      const compBlob = zipFile.slice(dataStart, dataStart + compSize);
+      let rawBlob = null;
+      if (method === 0) {
+        rawBlob = compBlob;
+      } else if (method === 8) {
+        if (typeof DecompressionStream === 'function') {
+          try {
+            const ds = new DecompressionStream('deflate-raw');
+            rawBlob = await new Response(compBlob.stream().pipeThrough(ds)).blob();
+          } catch (e) {
+            const rawU8 = inflateRawFallback(new Uint8Array(await compBlob.arrayBuffer()));
+            rawBlob = new Blob([rawU8]);
+          }
+        } else {
+          const rawU8 = inflateRawFallback(new Uint8Array(await compBlob.arrayBuffer()));
+          rawBlob = new Blob([rawU8]);
+        }
+      } else {
+        skippedMethod++;
+        continue;
+      }
+      const f = new File([rawBlob], bName, { lastModified: zipFile.lastModified || Date.now() });
+      try { Object.defineProperty(f, 'webkitRelativePath', { value: relPath, configurable: true }); } catch (e) {}
+      out.push(f);
+      if (out.length % 20 === 0) toast('ZIP 압축 푸는 중… ' + out.length + '개 파일');
+    } catch (e) {
+      failedEntries++;
+    }
+  }
+  if (!out.length) {
+    if (skippedEnc) throw new Error('암호가 걸린 ZIP 파일은 풀 수 없습니다');
+    if (skippedMethod) throw new Error('지원하지 않는 압축 방식입니다 (일반 Store/Deflate ZIP만 지원)');
+    if (failedEntries) throw new Error('ZIP 내부 파일 해제 중 오류가 발생했습니다');
+  }
+  return out;
+}
+
+async function isZipFile(f) {
+  if (/\.zip$/i.test(f.name) || /zip/i.test(f.type || '')) return true;
+  try {
+    if (f.size >= 4) {
+      const b = new Uint8Array(await f.slice(0, 4).arrayBuffer());
+      if (b[0] === 0x50 && b[1] === 0x4b && (b[2] === 0x03 || b[2] === 0x05)) return true;
+    }
+  } catch (e) {}
+  return false;
+}
+
+async function importFiles(fileList, opts) {
+  if (!fileList || !fileList.length) {
+    toast('선택된 파일이 없습니다');
+    return;
+  }
+  const rawAll = Array.prototype.slice.call(fileList);
+  const zips = [];
+  const all = [];
+  for (const f of rawAll) {
+    if ((opts && opts.forceZip) || await isZipFile(f)) zips.push(f);
+    else all.push(f);
+  }
+  if (zips.length) {
+    toast('ZIP 압축 파일을 푸는 중입니다…');
+    for (const zf of zips) {
+      try {
+        const extracted = await unpackZipFile(zf);
+        all.push.apply(all, extracted);
+      } catch (e) {
+        toast('ZIP 해제 실패 (' + zf.name + '): ' + (e && e.message ? e.message : e));
+      }
+    }
+  }
+  const audioFiles = all.filter((f) => isAudioName(f.name));
+  const lrcs = all.filter((f) => isLrcName(f.name));
+  const covers = all.filter((f) => isCoverName(f.name));
+  if (lrcs.length) addLrcFiles(lrcs);
+  if (covers.length) addCovers(covers);
+  if (!audioFiles.length) {
+    if (lrcs.length) toast(lrcs.length + '개의 가사 파일을 추가했습니다');
+    else if (!covers.length) toast('오디오 파일을 찾지 못했습니다 (FLAC · WAV · MP3 · M4A · OGG · AIFF)');
+    return;
+  }
+  const bar = showImportBar(audioFiles.length);
+  let added = 0, skipped = 0, done = 0;
+  const newTracks = [];
+  const pool = 3;
+  let i = 0;
+
+  async function worker() {
+    while (i < audioFiles.length) {
+      const idx = i++;
+      const file = audioFiles[idx];
+      const rel = file.webkitRelativePath || '';
+      const key = rel || file.name;
+      const exist = S.byKey.get(key);
+      if (exist && exist.file && exist.file.size === file.size && exist.file.lastModified === file.lastModified) {
+        skipped++; done++; bar.update(done, audioFiles.length); continue;
+      }
+      const meta = await PMETA.analyzeFile(file);
+      const track = makeTrack(file, rel, meta);
+      if (exist) { // replace in place
+        replaceTrack(exist, track);
+      } else {
+        S.tracks.push(track);
+        S.byKey.set(key, track);
+        newTracks.push(track);
+      }
+      added++; done++;
+      bar.update(done, audioFiles.length);
+      if (done % 4 === 0) await new Promise((r) => setTimeout(r, 0));
+    }
+  }
+  try {
+    await Promise.all(Array.from({ length: pool }, worker));
+  } catch (e) { toast('가져오기 중 오류: ' + e.message); }
+  bar.remove();
+  S.tracks.sort((a, b) => a.order - b.order);
+  renderLibrary();
+  updateStats();
+  if (newTracks.length) {
+    idbSaveTracks(newTracks);
+    const msg = added + '곡을 불러왔습니다' + (skipped ? ' · 중복 ' + skipped + '곡 건너뜀' : '');
+    toast(msg);
+    if (!S.cur) {
+      const list = currentViewTracks();
+      setQueue(list.map((t) => t.id), list.length ? list[0].id : null);
+      if (list.length) playTrack(list[0], false);
+    }
+  } else if (skipped) {
+    toast('모두 이미 불러온 곡입니다 (' + skipped + ')');
+  }
+}
+
+/* =========================================================================
+   INDEXEDDB PERSISTENCE (새로고침/업데이트 후에도 음원 유지)
+   ========================================================================= */
+const IDB_NAME = 'uapp_library_v1';
+function idbOpen() {
+  return new Promise((resolve, reject) => {
+    if (!window.indexedDB) { reject(new Error('no_idb')); return; }
+    const req = indexedDB.open(IDB_NAME, 1);
+    req.onupgradeneeded = (e) => {
+      const db = e.target.result;
+      if (!db.objectStoreNames.contains('tracks')) db.createObjectStore('tracks', { keyPath: 'key' });
+      if (!db.objectStoreNames.contains('lrc')) db.createObjectStore('lrc', { keyPath: 'rel' });
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+async function idbSaveTracks(tracks) {
+  if (!tracks || !tracks.length) return;
+  try {
+    const db = await idbOpen();
+    const tx = db.transaction('tracks', 'readwrite');
+    const st = tx.objectStore('tracks');
+    for (const t of tracks) {
+      st.put({
+        key: t.key,
+        rel: t.rel,
+        name: t.name,
+        order: t.order,
+        file: t.file,
+        meta: t.meta,
+        duration: t.duration
+      });
+    }
+    tx.oncomplete = () => db.close();
+    tx.onerror = () => db.close();
+  } catch (e) {}
+}
+async function idbSaveLrc(entry) {
+  try {
+    const db = await idbOpen();
+    const tx = db.transaction('lrc', 'readwrite');
+    tx.objectStore('lrc').put({ rel: entry.rel, base: entry.base, folder: entry.folder, text: entry.text });
+    tx.oncomplete = () => db.close();
+  } catch (e) {}
+}
+async function idbDeleteTrack(key) {
+  try {
+    const db = await idbOpen();
+    const tx = db.transaction('tracks', 'readwrite');
+    tx.objectStore('tracks').delete(key);
+    tx.oncomplete = () => db.close();
+  } catch (e) {}
+}
+async function idbClearAll() {
+  try {
+    const db = await idbOpen();
+    const tx = db.transaction(['tracks', 'lrc'], 'readwrite');
+    tx.objectStore('tracks').clear();
+    tx.objectStore('lrc').clear();
+    tx.oncomplete = () => db.close();
+  } catch (e) {}
+}
+async function idbRestoreLibrary() {
+  try {
+    const db = await idbOpen();
+    const [trackRows, lrcRows] = await Promise.all([
+      new Promise((res) => { const r = db.transaction('tracks', 'readonly').objectStore('tracks').getAll(); r.onsuccess = () => res(r.result || []); r.onerror = () => res([]); }),
+      new Promise((res) => { const r = db.transaction('lrc', 'readonly').objectStore('lrc').getAll(); r.onsuccess = () => res(r.result || []); r.onerror = () => res([]); })
+    ]);
+    db.close();
+    for (const lr of lrcRows) {
+      if (!S.lrcFiles.some((x) => x.rel === lr.rel)) S.lrcFiles.push(lr);
+    }
+    if (!trackRows.length) return;
+    trackRows.sort((a, b) => (a.order || 0) - (b.order || 0));
+    let restored = 0;
+    for (const r of trackRows) {
+      if (!r.file || S.byKey.has(r.key)) continue;
+      let f = r.file;
+      if (!(f instanceof File)) {
+        try { f = new File([f], r.name, { type: f.type || '' }); } catch (e) { continue; }
+      }
+      const track = makeTrack(f, r.rel || '', r.meta || {});
+      track.order = r.order || track.order;
+      if (r.duration) track.duration = r.duration;
+      S.tracks.push(track);
+      S.byKey.set(r.key, track);
+      restored++;
+    }
+    if (restored) {
+      renderLibrary();
+      updateStats();
+      $('#btnPlay').disabled = false;
+      if (!S.cur) {
+        const list = currentViewTracks();
+        setQueue(list.map((t) => t.id), list.length ? list[0].id : null);
+        if (list.length) playTrack(list[0], false);
+      }
+      toast('저장된 ' + restored + '곡을 불러왔습니다');
+    }
+  } catch (e) {}
+}
+
+function makeTrack(file, rel, meta) {
+  const ext = (file.name.split('.').pop() || '').toLowerCase();
+  const needsConv = !!meta.aiff;
+  const url = needsConv ? null : URL.createObjectURL(file);
+  let artUrl = null, artShared = false;
+  if (meta.artBlob) { try { artUrl = URL.createObjectURL(meta.artBlob); } catch (e) { artUrl = null; } }
+  if (!artUrl) {
+    const folder = rel ? dirName(rel) : '';
+    if (S.covers.has(folder)) { artUrl = S.covers.get(folder); artShared = true; }
+  }
+  const t = {
+    id: S.seq++,
+    key: rel || file.name,
+    rel, name: file.name,
+    folder: rel ? dirName(rel) : '',
+    ext, file, url, artUrl, artShared,
+    order: Date.now() + Math.random(),
+    meta,
+    err: false,
+    duration: meta.duration || 0
+  };
+  if (t.folder === '.' || t.folder === '') t.folder = '';
+  return t;
+}
+function replaceTrack(oldT, newT) {
+  const idx = S.tracks.indexOf(oldT);
+  if (idx >= 0) S.tracks[idx] = newT;
+  newT.id = oldT.id;
+  newT.order = oldT.order;
+  S.byKey.set(newT.key, newT);
+  if (S.cur && S.cur.key === oldT.key) { S.cur = newT; }
+  try { URL.revokeObjectURL(oldT.url); } catch (e) {}
+  if (oldT.artUrl && !oldT.artShared) { try { URL.revokeObjectURL(oldT.artUrl); } catch (e) {} }
+}
+
+function addCovers(files) {
+  let n = 0;
+  for (const f of files) {
+    const rel = f.webkitRelativePath || f.name;
+    const folder = dirName(rel);
+    if (S.covers.has(folder)) continue;
+    let url;
+    try { url = URL.createObjectURL(f); } catch (e) { continue; }
+    S.covers.set(folder, url);
+    n++;
+    S.tracks.forEach((t) => { if (t.folder === folder && !t.artUrl) { t.artUrl = url; t.artShared = true; } });
+  }
+  if (n) {
+    renderLibrary();
+    if (S.cur) updateDeck(S.cur);
+    toast(n + '개의 폴더 커버 이미지를 찾았습니다');
+  }
+}
+
+function addLrcFiles(files) {
+  for (const f of files) {
+    const rel = f.webkitRelativePath || f.name;
+    S.lrcFiles = S.lrcFiles.filter((x) => x.rel !== rel);
+    const entry = { rel, base: stemOf(f.name), folder: dirName(rel), text: null, file: f };
+    S.lrcFiles.push(entry);
+    f.text().then((txt) => { entry.text = txt.replace(/^\uFEFF/, ''); idbSaveLrc(entry); }).catch(() => {});
+  }
+  toast(files.length + '개의 .lrc 가사 파일을 등록했습니다');
+}
+
+function showImportBar(total) {
+  const el = document.createElement('div');
+  el.className = 'imp';
+  el.innerHTML = '<span class="mono">SCAN</span><div class="bar"><i></i></div><span class="n mono">0/' + total + '</span>';
+  $('#libBody').prepend(el);
+  const fill = $('i', el), num = $('.n', el);
+  return {
+    update(done, tot) { fill.style.width = Math.round(done / tot * 100) + '%'; num.textContent = done + '/' + tot; },
+    remove() { el.remove(); }
+  };
+}
+
+/* =========================================================================
+   LIBRARY VIEW
+   ========================================================================= */
+function trackTitle(t) { return t.meta.title || t.name.replace(/\.[^.]+$/, ''); }
+function trackArtist(t) { return t.meta.artist || t.meta.albumArtist || ''; }
+function trackAlbum(t) { return t.meta.album || ''; }
+function specShort(t) {
+  const m = t.meta;
+  let c = (m.codec || '').replace('OGG VORBIS', 'VORBIS').replace('M4A (AAC)', 'AAC').replace('WAV (FLOAT)', 'WAV-F');
+  if (m.bits && m.sampleRate) return c + ' ' + m.bits + '/' + Math.round(m.sampleRate / 100) / 10;
+  return c;
+}
+
+function trackGenre(t) { return (t.meta && t.meta.genre ? t.meta.genre : '').trim(); }
+
+function currentViewTracks() {
+  let list = S.tracks.slice();
+  if (S.folder != null) list = list.filter((t) => t.folder === S.folder);
+  if (S.artist != null) list = list.filter((t) => (trackArtist(t) || '(가수 미상)') === S.artist);
+  if (S.genre != null) list = list.filter((t) => (trackGenre(t) || '(장르 미상)') === S.genre);
+  if (S.playlist >= 0) {
+    const pl = S.pls[S.playlist];
+    if (pl) list = list.filter((t) => pl.keys.indexOf(t.key) >= 0);
+  }
+  if (S.q.trim()) {
+    const qq = S.q.trim().toLowerCase();
+    list = list.filter((t) => (trackTitle(t) + ' ' + trackArtist(t) + ' ' + trackAlbum(t) + ' ' + trackGenre(t) + ' ' + t.name + ' ' + t.folder).toLowerCase().indexOf(qq) >= 0);
+  }
+  const s = S.sort;
+  const cmp = {
+    title: (a, b) => trackTitle(a).localeCompare(trackTitle(b), 'ko'),
+    artist: (a, b) => (trackArtist(a) || '힣').localeCompare(trackArtist(b) || '힣', 'ko') || trackTitle(a).localeCompare(trackTitle(b), 'ko'),
+    album: (a, b) => (trackAlbum(a) || '힣').localeCompare(trackAlbum(b) || '힣', 'ko') || (numOf(a.meta.trackNo) - numOf(b.meta.trackNo)),
+    track: (a, b) => (numOf(a.meta.trackNo) - numOf(b.meta.trackNo)) || trackTitle(a).localeCompare(trackTitle(b), 'ko'),
+    added: (a, b) => a.order - b.order,
+    dur: (a, b) => (b.duration || 0) - (a.duration || 0),
+    quality: (a, b) => ((b.meta.sampleRate || 0) * (b.meta.bits || 16)) - ((a.meta.sampleRate || 0) * (a.meta.bits || 16)) || trackTitle(a).localeCompare(trackTitle(b), 'ko'),
+    folder: (a, b) => (a.folder || '').localeCompare(b.folder || '', 'ko') || trackTitle(a).localeCompare(trackTitle(b), 'ko')
+  }[s] || ((a, b) => trackTitle(a).localeCompare(trackTitle(b), 'ko'));
+  return list.sort(cmp);
+}
+function numOf(v) { const n = parseInt(String(v || '').split('/')[0], 10); return isNaN(n) ? 9999 : n; }
+
+const SORT_LABEL = { title: '제목', artist: '아티스트', album: '앨범', track: '트랙번호', added: '추가순', dur: '재생시간', quality: '음질', folder: '폴더' };
+
+function renderLibrary() {
+  const body = $('#libBody');
+  body.innerHTML = '';
+  // crumbs
+  if (S.folder != null || S.artist != null || S.genre != null || S.playlist >= 0) {
+    const crumb = document.createElement('div');
+    crumb.className = 'crumb';
+    const label = S.playlist >= 0
+      ? '재생목록 · ' + (S.pls[S.playlist] ? S.pls[S.playlist].name : '')
+      : S.artist != null
+        ? '가수 · ' + S.artist
+        : S.genre != null
+          ? '장르 · ' + S.genre
+          : '폴더 · /' + S.folder;
+    crumb.innerHTML = '<span>' + esc(label) + '</span><button aria-label="필터 해제">✕</button>';
+    $('button', crumb).onclick = () => { S.folder = null; S.artist = null; S.genre = null; S.playlist = -1; S.tab = 'all'; syncLibSeg(); renderLibrary(); };
+    body.appendChild(crumb);
+  }
+  if (S.tab === 'folders') { renderFolders(body); updateStats(); return; }
+  if (S.tab === 'artists') { renderGroupedList(body, 'artist'); updateStats(); return; }
+  if (S.tab === 'genres') { renderGroupedList(body, 'genre'); updateStats(); return; }
+  if (S.tab === 'pl') { renderPlaylists(body); updateStats(); return; }
+
+  const list = currentViewTracks();
+  updateStats(list.length);
+  if (!S.tracks.length) {
+    body.innerHTML = '<div class="lib-empty"><div class="big">🎧</div><h3>아직 음원이 없습니다</h3>'
+      + '<p>폰에 있는 FLAC · WAV · MP3 · M4A 파일을 불러오세요.<br>폴더를 통째로 불러오면 폴더별로 자동 정리됩니다.</p>'
+      + '<div class="acts"><button class="btn amber" id="emptyPick">음원 불러오기</button>'
+      + '<button class="btn" id="emptyTone">테스트 톤으로 덱 점검</button></div></div>';
+    $('#emptyPick').onclick = openImportSheet;
+    $('#emptyTone').onclick = loadTestTone;
+    return;
+  }
+  if (!list.length) {
+    body.innerHTML = '<div class="lib-empty"><div class="big">⌕</div><h3>일치하는 곡이 없습니다</h3><p>검색어나 필터를 바꿔 보세요.</p></div>';
+    return;
+  }
+  const LIMIT = 400;
+  const shown = list.slice(0, (S.page + 1) * LIMIT);
+  const frag = document.createDocumentFragment();
+  shown.forEach((t, i) => frag.appendChild(trackRow(t, i + 1)));
+  body.appendChild(frag);
+  if (list.length > shown.length) {
+    const more = document.createElement('button');
+    more.className = 'more-btn';
+    more.textContent = '더 보기 (' + (list.length - shown.length) + '곡)';
+    more.onclick = () => { S.page++; renderLibrary(); };
+    body.appendChild(more);
+  }
+}
+
+const BARS_HTML = '<span class="bars"><i></i><i></i><i></i></span>';
+
+function markPlayingRow() {
+  $$('#libBody .tr').forEach((r) => {
+    const on = !!(S.cur && Number(r.dataset.id) === S.cur.id);
+    r.classList.toggle('on', on);
+    const cell = $('.tr-i', r);
+    if (!cell) return;
+    if (on) cell.innerHTML = BARS_HTML;
+    else cell.textContent = String(r.dataset.idx || '0').padStart(2, '0');
+  });
+}
+
+function trackRow(t, idx) {
+  const row = document.createElement('div');
+  row.className = 'tr' + (S.cur && S.cur.id === t.id ? ' on' : '') + (t.err ? ' err' : '');
+  row.dataset.id = t.id;
+  row.dataset.idx = idx;
+  const playing = S.cur && S.cur.id === t.id;
+  const dur = t.duration ? fmtTime(t.duration) : '--:--';
+  row.innerHTML =
+    '<div class="tr-i">' + (playing ? BARS_HTML : String(idx).padStart(2, '0')) + '</div>' +
+    '<div class="tr-main"><div class="tr-t">' + esc(trackTitle(t)) + '</div>' +
+      '<div class="tr-s">' + esc([trackArtist(t), trackAlbum(t)].filter(Boolean).join(' · ') || t.folder || t.name) + '</div></div>' +
+    '<div class="tr-spec">' + esc(specShort(t)) + '</div>' +
+    '<div class="tr-d">' + dur + '</div>' +
+    '<button class="tr-more" aria-label="더보기">⋯</button>';
+  row.onclick = (ev) => {
+    if (ev.target.closest('.tr-more')) { ev.stopPropagation(); openTrackSheet(t); return; }
+    playFromView(t);
+  };
+  return row;
+}
+
+function folderTree() {
+  const map = new Map();
+  const root = { path: '', name: '전체 음원', count: 0, depth: 0, children: new Set() };
+  map.set('', root);
+  for (const t of S.tracks) {
+    const parts = (t.folder || '').split('/').filter(Boolean);
+    let acc = '';
+    for (let i = 0; i < parts.length; i++) {
+      acc = acc ? acc + '/' + parts[i] : parts[i];
+      let node = map.get(acc);
+      if (!node) { node = { path: acc, name: parts[i], count: 0, depth: i, children: new Set() }; map.set(acc, node); }
+      node.count++;
+      const parentPath = parts.slice(0, i).join('/');
+      const parent = map.get(parentPath) || root;
+      parent.children.add(acc);
+    }
+    if (!parts.length) root.count++;
+  }
+  root.count = S.tracks.length;
+  return { map, root };
+}
+
+function renderFolders(body) {
+  const tree = folderTree();
+  const root = tree.root;
+  const frag = document.createDocumentFragment();
+  const mkRow = (node, isRoot) => {
+    const el = document.createElement('div');
+    el.className = 'folder' + (isRoot ? ' root' : '') + (node.depth ? ' ind' + Math.min(node.depth, 4) : '');
+    el.innerHTML = '<div class="fi">' + (isRoot ? '▤' : '▸') + '</div><div class="fn">' + esc(node.name) + '</div><div class="fc">' + node.count + '</div>';
+    el.onclick = () => { S.folder = isRoot ? null : node.path; S.artist = null; S.genre = null; S.playlist = -1; S.tab = 'all'; S.page = 0; syncLibSeg(); renderLibrary(); };
+    return el;
+  };
+  frag.appendChild(mkRow(root, true));
+  const all = [];
+  const seenPath = new Set();
+  const walk = (node) => {
+    if (!node || seenPath.has(node.path)) return;
+    seenPath.add(node.path);
+    Array.from(node.children).sort().forEach((cp) => {
+      const cn = tree.map.get(cp);
+      if (!cn) return;
+      all.push(cn);
+      walk(cn);
+    });
+  };
+  walk(root);
+  all.forEach((n) => frag.appendChild(mkRow(n, false)));
+  if (!all.length) {
+    const d = document.createElement('div');
+    d.className = 'lib-empty';
+    d.innerHTML = '<p>폴더 정보가 없습니다.<br>"폴더 선택"으로 불러오면 폴더 구조가 유지됩니다.</p>';
+    frag.appendChild(d);
+  }
+  body.appendChild(frag);
+}
+
+function renderGroupedList(body, kind) {
+  if (!S.tracks.length) {
+    body.innerHTML = '<div class="lib-empty"><div class="big">' + (kind === 'artist' ? '🎤' : '◈') + '</div><h3>아직 음원이 없습니다</h3><p>음원을 불러오면 ' + (kind === 'artist' ? '가수' : '장르') + '별로 자동 분류됩니다.</p></div>';
+    return;
+  }
+  const q = S.q.trim().toLowerCase();
+  const map = new Map();
+  for (const t of S.tracks) {
+    const key = kind === 'artist' ? (trackArtist(t) || '(가수 미상)') : (trackGenre(t) || '(장르 미상)');
+    if (q && key.toLowerCase().indexOf(q) < 0) continue;
+    let g = map.get(key);
+    if (!g) { g = { name: key, tracks: [], sub: new Set() }; map.set(key, g); }
+    g.tracks.push(t);
+    const s = kind === 'artist' ? (trackGenre(t) || trackAlbum(t)) : trackArtist(t);
+    if (s) g.sub.add(s);
+  }
+  const items = Array.from(map.values()).sort((a, b) => {
+    const aUnk = a.name.startsWith('('), bUnk = b.name.startsWith('(');
+    if (aUnk !== bUnk) return aUnk ? 1 : -1;
+    return b.tracks.length - a.tracks.length || a.name.localeCompare(b.name, 'ko');
+  });
+  if (!items.length) {
+    body.innerHTML = '<div class="lib-empty"><div class="big">⌕</div><h3>일치하는 ' + (kind === 'artist' ? '가수' : '장르') + '가 없습니다</h3></div>';
+    return;
+  }
+  const frag = document.createDocumentFragment();
+  items.forEach((g) => {
+    const el = document.createElement('div');
+    el.className = 'folder';
+    const subTxt = Array.from(g.sub).slice(0, 2).join(' · ');
+    el.innerHTML = '<div class="fi">' + (kind === 'artist' ? '♪' : '◈') + '</div>'
+      + '<div class="fn">' + esc(g.name) + (subTxt ? '<small style="display:block;font-size:10px;color:var(--muted);font-weight:400;margin-top:1px">' + esc(subTxt) + '</small>' : '') + '</div>'
+      + '<div class="fc">' + g.tracks.length + '</div>'
+      + '<button class="btn-mini" title="바로 재생" style="margin-left:6px;flex:0 0 auto">▶</button>';
+    el.onclick = (e) => {
+      if (e.target.closest('button')) return;
+      S.folder = null; S.playlist = -1;
+      if (kind === 'artist') { S.artist = g.name; S.genre = null; }
+      else { S.genre = g.name; S.artist = null; }
+      S.tab = 'all'; S.page = 0; syncLibSeg(); renderLibrary();
+    };
+    $('button', el).onclick = (e) => {
+      e.stopPropagation();
+      S.folder = null; S.playlist = -1;
+      if (kind === 'artist') { S.artist = g.name; S.genre = null; }
+      else { S.genre = g.name; S.artist = null; }
+      S.tab = 'all'; S.page = 0; syncLibSeg(); renderLibrary();
+      const l = currentViewTracks();
+      if (l.length) playList(l, 0);
+    };
+    frag.appendChild(el);
+  });
+  body.appendChild(frag);
+}
+
+function renderPlaylists(body) {
+  const frag = document.createDocumentFragment();
+  if (!S.pls.length) {
+    const d = document.createElement('div');
+    d.className = 'lib-empty';
+    d.innerHTML = '<div class="big">☰</div><h3>재생목록이 없습니다</h3><p>지금 듣는 곡을 모아 두고<br>원하는 순서로 다시 들을 수 있습니다.</p>'
+      + '<div class="acts"><button class="btn amber" id="emptyPl">새 재생목록</button></div>';
+    frag.appendChild(d);
+  }
+  S.pls.forEach((pl, i) => {
+    const row = document.createElement('div');
+    row.className = 'pl-row';
+    row.innerHTML = '<div class="pi">≡</div><div class="pn">' + esc(pl.name) + '</div><div class="pc">' + pl.keys.length + '곡</div>'
+      + '<button class="tr-more" aria-label="삭제">⋯</button>';
+    row.onclick = (ev) => {
+      if (ev.target.closest('.tr-more')) {
+        ev.stopPropagation();
+        openSheet({ title: pl.name, items: [
+          { icon: '▶', label: '재생', onClick: () => { S.playlist = i; S.folder = null; S.artist = null; S.genre = null; S.tab = 'all'; syncLibSeg(); renderLibrary(); const l = currentViewTracks(); if (l.length) playList(l, 0); } },
+          { icon: '✕', label: '재생목록 삭제', danger: true, onClick: () => { deletePlaylist(i); } }
+        ]});
+        return;
+      }
+      S.playlist = i; S.folder = null; S.artist = null; S.genre = null; S.tab = 'all'; S.page = 0; syncLibSeg(); renderLibrary();
+    };
+    frag.appendChild(row);
+  });
+  body.appendChild(frag);
+}
+
+function updateStats(n) {
+  const t = n == null ? currentViewTracks().length : n;
+  const folders = new Set(S.tracks.map((x) => x.folder)).size;
+  const dur = S.tracks.reduce((a, b) => a + (b.duration || 0), 0);
+  $('#statTxt').textContent = t + ' TRACKS · ' + folders + ' FOLDERS · ' + fmtTime(dur);
+}
+
+/* ---------- playlists ---------- */
+function loadPlaylists() {
+  S.pls = [];
+  const n = parseInt(lsGet(K.plCount, '0'), 10) || 0;
+  for (let i = 0; i < n; i++) {
+    const raw = lsGet(K.pl(i), null);
+    if (!raw) continue;
+    try { const o = JSON.parse(raw); if (o && o.name) S.pls.push({ name: String(o.name), keys: Array.isArray(o.keys) ? o.keys : [] }); } catch (e) {}
+  }
+}
+function savePlaylists() {
+  lsSet(K.plCount, S.pls.length);
+  S.pls.forEach((pl, i) => lsSet(K.pl(i), JSON.stringify({ name: pl.name, keys: pl.keys })));
+}
+function newPlaylist(name, keys) {
+  const pl = { name: name.trim() || ('재생목록 ' + (S.pls.length + 1)), keys: (keys || []).slice() };
+  S.pls.push(pl); savePlaylists();
+  toast('재생목록 "' + pl.name + '"을(를) 만들었습니다');
+  return S.pls.length - 1;
+}
+function deletePlaylist(i) {
+  const pl = S.pls[i];
+  S.pls.splice(i, 1);
+  // shift storage
+  for (let k = 0; k < 100; k++) lsSet(K.pl(k), '');
+  savePlaylists();
+  if (S.playlist === i) S.playlist = -1;
+  renderLibrary();
+  toast('"' + pl.name + '" 삭제');
+}
+function addToPlaylist(i, key) {
+  const pl = S.pls[i];
+  if (!pl) return;
+  if (pl.keys.indexOf(key) < 0) { pl.keys.push(key); savePlaylists(); toast('"' + pl.name + '"에 추가 (' + pl.keys.length + '곡)'); }
+  else toast('이미 들어 있는 곡입니다');
+}
+
+/* =========================================================================
+   PLAYBACK
+   ========================================================================= */
+function playFromView(t) {
+  const list = currentViewTracks();
+  const idx = list.findIndex((x) => x.id === t.id);
+  playList(list, idx < 0 ? 0 : idx, t.id);
+}
+function playList(list, startIdx, startId) {
+  const ids = list.map((t) => t.id);
+  S.queue = ids;
+  buildOrder(startId || ids[startIdx]);
+  if (!ids.length) return;
+  const id = startId || ids[startIdx];
+  const t = S.tracks.find((x) => x.id === id) || list[startIdx];
+  if (t) playTrack(t);
+}
+function buildOrder(currentId) {
+  S.order = S.shuffle ? shuffleArr(S.queue.slice()) : S.queue.slice();
+  S.pos = currentId ? S.order.indexOf(currentId) : 0;
+  if (S.pos < 0) S.pos = 0;
+}
+function shuffleArr(a) {
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; }
+  return a;
+}
+
+function trackById(id) { return S.tracks.find((t) => t.id === id) || null; }
+
+/* AIFF is not decodable in Android WebView / Chromium: re-wrap its PCM as WAV. */
+let convUrl = null, convFor = 0;
+function swapInPlace(b, size) {
+  if (size === 2) { for (let i = 0; i + 1 < b.length; i += 2) { const x = b[i]; b[i] = b[i + 1]; b[i + 1] = x; } }
+  else if (size === 3) { for (let i = 0; i + 2 < b.length; i += 3) { const x = b[i]; b[i] = b[i + 2]; b[i + 2] = x; } }
+  else if (size === 4) { for (let i = 0; i + 3 < b.length; i += 4) { const x = b[i]; b[i] = b[i + 3]; b[i + 3] = x; const y = b[i + 1]; b[i + 1] = b[i + 2]; b[i + 2] = y; } }
+}
+
+async function aiffToWav(t) {
+  const a = t.meta.aiff;
+  const bytes = Math.ceil(a.bits / 8);
+  const frameBytes = bytes * a.channels;
+  const total = a.len - (a.len % frameBytes);
+  const hdr = new ArrayBuffer(44);
+  const dv = new DataView(hdr);
+  const ws = (o, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(o + i, s.charCodeAt(i)); };
+  ws(0, 'RIFF'); dv.setUint32(4, 36 + total, true); ws(8, 'WAVE'); ws(12, 'fmt ');
+  dv.setUint32(16, 16, true); dv.setUint16(20, a.float ? 3 : 1, true); dv.setUint16(22, a.channels, true);
+  dv.setUint32(24, a.sampleRate, true); dv.setUint32(28, a.sampleRate * frameBytes, true);
+  dv.setUint16(32, frameBytes, true); dv.setUint16(34, a.bits, true);
+  ws(36, 'data'); dv.setUint32(40, total, true);
+  const parts = [hdr];
+  const CH = 3145728; // multiple of 2/3/4-byte frames
+  const swap = !a.little && bytes > 1;
+  let off = a.start, left = total;
+  while (left > 0) {
+    let n = Math.min(CH, left);
+    n -= n % frameBytes;
+    if (n <= 0) n = left;
+    const buf = new Uint8Array(await PMETA.readAB(t.file.slice(off, off + n)));
+    if (swap) swapInPlace(buf, bytes);
+    parts.push(buf);
+    off += n; left -= n;
+  }
+  return URL.createObjectURL(new Blob(parts, { type: 'audio/wav' }));
+}
+
+async function ensurePlayUrl(t) {
+  if (!t.meta.aiff) {
+    if (!t.url) t.url = URL.createObjectURL(t.file);
+    return t.url;
+  }
+  if (t.url) return t.url;
+  toast('AIFF → WAV 변환 중… (' + (t.file.size / 1048576).toFixed(1) + ' MB)');
+  const url = await aiffToWav(t);
+  t.url = url;
+  if (convUrl && convUrl !== url && convFor && convFor !== t.id) {
+    try { URL.revokeObjectURL(convUrl); } catch (e) {}
+    const prev = trackById(convFor);
+    if (prev && prev.id !== t.id) prev.url = null;
+  }
+  convUrl = url; convFor = t.id;
+  return url;
+}
+
+function playTrack(t, autoplay) {
+  if (!t) return;
+  S.cur = t;
+  S.lyr = null; S.lyrFor = null;
+  updateDeck(t);
+  setMediaSession(t);
+  markPlayingRow();
+  resolveLyrics(t, false);
+  const idx = S.order.indexOf(t.id);
+  if (idx >= 0) S.pos = idx;
+  ensurePlayUrl(t).then((url) => {
+    if (S.cur !== t) return;
+    try {
+      audio.src = url;
+      audio.load();
+      if (autoplay !== false) doPlay();
+    } catch (e) { toast('파일을 열 수 없습니다'); }
+  }).catch((e) => {
+    t.err = true;
+    toast('AIFF 변환 실패: ' + (e && e.message || e));
+  });
+}
+
+function unsupportedMsg(t) {
+  const codec = String((t && t.meta && t.meta.codec) || '').toUpperCase();
+  if (codec.indexOf('ALAC') >= 0) return 'ALAC(애플 무손실)은 앱 브라우저에서 재생되지 않습니다 — FLAC/WAV로 변환해 주세요';
+  if (codec.indexOf('WMA') >= 0) return 'WMA 파일은 지원되지 않습니다 — FLAC/WAV/MP3로 변환해 주세요';
+  return '"' + trackTitle(t) + '" 재생 실패 — 파일 형식 확인';
+}
+
+function doPlay() {
+  if (!S.cur) return;
+  ensureGraph();
+  if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+  const p = audio.play();
+  if (p && p.catch) p.catch((err) => {
+    if (err && err.name === 'NotAllowedError') toast('재생 버튼을 한 번 눌러 주세요');
+    else if (err && err.name === 'NotSupportedError') toast(unsupportedMsg(S.cur));
+  });
+}
+
+function togglePlay() {
+  if (!S.cur) {
+    const list = currentViewTracks();
+    if (list.length) playList(list, 0);
+    return;
+  }
+  if (audio.paused) doPlay(); else audio.pause();
+}
+
+function nextTrack(auto) {
+  if (!S.order.length) return;
+  if (auto && S.repeat === 'one') { audio.currentTime = 0; doPlay(); return; }
+  let p = S.pos + 1;
+  if (p >= S.order.length) {
+    if (S.repeat === 'all') p = 0;
+    else { if (!auto) { p = 0; } else { audio.pause(); S.pos = S.order.length; return; } }
+  }
+  S.pos = p;
+  const t = trackById(S.order[p]);
+  if (t) playTrack(t); else doPlay();
+}
+function prevTrack() {
+  if (!S.order.length) return;
+  if (audio.currentTime > 3.2) { audio.currentTime = 0; return; }
+  let p = S.pos - 1;
+  if (p < 0) p = S.repeat === 'all' ? S.order.length - 1 : 0;
+  S.pos = p;
+  const t = trackById(S.order[p]);
+  if (t) playTrack(t);
+}
+
+audio.addEventListener('play', () => {
+  S.playing = true; setPlayUI(true); startViz();
+  if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing';
+});
+audio.addEventListener('pause', () => {
+  S.playing = false; setPlayUI(false);
+  if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused';
+  stopVizSoon();
+});
+audio.addEventListener('ended', () => { nextTrack(true); });
+audio.addEventListener('error', () => {
+  if (!S.cur) return;
+  S.cur.err = true;
+  const row = $('.tr[data-id="' + S.cur.id + '"]');
+  if (row) row.classList.add('err');
+  toast(unsupportedMsg(S.cur));
+});
+audio.addEventListener('loadedmetadata', () => {
+  if (!S.cur) return;
+  const d = audio.duration;
+  if (isFinite(d) && d > 0) {
+    S.cur.duration = d;
+    if (S.order.length) { const p = S.pos; /* refresh row */ }
+    $('#tDur').textContent = fmtTime(d);
+    updateMediaPosition();
+    const row = $('.tr[data-id="' + S.cur.id + '"] .tr-d');
+    if (row) row.textContent = fmtTime(d);
+    updateStats();
+  }
+});
+audio.addEventListener('timeupdate', onTimeUpdate);
+audio.addEventListener('volumechange', () => {
+  const v = Math.round(audio.volume * 100);
+  $('#vol').value = v; setRangeFill($('#vol'), v); $('#volV').textContent = v;
+});
+
+function onTimeUpdate() {
+  if (!S.cur) return;
+  const d = audio.duration;
+  const c = audio.currentTime;
+  if (!seeking) {
+    const p = d ? clamp(c / d * 100, 0, 100) : 0;
+    $('#seek').value = Math.round(p * 10);
+    setRangeFill($('#seek'), p);
+    $('#tCur').textContent = fmtTime(c);
+    $('#dockProg').style.width = p + '%';
+  }
+  if (isFinite(d)) $('#tDur').textContent = fmtTime(d);
+  syncLyrics(c);
+  updateMediaPosition();
+}
+
+/* ---------- deck ---------- */
+function updateDeck(t) {
+  const m = t.meta;
+  $('#npTitle').textContent = trackTitle(t);
+  $('#npArtist').textContent = [trackArtist(t), trackAlbum(t)].filter(Boolean).join(' · ') || t.folder || t.name;
+  const codec = m.codec || t.ext.toUpperCase();
+  const bc = $('#bCodec');
+  bc.textContent = codec + (m.lossless ? ' ◈' : '');
+  bc.className = 'badge codec' + (m.lossless ? ' lossless' : '');
+  $('#bDepth').textContent = (m.bits || '—') + ' BIT';
+  $('#bRate').textContent = fmtRate(m.sampleRate);
+  $('#bChan').textContent = (m.channels || '—') + ' CH';
+  $('#bBr').textContent = fmtKbps(m.bitrate || (t.duration ? t.file.size * 8 / t.duration / 1000 : 0));
+  ['#bDepth', '#bRate', '#bChan', '#bBr'].forEach((s) => $(s).classList.remove('off'));
+  const parts = [];
+  if (m.lossless) parts.push('LOSSLESS');
+  parts.push(codec);
+  if (m.bits && m.sampleRate) parts.push(m.bits + 'bit/' + Math.round(m.sampleRate / 100) / 10 + 'kHz');
+  if (m.channels) parts.push(m.channels + 'ch');
+  const kbps = m.bitrate || (t.duration ? t.file.size * 8 / t.duration / 1000 : 0);
+  if (kbps) parts.push(Math.round(kbps).toLocaleString('en-US') + 'kbps');
+  if (t.duration) parts.push(fmtTime(t.duration));
+  if (m.albumArtist && m.albumArtist !== m.artist) parts.push(m.albumArtist);
+  if (m.genre) parts.push(m.genre);
+  $('#npMeta').textContent = parts.join(' · ');
+  // art
+  $('#npPath').textContent = t.rel || t.name;
+  const img = $('#artImg');
+  if (t.artUrl) {
+    img.src = t.artUrl; img.hidden = false; $('#artPh').style.opacity = '0';
+  } else {
+    img.hidden = true; img.removeAttribute('src'); $('#artPh').style.opacity = '.5';
+  }
+  $('#artWrap').classList.toggle('playing', S.playing);
+  $('#tDur').textContent = fmtTime(t.duration);
+  $('#btnPlay').disabled = false;
+  // dock
+  $('#dockTitle').textContent = trackTitle(t);
+  $('#dockSub').textContent = [trackArtist(t), specShort(t)].filter(Boolean).join(' · ');
+  const da = $('#dockArt');
+  da.innerHTML = t.artUrl ? '<img src="' + esc(t.artUrl) + '" alt="">' : '🎧';
+  $('#dock').classList.add('show');
+}
+function deckHintEmpty(show) {
+  $('#btnPlay').disabled = !S.tracks.length;
+}
+
+function showEl(el, on) {
+  if (!el) return;
+  if (on) el.removeAttribute('hidden'); else el.setAttribute('hidden', '');
+}
+function setPlayUI(playing) {
+  showEl($('#icoPlay'), !playing);
+  showEl($('#icoPause'), playing);
+  showEl($('#dicoPlay'), !playing);
+  showEl($('#dicoPause'), playing);
+  $('#ledPlay').classList.toggle('on', playing);
+  $('#artWrap').classList.toggle('playing', playing);
+}
+
+/* ---------- queue helpers ---------- */
+function setQueue(ids, curId) {
+  S.queue = ids.slice();
+  buildOrder(curId);
+}
+function playNextInsert(id) {
+  if (!S.order.length) { S.queue = [id]; buildOrder(id); toast('재생 대기열에 넣었습니다'); return; }
+  const at = clamp(S.pos + 1, 0, S.order.length);
+  S.order.splice(at, 0, id);
+  S.queue.push(id);
+  toast('다음 곡으로 예약했습니다');
+}
+
+/* =========================================================================
+   AUDIO GRAPH + EQ
+   ========================================================================= */
+function ensureGraph() {
+  if (graph || graphFailed) {
+    if (graph && ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+    return;
+  }
+  if (!window.AudioContext && !window.webkitAudioContext) { graphFailed = true; return; }
+  try {
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const src = ctx.createMediaElementSource(audio);
+    preampNode = ctx.createGain();
+    volNode = ctx.createGain();
+    eqNodes = FREQS.map((f, i) => {
+      const n = ctx.createBiquadFilter();
+      n.type = i === 0 ? 'lowshelf' : (i === FREQS.length - 1 ? 'highshelf' : 'peaking');
+      n.frequency.value = f;
+      n.Q.value = 1.05;
+      n.gain.value = 0;
+      return n;
+    });
+    analyser = ctx.createAnalyser();
+    analyser.fftSize = 2048;
+    analyser.smoothingTimeConstant = 0.8;
+    const splitter = ctx.createChannelSplitter(2);
+    anL = ctx.createAnalyser(); anL.fftSize = 1024; anL.smoothingTimeConstant = 0.62;
+    anR = ctx.createAnalyser(); anR.fftSize = 1024; anR.smoothingTimeConstant = 0.62;
+    const silent = ctx.createGain(); silent.gain.value = 0;
+
+    let node = src;
+    node.connect(preampNode); node = preampNode;
+    eqNodes.forEach((f) => { node.connect(f); node = f; });
+    node.connect(volNode); node = volNode;
+    node.connect(analyser);
+    analyser.connect(ctx.destination);
+    node.connect(splitter);
+    splitter.connect(anL, 0); splitter.connect(anR, 1);
+    anL.connect(silent); anR.connect(silent); silent.connect(ctx.destination);
+
+    graph = { src, splitter };
+    applyEQ();
+    applyVolume();
+    const note = $('#eqNote');
+    if (note) note.textContent = 'DSP ONLINE · 32-bit float · 10-band parametric';
+  } catch (e) {
+    graphFailed = true;
+    console.warn('audio graph failed', e);
+    const note = $('#eqNote');
+    if (note) note.textContent = '이 기기에서는 EQ·미터를 지원하지 않습니다 — 원음으로 재생합니다';
+  }
+}
+
+function applyEQ() {
+  if (!graph) return;
+  if (S.bypass) {
+    eqNodes.forEach((n) => { n.gain.value = 0; });
+    preampNode.gain.value = 1;
+    return;
+  }
+  eqNodes.forEach((n, i) => { n.gain.value = readBand(FREQS[i]); });
+  preampNode.gain.value = Math.pow(10, readPreamp() / 20);
+}
+function readBand(f) {
+  const v = parseFloat(lsGet(K.eq(f), '0'));
+  return isNaN(v) ? 0 : clamp(v, -12, 12);
+}
+function readPreamp() {
+  const v = parseFloat(lsGet(K.preamp, '0'));
+  return isNaN(v) ? 0 : clamp(v, -12, 12);
+}
+function applyVolume() {
+  const v = parseInt(lsGet(K.vol, '80'), 10);
+  audio.volume = clamp(isNaN(v) ? 0.8 : v / 100, 0, 1);
+  if (volNode) volNode.gain.value = 1;
+}
+
+/* =========================================================================
+   VISUALS (spectrum + dual VU)
+   ========================================================================= */
+const canvas = $('#scope');
+const c2d = canvas.getContext('2d');
+let dpr = Math.min(2, window.devicePixelRatio || 1);
+function sizeCanvas() {
+  const r = canvas.getBoundingClientRect();
+  if (!r.width) return;
+  dpr = Math.min(2, window.devicePixelRatio || 1);
+  canvas.width = Math.round(r.width * dpr);
+  canvas.height = Math.round(r.height * dpr);
+}
+window.addEventListener('resize', sizeCanvas);
+sizeCanvas();
+
+let freqBuf = null, timeBuf = null, bufL = null, bufR = null;
+let idlePhase = 0;
+
+function startViz() {
+  if (rafId) return;
+  rafId = requestAnimationFrame(vizLoop);
+}
+function stopVizSoon() {
+  // keep a dim frame; stop the loop after a beat to save battery
+  setTimeout(() => { if (!S.playing && rafId) { cancelAnimationFrame(rafId); rafId = 0; drawIdle(); } }, 600);
+}
+function vizLoop() {
+  rafId = requestAnimationFrame(vizLoop);
+  if (!analyser) { drawIdle(); return; }
+  if (!freqBuf) freqBuf = new Uint8Array(analyser.frequencyBinCount);
+  if (!timeBuf) timeBuf = new Uint8Array(analyser.fftSize);
+  analyser.getByteFrequencyData(freqBuf);
+  analyser.getByteTimeDomainData(timeBuf);
+  drawSpectrum(freqBuf);
+  drawVU();
+}
+
+function drawIdle() {
+  const w = canvas.width, h = canvas.height;
+  if (!w) return;
+  c2d.clearRect(0, 0, w, h);
+  idlePhase += 0.02;
+  const grad = c2d.createLinearGradient(0, h, 0, 0);
+  grad.addColorStop(0, 'rgba(255,179,71,.28)');
+  grad.addColorStop(.6, 'rgba(255,179,71,.06)');
+  grad.addColorStop(1, 'rgba(79,214,227,0)');
+  c2d.fillStyle = grad;
+  const bars = 48, bw = w / bars;
+  for (let i = 0; i < bars; i++) {
+    const v = 0.05 + 0.03 * Math.sin(idlePhase + i * 0.4) + 0.02 * Math.sin(idlePhase * 2.3 + i);
+    const bh = Math.max(1.5, v * h * 0.35) * dpr;
+    c2d.fillRect(i * bw + bw * 0.2, h - bh, Math.max(1, bw * 0.6), bh);
+  }
+  $('#vuL').style.transform = 'scaleX(0)';
+  $('#vuR').style.transform = 'scaleX(0)';
+}
+
+function drawSpectrum(buf) {
+  const w = canvas.width, h = canvas.height;
+  if (!w) return;
+  c2d.clearRect(0, 0, w, h);
+  const bars = 52;
+  const bw = w / bars;
+  const sr = ctx ? ctx.sampleRate : 44100;
+  const bins = buf.length;
+  const nyq = sr / 2;
+  const grad = c2d.createLinearGradient(0, h, 0, 0);
+  grad.addColorStop(0, 'rgba(255,179,71,.92)');
+  grad.addColorStop(.45, 'rgba(255,196,110,.85)');
+  grad.addColorStop(.8, 'rgba(79,214,227,.75)');
+  grad.addColorStop(1, 'rgba(120,240,255,.55)');
+  c2d.fillStyle = grad;
+  for (let i = 0; i < bars; i++) {
+    const f0 = 30 * Math.pow(16000 / 30, i / bars);
+    const f1 = 30 * Math.pow(16000 / 30, (i + 1) / bars);
+    let a = Math.floor(f0 / nyq * bins), b = Math.max(a + 1, Math.floor(f1 / nyq * bins));
+    let m = 0;
+    for (let k = a; k < b && k < bins; k++) if (buf[k] > m) m = buf[k];
+    const v = Math.pow(m / 255, 1.55);
+    const bh = Math.max(1.5 * dpr, v * h * 0.94);
+    const x = i * bw + bw * 0.16;
+    const bwidth = Math.max(1, bw * 0.68);
+    c2d.fillRect(x, h - bh, bwidth, bh);
+    // reflection
+    c2d.globalAlpha = 0.13;
+    c2d.fillRect(x, h - bh * 0.18, bwidth, bh * 0.16);
+    c2d.globalAlpha = 1;
+  }
+  // waveform line
+  if (timeBuf) {
+    c2d.beginPath();
+    c2d.lineWidth = 1 * dpr;
+    c2d.strokeStyle = 'rgba(180,245,255,.55)';
+    for (let i = 0; i < timeBuf.length; i += 2) {
+      const x = (i / timeBuf.length) * w;
+      const y = h * 0.5 + ((timeBuf[i] - 128) / 128) * h * 0.42;
+      if (i === 0) c2d.moveTo(x, y); else c2d.lineTo(x, y);
+    }
+    c2d.stroke();
+  }
+}
+
+function rms(buf) {
+  if (!buf) return 0;
+  let s = 0;
+  for (let i = 0; i < buf.length; i++) { const v = (buf[i] - 128) / 128; s += v * v; }
+  return Math.sqrt(s / buf.length);
+}
+let lastVU = 0;
+function drawVU() {
+  if (!anL || !anR) return;
+  if (!bufL) { bufL = new Uint8Array(anL.fftSize); bufR = new Uint8Array(anR.fftSize); }
+  anL.getByteTimeDomainData(bufL);
+  anR.getByteTimeDomainData(bufR);
+  const mono = (S.cur && S.cur.meta && S.cur.meta.channels === 1);
+  let l = rms(bufL), r = mono ? l : rms(bufR);
+  const dbL = 20 * Math.log10(l + 1e-6), dbR = 20 * Math.log10(r + 1e-6);
+  const map = (db) => clamp((db + 48) / 48, 0, 1);
+  const now = performance.now();
+  const dt = lastVU ? (now - lastVU) / 1000 : 0.016;
+  lastVU = now;
+  const fall = 2.4 * dt;
+  vuPeak.l = Math.max(map(dbL), vuPeak.l - fall);
+  vuPeak.r = Math.max(map(dbR), vuPeak.r - fall);
+  $('#vuL').style.transform = 'scaleX(' + map(dbL).toFixed(3) + ')';
+  $('#vuR').style.transform = 'scaleX(' + map(dbR).toFixed(3) + ')';
+  $('#vuLp').style.left = (vuPeak.l * 100).toFixed(1) + '%';
+  $('#vuRp').style.left = (vuPeak.r * 100).toFixed(1) + '%';
+}
+
+/* =========================================================================
+   LYRICS
+   ========================================================================= */
+function lrcFor(t) {
+  const base = stemOf(t.name);
+  let best = null;
+  for (const l of S.lrcFiles) {
+    if (!l.text) continue;
+    if (l.base === base) {
+      if (l.folder === t.folder) return l;
+      if (!best) best = l;
+    }
+  }
+  return best;
+}
+
+function hashOfKey(t) { return hashKey(t.key + '|' + t.file.size); }
+
+/* =========================================================================
+   INTERNET LYRICS — 백엔드 없이 lrclib.net을 브라우저에서 직접 부릅니다.
+   GitHub Pages처럼 서버가 없는 곳에서도 인터넷 가사·싱크 가사를 그대로 씁니다.
+   (CORS 허용: lrclib.net은 access-control-allow-origin: *)
+   ========================================================================= */
+const LYRIC_API = 'https://lrclib.net/api';
+const NET_HIT_TTL = 1000 * 60 * 60 * 24 * 30;  // 찾은 가사 30일 보관
+const NET_MISS_TTL = 1000 * 60 * 60 * 24 * 3;  // 못 찾은 기록 3일 보관
+
+function netCacheGet(h) {
+  try { return JSON.parse(localStorage.getItem('uapp.lyrnet.' + h) || 'null'); } catch (e) { return null; }
+}
+function netCachePut(h, ok, data) {
+  try { localStorage.setItem('uapp.lyrnet.' + h, JSON.stringify({ at: Date.now(), ok: ok, data: data })); } catch (e) {}
+}
+function lyricKey(s) {
+  return String(s || '').normalize('NFKC').toLowerCase().replace(/[^a-z0-9가-힣]+/g, '');
+}
+function cleanTitle(s) {
+  let t = String(s || '').normalize('NFKC');
+  t = t.replace(/^\s*\d{1,3}[\s._\-–]+/, '');
+  t = t.replace(/\s*[\(\[]\s*(feat\.?|ft\.?|with|prod\.?|remaster(ed)?|live|mv|official|inst\.?|instrumental)[^\)\]]*[\)\]]/gi, '');
+  t = t.replace(/\s*[\(\[][^\)\]]{0,40}[\)\]]\s*(remaster(ed)?|live|acoustic)?\s*$/gi, '');
+  t = t.replace(/\s*-\s*(remaster(ed)?|live|single|radio edit|mv)\s*$/gi, '');
+  return t.replace(/\s+/g, ' ').replace(/^[\s\-–—.]+|[\s\-–—.]+$/g, '');
+}
+function cleanArtist(s) {
+  let a = String(s || '').normalize('NFKC');
+  a = a.split(/\s*(?:feat\.?|ft\.?|&|,|\/| x |×)\s*/i)[0];
+  return a.replace(/\s+/g, ' ').replace(/^[\s\-–—.]+|[\s\-–—.]+$/g, '');
+}
+function scoreLyricItem(item, artist, title, duration) {
+  let sc = 0;
+  if (item.syncedLyrics) sc += 55; else if (item.plainLyrics) sc += 10;
+  const d = Number(item.duration);
+  if (duration && d) {
+    const diff = Math.abs(d - duration);
+    if (diff <= 2) sc += 34; else if (diff <= 5) sc += 24; else if (diff <= 10) sc += 8; else sc -= 6;
+  }
+  const tn = lyricKey(item.trackName), want = lyricKey(title);
+  if (want && tn) { if (tn === want) sc += 26; else if (tn.indexOf(want) >= 0 || want.indexOf(tn) >= 0) sc += 16; }
+  const an = lyricKey(item.artistName), wanta = lyricKey(artist);
+  if (wanta && an) { if (an === wanta) sc += 22; else if (an.indexOf(wanta) >= 0 || wanta.indexOf(an) >= 0) sc += 12; }
+  return sc;
+}
+async function lookupLyricsOnline(t, force) {
+  const artist = trackArtist(t) || '';
+  const title = t.meta.title || t.name.replace(/\.[^.]+$/, '');
+  const album = trackAlbum(t) || '';
+  const duration = t.duration ? Math.round(t.duration) : null;
+  const h = hashOfKey(t);
+
+  const cached = force ? null : netCacheGet(h);
+  if (cached && (Date.now() - (cached.at || 0)) < (cached.ok ? NET_HIT_TTL : NET_MISS_TTL)) return cached.data;
+
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 12000);
+  const getJSON = async (path, params) => {
+    const qs = new URLSearchParams();
+    Object.keys(params || {}).forEach((k) => { if (params[k] !== '' && params[k] != null) qs.set(k, params[k]); });
+    const url = LYRIC_API + path + (qs.toString() ? '?' + qs.toString() : '');
+    const res = await fetch(url, { signal: ctrl.signal, headers: { Accept: 'application/json' } });
+    if (res.status === 404) return null;
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return res.json();
+  };
+  const usableItem = (it) => !!(it && (it.syncedLyrics || it.plainLyrics) && !it.instrumental);
+
+  const ct = cleanTitle(title), ca = cleanArtist(artist), cal = cleanTitle(album);
+  let hit = null;
+  try {
+    // 1) 정확 조회 — 파일 태그를 그대로 씁니다
+    const gets = [];
+    if (artist && title) {
+      gets.push({ artist_name: artist, track_name: title, album_name: album, duration: duration });
+      gets.push({ artist_name: ca, track_name: ct });
+    }
+    if (title) gets.push({ track_name: ct || title });
+    for (const p of gets.slice(0, 3)) {
+      const item = await getJSON('/get', p);
+      if (usableItem(item)) { hit = item; break; }
+    }
+    // 2) 검색 후 가장 잘 맞는 후보 고르기
+    if (!hit) {
+      const searches = [];
+      if (artist && title) {
+        searches.push({ track_name: title, artist_name: artist });
+        searches.push({ q: artist + ' ' + title });
+      }
+      if (title) searches.push({ track_name: title });
+      let best = null, bestScore = -999;
+      for (const q of searches.slice(0, 3)) {
+        const arr = await getJSON('/search', q);
+        if (!Array.isArray(arr)) continue;
+        for (const item of arr.slice(0, 25)) {
+          if (!usableItem(item)) continue;
+          const sc = scoreLyricItem(item, artist, title, duration);
+          if (sc > bestScore) { best = item; bestScore = sc; }
+        }
+        if (best && bestScore >= 130) break;
+      }
+      if (best && bestScore >= 20) hit = best;
+    }
+  } finally {
+    clearTimeout(timer);
+  }
+
+  if (hit) {
+    const data = {
+      ok: true,
+      synced: String(hit.syncedLyrics || '').slice(0, 120000),
+      plain: String(hit.plainLyrics || '').slice(0, 120000),
+      source: 'lrclib',
+      matched: {
+        id: hit.id,
+        title: hit.trackName || '',
+        artist: hit.artistName || '',
+        album: hit.albumName || '',
+        duration: hit.duration
+      }
+    };
+    netCachePut(h, true, data);
+    return data;
+  }
+  const miss = { ok: false, source: 'lrclib', message: 'lrclib에서 가사를 찾지 못했습니다' };
+  netCachePut(h, false, miss);
+  return miss;
+}
+
+async function resolveLyrics(t, force) {
+  if (!t) return;
+  if (!force && S.lyrFor === t.id && S.lyr) { renderLyrics(); return; }
+  S.lyrFor = t.id;
+  const setsrc = (kind, text) => { $('#lyrSrc').textContent = text || '—'; $('#lyrSrc').className = 'src-chip mono ' + (kind || ''); };
+
+  // 0) user-pasted override
+  const override = lsGet(K.lyr(hashOfKey(t)), null);
+  if (override) {
+    const parsed = PMETA.parseLRC(override);
+    S.lyr = Object.assign(parsed, { source: '직접 입력', sourceKind: 'local' });
+    setsrc('local', '직접 입력');
+    renderLyrics(); return;
+  }
+  const usable = (p) => !!(p && (p.synced || (p.plain && p.plain.length)));
+  // 1) .lrc file
+  const lrc = lrcFor(t);
+  if (lrc && lrc.text) {
+    const parsed = PMETA.parseLRC(lrc.text);
+    if (usable(parsed)) {
+      S.lyr = Object.assign(parsed, { source: 'LRC 파일', sourceKind: 'local' });
+      setsrc('local', 'LRC 파일' + (parsed.synced ? ' · 싱크' : ' · 일반'));
+      renderLyrics(); return;
+    }
+  }
+  // 2) embedded
+  if (t.meta.lyrics) {
+    const parsed = PMETA.parseLRC(t.meta.lyrics);
+    if (usable(parsed)) {
+      S.lyr = Object.assign(parsed, { source: '파일 내장', sourceKind: 'local' });
+      setsrc('local', '파일 내장' + (parsed.synced ? ' · 싱크' : ' · 일반'));
+      renderLyrics(); return;
+    }
+  }
+  // 3) internet
+  S.lyr = { loading: true, source: '인터넷 검색 중', lines: [], plain: [] };
+  setsrc('net', 'lrclib 검색 중…');
+  renderLyrics();
+  $('#ledNet').classList.remove('on');
+  try {
+    const data = await lookupLyricsOnline(t, force);
+    if (S.lyrFor !== t.id) return;
+    if (data && data.ok && (data.synced || data.plain)) {
+      const parsed = PMETA.parseLRC(data.synced || data.plain || '');
+      if (!parsed.synced && data.plain) {
+        parsed.plain = String(data.plain).split(/\n{1,}/).map((x) => x.trim()).filter(Boolean);
+      }
+      S.lyr = Object.assign(parsed, {
+        source: (data.source === 'lyrics.ovh' ? 'lyrics.ovh' : 'lrclib') + (parsed.synced ? ' · 싱크' : ' · 일반'),
+        sourceKind: 'net',
+        matched: data.matched || null
+      });
+      setsrc('net', S.lyr.source.toUpperCase());
+      $('#ledNet').classList.add('on');
+      renderLyrics();
+      return;
+    }
+    S.lyr = { missing: true, message: (data && data.message) || '가사를 찾지 못했습니다', lines: [], plain: [] };
+    setsrc('', '없음');
+    renderLyrics();
+  } catch (e) {
+    if (S.lyrFor !== t.id) return;
+    S.lyr = { missing: true, message: '인터넷 가사 검색에 실패했습니다' + (e.name === 'AbortError' ? ' (시간 초과)' : ''), lines: [], plain: [] };
+    $('#lyrSrc').textContent = '오프라인';
+    $('#lyrSrc').className = 'src-chip mono';
+    renderLyrics();
+  }
+}
+
+let lyricRows = [];
+function renderLyrics() {
+  const box = $('#lyr');
+  if (!box) return;
+  const L = S.lyr;
+  if (!L) {
+    box.innerHTML = '<div class="lyr-empty"><b>가사</b>곡을 재생하면 같은 이름의 .lrc → 파일 내장 → 인터넷 순으로 찾습니다.</div>';
+    return;
+  }
+  if (L.loading) {
+    box.innerHTML = '<div class="skel" style="width:70%"></div><div class="skel" style="width:88%"></div><div class="skel" style="width:60%"></div><div class="skel" style="width:80%"></div>';
+    return;
+  }
+  if (L.missing) {
+    box.innerHTML = '<div class="lyr-empty"><b>가사를 찾지 못했습니다</b>' + esc(L.message || '') +
+      '<div class="lyr-actions"><button class="mini-btn" id="lyrRetryInline">다시 검색</button>' +
+      '<button class="mini-btn" id="lyrPasteInline">가사 붙여넣기</button>' +
+      '<button class="mini-btn" id="lyrSearchInline">웹에서 찾기</button></div></div>';
+    const r = $('#lyrRetryInline'); if (r) r.onclick = () => S.cur && resolveLyrics(S.cur, true);
+    const p = $('#lyrPasteInline'); if (p) p.onclick = openLyricsPaste;
+    const w = $('#lyrSearchInline');
+    if (w) w.onclick = () => {
+      const q = encodeURIComponent([trackArtist(S.cur), trackTitle(S.cur)].filter(Boolean).join(' ') + ' 가사');
+      w.insertAdjacentHTML('afterend', '<a class="mini-btn" href="https://www.google.com/search?q=' + q + '" target="_blank" rel="noopener">Google로 열기</a>');
+      w.remove();
+    };
+    return;
+  }
+  box.innerHTML = '';
+  lyricRows = [];
+  const frag = document.createDocumentFragment();
+  if (L.synced && L.lines.length) {
+    L.lines.forEach((ln, i) => {
+      const d = document.createElement('div');
+      d.className = 'lyr-line';
+      d.dataset.t = ln.t;
+      d.dataset.i = i;
+      d.innerHTML = '<span class="ts">' + fmtTime(ln.t) + '</span>' + esc(ln.text);
+      d.onclick = () => { if (S.cur) { audio.currentTime = Math.max(0, ln.t + S.lyrOffset); doPlay(); } };
+      lyricRows.push(d);
+      frag.appendChild(d);
+    });
+  } else {
+    const plain = (L.plain && L.plain.length) ? L.plain : String((S.lyr && S.lyr.text) || '').split('\n');
+    plain.forEach((p) => {
+      if (!p.trim()) { const sp = document.createElement('div'); sp.style.height = '8px'; frag.appendChild(sp); return; }
+      const d = document.createElement('div');
+      d.className = 'lyr-line plain';
+      d.textContent = p;
+      frag.appendChild(d);
+    });
+  }
+  box.appendChild(frag);
+  box.scrollTop = 0;
+  lastActiveLine = -1;
+}
+
+let lastActiveLine = -1;
+function syncLyrics(t) {
+  const L = S.lyr;
+  if (!L || !L.synced || !lyricRows.length) return;
+  t += S.lyrOffset;
+  let idx = -1;
+  for (let i = 0; i < L.lines.length; i++) { if (L.lines[i].t <= t + 0.02) idx = i; else break; }
+  if (idx === lastActiveLine) return;
+  if (lastActiveLine >= 0 && lyricRows[lastActiveLine]) lyricRows[lastActiveLine].classList.remove('on');
+  lastActiveLine = idx;
+  if (idx < 0) return;
+  const el = lyricRows[idx];
+  if (!el) return;
+  el.classList.add('on');
+  const box = $('#lyr');
+  const now = Date.now();
+  if (now > (S.lyricDragScroll || 0)) {
+    const target = el.offsetTop - box.clientHeight * 0.42;
+    box.scrollTo({ top: Math.max(0, target), behavior: 'smooth' });
+  }
+}
+['wheel', 'touchstart', 'pointerdown'].forEach((ev) => {
+  $('#lyr').addEventListener(ev, () => { S.lyricDragScroll = Date.now() + 3500; }, { passive: true });
+});
+
+function openLyricsPaste() {
+  if (!S.cur) { toast('먼저 곡을 선택해 주세요'); return; }
+  openSheet({
+    title: '가사 직접 입력',
+    sub: trackTitle(S.cur) + ' — [00:12.34] 형식으로 쓰면 싱크 가사가 됩니다',
+    html: '<textarea class="txt" id="lyrPasteBox" placeholder="가사 전체를 붙여넣으세요. LRC 타임태그가 있으면 자동 싱크됩니다."></textarea>' +
+      '<div class="row2"><button class="btn" id="lyrPasteCancel">취소</button><button class="btn amber" id="lyrPasteSave">저장</button></div>',
+    onMount: (root) => {
+      $('#lyrPasteCancel', root).onclick = closeSheet;
+      $('#lyrPasteSave', root).onclick = () => {
+        const txt = $('#lyrPasteBox', root).value.trim();
+        if (!txt) { toast('가사를 입력해 주세요'); return; }
+        const t = S.cur;
+        lsSet(K.lyr(hashOfKey(t)), txt);
+        closeSheet();
+        resolveLyrics(t, true);
+        toast('가사를 저장했습니다');
+      };
+    }
+  });
+}
+
+/* =========================================================================
+   MEDIA SESSION
+   ========================================================================= */
+function setMediaSession(t) {
+  if (!('mediaSession' in navigator)) return;
+  try {
+    const art = [];
+    if (t.artUrl) art.push({ src: t.artUrl, sizes: '512x512', type: 'image/jpeg' });
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: trackTitle(t), artist: trackArtist(t) || 'Unknown',
+      album: trackAlbum(t) || '', artwork: art
+    });
+    navigator.mediaSession.setActionHandler('play', () => doPlay());
+    navigator.mediaSession.setActionHandler('pause', () => audio.pause());
+    navigator.mediaSession.setActionHandler('previoustrack', () => prevTrack());
+    navigator.mediaSession.setActionHandler('nexttrack', () => nextTrack(false));
+    try { navigator.mediaSession.setActionHandler('seekto', (d) => { if (d.seekTime != null) { audio.currentTime = d.seekTime; } }); } catch (e) {}
+    try { navigator.mediaSession.setActionHandler('seekbackward', () => { audio.currentTime = Math.max(0, audio.currentTime - 10); }); } catch (e) {}
+    try { navigator.mediaSession.setActionHandler('seekforward', () => { audio.currentTime = Math.min(audio.duration || 1e9, audio.currentTime + 10); }); } catch (e) {}
+  } catch (e) {}
+}
+let lastPosUpdate = 0;
+function updateMediaPosition() {
+  if (!('mediaSession' in navigator) || !navigator.mediaSession.setPositionState) return;
+  const now = Date.now();
+  if (now - lastPosUpdate < 900) return;
+  lastPosUpdate = now;
+  const d = audio.duration;
+  if (!isFinite(d) || d <= 0) return;
+  try {
+    navigator.mediaSession.setPositionState({ duration: d, playbackRate: audio.playbackRate, position: clamp(audio.currentTime, 0, d) });
+  } catch (e) {}
+}
+
+/* =========================================================================
+   EQ UI
+   ========================================================================= */
+function buildEQ() {
+  const rack = $('#eqRack');
+  rack.innerHTML = '';
+  FREQS.forEach((f, i) => {
+    const el = document.createElement('div');
+    el.className = 'fader';
+    el.dataset.f = f;
+    const label = f >= 1000 ? (f / 1000) + 'k' : String(f);
+    el.innerHTML = '<div class="fader-val mono">0</div>' +
+      '<div class="fader-slot"><div class="fader-rail"></div><div class="fader-mid"></div>' +
+      '<div class="fader-fill"></div><div class="fader-knob"></div></div>' +
+      '<div class="fader-label mono">' + label + '</div>';
+    rack.appendChild(el);
+    bindFader(el, f);
+    setFaderUI(f);
+  });
+  // presets
+  const wrap = $('#presets');
+  wrap.innerHTML = '';
+  Object.keys(PRESETS).forEach((name) => {
+    const b = document.createElement('button');
+    b.className = 'chip' + (lsGet(K.preset, 'Flat') === name ? ' on' : '');
+    b.textContent = name;
+    b.onclick = () => applyPreset(name);
+    wrap.appendChild(b);
+  });
+  // bypass
+  const setBypass = (on) => {
+    S.bypass = !!on;
+    lsSet(K.bypass, on ? '1' : '0');
+    $('#swBypass').classList.toggle('on', !!on);
+    applyEQ();
+    toast(on ? 'EQ 바이패스 (원음 직통)' : 'EQ 활성');
+  };
+  S.bypass = lsGet(K.bypass, '0') === '1';
+  $('#swBypass').classList.toggle('on', S.bypass);
+  $('#btnBypass').onclick = () => setBypass(!S.bypass);
+  // preamp
+  const pa = $('#preamp');
+  pa.value = readPreamp();
+  $('#preampV').textContent = (pa.value > 0 ? '+' : '') + pa.value + ' dB';
+  pa.oninput = () => {
+    const v = clamp(parseInt(pa.value, 10) || 0, -12, 12);
+    lsSet(K.preamp, v);
+    $('#preampV').textContent = (v > 0 ? '+' : '') + v + ' dB';
+    markCustom();
+    applyEQ();
+  };
+  $('#btnEqReset').onclick = () => applyPreset('Flat');
+}
+
+function bindFader(el, f) {
+  const slot = $('.fader-slot', el);
+  let dragging = false;
+  const setFromY = (clientY) => {
+    const r = slot.getBoundingClientRect();
+    const t = clamp((clientY - r.top - 5) / (r.height - 10), 0, 1);
+    const v = Math.round((1 - t) * 24 - 12); // top +12, bottom -12
+    lsSet(K.eq(f), v);
+    setFaderUI(f);
+    markCustom();
+    applyEQ();
+  };
+  slot.addEventListener('pointerdown', (e) => {
+    dragging = true; el.classList.add('dragging');
+    try { slot.setPointerCapture(e.pointerId); } catch (err) {}
+    setFromY(e.clientY);
+    e.preventDefault();
+  });
+  slot.addEventListener('pointermove', (e) => { if (dragging) { setFromY(e.clientY); e.preventDefault(); } });
+  const end = (e) => { if (!dragging) return; dragging = false; el.classList.remove('dragging'); };
+  slot.addEventListener('pointerup', end);
+  slot.addEventListener('pointercancel', end);
+  slot.addEventListener('dblclick', () => { lsSet(K.eq(f), 0); setFaderUI(f); applyEQ(); });
+}
+function setFaderUI(f) {
+  const v = readBand(f);
+  const el = $('.fader[data-f="' + f + '"]');
+  if (!el) return;
+  const t = (v + 12) / 24; // 0..1 from bottom
+  const slot = $('.fader-slot', el);
+  const hh = slot.clientHeight || 98;
+  const usable = hh - 10;
+  const knobY = 5 + (1 - t) * usable;
+  $('.fader-knob', el).style.top = knobY + 'px';
+  const fill = $('.fader-fill', el);
+  const zeroY = 5 + 0.5 * usable;
+  const top = Math.min(knobY, zeroY), bottom = Math.max(knobY, zeroY);
+  fill.style.top = top + 'px';
+  fill.style.height = Math.max(0, bottom - top) + 'px';
+  fill.style.background = v >= 0 ? 'linear-gradient(180deg,var(--amber),rgba(255,179,71,.35))' : 'linear-gradient(180deg,rgba(79,214,227,.8),rgba(79,214,227,.25))';
+  $('.fader-val', el).textContent = v > 0 ? '+' + v : String(v);
+  el.classList.toggle('zero', v === 0);
+}
+function applyPreset(name) {
+  const p = PRESETS[name];
+  if (!p) return;
+  FREQS.forEach((f, i) => { lsSet(K.eq(f), p[i]); setFaderUI(f); });
+  lsSet(K.preset, name);
+  $$('#presets .chip').forEach((b) => b.classList.toggle('on', b.textContent === name));
+  applyEQ();
+}
+function markCustom() {
+  lsSet(K.preset, 'Custom');
+  $$('#presets .chip').forEach((b) => b.classList.remove('on'));
+}
+
+/* =========================================================================
+   SHEETS
+   ========================================================================= */
+function openSheet({ title, sub, items, html, foot, onMount }) {
+  const bg = $('#sheetBg'), sh = $('#sheet');
+  sh.innerHTML = '';
+  const head = document.createElement('div');
+  head.className = 'sheet-h';
+  head.innerHTML = '<h3>' + esc(title) + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</h3>';
+  const close = document.createElement('button');
+  close.className = 'btn-mini'; close.textContent = '✕'; close.onclick = closeSheet;
+  head.appendChild(close);
+  sh.appendChild(head);
+  if (html) {
+    const d = document.createElement('div');
+    d.innerHTML = html;
+    sh.appendChild(d);
+  }
+  if (items) {
+    const wrap = document.createElement('div');
+    wrap.className = 'sheetitems';
+    items.forEach((it) => {
+      const b = document.createElement('button');
+      b.className = 'sitem' + (it.danger ? ' danger' : '');
+      b.innerHTML = '<span class="si">' + (it.icon || '·') + '</span><span class="st">' + esc(it.label) + (it.hint ? '<small>' + esc(it.hint) + '</small>' : '') + '</span>';
+      b.onclick = () => { closeSheet(); if (it.onClick) it.onClick(); };
+      wrap.appendChild(b);
+    });
+    sh.appendChild(wrap);
+  }
+  if (foot) {
+    const d = document.createElement('div');
+    d.className = 'sheet-foot';
+    d.innerHTML = foot;
+    sh.appendChild(d);
+  }
+  bg.classList.add('on');
+  if (onMount) onMount(sh);
+}
+function closeSheet() { $('#sheetBg').classList.remove('on'); }
+$('#sheetBg').onclick = (e) => { if (e.target.id === 'sheetBg') closeSheet(); };
+
+function openImportSheet() {
+  const fsSupported = !fsPickerFailed && typeof window.showDirectoryPicker === 'function';
+  openSheet({
+    title: '음원 불러오기',
+    sub: 'FLAC · WAV · AIFF · M4A/ALAC · MP3 · OGG · OPUS — 폴더 구조와 앨범아트·가사를 함께 읽습니다',
+    items: [
+      { icon: '▤', label: '폴더 통째로 불러오기', hint: '크롬에서 맨 위 폴더를 고르면 하위 폴더까지 한 번에 읽습니다', onClick: pickTopFolder },
+      { icon: '📦', label: 'ZIP 압축 폴더 불러오기 (추천)', hint: '삼성 내 파일에서 상위 폴더를 .zip으로 압축해 선택하면 하위 폴더까지 전부!', onClick: () => $('#zipInput').click() },
+      { icon: '♪', label: '파일 여러 개 선택', hint: '음원·.lrc 가사·.zip 파일을 함께 선택할 수 있습니다', onClick: () => $('#fileInput').click() },
+      fsSupported ? { icon: '⌘', label: '폴더 핸들 열기 (File System Access)', hint: '지원 브라우저에서 폴더를 직접 연결', onClick: () => pickDirectory({}) } : null,
+      { icon: '≡', label: '.lrc 가사 파일만 추가', hint: '같은 이름의 음원에 자동으로 붙습니다', onClick: () => $('#lrcInput').click() },
+      { icon: '🎧', label: '테스트 톤 재생 (덱 점검)', hint: '스펙트럼·VU·EQ가 실제로 움직이는지 확인', onClick: loadTestTone },
+      S.tracks.length ? { icon: '⌫', label: '목록 비우기', hint: '불러온 ' + S.tracks.length + '곡을 목록에서 비웁니다 (파일은 그대로)', danger: true, onClick: clearLibrary } : null
+    ].filter(Boolean),
+    foot: '폴더 선택 창이 뜨지 않거나 폴더 대신 파일만 고를 수 있는 안드로이드 화면에서는, 불러올 <b>폴더 안으로 들어가 ‘전체 선택’</b>으로 불러와 주세요. 상위 폴더부터 잡히면 하위 폴더까지 알아서 읽습니다.'
+  });
+}
+
+// 폴더 통째로 불러오기의 기본 경로:
+// 폴더 선택기(showDirectoryPicker)를 먼저 시도하고, 지원되지 않거나 막히면 기본 선택기(#dirInput)로 넘어갑니다.
+// 한 번 막힌 화면에서는 다음부터 폴더 선택기를 건너뛰고 곧바로 기본 선택기를 엽니다.
+let fsPickerFailed = false;
+function pickTopFolder() {
+  if (!fsPickerFailed && typeof window.showDirectoryPicker === 'function') {
+    pickDirectory({ fallbackToInput: true });
+  } else {
+    $('#dirInput').click();
+  }
+}
+
+async function pickDirectory(opts) {
+  opts = opts || {};
+  let dir = null;
+  try {
+    if (typeof window.showDirectoryPicker !== 'function') throw new Error('not supported');
+    dir = await window.showDirectoryPicker({ mode: 'read' });
+  } catch (e) {
+    // 사용자가 직접 취소한 경우는 그대로 끝냅니다.
+    if (e && e.name === 'AbortError') return;
+    // 이 화면에서는 폴더 선택기가 막힌 것으로 기억해 두고, 다음 탭부터는 바로 기본 선택기를 씁니다.
+    if (!opts.noRemember) fsPickerFailed = true;
+    if (opts.fallbackToInput) {
+      toast('이 화면에서는 폴더 선택기를 쓸 수 없어 기본 선택기로 엽니다');
+      // 기본 선택기가 곧바로 열리도록 다음 틱에서 호출합니다.
+      setTimeout(() => $('#dirInput').click(), 40);
+      return;
+    }
+    toast('폴더를 열 수 없습니다: ' + ((e && (e.message || e.name)) || '알 수 없는 오류'));
+    return;
+  }
+  if (!dir) return;
+
+  const files = [];
+  let audioN = 0, lrcN = 0, coverN = 0;
+
+  // 제일 위 폴더 하나에서 시작해 하위 폴더를 재귀 탐색합니다.
+  // 음원 · .lrc 가사 · 폴더 앨범아트(cover/folder/front/album/art.jpg 등)를 함께 모읍니다.
+  async function walk(handle, path) {
+    let iter;
+    try { iter = handle.values(); } catch (e) { return; }
+    for await (const entry of iter) {
+      if (entry.kind === 'file') {
+        const kind = isAudioName(entry.name) ? 'audio' : isLrcName(entry.name) ? 'lrc' : isCoverName(entry.name) ? 'cover' : null;
+        if (!kind) continue;
+        let f;
+        try { f = await entry.getFile(); } catch (e) { continue; }
+        const rel = path ? path + '/' + f.name : f.name;
+        try { Object.defineProperty(f, 'webkitRelativePath', { value: rel, configurable: true }); } catch (e) {}
+        files.push(f);
+        if (kind === 'audio') audioN++; else if (kind === 'lrc') lrcN++; else coverN++;
+        if (audioN && audioN % 30 === 0) toast('폴더를 읽는 중… 음원 ' + audioN + '곡' + (coverN ? ' · 커버 ' + coverN + '장' : ''));
+      } else if (entry.kind === 'directory') {
+        try { await walk(entry, path ? path + '/' + entry.name : entry.name); } catch (e) {}
+      }
+    }
+  }
+
+  try {
+    toast('폴더를 읽는 중…');
+    await walk(dir, dir.name);
+  } catch (e) {
+    if (!audioN && !lrcN && !coverN) {
+      toast('폴더를 읽지 못했습니다: ' + ((e && (e.message || e.name)) || '알 수 없는 오류'));
+      return;
+    }
+  }
+  if (!files.length) { toast('이 폴더에 음원 파일이 없습니다'); return; }
+  if (!audioN) { toast('음원은 없고 ' + [lrcN ? '가사 ' + lrcN + '개' : '', coverN ? '커버 ' + coverN + '장' : ''].filter(Boolean).join(' · ') + '만 찾았습니다'); }
+  await importFiles(files);
+}
+
+function openTrackSheet(t) {
+  const plItems = S.pls.map((pl, i) => ({ icon: '＋', label: pl.name, hint: pl.keys.length + '곡', onClick: () => addToPlaylist(i, t.key) }));
+  openSheet({
+    title: trackTitle(t),
+    sub: [trackArtist(t), trackAlbum(t), specShort(t) + (t.meta.sampleRate ? ' · ' + fmtRate(t.meta.sampleRate) : '')].filter(Boolean).join(' · '),
+    items: [
+      { icon: '▶', label: '지금 재생', onClick: () => playFromView(t) },
+      { icon: '↦', label: '다음에 재생', hint: '현재 곡 바로 뒤에 예약', onClick: () => { playNextInsert(t.id); } },
+      { icon: '▦', label: '이 폴더만 재생', hint: t.folder || '루트', onClick: () => { S.folder = t.folder; S.playlist = -1; S.tab = 'all'; syncLibSeg(); renderLibrary(); playList(currentViewTracks(), 0, t.id); } },
+      { icon: '＋', label: '재생목록에 추가', hint: S.pls.length ? '저장된 재생목록 ' + S.pls.length + '개' : '재생목록이 없습니다 — 새로 만들기', onClick: () => openTrackSheet2(t) },
+      { icon: '≡', label: '새 재생목록에 담기', onClick: () => {
+        openSheet({ title: '새 재생목록', html: '<input class="txt" id="plNameInput" placeholder="재생목록 이름"><div class="row2"><button class="btn" id="plCancel">취소</button><button class="btn amber" id="plOk">만들기</button></div>',
+          onMount: (root) => { $('#plCancel', root).onclick = closeSheet; $('#plOk', root).onclick = () => { const n = $('#plNameInput', root).value.trim(); newPlaylist(n, [t.key]); S.tab = 'pl'; syncLibSeg(); renderLibrary(); }; } });
+      } },
+      { icon: 'ⓘ', label: '파일 정보', hint: t.rel || t.name, onClick: () => openInfoSheet(t) },
+      { icon: '✕', label: '목록에서 제거', danger: true, onClick: () => removeTrack(t) }
+    ]
+  });
+}
+function openTrackSheet2(t) {
+  if (!S.pls.length) {
+    openSheet({ title: '재생목록이 없습니다', sub: '새 재생목록을 만들고 이 곡을 담습니다', items: [{ icon: '＋', label: '새 재생목록 만들기', onClick: () => newPlaylist('재생목록 ' + (S.pls.length + 1), [t.key]) }] });
+    return;
+  }
+  openSheet({ title: '재생목록에 추가', sub: trackTitle(t), items: S.pls.map((pl, i) => ({ icon: '≡', label: pl.name, hint: pl.keys.length + '곡', onClick: () => addToPlaylist(i, t.key) })).concat([{ icon: '＋', label: '새 재생목록', onClick: () => newPlaylist('재생목록 ' + (S.pls.length + 1), [t.key]) }]) });
+}
+function openInfoSheet(t) {
+  const m = t.meta;
+  const rows = [
+    ['파일', t.rel || t.name],
+    ['코덱', m.codec + (m.lossless ? ' (무손실)' : '')],
+    ['샘플레이트', m.sampleRate ? m.sampleRate.toLocaleString() + ' Hz' : '알 수 없음'],
+    ['비트뎁스', m.bits ? m.bits + ' bit' : '알 수 없음'],
+    ['채널', m.channels ? m.channels + ' ch' : '알 수 없음'],
+    ['비트레이트', fmtKbps(m.bitrate)],
+    ['재생시간', t.duration ? fmtTime(t.duration) : '—'],
+    ['아티스트', trackArtist(t) || '—'],
+    ['앨범', trackAlbum(t) || '—'],
+    ['트랙', m.trackNo || '—'],
+    ['연도', m.year || '—'],
+    ['장르', m.genre || '—'],
+    ['크기', (t.file.size / 1048576).toFixed(1) + ' MB']
+  ];
+  openSheet({ title: '파일 정보', sub: trackTitle(t), html: '<div style="display:flex;flex-direction:column;gap:0">' +
+    rows.map((r) => '<div style="display:flex;gap:10px;padding:8px 4px;border-bottom:1px solid rgba(255,255,255,.05)"><span style="font-size:11px;color:var(--muted);width:80px;flex:0 0 80px">' + r[0] + '</span><span class="mono" style="font-size:11.5px;color:var(--ink2);min-width:0;overflow-wrap:anywhere">' + esc(r[1]) + '</span></div>').join('') + '</div>' });
+}
+function clearLibrary() {
+  const n = S.tracks.length;
+  if (!n) return;
+  const wasCur = !!S.cur;
+  S.cur = null;
+  audio.pause();
+  if (wasCur) audio.removeAttribute('src');
+  S.tracks.forEach((t) => {
+    if (t.url) { try { URL.revokeObjectURL(t.url); } catch (e) {} }
+    if (t.artUrl && !t.artShared) { try { URL.revokeObjectURL(t.artUrl); } catch (e) {} }
+  });
+  S.covers.forEach((url) => { try { URL.revokeObjectURL(url); } catch (e) {} });
+  S.covers.clear();
+  S.tracks = []; S.byKey.clear(); S.queue = []; S.order = []; S.pos = -1;
+  S.demoTrack = null; S.lyr = null; S.lyrFor = null;
+  renderLyrics();
+  setPlayUI(false);
+  $('#npTitle').textContent = '음원을 불러와 주세요';
+  $('#npArtist').textContent = '폴더 · 파일 · 폴더 핸들 — 무엇이든 좋습니다';
+  $('#npMeta').textContent = 'READY · INPUT SOURCE: NONE';
+  $('#npPath').textContent = '';
+  $('#artImg').hidden = true; $('#artPh').style.opacity = '.5';
+  $('#dock').classList.remove('show');
+  $('#btnPlay').disabled = true;
+  renderLibrary(); updateStats();
+  idbClearAll();
+  toast(n + '곡 목록을 비웠습니다 (파일은 그대로)');
+}
+
+function removeTrack(t) {
+  S.tracks = S.tracks.filter((x) => x.id !== t.id);
+  S.byKey.delete(t.key);
+  S.queue = S.queue.filter((id) => id !== t.id);
+  S.order = S.order.filter((id) => id !== t.id);
+  const isCur = !!(S.cur && S.cur.id === t.id);
+  if (isCur) { S.cur = null; audio.pause(); audio.removeAttribute('src'); S.lyr = null; }
+  if (t.url) { try { URL.revokeObjectURL(t.url); } catch (e) {} }
+  if (t.artUrl && !t.artShared) { try { URL.revokeObjectURL(t.artUrl); } catch (e) {} }
+  if (isCur) {
+    renderLyrics();
+    $('#npTitle').textContent = S.tracks.length ? '곡을 선택하세요' : '음원을 불러와 주세요';
+    $('#npArtist').textContent = S.tracks.length ? '목록에서 곡을 탭하면 재생됩니다' : '폴더 · 파일 · 폴더 핸들 — 무엇이든 좋습니다';
+    $('#npMeta').textContent = 'READY · INPUT SOURCE: ' + S.tracks.length + ' TRACKS';
+    $('#npPath').textContent = '';
+    $('#btnPlay').disabled = !S.tracks.length;
+    setPlayUI(false);
+  }
+  renderLibrary(); updateStats();
+  idbDeleteTrack(t.key);
+  toast('목록에서 제거했습니다');
+}
+
+/* =========================================================================
+   TEST TONE
+   ========================================================================= */
+function loadTestTone() {
+  if (S.demoTrack) { playTrack(S.demoTrack); return; }
+  const sr = 48000, sec = 10, ch = 2;
+  const n = sr * sec;
+  const buf = new ArrayBuffer(44 + n * ch * 2);
+  const dv = new DataView(buf);
+  const ws = (o, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(o + i, s.charCodeAt(i)); };
+  ws(0, 'RIFF'); dv.setUint32(4, 36 + n * ch * 2, true); ws(8, 'WAVE'); ws(12, 'fmt ');
+  dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, ch, true);
+  dv.setUint32(24, sr, true); dv.setUint32(28, sr * ch * 2, true); dv.setUint16(32, ch * 2, true); dv.setUint16(34, 16, true);
+  ws(36, 'data'); dv.setUint32(40, n * ch * 2, true);
+  let o = 44;
+  for (let i = 0; i < n; i++) {
+    const t = i / sr;
+    const fade = Math.min(1, t / 0.3, (sec - t) / 0.6);
+    const sweep = 40 * Math.pow(1000, (t % 5) / 5); // 40Hz→1kHz every 5s
+    const tone = Math.sin(2 * Math.PI * sweep * t) * 0.32 + Math.sin(2 * Math.PI * (sweep * 2.5) * t) * 0.1;
+    const env = 0.6 + 0.4 * Math.sin(2 * Math.PI * 2 * t);
+    const v = clamp(tone * env * fade, -1, 1);
+    const iv = Math.round(v * 32000);
+    dv.setInt16(o, iv, true); o += 2;
+    dv.setInt16(o, Math.round(iv * (0.75 + 0.25 * Math.cos(t * 1.7))), true); o += 2;
+  }
+  const blob = new Blob([buf], { type: 'audio/wav' });
+  const file = new File([blob], 'USB Audio Player — Test Tone.wav', { type: 'audio/wav' });
+  try { Object.defineProperty(file, 'webkitRelativePath', { value: 'TEST TONE/Test Tone 24-48.wav' }); } catch (e) {}
+  const meta = { title: 'Test Tone (40Hz→1kHz sweep)', artist: 'USB Audio Player', album: 'Deck Check', codec: 'WAV', lossless: true, bits: 16, channels: 2, sampleRate: 48000, duration: sec, bitrate: 1536 };
+  const t = makeTrack(file, 'TEST TONE/Test Tone 24-48.wav', meta);
+  t.key = '__demo__' + t.id;
+  S.demoTrack = t;
+  S.tracks.push(t); S.byKey.set(t.key, t);
+  renderLibrary();
+  playList([t], 0);
+  toast('테스트 톤 재생 — 스펙트럼·VU 미터를 확인하세요');
+}
+
+/* =========================================================================
+   UI WIRING
+   ========================================================================= */
+function setRangeFill(el, pct) { if (el) el.style.setProperty('--p', clamp(pct, 0, 100) + '%'); }
+
+let seeking = false;
+$('#seek').addEventListener('input', (e) => {
+  seeking = true;
+  const v = +e.target.value / 10;
+  setRangeFill(e.target, v);
+  const d = audio.duration;
+  if (d) $('#tCur').textContent = fmtTime(d * v / 100);
+  if (d && !audio.paused) { /* preview only while dragging */ }
+});
+$('#seek').addEventListener('change', (e) => {
+  const v = +e.target.value / 1000;
+  if (isFinite(audio.duration)) audio.currentTime = clamp(audio.duration * v, 0, Math.max(0, audio.duration - 0.05));
+  seeking = false;
+});
+
+$('#vol').addEventListener('input', (e) => {
+  const v = +e.target.value;
+  audio.volume = v / 100;
+  setRangeFill(e.target, v);
+  $('#volV').textContent = v;
+  lsSetSoon(K.vol, v);
+});
+$('#vol').addEventListener('change', () => { if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {}); });
+
+$('#btnPlay').onclick = togglePlay;
+$('#dockPlay').onclick = togglePlay;
+$('#btnNext').onclick = () => nextTrack(false);
+$('#dockNext').onclick = () => nextTrack(false);
+$('#btnPrev').onclick = prevTrack;
+$('#dockPrev').onclick = prevTrack;
+$('#btnShuffle').onclick = () => {
+  S.shuffle = !S.shuffle;
+  lsSet(K.shuffle, S.shuffle ? '1' : '0');
+  $('#btnShuffle').classList.toggle('on', S.shuffle);
+  const curId = S.cur ? S.cur.id : null;
+  if (S.order.length) {
+    const rest = S.order.filter((id) => id !== curId);
+    S.order = S.shuffle ? (curId ? [curId].concat(shuffleArr(rest)) : shuffleArr(rest)) : S.queue.slice();
+    S.pos = S.order.indexOf(curId);
+    if (S.pos < 0) S.pos = 0;
+  }
+  toast(S.shuffle ? '셔플 켜짐' : '셔플 꺼짐');
+};
+$('#btnRepeat').onclick = () => {
+  S.repeat = S.repeat === 'off' ? 'all' : (S.repeat === 'all' ? 'one' : 'off');
+  lsSet(K.repeat, S.repeat);
+  syncRepeatUI();
+  toast(S.repeat === 'off' ? '반복 끔' : S.repeat === 'all' ? '전체 반복' : '한 곡 반복');
+};
+function syncRepeatUI() {
+  const b = $('#btnRepeat');
+  b.classList.toggle('on', S.repeat !== 'off');
+  showEl($('#repeatOne'), S.repeat === 'one');
+}
+
+$('#btnImport').onclick = openImportSheet;
+$('#dirInput').onchange = async (e) => {
+  const fl = Array.prototype.slice.call(e.target.files || []);
+  e.target.value = '';
+  // 폴더 선택이 무시되고 낱개 파일로만 들어온 경우를 짚어 줍니다.
+  const noRel = fl.length > 0 && !fl.some((f) => f.webkitRelativePath);
+  await importFiles(fl);
+  if (noRel) setTimeout(() => toast('폴더 구조 없이 불러왔습니다 — 폴더 안으로 들어가 ‘전체 선택’하면 하위 폴더까지 들어갑니다'), 2600);
+};
+$('#fileInput').onchange = async (e) => { const fl = Array.from(e.target.files || []); await importFiles(fl); e.target.value = ''; };
+$('#zipInput').onchange = async (e) => { const fl = Array.from(e.target.files || []); await importFiles(fl, { forceZip: true }); e.target.value = ''; };
+$('#lrcInput').onchange = async (e) => { const fl = Array.from(e.target.files || []); addLrcFiles(fl); e.target.value = ''; };
+
+$('#q').addEventListener('input', (e) => { S.q = e.target.value; S.page = 0; clearTimeout(window.__qt); window.__qt = setTimeout(renderLibrary, 140); });
+$('#btnSort').onclick = () => {
+  const items = Object.keys(SORT_LABEL).map((k) => ({
+    icon: S.sort === k ? '✓' : '', label: SORT_LABEL[k], onClick: () => { S.sort = k; lsSet(K.sort, k); $('#btnSort').textContent = SORT_LABEL[k] + ' ↓'; renderLibrary(); }
+  }));
+  openSheet({ title: '정렬 기준', items });
+};
+$('#btnNewPl').onclick = () => {
+  openSheet({ title: '새 재생목록', html: '<input class="txt" id="plNameInput" placeholder="재생목록 이름"><div class="row2"><button class="btn" id="plCancel">취소</button><button class="btn amber" id="plOk">만들기</button></div>',
+    onMount: (root) => {
+      $('#plCancel', root).onclick = closeSheet;
+      const go = () => { const n = $('#plNameInput', root).value.trim(); newPlaylist(n, []); S.tab = 'pl'; syncLibSeg(); renderLibrary(); };
+      $('#plOk', root).onclick = go;
+      $('#plNameInput', root).addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
+    } });
+};
+$('#paneSeg').onclick = (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  setPane(b.dataset.pane);
+};
+function setPane(p) {
+  S.pane = p;
+  lsSet(K.pane, p);
+  $$('#paneSeg button').forEach((b) => b.classList.toggle('on', b.dataset.pane === p));
+  $('#paneLyr').classList.toggle('on', p === 'lyr');
+  $('#paneEq').classList.toggle('on', p === 'eq');
+}
+$('#btnEqJump').onclick = () => { setPane('eq'); $('#paneEq').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+$('#libSeg').onclick = (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  S.tab = b.dataset.tab; S.page = 0;
+  if (S.tab === 'all') { S.folder = null; S.artist = null; S.genre = null; S.playlist = -1; }
+  syncLibSeg(); renderLibrary();
+};
+function syncLibSeg() {
+  $$('#libSeg button').forEach((b) => b.classList.toggle('on', b.dataset.tab === S.tab));
+}
+$('#btnLyrRetry').onclick = () => { if (S.cur) resolveLyrics(S.cur, true); else toast('먼저 곡을 선택해 주세요'); };
+$('#btnLyrPaste').onclick = openLyricsPaste;
+$('#btnLyrPlus').onclick = () => setLyrOffset(0.2);
+$('#btnLyrMinus').onclick = () => setLyrOffset(-0.2);
+function setLyrOffset(d) {
+  S.lyrOffset = Math.round((S.lyrOffset + d) * 10) / 10;
+  lsSet(K.lyrOff, S.lyrOffset);
+  $('#lyrOffset').textContent = (S.lyrOffset > 0 ? '+' : '') + S.lyrOffset.toFixed(1) + 's';
+  lastActiveLine = -1;
+}
+$('#dock').onclick = (e) => {
+  if (e.target.closest('button')) return;
+  $('#deck').scrollIntoView({ behavior: 'smooth', block: 'start' });
+};
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && $('#sheetBg').classList.contains('on')) { closeSheet(); return; }
+  const tag = (e.target.tagName || '').toLowerCase();
+  if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+  if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
+  else if (e.code === 'ArrowRight' && e.shiftKey) nextTrack(false);
+  else if (e.code === 'ArrowLeft' && e.shiftKey) prevTrack();
+});
+
+/* =========================================================================
+   INIT
+   ========================================================================= */
+function toast(msg) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('on');
+  clearTimeout(t.__t);
+  t.__t = setTimeout(() => t.classList.remove('on'), 2400);
+}
+
+function init() {
+  // volume
+  const v = parseInt(lsGet(K.vol, '80'), 10);
+  const vv = isNaN(v) ? 80 : clamp(v, 0, 100);
+  audio.volume = vv / 100;
+  $('#vol').value = vv; setRangeFill($('#vol'), vv); $('#volV').textContent = vv;
+
+  // shuffle / repeat
+  $('#btnShuffle').classList.toggle('on', S.shuffle);
+  syncRepeatUI();
+  $('#btnSort').textContent = SORT_LABEL[S.sort] + ' ↓';
+  $('#lyrOffset').textContent = (S.lyrOffset > 0 ? '+' : '') + S.lyrOffset.toFixed(1) + 's';
+
+  buildEQ();
+  setPane(S.pane === 'eq' ? 'eq' : 'lyr');
+  loadPlaylists();
+  syncLibSeg();
+  renderLibrary();
+  idbRestoreLibrary();
+  $('#btnPlay').disabled = !S.tracks.length;
+  $('#artWrap').onclick = () => { if (!S.tracks.length) openImportSheet(); };
+  drawIdle();
+  window.addEventListener('resize', () => {
+    FREQS.forEach(setFaderUI);
+    sizeCanvas();
+    if (!S.playing) drawIdle();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && ctx && ctx.state === 'suspended' && S.playing) ctx.resume().catch(() => {});
+    if (!document.hidden && S.cur && !S.lyr) resolveLyrics(S.cur, false);
+  });
+  // warm the deck with a soft idle frame after layout settles
+  setTimeout(() => { sizeCanvas(); drawIdle(); }, 260);
+
+  // expose for debugging / tests
+  window.UAPP = { PMETA, S, audio, playTrack, loadTestTone, importFiles, currentViewTracks, renderLibrary, applyPreset: applyPreset };
+}
+
+/* 홈 화면에 추가(PWA) + 오프라인 캐시 */
+if ('serviceWorker' in navigator) {
+  try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
+}
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+else init();
+
+})();
+</script>
+</body>
+</html>
