@@ -281,10 +281,28 @@ input[type=range].vol{-webkit-appearance:none;appearance:none;flex:1;height:16px
 .lyr{position:relative;max-height:300px;overflow-y:auto;overscroll-behavior:contain;
   scrollbar-width:thin;padding:2px 0 26px;scroll-behavior:smooth}
 .lyr-line{padding:7px 10px;border-radius:8px;color:var(--muted);font-size:14.5px;line-height:1.52;
-  transition:color .15s, background .15s;cursor:pointer;border-left:2px solid transparent}
+  transition:color .15s, background .15s, opacity .22s;cursor:pointer;border-left:2px solid transparent}
 .lyr-line:active{background:rgba(255,255,255,.05)}
-.lyr-line.on{color:#fff;background:linear-gradient(90deg,rgba(255,179,71,.16),rgba(255,179,71,0));border-left-color:var(--amber);font-weight:700}
+.lyr-line.past{opacity:.52}
+.lyr-line.next{color:#93a0b4}
+.lyr-line.on{color:#fff;background:linear-gradient(90deg,rgba(255,179,71,.14),rgba(255,179,71,0));border-left-color:var(--amber)}
 .lyr-line .ts{font-family:var(--mono);font-size:9px;color:var(--amber);opacity:.5;margin-right:6px}
+/* 노래방 색 채움 — 글자 크기는 그대로 두고, 부르는 만큼 왼쪽부터 황금색으로 채웁니다 */
+.lyr-line .lyr-tx{display:inline}
+.lyr-line .lyr-tx .kc{transition:color .12s linear}
+.lyr-line.on .lyr-tx .kc{color:rgba(176,188,206,.9)}
+.lyr-line.on .lyr-tx .kc.full{color:var(--amber)}
+.lyr-line.on .lyr-tx .kc.edge{color:var(--amber)}
+.lyr-line.past .lyr-tx .kc{color:inherit}
+@supports ((-webkit-background-clip:text) or (background-clip:text)){
+  /* 지금 부르는 글자 한 개만 — --kp 만큼 황금색으로 채우고 나머지는 흐린 색 */
+  .lyr-line.on .lyr-tx .kc.edge{
+    --kp:0%;
+    background-image:linear-gradient(90deg,var(--amber) var(--kp),rgba(176,188,206,.9) var(--kp));
+    -webkit-background-clip:text;background-clip:text;
+    color:transparent;-webkit-text-fill-color:transparent
+  }
+}
 .lyr-line.plain{color:var(--ink2);font-size:14px;padding:4px 8px}
 .lyr-empty{padding:24px 10px;text-align:center;color:var(--muted);font-size:13px;line-height:1.7}
 .lyr-empty b{display:block;color:var(--ink2);font-size:14px;margin-bottom:4px}
@@ -1470,6 +1488,35 @@ const PMETA = (function () {
     return { title: title || base, artist, album, trackNo: trackMatch ? +trackMatch[1] : null };
   }
 
+  /* Enhanced LRC — 줄 안의 <mm:ss.xx> 단어 타임태그를 글자 위치와 함께 뽑습니다.
+     (없거나 한 개뿐이면 null → 줄 길이 비례로 채웁니다) */
+  function splitWordTags(txt, baseT) {
+    const re = /<(\d{1,3}):(\d{1,2})(?:[.:](\d{1,3}))?>/g;
+    const segs = [];
+    let last = 0, cur = null, m, count = 0;
+    while ((m = re.exec(txt))) {
+      const pre = txt.slice(last, m.index);
+      if (pre) segs.push({ t: cur, text: pre });
+      let fr = 0;
+      if (m[3]) fr = m[3].length === 1 ? +m[3] / 10 : (m[3].length === 2 ? +m[3] / 100 : +m[3] / 1000);
+      cur = +m[1] * 60 + +m[2] + fr;
+      count++;
+      last = re.lastIndex;
+    }
+    if (count < 2) return null;
+    const tail = txt.slice(last);
+    if (tail) segs.push({ t: cur, text: tail });
+    let built = '';
+    const words = [];
+    for (const s of segs) {
+      if (!s.text) continue;
+      words.push({ t: s.t == null ? baseT : s.t, c: built.length });
+      built += s.text;
+    }
+    if (words.length < 2) return null;
+    return { text: built.replace(/\s+/g, ' ').trim(), words: words, len: Math.max(1, built.length) };
+  }
+
   /* ---------------- LRC ---------------- */
   function parseLRC(text) {
     if (!text) return { lines: [], synced: false, plain: [] };
@@ -1494,7 +1541,12 @@ const PMETA = (function () {
       if (tags.length) {
         const txt = rest.replace(/\s*\[[^\]]*\]\s*$/, '').trim();
         if (txt && !/^\[[a-z]+:/i.test(txt)) {
-          for (const t of tags) lines.push({ t: t - offset, text: txt });
+          const enh = splitWordTags(txt, tags[0]);
+          for (const t of tags) {
+            if (enh) lines.push({ t: t - offset, text: enh.text, len: enh.len,
+              words: enh.words.map((w) => ({ t: w.t - offset, c: w.c })) });
+            else lines.push({ t: t - offset, text: txt });
+          }
         }
       } else {
         const t = rest.trim();
@@ -3171,15 +3223,16 @@ function stepToPlayable(p, dir) {
 }
 
 audio.addEventListener('play', () => {
-  S.playing = true; setPlayUI(true); startViz();
+  S.playing = true; setPlayUI(true); startViz(); startKaraoke();
   if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing';
 });
 audio.addEventListener('pause', () => {
-  S.playing = false; setPlayUI(false);
+  S.playing = false; setPlayUI(false); stopKaraoke();
   if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused';
   stopVizSoon();
 });
-audio.addEventListener('ended', () => { nextTrack(true); });
+audio.addEventListener('ended', () => { stopKaraoke(); nextTrack(true); });
+audio.addEventListener('seeked', () => { syncLyrics(audio.currentTime || 0); });
 audio.addEventListener('error', () => {
   if (!S.cur) return;
   S.cur.err = true;
@@ -3758,7 +3811,7 @@ function renderLyrics() {
       d.className = 'lyr-line';
       d.dataset.t = ln.t;
       d.dataset.i = i;
-      d.innerHTML = '<span class="ts">' + fmtTime(ln.t) + '</span>' + esc(ln.text);
+      d.innerHTML = '<span class="ts">' + fmtTime(ln.t) + '</span><span class="lyr-tx">' + esc(ln.text) + '</span>';
       d.onclick = () => { if (S.cur) { audio.currentTime = Math.max(0, ln.t + S.lyrOffset); doPlay(); } };
       lyricRows.push(d);
       frag.appendChild(d);
@@ -3776,28 +3829,149 @@ function renderLyrics() {
   box.appendChild(frag);
   box.scrollTop = 0;
   lastActiveLine = -1;
+  if (L && L.synced && lyricRows.length) syncLyrics(audio.currentTime || 0);
 }
 
 let lastActiveLine = -1;
+
+/* 지금 시각이 어느 줄의 어느 지점인지 — {i: 줄번호(-1=아직), p: 0~1 진행률} */
+function lyricCursor(t) {
+  const L = S.lyr;
+  if (!L || !L.synced || !L.lines.length) return { i: -1, p: 0 };
+  const tt = t + S.lyrOffset;
+  let i = -1;
+  for (let k = 0; k < L.lines.length; k++) { if (L.lines[k].t <= tt + 0.02) i = k; else break; }
+  if (i < 0) return { i: -1, p: 0 };
+  return { i: i, p: lineProgress(i, tt) };
+}
+
+/* 한 줄 안에서 채울 비율 — Enhanced LRC는 글자 위치, 일반 LRC는 줄 길이 비례 */
+function lineProgress(i, tt) {
+  const L = S.lyr, ln = L.lines[i];
+  if (!ln) return 0;
+  if (ln.words && ln.words.length > 1) {
+    const w = ln.words, n = ln.len || 0;
+    let k = 0;
+    for (let j = 0; j < w.length; j++) { if (w[j].t <= tt + 0.02) k = j; else break; }
+    const cur = w[k], nxt = w[k + 1];
+    if (!nxt) return 1;
+    const cs = cur.c / n, ne = nxt.c / n;
+    const span = Math.max(0.12, nxt.t - cur.t);
+    return clamp(cs + (ne - cs) * clamp((tt - cur.t) / span, 0, 1), 0, 1);
+  }
+  const nx = L.lines[i + 1];
+  let end;
+  if (nx && nx.t > ln.t) end = nx.t;
+  else {
+    const d = audio.duration;
+    end = (isFinite(d) && d > ln.t + 0.5) ? d : ln.t + 5;
+  }
+  return clamp((tt - ln.t) / Math.max(0.35, end - ln.t), 0, 1);
+}
+
+/* 현재 줄을 글자 단위로 채웁니다 — 줄바꿈이 있어도 읽는 순서대로 채워집니다 */
+function paintLineSweep(i, p) {
+  const row = i >= 0 ? lyricRows[i] : null;
+  if (!row) return;
+  const tx = row.querySelector('.lyr-tx');
+  if (!tx) return;
+  let st = row.__sweep;
+  if (!st) {
+    const raw = tx.textContent || '';
+    if (!raw) return;
+    const spans = [];
+    const frag = document.createDocumentFragment();
+    for (const ch of Array.from(raw)) {
+      const s = document.createElement('span');
+      s.className = 'kc';
+      s.textContent = ch;
+      frag.appendChild(s);
+      spans.push(s);
+    }
+    tx.textContent = '';
+    tx.appendChild(frag);
+    st = row.__sweep = { spans: spans, full: -1, edge: null };
+  }
+  const n = st.spans.length;
+  if (!n) return;
+  const pc = clamp(p, 0, 1);
+  row.style.setProperty('--kp', (pc * 100).toFixed(2) + '%');   // 줄 전체 진행률(0→100%)
+  const f = pc * n;
+  const fi = Math.floor(f + 1e-6);
+  const full = fi >= n ? n : fi;
+  if (st.full !== full) {
+    for (let k = 0; k < n; k++) st.spans[k].classList.toggle('full', k < full);
+    st.full = full;
+  }
+  const edge = full < n ? st.spans[full] : null;
+  if (st.edge !== edge) {
+    if (st.edge) { st.edge.classList.remove('edge'); st.edge.style.removeProperty('--kp'); }
+    st.edge = edge;
+  }
+  if (edge) {
+    edge.classList.add('edge');
+    edge.style.setProperty('--kp', (clamp(f - full, 0, 1) * 100).toFixed(1) + '%');
+  }
+}
+
 function syncLyrics(t) {
   const L = S.lyr;
   if (!L || !L.synced || !lyricRows.length) return;
-  t += S.lyrOffset;
-  let idx = -1;
-  for (let i = 0; i < L.lines.length; i++) { if (L.lines[i].t <= t + 0.02) idx = i; else break; }
-  if (idx === lastActiveLine) return;
-  if (lastActiveLine >= 0 && lyricRows[lastActiveLine]) lyricRows[lastActiveLine].classList.remove('on');
-  lastActiveLine = idx;
-  if (idx < 0) return;
-  const el = lyricRows[idx];
-  if (!el) return;
-  el.classList.add('on');
-  const box = $('#lyr');
-  const now = Date.now();
-  if (now > (S.lyricDragScroll || 0)) {
-    const target = el.offsetTop - box.clientHeight * 0.42;
-    box.scrollTo({ top: Math.max(0, target), behavior: 'smooth' });
+  const cur = lyricCursor(t);
+  const idx = cur.i;
+  if (idx !== lastActiveLine) {
+    lastActiveLine = idx;
+    for (let k = 0; k < lyricRows.length; k++) {
+      const el = lyricRows[k];
+      el.classList.toggle('on', k === idx);
+      el.classList.toggle('past', idx >= 0 && k < idx);
+      el.classList.toggle('next', idx >= 0 && k === idx + 1);
+    }
+    const box = $('#lyr');
+    const now = Date.now();
+    if (idx >= 0 && box && now > (S.lyricDragScroll || 0)) {
+      const el = lyricRows[idx];
+      if (el) box.scrollTo({ top: Math.max(0, el.offsetTop - box.clientHeight * 0.42), behavior: 'smooth' });
+    }
   }
+  paintLineSweep(idx, cur.p);   // 줄이 바뀌지 않아도 채움은 계속 이어집니다
+  startKaraoke();
+}
+
+/* 재생 중에만 돌리는 60fps 채움 루프(일시정지하면 멈춤) */
+let karaokeRAF = 0;
+function karaokeLoop() {
+  karaokeRAF = 0;
+  const L = S.lyr;
+  if (!S.playing || !L || !L.synced || !lyricRows.length) return;
+  const t = audio.currentTime;
+  const cur = lyricCursor(t);
+  if (cur.i !== lastActiveLine) syncLyrics(t);
+  else paintLineSweep(cur.i, cur.p);
+  if (!karaokeRAF) karaokeRAF = requestAnimationFrame(karaokeLoop);   // syncLyrics가 이미 걸어 뒀으면 중복 예약하지 않음
+}
+function startKaraoke() {
+  if (karaokeRAF || !S.playing) return;
+  karaokeRAF = requestAnimationFrame(karaokeLoop);
+}
+function stopKaraoke() {
+  if (!karaokeRAF) return;
+  cancelAnimationFrame(karaokeRAF);
+  karaokeRAF = 0;
+}
+/* 싱크를 다시 맞춰야 할 때(오프셋 변경·탐색·가사 새로 읽기) 강조를 초기화합니다. */
+function resetLyricHighlight() {
+  lastActiveLine = -1;
+  lyricRows.forEach((el) => {
+    el.classList.remove('on', 'past', 'next');
+    el.style.removeProperty('--kp');
+    const st = el.__sweep;
+    if (!st) return;
+    if (st.edge) { st.edge.classList.remove('edge'); st.edge.style.removeProperty('--kp'); }
+    st.spans.forEach((s) => s.classList.remove('full'));
+    st.full = -1; st.edge = null;
+  });
+  syncLyrics(audio.currentTime || 0);
 }
 ['wheel', 'touchstart', 'pointerdown'].forEach((ev) => {
   $('#lyr').addEventListener(ev, () => { S.lyricDragScroll = Date.now() + 3500; }, { passive: true });
@@ -4415,7 +4589,7 @@ function setLyrOffset(d) {
   S.lyrOffset = Math.round((S.lyrOffset + d) * 10) / 10;
   lsSet(K.lyrOff, S.lyrOffset);
   $('#lyrOffset').textContent = (S.lyrOffset > 0 ? '+' : '') + S.lyrOffset.toFixed(1) + 's';
-  lastActiveLine = -1;
+  resetLyricHighlight();
 }
 $('#dock').onclick = (e) => {
   if (e.target.closest('button')) return;
