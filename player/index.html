@@ -1826,8 +1826,17 @@ async function importFiles(fileList, opts) {
   const zips = [];
   const all = [];
   for (const f of rawAll) {
-    if ((opts && opts.forceZip) || await isZipFile(f)) zips.push(f);
-    else all.push(f);
+    if (opts && opts.forceZip) { zips.push(f); continue; }
+    // 이름만 봐도 음원·가사·커버인 파일은 헤더를 열지 않고 바로 넘깁니다.
+    // (수천 개 파일마다 isZipFile로 앞부분을 읽으면 스캔만으로도 메모리가 버티지 못합니다)
+    if (isAudioName(f.name) || isLrcName(f.name) || isCoverName(f.name)) { all.push(f); continue; }
+    // .zip이거나 확장자를 알 수 없는 파일만 실제 압축 시그니처를 확인합니다.
+    if (/\.zip$/i.test(f.name) || /zip/i.test(f.type || '') || !/\.[^./\\]+$/.test(f.name)) {
+      if (await isZipFile(f)) zips.push(f);
+      else all.push(f);
+    } else {
+      all.push(f);
+    }
   }
   if (zips.length) {
     toast('ZIP 압축 파일을 푸는 중입니다…');
@@ -1851,9 +1860,10 @@ async function importFiles(fileList, opts) {
     return;
   }
   const bar = showImportBar(audioFiles.length);
-  let added = 0, skipped = 0, done = 0;
+  let added = 0, skipped = 0, failed = 0, done = 0;
   const newTracks = [];
-  const pool = 3;
+  const pool = 2;
+  const artCache = new Map(); // 같은 폴더·앨범의 앨범 아트는 한 벌만 들고 재사용합니다.
   let i = 0;
 
   async function worker() {
@@ -1866,7 +1876,21 @@ async function importFiles(fileList, opts) {
       if (exist && exist.file && exist.file.size === file.size && exist.file.lastModified === file.lastModified) {
         skipped++; done++; bar.update(done, audioFiles.length); continue;
       }
-      const meta = await PMETA.analyzeFile(file);
+      let meta;
+      try {
+        meta = await PMETA.analyzeFile(file);
+      } catch (e) {
+        // 한 곡에서 메타데이터를 못 읽어도 나머지 곡은 계속 불러옵니다.
+        failed++; done++; bar.update(done, audioFiles.length);
+        if (done % 2 === 0) await new Promise((r) => setTimeout(r, 0));
+        continue;
+      }
+      if (meta && meta.artBlob) {
+        const artKey = (rel ? dirName(rel) : '') + '|' + (meta.album || '');
+        const cached = artCache.get(artKey);
+        if (cached && cached.size === meta.artBlob.size) meta.artBlob = cached.blob;
+        else artCache.set(artKey, { blob: meta.artBlob, size: meta.artBlob.size });
+      }
       const track = makeTrack(file, rel, meta);
       if (exist) { // replace in place
         replaceTrack(exist, track);
@@ -1877,7 +1901,7 @@ async function importFiles(fileList, opts) {
       }
       added++; done++;
       bar.update(done, audioFiles.length);
-      if (done % 4 === 0) await new Promise((r) => setTimeout(r, 0));
+      if (done % 2 === 0) await new Promise((r) => setTimeout(r, 0));
     }
   }
   try {
@@ -1888,8 +1912,14 @@ async function importFiles(fileList, opts) {
   renderLibrary();
   updateStats();
   if (newTracks.length) {
-    idbSaveTracks(newTracks);
-    const msg = added + '곡을 불러왔습니다' + (skipped ? ' · 중복 ' + skipped + '곡 건너뜀' : '');
+    const saved = await idbSaveTracks(newTracks);
+    let msg = added + '곡을 불러왔습니다' + (skipped ? ' · 중복 ' + skipped + '곡 건너뜀' : '');
+    if (saved && saved.reason === 'too-large') {
+      // 대용량 폴더는 IndexedDB에 복사하지 않습니다(복사 중 메모리 폭증으로 탭이 죽는 것을 막음).
+      msg = added + '곡을 불러왔습니다 (대용량 폴더는 메모리 보호를 위해 현재 세션에서 바로 재생됩니다)';
+    } else if (failed) {
+      msg += ' · 읽지 못한 파일 ' + failed + '개 건너뜀';
+    }
     toast(msg);
     if (!S.cur) {
       const list = currentViewTracks();
@@ -1918,26 +1948,57 @@ function idbOpen() {
     req.onerror = () => reject(req.error);
   });
 }
+/* 새로고침 뒤에도 남길 곡의 상한. 이보다 크면 IndexedDB에 파일 본체를 복사하지 않습니다.
+   (복사 중에 수백 MB~수 GB가 한꺼번에 메모리에 올라가면 안드로이드 크롬 탭이 죽습니다) */
+const IDB_MAX_BYTES = 300 * 1024 * 1024;
+const IDB_MAX_TRACKS = 100;
+const IDB_CHUNK = 5;
+
 async function idbSaveTracks(tracks) {
-  if (!tracks || !tracks.length) return;
+  if (!tracks || !tracks.length) return { saved: false, reason: 'empty' };
+  let bytes = 0;
+  for (const t of tracks) { try { bytes += (t.file && t.file.size) || 0; } catch (e) {} }
+  if (tracks.length > IDB_MAX_TRACKS || bytes > IDB_MAX_BYTES) {
+    return { saved: false, reason: 'too-large', count: tracks.length, bytes };
+  }
+  let db;
+  try { db = await idbOpen(); } catch (e) { return { saved: false, reason: 'no_idb' }; }
+  let savedCount = 0;
   try {
-    const db = await idbOpen();
-    const tx = db.transaction('tracks', 'readwrite');
-    const st = tx.objectStore('tracks');
-    for (const t of tracks) {
-      st.put({
-        key: t.key,
-        rel: t.rel,
-        name: t.name,
-        order: t.order,
-        file: t.file,
-        meta: t.meta,
-        duration: t.duration
+    // 5곡씩 끊어 저장하고, 각 트랜잭션이 끝날 때까지 기다린 뒤 잠시 숨을 고릅니다.
+    for (let i = 0; i < tracks.length; i += IDB_CHUNK) {
+      const chunk = tracks.slice(i, i + IDB_CHUNK);
+      const ok = await new Promise((resolve) => {
+        let tx;
+        try { tx = db.transaction('tracks', 'readwrite'); } catch (e) { resolve(false); return; }
+        const st = tx.objectStore('tracks');
+        for (const t of chunk) {
+          try {
+            st.put({
+              key: t.key,
+              rel: t.rel,
+              name: t.name,
+              order: t.order,
+              file: t.file,
+              meta: t.meta,
+              duration: t.duration
+            });
+          } catch (e) {}
+        }
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => resolve(false);
+        tx.onabort = () => resolve(false);
       });
+      if (!ok) return { saved: false, reason: 'idb_error', count: savedCount };
+      savedCount += chunk.length;
+      await new Promise((r) => setTimeout(r, 20));
     }
-    tx.oncomplete = () => db.close();
-    tx.onerror = () => db.close();
-  } catch (e) {}
+  } catch (e) {
+    return { saved: false, reason: 'idb_error', count: savedCount };
+  } finally {
+    try { db.close(); } catch (e) {}
+  }
+  return { saved: true, reason: 'saved', count: savedCount };
 }
 async function idbSaveLrc(entry) {
   try {
@@ -2165,16 +2226,26 @@ function renderLibrary() {
     body.innerHTML = '<div class="lib-empty"><div class="big">⌕</div><h3>일치하는 곡이 없습니다</h3><p>검색어나 필터를 바꿔 보세요.</p></div>';
     return;
   }
-  const LIMIT = 400;
-  const shown = list.slice(0, (S.page + 1) * LIMIT);
+  const LIMIT = 200;
+  const shownCount = Math.min(list.length, (S.page + 1) * LIMIT);
   const frag = document.createDocumentFragment();
-  shown.forEach((t, i) => frag.appendChild(trackRow(t, i + 1)));
+  for (let i = 0; i < shownCount; i++) frag.appendChild(trackRow(list[i], i + 1));
   body.appendChild(frag);
-  if (list.length > shown.length) {
+  if (list.length > shownCount) {
     const more = document.createElement('button');
     more.className = 'more-btn';
-    more.textContent = '더 보기 (' + (list.length - shown.length) + '곡)';
-    more.onclick = () => { S.page++; renderLibrary(); };
+    more.textContent = '더 보기 (남은 ' + (list.length - shownCount) + '곡)';
+    more.onclick = () => {
+      // 처음부터 다시 그리지 않고, 다음 200곡만 아래에 붙입니다.
+      const start = shownCount;
+      const end = Math.min(list.length, start + LIMIT);
+      const f2 = document.createDocumentFragment();
+      for (let i = start; i < end; i++) f2.appendChild(trackRow(list[i], i + 1));
+      body.insertBefore(f2, more);
+      S.page++;
+      if (end >= list.length) more.remove();
+      else more.textContent = '더 보기 (남은 ' + (list.length - end) + '곡)';
+    };
     body.appendChild(more);
   }
 }
