@@ -277,6 +277,7 @@
   /* ---- 7) 라이브러리 읽기 ---- */
   let loadingLib = false;
   let autoScan = false;
+  let lastSavedAt = 0;
 
   function applyLibrary(lib) {
     const curKey = S.cur ? S.cur.key : null;
@@ -322,6 +323,7 @@
       const r = await fetch('/library.json?ts=' + Date.now(), { cache: 'no-store' });
       if (!r.ok) return false;
       const lib = await r.json();
+      lastSavedAt = Number(lib.savedAt) || 0;
       applyLibrary(lib);
       if (showToast && S.tracks.length) toast(nf(S.tracks.length) + '곡을 불러왔습니다');
       return true;
@@ -400,7 +402,9 @@
       else toast('저장된 폴더를 다시 여는 중…');
       return;
     }
-    // 캐시로 목록을 먼저 띄운 뒤, 조용히 폴더를 다시 훑어 새로 넣은 곡을 반영합니다.
+    // 캐시로 목록을 먼저 띄운 뒤, 캐시가 오래됐으면 조용히 폴더를 다시 훑어 새로 넣은 곡을 반영합니다.
+    const stale = !lastSavedAt || (Date.now() - lastSavedAt) > 6 * 60 * 60 * 1000;
+    if (!stale) return;
     setTimeout(function () {
       autoScan = true;
       try { AB.rescan(); } catch (e) { autoScan = false; }
