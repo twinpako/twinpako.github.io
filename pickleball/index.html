@@ -1,0 +1,919 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="피클볼 코치"><meta name="theme-color" content="#1f6f5c"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.json"><title>피클볼 마스터 코치</title><script>if(window.AndroidTTS){window.SpeechSynthesisUtterance=function(t){this.text=t;this.lang="ko-KR"};window.speechSynthesis={speak:function(u){AndroidTTS.speak(u.text||"")},cancel:function(){AndroidTTS.cancel()},getVoices:function(){return[]},speaking:false,pending:false,paused:false,pause:function(){},resume:function(){}}}</script><style>
+:root{--bg:#f7f5f0;--card:#fff;--ink:#1d1d1b;--mute:#6b6a65;--line:#e4e1d9;--acc:#1f6f5c;--acc2:#e8f2ee;--warn:#c2552d;--ok:#2e7d4f;--mid:#c9962b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;font-size:16px;line-height:1.55}
+header.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top h1{font-size:18px;margin:0;padding:12px 16px 4px;letter-spacing:-.3px}
+nav.tabs{display:flex;overflow-x:auto;gap:6px;padding:6px 12px 10px;scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs button{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font-size:14px;color:var(--ink)}
+nav.tabs button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+main{max-width:760px;margin:0 auto;padding:16px 14px 80px}
+section.tab{display:none}section.tab.on{display:block}
+h2{font-size:22px;margin:4px 0 12px;letter-spacing:-.4px}
+h3{font-size:17px;margin:0 0 6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 12px}
+.mute{color:var(--mute);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:13px}
+.chip.on{background:var(--acc2);border-color:var(--acc);color:var(--acc);font-weight:600}
+.btn{border:0;background:var(--acc);color:#fff;border-radius:10px;padding:10px 14px;font-size:14px;font-weight:600}
+.btn.ghost{background:#fff;color:var(--acc);border:1px solid var(--acc)}
+.btn.sm{padding:6px 10px;font-size:13px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+ol.steps{padding-left:20px;margin:6px 0}
+ul{padding-left:20px;margin:6px 0}
+.lbl{font-size:12px;font-weight:700;color:var(--acc);margin-top:8px;text-transform:none}
+.badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:999px;background:var(--acc2);color:var(--acc);margin-right:4px}
+details.acc{background:#fff;border:1px solid var(--line);border-radius:12px;margin-bottom:8px}
+details.acc summary{padding:12px 14px;font-weight:600;cursor:pointer}
+details.acc div{padding:0 14px 12px}
+input[type=search],input[type=text],select,textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:15px;background:#fff}
+.gl{display:grid;grid-template-columns:1fr;gap:0}
+.gl .it{padding:10px 0;border-bottom:1px solid var(--line)}
+.path{counter-reset:s}
+.path .card{display:flex;gap:12px;align-items:center;cursor:pointer}
+.path .n{width:30px;height:30px;border-radius:50%;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex:0 0 auto}
+.stage{position:relative;width:100%;background:#000;border-radius:12px;overflow:hidden}
+.stage video{width:100%;display:block}
+.stage canvas{position:absolute;left:0;top:0;width:100%;height:100%;touch-action:none}
+.ctl{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.ctl button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 10px;font-size:13px}
+.ctl button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+input[type=range]{width:100%}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat{background:var(--acc2);border-radius:10px;padding:8px 10px}
+.stat b{display:block;font-size:20px}
+.fb{display:inline-block;background:#fff3ec;color:var(--warn);border-radius:8px;padding:6px 10px;margin:4px 4px 0 0;font-size:13px}
+.fb.good{background:#eaf5ee;color:var(--ok)}
+.ck{border-bottom:1px solid var(--line);padding:10px 0}
+.ck .row button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;font-size:15px}
+.ck .row button.s-ok{background:var(--ok);color:#fff}
+.ck .row button.s-mid{background:var(--mid);color:#fff}
+.ck .row button.s-bad{background:var(--warn);color:#fff}
+.tstamp{font-size:12px;color:var(--acc);text-decoration:underline;cursor:pointer}
+table.plan{width:100%;border-collapse:collapse;font-size:13px}
+table.plan td,table.plan th{border:1px solid var(--line);padding:6px;text-align:left;vertical-align:top}
+svg.court{width:100%;max-width:360px;display:block;margin:8px auto}
+.quizopt{display:block;width:100%;text-align:left;margin:6px 0;border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px;font-size:15px}
+.quizopt.right{background:#eaf5ee;border-color:var(--ok)}
+.quizopt.wrong{background:#fff3ec;border-color:var(--warn)}
+footer{font-size:12px;color:var(--mute);text-align:center;padding:20px}
+.done{opacity:.6}
+textarea.out{height:160px;font-size:12px;margin-top:8px}
+.easy h3{margin:4px 0 8px}
+.bigbtns{display:grid;gap:10px}
+.btn.big{font-size:18px;padding:16px;border-radius:14px;width:100%}
+.cue{font-size:22px;font-weight:800;text-align:center;padding:14px 10px;border-radius:12px;margin:10px 0;background:#eef2f5;color:#333;line-height:1.35}
+.cue.good{background:#eaf5ee;color:#1d7a46}
+.cue.bad{background:#fff3ec;color:#c2410c}
+.stage.mirror video,.stage.mirror canvas{transform:scaleX(-1)}
+.score{font-size:40px;font-weight:900;margin:4px 0}
+.score span{font-size:18px;margin-left:6px}
+.score.ok{color:#1d7a46}.score.mid{color:#b45309}.score.bad{color:#c2410c}
+.bar{display:grid;grid-template-columns:80px 1fr 44px;align-items:center;gap:8px;margin:6px 0;font-size:14px}
+.bar i{display:block;height:12px;border-radius:6px;background:#c2410c}
+.bar i.g{background:#1d7a46}
+.bar .tstamp{grid-column:1/-1;justify-self:start}
+details.card summary{cursor:pointer;padding:4px 0;min-height:44px;display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+.moment .row{align-items:center;gap:8px;flex-wrap:wrap}
+.score-s{font-weight:800;padding:2px 8px;border-radius:8px}
+.score-s.g{background:#eaf5ee;color:#1d7a46}.score-s.b{background:#fff3ec;color:#c2410c}
+a.nw{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid rgba(0,0,0,.07);color:inherit;text-decoration:none}
+a.nw:first-of-type{border-top:0}
+a.nw img{width:112px;height:63px;object-fit:cover;border-radius:6px;flex:none;background:#ddd}
+a.nw span{display:flex;flex-direction:column;gap:3px;min-width:0}
+a.nw b{font-weight:600;font-size:14px;line-height:1.35}
+a.nw small{font-size:12px}
+i.nwN{font-style:normal;background:#e4572e;color:#fff;border-radius:4px;padding:0 4px;font-size:11px}
+#nwPop{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:99;padding:20px}
+#nwPop .nwBox{background:#fff;color:#222;border-radius:14px;padding:18px;max-width:420px;width:100%}
+#nwPop .nwL{font-size:14px;margin:6px 0;line-height:1.4}
+</style></head><body><div id="app"></div><script>
+// 피클볼 마스터 코치 — 콘텐츠 데이터 (window.PB)
+window.PB = {
+rules: [
+ {t:"코트와 장비", b:["코트 가로 6.10m(20ft) × 세로 13.41m(44ft). 복식·단식 같은 크기.","네트 높이: 사이드 91.4cm(36in), 중앙 86.4cm(34in).","논발리존(키친): 네트에서 2.13m(7ft). 키친 라인은 키친에 포함.","모든 라인은 인(in). 단, 서브가 키친 라인에 닿으면 폴트."]},
+ {t:"서브", b:["대각선 상대 서비스 코트에 넣어야 하며 키친(라인 포함)을 넘어야 함.","서브는 한 번의 기회. 네트 맞고 들어가면 렛 없이 그대로 인플레이.","서버는 최소 한 발이 베이스라인 뒤 지면, 센터라인·사이드라인 연장선 안쪽. 접촉 순간 발이 베이스라인·코트를 밟으면 폴트.","발리 서브(2026 강화): 접촉 시 공이 '명확히' 허리 아래, 패들 헤드 최고점이 '명확히' 손목 위로 올라가지 않음, 패들이 '명확히' 위쪽 호를 그리며 접촉. 애매하면 폴트(플랫 서브 단속 강화).","드롭 서브: 손에서 공을 떨어뜨려 바운드 후 치기. 위 3조건 미적용, 어느 높이에서 떨어뜨려도 되지만 던지거나 튕기면 안 됨.","공을 놓을 때 손·패들로 회전 주기 금지. 패들 접촉 순간 생기는 스핀은 허용(2026 명확화).","10초 규칙: 점수 콜 후 10초 안에 서브."]},
+ {t:"투 바운스 규칙", b:["서브 후 리시브 팀은 반드시 1바운드 후 리턴.","서브 팀도 리턴 공을 1바운드 후 침(써드샷).","그 다음부터는 발리·그라운드 모두 가능. 서브 후 바로 네트로 달려오는 서브앤발리를 막는 규칙."]},
+ {t:"키친(논발리존)", b:["키친 안에 있거나 키친 라인을 밟은 채 발리(노바운드 타구) 금지.","발리 후 관성으로 키친에 들어가거나 라인을 밟아도 폴트. 떨어진 모자·패들이 키친에 닿아도 폴트.","바운드된 공은 키친 안에서 쳐도 됨. 키친에 들어가 있는 것 자체는 언제든 합법.","키친에 있었다면 두 발을 모두 키친 밖에 확립한 뒤에야 발리 가능.","공중에서 점프해 발리 후 키친 밖에 착지하면 합법(어니의 원리)."]},
+ {t:"점수(사이드아웃 방식)", b:["서브 팀만 득점. 보통 11점, 2점 차 승리(대회는 15·21점도).","복식 점수 콜: 내 팀 점수 – 상대 점수 – 서버 번호(1 또는 2). 경기 시작은 0-0-2(첫 서브 팀은 서버 한 명만).","득점하면 서버는 파트너와 자리를 바꿔 계속 서브. 실점하면 2번 서버로, 2번 서버도 실점하면 사이드아웃.","내 팀 점수가 짝수면 첫 서버가 오른쪽, 홀수면 왼쪽에 있어야 함."]},
+ {t:"랠리 스코어링(잠정 옵션)", b:["모든 랠리에서 이긴 팀이 득점.","2026 변경: 게임 포인트도 리시브 팀이 따낼 수 있음(게임 포인트 동결 폐지).","동호회에서 쓸 땐 시작 전 방식을 합의."]},
+ {t:"폴트 한눈에", b:["공이 아웃, 네트에 걸림.","키친 발리, 투바운스 위반, 서브 폴트.","공이 몸·옷에 맞음(패들 든 손은 예외).","인플레이 중 몸·패들이 네트나 네트 포스트에 닿음.","네트를 넘기 전 상대 쪽 공을 침(넘어온 공을 따라가 치는 건 OK)."]},
+ {t:"2026 기타 변경", b:["한 번의 연속 스윙이면 두 번 이상 맞아도(트리플 히트 포함) 합법.","안 치기로 한 공의 아웃 콜은 즉시 해야 함.","타임아웃: 게임당 2회(11점), 1회 1분."]},
+ {t:"매너와 라인 콜", b:["내 쪽 라인은 내가 콜. 애매하면 인.","서브 전 점수 크게 콜.","상대 몸 겨냥한 위험한 스매시 자제, 경기 후 패들 터치 인사."]}
+],
+quiz: [
+ {q:"서브가 네트에 맞고 대각선 서비스 코트에 들어갔다. 판정은?", o:["렛, 다시 서브","인플레이","폴트"], a:1, e:"렛 서브 규정이 폐지되어 그대로 인플레이입니다."},
+ {q:"서브 팀이 리턴 공을 노바운드로 쳤다.", o:["합법","투바운스 위반 폴트","키친 밖이면 합법"], a:1, e:"서브 팀도 리턴은 반드시 1바운드 후 쳐야 합니다."},
+ {q:"키친 안에서 바운드된 공을 쳤다.", o:["폴트","합법"], a:1, e:"키친에서 금지되는 건 발리(노바운드)뿐입니다."},
+ {q:"키친 밖에서 발리한 뒤 관성으로 키친 라인을 밟았다.", o:["합법","폴트"], a:1, e:"발리 동작의 관성으로 키친에 닿아도 폴트입니다."},
+ {q:"복식 경기 시작 점수 콜은?", o:["0-0-1","0-0-2","0-0"], a:1, e:"첫 서브 팀은 서버 한 명만 쓰므로 0-0-2로 시작합니다."},
+ {q:"우리 팀 점수 5점. 첫 서버였던 사람은 어느 쪽?", o:["오른쪽","왼쪽"], a:1, e:"짝수면 오른쪽, 홀수면 왼쪽."},
+ {q:"2026 발리 서브: 패들이 수평으로 밀듯이 맞았다.", o:["합법","폴트"], a:1, e:"패들이 명확히 위쪽 호를 그려야 합니다(플랫 서브 금지)."},
+ {q:"드롭 서브에서 공을 어깨 높이에서 떨어뜨렸다.", o:["합법","폴트"], a:0, e:"드롭 서브는 떨어뜨리는 높이 제한이 없습니다. 던지거나 튕기면 안 됩니다."},
+ {q:"패들로 공을 치는 순간 회전을 걸었다.", o:["합법","폴트"], a:0, e:"공을 놓을 때 회전은 금지, 접촉 순간의 스핀은 2026년에 허용이 명확해졌습니다."},
+ {q:"랠리 스코어링 10-9, 리시브 팀이 랠리를 이겼다(11점제).", o:["리시브 팀 승리","서브권만 넘어감"], a:0, e:"2026부터 리시브 팀도 게임 포인트를 딸 수 있습니다."}
+],
+glossary: [
+ ["키친 / 논발리존","Kitchen / NVZ","네트 앞 2.13m 구역. 발리 금지."],["딩크","Dink","키친 안으로 떨어지는 부드러운 짧은 샷."],["써드샷 드롭","Third-shot drop","서브 팀의 세 번째 샷을 상대 키친에 부드럽게 떨어뜨려 전진 시간을 버는 샷."],["드라이브","Drive","낮고 빠르게 깊이 치는 공격 샷."],["리셋","Reset","빠른 공을 부드럽게 받아 키친에 떨어뜨려 랠리를 중립으로 되돌리는 샷."],["발리","Volley","바운드 전에 공중에서 치는 타구."],["하프발리","Half-volley","바운드 직후 낮게 떠오르는 공을 짧게 받아치는 샷."],["탑스핀","Topspin","앞으로 구르는 회전. 공이 빨리 떨어지고 튀어 나감."],["슬라이스","Slice / Backspin","역회전. 공이 낮게 깔림."],["로브","Lob","상대 머리 위로 높게 넘기는 샷."],["오버헤드 / 스매시","Overhead / Smash","머리 위 공을 내려치는 결정구."],["어니","Erne","키친 옆으로 돌아 사이드라인 밖에서 네트 가까이 발리하는 기술."],["ATP","Around The Post","네트 포스트 바깥으로 돌려 치는 샷."],["뱅 파이트 / 핸드배틀","Firefight / Hand battle","키친 라인에서 빠른 발리를 주고받는 상황."],["스피드업","Speed-up","딩크전에서 갑자기 빠르게 치는 공격 전환."],["카운터","Counter","상대 스피드업을 되받아치는 샷."],["트랜지션존","Transition zone","베이스라인과 키친 사이 중간 지역(노맨스랜드)."],["레디 포지션","Ready position","무릎 굽히고 패들을 가슴 앞에 둔 준비 자세."],["스플릿 스텝","Split step","상대가 칠 때 두 발로 가볍게 착지해 어느 방향이든 출발할 준비."],["스태킹","Stacking","서브 순서와 상관없이 원하는 쪽에 서도록 위치를 미리 바꾸는 전술."],["포칭","Poaching","파트너 쪽 공을 가로채 치는 것."],["크로스코트","Crosscourt","대각선 방향 샷."],["다운더라인","Down the line","사이드라인을 따라 직선으로 치는 샷."],["미들","Middle","두 상대 사이 중앙. 혼선 유도."],["사이드아웃","Side out","서브권이 상대 팀으로 넘어감."],["폴트","Fault","랠리를 끝내는 규칙 위반."],["데드볼","Dead ball","폴트나 콜로 랠리가 끝난 상태."],["발리 서브","Volley serve","공을 공중에서 치는 일반 언더핸드 서브."],["드롭 서브","Drop serve","공을 떨어뜨려 바운드 후 치는 서브."],["롤 볼","Roll volley/dink","패들을 아래에서 위로 굴려 탑스핀을 거는 샷."],["블록","Block","스윙 없이 패들 면만 대 막는 수비."],["트위너","Tweener","다리 사이로 치는 뒤돌아 샷."],["콘티넨탈 그립","Continental grip","망치 잡듯 잡는 기본 그립. 포·백 전환 없이 사용."],["이스턴 그립","Eastern grip","악수하듯 잡는 그립. 포핸드 파워에 유리."],["패들 페이스","Paddle face","패들의 타구 면. 각도가 공 방향을 결정."],["스위트스팟","Sweet spot","패들 중앙의 가장 잘 맞는 지점."],["쉐도잉","Shadowing","공을 따라 파트너와 같이 좌우로 이동."],["퍼스트/세컨드 서버","1st/2nd server","한 팀의 서브 순서."],["패싱샷","Passing shot","네트에 붙은 상대 옆을 빠르게 지나가는 샷."],["언포스드 에러","Unforced error","압박 없이 범한 자기 실수."]
+],
+levels: {
+ "기본기": [
+  {n:"그립(콘티넨탈)", goal:"포·백 전환 없이 모든 샷을 칠 수 있게", steps:["패들 면을 바닥과 수직으로 세움","망치 손잡이 잡듯 엄지-검지 V자가 패들 모서리 위","손힘 10점 중 3~4점으로 가볍게"], mistakes:["주먹 쥐듯 꽉 잡기","포핸드 그립으로 백핸드 치기"], drill:"벽치기 포·백 번갈아 50회, 그립 바꾸지 않기", video:["타구 사이 그립 바뀌는지","손목·팔뚝 긴장 여부"]},
+  {n:"레디 포지션·스플릿 스텝", goal:"어느 공에도 0.3초 안에 반응", steps:["발 어깨너비보다 약간 넓게","무릎 살짝 굽히고 체중 앞꿈치","패들 가슴 앞, 헤드 위로","상대 타구 순간 스플릿 스텝"], mistakes:["패들 내리고 대기","뒤꿈치에 체중","스텝 없이 서서 기다림"], drill:"파트너가 좌우 랜덤 피드 30구, 매번 스플릿 스텝", video:["상대 접촉 프레임에 내가 착지했는지","무릎각 140~160°","패들 높이 가슴"]},
+  {n:"포핸드 드라이브", goal:"낮고 깊게, 안정적으로", steps:["옆으로 서서 어깨 회전","짧은 백스윙, 낮→높 스윙","접촉점 몸 앞 허리 높이","타깃 방향으로 팔로스루"], mistakes:["팔로만 치기","접촉점이 몸 옆·뒤"], drill:"베이스라인 랠리 크로스 50구, 네트 위 1m 이내 통과", video:["접촉점이 앞발보다 앞인지","어깨 회전량","팔로스루 끝 위치"]},
+  {n:"백핸드", goal:"백핸드 쪽 공을 피하지 않고 처리", steps:["오른손잡이면 오른 어깨를 네트 쪽으로","패들을 왼쪽 엉덩이 옆에 준비","몸 앞에서 접촉, 팔꿈치 리드","짧고 간결한 팔로스루"], mistakes:["돌아서 포핸드로만 치기","손목 꺾기"], drill:"백핸드만 크로스 랠리 40구", video:["어깨 측면 정렬","팔꿈치 각도","손목 고정"]},
+  {n:"서브(발리·드롭)", goal:"95% 이상 성공, 깊게", steps:["베이스라인 뒤, 타깃 쪽으로 발 정렬","시계추처럼 아래→위 스윙(2026: 명확한 위쪽 호)","허리 아래 접촉, 패들 헤드 손목 아래","깊은 코너(베이스라인 1m 안) 겨냥"], mistakes:["손목 위로 헤드가 올라감(폴트)","짧은 서브","세게만 치기"], drill:"서브 20개 × 3세트, 깊은 존(마지막 1.5m) 비율 기록", video:["접촉 시 손목·허리 위치(발리 서브 합법성)","패들이 위로 올라가는지","발이 라인 밟는지"]},
+  {n:"리턴", goal:"깊고 높게 보내고 키친으로 전진", steps:["베이스라인 1m 뒤에서 대기","여유 있는 궤적으로 깊게","치자마자 키친 라인까지 전진","상대 써드샷 순간 스플릿 스텝"], mistakes:["세게 치고 제자리","짧은 리턴"], drill:"리턴 후 키친까지 달려가 스플릿 20회", video:["리턴 후 이동 시작 타이밍","키친 도착 위치(라인 바로 뒤)"]},
+  {n:"딩크", goal:"네트 위 낮게, 키친 안에 꾸준히", steps:["무릎 굽혀 공 높이에 눈 맞춤","손목 고정, 어깨로 밀기","패들 면 살짝 열기","공 아래에서 위로 들어 올리듯"], mistakes:["손목으로 튕기기","허리 숙이기","너무 높게 뜸"], drill:"크로스 딩크 랠리 연속 30구 목표", video:["손목 각도 변화","무릎각(120~150°)","공 최고점이 네트 위 30cm 이내"]},
+  {n:"발리 블록", goal:"빠른 공을 안정적으로 막기", steps:["패들 가슴 앞","스윙 없이 면만 대기","충격 흡수하듯 살짝 뒤로 빼기"], mistakes:["크게 휘두르기","패들 내려가 있음"], drill:"파트너 드라이브 30구 블록으로 키친에", video:["백스윙 크기","패들 면 각도"]},
+  {n:"풋워크", goal:"공 뒤로 먼저 가서 치기", steps:["사이드 셔플로 좌우 이동","크로스오버는 먼 공에만","치기 전 멈추기"], mistakes:["팔만 뻗어 치기","뛰면서 치기"], drill:"키친 라인 좌우 셔플 30초 × 5", video:["타구 순간 발이 멈췄는지","스텝 수"]},
+  {n:"점수 콜·포지션", goal:"헷갈리지 않고 경기 운영", steps:["서브 전 3숫자 콜","짝수-오른쪽/홀수-왼쪽 확인"], mistakes:["콜 없이 서브","위치 혼동"], drill:"점수 콜 섀도 연습 10게임 분", video:["서브 전 콜 여부"]}
+ ],
+ "중급기": [
+  {n:"써드샷 드롭", goal:"상대 키친에 떨어뜨리고 전진", steps:["무릎 낮게, 공 아래로 패들","어깨로 들어 올리는 리프트","공 최고점은 내 쪽 코트","떨어지는 동안 2~3걸음 전진 후 스플릿"], mistakes:["세게 치기","친 뒤 제자리","손목 사용"], drill:"베이스라인→키친 드롭 30구, 성공률 기록", video:["최고점 위치","친 후 전진 거리","무릎각"]},
+  {n:"써드샷 드라이브", goal:"높은 리턴을 공격으로", steps:["어깨 높이 근처 공 선택","탑스핀 낮→높","상대 발밑 겨냥","다음 공은 드롭으로 연결"], mistakes:["낮은 공을 드라이브","드라이브 후 돌진"], drill:"드라이브-드롭 콤보 20세트", video:["접촉 높이","스윙 궤적"]},
+  {n:"리셋", goal:"트랜지션존에서 빠른 공을 중립화", steps:["멈추고 스플릿","낮은 자세","패들 면 열고 힘 빼기","키친에 떨어뜨림"], mistakes:["되받아 세게","서서 받음"], drill:"파트너 드라이브 → 트랜지션에서 리셋 30구", video:["멈춤 여부","충격 흡수 동작"]},
+  {n:"크로스코트 딩크", goal:"안전하고 긴 딩크", steps:["대각선 키친 코너","네트 중앙 낮은 부분 통과"], mistakes:["다운더라인 남발"], drill:"크로스 딩크 50구", video:["몸 방향","딩크 깊이"]},
+  {n:"하프발리", goal:"발밑 공 처리", steps:["낮게 앉기","짧게 밀기","패들 면 고정"], mistakes:["퍼 올리기"], drill:"트랜지션 발밑 피드 30구", video:["무릎 높이","스윙 크기"]},
+  {n:"발리 펀치", goal:"높은 공 결정력", steps:["패들 앞에서 짧게 펀치","팔꿈치 리드"], mistakes:["큰 스윙"], drill:"높은 피드 펀치 30구", video:["백스윙 길이"]},
+  {n:"로브와 로브 수비", goal:"기습 로브·수비", steps:["딩크 동작으로 위장","백핸드 쪽 깊게","수비는 옆으로 돌아 뛰기"], mistakes:["짧은 로브","뒷걸음질"], drill:"로브 10 + 수비 10", video:["위장 여부","후퇴 스텝"]},
+  {n:"오버헤드 스매시", goal:"찬스볼 마무리", steps:["옆으로 돌아 비손으로 공 가리키기","높은 접촉점","중앙·발밑으로"], mistakes:["뒷걸음 중 치기"], drill:"로브 피드 20구", video:["접촉 높이","몸 회전"]},
+  {n:"탑스핀 드라이브", goal:"빠르지만 안 나가는 공", steps:["낮게 시작해 브러시 업"], mistakes:["평타로 아웃"], drill:"탑스핀 랠리 40구", video:["패들 궤적 각도"]},
+  {n:"파트너 콜", goal:"혼선 제거", steps:["'내 거/네 거/바운스/아웃' 크게","중앙 공은 포핸드 쪽이 우선"], mistakes:["둘 다 안 침"], drill:"중앙 피드 20구 콜 연습", video:["콜 타이밍"]}
+ ],
+ "고급기": [
+  {n:"스피드업과 카운터", goal:"공격 타이밍 잡기", steps:["어깨 위·네트 위로 높은 공만","상대 오른쪽 어깨·엉덩이 겨냥","치고 바로 패들 가슴으로 복귀"], mistakes:["낮은 공 스피드업","치고 멈춤"], drill:"딩크 10구 후 스피드업·카운터 20세트", video:["스피드업 공 높이","복귀 속도"]},
+  {n:"핸드배틀", goal:"빠른 교환 생존", steps:["패들 높게","짧은 백스윙","백핸드로 몸 앞 커버"], mistakes:["패들 떨어뜨림"], drill:"키친 빠른 발리 교환 30초 × 5", video:["패들 높이 유지","백스윙 크기"]},
+  {n:"어니", goal:"사이드 딩크 가로채기", steps:["상대 다운더라인 딩크 패턴 읽기","키친 밖 사이드로 점프·이동","네트 근처에서 발리"], mistakes:["키친 밟고 발리"], drill:"사이드 딩크 피드 어니 15회", video:["발 위치","타이밍"]},
+  {n:"ATP", goal:"와이드 공 결정", steps:["공을 충분히 바깥으로 보내기","포스트 바깥 낮게"], mistakes:["너무 빨리 치기"], drill:"와이드 피드 15구", video:["접촉 위치"]},
+  {n:"스핀 딩크", goal:"딩크에 변화", steps:["롤 딩크: 아래→위 브러시","슬라이스 딩크: 위→아래 깎기"], mistakes:["높게 뜸"], drill:"롤/슬라이스 번갈아 40구", video:["패들 궤적"]},
+  {n:"백핸드 롤 볼", goal:"발리 탑스핀 공격", steps:["패들 낮게 준비","손목·팔뚝으로 롤업"], mistakes:["팔로만"], drill:"롤 볼 30구", video:["궤적·높이"]},
+  {n:"스태킹", goal:"강점 포지션 유지", steps:["서브·리턴 전 위치 사전 합의","포핸드를 중앙에"], mistakes:["점수 위치 착각"], drill:"스태킹 섀도 10회", video:["포지션 전환"]},
+  {n:"포칭", goal:"가로채기", steps:["상대 높은 크로스 노리기","치고 파트너에게 '스위치'"], mistakes:["빈자리 방치"], drill:"포칭 15세트", video:["이동 타이밍"]},
+  {n:"트위너", goal:"로브 넘긴 공 구하기", steps:["공 따라 달려 다리 사이로 위로 쳐 올림"], mistakes:["무리"], drill:"안전하게 10회", video:["접촉 위치"]},
+  {n:"디펜시브 리셋", goal:"발밑 강공 살리기", steps:["더 낮게","패들 면 열고 흡수"], mistakes:["반격 욕심"], drill:"발밑 강공 피드 30구", video:["무릎각","패들 면"]},
+  {n:"딩크 디스가이즈", goal:"방향 숨기기", steps:["같은 준비 동작에서 크로스/스트레이트/로브"], mistakes:["몸으로 방향 노출"], drill:"3방향 랜덤 30구", video:["준비 자세 동일성"]}
+ ]
+},
+tacticCats:["서브","리턴","써드샷","트랜지션","키친 딩크전","뱅 파이트","수비","복식 포지션","멘탈·경기운영"],
+tactics:[
+ {id:1,c:"서브",lv:"초",t:"서브는 깊게, 백핸드로",s:"서브할 때",p:"베이스라인 근처 깊게, 상대 백핸드 쪽",w:"리턴이 짧고 약해져 써드샷이 쉬워짐",x:"세게만 치다 아웃",d:"깊은 존 표시 후 서브 30개",v:["서브 낙하지점","성공률"],svg:"serve"},
+ {id:2,c:"리턴",lv:"초",t:"리턴 후 키친 라인까지 전진",s:"리턴 직후",p:"깊게 리턴하고 곧바로 키친 라인으로",w:"리시브 팀은 투바운스 덕에 먼저 네트 점령 가능",x:"베이스라인에 머무름",d:"리턴-전진-스플릿 20회",v:["리턴 후 첫 스텝 타이밍","도착 위치"],svg:"return"},
+ {id:3,c:"리턴",lv:"초",t:"깊고 높은 리턴",s:"서브를 받을 때",p:"빠른 것보다 깊고 여유 있게",w:"전진 시간 확보 + 상대 뒤에 묶음",x:"낮고 빠른 리턴 후 늦은 전진",d:"베이스라인 2m 존 리턴 20구",v:["리턴 궤적 높이"]},
+ {id:4,c:"써드샷",lv:"중",t:"높으면 드라이브, 낮으면 드롭",s:"서브 팀 세 번째 샷",p:"허리 위 공은 드라이브, 아래면 드롭",w:"공 높이에 맞는 선택이 실수를 줄임",x:"모든 공을 드라이브",d:"코치 랜덤 높이 피드 30구",v:["접촉 높이별 선택"],svg:"third"},
+ {id:5,c:"써드샷",lv:"중",t:"드라이브 후 5번째 샷 드롭",s:"드라이브가 블록으로 돌아올 때",p:"블록된 공을 드롭으로 연결하며 전진",w:"드라이브는 문을 열고 드롭이 들어감",x:"드라이브 두 번 연속 후 실점",d:"드라이브-드롭 콤보 20세트",v:["5번째 샷 선택"]},
+ {id:6,c:"써드샷",lv:"중",t:"드롭이 높게 떴으면 멈추고 대비",s:"내 드롭이 높을 때",p:"전진을 멈추고 스플릿, 블록 준비",w:"달리는 중 맞으면 수비 불가",x:"무조건 돌진",d:"높은 드롭 상황 재현 15회",v:["멈춤 판단"]},
+ {id:7,c:"트랜지션",lv:"중",t:"트랜지션존에선 멈추고 스플릿",s:"키친으로 전진 중 상대가 칠 때",p:"상대 접촉 순간 스플릿 스텝",w:"균형이 있어야 리셋 가능",x:"달리며 치기",d:"전진-정지 신호 훈련 20회",v:["상대 접촉 프레임에 착지 여부"],svg:"transition"},
+ {id:8,c:"트랜지션",lv:"중",t:"발밑 공은 리셋",s:"트랜지션에서 발밑 공",p:"낮게 앉아 키친으로 리셋",w:"반격하면 높게 떠 역공",x:"세게 되받아치기",d:"발밑 피드 리셋 30구",v:["무릎각","공 높이"]},
+ {id:9,c:"복식 포지션",lv:"초",t:"중앙이 답",s:"애매할 때",p:"두 상대 사이 중앙으로",w:"혼선 + 각도 축소",x:"사이드라인 노리다 아웃",d:"중앙 타깃 랠리 30구",v:["타구 방향 분포"],svg:"middle"},
+ {id:10,c:"키친 딩크전",lv:"초",t:"크로스 딩크가 기본",s:"딩크 교환",p:"대각선으로 길고 낮게",w:"네트 중앙이 낮고 거리 길어 안전",x:"다운더라인 남발",d:"크로스 딩크 50구",v:["딩크 방향","높이"],svg:"crossdink"},
+ {id:11,c:"키친 딩크전",lv:"중",t:"인내, 높은 공 올 때까지",s:"딩크전",p:"10구 이상 견디며 높은 공 기다리기",w:"먼저 무리한 쪽이 짐",x:"낮은 공 스피드업",d:"딩크 20구 연속 후 공격 허용 게임",v:["공격 시점 공 높이"]},
+ {id:12,c:"키친 딩크전",lv:"중",t:"상대 발밑으로 딩크",s:"딩크전",p:"상대 발 앞에 떨어뜨리기",w:"낮은 공은 공격 불가",x:"상대 패들 높이로",d:"발밑 타깃 딩크 30구",v:["낙하 지점"]},
+ {id:13,c:"뱅 파이트",lv:"중",t:"어깨 위 스피드업, 무릎 아래 리셋",s:"공 높이 판단",p:"높이로 공격/수비 결정",w:"물리적으로 낮은 공은 위로 쳐야 해 공격 불가",x:"감정적으로 공격",d:"높이별 피드 판단 30구",v:["접촉 높이 vs 선택"]},
+ {id:14,c:"뱅 파이트",lv:"고",t:"스피드업은 패들 쪽 어깨·엉덩이",s:"공격할 때",p:"상대 오른쪽 어깨(오른손잡이)",w:"포핸드도 백핸드도 아닌 애매한 지점",x:"상대 패들 앞으로",d:"타깃 스피드업 20구",v:["타깃 방향"],svg:"speedup"},
+ {id:15,c:"뱅 파이트",lv:"고",t:"카운터 준비: 패들 가슴 앞",s:"딩크 후",p:"딩크 직후 패들 복귀",w:"상대 스피드업 반응 시간 확보",x:"패들 내림",d:"딩크-기습 피드 20구",v:["딩크 후 패들 높이"]},
+ {id:16,c:"멘탈·경기운영",lv:"중",t:"약한 상대 집중 공략",s:"실력차 팀",p:"약한 쪽에 70%",w:"실수 확률 높은 쪽 압박",x:"강한 상대와 승부",d:"연습 게임 한 명만 공략",v:["타구 배분"]},
+ {id:17,c:"수비",lv:"중",t:"로브는 조건부",s:"상대가 키친에 붙었을 때",p:"역광·바람·상대 키 작을 때 백핸드 쪽 깊게",w:"실패 시 스매시 당함",x:"짧은 로브",d:"로브 10구 깊이 체크",v:["로브 깊이"]},
+ {id:18,c:"수비",lv:"중",t:"로브 당하면 같이 후퇴",s:"머리 위로 넘어갈 때",p:"파트너와 크로스로 돌아가고 높은 리셋",w:"둘이 한쪽에 몰리면 빈자리",x:"한 명만 쫓아감",d:"로브 수비 콜 10회",v:["두 사람 이동"]},
+ {id:19,c:"키친 딩크전",lv:"고",t:"와이드 딩크엔 ATP",s:"공이 포스트 바깥으로",p:"포스트 바깥 낮게",w:"네트 높이 무관",x:"서둘러 치기",d:"와이드 피드 15구",v:["접촉 위치"]},
+ {id:20,c:"키친 딩크전",lv:"고",t:"사이드 딩크 반복엔 어니",s:"상대가 다운더라인 딩크 반복",p:"사이드라인 밖으로 이동해 발리",w:"상대 반응 시간 0",x:"키친 밟음",d:"어니 15회",v:["발 위치"]},
+ {id:21,c:"복식 포지션",lv:"고",t:"스태킹으로 포핸드 중앙",s:"둘 다 오른손잡이 등",p:"포핸드 강한 사람이 중앙 커버",w:"중앙 공 처리율↑",x:"점수 위치 착각",d:"스태킹 섀도",v:["포지션"]},
+ {id:22,c:"복식 포지션",lv:"고",t:"포칭과 커버",s:"높은 크로스 공",p:"가로채고 '스위치' 콜, 파트너는 반대 커버",w:"찬스 극대화",x:"빈자리 방치",d:"포칭 15세트",v:["커버 이동"]},
+ {id:23,c:"복식 포지션",lv:"초",t:"쉐도잉: 같이 움직이기",s:"공이 한쪽으로",p:"줄로 묶인 듯 같이 좌우 이동",w:"중앙 구멍 방지",x:"한 명만 이동",d:"좌우 피드 쉐도잉 20구",v:["두 사람 간격"],svg:"shadow"},
+ {id:24,c:"수비",lv:"초",t:"블록 후 리셋, 욕심 금지",s:"강공 받을 때",p:"블록→리셋으로 중립 회복",w:"수비에서 공격 전환은 높은 공 올 때",x:"되받아 세게",d:"블록-리셋 30구",v:["블록 스윙 크기"]},
+ {id:25,c:"멘탈·경기운영",lv:"중",t:"바람 활용",s:"야외",p:"맞바람엔 공격, 뒷바람엔 부드럽게·로브 자제",w:"공 비거리 변화",x:"같은 힘으로 침",d:"코트 바꿔 비교",v:["아웃 빈도"]},
+ {id:26,c:"멘탈·경기운영",lv:"초",t:"9점 이후 실수 줄이기",s:"게임 막판",p:"확률 높은 샷만, 중앙·깊게",w:"막판엔 언포스드 에러가 승패",x:"화려한 샷",d:"9-9 상황 연습 게임",v:["막판 에러 수"]},
+ {id:27,c:"멘탈·경기운영",lv:"초",t:"연속 실점엔 타임아웃",s:"3~4점 연속 실점",p:"타임아웃·호흡·전술 한 가지 합의",w:"상대 흐름 끊기",x:"그대로 진행",d:"—",v:["실점 패턴"]},
+ {id:28,c:"멘탈·경기운영",lv:"중",t:"상대 패턴 읽기",s:"경기 초반",p:"상대 약점(백핸드, 로브 수비 등) 2게임 관찰",w:"전략 근거",x:"무작정 플레이",d:"게임 후 메모 3줄",v:["상대 약점 기록"]},
+ {id:29,c:"복식 포지션",lv:"중",t:"왼손잡이 상대",s:"상대에 왼손잡이",p:"중앙은 두 포핸드가 겹침 → 바깥 백핸드 공략",w:"중앙이 오히려 강점이 됨",x:"습관적 중앙",d:"왼손 상대 가정 게임",v:["타구 방향"]},
+ {id:30,c:"서브",lv:"중",t:"단식: 깊은 서브와 다운더라인 패싱",s:"단식",p:"서브 깊게, 패싱은 다운더라인",w:"단식은 코트 커버 싸움",x:"복식처럼 딩크만",d:"단식 미니게임",v:["상대 이동 거리"]},
+ {id:31,c:"멘탈·경기운영",lv:"중",t:"실력차 파트너 운영",s:"파트너가 약할 때",p:"내가 중앙 커버, 파트너는 안전한 크로스 딩크",w:"팀 에러 최소화",x:"파트너 탓",d:"—",v:["커버 범위"]},
+ {id:32,c:"멘탈·경기운영",lv:"초",t:"5분 워밍업 루틴",s:"경기 전",p:"딩크 1분→발리 1분→드라이브 1분→드롭 1분→서브·리턴 1분",w:"감각 깨우기, 부상 예방",x:"바로 게임",d:"매 경기 전",v:["—"]},
+ {id:33,c:"멘탈·경기운영",lv:"초",t:"경기 후 셀프 리뷰 3질문",s:"경기 후",p:"①가장 많이 잃은 패턴 ②잘된 한 가지 ③다음 연습 하나",w:"기록이 실력",x:"결과만 기억",d:"영상 분석 탭 리포트 활용",v:["실점 장면 마커"]}
+],
+defaultChecklist:["레디 자세","스플릿 스텝 타이밍","패들 위치(가슴 앞)","접촉점(몸 앞)","팔로스루 방향","서브 후 위치","리턴 후 전진","키친 라인 발 위치","딩크 시 손목 고정","리셋 시 무릎 굽힘"]
+};
+
+/* 장비 선택 가이드: 텍스트만 사용(브랜드 로고·제품 사진 없음). */
+window.PB_GEAR={
+updated:"2026년 12월 기준",
+notice:"브랜드명은 각 회사의 상표이며, 이 앱은 어떤 브랜드와도 제휴·후원 관계가 없습니다. 로고와 제품 사진은 쓰지 않았고, 특정 제품을 광고하지 않습니다. 가격대는 국내 판매가 기준의 대략적인 범위(추정)로 판매처·시기에 따라 다릅니다.",
+paddleSpecs:[
+ {t:"무게", b:["가벼움 약 7.3oz(207g) 이하: 손이 빠르고 팔 부담이 적음. 파워는 약함.","중간 약 7.3~8.3oz(207~235g): 대부분에게 맞는 기본값. 처음엔 여기서 시작.","무거움 약 8.3oz(235g) 이상: 파워·안정감은 좋지만 손이 느려지고 팔꿈치 부담이 커짐.","팔꿈치·어깨가 약하면 무겁게 가지 말고 중간~가벼움."]},
+ {t:"코어 두께", b:["16mm 전후: 부드럽고 공이 면에 오래 머물러 컨트롤이 좋음. 입문자와 대부분의 동호인에게 추천.","13~14mm: 반발이 빠르고 파워가 좋지만 스위트스팟이 작고 실수가 커짐. 중급 이후 공격형에게."]},
+ {t:"면 소재", b:["유리섬유(파이버글라스): 반발이 좋아 파워형, 가격이 저렴한 편.","그래파이트: 가볍고 손맛이 좋아 입문~중급 무난.","카본(T300·T700·로우 카본): 컨트롤과 스핀이 좋아 대회용 주류. 가격이 높음.","표면을 직접 사포로 갈거나 그립 테이프를 면에 붙이는 개조는 규정 위반이 될 수 있음."]},
+ {t:"구조", b:["일반 압착형: 가볍고 저렴, 입문용에 흔함.","열성형(써모폼)·폼 보강 엣지: 스위트스팟이 넓고 진동이 적은 대신 비쌈. 중급 이상 인기.","풀폼 코어: 가장 최신 계열. 파워·내구성이 좋다는 평이 많지만 제품마다 차이가 큼."]},
+ {t:"모양", b:["표준형(약 16×8인치): 스위트스팟이 넓어 입문자에게 가장 쉬움.","와이드바디: 표준형에 가깝고 더 관대함.","하이브리드(약 16.3×7.7): 리치와 관용성의 중간.","롱바디(약 16.5인치 이상): 리치·파워·스핀이 좋지만 스위트스팟이 좁음. 단식·공격형에게."]},
+ {t:"그립", b:["둘레 약 4~4.5인치. 애매하면 작은 쪽을 고르고 오버그립으로 키우기.","손이 작거나 손목을 많이 쓰면 가는 그립, 투핸드 백핸드면 손잡이가 긴 모델(약 5.5인치 이상)."]}
+],
+levels:[
+ {lv:"입문 (처음~3개월)", who:"규칙을 막 배우고 랠리를 이어 가는 단계", paddle:"표준형, 16mm, 중간 무게(7.6~8.2oz), 그래파이트나 유리섬유 면. 비싼 카본은 아직 필요 없음.", ball:"야외용 40홀 공 몇 개 + 실내 체육관이면 실내용 26홀 공.", price:"패들 대략 3~8만원대", tip:"동호회 공용 패들을 여러 개 쳐 보고 사세요. 첫 패들은 '편한 것'이 정답입니다."},
+ {lv:"초중급 (3개월~1년)", who:"딩크·서브가 안정되고 전술을 배우는 단계", paddle:"16mm 카본 면(T300·T700), 표준형~하이브리드, 중간 무게. 열성형 엔트리 모델도 후보.", ball:"동호회·대회에서 쓰는 공과 같은 모델로 연습.", price:"패들 대략 10~20만원대", tip:"내 약점(파워 부족/컨트롤 부족)에 맞춰 두께를 고르세요. 실수가 많으면 16mm."},
+ {lv:"중상급 (1년 이상, 대회 출전)", who:"스피드업·카운터·리셋을 쓰는 단계", paddle:"열성형 또는 폼 코어 카본, 14mm(공격형) 또는 16mm(수비·컨트롤형), 하이브리드~롱바디. 납 테이프로 무게 미세 조정.", ball:"대회 공인구로 연습, 공 상태 자주 교체.", price:"패들 대략 20~35만원대", tip:"대회에 나가면 USA Pickleball 승인 목록에 있는 패들·공만 쓸 수 있어요(대회 규정 확인)."},
+ {lv:"전문가·선수", who:"투어·상위 대회 수준", paddle:"자기 스윙에 맞춘 무게·밸런스 튜닝, 같은 모델 2자루 이상(예비용). 면 마모 시 교체.", ball:"대회 공인구 고정.", price:"패들 대략 25만원 이상", tip:"새 모델 유행보다 손에 익은 감각이 우선. 바꿀 땐 연습 2~3주를 잡으세요."}
+],
+balls:[
+ {t:"야외용", b:["구멍 40개 전후, 작고 많음. 단단하고 무거워 바람에 강함.","빠르고 튀는 편. 추운 날엔 깨지기 쉬우니 여분 준비.","대표 모델 예: Franklin X-40, Onix Dura Fast 40, Selkirk Pro S1 계열(예시일 뿐 추천·광고 아님)."]},
+ {t:"실내용", b:["구멍 26개 전후, 크고 적음. 부드럽고 가벼워 느리고 소리가 작음.","체육관 바닥에서 랠리가 길어지고 컨트롤 연습에 좋음.","대표 모델 예: Franklin X-26, Onix Fuse Indoor 계열."]},
+ {t:"고르는 법", b:["규정상 승인 공은 실내외 모두 쓸 수 있지만, 보통 실내 26홀·야외 40홀을 씁니다.","우리 동호회·대회가 쓰는 공과 같은 공으로 연습하는 게 가장 중요.","색은 배경과 대비되는 것(실내 노랑, 야외 형광 그린·오렌지).","금이 가거나 찌그러지면 바로 교체. 야외 공은 몇 경기 만에 수명이 끝나기도 합니다."]}
+],
+others:[
+ ["신발","테니스화·코트화(옆 방향 지지). 러닝화는 측면 지지가 약해 발목 부상 위험."],
+ ["오버그립","땀·미끄럼 방지, 그립 두께 조절. 몇 주마다 교체."],
+ ["보호 장비","보안경(키친 근접전), 팔꿈치 보호대(통증 있을 때)."],
+ ["가방·기타","패들 커버(면 보호), 공 3~4개, 물, 수건, 납 테이프(무게 조정용)."]
+],
+brands:[
+ {n:"Selkirk", d:"미국. 입문부터 프로까지 라인업이 넓고 공(Pro S1)도 생산."},
+ {n:"JOOLA", d:"탁구에서 출발한 브랜드. 열성형 카본 패들로 프로 선수 사용이 많음."},
+ {n:"Franklin", d:"스포츠용품 대기업. 대회에서 많이 쓰는 X-40 공과 가성비 패들."},
+ {n:"Paddletek", d:"미국. 컨트롤형 패들로 오래된 브랜드."},
+ {n:"Engage", d:"미국. 폼·코어 기술을 강조하는 컨트롤형."},
+ {n:"Six Zero", d:"호주. 카본 열성형 모델로 동호인 인기."},
+ {n:"CRBN", d:"미국. 이름처럼 카본 면 패들 중심, 롱바디 공격형."},
+ {n:"Gearbox", d:"미국. 하니콤 없는 솔리드 카본 구조가 특징."},
+ {n:"HEAD · Wilson · ProKennex", d:"테니스 브랜드 계열. 가벼운 모델과 진동 완화 기술이 강점."},
+ {n:"Onix", d:"공(Dura Fast 40, Fuse Indoor)과 입문~중급 패들."}
+],
+buyTips:[
+ "대회 출전 계획이 있으면 USA Pickleball 승인 목록(equipment.usapickleball.org)에서 모델명을 검색해 확인.",
+ "너무 싼 무명 '프로급' 패들은 승인 표기만 흉내 낸 경우가 있으니 승인 목록과 정품 판매처를 확인.",
+ "가능하면 시타(데모) 후 구매. 동호회 회원 패들을 빌려 10분만 쳐 봐도 차이가 큽니다.",
+ "카본 면은 마모되면 스핀이 줄어듭니다. 자주 치면 6개월~1년에 점검.",
+ "팔꿈치 통증이 있으면 '가볍게+16mm+굵기 맞는 그립'이 먼저입니다."
+]
+};
+
+/* ---------- 소식 (news) : fetched on-device from public feeds ---------- */
+(function(){
+const G=(q,lang)=>lang==="en"?"https://news.google.com/rss/search?q="+encodeURIComponent(q)+"&hl=en-US&gl=US&ceid=US:en":"https://news.google.com/rss/search?q="+encodeURIComponent(q)+"&hl=ko&gl=KR&ceid=KR:ko";
+const YT=id=>"https://www.youtube.com/feeds/videos.xml?channel_id="+id;
+const SRC=[
+ {sec:"intl",url:G("pickleball (PPA OR MLP OR \"US Open\" OR \"World Championship\") when:14d","en")},
+ {sec:"intl",url:G("피클볼 (PPA OR MLP OR 국제대회 OR 아시아) when:30d")},
+ {sec:"video",url:YT("UCSP6HlrMmRqogym2aHBPHpw"),ch:"PPA Tour"},
+ {sec:"video",url:YT("UC1_rjn7Y77xzscvYkoA-lDw"),ch:"Major League Pickleball"},
+ {sec:"video",url:YT("UC_tmUu-hoIuBy6xBjoFDqyA"),ch:"Pickleball Channel"},
+ {sec:"kr",url:G("피클볼 (대회 OR 결과 OR 우승 OR 오픈) when:30d")},
+ {sec:"club",url:G("피클볼 (동호회 OR 클럽 OR 교류전 OR 생활체육) when:30d")},
+ {sec:"kpa",url:"https://koreapa.org/%EA%B3%B5%EC%A7%80%EC%82%AC%ED%95%AD"}
+];
+const SEC=[["kr","🏆 국내 대회 소식·결과"],["intl","🌏 국제대회 소식"],["video","📺 경기 영상·중계"],["club","👥 동호회 소식"],["kpa","📢 대한피클볼협회 공지"]];
+const KEY="pbNews",SEEN="pbNewsSeen",TTL=3*3600e3;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pend={};let seq=0;
+window.__netCb=function(id,ok,b64){const p=pend[id];if(!p)return;delete pend[id];
+  if(!ok)return p.rej(new Error(b64||"net"));
+  try{const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);p.res(new TextDecoder("utf-8").decode(u))}catch(e){p.rej(e)}};
+function get(url){
+  if(window.AndroidNet)return new Promise((res,rej)=>{const id="n"+(++seq);pend[id]={res,rej};setTimeout(()=>{if(pend[id]){delete pend[id];rej(new Error("timeout"))}},20000);AndroidNet.get(id,url)});
+  if(window.__pbFetch)return window.__pbFetch(url).then(r=>r.text());
+  return fetch("https://api.allorigins.win/raw?url="+encodeURIComponent(url)).then(r=>{if(!r.ok)throw new Error(r.status);return r.text()});
+}
+function parseRSS(txt,src){
+  const d=new DOMParser().parseFromString(txt,"text/xml"),out=[];
+  d.querySelectorAll("item").forEach(it=>{const t=(it.querySelector("title")||{}).textContent||"";const s=(it.querySelector("source")||{}).textContent||"";
+    out.push({sec:src.sec,t:s&&t.endsWith(" - "+s)?t.slice(0,-(s.length+3)):t,src:s||"뉴스",u:(it.querySelector("link")||{}).textContent||"",d:Date.parse((it.querySelector("pubDate")||{}).textContent||"")||0})});
+  d.querySelectorAll("entry").forEach(e=>{const vid=(e.getElementsByTagName("yt:videoId")[0]||{}).textContent||"";const l=e.querySelector("link");
+    out.push({sec:src.sec,t:(e.querySelector("title")||{}).textContent||"",src:src.ch,u:l?l.getAttribute("href"):"https://www.youtube.com/watch?v="+vid,d:Date.parse((e.querySelector("published")||{}).textContent||"")||0,img:vid?"https://i.ytimg.com/vi/"+vid+"/mqdefault.jpg":""})});
+  return out;
+}
+function parseKPA(txt,src){
+  const d=new DOMParser().parseFromString(txt,"text/html"),out=[];
+  d.querySelectorAll(".tpl-forum-list-title a").forEach(a=>{const tr=a.closest("tr");const dt=tr&&tr.querySelector(".tpl-forum-list-date");const ds=dt?dt.textContent.trim().replace(/\./g,"-"):"";
+    out.push({sec:src.sec,t:a.textContent.trim(),src:"대한피클볼협회",u:"https://koreapa.org"+a.getAttribute("href"),d:Date.parse(ds+"T09:00:00+09:00")||0})});
+  return out;
+}
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||null}catch(e){return null}}
+let busy=null;
+function refresh(force){
+  const c=load();if(!force&&c&&Date.now()-c.at<TTL)return Promise.resolve(c);
+  if(busy)return busy;
+  busy=Promise.all(SRC.map(s=>get(s.url).then(t=>s.sec==="kpa"?parseKPA(t,s):parseRSS(t,s)).catch(()=>null))).then(rs=>{
+    busy=null;const okN=rs.filter(Boolean).length;if(!okN)return c||{at:0,items:[],fail:true};
+    const seen=new Set(),items=[];rs.forEach(r=>(r||[]).forEach(x=>{const k=x.t.replace(/\s+/g,"").slice(0,40);if(x.t&&!seen.has(k)){seen.add(k);items.push(x)}}));
+    const data={at:Date.now(),items};try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}return data;});
+  return busy;
+}
+const ago=t=>{if(!t)return"";const m=(Date.now()-t)/6e4;return m<60?Math.max(1,m|0)+"분 전":m<1440?(m/60|0)+"시간 전":m<43200?(m/1440|0)+"일 전":new Date(t).toLocaleDateString("ko-KR")};
+const isNew=x=>x.d>(+localStorage.getItem(SEEN)||0);
+function render(el,data){
+  const N={intl:6,video:8,kr:8,club:6,kpa:6};
+  const bg=t=>{const z=t.replace(/[^0-9a-z가-힣]/gi,"").toLowerCase(),g=new Set();for(let i=0;i<z.length-1;i++)g.add(z.substr(i,2));return g};
+  const sim=(a,b)=>{let n=0;a.forEach(x=>{if(b.has(x))n++});return n/Math.max(1,Math.min(a.size,b.size))};
+  const MATCH=/\bvs\.?\b|final|semi|gold|highlight|match|championship|open|cup|결승|하이라이트/i;
+  const by=s=>{let xs=data.items.filter(x=>x.sec===s);
+    if(s==="kr"||s==="club")xs=xs.filter(x=>!/vietnam|베트남|\.vn$/i.test(x.src));
+    if(s==="video"){xs=xs.filter(x=>!/#shorts/i.test(x.t)).map(x=>Object.assign({},x,{sc:x.d+(MATCH.test(x.t)?5*864e5:0)})).sort((a,b)=>b.sc-a.sc);
+      const per={},o=[];xs.forEach(x=>{per[x.src]=(per[x.src]||0)+1;if(per[x.src]<=3)o.push(x)});return o.slice(0,N[s]).sort((a,b)=>b.d-a.d)}
+    xs.sort((a,b)=>b.d-a.d);const o=[],gs=[];
+    for(const x of xs){const g=bg(x.t);if(gs.some(h=>sim(g,h)>0.55))continue;gs.push(g);o.push(x);if(o.length>=N[s])break}
+    return o};
+  el.innerHTML=`<h2>피클볼 소식</h2><div class="row" style="align-items:center;gap:8px"><button class="btn sm" id="nwR">🔄 새로고침</button><span class="mute" style="font-size:12px">${data.at?"업데이트 "+ago(data.at):"아직 불러오지 못했어요"}${data.fail?" · 인터넷 연결을 확인해 주세요":""}</span></div>
+  ${SEC.map(([k,h])=>{const xs=by(k);return `<div class="card"><h3>${h}</h3>${xs.length?xs.map(x=>`<a class="nw" href="${esc(x.u)}" target="_blank" rel="noopener">${x.img?`<img src="${esc(x.img)}" alt="" loading="lazy">`:""}<span><b>${isNew(x)?'<i class="nwN">N</i> ':""}${esc(x.t)}</b><small class="mute">${esc(x.src)} · ${ago(x.d)}</small></span></a>`).join(""):`<div class="mute">소식이 없어요.</div>`}</div>`}).join("")}
+  <div class="card mute" style="font-size:12px">ℹ️ 뉴스는 Google 뉴스, 영상은 각 공식 유튜브 채널, 공지는 대한피클볼협회 누리집에서 앱을 열 때 자동으로 가져옵니다. 제목과 링크만 보여주며 원문과 영상은 각 사이트에서 열립니다. 생중계는 각 채널의 '라이브' 탭에서 볼 수 있어요. 동호회 현황은 공개된 기사·공지 기준이에요. 개인정보는 보내거나 저장하지 않습니다.</div>`;
+  el.querySelector("#nwR").onclick=()=>{el.querySelector("#nwR").textContent="불러오는 중…";refresh(true).then(d=>render(el,d))};
+}
+function popup(data){
+  const xs=data.items.filter(isNew).sort((a,b)=>b.d-a.d);if(!xs.length)return;
+  if(document.getElementById("nwPop"))return;
+  const top=["kr","intl","video","club","kpa"].map(s=>xs.find(x=>x.sec===s)).filter(Boolean).slice(0,3);
+  const p=document.createElement("div");p.id="nwPop";
+  p.innerHTML=`<div class="nwBox"><h3>🆕 새 피클볼 소식 ${xs.length}건</h3>${top.map(x=>`<div class="nwL">• ${esc(x.t)}</div>`).join("")}<div class="row" style="gap:8px;margin-top:12px"><button class="btn" id="nwGo">소식 보기</button><button class="btn ghost" id="nwX">닫기</button></div></div>`;
+  document.body.appendChild(p);
+  const close=()=>{localStorage.setItem(SEEN,Date.now());p.remove()};
+  p.querySelector("#nwX").onclick=close;p.querySelector("#nwGo").onclick=()=>{close();window.PBgo&&window.PBgo("news")};
+}
+window.PBNews={render:el=>{const c=load();render(el,c||{at:0,items:[]});refresh(false).then(d=>{render(el,d);localStorage.setItem(SEEN,Date.now())})},
+  start:()=>{const first=!localStorage.getItem(SEEN);refresh(false).then(d=>{if(first){localStorage.setItem(SEEN,Date.now()-7*864e5)}popup(d)})},_p:{parseRSS,parseKPA,refresh}};
+})();
+
+</script><script>
+(function(){
+const PB=window.PB;
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const state={learned:{},checks:[],checkSrc:"기본 체크리스트",markers:[],kneeLog:[],history:[]};
+
+/* ---------- shell ---------- */
+const TABS=[["home","홈"],["news","소식"],["rules","규칙"],["terms","용어"],["기본기","기본기"],["중급기","중급기"],["고급기","고급기"],["tactics","실전 전술"],["gear","장비 가이드"],["video","영상 분석"],["mine","내 점검표"]];
+const app=$("#app");
+app.innerHTML=`<header class="top"><h1>🏓 피클볼 마스터 코치</h1><nav class="tabs">${TABS.map(t=>`<button data-t="${t[0]}">${t[1]}</button>`).join("")}</nav></header><main>${TABS.map(t=>`<section class="tab" id="tab-${t[0]}"></section>`).join("")}</main><footer>규칙 출처: USA Pickleball 2026 Official Rulebook·Change Document (usapickleball.org). 자세 수치는 영상 기반 추정치입니다.</footer>`;
+function go(t){document.querySelectorAll("nav.tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));document.querySelectorAll("section.tab").forEach(s=>s.classList.toggle("on",s.id==="tab-"+t));window.scrollTo(0,0);if(t==="home")renderHome();if(t==="mine")renderMine();if(t==="news"&&window.PBNews)PBNews.render($("#tab-news"));}
+window.PBgo=go;
+document.querySelectorAll("nav.tabs button").forEach(b=>b.onclick=()=>go(b.dataset.t));
+
+function exportText(txt,name){
+  try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"text/plain;charset=utf-8"}));a.download=name;document.body.appendChild(a);a.click();a.remove();}catch(e){}
+  return txt;
+}
+function showOut(container,txt){let ta=container.querySelector("textarea.out");if(!ta){ta=document.createElement("textarea");ta.className="out";container.appendChild(ta);}ta.value=txt;ta.select();try{navigator.clipboard&&navigator.clipboard.writeText(txt);}catch(e){}try{document.execCommand("copy");}catch(e){}}
+
+/* ---------- home ---------- */
+function renderHome(){
+  const lv=["기본기","중급기","고급기"].map(k=>{const n=PB.levels[k].length,d=PB.levels[k].filter(x=>state.learned[k+x.n]).length;return `<span class="chip">${k} ${d}/${n}</span>`}).join("");
+  const steps=[["rules","규칙·용어 익히기"],["기본기","기본기"],["중급기","중급기"],["고급기","고급기"],["tactics","실전 전술 "+PB.tactics.length+"개 드릴"],["gear","장비 고르기 (패들·공)"],["video","내 영상 찍어 슬로 분석"],["mine","점검표로 약점 관리"],["news","국내외 대회·영상·동호회 소식"]];
+  $("#tab-home").innerHTML=`<h2>규칙부터 실전 전술, 내 영상 슬로모션 분석까지 한 곳에서.</h2>
+  <div class="chips">${lv}</div>
+  <div class="path">${steps.map((s,i)=>`<div class="card" data-go="${s[0]}"><div class="n">${i+1}</div><div><b>${s[1]}</b></div></div>`).join("")}</div>
+  <div class="card"><h3>📹 촬영 팁</h3><div class="mute">베이스라인 뒤 3~4m, 높이 1.2m, 가로 촬영, 60fps 이상이면 슬로 분석이 훨씬 정확합니다. 10~30초 클립이 가장 보기 좋아요.</div></div>
+  <div class="card mute" style="font-size:12px">ℹ️ 오픈소스 고지: 영상 자세 인식에 Google <b>MediaPipe</b> Pose Landmarker를 사용합니다. Copyright Google LLC, Apache License 2.0 (apache.org/licenses/LICENSE-2.0). 브랜드명은 각 회사의 상표이며 이 앱은 어떤 회사와도 제휴하지 않습니다.</div>`;
+  $("#tab-home").querySelectorAll("[data-go]").forEach(c=>c.onclick=()=>go(c.dataset.go));
+}
+
+/* ---------- court svg ---------- */
+// half-court-ish full court vertical: width 200 (20ft*10), height 440 scaled to 0.6
+function court(cfg){
+  const W=200,H=440,k=70,mid=H/2;
+  let s=`<svg class="court" viewBox="-10 -10 ${W+20} ${H+20}"><rect x="0" y="0" width="${W}" height="${H}" fill="#3c8d6e" stroke="#fff" stroke-width="2"/>
+  <rect x="0" y="${mid-k}" width="${W}" height="${k*2}" fill="#2f7259" stroke="#fff" stroke-width="2"/>
+  <line x1="${W/2}" y1="0" x2="${W/2}" y2="${mid-k}" stroke="#fff" stroke-width="2"/><line x1="${W/2}" y1="${mid+k}" x2="${W/2}" y2="${H}" stroke="#fff" stroke-width="2"/>
+  <line x1="-8" y1="${mid}" x2="${W+8}" y2="${mid}" stroke="#222" stroke-width="4"/>
+  <text x="${W/2}" y="${mid-k/2}" fill="#fff" font-size="12" text-anchor="middle">키친 7ft</text>`;
+  if(cfg){
+    (cfg.us||[]).forEach(p=>s+=`<circle cx="${p[0]}" cy="${p[1]}" r="9" fill="#2b6fd6" stroke="#fff" stroke-width="2"/>`);
+    (cfg.them||[]).forEach(p=>s+=`<circle cx="${p[0]}" cy="${p[1]}" r="9" fill="#e8862a" stroke="#fff" stroke-width="2"/>`);
+    (cfg.arrows||[]).forEach(a=>s+=`<path d="${a}" fill="none" stroke="#ffe14d" stroke-width="3" stroke-dasharray="6 4" marker-end="url(#ah)"/>`);
+    (cfg.zones||[]).forEach(z=>s+=`<rect x="${z[0]}" y="${z[1]}" width="${z[2]}" height="${z[3]}" fill="#ffe14d" opacity=".35"/>`);
+    s+=`<defs><marker id="ah" markerWidth="8" markerHeight="8" refX="5" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#ffe14d"/></marker></defs>`;
+  }else{
+    s+=`<text x="${W/2}" y="${H-8}" fill="#fff" font-size="11" text-anchor="middle">20ft × 44ft</text>`;
+  }
+  return s+`</svg><div class="mute" style="text-align:center">🔵 우리 팀 🟠 상대 ✨ 공 경로</div>`;
+}
+const SVG={
+ serve:{us:[[150,430],[50,430]],them:[[50,425-420+5+10],[150,15]],arrows:["M150,425 Q100,200 55,30"],zones:[[0,0,100,30]]},
+ return:{us:[[60,140]],them:[[150,430],[50,430]],arrows:["M60,20 L60,140"]},
+ third:{us:[[150,420],[50,420]],them:[[50,145],[150,145]],arrows:["M150,415 Q120,240 110,180"],zones:[[0,150,200,70]]},
+ transition:{us:[[150,330],[50,330]],them:[[50,145],[150,145]],arrows:["M150,410 L150,335","M50,410 L50,335"]},
+ middle:{us:[[60,295],[140,295]],them:[[60,145],[140,145]],arrows:["M60,290 L100,150"]},
+ crossdink:{us:[[150,295],[50,295]],them:[[50,145],[150,145]],arrows:["M150,290 Q100,225 55,170"]},
+ speedup:{us:[[60,295],[140,295]],them:[[60,145],[140,145]],arrows:["M60,290 L130,150"]},
+ shadow:{us:[[120,295],[45,295]],them:[[40,145],[110,145]],arrows:["M140,300 L120,300","M65,300 L45,300"]}
+};
+SVG.serve.them=[[50,15],[150,15]];
+
+/* ---------- rules ---------- */
+let qi=0,qscore=0;
+function renderRules(){
+  $("#tab-rules").innerHTML=`<h2>규칙</h2><p class="mute">2026 USA Pickleball 공식 규정 기준 (2027 개정판은 12월 중순 예정)</p>${court(null)}
+  ${PB.rules.map(r=>`<details class="acc"><summary>${esc(r.t)}</summary><div><ul>${r.b.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></details>`).join("")}
+  <h2 style="margin-top:20px">규칙 퀴즈</h2><div class="card" id="quiz"></div>`;
+  drawQuiz();
+}
+function drawQuiz(){
+  const box=$("#quiz");
+  if(qi>=PB.quiz.length){box.innerHTML=`<h3>결과: ${qscore} / ${PB.quiz.length}</h3><p class="mute">${qscore>=8?"실전 투입 가능!":"규칙 카드를 한 번 더 보고 다시 도전해 보세요."}</p><button class="btn" id="qr">다시 풀기</button>`;$("#qr").onclick=()=>{qi=0;qscore=0;drawQuiz()};return;}
+  const q=PB.quiz[qi];
+  box.innerHTML=`<div class="mute">${qi+1} / ${PB.quiz.length}</div><h3>${esc(q.q)}</h3>${q.o.map((o,i)=>`<button class="quizopt" data-i="${i}">${esc(o)}</button>`).join("")}<div id="qe"></div>`;
+  box.querySelectorAll(".quizopt").forEach(b=>b.onclick=()=>{
+    if(box.dataset.ans)return;box.dataset.ans=1;const i=+b.dataset.i;
+    if(i===q.a)qscore++;
+    box.querySelectorAll(".quizopt").forEach((x,j)=>{if(j===q.a)x.classList.add("right");else if(j===i)x.classList.add("wrong")});
+    $("#qe").innerHTML=`<p>${i===q.a?"✅ 정답":"❌ 오답"} — ${esc(q.e)}</p><button class="btn sm" id="qn">다음</button>`;
+    $("#qn").onclick=()=>{qi++;delete box.dataset.ans;drawQuiz()};
+  });
+}
+
+/* ---------- glossary ---------- */
+function renderTerms(){
+  $("#tab-terms").innerHTML=`<h2>용어 사전</h2><input type="search" id="gq" placeholder="용어 검색 (예: 딩크, drop)"><div class="card gl" id="gl" style="margin-top:10px"></div>`;
+  const draw=()=>{const q=$("#gq").value.trim().toLowerCase();$("#gl").innerHTML=PB.glossary.filter(g=>!q||g.join(" ").toLowerCase().includes(q)).map(g=>`<div class="it"><b>${esc(g[0])}</b> <span class="mute">${esc(g[1])}</span><div>${esc(g[2])}</div></div>`).join("")||`<div class="mute">검색 결과 없음</div>`};
+  $("#gq").oninput=draw;draw();
+}
+
+/* ---------- levels ---------- */
+function renderLevel(k){
+  const el=$("#tab-"+k);
+  el.innerHTML=`<h2>${k}</h2>`+PB.levels[k].map((x,i)=>`<div class="card ${state.learned[k+x.n]?"done":""}">
+   <h3>${esc(x.n)}</h3><div class="mute">🎯 ${esc(x.goal)}</div>
+   <div class="lbl">핵심 동작</div><ol class="steps">${x.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>
+   <div class="lbl">흔한 실수</div><ul>${x.mistakes.map(s=>`<li>${esc(s)}</li>`).join("")}</ul>
+   <div class="lbl">드릴</div><div>${esc(x.drill)}</div>
+   <div class="lbl">영상 점검 포인트</div><ul>${x.video.map(s=>`<li>${esc(s)}</li>`).join("")}</ul>
+   <div class="row" style="margin-top:10px"><button class="btn ghost sm" data-l="${i}">${state.learned[k+x.n]?"✓ 익힘":"익힘 표시"}</button><button class="btn sm" data-v="${i}">🎥 영상에서 점검</button></div></div>`).join("");
+  el.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{const x=PB.levels[k][+b.dataset.l];state.learned[k+x.n]=!state.learned[k+x.n];renderLevel(k)});
+  el.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{const x=PB.levels[k][+b.dataset.v];loadChecklist(k+" · "+x.n,x.video.concat(x.mistakes.map(m=>"실수 체크: "+m)))});
+}
+
+/* ---------- tactics ---------- */
+let tCat="전체",tLv="전체";
+function renderTactics(){
+  const el=$("#tab-tactics");
+  const list=PB.tactics.filter(t=>(tCat==="전체"||t.c===tCat)&&(tLv==="전체"||t.lv===tLv));
+  el.innerHTML=`<h2>실전 전술 ${PB.tactics.length}선</h2>
+  <div class="chips">${["전체"].concat(PB.tacticCats).map(c=>`<button class="chip ${c===tCat?"on":""}" data-c="${c}">${c}</button>`).join("")}</div>
+  <div class="chips">${["전체","초","중","고"].map(c=>`<button class="chip ${c===tLv?"on":""}" data-lv="${c}">${c==="전체"?"모든 난이도":c+"급"}</button>`).join("")}</div>
+  ${list.map(t=>`<div class="card"><span class="badge">${esc(t.c)}</span><span class="badge">${t.lv}급</span><h3 style="margin-top:6px">${t.id}. ${esc(t.t)}</h3>
+   ${t.svg?court(SVG[t.svg]):""}
+   <div class="lbl">상황</div><div>${esc(t.s)}</div>
+   <div class="lbl">정답 플레이</div><div>${esc(t.p)}</div>
+   <div class="lbl">이유</div><div>${esc(t.w)}</div>
+   <div class="lbl">피할 것</div><div>${esc(t.x)}</div>
+   <div class="lbl">드릴</div><div>${esc(t.d)}</div>
+   <div class="lbl">영상으로 확인</div><ul>${t.v.map(s=>`<li>${esc(s)}</li>`).join("")}</ul>
+   <button class="btn sm" data-tv="${t.id}">🎥 이 장면 영상에서 점검</button></div>`).join("")||`<div class="mute">해당 조건의 전술이 없어요.</div>`}`;
+  el.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{tCat=b.dataset.c;renderTactics()});
+  el.querySelectorAll("[data-lv]").forEach(b=>b.onclick=()=>{tLv=b.dataset.lv;renderTactics()});
+  el.querySelectorAll("[data-tv]").forEach(b=>b.onclick=()=>{const t=PB.tactics.find(x=>x.id==b.dataset.tv);loadChecklist("전술 "+t.id+" · "+t.t,t.v.concat(["정답 플레이 실행: "+t.p,"피할 것 범했는지: "+t.x]))});
+}
+
+/* ---------- checklist ---------- */
+function loadChecklist(src,items){
+  saveHistory();
+  state.checkSrc=src;state.checks=items.filter(x=>x&&x!=="—").map(x=>({t:x,s:null,note:"",ts:null}));
+  go("video");renderChecklist();
+  $("#cklist").scrollIntoView({behavior:"smooth"});
+}
+function saveHistory(){const done=state.checks.filter(c=>c.s);if(done.length)state.history.push({src:state.checkSrc,items:done.map(c=>({...c}))});}
+function renderChecklist(){
+  const box=$("#cklist");if(!box)return;
+  if(!state.checks.length)state.checks=PB.defaultChecklist.map(x=>({t:x,s:null,note:"",ts:null}));
+  box.innerHTML=`<h3>✅ 체크리스트 <span class="mute">— ${esc(state.checkSrc)}</span></h3>`+state.checks.map((c,i)=>`<div class="ck"><div>${esc(c.t)}</div>
+   <div class="row" style="margin-top:6px">
+    <button data-i="${i}" data-s="ok" class="${c.s==="ok"?"s-ok":""}">✓</button>
+    <button data-i="${i}" data-s="mid" class="${c.s==="mid"?"s-mid":""}">△</button>
+    <button data-i="${i}" data-s="bad" class="${c.s==="bad"?"s-bad":""}">✗</button>
+    <button data-i="${i}" data-ts="1" class="btn ghost sm">⏱ 현재 시간 연결</button>
+    ${c.ts!=null?`<span class="tstamp" data-seek="${c.ts}">${fmt(c.ts)}</span>`:""}
+   </div><input type="text" data-n="${i}" placeholder="메모" value="${esc(c.note)}" style="margin-top:6px"></div>`).join("")+
+   `<div class="row" style="margin-top:10px"><button class="btn ghost sm" id="ckreset">기본 체크리스트로</button></div>`;
+  box.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{const c=state.checks[+b.dataset.i];c.s=c.s===b.dataset.s?null:b.dataset.s;renderChecklist()});
+  box.querySelectorAll("[data-ts]").forEach(b=>b.onclick=()=>{state.checks[+b.dataset.i].ts=vid.currentTime;renderChecklist()});
+  box.querySelectorAll("[data-n]").forEach(inp=>inp.oninput=()=>state.checks[+inp.dataset.n].note=inp.value);
+  box.querySelectorAll("[data-seek]").forEach(s=>s.onclick=()=>{vid.currentTime=+s.dataset.seek});
+  $("#ckreset").onclick=()=>{saveHistory();state.checkSrc="기본 체크리스트";state.checks=[];renderChecklist()};
+}
+
+/* ---------- video ---------- */
+let vid,cv,ctx,fps=30,loopA=null,loopB=null,looping=false,tool=null,color="#ffe14d",shapes=[],cur=null,anglePts=[],pose=null,poseOn=false,hand="R",lastLm=null;
+function fmt(t){const m=Math.floor(t/60),s=(t%60).toFixed(2).padStart(5,"0");return m+":"+s}
+function renderVideo(){
+  $("#tab-video").innerHTML=`<h2>영상 분석실</h2>
+  <div class="card easy"><h3>1️⃣ 무엇을 연습할까요?</h3>
+   <div class="ctl" id="drills">${Object.keys(DRILLS).map((k,i)=>`<button data-dr="${k}" class="${i===0?"on":""}">${DRILLS[k].icon} ${DRILLS[k].name}</button>`).join("")}</div>
+   <div class="mute" id="drDesc"></div>
+   <div class="row" id="calRow" style="margin-top:8px"><button class="btn ghost sm" id="calBtn">📏 코트 기준선 찍기 (선택)</button><span class="mute" id="calInfo">안 찍어도 분석돼요. 찍으면 위치 판단이 정확해져요.</span></div>
+   <h3 style="margin-top:12px">2️⃣ 방법을 고르세요</h3>
+   <div class="bigbtns"><button class="btn big" id="liveBtn">📷 촬영하면서 바로 코칭</button><button class="btn big" id="recBtn">📹 지금 찍고 바로 분석</button><button class="btn big ghost" id="autoBtn">🎞 찍어둔 영상 자동 분석</button></div>
+   <div class="row" style="margin-top:8px"><label class="mute"><input type="checkbox" id="selfie" style="width:auto"> 앞 카메라(셀카)</label><label class="mute"><input type="checkbox" id="voice" checked style="width:auto"> 🔊 음성 안내</label><select id="hand0" style="width:auto"><option value="R">오른손잡이</option><option value="L">왼손잡이</option></select></div>
+   <div class="mute" style="margin-top:6px">휴대폰을 2~3m 떨어진 곳에 세워 전신이 보이게 하세요. 영상은 기기 안에서만 처리되고 어디에도 올라가지 않아요.</div>
+   <input type="file" id="vf" accept="video/*" style="display:none"><input type="file" id="vrec" accept="video/*" capture="environment" style="display:none"></div>
+  <div id="cue" class="cue">3️⃣ 위에서 방법을 누르면 여기에 코칭이 나와요</div>
+  <div class="stage" id="stage"><video id="vid" playsinline muted></video><canvas id="cv"></canvas></div>
+  <div class="card" id="easyRes" style="display:none"></div>
+  <details class="card" id="adv"><summary><b>🛠 고급 도구</b> (느린 재생·프레임·그리기·각도) — 익숙해지면 열어보세요</summary><input type="range" id="scrub" min="0" max="1000" value="0"><div class="row mute"><span id="tm">0:00.00</span><span style="margin-left:auto" id="loopinfo"></span></div>
+  <div class="ctl" id="spd">${[0.1,0.25,0.5,1].map(s=>`<button data-sp="${s}" class="${s===1?"on":""}">${s}x</button>`).join("")}<button id="pp">▶ 재생</button></div>
+  <div class="ctl"><button id="fb">◀ 1프레임</button><button id="ff">1프레임 ▶</button><select id="fps" style="width:auto"><option value="30">30fps</option><option value="60">60fps</option><option value="120">120fps</option></select></div>
+  <div class="ctl"><button id="la">A 지점</button><button id="lb">B 지점</button><button id="ll">🔁 구간반복</button><button id="mk">📍 마커 추가</button></div>
+  <div class="ctl" id="tools"><button data-tool="pen">✏️ 펜</button><button data-tool="line">📏 직선</button><button data-tool="angle">📐 각도</button><button data-tool="circle">⭕ 원</button>
+   <input type="color" id="col" value="#ffe14d" style="width:44px;height:36px;padding:2px"><button id="undo">↶ 되돌리기</button><button id="clr">🗑 지우기</button><button id="snap">📸 스냅샷 저장</button></div>
+  <div class="card"><div class="row"><button class="btn" id="poseBtn">🤖 AI 자세 분석 켜기</button><select id="hand" style="width:auto"><option value="R">오른손잡이</option><option value="L">왼손잡이</option></select></div>
+   <div id="poseMsg" class="mute" style="margin-top:6px">골격을 감지해 무릎·팔꿈치 각도, 상체 기울기, 스탠스 폭을 잽니다. (참고용 추정치)</div>
+   <div class="stats" id="stats" style="margin-top:10px"></div><div id="fbk" style="margin-top:8px"></div></div>
+  <div class="card" id="mklist"><h3>📍 마커</h3><div class="mute">중요한 장면에서 '마커 추가'를 누르세요.</div></div></details>
+  <div class="card" id="cklist"></div>
+  <div class="card"><h3>📹 촬영 가이드</h3><ul><li><b>뒤 베이스라인 정면</b>: 3~4m 뒤, 1.2m 높이 — 포지션·전진·샷 방향</li><li><b>네트 포스트 옆 측면</b>: 무릎 굽힘·접촉점·서브 합법성</li><li><b>대각선 코너</b>: 풋워크와 파트너 간격</li><li>60fps 이상, 가로, 전신과 패들이 화면 안에, 10~30초 클립</li></ul></div>
+  <div class="card mute" style="font-size:12px">ℹ️ 자세 인식: Google MediaPipe Pose Landmarker (Copyright Google LLC, Apache License 2.0). 영상은 기기 안에서만 처리돼요.</div>
+  <div class="card" id="rep"><h3>📝 분석 리포트</h3><button class="btn" id="mkrep">리포트 만들기 (복사 + .txt 저장)</button><div class="mute" style="margin-top:6px">더 자세한 코칭은 이 리포트나 영상을 Hark 채팅에 보내주세요.</div></div>`;
+  vid=$("#vid");cv=$("#cv");ctx=cv.getContext("2d");
+  $("#vf").onchange=e=>{const f=e.target.files[0];if(!f)return;stopLive();vid.srcObject=null;vid.src=URL.createObjectURL(f);vid.load();state.kneeLog=[];if(autoPending){autoPending=false;vid.addEventListener("loadeddata",startAuto,{once:true});}};
+  vid.onloadedmetadata=()=>{fitCanvas();redraw()};
+  window.addEventListener("resize",()=>{fitCanvas();redraw()});
+  vid.ontimeupdate=()=>{$("#tm").textContent=fmt(vid.currentTime)+" / "+fmt(vid.duration||0);if(vid.duration)$("#scrub").value=vid.currentTime/vid.duration*1000;if(looping&&loopA!=null&&loopB!=null&&vid.currentTime>=loopB)vid.currentTime=loopA;};
+  vid.onseeked=()=>{if(poseOn)detect();};
+  $("#scrub").oninput=e=>{if(vid.duration)vid.currentTime=e.target.value/1000*vid.duration};
+  $("#spd").querySelectorAll("[data-sp]").forEach(b=>b.onclick=()=>{vid.playbackRate=+b.dataset.sp;$("#spd").querySelectorAll("[data-sp]").forEach(x=>x.classList.toggle("on",x===b))});
+  $("#pp").onclick=()=>{if(vid.paused){vid.play();$("#pp").textContent="⏸ 일시정지";loopFrame()}else{vid.pause();$("#pp").textContent="▶ 재생"}};
+  vid.onpause=()=>$("#pp").textContent="▶ 재생";
+  $("#fps").onchange=e=>fps=+e.target.value;
+  $("#fb").onclick=()=>{vid.pause();vid.currentTime=Math.max(0,vid.currentTime-1/fps)};
+  $("#ff").onclick=()=>{vid.pause();vid.currentTime=Math.min(vid.duration||0,vid.currentTime+1/fps)};
+  $("#la").onclick=()=>{loopA=vid.currentTime;li()};$("#lb").onclick=()=>{loopB=vid.currentTime;li()};
+  $("#ll").onclick=()=>{looping=!looping;$("#ll").classList.toggle("on",looping);if(looping&&loopA!=null)vid.currentTime=loopA};
+  $("#mk").onclick=()=>{const note=prompt("이 장면 메모 (예: 써드샷 드롭이 높게 뜸)","")||"";state.markers.push({t:vid.currentTime,note});drawMarkers()};
+  $("#tools").querySelectorAll("[data-tool]").forEach(b=>b.onclick=()=>{tool=tool===b.dataset.tool?null:b.dataset.tool;anglePts=[];$("#tools").querySelectorAll("[data-tool]").forEach(x=>x.classList.toggle("on",x.dataset.tool===tool));cv.style.pointerEvents=tool?"auto":"none"});
+  cv.style.pointerEvents="none";
+  $("#col").oninput=e=>color=e.target.value;
+  $("#undo").onclick=()=>{shapes.pop();redraw()};$("#clr").onclick=()=>{shapes=[];anglePts=[];redraw()};
+  $("#snap").onclick=snapshot;
+  $("#hand").onchange=e=>{hand=e.target.value;if(poseOn)detect()};
+  $("#poseBtn").onclick=togglePose;
+  $("#mkrep").onclick=()=>showOut($("#rep"),exportText(buildReport(),"피클볼_분석리포트.txt"));
+  setupDraw();renderChecklist();setupEasy();
+}
+function li(){$("#loopinfo").textContent=(loopA!=null?"A "+fmt(loopA):"")+(loopB!=null?"  B "+fmt(loopB):"")}
+function drawMarkers(){$("#mklist").innerHTML=`<h3>📍 마커</h3>`+(state.markers.length?state.markers.map((m,i)=>`<div class="ck"><span class="tstamp" data-seek="${m.t}">${fmt(m.t)}</span> ${esc(m.note)} <button class="btn ghost sm" data-del="${i}" style="float:right">삭제</button></div>`).join(""):`<div class="mute">마커가 없어요.</div>`);
+  $("#mklist").querySelectorAll("[data-seek]").forEach(s=>s.onclick=()=>{vid.pause();vid.currentTime=+s.dataset.seek});
+  $("#mklist").querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{state.markers.splice(+b.dataset.del,1);drawMarkers()});}
+function fitCanvas(){const r=vid.getBoundingClientRect();cv.width=vid.videoWidth||r.width;cv.height=vid.videoHeight||r.height;}
+function pt(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*cv.width,(e.clientY-r.top)/r.height*cv.height]}
+function setupDraw(){
+  cv.addEventListener("pointerdown",e=>{if(!tool)return;e.preventDefault();const p=pt(e);
+    if(tool==="angle"){anglePts.push(p);if(anglePts.length===3){shapes.push({k:"angle",p:anglePts.slice(),c:color});anglePts=[]}redraw();return}
+    cur={k:tool,p:[p,p],c:color};if(tool==="pen")cur.p=[p];});
+  cv.addEventListener("pointermove",e=>{if(!cur)return;const p=pt(e);if(cur.k==="pen")cur.p.push(p);else cur.p[1]=p;redraw();});
+  window.addEventListener("pointerup",()=>{if(cur){shapes.push(cur);cur=null;redraw()}});
+}
+function ang(a,b,c){const v1=[a[0]-b[0],a[1]-b[1]],v2=[c[0]-b[0],c[1]-b[1]];const d=(v1[0]*v2[0]+v1[1]*v2[1])/(Math.hypot(...v1)*Math.hypot(...v2)||1);return Math.acos(Math.max(-1,Math.min(1,d)))*180/Math.PI}
+function redraw(){
+  if(!ctx)return;ctx.clearRect(0,0,cv.width,cv.height);const lw=Math.max(3,cv.width/250);ctx.lineWidth=lw;ctx.font=`bold ${Math.max(16,cv.width/35)}px sans-serif`;
+  if(poseOn&&lastLm)drawSkeleton(lastLm);
+  if(cLine||(calib&&calib.length)){ctx.save();ctx.setLineDash([lw*3,lw*2]);ctx.strokeStyle="#ffe14d";[cLine?cLine.kY:calib[0],cLine?cLine.bY:null].forEach(y=>{if(y==null)return;ctx.beginPath();ctx.moveTo(0,y*cv.height);ctx.lineTo(cv.width,y*cv.height);ctx.stroke()});ctx.restore()}
+  shapes.concat(cur?[cur]:[]).forEach(s=>{ctx.strokeStyle=s.c;ctx.fillStyle=s.c;ctx.beginPath();
+    if(s.k==="pen"){s.p.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.stroke()}
+    else if(s.k==="line"){ctx.moveTo(...s.p[0]);ctx.lineTo(...s.p[1]);ctx.stroke()}
+    else if(s.k==="circle"){ctx.arc(s.p[0][0],s.p[0][1],Math.hypot(s.p[1][0]-s.p[0][0],s.p[1][1]-s.p[0][1]),0,7);ctx.stroke()}
+    else if(s.k==="angle"){ctx.moveTo(...s.p[0]);ctx.lineTo(...s.p[1]);ctx.lineTo(...s.p[2]);ctx.stroke();ctx.fillText(ang(...s.p).toFixed(0)+"°",s.p[1][0]+10,s.p[1][1]-10)}});
+  anglePts.forEach(q=>{ctx.fillStyle=color;ctx.beginPath();ctx.arc(q[0],q[1],lw*2,0,7);ctx.fill()});
+}
+function snapshot(){const c=document.createElement("canvas");c.width=cv.width;c.height=cv.height;const x=c.getContext("2d");try{x.drawImage(vid,0,0,c.width,c.height)}catch(e){}x.drawImage(cv,0,0);
+  try{const a=document.createElement("a");a.href=c.toDataURL("image/png");a.download="피클볼_"+fmt(vid.currentTime).replace(/[:.]/g,"-")+".png";document.body.appendChild(a);a.click();a.remove()}catch(e){alert("이 화면에서는 저장이 막혀 있어요. 화면 캡처를 이용하세요.")}}
+
+/* ---------- pose ---------- */
+async function loadPose(){if(pose)return true;try{const V=await import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs");const fs=await V.FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");pose=await V.PoseLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:"https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task",delegate:"GPU"},runningMode:"VIDEO",numPoses:4});return true}catch(e){return false}}
+async function togglePose(){
+  if(poseOn){poseOn=false;lastLm=null;$("#poseBtn").textContent="🤖 AI 자세 분석 켜기";redraw();return}
+  if(!pose){$("#poseMsg").textContent="AI 모델 불러오는 중… (처음 한 번 10~20초)";
+    try{const V=await import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs");
+      const fs=await V.FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
+      pose=await V.PoseLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:"https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task",delegate:"GPU"},runningMode:"VIDEO",numPoses:4});
+    }catch(e){$("#poseMsg").textContent="AI 모델을 불러오지 못했어요 (네트워크 확인). 슬로·프레임·각도 도구는 그대로 쓸 수 있어요.";return}}
+  poseOn=true;$("#poseBtn").textContent="🤖 AI 자세 분석 끄기";$("#poseMsg").textContent="골격 표시 중. 일시정지·프레임 이동 때마다 각도를 다시 잽니다. (참고용 추정치)";detect();loopFrame();
+}
+let lastTs=-1,meC=null,meMiss=0;
+/* 여러 사람이 찍혀도 '나'(처음엔 카메라에 가장 가까운 사람)만 계속 따라감 */
+function pickMe(L){if(!L.length){if(++meMiss>45)meC=null;return null}
+  const c=l=>[(l[23].x+l[24].x)/2,(l[23].y+l[24].y)/2],sz=l=>((l[27].y+l[28].y)/2)-((l[11].y+l[12].y)/2);
+  let best=null;if(meC){let bd=1e9;L.forEach(l=>{const q=c(l),d=Math.hypot(q[0]-meC[0],q[1]-meC[1]);if(d<bd){bd=d;best=l}});if(bd>0.25){best=null}}
+  if(!best){if(meC&&meMiss<45){meMiss++;return null}best=L.reduce((a,b)=>sz(b)>sz(a)?b:a)}
+  meMiss=0;meC=c(best);return best}
+function detect(){
+  if(!pose||!vid.videoWidth)return;let ts=live?Math.round(performance.now()):Math.round(vid.currentTime*1000);if(ts<=lastTs)ts=lastTs+1;lastTs=ts;
+  try{const r=pose.detectForVideo(vid,ts);lastLm=pickMe(r.landmarks||[])}catch(e){lastLm=null}
+  redraw();if(easyMode)easyTick();else metrics();
+}
+function loopFrame(){if(live)return;if(vid.paused||vid.ended){if(easyMode&&vid.ended)finishEasy();return}if(poseOn)detect();requestAnimationFrame(loopFrame)}
+const BONES=[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28],[27,31],[28,32]];
+function P(l,i){return[l[i].x*cv.width,l[i].y*cv.height]}
+function drawSkeleton(l){ctx.strokeStyle="#39e6a0";ctx.lineWidth=Math.max(3,cv.width/220);BONES.forEach(b=>{ctx.beginPath();ctx.moveTo(...P(l,b[0]));ctx.lineTo(...P(l,b[1]));ctx.stroke()});ctx.fillStyle="#fff";[11,12,13,14,15,16,23,24,25,26,27,28].forEach(i=>{ctx.beginPath();ctx.arc(...P(l,i),ctx.lineWidth*1.3,0,7);ctx.fill()})}
+function metrics(){
+  const st=$("#stats"),fb=$("#fbk");if(!lastLm){st.innerHTML="";fb.innerHTML=`<span class="fb">사람을 찾지 못했어요. 전신이 보이는 프레임으로 옮겨 보세요.</span>`;return}
+  const l=lastLm;const kL=ang(P(l,23),P(l,25),P(l,27)),kR=ang(P(l,24),P(l,26),P(l,28));
+  const S=hand==="R"?[12,14,16]:[11,13,15];const el=ang(P(l,S[0]),P(l,S[1]),P(l,S[2]));
+  const sm=[(P(l,11)[0]+P(l,12)[0])/2,(P(l,11)[1]+P(l,12)[1])/2],hm=[(P(l,23)[0]+P(l,24)[0])/2,(P(l,23)[1]+P(l,24)[1])/2];
+  const lean=Math.abs(Math.atan2(sm[0]-hm[0],hm[1]-sm[1])*180/Math.PI);
+  const shW=Math.hypot(P(l,11)[0]-P(l,12)[0],P(l,11)[1]-P(l,12)[1])||1;const stance=Math.hypot(P(l,27)[0]-P(l,28)[0],P(l,27)[1]-P(l,28)[1])/shW;
+  const wrist=P(l,S[2]),hipY=hm[1],shY=sm[1];const wristBelowWaist=wrist[1]>hipY;
+  state.kneeLog.push(Math.min(kL,kR));
+  st.innerHTML=`<div class="stat">왼 무릎각<b>${kL.toFixed(0)}°</b></div><div class="stat">오른 무릎각<b>${kR.toFixed(0)}°</b></div><div class="stat">패들팔 팔꿈치<b>${el.toFixed(0)}°</b></div><div class="stat">상체 기울기<b>${lean.toFixed(0)}°</b></div><div class="stat">스탠스/어깨폭<b>${stance.toFixed(2)}배</b></div><div class="stat">패들손 손목<b>${wristBelowWaist?"허리 아래":"허리 위"}</b></div>`;
+  const out=[];
+  if(Math.min(kL,kR)>160)out.push(["무릎이 펴져 있어요, 더 낮게",0]);else out.push(["무릎 굽힘 좋아요",1]);
+  if(stance<1.0)out.push(["발을 더 넓게",0]);
+  if(wrist[1]>shY+(hipY-shY)*0.6&&!wristBelowWaist)out.push(["패들을 가슴 앞으로",0]);
+  if(lean>35)out.push(["허리 말고 무릎으로",0]);
+  out.push(["서브 접촉 프레임이라면: 손목 "+(wristBelowWaist?"허리 아래 ✓":"허리 위 — 발리 서브 폴트 위험"),wristBelowWaist?1:0]);
+  fb.innerHTML=out.map(o=>`<span class="fb ${o[1]?"good":""}">${o[0]}</span>`).join("")+`<div class="mute" style="margin-top:4px">참고용 추정치 · 측면 촬영일수록 정확</div>`;
+}
+
+/* ---------- easy mode: live coach + auto analysis ---------- */
+function calc(l){
+  const kL=ang(P(l,23),P(l,25),P(l,27)),kR=ang(P(l,24),P(l,26),P(l,28)),knee=Math.min(kL,kR);
+  const S=hand==="R"?[12,14,16]:[11,13,15];const el=ang(P(l,S[0]),P(l,S[1]),P(l,S[2]));
+  const sm=[(P(l,11)[0]+P(l,12)[0])/2,(P(l,11)[1]+P(l,12)[1])/2],hm=[(P(l,23)[0]+P(l,24)[0])/2,(P(l,23)[1]+P(l,24)[1])/2];
+  const lean=Math.abs(Math.atan2(sm[0]-hm[0],hm[1]-sm[1])*180/Math.PI);
+  const shW=Math.hypot(P(l,11)[0]-P(l,12)[0],P(l,11)[1]-P(l,12)[1])||1;const stance=Math.hypot(P(l,27)[0]-P(l,28)[0],P(l,27)[1]-P(l,28)[1])/shW;
+  const w=P(l,S[2]);const wristY=(w[1]-sm[1])/((hm[1]-sm[1])||1);/* 0=shoulder,1=hip */
+  const vis=[23,24,25,26,27,28].every(i=>(l[i].visibility==null||l[i].visibility>0.4)&&l[i].y<1.02);
+  const o=P(l,hand==="R"?15:16);const fy=(l[27].y+l[28].y)/2,fx=(l[27].x+l[28].x)/2,bh=Math.max(0.05,fy-(l[11].y+l[12].y)/2);
+  return{knee,el,lean,stance,wristY,vis,wx:w[0]/shW,wy:w[1]/shW,ox:o[0]/shW,oy:o[1]/shW,fy,fx,bh};
+}
+const DRILLS={
+  match:{icon:"🏓",name:"경기 분석",match:true,ck:["써드샷 드롭","키친 라인 발 위치","리셋 시 무릎 굽힘"],desc:"경기 영상에서 공을 치는 순간(기술)과 랠리 중 판단(전술)만 골라 평가해요. 공 줍기·걷기·쉬는 시간은 빨리 넘기고 점수에서 빼요. 여러 명이 찍혀도 카메라에 가장 가까운 선수(나)만 따라가요.",rules:[]},
+  ready:{icon:"🧍",name:"레디 자세",ck:["레디 자세","패들 위치(가슴 앞)"],desc:"키친 라인 앞에서 기다리는 자세. 무릎 살짝 굽히고, 발은 어깨보다 넓게, 패들은 가슴 앞.",
+    rules:[{id:"knee",ok:m=>m.knee<158,bad:"무릎을 조금 더 굽히세요",good:"무릎"},{id:"stance",ok:m=>m.stance>=1.0,bad:"발을 어깨보다 넓게",good:"스탠스"},
+      {id:"paddle",ok:m=>m.wristY>-0.2&&m.wristY<0.8,bad:"패들을 가슴 앞으로 올리세요",good:"패들 위치"},{id:"lean",ok:m=>m.lean<30,bad:"허리 말고 무릎으로 낮추세요",good:"상체"}]},
+  dink:{icon:"🤏",name:"딩크 자세",ck:["딩크 시 손목 고정","리셋 시 무릎 굽힘","키친 라인 발 위치"],desc:"딩크·리셋은 낮게. 무릎을 더 굽히고, 상체는 세우고, 패들은 허리 앞에서 짧게.",
+    rules:[{id:"knee",ok:m=>m.knee<148,bad:"더 낮게! 무릎을 굽히세요",good:"무릎"},{id:"stance",ok:m=>m.stance>=1.15,bad:"발을 더 넓게 벌리세요",good:"스탠스"},
+      {id:"lean",ok:m=>m.lean<28,bad:"허리 숙이지 말고 무릎으로",good:"상체"},{id:"elbow",ok:m=>m.el>95&&m.el<165,bad:"팔을 너무 펴거나 접지 마세요",good:"팔꿈치"}]},
+  serve:{icon:"🎾",name:"서브 동작",ck:["접촉점(몸 앞)","팔로스루 방향"],desc:"서브는 허리 아래에서, 아래에서 위로. 공 맞는 순간 손목이 허리보다 아래인지 봅니다.",
+    rules:[{id:"waist",ok:m=>m.wristY>0.85,bad:"패들손이 허리보다 높아요 (공 맞을 때 허리 아래로)",good:"허리 아래",onlyLow:true},{id:"lean",ok:m=>m.lean<35,bad:"상체를 너무 숙였어요",good:"상체"}]}
+};
+let drill="match",live=false,stream=null,easyMode=false,autoPending=false,tally=null,lastSpoken="",lastSpeakT=0,frameN=0,goodStreak=0;
+function setupEasy(){
+  const desc=()=>{$("#drDesc").textContent=DRILLS[drill].desc;$("#calRow").style.display=DRILLS[drill].match?"flex":"none"};desc();
+  $("#calBtn").onclick=()=>{if(!vid.videoWidth){alert("먼저 '찍어둔 영상 자동 분석'으로 경기 영상을 열고, 끝나거나 멈춘 화면에서 다시 눌러 주세요.");return}
+    vid.pause();calib=[];cv.style.pointerEvents="auto";cueSet("① 내 쪽 키친 라인(논발리존 선)을 화면에서 탭하세요",true);$("#stage").scrollIntoView({behavior:"smooth"})};
+  cv.addEventListener("pointerdown",e=>{if(!calib)return;e.preventDefault();e.stopPropagation();const y=pt(e)[1]/cv.height;calib.push(y);
+    if(calib.length===1)cueSet("② 이제 내 쪽 베이스라인(맨 뒤 선)을 탭하세요",true);
+    else{const kY=calib[0],bY=calib[1];calib=null;cv.style.pointerEvents=tool?"auto":"none";
+      if(bY-kY<0.05){cLine=null;cueSet("베이스라인이 키친 라인보다 아래(가까이)에 있어야 해요. 뒤에서 찍은 영상으로 다시 해주세요",false)}
+      else{cLine={kY,bY};$("#calInfo").textContent="✓ 기준선 설정됨. '다시 하기'를 누르면 위치까지 평가해요.";cueSet("✓ 기준선 저장! 다시 분석하면 위치 판단이 들어가요",true)}redraw()}},true);
+  $("#drills").querySelectorAll("[data-dr]").forEach(b=>b.onclick=()=>{drill=b.dataset.dr;$("#drills").querySelectorAll("[data-dr]").forEach(x=>x.classList.toggle("on",x===b));desc();if(easyMode)resetTally()});
+  $("#hand0").onchange=e=>{hand=e.target.value;$("#hand").value=hand};
+  $("#liveBtn").onclick=()=>live?finishEasy():startLive();
+  $("#autoBtn").onclick=()=>{autoPending=true;$("#vf").click()};
+  $("#recBtn").onclick=()=>{autoPending=true;const r=$("#vrec");r.setAttribute("capture",$("#selfie").checked?"user":"environment");r.click()};
+  $("#vrec").onchange=$("#vf").onchange;
+}
+function resetTally(){meC=null;meMiss=0;tally={frames:0,good:0,rules:{},worst:{},start:Date.now(),series:[],moments:[],ls:{prev:null,base:0.5,lastT:-9,cand:null}};DRILLS[drill].rules.forEach(r=>{tally.rules[r.id]={ok:0,n:0};tally.worst[r.id]=null})}
+function cueSet(txt,good){const c=$("#cue");c.textContent=txt;c.className="cue "+(good?"good":"bad")}
+function speak(t){if(!$("#voice").checked||!window.speechSynthesis)return;const now=Date.now();if(t===lastSpoken&&now-lastSpeakT<6000)return;if(now-lastSpeakT<2500)return;lastSpoken=t;lastSpeakT=now;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="ko-KR";u.rate=1.05;speechSynthesis.speak(u)}catch(e){}}
+async function startLive(){
+  cueSet("카메라와 AI 준비 중… (처음 한 번 10~20초)",true);
+  const fallback=()=>{cueSet("이 화면에선 실시간 카메라가 막혀 있어요. 카메라 앱으로 찍으면 끝나자마자 자동 분석할게요.",false);setTimeout(()=>$("#recBtn").click(),600)};
+  if(!window.isSecureContext||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){fallback();return}
+  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:$("#selfie").checked?"user":"environment",width:{ideal:1280},height:{ideal:720}},audio:false})}
+  catch(e){fallback();return}
+  if(!await loadPose()){stopLive();cueSet("AI 모델을 못 불러왔어요. 인터넷 연결을 확인하세요.",false);return}
+  vid.src="";vid.srcObject=stream;$("#stage").classList.toggle("mirror",$("#selfie").checked);await vid.play().catch(()=>{});
+  fitCanvas();live=true;easyMode=true;poseOn=true;resetTally();$("#liveBtn").textContent="⏹ 그만하고 결과 보기";$("#easyRes").style.display="none";
+  speak(DRILLS[drill].name+" 연습을 시작합니다");$("#stage").scrollIntoView({behavior:"smooth"});liveLoop();
+}
+function liveLoop(){if(!live)return;if(vid.videoWidth&&cv.width!==vid.videoWidth)fitCanvas();detect();requestAnimationFrame(liveLoop)}
+function stopLive(){live=false;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}$("#liveBtn")&&($("#liveBtn").textContent="📷 촬영하면서 바로 코칭");$("#stage")&&$("#stage").classList.remove("mirror")}
+async function startAuto(){
+  cueSet("AI 준비 중…",true);if(!await loadPose()){cueSet("AI 모델을 못 불러왔어요. 인터넷 연결을 확인하세요.",false);return}
+  easyMode=true;poseOn=true;resetTally();$("#easyRes").style.display="none";vid.currentTime=0;vid.playbackRate=0.5;
+  cueSet(DRILLS[drill].match?"🎯 플레이 장면만 골라 분석 중… 쉬는 장면은 빨리 넘겨요":"0.5배속으로 보면서 자동 분석 중… 끝나면 결과가 나와요",true);$("#stage").scrollIntoView({behavior:"smooth"});
+  await vid.play().catch(()=>{});loopFrame();
+}
+function easyTick(){
+  if(!tally)resetTally();
+  if(DRILLS[drill].match){matchTick();return}
+  if(!lastLm){cueSet("사람이 안 보여요. 전신이 화면에 들어오게 해주세요",false);if(live)speak("전신이 보이게 해주세요");return}
+  const m=calc(lastLm);if(!m.vis){cueSet("발까지 보이게 조금 더 뒤로 가세요",false);if(live)speak("발까지 보이게 뒤로 가세요");return}
+  const smp={t:live?performance.now()/1000:vid.currentTime,vt:live?null:vid.currentTime,m,wx:m.wx,wy:m.wy};
+  if(live){liveSwing(smp);if(tally.ls.cand||Date.now()-lastSpeakT<1800)return}else{const L=tally.series[tally.series.length-1];if(!L||smp.t>L.t)tally.series.push(smp)}
+  const D=DRILLS[drill];tally.frames++;let fail=null;
+  D.rules.forEach(r=>{if(r.onlyLow&&m.wristY<0.3)return;const ok=r.ok(m);const t=tally.rules[r.id];t.n++;if(ok)t.ok++;else{if(!fail)fail=r;if(!live&&!tally.worst[r.id])tally.worst[r.id]=vid.currentTime}});
+  if(fail){goodStreak=0;cueSet("👉 "+fail.bad,false);if(live)speak(fail.bad)}
+  else{tally.good++;goodStreak++;cueSet("👍 좋아요! 그대로 유지",true);if(live&&goodStreak===45)speak("좋아요, 그대로 유지하세요")}
+}
+function finishEasy(){
+  if(DRILLS[drill].match){finishMatch();return}
+  const wasLive=live;stopLive();if(!wasLive)vid.pause();easyMode=false;if(!tally||!tally.frames){cueSet("분석할 장면이 없었어요. 전신이 보이게 다시 해보세요",false);return}
+  if(!wasLive)tally.moments=findSwings(tally.series).map(o=>evalMoment(tally.series[o.i],o.peak));const MS=tally.moments;
+  const D=DRILLS[drill];const pct=Math.round(tally.good/tally.frames*100);
+  const rows=D.rules.map(r=>{const t=tally.rules[r.id];const p=t.n?Math.round(t.ok/t.n*100):null;return{r,p,ts:tally.worst[r.id]}}).filter(x=>x.p!=null).sort((a,b)=>a.p-b.p);
+  const grade=pct>=75?"ok":pct>=45?"mid":"bad";const gtxt={ok:"✓ 잘함",mid:"△ 보통",bad:"✗ 고칠 것"}[grade];
+  const fixes=rows.filter(x=>x.p<70).slice(0,2);
+  $("#easyRes").style.display="block";
+  $("#easyRes").innerHTML=`<h3>📊 ${D.icon} ${D.name} 결과</h3><div class="score ${grade}">${pct}점 <span>${gtxt}</span></div>
+   <div class="mute">좋은 자세로 있었던 비율 (참고용 추정치)</div>
+   ${rows.map(x=>`<div class="bar"><span>${x.r.good}</span><i style="width:${x.p}%" class="${x.p>=70?"g":"b"}"></i><b>${x.p}%</b>${x.ts!=null?`<span class="tstamp" data-seek="${x.ts}">${fmt(x.ts)} 보기</span>`:""}</div>`).join("")}
+   ${momentsHTML(MS)}
+   <h3 style="margin-top:10px">다음에 고칠 것</h3>${fixes.length?fixes.map(x=>`<div class="fb">${x.r.bad}</div>`).join(""):`<div class="fb good">특별히 고칠 게 없어요. 다른 연습도 해보세요!</div>`}
+   <div class="row" style="margin-top:10px"><button class="btn" id="toCk">✅ 체크리스트에 반영</button><button class="btn ghost" id="again">🔁 다시 하기</button><button class="btn ghost" id="erep">📝 결과 복사</button></div>`;
+  $("#easyRes").querySelectorAll("[data-seek]").forEach(s=>s.onclick=()=>{vid.pause();poseOn=true;vid.currentTime=+s.dataset.seek;$("#stage").scrollIntoView({behavior:"smooth"})});
+  $("#toCk").onclick=()=>{D.ck.forEach(name=>{const c=state.checks.find(c=>c.t===name);if(c){c.s=grade;c.note=(c.note?c.note+" / ":"")+`${wasLive?"실시간":"자동"} ${pct}점`}});renderChecklist();$("#cklist").scrollIntoView({behavior:"smooth"})};
+  $("#again").onclick=()=>wasLive?startLive():startAuto();
+  const txt=`[피클볼 ${wasLive?"실시간 코칭":"자동 분석"} 결과] ${D.name} ${pct}점 (${gtxt})\n`+rows.map(x=>`- ${x.r.good}: ${x.p}%`).join("\n")+(fixes.length?`\n고칠 것: ${fixes.map(x=>x.r.bad).join(", ")}`:"")+(MS.length?`\n중요 동작 ${MS.length}개 (평균 ${Math.round(MS.reduce((x,y)=>x+y.score,0)/MS.length)}점)\n`+MS.map((x,k)=>`${k+1}. ${x.vt!=null?fmt(x.vt)+" ":""}${x.type} ${x.score}점 — ${x.items.map(r=>(r[1]?"✓":"✗")+r[0]).join(" ")}`).join("\n"):"");
+  MS.forEach((x,k)=>{if(x.vt!=null)state.markers.push({t:x.vt,note:`${k+1}. ${x.type} ${x.score}점 ${x.items.filter(r=>!r[1]).map(r=>"✗"+r[0]).join(" ")}`})});
+  state.markers.push({t:0,note:txt.split("\n")[0]});drawMarkers();
+  $("#erep").onclick=()=>showOut($("#easyRes"),txt);
+  cueSet(`끝! ${pct}점이에요`,pct>=45);speak(`${D.name} ${pct}점입니다`);$("#easyRes").scrollIntoView({behavior:"smooth"});
+}
+
+/* ---------- key moments: swing detection + per-stroke evaluation ---------- */
+function classify(m,peak){
+  if(m.wristY<-0.15)return"오버헤드/스매시";
+  if(m.wristY>0.6)return peak<3.2?"딩크/리셋":"서브·언더핸드 샷";
+  return peak<3.2?"블록/리셋 발리":"드라이브/발리";
+}
+function judge(type,m){
+  const R=[["무릎 굽힘",m.knee<158,"무릎을 더 굽혀 낮게"],["상체 세움",m.lean<32,"허리 말고 무릎으로"],["스탠스",m.stance>=1.0,"발을 어깨보다 넓게"]];
+  if(type.startsWith("서브"))R.push(["허리 아래 접촉",m.wristY>0.85,"공 맞을 때 손이 허리보다 높음 (발리 서브 폴트 위험)"]);
+  if(type.startsWith("딩크"))R.push(["팔 고정",m.el>100&&m.el<170,"팔꿈치 각을 유지하고 어깨로 밀기"],["낮은 자세",m.knee<150,"딩크는 더 낮게"]);
+  if(type.includes("발리"))R.push(["팔 앞으로",m.el>100,"패들을 몸 앞에서 맞히기"]);
+  if(type.startsWith("오버헤드"))R.push(["팔 끝까지",m.el>140,"높은 점에서 팔을 쭉 뻗어 치기"]);
+  const ok=R.filter(r=>r[1]).length;return{score:Math.round(ok/R.length*100),items:R};
+}
+function swingSpeed(a,b){const dt=b.t-a.t;return dt>0?Math.hypot(b.wx-a.wx,b.wy-a.wy)/dt:0}
+function findSwings(ser){
+  if(ser.length<6)return[];const sp=ser.map((s,i)=>i?swingSpeed(ser[i-1],s):0);
+  const sm=sp.map((v,i)=>(sp[Math.max(0,i-1)]+v+sp[Math.min(sp.length-1,i+1)])/3);
+  const sorted=[...sm].sort((a,b)=>a-b),p70=sorted[Math.floor(sorted.length*0.7)]||0,th=Math.max(2.0,p70*1.6);
+  const out=[];for(let i=1;i<sm.length-1;i++){if(sm[i]>=th&&sm[i]>=sm[i-1]&&sm[i]>=sm[i+1]){const last=out[out.length-1];
+    if(last&&ser[i].t-ser[last].t<0.7){if(sm[i]>sm[last])out[out.length-1]=i}else out.push(i)}}
+  return out.map(i=>({i,peak:sm[i]}));
+}
+function evalMoment(s,peak){const type=classify(s.m,peak);const j=judge(type,s.m);return{t:s.t,vt:s.vt,type,score:j.score,items:j.items}}
+function liveSwing(s){
+  const L=tally.ls;const prev=L.prev;L.prev=s;if(!prev)return;const v=swingSpeed(prev,s);
+  if(v>Math.max(2.2,L.base*2.5)&&s.t-L.lastT>0.8){if(!L.cand||v>L.cand.v)L.cand={v,s}}
+  else if(L.cand&&v<L.cand.v*0.5){const mo=evalMoment(L.cand.s,L.cand.v);tally.moments.push(mo);L.lastT=L.cand.s.t;L.cand=null;
+    const bad=mo.items.filter(r=>!r[1]);const n=tally.moments.length;
+    cueSet(`🎯 ${n}번째 ${mo.type} ${mo.score}점`+(bad.length?` · ${bad[0][2]}`:" · 완벽!"),mo.score>=70);
+    lastSpeakT=0;speak(`${n}번, ${mo.score}점. `+(bad.length?bad[0][2]:"좋아요"));}
+  L.base=L.base*0.95+v*0.05;
+}
+function momentsHTML(ms){
+  if(!ms.length)return`<h3 style="margin-top:12px">🎯 중요 동작</h3><div class="mute">스윙 동작을 찾지 못했어요. 패들 손이 화면에 잘 보이게 찍어보세요.</div>`;
+  return`<h3 style="margin-top:12px">🎯 중요 동작 ${ms.length}개 <span class="mute">(스윙 순간 자동 감지·평가)</span></h3>`+ms.map((x,k)=>`<div class="ck moment"><div class="row"><b>${k+1}. ${x.type}</b><span class="score-s ${x.score>=70?"g":"b"}">${x.score}점</span>${x.vt!=null?`<span class="tstamp" data-seek="${x.vt}">${fmt(x.vt)} 장면 보기</span>`:""}</div>
+   <div>${x.items.map(r=>`<span class="fb ${r[1]?"good":""}">${r[1]?"✓ "+r[0]:"✗ "+r[2]}</span>`).join("")}</div></div>`).join("");
+}
+
+/* ---------- match mode: evaluate only shots (technique) and in-rally decisions (tactics) ---------- */
+let cLine=null,calib=null;
+const ZN={kitchen:"키친 앞",mid:"중간 지역",base:"베이스라인"};
+function matchTick(){
+  const t=live?performance.now()/1000:vid.currentTime;
+  const M=tally.mt||(tally.mt={lastAct:t,ff:false,guard:0,skipped:0,ffStart:0,start:t});
+  let busy=false,smp=null;
+  if(lastLm){const m=calc(lastLm);smp={t,vt:live?null:t,m,wx:m.wx,wy:m.wy,ox:m.ox,oy:m.oy,fy:m.fy,fx:m.fx,bh:m.bh,vis:m.vis};
+    const L=tally.series[tally.series.length-1];
+    if(L&&t>L.t){const dt=t-L.t;if(dt<0.6){const ws=swingSpeed(L,smp),fs=Math.hypot(smp.fx-L.fx,smp.fy-L.fy)/(smp.bh||.3)/dt;busy=ws>1.8||(fs>0.6&&m.knee<162)}}
+    if(!L||t>L.t)tally.series.push(smp);}
+  if(live){if(smp)liveSwing(smp);return}
+  if(busy)M.lastAct=t;
+  if(!M.ff&&t>M.guard&&t-M.lastAct>2.0){M.ff=true;M.ffStart=t;vid.playbackRate=3;cueSet("⏩ 쉬는 장면이라 빨리 넘기는 중…",true)}
+  else if(M.ff&&busy){M.ff=false;const back=Math.max(0,t-1.2);M.skipped+=Math.max(0,back-M.ffStart);tally.series=tally.series.filter(s=>s.t<back);
+    vid.currentTime=back;vid.playbackRate=0.5;M.guard=back+2.5;M.lastAct=back+1.2;cueSet("🎯 플레이 장면 분석 중 (0.5배속)",true)}
+}
+function nearS(ser,t){let b=null,bd=1e9;for(const s of ser){const d=Math.abs(s.t-t);if(d<bd){bd=d;b=s}}return bd<0.35?b:null}
+function isShot(ser,o){const s=ser[o.i],p=ser[o.i-1];if(!p)return false;
+  if(s.m.wristY>1.6)return false;                       /* 손이 바닥 근처: 공 줍기 */
+  const dt=s.t-p.t;if(dt<=0)return false;const pad=Math.hypot(s.wx-p.wx,s.wy-p.wy)/dt,off=Math.hypot(s.ox-p.ox,s.oy-p.oy)/dt;
+  if(off>pad*0.9&&s.m.knee>165)return false;            /* 양팔이 같이 흔들리는 걷기 */
+  return true}
+function zoneOf(s){if(!s||!s.vis||!cLine)return null;const f=(cLine.bY-s.fy)/(cLine.bY-cLine.kY);return f>=0.8?"kitchen":f>=0.35?"mid":"base"}
+function advanced(a,b){if(!a||!b||!a.vis||!b.vis)return null;
+  if(cLine){const g=s=>(cLine.bY-s.fy)/(cLine.bY-cLine.kY);return g(b)-g(a)>0.2}
+  return (a.fy-b.fy)/(a.bh||.3)>0.5||b.bh<a.bh*0.87}   /* 뒤에서 찍은 영상 가정 */
+function evalShot(ser,o,k,r,ri){
+  const s=ser[o.i],type=classify(s.m,o.peak),soft=o.peak<3.2,n=k+1;
+  const pre=nearS(ser,s.t-0.45),post=[0.4,0.7,1.0,1.3].map(d=>nearS(ser,s.t+d)).filter(Boolean);
+  const T=[];
+  if(pre)T.push(["준비 동작",pre.m.knee<162&&pre.m.wristY<1.0,"치기 전에 무릎 굽히고 패들 먼저 준비"]);
+  judge(type,s.m).items.forEach(x=>T.push(x));
+  if(post.length)T.push(["레디 복귀",post.some(p=>p.m.knee<160&&p.m.wristY>-0.3&&p.m.wristY<0.9),"치고 나서 바로 레디 자세로 복귀"]);
+  const A=[],z=zoneOf(s);const f0=r.sh[0],iServe=classify(ser[f0.i].m,f0.peak).startsWith("서브");
+  let role=n===1?(type.startsWith("서브")?"서브":"리턴"):n===2&&iServe?"써드샷":`${n}번째 샷`;
+  if(role==="리턴"){const adv=advanced(s,nearS(ser,s.t+2.2));if(adv!=null)A.push(["리턴 후 전진",adv,"리턴 뒤엔 바로 키친 라인까지 올라가기"])}
+  if(role==="써드샷"){A.push(["써드샷 선택",soft,"써드샷은 강타보다 키친에 떨어뜨리는 드롭이 기본"]);const adv=advanced(s,nearS(ser,s.t+1.8));if(adv!=null)A.push(["써드샷 후 전진",adv,"드롭 뒤 한두 걸음씩 키친으로 전진"])}
+  if(z==="mid"&&n>1&&role!=="써드샷")A.push(["중간 지역 판단",soft,"중간 지역에선 강타보다 낮게 리셋하고 전진"]);
+  if(z==="base"&&n>=3)A.push(["랠리 중 위치",false,"랠리 중 베이스라인에 머묾 — 키친으로 올라가기"]);
+  if(n>1&&s.m.wristY>0.75&&!type.startsWith("서브"))A.push(["낮은 공 처리",soft,"허리 아래 낮은 공은 강타 말고 딩크·리셋으로"]);
+  if(n>1&&s.m.wristY<0.15)A.push(["높은 공 공격",!soft,"높게 뜬 공은 펀치·스매시로 마무리"]);
+  if(z==="kitchen"&&cLine&&type.includes("발리")){const f=(cLine.bY-s.fy)/(cLine.bY-cLine.kY);A.push(["키친 발 위치",f<=1.02,"발리할 때 발이 키친 안으로 들어감 (폴트 위험)"])}
+  const sc=a=>a.length?Math.round(a.filter(x=>x[1]).length/a.length*100):null;
+  return{t:s.t,vt:s.vt,type,role,zone:z,rally:ri+1,n,tech:T,tac:A,score:sc(T),tscore:sc(A)};
+}
+function analyzeMatch(ser){
+  const sw=findSwings(ser).filter(o=>isShot(ser,o));const R=[];
+  sw.forEach(o=>{const t=ser[o.i].t,r=R[R.length-1];if(r&&t-r.end<6){r.sh.push(o);r.end=t}else R.push({sh:[o],start:t,end:t})});
+  const shots=[];R.forEach((r,ri)=>r.sh.forEach((o,k)=>shots.push(evalShot(ser,o,k,r,ri))));
+  let rf=0,rg=0;R.forEach(r=>ser.forEach(s=>{if(s.t<r.start-0.3||s.t>r.end+1.2)return;if(r.sh.some(o=>Math.abs(ser[o.i].t-s.t)<0.3))return;rf++;if(s.m.knee<160&&s.m.wristY>-0.3&&s.m.wristY<0.9)rg++}));
+  const avg=a=>a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):null;
+  const play=R.reduce((x,r)=>x+(r.end-r.start)+2.5,0);
+  return{R,shots,tech:avg(shots.map(x=>x.score).filter(v=>v!=null)),tac:avg(shots.map(x=>x.tscore).filter(v=>v!=null)),ready:rf?Math.round(rg/rf*100):null,play};
+}
+function finishMatch(){
+  const wasLive=live;stopLive();if(!wasLive){vid.pause();vid.playbackRate=1}easyMode=false;
+  const ser=tally?tally.series:[];const A=analyzeMatch(ser);const total=wasLive?(ser.length?ser[ser.length-1].t-ser[0].t:0):(vid.duration||0);
+  $("#easyRes").style.display="block";
+  if(!A.shots.length){$("#easyRes").innerHTML=`<h3>🏓 경기 분석</h3><div class="fb">공을 치는 장면을 찾지 못했어요. 패들 든 손과 전신이 보이게, 뒤쪽에서 찍은 영상으로 해보세요.</div>`;cueSet("치는 장면을 못 찾았어요",false);return}
+  const parts=[A.tech,A.tac].filter(v=>v!=null);const tot=A.tac!=null?Math.round(A.tech*0.6+A.tac*0.4):A.tech;
+  const grade=tot>=75?"ok":tot>=50?"mid":"bad",gtxt={ok:"✓ 잘함",mid:"△ 보통",bad:"✗ 고칠 것"}[grade];
+  const miss={};A.shots.forEach(x=>x.tech.concat(x.tac).forEach(r=>{if(!r[1]){miss[r[2]]=(miss[r[2]]||0)+1}}));
+  const fixes=Object.entries(miss).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  const shotRow=(x,k)=>`<div class="ck moment"><div class="row"><b>${k+1}. 랠리${x.rally} · ${x.role} · ${x.type}</b>${x.zone?`<span class="badge">${ZN[x.zone]}</span>`:""}<span class="score-s ${x.score>=70?"g":"b"}">기술 ${x.score}</span>${x.tscore!=null?`<span class="score-s ${x.tscore>=70?"g":"b"}">전술 ${x.tscore}</span>`:""}${x.vt!=null?`<span class="tstamp" data-seek="${Math.max(0,x.vt-0.8)}">${fmt(x.vt)} 장면 보기</span>`:""}</div>
+   <div>${x.tech.concat(x.tac).filter(r=>!r[1]).map(r=>`<span class="fb">✗ ${r[2]}</span>`).join("")}${(()=>{const g=x.tech.concat(x.tac).filter(r=>r[1]).map(r=>r[0]);return g.length?`<span class="fb good">✓ ${g.join(" · ")}</span>`:""})()}</div></div>`;
+  $("#easyRes").innerHTML=`<h3>📊 🏓 경기 분석 결과</h3><div class="score ${grade}">${tot}점 <span>${gtxt}</span></div>
+   <div class="stats"><div class="stat">기술 (치는 순간)<b>${A.tech}점</b></div><div class="stat">전술 판단<b>${A.tac!=null?A.tac+"점":"—"}</b></div><div class="stat">랠리 중 레디 유지<b>${A.ready!=null?A.ready+"%":"—"}</b></div><div class="stat">평가한 샷<b>${A.shots.length}개 / 랠리 ${A.R.length}개</b></div></div>
+   <div class="mute" style="margin-top:6px">플레이 약 ${Math.round(Math.min(A.play,total))}초만 평가하고, 나머지 ${Math.max(0,Math.round(total-A.play))}초(공 줍기·이동·휴식)는 점수에서 뺐어요.${cLine?"":" 코트 기준선을 찍으면 위치 판단(키친·중간·베이스라인)까지 평가해요."} 공의 궤적은 보지 못해 강약·높이는 몸 동작으로 추정한 참고값이에요.</div>
+   <h3 style="margin-top:12px">가장 자주 나온 고칠 점</h3>${fixes.length?fixes.map(f=>`<div class="fb">${f[0]} <b>(${f[1]}번)</b></div>`).join(""):`<div class="fb good">반복되는 실수가 없어요!</div>`}
+   <h3 style="margin-top:12px">🎯 샷별 평가</h3>${A.shots.map(shotRow).join("")}
+   <div class="row" style="margin-top:10px"><button class="btn" id="toCk">✅ 체크리스트에 반영</button><button class="btn ghost" id="again">🔁 다시 하기</button><button class="btn ghost" id="erep">📝 결과 복사</button></div>`;
+  $("#easyRes").querySelectorAll("[data-seek]").forEach(s=>s.onclick=()=>{vid.pause();poseOn=true;vid.currentTime=+s.dataset.seek;$("#stage").scrollIntoView({behavior:"smooth"})});
+  $("#toCk").onclick=()=>{DRILLS.match.ck.forEach(name=>{const c=state.checks.find(c=>c.t===name);if(c){c.s=grade;c.note=(c.note?c.note+" / ":"")+`경기 ${tot}점`}});renderChecklist();$("#cklist").scrollIntoView({behavior:"smooth"})};
+  $("#again").onclick=()=>wasLive?startLive():startAuto();
+  const txt=`[피클볼 경기 분석] 종합 ${tot}점 (${gtxt}) · 기술 ${A.tech} · 전술 ${A.tac??"—"} · 레디 유지 ${A.ready??"—"}%\n평가: 랠리 ${A.R.length}개, 샷 ${A.shots.length}개 (쉬는 장면 제외)\n`+(fixes.length?`고칠 점: ${fixes.map(f=>f[0]+"("+f[1]+")").join(", ")}\n`:"")+A.shots.map((x,k)=>`${k+1}. ${x.vt!=null?fmt(x.vt)+" ":""}랠리${x.rally} ${x.role} ${x.type}${x.zone?" ["+ZN[x.zone]+"]":""} 기술${x.score}${x.tscore!=null?" 전술"+x.tscore:""} — ${x.tech.concat(x.tac).map(r=>(r[1]?"✓":"✗")+r[0]).join(" ")}`).join("\n");
+  A.shots.forEach((x,k)=>{if(x.vt!=null)state.markers.push({t:x.vt,note:`${k+1}. ${x.role} ${x.type} 기술${x.score}${x.tscore!=null?" 전술"+x.tscore:""}`})});drawMarkers();
+  $("#erep").onclick=()=>showOut($("#easyRes"),txt);
+  cueSet(`끝! 샷 ${A.shots.length}개를 평가했어요 · ${tot}점`,tot>=50);speak(`경기 분석 끝. ${tot}점입니다`);$("#easyRes").scrollIntoView({behavior:"smooth"});
+}
+
+/* ---------- report ---------- */
+function buildReport(){
+  const sym={ok:"✓ 잘함",mid:"△ 보통",bad:"✗ 고칠 것"};let r=`[피클볼 영상 분석 리포트]\n체크리스트: ${state.checkSrc}\n\n`;
+  state.checks.forEach(c=>r+=`- ${c.t}: ${c.s?sym[c.s]:"미평가"}${c.ts!=null?" @"+fmt(c.ts):""}${c.note?" — "+c.note:""}\n`);
+  r+=`\n마커 (${state.markers.length})\n`;state.markers.forEach(m=>r+=`- ${fmt(m.t)} ${m.note}\n`);
+  if(state.kneeLog.length){const a=state.kneeLog;r+=`\nAI 자세(추정): 측정 프레임 ${a.length}, 무릎각 최소 ${Math.min(...a).toFixed(0)}°, 평균 ${(a.reduce((x,y)=>x+y,0)/a.length).toFixed(0)}° (160° 이상이면 자세가 높음)\n`;}
+  return r;
+}
+
+/* ---------- mine ---------- */
+let days=3;
+function renderMine(){
+  const all=state.history.flatMap(h=>h.items.map(i=>({...i,src:h.src}))).concat(state.checks.filter(c=>c.s).map(c=>({...c,src:state.checkSrc})));
+  const cnt={ok:0,mid:0,bad:0};all.forEach(a=>cnt[a.s]++);
+  const bad={};all.filter(a=>a.s==="bad"||a.s==="mid").forEach(a=>{const k=a.t;bad[k]=bad[k]||{t:k,src:a.src,n:0};bad[k].n+=a.s==="bad"?2:1});
+  const top=Object.values(bad).sort((a,b)=>b.n-a.n).slice(0,3);
+  $("#tab-mine").innerHTML=`<h2>내 점검표</h2>
+  <div class="stats"><div class="stat">✓ 잘함<b>${cnt.ok}</b></div><div class="stat">△ 보통<b>${cnt.mid}</b></div><div class="stat">✗ 고칠 것<b>${cnt.bad}</b></div><div class="stat">마커<b>${state.markers.length}</b></div></div>
+  <div class="card" style="margin-top:12px"><h3>🔥 약점 TOP 3</h3>${top.length?top.map((t,i)=>`<div class="ck"><b>${i+1}. ${esc(t.t)}</b><div class="mute">${esc(t.src)}</div></div>`).join(""):`<div class="mute">영상 분석 탭에서 ✗/△를 표시하면 여기 약점이 모여요.</div>`}</div>
+  <div class="card"><h3>📅 4주 연습 계획</h3><div class="chips">${[2,3,4].map(d=>`<button class="chip ${d===days?"on":""}" data-d="${d}">주 ${d}회</button>`).join("")}</div><div id="plan"></div>
+  <div class="row" style="margin-top:10px"><button class="btn" id="exp">점검표·계획 내보내기</button></div></div>`;
+  $("#tab-mine").querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{days=+b.dataset.d;renderMine()});
+  const weak=top.length?top.map(t=>t.t):["써드샷 드롭","리셋","크로스 딩크"];
+  const base=["레디·스플릿 스텝","딩크","서브·리턴","발리 블록"],game=["딩크 20구 후 공격 게임","써드샷 상황 게임","9-9 막판 게임","스태킹 연습 게임"];
+  let rows="",txt="[4주 연습 계획]\n";
+  for(let w=1;w<=4;w++)for(let d=1;d<=days;d++){const i=(w-1)*days+d-1;const row=[`${w}주 ${d}일`,`기본기 20분: ${base[i%4]}`,`약점 20분: ${weak[i%weak.length]}`,`실전 20분: ${game[i%4]}`,"영상 리뷰 10분"];rows+=`<tr>${row.map(x=>`<td>${esc(x)}</td>`).join("")}</tr>`;txt+=row.join(" | ")+"\n";}
+  $("#plan").innerHTML=`<table class="plan"><tr><th>날</th><th>기본기</th><th>약점 드릴</th><th>실전</th><th>리뷰</th></tr>${rows}</table>`;
+  $("#exp").onclick=()=>{let t=`[내 점검표]\n✓${cnt.ok} △${cnt.mid} ✗${cnt.bad}\n약점: ${top.map(x=>x.t).join(", ")||"아직 없음"}\n\n`+txt+"\n"+buildReport();showOut($("#tab-mine"),exportText(t,"피클볼_점검표.txt"))};
+}
+
+
+/* ---------- 장비 가이드 ---------- */
+function renderGear(){
+  const G=window.PB_GEAR,el=$("#tab-gear");
+  const li=a=>`<ul>${a.map(x=>`<li>${x}</li>`).join("")}</ul>`;
+  el.innerHTML=`<h2>장비 선택 가이드</h2><p class="mute">패들·공을 입문부터 전문가까지. ${G.updated}</p>
+  <div class="card"><h3>나에게 맞는 패들 찾기</h3>
+   <p class="mute">세 가지만 고르면 추천 사양을 알려 드려요.</p>
+   <div class="chips" id="gq1">${["입문","초중급","중상급","선수급"].map((x,i)=>`<button class="chip" data-v="${i}">${x}</button>`).join("")}</div>
+   <div class="chips" id="gq2">${["컨트롤·실수 줄이기","균형","파워·공격"].map((x,i)=>`<button class="chip" data-v="${i}">${x}</button>`).join("")}</div>
+   <div class="chips" id="gq3">${["팔꿈치·어깨 통증 있음","통증 없음"].map((x,i)=>`<button class="chip" data-v="${i}">${x}</button>`).join("")}</div>
+   <div id="gres" class="mute">레벨, 스타일, 통증 여부를 골라 주세요.</div></div>
+  <h3 style="margin-top:18px">레벨별 구입 가이드</h3>
+  ${G.levels.map(l=>`<div class="card"><h3>${l.lv}</h3><p class="mute">${l.who}</p>
+   <p><b>패들</b> ${l.paddle}</p><p><b>공</b> ${l.ball}</p><p><b>가격대</b> ${l.price} <span class="mute">(추정)</span></p><p class="mute">💡 ${l.tip}</p></div>`).join("")}
+  <h3 style="margin-top:18px">패들 사양 읽는 법</h3>
+  ${G.paddleSpecs.map(s=>`<details class="card"><summary><b>${s.t}</b></summary>${li(s.b)}</details>`).join("")}
+  <h3 style="margin-top:18px">공 고르기</h3>
+  ${G.balls.map(s=>`<details class="card"><summary><b>${s.t}</b></summary>${li(s.b)}</details>`).join("")}
+  <h3 style="margin-top:18px">그 밖의 장비</h3>
+  <div class="card">${G.others.map(o=>`<p><b>${o[0]}</b> ${o[1]}</p>`).join("")}</div>
+  <h3 style="margin-top:18px">주요 브랜드</h3>
+  <div class="card">${G.brands.map(b=>`<p><b>${b.n}</b> ${b.d}</p>`).join("")}</div>
+  <h3 style="margin-top:18px">사기 전 체크</h3><div class="card">${li(G.buyTips)}</div>
+  <p class="mute" style="font-size:12px">${G.notice}</p>`;
+  const sel={};
+  ["gq1","gq2","gq3"].forEach(id=>el.querySelectorAll("#"+id+" .chip").forEach(b=>b.onclick=()=>{
+    el.querySelectorAll("#"+id+" .chip").forEach(x=>x.classList.toggle("on",x===b));sel[id]=+b.dataset.v;rec();}));
+  function rec(){
+    if(sel.gq1==null||sel.gq2==null||sel.gq3==null)return;
+    const lv=sel.gq1,st=sel.gq2,pain=sel.gq3===0;
+    let core=st===2&&lv>=2&&!pain?"13~14mm":"16mm";
+    let w=pain?"가벼움~중간 (약 7.4~7.9oz)":st===2&&lv>=2?"중간~무거움 (약 8.0~8.5oz)":"중간 (약 7.6~8.2oz)";
+    let shape=lv===0||st===0?"표준형·와이드바디":st===2?"롱바디(또는 하이브리드)":"하이브리드";
+    let face=lv===0?"그래파이트·유리섬유 (카본도 OK)":"카본(T700·로우 카본)";
+    let build=lv>=2?"열성형 또는 폼 코어":lv===1?"일반 카본 또는 열성형 엔트리":"일반 압착형";
+    let price=G.levels[lv].price;
+    $("#gres").innerHTML=`<div class="card" style="background:var(--acc2);border-color:var(--acc);margin:8px 0 0">
+     <p><b>코어</b> ${core} · <b>무게</b> ${w}</p><p><b>모양</b> ${shape} · <b>면</b> ${face}</p>
+     <p><b>구조</b> ${build} · <b>예산</b> ${price} (추정)</p>
+     ${pain?'<p class="mute">통증이 있으면 무게보다 진동 완화와 그립 굵기가 먼저예요. 통증이 계속되면 전문의 상담을 권해요.</p>':""}
+     ${lv>=2?'<p class="mute">대회용이면 USA Pickleball 승인 목록에서 모델을 꼭 확인하세요.</p>':""}</div>`;
+  }
+}
+
+/* ---------- init ---------- */
+renderRules();renderTerms();["기본기","중급기","고급기"].forEach(renderLevel);renderTactics();renderGear();renderVideo();renderHome();go("home");if(window.PBNews)setTimeout(PBNews.start,800);
+})();
+
+</script></body></html>
