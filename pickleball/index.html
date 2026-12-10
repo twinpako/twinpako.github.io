@@ -329,7 +329,7 @@ const SRC=[
  {sec:"club",url:G("피클볼 (동호회 OR 클럽 OR 교류전 OR 생활체육) when:30d")},
  {sec:"kpa",url:"https://koreapa.org/%EA%B3%B5%EC%A7%80%EC%82%AC%ED%95%AD"}
 ];
-const SEC0=[["kr","🏆 국내 대회 소식·결과"],["club","👥 동호회 소식"],["intl","🌏 국제대회 소식"],["kpa","📢 대한피클볼협회 공지"],["video","📺 경기 영상·중계"]];
+const SEC0=[["kr","🏆 국내 대회 소식·결과"],["club","👥 동호회 소식"],["kpa","📢 대한피클볼협회 공지"],["intl","🌏 국제대회 소식"],["video","📺 경기 영상·중계"]];
 const EN=()=>window.PBLang&&PBLang.lang==="en";
 const SK=k=>SEC0.find(x=>x[0]===k);
 const SEC=EN()?["intl","video","kr","club","kpa"].map(SK):SEC0;
@@ -391,7 +391,7 @@ function render(el,data){
 function popup(data){
   const xs=data.items.filter(isNew).sort((a,b)=>b.d-a.d);if(!xs.length)return;
   if(document.getElementById("nwPop"))return;
-  const top=(EN()?["intl","video","kr","club","kpa"]:["kr","club","intl","kpa","video"]).map(s=>xs.find(x=>x.sec===s)).filter(Boolean).slice(0,3);
+  const top=(EN()?["intl","video","kr","club","kpa"]:["kr","club","kpa","intl","video"]).map(s=>xs.find(x=>x.sec===s)).filter(Boolean).slice(0,3);
   const p=document.createElement("div");p.id="nwPop";
   p.innerHTML=`<div class="nwBox"><h3>🆕 새 피클볼 소식 ${xs.length}건</h3>${top.map(x=>`<div class="nwL">• ${esc(x.t)}</div>`).join("")}<div class="row" style="gap:8px;margin-top:12px"><button class="btn" id="nwGo">소식 보기</button><button class="btn ghost" id="nwX">닫기</button></div></div>`;
   document.body.appendChild(p);
