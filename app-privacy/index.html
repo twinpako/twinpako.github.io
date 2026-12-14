@@ -68,7 +68,7 @@ td.name{white-space:nowrap;font-weight:600}
 <tr><td class="name">오늘의 건배사</td><td><code>kr.toastcheers</code></td><td class="tags">없음</td><td class="tags">없음 (완전히 기기 안에서 동작)</td></tr>
 <tr><td class="name">수수께끼·유머 백과</td><td><code>kr.humorquiz</code></td><td class="tags">없음</td><td class="tags">없음 (완전히 기기 안에서 동작)</td></tr>
 <tr><td class="name">국보·보물검색기</td><td><code>kr.gugbobomul</code></td><td class="tags">인터넷</td><td class="tags">OpenStreetMap 지도 그림, 지도 라이브러리(unpkg CDN), 문화재청·지자체·소개 글 링크</td></tr>
-<tr><td class="name">화제검색기</td><td><code>kr.hwajegeomsaeggi</code></td><td class="tags">인터넷</td><td class="tags">Google News RSS(공개 CORS 프록시 경유), 기사 원문 링크</td></tr>
+<tr><td class="name">화제어 검색기</td><td><code>kr.hwajegeomsaeggi</code></td><td class="tags">인터넷</td><td class="tags">Google News RSS(공개 CORS 프록시 경유), 기사 원문 링크</td></tr>
 <tr><td class="name">로또 6/45 번호 도우미</td><td><code>kr.lotto645</code></td><td class="tags">인터넷</td><td class="tags">동행복권 공개 당첨번호 · <a href="lotto645/">앱별 안내</a></td></tr>
 <tr><td class="name">요리백과</td><td><code>kr.yoribaekgwa</code></td><td class="tags">인터넷</td><td class="tags">YouTube 영상 링크(누르면 외부로 이동) · <a href="yoribaekgwa/">앱별 안내</a></td></tr>
 </tbody>
@@ -94,7 +94,7 @@ td.name{white-space:nowrap;font-weight:600}
 <li>스페인어 사전: 즐겨찾기, 학습 기록, 화면 설정</li>
 <li>오늘의 건배사·수수께끼·유머 백과: 즐겨찾기, 본 항목 표시, 화면 설정</li>
 <li>국보·보물검색기: 즐겨찾기한 문화재, 본 항목 표시</li>
-<li>화제검색기: 즐겨찾기한 검색어, 읽음 표시</li>
+<li>화제어 검색기: 즐겨찾기한 검색어, 읽음 표시</li>
 <li>로또 6/45 번호 도우미: 고른 번호 조합, 저장한 조합, 화면 설정</li>
 <li>요리백과: 즐겨찾기, 재료 보관·소비기한 기록</li>
 </ul>
@@ -125,7 +125,7 @@ td.name{white-space:nowrap;font-weight:600}
 <h2>4. 인터넷 연결과 제3자 서비스</h2>
 <p>인터넷을 쓰는 앱은 아래 서비스에서 자료를 받아 오며, 이 과정에서 이용자의 IP 주소, 기기·앱 정보 같은 기술 정보가 해당 서비스에 전달될 수 있습니다. 각 서비스의 처리 방침이 적용됩니다. 개발자는 그 내용을 받아 보지 않습니다.</p>
 <ul>
-<li><b>Google News RSS</b> — 스포츠·피클볼 코치의 뉴스/소식, 화제검색기의 실시간 이슈. 앱은 이 RSS를 공개 CORS 프록시(allorigins.win, corsproxy.io, codetabs.com)를 거쳐 받아 오므로, 요청한 뉴스 주소가 그 프록시 서버를 지납니다.</li>
+<li><b>Google News RSS</b> — 스포츠·피클볼 코치의 뉴스/소식, 화제어 검색기의 실시간 이슈. 앱은 이 RSS를 공개 CORS 프록시(allorigins.win, corsproxy.io, codetabs.com)를 거쳐 받아 오므로, 요청한 뉴스 주소가 그 프록시 서버를 지납니다.</li>
 <li><b>YouTube</b>(www.youtube.com, i.ytimg.com) — 영상 목록·썸네일. 영상은 앱 안에서 재생하지 않고, 누르면 YouTube 앱·웹으로 이동합니다.</li>
 <li><b>Google MediaPipe 모델 파일</b>(storage.googleapis.com) — 스포츠·피클볼 코치의 자세 추정, 기타 홈티처의 손·자세 분석, 발음 코치의 얼굴 특징점 분석에 쓰는 모델을 받아 옵니다. 카메라 영상 자체는 전송되지 않고 기기 안에서만 분석됩니다.</li>
 <li><b>화면·지도 라이브러리</b>(cdn.jsdelivr.net, cdnjs.cloudflare.com, unpkg.com) — 앱 화면과 악보 표시, 사진 글자 읽기(OCR)에 쓰는 공개 라이브러리를 받아 옵니다. 말통 통역기의 OCR 언어 데이터는 앱에 들어 있지 않은 언어를 처음 쓸 때만 내려받아 기기에 저장합니다.</li>
@@ -135,7 +135,7 @@ td.name{white-space:nowrap;font-weight:600}
 <li><b>Google Gemini API</b>(generativelanguage.googleapis.com) — 말통 통역기에서 이용자가 설정에 자기 Gemini 키를 직접 넣은 경우에만, 사진·소리가 그 키로 Google Gemini에 전달됩니다. 키를 넣지 않으면 쓰지 않습니다.</li>
 <li><b>동행복권 공개 결과</b>(m.dhlottery.co.kr) — 로또 6/45 번호 도우미가 최신 회차 당첨번호를 받아 옵니다.</li>
 <li><b>OpenStreetMap</b>(tile.openstreetmap.org, www.openstreetmap.org) — 전국 여행 탐사와 국보·보물검색기의 지도 그림. 지도 위에 저작자 표시가 늘 함께 나옵니다.</li>
-<li><b>외부 사이트 링크</b> — 이용자가 누르면 브라우저나 해당 앱으로 이동합니다: 골프장 공식 홈페이지·네이버 예약(골프 코치), 네이버 검색(여행 탐사), 문화재청·지자체·소개 글·기사 원문(국보·보물검색기, 화제검색기), 대한피클볼협회(피클볼 코치), YouTube(요리백과). 이동한 사이트의 방침과 이용 조건이 적용됩니다.</li>
+<li><b>외부 사이트 링크</b> — 이용자가 누르면 브라우저나 해당 앱으로 이동합니다: 골프장 공식 홈페이지·네이버 예약(골프 코치), 네이버 검색(여행 탐사), 문화재청·지자체·소개 글·기사 원문(국보·보물검색기, 화제어 검색기), 대한피클볼협회(피클볼 코치), YouTube(요리백과). 이동한 사이트의 방침과 이용 조건이 적용됩니다.</li>
 <li><b>같은 Wi-Fi 안의 기기</b>(192.168.4.1, crosspoint.local) — Xteink X4 책보내기가 전자책 리더로 파일을 보낼 때입니다. 외부 서버가 아니라 이용자의 책상 위 기기와 주고받는 것입니다.</li>
 </ul>
 <p>완전히 인터넷을 쓰지 않는 앱은 한글맞춤법·표준어사전, 오늘의 건배사, 수수께끼·유머 백과입니다. 이 앱들은 권한을 하나도 요청하지 않고 기기 안의 자료만으로 동작합니다.</p>
