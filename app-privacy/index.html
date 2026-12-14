@@ -3,71 +3,253 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>개인정보처리방침 · 마스터 코치</title>
+<title>개인정보처리방침 · 트윈파코 앱 전체</title>
 <link rel="canonical" href="https://twinpako.github.io/app-privacy/">
-<meta name="description" content="배드민턴·탁구·테니스·골프 마스터 코치와 클래식기타 홈티처 앱의 개인정보처리방침 (한국어·English)">
+<meta name="description" content="트윈파코(김양선)가 만든 모든 앱의 개인정보처리방침 — 스포츠·기타·발음 코치, 사전, 악보, 여행, 검색, 로또 등 21개 앱 (한국어·English)">
 <meta name="robots" content="index,follow">
 <style>
 :root{--ink:#1e1c18;--sub:#5f5a50;--line:#e2dccf;--bg:#f7f4ec;--card:#fffdf8;--accent:#0c6b58}
 @media (prefers-color-scheme:dark){:root{--ink:#ece7dc;--sub:#a4a89f;--line:#2b2f33;--bg:#141618;--card:#1d2023;--accent:#57d6b3}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:Pretendard,system-ui,sans-serif;line-height:1.7;font-size:15px}
-main{max-width:760px;margin:0 auto;padding:28px 20px 64px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Pretendard,system-ui,-apple-system,"Malgun Gothic",sans-serif;line-height:1.7;font-size:15px}
+main{max-width:820px;margin:0 auto;padding:28px 20px 64px}
 h1{font-size:24px;margin:0 0 6px}
-h2{font-size:16px;margin:26px 0 8px;padding-top:14px;border-top:1px solid var(--line)}
+h2{font-size:16px;margin:28px 0 8px;padding-top:14px;border-top:1px solid var(--line)}
 p{margin:8px 0;color:var(--ink)}
-.en{margin-top:44px;padding-top:20px;border-top:2px solid var(--line)}
+.en{margin-top:48px;padding-top:20px;border-top:2px solid var(--line)}
 .date{color:var(--sub);font-size:13px}
 .lang{display:inline-block;margin-bottom:12px;font-size:12px;color:var(--accent);border:1px solid var(--accent);border-radius:999px;padding:2px 10px}
+a{color:var(--accent)}
+code{font-size:12.5px;background:rgba(127,127,127,.14);border-radius:4px;padding:1px 5px;word-break:break-all}
+h3{font-size:14px;margin:18px 0 4px;color:var(--sub);font-weight:600}
+ul{margin:6px 0;padding-left:20px}
+li{margin:5px 0}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:10px 0 4px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:660px;font-size:13px}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{background:rgba(127,127,127,.08);font-weight:600;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.name{white-space:nowrap;font-weight:600}
+.tags{color:var(--sub)}
+.note{color:var(--sub);font-size:13px}
 </style>
 </head>
 <body>
 <main>
 <span class="lang">한국어</span>
 <h1>개인정보처리방침</h1>
-<p class="date">시행일 2026년 12월 12일 · 적용 앱: 배드민턴·탁구·테니스·골프 마스터 코치, 클래식기타 홈티처</p>
-<p>적용 앱: 배드민턴 마스터 코치(kr.badmintoncoach), 탁구 마스터 코치(kr.ttcoach), 테니스 마스터 코치(kr.tenniscoach), 골프 마스터 코치(kr.golfcoach), 클래식기타 홈티처(kr.guitarhometeacher)</p>
+<p class="date">시행일 2026년 12월 14일 · 적용 앱: 아래 21개 앱 전체</p>
+<p>이 페이지는 개발자 트윈파코(김양선)가 만든 앱 전체에 함께 적용되는 개인정보처리방침입니다. 아래 표의 패키지명을 가진 앱이 모두 이 방침을 따릅니다. 앱마다 따로 안내 페이지가 있는 경우 표에서 링크로 알려 드립니다.</p>
+
+<h2>적용 앱과 사용하는 권한</h2>
+<div class="tw">
+<table>
+<thead><tr><th>앱</th><th>패키지명</th><th>요청하는 권한</th><th>인터넷으로 받아 오는 것</th></tr></thead>
+<tbody>
+<tr><td class="name">배드민턴 마스터 코치</td><td><code>kr.badmintoncoach</code></td><td class="tags">카메라 · 마이크 · 인터넷</td><td class="tags">뉴스 RSS(공개 프록시 경유), YouTube 영상 목록·썸네일, Google MediaPipe 모델, 화면 라이브러리</td></tr>
+<tr><td class="name">탁구 마스터 코치</td><td><code>kr.ttcoach</code></td><td class="tags">카메라 · 마이크 · 인터넷</td><td class="tags">위와 같습니다</td></tr>
+<tr><td class="name">테니스 마스터 코치</td><td><code>kr.tenniscoach</code></td><td class="tags">카메라 · 마이크 · 인터넷</td><td class="tags">위와 같습니다</td></tr>
+<tr><td class="name">골프 마스터 코치</td><td><code>kr.golfcoach</code></td><td class="tags">카메라 · 마이크 · 인터넷</td><td class="tags">위와 같고, 골프장 예약 링크(각 골프장 홈페이지·네이버 예약)가 더해집니다</td></tr>
+<tr><td class="name">피클볼 마스터 코치</td><td><code>kr.pbcoach</code></td><td class="tags">카메라 · 인터넷</td><td class="tags">뉴스 RSS(공개 프록시 경유), YouTube 영상 목록·썸네일, Google MediaPipe 모델, 화면 라이브러리, 대한피클볼협회 링크</td></tr>
+<tr><td class="name">클래식기타 홈티처</td><td><code>kr.guitarhometeacher</code></td><td class="tags">카메라 · 마이크 · 오디오 설정 · 저장공간(Android 9 이하) · 인터넷</td><td class="tags">YouTube 영상 목록·썸네일, Google MediaPipe 모델, 화면 라이브러리</td></tr>
+<tr><td class="name">영어 발음 코치</td><td><code>kr.engproncoach</code></td><td class="tags">마이크 · 카메라 · 인터넷</td><td class="tags">기기 음성인식(보통 Google), Google MediaPipe 얼굴 특징점 모델, 화면 라이브러리</td></tr>
+<tr><td class="name">일본어 발음 코치</td><td><code>kr.jpnproncoach</code></td><td class="tags">마이크 · 카메라 · 인터넷</td><td class="tags">위와 같습니다</td></tr>
+<tr><td class="name">중국어 발음 코치</td><td><code>kr.chnproncoach</code></td><td class="tags">마이크 · 카메라 · 인터넷</td><td class="tags">위와 같습니다</td></tr>
+<tr><td class="name">한글 발음 코치</td><td><code>kr.korproncoach</code></td><td class="tags">마이크 · 카메라 · 인터넷</td><td class="tags">위와 같습니다</td></tr>
+<tr><td class="name">악보 서재</td><td><code>kr.scorelibrary</code></td><td class="tags">인터넷 · 화면 켜짐 유지 · 저장공간(Android 9 이하)</td><td class="tags">연주 소리에 쓰는 MIDI 사운드폰트(gleitz.github.io)</td></tr>
+<tr><td class="name">한글맞춤법·표준어사전</td><td><code>kr.hangulspell</code></td><td class="tags">없음</td><td class="tags">없음 (완전히 기기 안에서 동작)</td></tr>
+<tr><td class="name">전국 여행 탐사</td><td><code>kr.yeohaengtamsa</code></td><td class="tags">인터넷</td><td class="tags">OpenStreetMap 지도 그림, 지도 라이브러리(unpkg CDN) · <a href="yeohaengtamsa/">앱별 안내</a></td></tr>
+<tr><td class="name">Xteink X4 책보내기</td><td><code>kr.xteinksender</code></td><td class="tags">인터넷 · 네트워크·Wi-Fi 상태</td><td class="tags">같은 Wi-Fi에 있는 전자책 리더로 파일 전송 (외부 서버 아님)</td></tr>
+<tr><td class="name">스페인어 사전</td><td><code>kr.spanishdict</code></td><td class="tags">카메라 · 인터넷</td><td class="tags">번역(Google 번역 API), 화면 라이브러리. 사진 속 글자 읽기는 기기 안에서 처리</td></tr>
+<tr><td class="name">오늘의 건배사</td><td><code>kr.toastcheers</code></td><td class="tags">없음</td><td class="tags">없음 (완전히 기기 안에서 동작)</td></tr>
+<tr><td class="name">수수께끼·유머 백과</td><td><code>kr.humorquiz</code></td><td class="tags">없음</td><td class="tags">없음 (완전히 기기 안에서 동작)</td></tr>
+<tr><td class="name">국보·보물검색기</td><td><code>kr.gugbobomul</code></td><td class="tags">인터넷</td><td class="tags">OpenStreetMap 지도 그림, 지도 라이브러리(unpkg CDN), 문화재청·지자체·소개 글 링크</td></tr>
+<tr><td class="name">화제검색기</td><td><code>kr.hwajegeomsaeggi</code></td><td class="tags">인터넷</td><td class="tags">Google News RSS(공개 CORS 프록시 경유), 기사 원문 링크</td></tr>
+<tr><td class="name">로또 6/45 번호 도우미</td><td><code>kr.lotto645</code></td><td class="tags">인터넷</td><td class="tags">동행복권 공개 당첨번호 · <a href="lotto645/">앱별 안내</a></td></tr>
+<tr><td class="name">요리백과</td><td><code>kr.yoribaekgwa</code></td><td class="tags">인터넷</td><td class="tags">YouTube 영상 링크(누르면 외부로 이동) · <a href="yoribaekgwa/">앱별 안내</a></td></tr>
+</tbody>
+</table>
+</div>
+<p class="note">표의 권한은 실제 배포한 앱의 설치 정보(AndroidManifest)에서 확인한 내용입니다. 표를 옆으로 밀면 패키지명과 권한을 모두 볼 수 있습니다.</p>
+
 <h2>1. 수집하는 개인정보</h2>
-<p>이 앱들은 회원가입이나 로그인이 없으며, 이름·전화번호·이메일·위치 등 개인정보를 수집하지 않습니다. 개발자는 앱을 통해 어떤 개인정보도 서버로 전송받지 않습니다.</p>
+<p>이 앱들은 회원가입이나 로그인이 없으며, 이름·전화번호·이메일·주소·위치·연락처·사진첩·광고 식별자 등 개인을 식별할 수 있는 정보를 수집하지 않습니다. 개발자는 앱을 통해 어떤 개인정보도 서버로 전송받지 않으며, 개발자의 서버에 이용자 정보가 쌓이는 곳이 없습니다. 앱에는 광고 도구와 이용 분석 도구도 들어 있지 않습니다.</p>
+
 <h2>2. 기기 안에만 저장되는 정보</h2>
-<p>• 학습 진행률, 체크한 항목, 메모, 관심 골프장(⭐), 화면 설정 등은 이용자의 기기 안(앱의 로컬 저장소)에만 저장됩니다.<br>• 이 정보는 개발자나 제3자에게 전송되지 않으며, 앱을 삭제하면 함께 삭제됩니다.<br>• 녹화한 영상과 분석 결과는 기기에서만 처리되고 외부로 업로드되지 않습니다. 앱을 닫거나 녹화를 지우면 사라집니다.<br>• 기기에서 가져온 악보 파일(사진·PDF·Guitar Pro·MusicXML 등)과 편곡 결과도 기기 안에서만 처리되고 외부로 전송되지 않습니다.</p>
-<h2>3. 카메라·마이크 사용</h2>
-<p>영상 분석과 연주 녹화를 위해 카메라와 마이크 권한을 요청할 수 있습니다. 촬영은 이용자가 버튼을 눌렀을 때만 이루어지며, 촬영된 영상은 앱 밖으로 전송되지 않습니다. 조율(튜너)에 마이크를 쓸 때도 소리는 기기 안에서만 분석됩니다. 권한을 허용하지 않아도 나머지 기능은 사용할 수 있습니다.</p>
-<h2>4. 인터넷 연결이 필요한 기능과 제3자 서비스</h2>
-<p>다음 기능은 인터넷에서 자료를 받아 오며, 이 과정에서 이용자의 IP 주소 등 기술적 정보가 해당 서비스에 전달될 수 있습니다. 각 서비스의 처리 방침이 적용됩니다.<br>• 뉴스·소식: Google News RSS<br>• 영상 목록·썸네일: YouTube<br>• 자세 추정 모델: Google MediaPipe 모델 파일(Google Cloud Storage)<br>• 화면 라이브러리: jsDelivr CDN, cdnjs<br>• 골프장 예약 링크: 각 골프장 공식 홈페이지, 네이버 예약<br>이들 서비스에는 개인정보를 보내지 않으며, 개발자는 그 내용을 받아 보지 않습니다.</p>
-<h2>5. 광고·분석 도구</h2>
-<p>이 앱들은 광고를 표시하지 않고, 광고·분석 SDK를 포함하지 않습니다.</p>
+<p>앱을 쓰면서 생기는 기록은 이용자의 기기 안(앱의 로컬 저장소)에만 저장되고, 개발자나 제3자에게 전송되지 않으며, 앱을 삭제하면 함께 삭제됩니다. 앱마다 저장하는 내용은 다음과 같습니다.</p>
+<ul>
+<li>스포츠 코치(배드민턴·탁구·테니스·골프·피클볼): 학습 진행률, 체크한 항목, 메모, 관심 골프장(⭐), 화면 설정</li>
+<li>클래식기타 홈티처: 연습 진행률, 점검표, 튜닝 설정, 내 기록, 가져온 악보와 편곡 결과</li>
+<li>발음 코치: 발음 연습 기록, 오늘의 목표, 연속 달성 일수, 화면 설정</li>
+<li>악보 서재: 서재 목록, 열어 둔 곡, 보기 설정(한 화면에 보이는 쪽 수·확대·반쪽 넘김 등), 연주 모드 설정</li>
+<li>한글맞춤법·표준어사전: 검색 기록, 즐겨찾기, 메모</li>
+<li>전국 여행 탐사: 즐겨찾기한 장소, 다녀온 곳의 추억(날짜·별점·메모), 저장한 여행코스, 언어 설정</li>
+<li>Xteink X4 책보내기: 최근에 보낸 파일 목록, 기기 주소 설정</li>
+<li>스페인어 사전: 즐겨찾기, 학습 기록, 화면 설정</li>
+<li>오늘의 건배사·수수께끼·유머 백과: 즐겨찾기, 본 항목 표시, 화면 설정</li>
+<li>국보·보물검색기: 즐겨찾기한 문화재, 본 항목 표시</li>
+<li>화제검색기: 즐겨찾기한 검색어, 읽음 표시</li>
+<li>로또 6/45 번호 도우미: 고른 번호 조합, 저장한 조합, 화면 설정</li>
+<li>요리백과: 즐겨찾기, 재료 보관·소비기한 기록</li>
+</ul>
+<p>앱이 기기 밖으로 내보내는 것은 이용자가 직접 누른 경우(외부 사이트 링크, 번역 요청, 전자책 전송)뿐이며, 그 밖에 기록이 자동으로 전송되는 일은 없습니다.</p>
+
+<h2>3. 카메라·마이크·저장공간 권한을 쓰는 곳</h2>
+<h3>카메라</h3>
+<p>• 배드민턴·탁구·테니스·골프·피클볼 마스터 코치: 동작을 분석하려고 연습 모습을 녹화할 때 씁니다.<br>
+• 클래식기타 홈티처: 연주 모습 녹화와 '휴대폰 카메라로 찍어 가져오기'에 씁니다.<br>
+• 발음 코치 4종: 입모양을 살펴 발음 평가를 돕는 데 씁니다.<br>
+• 스페인어 사전: 사진 속 글자를 읽어 번역할 때 씁니다.<br>
+촬영은 이용자가 버튼을 눌렀을 때만 이루어지며, 찍은 사진·영상은 기기 밖으로 전송되지 않습니다.</p>
+<h3>마이크</h3>
+<p>• 스포츠 코치·클래식기타 홈티처: 녹화할 때의 소리와 조율(튜너)에 씁니다. 소리는 기기 안에서 분석됩니다.<br>
+• 발음 코치 4종: 따라 말한 소리를 글자로 바꿔 평가합니다. 이때 소리는 <b>기기의 음성인식 서비스(보통 Google)</b>를 거쳐 글자로 바뀌므로, 그 과정에서 소리가 해당 서비스로 전달될 수 있고 인터넷 연결이 필요할 수 있습니다(각 서비스의 처리 방침 적용). 개발자는 녹음 파일을 받아 보지 않으며, 앱은 녹음을 저장하거나 외부로 보내지 않습니다.</p>
+<h3>저장공간 (Android 9 이하만)</h3>
+<p>클래식기타 홈티처와 악보 서재는 Android 9 이하 기기에서 악보·영상 파일을 가져오기 위해 저장공간 권한을 요청합니다. Android 10 이상에서는 시스템 파일 선택기를 쓰므로 이 권한을 요청하지 않습니다. 가져온 파일은 기기 안에서만 처리되고 외부로 전송되지 않습니다.</p>
+<h3>그 밖의 권한</h3>
+<p>• 클래식기타 홈티처의 '오디오 설정 변경': 연주·녹음할 때 소리 크기와 오디오 출력을 알맞게 맞추는 데만 씁니다.<br>
+• 악보 서재의 '화면 켜짐 유지': 연주하는 동안 화면이 꺼지지 않게 하는 데만 씁니다.<br>
+• Xteink X4 책보내기의 '네트워크·Wi-Fi 상태': 전자책 리더와 같은 Wi-Fi에 연결되어 있는지 확인하는 데만 씁니다.<br>
+권한을 허용하지 않아도 그 기능만 쓰지 못할 뿐, 나머지 기능은 그대로 쓸 수 있습니다.</p>
+
+<h2>4. 인터넷 연결과 제3자 서비스</h2>
+<p>인터넷을 쓰는 앱은 아래 서비스에서 자료를 받아 오며, 이 과정에서 이용자의 IP 주소, 기기·앱 정보 같은 기술 정보가 해당 서비스에 전달될 수 있습니다. 각 서비스의 처리 방침이 적용됩니다. 개발자는 그 내용을 받아 보지 않습니다.</p>
+<ul>
+<li><b>Google News RSS</b> — 스포츠·피클볼 코치의 뉴스/소식, 화제검색기의 실시간 이슈. 앱은 이 RSS를 공개 CORS 프록시(allorigins.win, corsproxy.io, codetabs.com)를 거쳐 받아 오므로, 요청한 뉴스 주소가 그 프록시 서버를 지납니다.</li>
+<li><b>YouTube</b>(www.youtube.com, i.ytimg.com) — 영상 목록·썸네일. 영상은 앱 안에서 재생하지 않고, 누르면 YouTube 앱·웹으로 이동합니다.</li>
+<li><b>Google MediaPipe 모델 파일</b>(storage.googleapis.com) — 스포츠·피클볼 코치의 자세 추정, 기타 홈티처의 손·자세 분석, 발음 코치의 얼굴 특징점 분석에 쓰는 모델을 받아 옵니다. 카메라 영상 자체는 전송되지 않고 기기 안에서만 분석됩니다.</li>
+<li><b>화면·지도 라이브러리</b>(cdn.jsdelivr.net, cdnjs.cloudflare.com, unpkg.com) — 앱 화면을 그리는 데 쓰는 공개 라이브러리를 받아 옵니다.</li>
+<li><b>MIDI 사운드폰트</b>(gleitz.github.io) — 악보 서재가 연주 소리를 내려고 피아노 등 악기 음원을 받아 옵니다.</li>
+<li><b>Google 번역 API</b>(translate.googleapis.com) — 스페인어 사전에서 번역을 요청할 때, 입력한 문장이나 사진에서 읽은 글자가 번역을 위해 Google로 전달됩니다. 사진 속 글자를 읽는 OCR은 기기 안에서 처리됩니다.</li>
+<li><b>동행복권 공개 결과</b>(m.dhlottery.co.kr) — 로또 6/45 번호 도우미가 최신 회차 당첨번호를 받아 옵니다.</li>
+<li><b>OpenStreetMap</b>(tile.openstreetmap.org, www.openstreetmap.org) — 전국 여행 탐사와 국보·보물검색기의 지도 그림. 지도 위에 저작자 표시가 늘 함께 나옵니다.</li>
+<li><b>외부 사이트 링크</b> — 이용자가 누르면 브라우저나 해당 앱으로 이동합니다: 골프장 공식 홈페이지·네이버 예약(골프 코치), 네이버 검색(여행 탐사), 문화재청·지자체·소개 글·기사 원문(국보·보물검색기, 화제검색기), 대한피클볼협회(피클볼 코치), YouTube(요리백과). 이동한 사이트의 방침과 이용 조건이 적용됩니다.</li>
+<li><b>같은 Wi-Fi 안의 기기</b>(192.168.4.1, crosspoint.local) — Xteink X4 책보내기가 전자책 리더로 파일을 보낼 때입니다. 외부 서버가 아니라 이용자의 책상 위 기기와 주고받는 것입니다.</li>
+</ul>
+<p>완전히 인터넷을 쓰지 않는 앱은 한글맞춤법·표준어사전, 오늘의 건배사, 수수께끼·유머 백과입니다. 이 앱들은 권한을 하나도 요청하지 않고 기기 안의 자료만으로 동작합니다.</p>
+
+<h2>5. 광고·분석 도구·제3자 제공</h2>
+<p>이 앱들은 광고를 표시하지 않고, 광고·분석 SDK를 포함하지 않습니다. 개발자는 이용자의 개인정보를 수집하지 않으므로 제3자에게 판매하거나 제공하지 않습니다.</p>
+
 <h2>6. 아동의 개인정보</h2>
 <p>이 앱들은 아동을 포함한 어떤 이용자의 개인정보도 수집하지 않습니다.</p>
+
 <h2>7. 이용자의 권리</h2>
-<p>앱을 삭제하면 기기에 저장된 모든 정보가 함께 삭제됩니다. 별도로 개발자에게 삭제를 요청할 정보가 없습니다.</p>
+<p>앱을 삭제하거나 기기 설정에서 앱 데이터를 지우면 기기에 저장된 모든 정보가 함께 삭제됩니다. 개발자가 보관하는 정보가 없으므로 별도로 삭제를 요청할 것이 없습니다. 권한은 기기 설정에서 언제든지 끌 수 있습니다.</p>
+
 <h2>8. 방침의 변경</h2>
-<p>이 방침이 바뀌면 이 페이지에 변경 내용과 시행일을 적습니다.</p>
+<p>이 방침이 바뀌면 이 페이지에 변경 내용과 시행일을 적습니다. 앱이 새 권한이나 새 외부 서비스를 쓰게 되면 그 사실도 여기에 먼저 반영합니다.</p>
+
 <h2>9. 문의</h2>
-<p>이메일: happywish@gmail.com</p>
+<p>이메일: <a href="mailto:happywish@gmail.com">happywish@gmail.com</a><br>개발자: 트윈파코(김양선)</p>
+
 <div class="en">
 <span class="lang">English</span>
 <h1>Privacy Policy</h1>
-<p class="date">Effective date: 12 December 2026</p>
-<p>Applies to: Badminton Master Coach (kr.badmintoncoach), Table Tennis Master Coach (kr.ttcoach), Tennis Master Coach (kr.tenniscoach), Golf Master Coach (kr.golfcoach), Classical Guitar Home Teacher (kr.guitarhometeacher)</p>
+<p class="date">Effective date: 14 December 2026 · Applies to all 21 apps listed below</p>
+<p>This single page is the privacy policy for every app made by Twinpako (Kim Yangseon). Any app with a package name in the table below follows this policy. Where an app has its own page, the table links to it.</p>
+
+<h2>Apps covered and the permissions they use</h2>
+<div class="tw">
+<table>
+<thead><tr><th>App</th><th>Package</th><th>Permissions requested</th><th>Fetched from the internet</th></tr></thead>
+<tbody>
+<tr><td class="name">Badminton Master Coach</td><td><code>kr.badmintoncoach</code></td><td class="tags">Camera · Microphone · Internet</td><td class="tags">News RSS (via a public proxy), YouTube video lists and thumbnails, Google MediaPipe models, UI libraries</td></tr>
+<tr><td class="name">Table Tennis Master Coach</td><td><code>kr.ttcoach</code></td><td class="tags">Camera · Microphone · Internet</td><td class="tags">Same as above</td></tr>
+<tr><td class="name">Tennis Master Coach</td><td><code>kr.tenniscoach</code></td><td class="tags">Camera · Microphone · Internet</td><td class="tags">Same as above</td></tr>
+<tr><td class="name">Golf Master Coach</td><td><code>kr.golfcoach</code></td><td class="tags">Camera · Microphone · Internet</td><td class="tags">Same as above, plus golf course booking links (course websites, Naver Booking)</td></tr>
+<tr><td class="name">Pickleball Master Coach</td><td><code>kr.pbcoach</code></td><td class="tags">Camera · Internet</td><td class="tags">News RSS (via a public proxy), YouTube video lists and thumbnails, Google MediaPipe models, UI libraries, Korea Pickleball Association link</td></tr>
+<tr><td class="name">Classical Guitar Home Teacher</td><td><code>kr.guitarhometeacher</code></td><td class="tags">Camera · Microphone · Audio settings · Storage (Android 9 or lower) · Internet</td><td class="tags">YouTube video lists and thumbnails, Google MediaPipe models, UI libraries</td></tr>
+<tr><td class="name">English Pronunciation Coach</td><td><code>kr.engproncoach</code></td><td class="tags">Microphone · Camera · Internet</td><td class="tags">Device speech recognition (usually Google), Google MediaPipe face-landmark models, UI libraries</td></tr>
+<tr><td class="name">Japanese Pronunciation Coach</td><td><code>kr.jpnproncoach</code></td><td class="tags">Microphone · Camera · Internet</td><td class="tags">Same as above</td></tr>
+<tr><td class="name">Chinese Pronunciation Coach</td><td><code>kr.chnproncoach</code></td><td class="tags">Microphone · Camera · Internet</td><td class="tags">Same as above</td></tr>
+<tr><td class="name">Korean Pronunciation Coach</td><td><code>kr.korproncoach</code></td><td class="tags">Microphone · Camera · Internet</td><td class="tags">Same as above</td></tr>
+<tr><td class="name">Score Library</td><td><code>kr.scorelibrary</code></td><td class="tags">Internet · Keep screen on · Storage (Android 9 or lower)</td><td class="tags">MIDI soundfonts used for playback audio (gleitz.github.io)</td></tr>
+<tr><td class="name">Korean Spelling &amp; Standard Language Dictionary</td><td><code>kr.hangulspell</code></td><td class="tags">None</td><td class="tags">None (runs entirely on the device)</td></tr>
+<tr><td class="name">Korea Travel Explorer</td><td><code>kr.yeohaengtamsa</code></td><td class="tags">Internet</td><td class="tags">OpenStreetMap map tiles, map library (unpkg CDN) · <a href="yeohaengtamsa/">app page</a></td></tr>
+<tr><td class="name">Xteink X4 Book Sender</td><td><code>kr.xteinksender</code></td><td class="tags">Internet · Network and Wi-Fi state</td><td class="tags">Sends files to an e-reader on the same Wi-Fi (not an external server)</td></tr>
+<tr><td class="name">Spanish Dictionary</td><td><code>kr.spanishdict</code></td><td class="tags">Camera · Internet</td><td class="tags">Translation (Google Translate API), UI libraries. Text recognition from photos runs on the device</td></tr>
+<tr><td class="name">Today's Toast</td><td><code>kr.toastcheers</code></td><td class="tags">None</td><td class="tags">None (runs entirely on the device)</td></tr>
+<tr><td class="name">Riddles &amp; Humor Encyclopedia</td><td><code>kr.humorquiz</code></td><td class="tags">None</td><td class="tags">None (runs entirely on the device)</td></tr>
+<tr><td class="name">National Treasures &amp; Treasures Finder</td><td><code>kr.gugbobomul</code></td><td class="tags">Internet</td><td class="tags">OpenStreetMap map tiles, map library (unpkg CDN), links to heritage and local government pages</td></tr>
+<tr><td class="name">Trend Finder</td><td><code>kr.hwajegeomsaeggi</code></td><td class="tags">Internet</td><td class="tags">Google News RSS (via public CORS proxies), links to original articles</td></tr>
+<tr><td class="name">Lotto 6/45 Number Helper</td><td><code>kr.lotto645</code></td><td class="tags">Internet</td><td class="tags">Published winning numbers from Donghaeng Lottery · <a href="lotto645/">app page</a></td></tr>
+<tr><td class="name">Yoribaekgwa (Cookbook)</td><td><code>kr.yoribaekgwa</code></td><td class="tags">Internet</td><td class="tags">YouTube video links (open externally) · <a href="yoribaekgwa/">app page</a></td></tr>
+</tbody>
+</table>
+</div>
+<p class="note">The permissions above were checked against the shipped apps' install information (AndroidManifest). Scroll the table sideways to see every package and permission.</p>
+
 <h2>1. Information we collect</h2>
-<p>These apps have no accounts and no sign-in. We do not collect names, phone numbers, email addresses, location or any other personal information. The developer receives no personal data from the apps.</p>
+<p>These apps have no accounts and no sign-in. They do not collect names, phone numbers, email addresses, addresses, location, contacts, the photo library, advertising identifiers or any other information that identifies you. The developer receives no personal data from the apps, and there is no developer server where user information accumulates. The apps contain no advertising or analytics tools either.</p>
+
 <h2>2. Information stored only on your device</h2>
-<p>• Progress, ticked items, notes, starred golf courses and screen settings are stored only in the app's local storage on your device.<br>• They are not sent to the developer or any third party and are deleted when you uninstall the app.<br>• Recorded videos and analysis results are processed on the device only and never uploaded. They disappear when you close the app or delete the recording.<br>• Score files you import (photos, PDF, Guitar Pro, MusicXML and similar) and arrangements made from them are processed on the device only and never uploaded.</p>
-<h2>3. Camera and microphone</h2>
-<p>Camera and microphone permission may be requested for video analysis and practice recording. Recording starts only when you press the button, and the video never leaves your device. Audio used by the tuner is analysed on the device as well. All other features work if you decline.</p>
-<h2>4. Features that use the internet and third-party services</h2>
-<p>The following fetch material from the internet, and technical information such as your IP address may reach those services under their own policies:<br>• News: Google News RSS<br>• Video lists and thumbnails: YouTube<br>• Pose estimation model: Google MediaPipe model files (Google Cloud Storage)<br>• UI libraries: jsDelivr CDN, cdnjs<br>• Golf booking links: each course's official website, Naver Booking<br>No personal information is sent to these services, and the developer does not receive their content.</p>
-<h2>5. Ads and analytics</h2>
-<p>These apps show no ads and contain no advertising or analytics SDKs.</p>
+<p>Everything you create while using an app is stored only in the app's local storage on your device. It is not sent to the developer or any third party and is deleted when you uninstall the app. What each app keeps:</p>
+<ul>
+<li>Sports coaches (badminton, table tennis, tennis, golf, pickleball): progress, ticked items, notes, starred golf courses, screen settings</li>
+<li>Classical Guitar Home Teacher: practice progress, checklists, tuner settings, your records, imported scores and arrangements</li>
+<li>Pronunciation coaches: practice records, today's goal, streaks, screen settings</li>
+<li>Score Library: your library list, the piece you had open, view settings (pages per screen, zoom, half-page turns), performance mode settings</li>
+<li>Korean Spelling &amp; Standard Language Dictionary: searches, favourites, notes</li>
+<li>Korea Travel Explorer: favourite places, memories of places visited (date, stars, memo), saved trip courses, language setting</li>
+<li>Xteink X4 Book Sender: recently sent files, device address setting</li>
+<li>Spanish Dictionary: favourites, study records, screen settings</li>
+<li>Today's Toast, Riddles &amp; Humor Encyclopedia: favourites, seen items, screen settings</li>
+<li>National Treasures &amp; Treasures Finder: favourite heritage items, seen items</li>
+<li>Trend Finder: favourite keywords, read markers</li>
+<li>Lotto 6/45 Number Helper: picked numbers, saved combinations, screen settings</li>
+<li>Yoribaekgwa: favourites, pantry and expiry records</li>
+</ul>
+<p>The only things an app sends out are the ones you start yourself (opening an external link, requesting a translation, sending a book to your e-reader). Nothing else is transmitted automatically.</p>
+
+<h2>3. Where camera, microphone and storage permissions are used</h2>
+<h3>Camera</h3>
+<p>• Badminton, table tennis, tennis, golf and pickleball coaches: recording your practice so the app can analyse your movement.<br>
+• Classical Guitar Home Teacher: recording your playing, and "take a photo with your phone" import.<br>
+• Pronunciation coaches (4): looking at your mouth shape to help score pronunciation.<br>
+• Spanish Dictionary: reading text in a photo to translate it.<br>
+Capture happens only when you press the button, and the photos and videos never leave your device.</p>
+<h3>Microphone</h3>
+<p>• Sports coaches and Guitar Home Teacher: the sound in recordings and the tuner. Audio is analysed on the device.<br>
+• Pronunciation coaches (4): your repeated speech is turned into text for scoring. That happens through <b>your device's speech recognition service (usually Google)</b>, so the audio may reach that service and a connection may be needed (its own policy applies). The developer never receives your recordings, and the apps neither store nor upload them.</p>
+<h3>Storage (Android 9 or lower only)</h3>
+<p>Classical Guitar Home Teacher and Score Library ask for storage permission on Android 9 or lower to import score and video files. On Android 10 and later they use the system file picker and do not request it. Imported files are processed on the device only and never uploaded.</p>
+<h3>Other permissions</h3>
+<p>• Guitar Home Teacher's "modify audio settings": used only to set volume and audio output sensibly while playing and recording.<br>
+• Score Library's "keep screen on": used only to stop the screen turning off while you perform.<br>
+• Xteink X4 Book Sender's "network and Wi-Fi state": used only to check that you and your e-reader are on the same Wi-Fi.<br>
+Declining a permission only disables that feature; everything else keeps working.</p>
+
+<h2>4. Internet features and third-party services</h2>
+<p>Apps that use the internet fetch material from the services below. Technical information such as your IP address and device/app details may reach those services under their own policies. The developer does not receive their content.</p>
+<ul>
+<li><b>Google News RSS</b> — news in the sports and pickleball coaches, and live issues in Trend Finder. The apps fetch this RSS through public CORS proxies (allorigins.win, corsproxy.io, codetabs.com), so the requested news address passes through those proxy servers.</li>
+<li><b>YouTube</b> (www.youtube.com, i.ytimg.com) — video lists and thumbnails. Videos are not played inside the app; tapping opens the YouTube app or website.</li>
+<li><b>Google MediaPipe model files</b> (storage.googleapis.com) — models for pose estimation in the sports and pickleball coaches, hand/pose analysis in Guitar Home Teacher, and face-landmark analysis in the pronunciation coaches. Camera video itself is not transmitted; it is analysed on the device only.</li>
+<li><b>UI and map libraries</b> (cdn.jsdelivr.net, cdnjs.cloudflare.com, unpkg.com) — public libraries that draw the app's screens.</li>
+<li><b>MIDI soundfonts</b> (gleitz.github.io) — instrument samples Score Library downloads to produce playback audio.</li>
+<li><b>Google Translate API</b> (translate.googleapis.com) — when you ask the Spanish Dictionary to translate, the sentence you entered or the text read from your photo is sent to Google for translation. Text recognition (OCR) from photos runs on the device.</li>
+<li><b>Donghaeng Lottery published results</b> (m.dhlottery.co.kr) — Lotto 6/45 Number Helper fetches the latest winning numbers.</li>
+<li><b>OpenStreetMap</b> (tile.openstreetmap.org, www.openstreetmap.org) — map tiles in Korea Travel Explorer and National Treasures &amp; Treasures Finder, always shown with attribution.</li>
+<li><b>External links</b> — when you tap them, your browser or the relevant app opens: golf course websites and Naver Booking (golf coach), Naver search (travel explorer), heritage, local government, article and blog pages (treasures finder, trend finder), the Korea Pickleball Association (pickleball coach), YouTube (Yoribaekgwa). The destination's own policy and terms apply.</li>
+<li><b>Devices on the same Wi-Fi</b> (192.168.4.1, crosspoint.local) — Xteink X4 Book Sender sending a file to your e-reader. This is not an external server but the device on your own desk.</li>
+</ul>
+<p>Korean Spelling &amp; Standard Language Dictionary, Today's Toast and Riddles &amp; Humor Encyclopedia use no internet at all. They request no permissions and run only on material bundled inside the app.</p>
+
+<h2>5. Ads, analytics and sharing with third parties</h2>
+<p>These apps show no ads and contain no advertising or analytics SDKs. Because the developer collects no personal information, none is sold or provided to third parties.</p>
+
 <h2>6. Children's privacy</h2>
 <p>These apps collect no personal information from anyone, including children.</p>
+
 <h2>7. Your choices</h2>
-<p>Uninstalling the app removes everything stored on your device. There is no information held by the developer to delete.</p>
+<p>Uninstalling an app, or clearing its data in your device settings, deletes everything it stored on your device. The developer holds no information about you, so there is nothing to request deletion of. Permissions can be turned off at any time in your device settings.</p>
+
 <h2>8. Changes</h2>
-<p>If this policy changes, the update and its effective date will be posted on this page.</p>
+<p>If this policy changes, the update and its effective date will be posted on this page. If an app starts using a new permission or a new external service, that is recorded here first.</p>
+
 <h2>9. Contact</h2>
-<p>Email: happywish@gmail.com</p>
+<p>Email: <a href="mailto:happywish@gmail.com">happywish@gmail.com</a><br>Developer: Twinpako (Kim Yangseon)</p>
 </div>
 </main>
 </body>
