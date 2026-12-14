@@ -1,0 +1,994 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="소수정예 20인 플레이스토어 품앗이 — 회원 크레딧과 앱 테스트 인증 진행(12명·14일)을 한눈에 보는 현황판">
+<title>📊 품앗이 현황판 — 소수정예 20인 플레이스토어 품앗이</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%8A%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#f6f5f2; --bg2:#efece6; --card:#ffffff;
+    --line:rgba(18,18,20,.08); --line-strong:rgba(18,18,20,.14);
+    --text:#16181c; --muted:#6f7278; --muted2:#9a9da3;
+    --brand:#2f6f5e; --brand-soft:rgba(47,111,94,.12); --brand-ink:#245a4c;
+    --amber:#b26a00; --amber-soft:rgba(214,140,20,.14);
+    --green:#1f7a4d; --green-soft:rgba(31,122,77,.13);
+    --grey-soft:rgba(18,18,20,.06);
+    --shadow:0 1px 2px rgba(18,18,20,.04), 0 10px 30px -14px rgba(18,18,20,.18);
+    --radius:18px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0f1113; --bg2:#14171a; --card:#191c1f;
+      --line:rgba(255,255,255,.08); --line-strong:rgba(255,255,255,.16);
+      --text:#f2f2ee; --muted:#a4a7ab; --muted2:#74777b;
+      --brand:#7fd0b6; --brand-soft:rgba(127,208,182,.14); --brand-ink:#a7e3ce;
+      --amber:#f0b45c; --amber-soft:rgba(240,180,92,.14);
+      --green:#7fdcae; --green-soft:rgba(127,220,174,.13);
+      --grey-soft:rgba(255,255,255,.07);
+      --shadow:0 1px 2px rgba(0,0,0,.3), 0 18px 40px -20px rgba(0,0,0,.7);
+    }
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--text); font-size:15px; line-height:1.5;
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+    -webkit-text-size-adjust:100%;
+    padding:0 0 calc(40px + env(safe-area-inset-bottom));
+  }
+  a{color:var(--brand-ink);text-decoration:none}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 14px}
+  header.top{padding:calc(18px + env(safe-area-inset-top)) 0 0}
+  .kicker{font-size:12px;letter-spacing:.08em;color:var(--muted2);text-transform:uppercase;font-weight:700}
+  h1{font-size:23px;line-height:1.28;margin:6px 0 4px;letter-spacing:-.02em}
+  .lead{margin:0;color:var(--muted);font-size:13.5px}
+  .top-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  button{font:inherit;color:inherit;cursor:pointer}
+  .btn{
+    display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line-strong);
+    background:var(--card);border-radius:999px;padding:8px 14px;font-size:13.5px;font-weight:650;
+    box-shadow:0 1px 1px rgba(18,18,20,.03);transition:transform .06s ease, background .15s ease;
+  }
+  .btn:active{transform:scale(.98)}
+  .btn.primary{background:var(--brand);border-color:transparent;color:#fff}
+  @media (prefers-color-scheme: dark){ .btn.primary{color:#08201a} }
+  .btn[aria-pressed="true"]{background:var(--brand-soft);border-color:var(--brand);color:var(--brand-ink)}
+  .btn.small{padding:5px 10px;font-size:12.5px}
+  .btn.linkish{background:transparent;border-color:transparent;box-shadow:none;padding:4px 6px;text-decoration:underline;text-underline-offset:3px;color:var(--brand-ink)}
+
+  /* 요약 */
+  .summary{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .stat{background:var(--grey-soft);border-radius:14px;padding:11px 12px}
+  .stat .k{font-size:11.5px;color:var(--muted);font-weight:700;letter-spacing:.02em}
+  .stat .v{font-size:20px;font-weight:800;letter-spacing:-.02em;margin-top:2px;line-height:1.2}
+  .stat .v small{font-size:12px;font-weight:700;color:var(--muted)}
+  .cap-bar{margin-top:12px;height:8px;border-radius:999px;background:var(--grey-soft);overflow:hidden}
+  .cap-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--brand),#4fa88c)}
+  .cap-note{font-size:12px;color:var(--muted);margin-top:6px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:13px;padding-top:13px;border-top:1px dashed var(--line-strong)}
+  .chip{font-size:12px;font-weight:650;border-radius:999px;padding:5px 10px;background:var(--brand-soft);color:var(--brand-ink);border:1px solid transparent}
+  .chip.warn{background:var(--amber-soft);color:var(--amber)}
+  .chip.dark{background:var(--grey-soft);color:var(--muted)}
+
+  /* 툴바 */
+  .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:18px 0 10px}
+  .search{flex:1 1 220px;display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line-strong);border-radius:999px;padding:8px 14px}
+  .search input{flex:1;border:0;background:transparent;outline:none;font:inherit;color:var(--text);min-width:0}
+  .filters{display:flex;flex-wrap:wrap;gap:6px}
+  .filters .btn{padding:7px 12px}
+
+  /* 표 */
+  .board{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  thead th{
+    text-align:left;font-size:11.5px;letter-spacing:.03em;color:var(--muted);font-weight:750;
+    padding:11px 12px;border-bottom:1px solid var(--line);background:var(--bg2);white-space:nowrap;
+  }
+  tbody td{padding:12px;border-bottom:1px solid var(--line);vertical-align:middle}
+  tbody tr.row:last-child td{border-bottom:0}
+  tbody tr.row:hover{background:var(--grey-soft)}
+  .nick{font-weight:750;font-size:14px}
+  .role{display:inline-block;margin-left:6px;font-size:10.5px;font-weight:750;color:var(--brand-ink);background:var(--brand-soft);border-radius:6px;padding:1px 6px;vertical-align:1px}
+  .sub{display:block;font-size:11.5px;color:var(--muted2);margin-top:3px}
+  .credit{font-weight:800;font-variant-numeric:tabular-nums}
+  .credit small{font-weight:700;color:var(--muted);font-size:11px}
+  .app-name{font-weight:650}
+  .app-links{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+  .mini-btn{font-size:11.5px;font-weight:700;border-radius:8px;padding:3px 8px;border:1px solid var(--line-strong);background:var(--bg2);color:var(--text);white-space:nowrap}
+  .mini-btn.off{opacity:.42;pointer-events:none}
+  .bar-wrap{min-width:104px}
+  .bar{height:7px;border-radius:999px;background:var(--grey-soft);overflow:hidden;margin-bottom:4px}
+  .bar i{display:block;height:100%;border-radius:999px;background:var(--amber);transition:width .25s ease}
+  .bar i.full{background:var(--green)}
+  .bar-num{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;font-weight:650}
+  .vbtn{background:transparent;border:0;padding:0;text-align:left;width:100%;border-radius:10px}
+  .vbtn:hover .bar-num{color:var(--brand-ink)}
+  .badge{display:inline-block;font-size:11.5px;font-weight:750;border-radius:999px;padding:4px 9px;white-space:nowrap}
+  .badge.waiting{background:var(--grey-soft);color:var(--muted)}
+  .badge.testing{background:var(--amber-soft);color:var(--amber)}
+  .badge.done{background:var(--green-soft);color:var(--green)}
+  .detail td{background:var(--bg2);padding:0;border-bottom:1px solid var(--line)}
+  .detail-inner{padding:12px 14px}
+  .detail h4{margin:0 0 8px;font-size:12px;color:var(--muted);font-weight:750}
+  .vlist{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+  .vlist li{font-size:12px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px 9px;display:flex;align-items:center;gap:4px}
+  .vlist li button{border:0;background:transparent;color:var(--muted2);font-size:13px;padding:0 2px;line-height:1}
+  .empty-note{font-size:12px;color:var(--muted2)}
+  .empty{padding:34px 16px;text-align:center;color:var(--muted);font-size:13.5px}
+
+  /* 카드 뷰 */
+  .cards{display:none;padding:10px}
+  .mcard{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:9px;background:var(--card)}
+  .mcard .head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+  .mcard .credit-pill{font-size:11.5px;font-weight:800;background:var(--brand-soft);color:var(--brand-ink);border-radius:999px;padding:3px 9px;white-space:nowrap}
+  .mcard .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:11px}
+  .mcard .lbl{font-size:11px;color:var(--muted2);font-weight:700;margin-bottom:3px}
+
+  @media (max-width:719px){
+    table{display:none}
+    .cards{display:block}
+    .stats{grid-template-columns:1fr 1fr}
+    .stat:first-child{grid-column:1 / -1}
+    h1{font-size:20px}
+  }
+
+  /* 샘플 / 드래프트 배너 */
+  .banner{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;border-radius:14px;padding:11px 13px;font-size:12.5px;margin-top:14px;border:1px dashed var(--amber);background:var(--amber-soft);color:var(--amber)}
+  .banner.grey{border-color:var(--line-strong);background:var(--grey-soft);color:var(--muted)}
+  .banner strong{font-weight:800}
+  .banner .btn{background:var(--card)}
+
+  /* 관리 패널 */
+  .panel{margin-top:18px;background:var(--card);border:1px solid var(--line-strong);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px}
+  .panel > header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px}
+  .panel h2{font-size:16px;margin:0}
+  .panel .hint{font-size:12px;color:var(--muted);margin:6px 0 14px;line-height:1.55}
+  .agrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+  .box{border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--bg)}
+  .box h3{margin:0 0 10px;font-size:13px}
+  .box h3 span{font-weight:650;color:var(--muted);font-size:11.5px}
+  .field{margin-bottom:9px}
+  .field label{display:block;font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:4px}
+  .field input,.field select{
+    width:100%;font:inherit;font-size:13.5px;padding:8px 10px;border-radius:10px;
+    border:1px solid var(--line-strong);background:var(--card);color:var(--text);outline:none;
+  }
+  .field input:focus,.field select:focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+  .field.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .field.row2 > div{min-width:0}
+  .box .btn{width:100%;justify-content:center;margin-top:2px}
+  .daytable{width:100%;font-size:12.5px;border-collapse:collapse}
+  .daytable th{font-size:11px;color:var(--muted);text-align:left;padding:4px 4px;font-weight:700}
+  .daytable td{padding:3px 4px;border:0}
+  .daytable input{width:100%;min-width:54px;font:inherit;font-size:12.5px;padding:5px 6px;border-radius:8px;border:1px solid var(--line-strong);background:var(--card);color:var(--text)}
+  .export-list{display:flex;flex-direction:column;gap:7px}
+  .export-list .btn{margin:0}
+  .export-list small{font-size:11.5px;color:var(--muted2);line-height:1.45}
+
+  /* 토스트 */
+  #toast{
+    position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,24px);
+    background:#16181c;color:#fff;font-size:13px;font-weight:650;padding:10px 16px;border-radius:999px;
+    opacity:0;pointer-events:none;transition:opacity .18s ease, transform .18s ease;z-index:50;max-width:calc(100vw - 28px);text-align:center;
+    box-shadow:0 12px 30px -12px rgba(0,0,0,.6);
+  }
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+  #toast.warn{background:#8a3b00}
+
+  footer{margin-top:24px;color:var(--muted2);font-size:12px;text-align:center;line-height:1.7}
+  footer a{color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="kicker">Play Store Test Pool · 20</div>
+    <h1>📊 품앗이 현황판</h1>
+    <p class="lead">소수정예 20인 플레이스토어 품앗이 · 테스터 <strong>12명 이상</strong> · <strong>14일 연속</strong> 유지가 목표입니다.</p>
+    <div class="top-actions">
+      <button class="btn" id="btnAdmin" aria-expanded="false" aria-controls="admin">⚙️ 방장 관리</button>
+      <button class="btn" id="btnSample" aria-pressed="false">🧪 샘플 데이터 미리보기</button>
+      <a class="btn" href="https://groups.google.com/g/app-pumasi-20" target="_blank" rel="noopener">👥 구글 그룹스</a>
+    </div>
+  </header>
+
+  <div id="sampleBanner" class="banner" hidden>
+    <span><strong>샘플 미리보기</strong> — 실제 회원 데이터가 아닙니다. 20명이 모여 모두 앱을 등록했을 때 화면이 어떻게 보이는지 보여 주는 예시입니다.</span>
+  </div>
+  <div id="draftBanner" class="banner grey" hidden>
+    <span><strong>이 브라우저에 저장된 편집 내용</strong>을 보고 있습니다. 서버의 data.json과 다를 수 있습니다.</span>
+    <button class="btn small" id="btnRevert">서버 데이터로 되돌리기</button>
+  </div>
+
+  <section class="summary" aria-label="요약">
+    <div class="stats">
+      <div class="stat">
+        <div class="k">현재 인원</div>
+        <div class="v" id="sMembers">–</div>
+        <div class="cap-bar"><i id="sCapBar" style="width:0%"></i></div>
+      </div>
+      <div class="stat">
+        <div class="k">등록 앱</div>
+        <div class="v" id="sApps">–</div>
+      </div>
+      <div class="stat">
+        <div class="k">평균 인증자</div>
+        <div class="v" id="sAvg">–</div>
+      </div>
+    </div>
+    <div class="cap-note" id="sNote">–</div>
+    <div class="chips" aria-label="핵심 규칙">
+      <span class="chip">1점 시작</span>
+      <span class="chip">인증 댓글 +1</span>
+      <span class="chip">앱 등록 −1</span>
+      <span class="chip warn">거짓 댓글 즉시 퇴출</span>
+      <span class="chip dark">그룹스 이메일 비공개</span>
+    </div>
+  </section>
+
+  <div class="toolbar">
+    <div class="search">
+      <span aria-hidden="true">🔍</span>
+      <input id="q" type="search" placeholder="닉네임·앱 이름 검색" aria-label="닉네임 또는 앱 이름 검색">
+    </div>
+    <div class="filters" role="group" aria-label="상태 필터">
+      <button class="btn small" data-filter="all" aria-pressed="true">전체</button>
+      <button class="btn small" data-filter="waiting" aria-pressed="false">모집대기</button>
+      <button class="btn small" data-filter="testing" aria-pressed="false">테스트중</button>
+      <button class="btn small" data-filter="done" aria-pressed="false">14일달성</button>
+    </div>
+  </div>
+
+  <section class="board" aria-label="게시자별 현황">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:22%">게시자</th>
+          <th style="width:8%">크레딧</th>
+          <th style="width:30%">게시 앱</th>
+          <th style="width:17%">댓글 인증자</th>
+          <th style="width:13%">경과 일수</th>
+          <th style="width:10%">상태</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+    <div class="cards" id="cards"></div>
+    <div class="empty" id="empty" hidden>조건에 맞는 회원이 없습니다.</div>
+  </section>
+
+  <section class="panel" id="admin" hidden aria-label="방장 관리 패널">
+    <header>
+      <h2>⚙️ 방장 관리 패널</h2>
+      <button class="btn small" id="btnAdminClose">닫기</button>
+    </header>
+    <p class="hint">
+      여기서 고친 내용은 <strong>이 브라우저에만</strong> 저장됩니다. 아래 <strong>data.json 내려받기</strong>로 파일을 받아
+      알맹이에게 보내면 현황판(data.json)에 그대로 반영됩니다. 잘못 고쳤다면 <strong>서버 데이터로 되돌리기</strong>를 누르세요.
+    </p>
+    <div class="agrid">
+      <div class="box">
+        <h3>① 회원 추가 <span>· 크레딧 1점으로 시작</span></h3>
+        <form id="fAdd">
+          <div class="field"><label for="addNick">닉네임</label><input id="addNick" name="nick" required maxlength="20" placeholder="예: 테니스러버"></div>
+          <div class="field"><label for="addCredit">시작 크레딧</label><input id="addCredit" type="number" value="1" min="0" step="1"></div>
+          <button class="btn primary small" type="submit">＋ 회원 추가</button>
+        </form>
+      </div>
+
+      <div class="box">
+        <h3>② 앱 등록 <span>· 크레딧 −1점</span></h3>
+        <form id="fApp">
+          <div class="field"><label for="appMember">게시자</label><select id="appMember" required></select></div>
+          <div class="field"><label for="appName">앱 이름</label><input id="appName" required maxlength="40" placeholder="예: 피클볼 코치"></div>
+          <div class="field"><label for="appPkg">패키지명 (선택)</label><input id="appPkg" maxlength="60" placeholder="예: kr.pickleballcoach"></div>
+          <div class="field"><label for="appWeb">구글 플레이 웹 테스트 링크 (선택)</label><input id="appWeb" inputmode="url" placeholder="https://play.google.com/apps/testing/…"></div>
+          <div class="field"><label for="appStore">스토어 링크 (선택)</label><input id="appStore" inputmode="url" placeholder="https://play.google.com/store/apps/details?id=…"></div>
+          <div class="field"><label for="appStart">테스트 시작일</label><input id="appStart" type="date"></div>
+          <button class="btn primary small" type="submit">앱 등록 (−1점)</button>
+        </form>
+      </div>
+
+      <div class="box">
+        <h3>③ 인증 댓글 기록 <span>· 인증한 회원 +1점</span></h3>
+        <form id="fVerify">
+          <div class="field"><label for="vTarget">인증 받은 앱 (게시자)</label><select id="vTarget" required></select></div>
+          <div class="field"><label for="vGiver">인증한 회원</label><select id="vGiver"></select></div>
+          <div class="field"><label for="vNick">또는 인증자 닉네임 직접 입력 (외부 테스터)</label><input id="vNick" maxlength="20" placeholder="비우면 위 회원으로 기록"></div>
+          <button class="btn primary small" type="submit">＋1점 · 인증자 추가</button>
+        </form>
+      </div>
+
+      <div class="box">
+        <h3>④ 경과 일수 업데이트 <span>· 14일 연속</span></h3>
+        <div class="field" style="display:flex;gap:6px">
+          <button class="btn small" id="btnAutoDays" type="button" style="flex:1">오늘 기준 자동 계산</button>
+        </div>
+        <div id="daysBox"></div>
+      </div>
+
+      <div class="box">
+        <h3>⑤ 내보내기 · 대문 HTML</h3>
+        <div class="export-list">
+          <button class="btn small" id="btnDownloadJson" type="button">💾 data.json 내려받기</button>
+          <button class="btn small" id="btnCopyJson" type="button">📋 data.json 복사</button>
+          <button class="btn small" id="btnCopyFront" type="button">📋 카페 대문 HTML 복사</button>
+          <a class="btn small" href="cafe-front-door.html" target="_blank" rel="noopener">🔗 대문 HTML 열어 보기</a>
+          <small>네이버 카페 대문 편집기에 그대로 붙여 넣는 HTML입니다. 스크립트·외부 CSS 없이 인라인 스타일만 씁니다.</small>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div>최근 갱신 <span id="fUpdated">–</span> · 정원 <span id="fCap">20</span>명 · 테스터 <span id="fReq">12</span>명 · <span id="fDays">14</span>일</div>
+    <div>카페지기 쌍둥이아빠 · <a href="https://groups.google.com/g/app-pumasi-20" target="_blank" rel="noopener">app-pumasi-20@googlegroups.com</a></div>
+  </footer>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  var CAP = 20, REQ_V = 12, REQ_D = 14;
+  var DRAFT_KEY = 'pumasi-board:draft:v1';
+
+  var FALLBACK = {
+    schemaVersion: 1,
+    cafeName: '소수정예 20인 플레이스토어 품앗이',
+    capacity: 20,
+    requiredVerifiers: 12,
+    requiredDays: 14,
+    updatedAt: '2026-12-15',
+    members: [
+      { id:'leader', nick:'쌍둥이아빠', role:'카페지기', credit:1, joinedAt:'2026-12-15', app:null, note:'20명 정원 달성 후 동시 오픈' }
+    ]
+  };
+
+  var SAMPLE_NICKS = ['쌍둥이아빠','기타치는날','테니스러버','민트초코','산책하는곰','초록바람','골프덕후','플루트맘','단어장수집가','주말농부','노래하는나무','바다마을','픽셀공방','새벽별','구름수집','탁구왕','책읽는오후','자전거길','커피한잔','느린걸음'];
+  var SAMPLE_APPS = ['피클볼 코치','클래식기타 홈티처','테니스 코치','영어 발음 코치','골프 스윙 노트','플루트 홈티처','스마트 단어장','주말 텃밭 일지','노래방 가사판','바다 물때 알림','픽셀 드로잉','별자리 안내','날씨 메모','탁구 코치','독서 기록장','자전거 경로','카페 지도','만보기 노트','여행 탐사대','한글 맞춤법 퀴즈'];
+
+  var DEFAULT_CFG = { capacity: CAP, requiredVerifiers: REQ_V, requiredDays: REQ_D };
+
+  var state = {
+    cfg: Object.assign({}, DEFAULT_CFG),
+    live: null,          // server data.json (또는 fallback)
+    work: null,          // 편집 중인 데이터
+    sample: false,
+    filter: 'all',
+    q: '',
+    open: {},            // 인증자 목록 펼침
+    usingDraft: false,
+    updatedAt: '–',
+    cafeName: '소수정예 20인 플레이스토어 품앗이'
+  };
+
+  /* ---------- utils ---------- */
+  function $(s, r){ return (r||document).querySelector(s); }
+  function el(tag, cls, text){ var n=document.createElement(tag); if(cls) n.className=cls; if(text!=null) n.textContent=text; return n; }
+  function esc(s){
+    return String(s==null?'':s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+  function todayStr(){
+    var d = new Date();
+    return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  }
+  function daysSince(start){
+    if(!start) return 0;
+    var a = Date.parse(start+'T00:00:00');
+    if(isNaN(a)) return 0;
+    var b = Date.parse(todayStr()+'T00:00:00');
+    return Math.max(0, Math.floor((b-a)/86400000) + 1);
+  }
+  var toastTimer = null;
+  function toast(msg, warn){
+    var t = $('#toast');
+    t.textContent = msg;
+    t.className = 'show' + (warn ? ' warn' : '');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.className = ''; }, 3600);
+  }
+  function copyText(text){
+    return new Promise(function(resolve){
+      function fallback(){
+        try{
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly','');
+          ta.style.position='fixed'; ta.style.top='0'; ta.style.left='0'; ta.style.opacity='0';
+          document.body.appendChild(ta);
+          ta.focus(); ta.select();
+          var ok = false;
+          try{ ok = document.execCommand('copy'); }catch(e){ ok = false; }
+          document.body.removeChild(ta);
+          resolve(ok);
+        }catch(e){ resolve(false); }
+      }
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(function(){ resolve(true); }, fallback);
+      } else fallback();
+    });
+  }
+
+  /* ---------- data ---------- */
+  function normalize(d){
+    var out = {
+      schemaVersion: d && d.schemaVersion || 1,
+      cafeName: (d && d.cafeName) || '소수정예 20인 플레이스토어 품앗이',
+      capacity: Number(d && d.capacity) || CAP,
+      requiredVerifiers: Number(d && d.requiredVerifiers) || REQ_V,
+      requiredDays: Number(d && d.requiredDays) || REQ_D,
+      updatedAt: (d && d.updatedAt) || todayStr(),
+      members: []
+    };
+    var list = (d && Array.isArray(d.members)) ? d.members : [];
+    out.members = list.map(function(m, i){
+      var app = m && m.app ? {
+        name: m.app.name || '(이름 없음)',
+        pkg: m.app.pkg || '',
+        webTestUrl: m.app.webTestUrl || '',
+        storeUrl: m.app.storeUrl || '',
+        startDate: m.app.startDate || '',
+        days: Number(m.app.days) || 0,
+        verifiers: Array.isArray(m.app.verifiers) ? m.app.verifiers.slice() : []
+      } : null;
+      var role = String(m.role || '').trim();
+      return {
+        id: m.id || ('m'+(i+1)),
+        nick: m.nick || ('회원'+(i+1)),
+        role: (role === 'leader' || role === '카페지기' || role === 'owner' || role === '방장') ? 'leader' : 'member',
+        credit: Number(m.credit) || 0,
+        joinedAt: m.joinedAt || '',
+        note: m.note || '',
+        app: app
+      };
+    });
+    return out;
+  }
+  function applyCfg(){
+    var w = state.work || state.live;
+    state.cfg = {
+      capacity: (w && w.capacity) || CAP,
+      requiredVerifiers: (w && w.requiredVerifiers) || REQ_V,
+      requiredDays: (w && w.requiredDays) || REQ_D
+    };
+    if(w && w.updatedAt) state.updatedAt = w.updatedAt;
+    if(w && w.cafeName) state.cafeName = w.cafeName;
+  }
+  function statusOf(m){
+    if(!m.app) return 'waiting';
+    if(m.app.days >= state.cfg.requiredDays && m.app.verifiers.length >= state.cfg.requiredVerifiers) return 'done';
+    return 'testing';
+  }
+  function statusLabel(m){
+    var s = statusOf(m);
+    if(s === 'done') return '✅ 14일 달성';
+    if(s === 'testing') return '🧪 테스트중 D+' + m.app.days;
+    return m.role === 'leader' ? '⏳ 20명 정원 대기 중' : '⏳ 모집 대기 중';
+  }
+  function members(){ return (state.sample ? state.sampleData : (state.work || state.live)).members; }
+
+  function buildSample(base){
+    var d = normalize(base || FALLBACK);
+    d.updatedAt = todayStr();
+    d.members = SAMPLE_NICKS.map(function(nick, i){
+      var isLeader = i === 0;
+      var m = { id:'s'+(i+1), nick:nick, role:isLeader?'카페지기':'member', credit:1, joinedAt:'2026-12-15', note:'', app:null };
+      if(i >= 18){ // 아직 앱 등록 전
+        m.note = '정원 달성 후 동시 오픈';
+        return m;
+      }
+      var verifiers = [];
+      var doneCount = isLeader ? 0 : 0;
+      var vCount, days;
+      if(i >= 1 && i <= 6){        // 6명 14일 달성
+        vCount = 12 + (i % 4);
+        days = 14 + (i % 3);
+      } else if(isLeader || (i >= 7)){ // 테스트중
+        vCount = isLeader ? 11 : 2 + (i % 10);
+        days = isLeader ? 9 : 2 + (i % 10);
+      }
+      for(var k=0;k<vCount;k++){
+        var t = SAMPLE_NICKS[(i + k + 1) % SAMPLE_NICKS.length];
+        if(t !== nick && verifiers.indexOf(t) < 0) verifiers.push(t);
+      }
+      var start = new Date(Date.now() - (days-1)*86400000);
+      m.app = {
+        name: SAMPLE_APPS[i],
+        pkg: 'kr.sample.app' + String(i+1).padStart(2,'0'),
+        webTestUrl: '#',
+        storeUrl: '#',
+        startDate: start.toISOString().slice(0,10),
+        days: days,
+        verifiers: verifiers
+      };
+      m.credit = 1 - 1 + verifiers.length; // 등록 −1, 인증 +N (샘플)
+      if(m.credit < 1) m.credit = 1;
+      return m;
+    });
+    return d;
+  }
+
+  /* ---------- render ---------- */
+  function renderSummary(){
+    var list = members();
+    var cfg = state.cfg;
+    var n = list.length;
+    var apps = list.filter(function(m){ return !!m.app; });
+    var done = list.filter(function(m){ return statusOf(m) === 'done'; }).length;
+
+    $('#sMembers').innerHTML = n + ' <small>/ ' + cfg.capacity + '명 · ' + (n < cfg.capacity ? '모집 중' : '정원 완료') + '</small>';
+    $('#sCapBar').style.width = Math.min(100, Math.round(n / cfg.capacity * 100)) + '%';
+    $('#sApps').innerHTML = apps.length + ' <small>개</small>';
+    if(apps.length){
+      var avg = apps.reduce(function(s,m){ return s + m.app.verifiers.length; }, 0) / apps.length;
+      $('#sAvg').innerHTML = (Math.round(avg*10)/10) + ' <small>명</small>';
+    } else {
+      $('#sAvg').innerHTML = '— <small>명</small>';
+    }
+    var note;
+    if(n < cfg.capacity){
+      note = '정원까지 ' + (cfg.capacity - n) + '명 남았습니다. 정원 달성 전에는 방장을 포함해 누구도 앱을 등록하지 않습니다.';
+    } else {
+      note = '정원이 모두 찼습니다. 이제 전원이 동시에 앱을 등록하고 서로 테스트 인증을 시작합니다.';
+    }
+    if(apps.length) note += ' · 14일 달성 ' + done + '명';
+    $('#sNote').textContent = note;
+    $('#fUpdated').textContent = state.updatedAt;
+    $('#fCap').textContent = cfg.capacity;
+    $('#fReq').textContent = cfg.requiredVerifiers;
+    $('#fDays').textContent = cfg.requiredDays;
+  }
+
+  function appCell(m){
+    if(!m.app){
+      return '<div class="sub" style="margin:0">' + esc(m.note || '정원 달성 후 동시 오픈') + '</div>';
+    }
+    var dis = state.sample ? ' off' : '';
+    var web = m.app.webTestUrl
+      ? '<a class="mini-btn' + dis + '" href="' + esc(m.app.webTestUrl) + '" target="_blank" rel="noopener"' + (state.sample?' title="샘플 링크"':'') + '>웹 테스트</a>'
+      : '<span class="mini-btn off">웹 테스트</span>';
+    var store = m.app.storeUrl
+      ? '<a class="mini-btn' + dis + '" href="' + esc(m.app.storeUrl) + '" target="_blank" rel="noopener"' + (state.sample?' title="샘플 링크"':'') + '>스토어</a>'
+      : '<span class="mini-btn off">스토어</span>';
+    return '<div class="app-name">' + esc(m.app.name) + '</div>' +
+           '<div class="app-links">' + web + store + '</div>';
+  }
+
+  function verCell(m){
+    if(!m.app) return '<div class="bar-num">—</div>';
+    var n = m.app.verifiers.length, need = state.cfg.requiredVerifiers;
+    var pct = Math.min(100, Math.round(n / need * 100));
+    var full = n >= need ? ' full' : '';
+    var open = !!state.open[m.id];
+    return '<button class="vbtn" data-act="toggle" data-id="' + esc(m.id) + '" aria-expanded="' + open + '">' +
+      '<div class="bar"><i class="' + full.trim() + '" style="width:' + pct + '%"></i></div>' +
+      '<div class="bar-num">' + n + ' / ' + need + '명 ' + (open ? '▴' : '▾') + '</div>' +
+      '</button>';
+  }
+
+  function dayCell(m){
+    if(!m.app) return '<div class="bar-num">—</div>';
+    var d = m.app.days, need = state.cfg.requiredDays;
+    var pct = Math.min(100, Math.round(d / need * 100));
+    var full = d >= need ? ' full' : '';
+    return '<div class="bar-wrap"><div class="bar"><i class="' + full.trim() + '" style="width:' + pct + '%"></i></div>' +
+      '<div class="bar-num">' + d + ' / ' + need + '일</div></div>';
+  }
+
+  function detailBody(m){
+    var vs = m.app.verifiers;
+    var head = '<h4>' + esc(m.app.name) + ' · 인증자 ' + vs.length + '명' +
+      (m.app.pkg ? ' · ' + esc(m.app.pkg) : '') +
+      (m.app.startDate ? ' · 시작 ' + esc(m.app.startDate) : '') + '</h4>';
+    if(!vs.length){
+      return head + '<div class="empty-note">아직 인증 댓글이 없습니다. 회원이 이 앱을 테스트하고 인증 댓글을 남기면 여기에 쌓입니다.</div>';
+    }
+    return head + '<ul class="vlist">' + vs.map(function(v, i){
+      return '<li>' + esc(v) + (state.editable ? '<button data-act="delv" data-id="' + esc(m.id) + '" data-i="' + i + '" title="삭제" aria-label="' + esc(v) + ' 삭제">×</button>' : '') + '</li>';
+    }).join('') + '</ul>';
+  }
+
+  function detailRow(m){
+    return '<tr class="detail"><td colspan="6"><div class="detail-inner">' + detailBody(m) + '</div></td></tr>';
+  }
+
+  function visible(){
+    var list = members().slice();
+    var q = state.q.trim().toLowerCase();
+    list = list.filter(function(m){
+      if(state.filter !== 'all' && statusOf(m) !== state.filter) return false;
+      if(!q) return true;
+      var hay = (m.nick + ' ' + (m.app ? m.app.name : '')).toLowerCase();
+      return hay.indexOf(q) >= 0;
+    });
+    // 정렬: 테스트중 → 모집대기 → 14일달성, 그 안에서는 달성률 높은 순
+    var order = { testing:0, waiting:1, done:2 };
+    list.sort(function(a,b){
+      var sa = statusOf(a), sb = statusOf(b);
+      if(order[sa] !== order[sb]) return order[sa] - order[sb];
+      if(sa === 'testing'){
+        var ra = a.app.verifiers.length / state.cfg.requiredVerifiers;
+        var rb = b.app.verifiers.length / state.cfg.requiredVerifiers;
+        if(rb !== ra) return rb - ra;
+      }
+      if(sa === 'done' && b.app && a.app) return b.app.days - a.app.days;
+      return 0;
+    });
+    return list;
+  }
+
+  function renderList(){
+    var list = visible();
+    var tb = $('#tbody'), cards = $('#cards');
+    tb.innerHTML = ''; cards.innerHTML = '';
+    $('#empty').hidden = list.length > 0;
+
+    list.forEach(function(m){
+      var s = statusOf(m);
+      var tr = document.createElement('tr');
+      tr.className = 'row';
+      tr.innerHTML =
+        '<td><span class="nick">' + esc(m.nick) + '</span>' +
+          (m.role === 'leader' ? '<span class="role">카페지기</span>' : '') +
+          (m.note && m.app ? '<span class="sub">' + esc(m.note) + '</span>' : '') + '</td>' +
+        '<td><span class="credit"><strong>' + m.credit + '</strong> <small>점</small></span></td>' +
+        '<td>' + appCell(m) + '</td>' +
+        '<td>' + verCell(m) + '</td>' +
+        '<td>' + dayCell(m) + '</td>' +
+        '<td><span class="badge ' + s + '">' + statusLabel(m) + '</span></td>';
+      tb.appendChild(tr);
+      if(state.open[m.id] && m.app) tb.insertAdjacentHTML('beforeend', detailRow(m));
+
+      var c = document.createElement('div');
+      c.className = 'mcard';
+      c.innerHTML =
+        '<div class="head"><div><span class="nick">' + esc(m.nick) + '</span>' +
+          (m.role === 'leader' ? '<span class="role">카페지기</span>' : '') + '</div>' +
+          '<span class="credit-pill">' + m.credit + '점</span></div>' +
+        '<div style="margin-top:8px">' + appCell(m) + '</div>' +
+        '<div class="grid">' +
+          '<div><div class="lbl">댓글 인증자</div>' + verCell(m).replace('class="vbtn"', 'class="vbtn" style="width:100%"') + '</div>' +
+          '<div><div class="lbl">경과 일수</div>' + dayCell(m) + '</div>' +
+        '</div>' +
+        '<div style="margin-top:10px"><span class="badge ' + s + '">' + statusLabel(m) + '</span></div>';
+      cards.appendChild(c);
+      if(state.open[m.id] && m.app){
+        var dv = document.createElement('div');
+        dv.className = 'mcard';
+        dv.style.background = 'var(--bg2)';
+        dv.innerHTML = detailBody(m);
+        cards.appendChild(dv);
+      }
+    });
+  }
+
+  function renderAdmin(){
+    var w = state.work;
+    if(!w) return;
+    var sel = $('#appMember'), vt = $('#vTarget'), vg = $('#vGiver');
+    var keepApp = sel.value, keepT = vt.value, keepG = vg.value;
+    sel.innerHTML = w.members.map(function(m){
+      return '<option value="' + esc(m.id) + '">' + esc(m.nick) + (m.app ? ' · 이미 등록됨' : '') + '</option>';
+    }).join('');
+    var withApp = w.members.filter(function(m){ return !!m.app; });
+    vt.innerHTML = withApp.length
+      ? withApp.map(function(m){ return '<option value="' + esc(m.id) + '">' + esc(m.nick) + ' · ' + esc(m.app.name) + '</option>'; }).join('')
+      : '<option value="">등록된 앱이 없습니다</option>';
+    vg.innerHTML = w.members.map(function(m){ return '<option value="' + esc(m.id) + '">' + esc(m.nick) + '</option>'; }).join('') +
+      '<option value="">— 외부 테스터 (크레딧 없음) —</option>';
+    if(keepApp) sel.value = keepApp;
+    if(keepT) vt.value = keepT;
+    if(keepG) vg.value = keepG;
+
+    var box = $('#daysBox');
+    if(!withApp.length){
+      box.innerHTML = '<div class="empty-note">앱을 등록한 회원이 생기면 여기서 경과 일수를 고칠 수 있습니다.</div>';
+    } else {
+      box.innerHTML = '<table class="daytable"><thead><tr><th>게시자</th><th>시작일</th><th>경과</th></tr></thead><tbody>' +
+        withApp.map(function(m){
+          return '<tr><td>' + esc(m.nick) + '</td>' +
+            '<td><input type="date" data-d="start" data-id="' + esc(m.id) + '" value="' + esc(m.app.startDate) + '"></td>' +
+            '<td><input type="number" min="0" max="999" data-d="days" data-id="' + esc(m.id) + '" value="' + m.app.days + '"></td></tr>';
+        }).join('') + '</tbody></table>';
+    }
+  }
+
+  function renderAll(){
+    applyCfg();
+    if(state.sample) state.editable = false;
+    $('#btnSample').setAttribute('aria-pressed', state.sample ? 'true' : 'false');
+    $('#sampleBanner').hidden = !state.sample;
+    $('#draftBanner').hidden = !state.usingDraft;
+    $('#admin').hidden = !state.editable;
+    $('#btnAdmin').setAttribute('aria-expanded', state.editable ? 'true' : 'false');
+    if(state.sample) $('#btnAdmin').setAttribute('disabled','');
+    else $('#btnAdmin').removeAttribute('disabled');
+    renderSummary();
+    renderList();
+    if(state.editable) renderAdmin();
+  }
+
+  /* ---------- 저장/편집 ---------- */
+  function saveDraft(){
+    try{
+      state.work.updatedAt = todayStr();
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(state.work));
+      state.usingDraft = true;
+      $('#draftBanner').hidden = false;
+    }catch(e){ /* 저장 실패(사생활 보호 모드 등)는 무시 */ }
+  }
+  function dropDraft(){
+    try{ localStorage.removeItem(DRAFT_KEY); }catch(e){}
+    state.work = normalize(state.live);
+    state.usingDraft = false;
+    $('#draftBanner').hidden = true;
+  }
+  function log(msg, warn){ if(warn) toast(msg, true); else toast(msg); }
+
+  /* ---------- events ---------- */
+  function bind(){
+    $('#btnSample').addEventListener('click', function(){
+      state.sample = !state.sample;
+      state.open = {};
+      if(state.sample){
+        state.editable = false;
+        toast('샘플 미리보기 — 실제 데이터가 아닙니다');
+      }
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    $('#btnAdmin').addEventListener('click', function(){
+      if(state.sample) return;
+      state.editable = !state.editable;
+      renderAll();
+      if(state.editable) $('#admin').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    $('#btnAdminClose').addEventListener('click', function(){
+      state.editable = false; renderAll();
+    });
+    $('#btnRevert').addEventListener('click', function(){
+      dropDraft();
+      renderAll();
+      toast('서버 data.json 데이터로 되돌렸습니다');
+    });
+
+    $('#q').addEventListener('input', function(e){
+      state.q = e.target.value; renderList();
+    });
+    document.querySelectorAll('.filters .btn').forEach(function(b){
+      b.addEventListener('click', function(){
+        state.filter = b.getAttribute('data-filter');
+        document.querySelectorAll('.filters .btn').forEach(function(x){
+          x.setAttribute('aria-pressed', x === b ? 'true' : 'false');
+        });
+        renderList();
+      });
+    });
+
+    $('#tbody').addEventListener('click', onBoardClick);
+    $('#cards').addEventListener('click', onBoardClick);
+
+    // ① 회원 추가
+    $('#fAdd').addEventListener('submit', function(e){
+      e.preventDefault();
+      if(!guardEditable()) return;
+      var nick = $('#addNick').value.trim();
+      if(!nick){ toast('닉네임을 입력해 주세요', true); return; }
+      if(state.work.members.some(function(m){ return m.nick === nick; })){ toast('이미 있는 닉네임입니다', true); return; }
+      var credit = parseInt($('#addCredit').value, 10);
+      if(isNaN(credit)) credit = 1;
+      state.work.members.push({
+        id: 'm' + Date.now(), nick: nick, role: 'member', credit: credit,
+        joinedAt: todayStr(), note: '정원 달성 후 동시 오픈', app: null
+      });
+      saveDraft(); $('#addNick').value = ''; $('#addCredit').value = '1';
+      renderAll();
+      toast(nick + ' 님을 추가했습니다 (크레딧 ' + credit + '점) · 현재 ' + state.work.members.length + '명');
+    });
+
+    // ② 앱 등록
+    $('#fApp').addEventListener('submit', function(e){
+      e.preventDefault();
+      if(!guardEditable()) return;
+      var id = $('#appMember').value;
+      var m = state.work.members.filter(function(x){ return x.id === id; })[0];
+      if(!m){ toast('게시자를 선택해 주세요', true); return; }
+      var name = $('#appName').value.trim();
+      if(!name){ toast('앱 이름을 입력해 주세요', true); return; }
+      var start = $('#appStart').value || todayStr();
+      var isNew = !m.app;
+      m.app = {
+        name: name,
+        pkg: $('#appPkg').value.trim(),
+        webTestUrl: $('#appWeb').value.trim(),
+        storeUrl: $('#appStore').value.trim(),
+        startDate: start,
+        days: isNew ? daysSince(start) : m.app.days,
+        verifiers: isNew ? [] : m.app.verifiers
+      };
+      m.note = isNew ? '' : m.note;
+      if(isNew){
+        m.credit -= 1;
+        toast(m.nick + ' 님 앱 「' + name + '」 등록 · 크레딧 ' + m.credit + '점');
+      } else {
+        toast(m.nick + ' 님 앱 정보를 수정했습니다 (크레딧 차감 없음)');
+      }
+      saveDraft(); renderAll();
+    });
+
+    // ③ 인증 댓글
+    $('#fVerify').addEventListener('submit', function(e){
+      e.preventDefault();
+      if(!guardEditable()) return;
+      var targetId = $('#vTarget').value;
+      var target = state.work.members.filter(function(x){ return x.id === targetId; })[0];
+      if(!target || !target.app){ toast('인증 받은 앱을 선택해 주세요', true); return; }
+      var direct = $('#vNick').value.trim();
+      var giver = state.work.members.filter(function(x){ return x.id === $('#vGiver').value; })[0];
+      var nick = direct || (giver ? giver.nick : '');
+      if(!nick){ toast('인증한 회원을 선택하거나 닉네임을 입력해 주세요', true); return; }
+      if(nick === target.nick){ toast('자기 앱은 인증으로 인정되지 않습니다', true); return; }
+      if(target.app.verifiers.indexOf(nick) >= 0){ toast(nick + ' 님은 이미 이 앱의 인증자로 기록되어 있습니다', true); return; }
+      target.app.verifiers.push(nick);
+      var creditMsg = '';
+      if(giver){ giver.credit += 1; creditMsg = ' · ' + giver.nick + ' 크레딧 ' + giver.credit + '점'; }
+      $('#vNick').value = '';
+      saveDraft(); renderAll();
+      toast('인증 기록: ' + target.app.name + ' ' + target.app.verifiers.length + ' / ' + state.cfg.requiredVerifiers + '명' + creditMsg);
+    });
+
+    // ④ 경과 일수
+    $('#daysBox').addEventListener('change', function(e){
+      var t = e.target;
+      var id = t.getAttribute('data-id'), kind = t.getAttribute('data-d');
+      if(!id || !kind) return;
+      var m = state.work.members.filter(function(x){ return x.id === id; })[0];
+      if(!m || !m.app) return;
+      if(kind === 'days'){
+        var v = parseInt(t.value, 10);
+        if(isNaN(v) || v < 0) v = 0;
+        m.app.days = v;
+      } else {
+        m.app.startDate = t.value;
+        m.app.days = daysSince(t.value);
+      }
+      saveDraft(); renderAll();
+      toast(m.nick + ' · D+' + m.app.days + ' (' + m.app.startDate + ' 시작)');
+    });
+    $('#btnAutoDays').addEventListener('click', function(){
+      if(!guardEditable()) return;
+      var n = 0;
+      state.work.members.forEach(function(m){
+        if(m.app && m.app.startDate){ m.app.days = daysSince(m.app.startDate); n++; }
+      });
+      saveDraft(); renderAll();
+      toast(n ? n + '개 앱의 경과 일수를 오늘 기준으로 계산했습니다' : '시작일이 있는 앱이 없습니다', !n);
+    });
+
+    // ⑤ 내보내기
+    $('#btnDownloadJson').addEventListener('click', function(){
+      var data = exportData();
+      var blob = new Blob([JSON.stringify(data, null, 2) + '\n'], { type:'application/json' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'data.json';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+      toast('data.json 을 내려받았습니다 — 알맹이에게 보내면 반영됩니다');
+    });
+    $('#btnCopyJson').addEventListener('click', function(){
+      copyText(JSON.stringify(exportData(), null, 2)).then(function(ok){
+        toast(ok ? 'data.json 내용을 복사했습니다' : '복사가 막혔습니다 — 내려받기를 사용해 주세요', !ok);
+      });
+    });
+    $('#btnCopyFront').addEventListener('click', function(){
+      fetch('cafe-front-door.html', { cache:'no-store' }).then(function(r){
+        if(!r.ok) throw new Error('HTTP ' + r.status);
+        return r.text();
+      }).then(function(txt){
+        return copyText(txt).then(function(ok){
+          toast(ok ? '카페 대문 HTML을 복사했습니다 — 네이버 카페 대문 편집기에 붙여 넣으세요' : '복사가 막혔습니다 — 대문 HTML 열어 보기로 여세요', !ok);
+        });
+      }).catch(function(){
+        toast('대문 HTML을 불러오지 못했습니다 — "대문 HTML 열어 보기"로 여세요', true);
+      });
+    });
+  }
+
+  function guardEditable(){
+    if(state.sample){ toast('샘플 미리보기에서는 편집할 수 없습니다 — 샘플을 끄고 다시 시도해 주세요', true); return false; }
+    if(!state.editable){ state.editable = true; renderAll(); }
+    return true;
+  }
+
+  function onBoardClick(e){
+    var btn = e.target.closest ? e.target.closest('[data-act]') : null;
+    if(!btn) return;
+    var act = btn.getAttribute('data-act');
+    var id = btn.getAttribute('data-id');
+    if(act === 'toggle'){
+      state.open[id] = !state.open[id];
+      renderList();
+    } else if(act === 'delv'){
+      if(!guardEditable()) return;
+      var m = state.work.members.filter(function(x){ return x.id === id; })[0];
+      var i = parseInt(btn.getAttribute('data-i'), 10);
+      if(m && m.app && !isNaN(i)){
+        var removed = m.app.verifiers.splice(i, 1)[0];
+        saveDraft(); renderList();
+        toast('인증자 ' + removed + ' 기록을 지웠습니다 (크레딧은 그대로)');
+      }
+    }
+  }
+
+  function exportData(){
+    var w = state.work || (state.sample ? state.sampleData : state.live);
+    var out = {
+      schemaVersion: 1,
+      cafeName: w.cafeName,
+      capacity: w.capacity,
+      requiredVerifiers: w.requiredVerifiers,
+      requiredDays: w.requiredDays,
+      updatedAt: todayStr(),
+      members: w.members.map(function(m){
+        var o = { id: m.id, nick: m.nick, role: m.role, credit: m.credit, joinedAt: m.joinedAt };
+        if(m.note) o.note = m.note;
+        o.app = m.app ? {
+          name: m.app.name, pkg: m.app.pkg, webTestUrl: m.app.webTestUrl,
+          storeUrl: m.app.storeUrl, startDate: m.app.startDate,
+          days: m.app.days, verifiers: m.app.verifiers.slice()
+        } : null;
+        return o;
+      })
+    };
+    return out;
+  }
+
+  /* ---------- boot ---------- */
+  function boot(){
+    state.sampleData = buildSample(FALLBACK);
+    var draft = null;
+    try{
+      var raw = localStorage.getItem(DRAFT_KEY);
+      if(raw) draft = JSON.parse(raw);
+    }catch(e){ draft = null; }
+
+    function start(live){
+      state.live = normalize(live || FALLBACK);
+      if(draft && Array.isArray(draft.members) && draft.members.length){
+        state.work = normalize(draft);
+        state.usingDraft = true;
+      } else {
+        state.work = normalize(state.live);
+      }
+      state.sampleData = buildSample(state.live);
+      bind();
+      renderAll();
+    }
+
+    if(typeof fetch === 'function'){
+      fetch('data.json', { cache:'no-store' }).then(function(r){
+        if(!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      }).then(start).catch(function(){ start(FALLBACK); });
+    } else start(FALLBACK);
+  }
+
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
+</body>
+</html>
