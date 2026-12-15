@@ -1,4 +1,4 @@
-/* 악보 서재 1.7.2 — 세 파트(서재·연주·편곡합주), 설정은 서재 위쪽 버튼, 악기 지원(간판), 한국어·영어
+/* 악보 서재 1.7.3 — 세 파트(서재·연주·편곡합주), 설정은 서재 위쪽 버튼, 악기 지원(간판), 한국어·영어
  *
  * 악기 소리: FluidR3_GM by Frank Wen, per-note MP3 renderings by
  * Benjamin Gleitzman (midi-js-soundfonts), CC BY 3.0.
@@ -35,7 +35,7 @@
       'settings.preview': '미리듣기',
       'settings.creditTitle': '악기 음원과 저작권',
       'settings.credit': '악기 샘플은 FluidR3_GM(Frank Wen)을 Benjamin Gleitzman의 midi-js-soundfonts가 음별 MP3로 만든 것으로, CC BY 3.0 조건으로 사용합니다. 드럼은 합성음입니다. 이 앱은 저작권 악보를 제공·배포하지 않으며, 사용자가 가져온 악보만 다룹니다.',
-      'settings.version': '악보 서재 1.7.2',
+      'settings.version': '악보 서재 1.7.3',
     },
     en: {
       'app.title': 'Score Library',
@@ -63,7 +63,7 @@
       'settings.preview': 'Preview',
       'settings.creditTitle': 'Instrument sounds and copyright',
       'settings.credit': 'Instrument samples are FluidR3_GM by Frank Wen, rendered as per-note MP3 files by Benjamin Gleitzman (midi-js-soundfonts), used under CC BY 3.0. Drums are synthesized. This app does not provide or distribute copyrighted sheet music; it only handles scores you bring in.',
-      'settings.version': 'Score Library 1.7.2',
+      'settings.version': 'Score Library 1.7.3',
     }
   };
 
@@ -526,7 +526,7 @@
   }
   function applyLanguage() {
     document.documentElement.lang = state.lang;
-    document.title = t('app.title') + ' 1.7.2';
+    document.title = t('app.title') + ' 1.7.3';
     applyI18n(document);
     renderInstrumentHero();
     syncSettingsControls();

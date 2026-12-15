@@ -434,6 +434,17 @@
     }
     setViewerMode('metronome');
     autoUseAnalysis(PV.piece);
+    /* AI 정밀 인식이 켜져 있으면 이 화면에서도 분명히 알려 줍니다 */
+    var AIx = global.ScoreAI;
+    var aiOn = !!(AIx && AIx.enabled() && AIx.key());
+    var btn = q('#vpOmrBtn'), hint = q('#vpAiHint');
+    if (btn) btn.textContent = aiOn ? 'AI 정밀 인식으로 읽기' : '사진에서 음 읽기';
+    if (hint) {
+      hint.hidden = !aiOn;
+      hint.innerHTML = aiOn
+        ? 'AI 정밀 인식 켬 · 무료 하루 약 50회 · 한도를 넘기거나 인터넷이 없으면 <b>자체 엔진</b>으로 자동 전환됩니다'
+        : '';
+    }
   }
 
   /* 자동 분석해 둔 악보가 있으면 다시 읽지 않고 바로 재생 모드로 */
@@ -556,8 +567,10 @@
     }
   }
 
-  /* 사진·PDF 악보 읽기(OMR) → 편곡에도 씁니다 */
-  async function readOmr(pieceId, onProgress) {
+  /* 사진·PDF 악보 읽기(OMR) → 편곡에도 씁니다
+     1.7.3 — 설정에서 ‘AI 정밀 인식’을 켜 두었으면 Gemini 가 먼저 읽고,
+     키가 없거나 한도(하루 약 50회)를 넘거나 오류가 나면 자체 엔진으로 넘어갑니다. */
+  async function readPageImages(pieceId) {
     var d = await global.api('api/piece/' + pieceId);
     var pages = (d.piece && d.piece.pages_detail) || [];
     if (!pages.length) throw new Error('이 곡에는 읽을 쪽이 없습니다');
@@ -565,9 +578,57 @@
     for (var i = 0; i < pages.length; i++) {
       imgs.push(await loadPageImage(global.Store.pageUrl(pages[i].id)));
     }
-    var om = await global.GTO.analyze(imgs, function (i, n) { if (onProgress) onProgress(i, n); },
-      { texts: pages.map(function (p) { return p.texts || null; }) });
-    return om;
+    return { imgs: imgs, pages: pages };
+  }
+
+  /* AI 인식이 안 된 이유를 사람 말로 */
+  function aiReason(e) {
+    if (!e) return '알 수 없는 오류';
+    var c = e.code;
+    if (c === 'quota') return '무료 한도(하루 약 50회)를 넘었습니다';
+    if (c === 'nokey') return 'API 키가 없습니다';
+    if (c === 'auth' || c === 'badrequest') return 'API 키가 올바르지 않습니다';
+    if (c === 'net') return '인터넷에 연결하지 못했습니다';
+    if (c === 'empty') return '음표를 찾지 못했습니다';
+    if (c === 'badjson') return 'AI 응답을 이해하지 못했습니다';
+    return e.message || '오류';
+  }
+
+  /* AI 정밀 인식 시도 — 실패하면 null 을 돌려주고 부르는 쪽이 오프라인으로 */
+  async function aiRead(imgs, opts) {
+    opts = opts || {};
+    var AI = global.ScoreAI;
+    if (!AI || !AI.enabled() || !AI.key() || !imgs || !imgs.length) return null;
+    try {
+      var r = await AI.recognize(imgs, {
+        title: opts.title, tempo: opts.tempo,
+        onProgress: function (i, n) { if (opts.onProgress) opts.onProgress(i, n); }
+      });
+      if (r && r.score) {
+        toast('AI 정밀 인식(' + (r.model || 'Gemini') + ')으로 읽었습니다');
+        return r.score;
+      }
+      return null;
+    } catch (e) {
+      var why = aiReason(e);
+      toast('AI 인식 불가(' + why + ') · 자체 엔진으로 읽습니다');
+      return null;
+    }
+  }
+
+  async function readOmr(pieceId, onProgress, aiOpts) {
+    var got = await readPageImages(pieceId);
+    /* 1) AI 정밀 인식 */
+    var aiScore = await aiRead(got.imgs, {
+      title: (aiOpts && aiOpts.title) || (PV.piece && PV.piece.title),
+      tempo: aiOpts && aiOpts.tempo,
+      onProgress: function (i, n) { if (onProgress) onProgress(i + 1, n); }
+    });
+    if (aiScore) return { score: aiScore, ai: true };
+    /* 2) 자체 오프라인 엔진 */
+    var om = await global.GTO.analyze(got.imgs, function (i, n) { if (onProgress) onProgress(i, n); },
+      { texts: got.pages.map(function (p) { return p.texts || null; }) });
+    return { om: om };
   }
 
   function loadPageImage(url) {
@@ -583,11 +644,23 @@
     if (!PV.piece || PV.reading) return;
     PV.reading = true;
     var note = q('#vpNote');
-    if (note) note.textContent = '악보를 읽는 중… (쪽마다 조금 걸립니다)';
+    var aiOn = !!(global.ScoreAI && global.ScoreAI.enabled() && global.ScoreAI.key());
+    if (note) note.textContent = aiOn ? 'AI 정밀 인식(Gemini)으로 읽는 중…' : '악보를 읽는 중… (쪽마다 조금 걸립니다)';
     try {
-      var om = await readOmr(PV.piece.id, function (i, n) {
-        if (note) note.textContent = '악보를 읽는 중… ' + i + '/' + n + '쪽';
-      });
+      var r = await readOmr(PV.piece.id, function (i, n) {
+        if (note) note.textContent = (aiOn ? 'AI 정밀 인식 중… ' : '악보를 읽는 중… ') + i + '/' + n + '쪽';
+      }, { title: PV.piece.title, tempo: PV.piece.tempo });
+      if (r.score) {
+        /* AI 정밀 인식 결과 */
+        var bars = r.score.parts[0].measures.length;
+        setViewerMode('omr', r.score);
+        if (note) note.textContent = 'AI 정밀 인식(Gemini) 결과 · ' + bars + '마디 · 재생하면 쪽이 저절로 넘어갑니다';
+        toast('AI 정밀 인식 · ' + bars + '마디');
+        if (global.ScoreAnalysis) global.ScoreAnalysis.saveFromScore(PV.piece.id, r.score, 'omr');
+        PV.reading = false;
+        return;
+      }
+      var om = r.om;
       PV.om = om;
       var built = global.GTO.score(om);
       if (!om.play) {
@@ -687,16 +760,80 @@
       AR.tp = makeTransport(q('#arTransport'), {
         onTick: function (s) {
           if (!s || !AR.view) return;
+          paintMini(s);
           if (AR.engine && AR.engine.playing) R.focus(AR.view, s.measure, s.frac);
           else R.focus(AR.view, s.measure, 0);
         },
-        onStop: function () { if (AR.view) R.clearFocus(AR.view); },
+        onStop: function () { if (AR.view) R.clearFocus(AR.view); paintMini(AR.engine ? AR.engine.state() : null); },
         onMetroOnly: function (on) { setArrangeMetroOnly(on, true); }
       });
+      wireMiniPlay();
+      updateNowBar();
       renderPresets();
       setArrangeMetroOnly(AR.metroOnly);
     }
     return AR;
+  }
+
+  /* ---- 곡 바로 아래 재생 막대의 요약 · 악보 아래 작은 재생 막대 ----
+     1.7.3 — 사용자 요청: “곡 선택 후 편곡한 것 재생할 때 악기가 먼저 나와
+     불편하니 재생버튼이 곡 바로 아래 있어야 편해”. */
+  function updateNowBar() {
+    var info = q('#arNowInfo'), badge = q('#arNowBadge');
+    if (!info) return;
+    if (!AR.outScore) {
+      info.textContent = AR.score
+        ? '악기를 고르고 [편곡 만들기]를 누르면 여기서 바로 들어 볼 수 있습니다.'
+        : '서재에서 곡을 고르거나 파일을 불러오면 여기서 바로 들어 볼 수 있습니다.';
+      if (badge) { badge.textContent = AR.score ? '악기 고르는 중' : '곡을 고르세요'; badge.classList.add('warn'); }
+      return;
+    }
+    var parts = AR.outScore.parts, nb = 0;
+    parts.forEach(function (p) { nb = Math.max(nb, p.measures.length); });
+    var names = parts.slice(0, 4).map(function (p) { return Sc.instOf(p.inst).name; }).join(' · ');
+    if (parts.length > 4) names += ' 외 ' + (parts.length - 4) + '개';
+    info.innerHTML = '<b>' + esc(AR.outScore.title || '편곡') + '</b>' +
+      '<div class="tags"><span>' + parts.length + '악기</span><span>' + nb + '마디</span>' +
+      '<span>' + (AR.outScore.tempo || 0) + ' BPM</span><span>' + esc((A.DIFFS || {})[AR.diff] || '원곡') + '</span></div>' +
+      '<div style="margin-top:4px">' + esc(names) + '</div>';
+    if (badge) { badge.textContent = '재생 준비됨'; badge.classList.remove('warn'); }
+  }
+
+  function wireMiniPlay() {
+    var box = q('#arMiniPlay');
+    if (!box || box._wired) return;
+    box._wired = true;
+    box.innerHTML = '<button data-mp="play" aria-label="재생">▶</button>' +
+      '<button data-mp="stop" aria-label="정지">■</button>' +
+      '<span class="mp-pos" data-mp="pos">—</span>';
+    box.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-mp]');
+      if (!b || !AR.engine) return;
+      var act = b.dataset.mp;
+      if (act === 'play') { if (AR.engine.playing) AR.engine.pause(); else AR.engine.play(); }
+      else if (act === 'stop') { AR.engine.stop(); if (AR.view) R.clearFocus(AR.view); }
+      if (AR.tp) AR.tp.paint();
+      paintMini(AR.engine.state());
+    });
+  }
+
+  /* 악보 아래 작은 막대는 큰 막대와 같은 재생기를 띄웁니다(상태만 같이 그림) */
+  var miniKey = '';
+  function paintMini(s) {
+    var box = q('#arMiniPlay');
+    if (!box || !box._wired) return;
+    var playing = !!(AR.engine && AR.engine.playing);
+    var key = (playing ? 1 : 0) + '|' + (s ? s.measure : '') + '|' + (s ? s.rate : '') + '|' + (s ? s.tempo : '');
+    if (key === miniKey) return;
+    miniKey = key;
+    var pb = box.querySelector('[data-mp="play"]');
+    if (pb) { pb.textContent = playing ? '❚❚' : '▶'; pb.classList.toggle('on', playing); }
+    var pos = box.querySelector('[data-mp="pos"]');
+    if (pos) {
+      pos.innerHTML = s
+        ? '<b>' + ((s.measure || 0) + 1) + '마디</b> · ' + Math.round((s.rate || 1) * 100) + '% · ' + (s.tempo || '') + ' BPM'
+        : '—';
+    }
   }
 
   function renderInstrumentCards() {
@@ -789,6 +926,7 @@
         '<div class="row">' + esc((chords.slice(0, 12).join(' · ') || '코드를 찾지 못했습니다')) + '</div>';
     }
     arMsg('악기를 골라 [편곡 만들기]를 누르세요.');
+    updateNowBar();
     if (Object.keys(AR.sel).some(function (k) { return AR.sel[k]; })) makeArrangement();
   }
 
@@ -813,7 +951,11 @@
     arMsg(nparts + '개 악기로 편곡했습니다 · ' + nb + '마디 전체 · 난이도 ' + (A.DIFFS[AR.diff] || AR.diff) +
       (dropped.length ? (' · MIDI 16채널이라 ' + dropped.length + '파트는 내보내기에서 빠집니다') : '') +
       ' · 합주로 들어 보거나 PDF·MIDI로 내보내세요.');
-    q('#arPreviewCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    updateNowBar();
+    paintMini(AR.engine ? AR.engine.state() : null);
+    /* 재생 버튼이 있는 곳(곡 바로 아래)으로 — 악기를 지나 내려가지 않게 */
+    var now = q('#arNowCard');
+    if (now) { try { now.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { try { now.scrollIntoView(); } catch (e2) {} } }
   }
 
   function renderArrangeChips() {
@@ -962,7 +1104,14 @@
           return;
         }
         arMsg('사진·PDF 악보를 읽는 중… (쪽마다 조금 걸립니다)');
-        var om = await readOmr(p.id, function (i, n) { arMsg('사진 악보를 읽는 중… ' + i + '/' + n + '쪽'); });
+        var got = await readOmr(p.id, function (i, n) { arMsg('사진 악보를 읽는 중… ' + i + '/' + n + '쪽'); },
+          { title: p.title, tempo: p.tempo || 84 });
+        if (got.score) {
+          setSource(got.score, 'AI 정밀 인식 · 사진 악보');
+          if (global.ScoreAnalysis) global.ScoreAnalysis.saveFromScore(p.id, got.score, 'omr');
+          return;
+        }
+        var om = got.om;
         AR.om = om;
         var built = global.GTO.score(om);
         if (!built.play) {
@@ -1036,12 +1185,20 @@
       }
       var imgs = [];
       for (var k = 0; k < blobs.length; k++) imgs.push(await loadBlobImage(blobs[k]));
+      var title = files[0].name.replace(/\.[^.]+$/, '');
+      /* 1) AI 정밀 인식(설정에서 켠 경우) */
+      var aiScore = await aiRead(imgs, {
+        title: title, tempo: 84,
+        onProgress: function (a, b2) { arMsg('AI 정밀 인식 중… ' + (a + 1) + '/' + b2 + '쪽'); }
+      });
+      if (aiScore) { setSource(aiScore, 'AI 정밀 인식 · 사진 악보'); return; }
+      /* 2) 자체 엔진 */
       var om = await global.GTO.analyze(imgs, function (a, b2) { arMsg('악보를 읽는 중… ' + a + '/' + b2 + '쪽'); },
         { texts: pageTexts });
       AR.om = om;
       var built = global.GTO.score(om);
       if (!built.play) arMsg('음을 충분히 읽지 못했습니다. 악보가 흐리면 더 밝게 찍은 사진으로 해 보세요.', true);
-      var score = A.fromOmr(om, { title: files[0].name.replace(/\.[^.]+$/, ''), tempo: 84 });
+      var score = A.fromOmr(om, { title: title, tempo: 84 });
       setSource(score, 'OMR · 사진 악보');
     } catch (err) {
       arMsg('읽지 못했습니다: ' + (err.message || err), true);

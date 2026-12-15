@@ -37,6 +37,46 @@
 .ar-srcinfo b{font-size:13.5px}
 .ar-srcinfo .row{display:flex;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:11.5px;margin-top:3px}
 
+/* 1.7.3 — 곡 바로 아래 재생 막대 */
+.ar-now{border-color:var(--brass);box-shadow:0 6px 20px rgba(160,120,40,.10)}
+.ar-nowinfo{font-size:12px;line-height:1.5;color:var(--muted);margin-bottom:9px}
+.ar-nowinfo b{color:var(--ink);font-size:13px}
+.ar-nowinfo .tags{display:flex;gap:7px;flex-wrap:wrap;margin-top:4px;font-size:11px;color:var(--muted)}
+.ar-nowinfo .tags span{background:var(--card-2);border-radius:999px;padding:2px 8px}
+
+/* 3. 악보 아래 작은 재생 막대 — 악보를 보면서도 바로 재생 */
+.ar-miniplay{display:flex;align-items:center;gap:8px;margin-top:10px;padding:7px 9px;border-radius:12px;background:var(--card-2);border:1px solid var(--line)}
+.ar-miniplay button{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:13px;color:var(--ink)}
+.ar-miniplay button.on{background:var(--brass);border-color:var(--brass);color:#fff}
+.ar-miniplay .mp-pos{flex:1;font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.ar-miniplay .mp-pos b{color:var(--ink);font-size:12.5px}
+
+/* ---------- 1.7.3 AI 정밀 인식 설정 ---------- */
+.ai-keybox{margin-top:11px;padding:11px;border-radius:13px;background:var(--card-2);border:1px solid var(--line)}
+.ai-keyrow{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.ai-keyrow input{flex:1 1 150px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 10px;font-size:12.5px}
+.ai-help{margin-top:9px;font-size:11.5px;line-height:1.65;color:var(--muted)}
+.ai-help ol{margin:5px 0 0;padding-left:18px}
+.ai-help li{margin:2px 0}
+.ai-help a{color:var(--deep);text-decoration:underline}
+.ai-help b{color:var(--ink-2)}
+.ai-modelrow{display:flex;align-items:center;gap:7px;margin-top:9px;font-size:11.5px}
+.ai-modelrow select{flex:1;height:34px;border-radius:9px;border:1px solid var(--line);background:var(--card);padding:0 8px;font-size:12px;color:var(--ink)}
+.warnbox{margin:9px 0 0;padding:8px 10px;border-radius:10px;background:var(--brass-soft);color:var(--ink-2);font-size:11.5px;line-height:1.6}
+.warnbox b{color:var(--brass)}
+#aiState{margin-top:6px;font-size:11.5px;color:var(--muted)}
+#aiState.on{color:var(--deep);font-weight:600}
+#aiState.warn{color:var(--brass);font-weight:600}
+
+/* 뷰어 — 사진 악보 읽기 안내 */
+.vp-aihint{font-size:11px;line-height:1.5;color:var(--muted);padding:0 2px 4px}
+.vp-aihint b{color:var(--brass)}
+
+/* 1.7.3 — 설정 화면이 좁은 폰에서 좌우 여백 없이 화면 끝에 붙던 문제 */
+#sheetSettings.settings-pane{padding:18px 14px calc(var(--tabbar-h, 60px) + 22px)}
+#sheetSettings .settings-head{gap:8px}
+#sheetSettings .sheet-row{border-radius:12px}
+
 /* 악기 고르기 */
 .ar-inst{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px}
 .ar-instrument{

@@ -762,17 +762,26 @@
     measure = Math.max(-1, measure | 0);
     var sys = systemOf(view, measure);
     if (view.highlight !== measure) {
+      /* 마디가 바뀔 때만 칠합니다. 1.7.2 까지는 모든 계통의 .mhl 을 훑어
+         classList 를 건드렸습니다(수백 개 = 강제 스타일 계산). 이제는
+         이전 마디와 새 마디의 사각형만 바꿉니다. */
+      var prev = view.highlight;
       view.highlight = measure;
-      view.systems.forEach(function (s) {
-        var on = sys && s.index === sys.index;
-        Array.prototype.forEach.call(s.el.querySelectorAll('.mhl'), function (r) {
-          r.classList.toggle('on', on && Number(r.dataset.m) === measure);
-        });
-      });
+      var mark = function (mi, on) {
+        if (mi == null || mi < 0) return;
+        var ps = systemOf(view, mi);
+        if (!ps) return;
+        var list = ps._mhl || (ps._mhl = Array.prototype.slice.call(ps.el.querySelectorAll('.mhl')));
+        for (var i = 0; i < list.length; i++) {
+          if (Number(list[i].dataset.m) === mi) list[i].classList.toggle('on', on);
+        }
+      };
+      mark(prev, false);
+      mark(measure, true);
       if (sys) {
         var box = view.scrollBox || view.box;
-        var elTop = sys.el.offsetTop;
-        var ch = box.clientHeight || 400;
+        var elTop = sys._top != null ? sys._top : (sys._top = sys.el.offsetTop);
+        var ch = view._boxH || (view._boxH = box.clientHeight || 400);
         if (elTop < box.scrollTop + 4 || elTop > box.scrollTop + ch - 60) {
           try { box.scrollTo({ top: Math.max(0, elTop - ch * 0.25), behavior: 'smooth' }); }
           catch (e) { box.scrollTop = Math.max(0, elTop - ch * 0.25); }
@@ -786,39 +795,52 @@
     if (!line) {
       line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
       line.setAttribute('class', 'playline');
+      line.setAttribute('x1', 0); line.setAttribute('x2', 0);
+      var hh = svg.viewBox.baseVal.height || 100;
+      line.setAttribute('y1', fx(hh * 0.05));
+      line.setAttribute('y2', fx(hh * 0.97));
+      line.style.willChange = 'transform';
       svg.appendChild(line);
+      sys._lx = null;
     }
     var k = measure - sys.start;
     var x = view.leftPad + (k + (beatFrac || 0)) * view.mW;
-    var h = svg.viewBox.baseVal.height;
-    line.setAttribute('x1', fx(x));
-    line.setAttribute('x2', fx(x));
-    line.setAttribute('y1', fx(h * 0.05));
-    line.setAttribute('y2', fx(h * 0.97));
-    /* 1.4.3 — 재생선 위에 내려꽂는 표식(삼각)을 닿여 어느 선인지 바로 보이게 */
+    /* 0.5px 겹치는 같은 위치면 다시 칠하지 않습니다(초당 60번 → 필요할 때만) */
+    var xx = Math.round(x * 2) / 2;
+    if (sys._lx !== xx) {
+      sys._lx = xx;
+      /* transform 은 그림을 다시 그리지 않고 합성 단계에서 옮깁니다 */
+      line.style.transform = 'translateX(' + xx + 'px)';
+    }
     sys._line = line;
     var cap = sys._cap && sys._cap.isConnected ? sys._cap : sys.el.querySelector('.playmark');
     if (!cap) {
       cap = document.createElementNS('http://www.w3.org/2000/svg', 'path');
       cap.setAttribute('class', 'playmark');
+      var h2 = svg.viewBox.baseVal.height || 100;
+      var cy = h2 * 0.045, s2 = h2 * 0.022;
+      cap.setAttribute('d', 'M ' + fx(-s2 * 0.62) + ' ' + fx(cy) +
+        ' L ' + fx(s2 * 0.62) + ' ' + fx(cy) +
+        ' L 0 ' + fx(cy + s2) + ' Z');
+      cap.style.willChange = 'transform';
       svg.appendChild(cap);
+      sys._cx = null;
     }
     sys._cap = cap;
-    var cy = h * 0.045, s2 = h * 0.022;
-    cap.setAttribute('d', 'M ' + fx(x - s2 * 0.62) + ' ' + fx(cy) +
-      ' L ' + fx(x + s2 * 0.62) + ' ' + fx(cy) +
-      ' L ' + fx(x) + ' ' + fx(cy + s2) + ' Z');
+    if (sys._cx !== xx) { sys._cx = xx; cap.style.transform = 'translateX(' + xx + 'px)'; }
   }
 
   function clearFocus(view) {
     if (!view) return;
     view.highlight = -2;
+    view._boxH = 0;
     view.systems.forEach(function (s) {
       Array.prototype.forEach.call(s.el.querySelectorAll('.mhl.on'), function (r) { r.classList.remove('on'); });
       var l = s.el.querySelector('.playline');
       if (l) l.remove();
       var pm = s.el.querySelector('.playmark');
       if (pm) pm.remove();
+      s._line = null; s._cap = null; s._lx = null; s._cx = null; s._top = null; s._mhl = null;
     });
   }
 

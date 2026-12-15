@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<title>악보 서재 1.7.2</title>
+<title>악보 서재 1.7.3</title>
 <meta name="description" content="내 악보(PDF·사진·탭)를 기기에 담아 전체 화면으로 보는 악보 서재">
 <meta name="theme-color" content="#1f3a30">
 <meta name="mobile-web-app-capable" content="yes">
@@ -466,8 +466,8 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;heigh
   background:var(--deep-soft);padding:4px 9px;border-radius:8px
 }
 </style>
-<link rel="stylesheet" href="score-ui.css?v=1700">
-<link rel="stylesheet" href="app-enhancements.css?v=1700">
+<link rel="stylesheet" href="score-ui.css?v=1730">
+<link rel="stylesheet" href="app-enhancements.css?v=1730">
 </head>
 <body>
 
@@ -589,6 +589,15 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;heigh
       <div class="ar-srcinfo" id="arSrcInfo" hidden></div>
     </section>
 
+    <!-- 1.7.3 — 곡 바로 아래에 재생 막대. 곡을 고르면 스크롤 없이 바로 재생/정지/빠르기.
+         (1.7.2 까지는 악기 고르기 아래 ‘3. 악보 · 합주’ 카드 안에 있어서 악기를 지나
+          내려가야 재생 버튼이 보였습니다.) -->
+    <section class="ar-card ar-now" id="arNowCard">
+      <div class="ar-cardhead"><b>▶ 재생</b><span class="grow"></span><span class="ar-badge warn" id="arNowBadge">곡을 고르세요</span></div>
+      <div class="ar-nowinfo" id="arNowInfo">서재에서 곡을 고르거나 파일을 불러오면 여기서 바로 들어 볼 수 있습니다.</div>
+      <div id="arTransport"></div>
+    </section>
+
     <section class="ar-card">
       <div class="ar-cardhead"><b>2. 악기별 편곡</b><span class="grow"></span>
         <span class="ar-hint">난이도</span>
@@ -618,7 +627,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;heigh
         <span id="arMoNote">악기 소리를 모두 끄고 강박·약박만 셉니다 (빠르기 연동)</span>
       </div>
       <div class="ar-mixer" id="arMixer"></div>
-      <div id="arTransport"></div>
+      <div class="ar-miniplay" id="arMiniPlay"></div>
     </section>
   </div>
 </div>
@@ -692,6 +701,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;heigh
   <div class="vp-stack">
     <div class="vp-foot"><span id="vpNote">악보를 보면서 박자를 세거나, 사진에서 음을 읽어 재생합니다</span>
       <button class="tp-btn" id="vpOmrBtn">사진에서 음 읽기</button></div>
+    <div class="vp-aihint" id="vpAiHint" hidden></div>
     <div id="vpBar"></div>
   </div>
 
@@ -828,6 +838,40 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;heigh
     <div><div class="lab">연주 표현</div><div class="sub">강약·호흡·콘서트홀 울림으로 사람처럼 (끄면 정박·기계적으로)</div></div>
     <div class="seg" id="segNatural"><button data-nat="on">자연 연주</button><button data-nat="off">정박대로</button></div>
   </div>
+
+  <!-- ===== 사진·PDF 악보 읽기 방식 (1.7.3) =====
+       기본은 이 기기에서 도는 자체 엔진, 인터넷이 있으면 AI 정밀 인식. -->
+  <div class="sheet-row" style="display:block" id="aiRow">
+    <div class="lab" style="margin-bottom:4px">사진·PDF 악보 읽기</div>
+    <div class="sub" style="margin-bottom:9px">기본은 인터넷 없이 도는 자체 엔진입니다. 아래 AI 정밀 인식을 켜면 인터넷으로 더 정확히 읽습니다.</div>
+    <div class="seg" id="segAiOmr"><button data-ai="off">자체 엔진</button><button data-ai="on">AI 정밀 인식</button></div>
+    <div class="ai-keybox">
+      <div class="lab" style="margin-bottom:5px">Google AI Studio API 키 (무료)</div>
+      <div class="ai-keyrow">
+        <input type="password" id="aiKeyInput" placeholder="AIza... 로 시작하는 키" autocomplete="off" spellcheck="false">
+        <button class="btn small" id="aiKeySave">저장</button>
+        <button class="btn small ghost" id="aiKeyClear">삭제</button>
+      </div>
+      <div class="note" id="aiState">키 없음</div>
+      <div class="ai-help">
+        <b>발급 순서</b>
+        <ol>
+          <li><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio 키 발급 페이지</a>를 엽니다 (구글 계정으로 로그인).</li>
+          <li><b>Create API key</b> 를 눌러 키를 만들고 <b>복사</b>합니다.</li>
+          <li>위 입력칸에 붙여 넣고 <b>저장</b>을 누른 뒤, <b>AI 정밀 인식</b>을 켭니다.</li>
+        </ol>
+        <div class="ai-modelrow">
+          <span>모델</span>
+          <select id="aiModelSel">
+            <option value="gemini-2.5-flash">gemini-2.5-flash (정확·기본)</option>
+            <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (빠름)</option>
+          </select>
+        </div>
+        <p class="warnbox">무료 등급은 <b>하루 약 50회</b>까지만 쓸 수 있습니다(모델마다 다름). 한도를 넘기거나 키가 없거나 인터넷이 끊기면 <b>자동으로 자체 오프라인 엔진으로 넘어가며</b> 인식 품질이 떨어질 수 있습니다.</p>
+        <p class="note">키는 이 기기(앱 저장소)에만 저장되고 앱 코드에는 들어 있지 않습니다. 키를 지우면 바로 자체 엔진만 씁니다.</p>
+      </div>
+    </div>
+  </div>
   <div class="sheet-row">
     <div><div class="lab">화면 모드</div><div class="sub">눈부심을 줄이는 야간 모드</div></div>
     <div class="seg" id="segTheme"><button data-theme="paper">종이</button><button data-theme="sepia">세피아</button><button data-theme="night">야간</button><button data-theme="contrast">진하게</button></div>
@@ -903,15 +947,16 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;heigh
 <div class="toast" id="toast"></div>
 
 <script src="vendor/pdf.min.js"></script>
-<script src="tabparse.js?v=1700"></script>
-<script src="store.js?v=1700"></script>
-<script src="omr.js?v=1700"></script>
-<script src="score-model.js?v=1700"></script>
-<script src="score-render.js?v=1700"></script>
-<script src="score-audio.js?v=1700"></script>
-<script src="score-arrange.js?v=1700"></script>
-<script src="score-analysis.js?v=1700"></script>
-<script src="score-ui.js?v=1700"></script>
+<script src="tabparse.js?v=1730"></script>
+<script src="store.js?v=1730"></script>
+<script src="omr.js?v=1730"></script>
+<script src="score-model.js?v=1730"></script>
+<script src="score-render.js?v=1730"></script>
+<script src="score-audio.js?v=1730"></script>
+<script src="score-arrange.js?v=1730"></script>
+<script src="score-analysis.js?v=1730"></script>
+<script src="omr-ai.js?v=1730"></script>
+<script src="score-ui.js?v=1730"></script>
 <script>
 /* ============================================================
    상태 · 저장
@@ -2647,6 +2692,7 @@ function syncSettingsUI(){
   const vk = $('#setVolKeys'); if (vk) vk.checked = !!S.settings.volKeys;
   const sp = $('#vSpread'); if (sp) sp.classList.toggle('on', V.two);
   const sl = $('#vSplit'); if (sl) sl.classList.toggle('on', S.settings.split !== 'off');
+  try { if (typeof syncAiUI === 'function') syncAiUI(); } catch (e) {}
 }
 function keyLabel(k){
   const map = {ArrowRight:'→', ArrowLeft:'←', ArrowUp:'↑', ArrowDown:'↓',
@@ -2693,6 +2739,72 @@ $('#autoSec').addEventListener('change', (e)=>{
   const v = Math.max(0, Math.min(600, parseInt(e.target.value||'0',10)||0));
   S.settings.autoTurn = v; LS.set('sm.autoTurn', v); startAutoTurn(); syncSettingsUI();
 });
+
+/* ---------- 1.7.3 사진·PDF 악보 읽기: 자체 엔진 ↔ AI 정밀 인식(Gemini) ---------- */
+function aiStateText(){
+  const el = $('#aiState'); if (!el) return;
+  const AI = window.ScoreAI;
+  if (!AI) { el.textContent = 'AI 인식을 쓸 수 없습니다'; el.className = 'note'; return; }
+  const st = AI.state();
+  el.className = 'note' + (st.hasKey ? (st.enabled ? ' on' : '') : '');
+  if (!st.hasKey) {
+    el.textContent = '키 없음 — 지금은 자체 엔진으로 읽습니다';
+    return;
+  }
+  const used = st.usedToday ? ` · 오늘 ${st.usedToday}회 사용` : '';
+  el.textContent = (st.enabled ? 'AI 정밀 인식 켬' : 'AI 정밀 인식 끔') +
+    ` · 키 ${st.keyMask} · ${st.model}${used}` + ` · 무료 하루 약 ${st.freePerDay}회`;
+}
+function syncAiUI(){
+  const AI = window.ScoreAI; if (!AI) return;
+  const st = AI.state();
+  $$('#segAiOmr button').forEach(b=>b.classList.toggle('on', (b.dataset.ai==='on')===st.enabled));
+  const sel = $('#aiModelSel'); if (sel) sel.value = st.model;
+  const inp = $('#aiKeyInput');
+  if (inp && !inp.value) inp.placeholder = st.hasKey ? '저장된 키 ' + st.keyMask + ' (바꿀 때만 입력)' : 'AIza... 로 시작하는 키';
+  aiStateText();
+}
+if ($('#segAiOmr')) {
+  $('#segAiOmr').addEventListener('click', (e)=>{
+    const b = e.target.closest('[data-ai]'); if (!b) return;
+    const AI = window.ScoreAI; if (!AI) return;
+    const on = b.dataset.ai === 'on';
+    if (on && !AI.key()) {
+      AI.setEnabled(false);
+      syncAiUI();
+      toast('먼저 아래에 Google AI Studio API 키를 넣고 저장해 주세요');
+      const inp = $('#aiKeyInput'); if (inp) inp.focus();
+      return;
+    }
+    AI.setEnabled(on);
+    syncAiUI();
+    toast(on ? 'AI 정밀 인식으로 읽습니다 (한도 넘으면 자체 엔진으로)' : '자체 엔진으로만 읽습니다');
+  });
+  $('#aiKeySave').addEventListener('click', ()=>{
+    const AI = window.ScoreAI; if (!AI) return;
+    const inp = $('#aiKeyInput');
+    const k = (inp && inp.value || '').trim();
+    if (!k) { toast('키를 입력해 주세요'); if (inp) inp.focus(); return; }
+    if (k.length < 20) { toast('키가 너무 짧습니다 — 복사가 잘렸는지 확인해 주세요'); return; }
+    AI.setKey(k);
+    if (inp) inp.value = '';
+    AI.setEnabled(true);
+    syncAiUI();
+    toast('키를 저장하고 AI 정밀 인식을 켰습니다');
+  });
+  $('#aiKeyClear').addEventListener('click', ()=>{
+    const AI = window.ScoreAI; if (!AI) return;
+    AI.clearKey(); AI.setEnabled(false);
+    const inp = $('#aiKeyInput'); if (inp) inp.value = '';
+    syncAiUI();
+    toast('키를 지웠습니다 — 자체 엔진으로 읽습니다');
+  });
+  $('#aiModelSel').addEventListener('change', (e)=>{
+    const AI = window.ScoreAI; if (!AI) return;
+    AI.setModel(e.target.value); syncAiUI();
+  });
+  syncAiUI();
+}
 
 /* 페달 학습 */
 let learning = null;
@@ -3184,6 +3296,6 @@ async function renderStorage(){
   }
 })();
 </script>
-<script src="app-enhancements.js?v=1700"></script>
+<script src="app-enhancements.js?v=1730"></script>
 </body>
 </html>

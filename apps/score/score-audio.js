@@ -31,6 +31,55 @@
   var S = global.Score;
   var FLOOR = 0.0001;          /* 0 대신 쓰는 아주 작은 값(지수 곡선용) */
 
+  /* ---------------------------------------------------------- 재생 시간 상수
+     1.7.3 — ‘소리가 막 끊어지는’ 문제를 잡으며 정한 값들.
+       LOOKAHEAD : 음을 몇 초 앞서 예약해 둘지. 틱이 한 번 밀려도 덮어 줄 여유.
+       TICK_MS   : 예약 주기. 25ms 마다 40번/초 깨우면 그 자체로 메인 스레드를
+                   먹어 WebView 가 버벅입니다. 80ms 면 충분합니다.
+       ECO_LOAD  : 0.8초 동안 예약한 음 수가 이 값을 넘으면 경량 모드.
+       START_DELAY: 첫 음까지 여유(초). 0.08초는 화면 그리기에 묻히기 쉬웠습니다. */
+  var LOOKAHEAD = 0.75;
+  var TICK_MS = 80;
+  var ECO_LOAD = 90;
+  function START_DELAY() { return 0.12; }
+
+  /* ============================================ 공용 깨우기 시계(Web Worker)
+
+     setInterval 은 화면이 바쁘면 그대로 늦어집니다(WebView 는 특히 심합니다).
+     Web Worker 안의 타이머는 화면 그리기·GC 에 덜 밀리므로, 있으면 그것으로
+     스케줄러를 깨우고 없으면(setTimeout 만 있으면) 예전처럼 돌립니다. */
+  var WAKE = (function () {
+    var subs = [], worker = null, started = false;
+    var PERIOD = 60;
+    function fire() {
+      for (var i = 0; i < subs.length; i++) { try { subs[i](); } catch (e) {} }
+    }
+    function startWorker() {
+      try {
+        if (typeof global.Worker !== 'function' || !global.Blob || !global.URL || !global.URL.createObjectURL) return null;
+        var src = 'var t=null;onmessage=function(e){if(t){clearInterval(t);t=null}' +
+          'var ms=+e.data;if(ms>0)t=setInterval(function(){postMessage(1)},ms)};';
+        var url = global.URL.createObjectURL(new global.Blob([src], { type: 'text/javascript' }));
+        var w = new global.Worker(url);
+        w.onmessage = fire;
+        w.onerror = function () {};
+        w.postMessage(PERIOD);
+        return w;
+      } catch (e) { return null; }
+    }
+    return {
+      subscribe: function (fn) {
+        if (subs.indexOf(fn) < 0) subs.push(fn);
+        if (!started) { started = true; worker = startWorker(); }
+        return !!worker;
+      },
+      unsubscribe: function (fn) {
+        var i = subs.indexOf(fn); if (i >= 0) subs.splice(i, 1);
+      },
+      worker: function () { return !!worker; }
+    };
+  })();
+
   /* ======================================================== 작은 도구들 */
 
   function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
@@ -59,29 +108,37 @@
     return buf;
   }
 
+  /* 왜곡 곡선은 세기마다 같은 모양이라 한 번 만들어 함께 씁니다.
+     1.7.2 까지는 음마다 Float32Array(1024) 를 새로 만들어, 합주에서 초당
+     수백 개의 큰 배열이 쓰레기로 쌓였습니다(GC 스파이크 = 소리 끊김).
+     오버샘플(2x·4x)은 오디오 스레드 CPU 를 2~4배로 쓰므로 끕니다. */
+  var CURVE_CACHE = {};
+  function tanhCurve(amount) {
+    var key = amount.toFixed(4);
+    if (CURVE_CACHE[key]) return CURVE_CACHE[key];
+    var n = 1024, curve = new Float32Array(n);
+    var d = Math.tanh(amount) || 1;
+    for (var i = 0; i < n; i++) {
+      var x = i * 2 / n - 1;
+      curve[i] = Math.tanh(x * amount) / d;
+    }
+    CURVE_CACHE[key] = curve;
+    return curve;
+  }
+
   /* 부드러운 왜곡(진공관·픽업 느낌) */
   function shaper(c, amount) {
     var ws = c.createWaveShaper();
-    var n = 1024, curve = new Float32Array(n);
-    for (var i = 0; i < n; i++) {
-      var x = i * 2 / n - 1;
-      curve[i] = Math.tanh(x * amount) / Math.tanh(amount);
-    }
-    ws.curve = curve;
-    ws.oversample = '2x';
+    ws.curve = tanhCurve(amount);
+    ws.oversample = 'none';
     return ws;
   }
 
   /* 마지막에 걸어 두는 소프트 리밋 — 어떤 화음이 겹쳐도 찢어지지 않게 */
   function softLimit(c) {
     var ws = c.createWaveShaper();
-    var n = 2048, curve = new Float32Array(n);
-    for (var i = 0; i < n; i++) {
-      var x = i * 2 / n - 1;
-      curve[i] = Math.tanh(x * 1.18) / Math.tanh(1.18);
-    }
-    ws.curve = curve;
-    ws.oversample = '4x';
+    ws.curve = tanhCurve(1.18);
+    ws.oversample = 'none';
     return ws;
   }
 
@@ -102,6 +159,16 @@
 
      2.0초 남짓 자연 감쇠 + 초기 반사음 + 시간이 지날수록 고역이 죽는 댐핑.
      좌우를 서로 다른 난수로 만들어 폭을 넓히고, 앞 14ms 는 프리딜레이로 비웁니다. */
+  /* 리버브 임펄스 응답도 표본율마다 한 번만 계산해 모든 재생기가 함께 씁니다.
+     재생기마다 새로 만들면 첫 재생 순간 메인 스레드가 20~40ms 멈춥니다. */
+  var IR_CACHE = {};
+  function sharedIR(c, seconds) {
+    seconds = seconds || 1.95;
+    var key = Math.round((c.sampleRate || 44100)) + ':' + seconds.toFixed(2);
+    if (!IR_CACHE[key]) IR_CACHE[key] = makeIR(c, seconds);
+    return IR_CACHE[key];
+  }
+
   function makeIR(c, seconds) {
     seconds = seconds || 1.95;
     var sr = c.sampleRate || 44100;
@@ -156,7 +223,7 @@
 
     var conv = c.createConvolver();
     conv.normalize = true;
-    try { conv.buffer = o.ir || makeIR(c, o.irSeconds || 1.95); } catch (e) {}
+    try { conv.buffer = o.ir || sharedIR(c, o.irSeconds || 1.95); } catch (e) {}
 
     var wet = c.createGain();
     /* 자연 연주를 꺼도 홀 울림은 조금 남깁니다(완전 건조하면 소리가 얇아집니다) */
@@ -685,8 +752,8 @@
       reg(lo, t + dur + 0.8);
     }
 
-    /* 활이 닿는 소리 / 숨소리 */
-    if (spec.breath) {
+    /* 활이 닿는 소리 / 숨소리 (경량 모드에서는 생략) */
+    if (spec.breath && !o.eco) {
       var n = c.createBufferSource();
       n.buffer = noise(c, 1.0);
       var nf = c.createBiquadFilter();
@@ -810,17 +877,20 @@
       oscs.push(oo);
     });
 
-    /* 손톱·피크가 현에 닿는 어택 */
-    var n = c.createBufferSource();
-    n.buffer = noise(c, 0.06);
-    var nf = c.createBiquadFilter();
-    nf.type = 'bandpass';
-    nf.frequency.value = clamp(f * (spec.noiseF || 3), 700, 6500);
-    nf.Q.value = 1.1;
-    var ng = c.createGain();
-    ng.gain.setValueAtTime(peak * (spec.noise || 0.4), t);
-    ng.gain.exponentialRampToValueAtTime(FLOOR, t + (spec.noiseT || 0.05));
-    n.connect(nf); nf.connect(ng); ng.connect(dest);
+    /* 손톱·피크가 현에 닿는 어택 (경량 모드에서는 생략) */
+    var n = null;
+    if (!o.eco) {
+      n = c.createBufferSource();
+      n.buffer = noise(c, 0.06);
+      var nf = c.createBiquadFilter();
+      nf.type = 'bandpass';
+      nf.frequency.value = clamp(f * (spec.noiseF || 3), 700, 6500);
+      nf.Q.value = 1.1;
+      var ng = c.createGain();
+      ng.gain.setValueAtTime(peak * (spec.noise || 0.4), t);
+      ng.gain.exponentialRampToValueAtTime(FLOOR, t + (spec.noiseT || 0.05));
+      n.connect(nf); nf.connect(ng); ng.connect(dest);
+    }
 
     var a = 0.004;
     var sus = Math.max(a + 0.05, dur + (leg ? 0.05 : 0));
@@ -832,7 +902,7 @@
     g.gain.exponentialRampToValueAtTime(FLOOR, t + decay + rel);
     var end = t + decay + rel + 0.06;
     oscs.forEach(function (oo) { oo.start(t); reg(oo, end); });
-    n.start(t); reg(n, end);
+    if (n) { n.start(t); reg(n, end); }
     return end;
   }
 
@@ -849,8 +919,10 @@
 
     var sus = Math.max(0.12, dur);
     var a = o.legato ? 0.004 : 0.006;
-    var partials = [1, 2, 3, 4, 5, 6, 8];
-    var amps = [0.50, 0.26, 0.14, 0.085, 0.055, 0.035, 0.02];
+    /* 경량 모드(화음이 많이 겹칠 때) — 배음 7개·제2현·해머 잡음을 줄입니다 */
+    var eco = !!o.eco;
+    var partials = eco ? [1, 2, 3, 5] : [1, 2, 3, 4, 5, 6, 8];
+    var amps = eco ? [0.52, 0.24, 0.12, 0.05] : [0.50, 0.26, 0.14, 0.085, 0.055, 0.035, 0.02];
     var nodes = [];
     for (var i = 0; i < partials.length; i++) {
       var hn = partials[i];
@@ -871,30 +943,37 @@
     }
 
     /* 같은 음의 두 번째 현 — 아주 살짝 어긋나 울림이 두터워집니다 */
-    var o2 = c.createOscillator();
-    o2.type = 'triangle';
-    o2.frequency.value = f * 1.0007;
-    var g2 = c.createGain();
-    g2.gain.setValueAtTime(FLOOR, t);
-    g2.gain.linearRampToValueAtTime(peak * 0.18, t + a);
-    g2.gain.exponentialRampToValueAtTime(FLOOR, t + Math.max(0.6, sus + 0.7));
-    o2.connect(g2); g2.connect(bus);
-    nodes.push({ o: o2, end: t + Math.max(0.7, sus + 0.8) });
+    var nodes2 = [];
+    if (!eco) {
+      var o2 = c.createOscillator();
+      o2.type = 'triangle';
+      o2.frequency.value = f * 1.0007;
+      var g2 = c.createGain();
+      g2.gain.setValueAtTime(FLOOR, t);
+      g2.gain.linearRampToValueAtTime(peak * 0.18, t + a);
+      g2.gain.exponentialRampToValueAtTime(FLOOR, t + Math.max(0.6, sus + 0.7));
+      o2.connect(g2); g2.connect(bus);
+      nodes2.push({ o: o2, end: t + Math.max(0.7, sus + 0.8) });
+    }
 
     /* 펠트 해머가 현에 닿는 소리 */
-    var n = c.createBufferSource();
-    n.buffer = noise(c, 0.06);
-    var nf = c.createBiquadFilter();
-    nf.type = 'bandpass';
-    nf.frequency.value = clamp(f * 3.2, 900, 5200);
-    nf.Q.value = 0.9;
-    var ng = c.createGain();
-    ng.gain.setValueAtTime(peak * 0.14 * bright, t);
-    ng.gain.exponentialRampToValueAtTime(FLOOR, t + 0.045);
-    n.connect(nf); nf.connect(ng); ng.connect(dest);
+    var n = null;
+    if (!eco) {
+      n = c.createBufferSource();
+      n.buffer = noise(c, 0.06);
+      var nf = c.createBiquadFilter();
+      nf.type = 'bandpass';
+      nf.frequency.value = clamp(f * 3.2, 900, 5200);
+      nf.Q.value = 0.9;
+      var ng = c.createGain();
+      ng.gain.setValueAtTime(peak * 0.14 * bright, t);
+      ng.gain.exponentialRampToValueAtTime(FLOOR, t + 0.045);
+      n.connect(nf); nf.connect(ng); ng.connect(dest);
+    }
 
     nodes.forEach(function (x) { x.o.start(t); reg(x.o, x.end); });
-    n.start(t); reg(n, t + 0.07);
+    nodes2.forEach(function (x) { x.o.start(t); reg(x.o, x.end); });
+    if (n) { n.start(t); reg(n, t + 0.07); }
   }
 
   /* 일렉트릭 피아노 — 금속 막대를 때리는 FM, 부드러운 어택 */
@@ -957,14 +1036,17 @@
     lpe.Q.value = 0.7;
     dist.connect(lpe); lpe.connect(dest);
 
-    var n = c.createBufferSource();
-    n.buffer = noise(c, 0.04);
-    var nf = c.createBiquadFilter();
-    nf.type = 'bandpass'; nf.frequency.value = clamp(f * 4, 900, 5000); nf.Q.value = 1.4;
-    var ng = c.createGain();
-    ng.gain.setValueAtTime(peak * 0.3, t);
-    ng.gain.exponentialRampToValueAtTime(FLOOR, t + 0.04);
-    n.connect(nf); nf.connect(ng); ng.connect(dist);
+    var n = null;
+    if (!o.eco) {
+      n = c.createBufferSource();
+      n.buffer = noise(c, 0.04);
+      var nf = c.createBiquadFilter();
+      nf.type = 'bandpass'; nf.frequency.value = clamp(f * 4, 900, 5000); nf.Q.value = 1.4;
+      var ng = c.createGain();
+      ng.gain.setValueAtTime(peak * 0.3, t);
+      ng.gain.exponentialRampToValueAtTime(FLOOR, t + 0.04);
+      n.connect(nf); nf.connect(ng); ng.connect(dist);
+    }
 
     var a = 0.004;
     var sus = Math.max(a + 0.06, dur);
@@ -975,7 +1057,7 @@
     g.gain.exponentialRampToValueAtTime(FLOOR, t + decay + 0.22);
     var end = t + decay + 0.3;
     [a1, a2].forEach(function (x) { x.start(t); reg(x, end); });
-    n.start(t); reg(n, end);
+    if (n) { n.start(t); reg(n, end); }
   }
 
   /* 베이스 — 둥근 저역, 살짝 늘어진 어택 */
@@ -1483,6 +1565,9 @@
       playing: false, paused: false, starting: false, playToken: 0,
       q0: 0, t0: 0, curQ: 0, nextEv: 0, nextMet: 0,
       timer: null, raf: null, onTick: null, active: [], metroCount: 0,
+      /* 진단 — 테스트가 ‘예약이 과거로 밀렸는지’를 확인합니다 */
+      diag: { ticks: 0, maxGap: 0, maxSchedMs: 0, minMargin: 9, underruns: 0, eco: 0,
+              lastTick: 0, lastFrame: 0, frames: 0 },
       stats: { voices: 0, clicks: 0, sampleVoices: 0 }
     };
 
@@ -1496,23 +1581,64 @@
 
     /* -------------------------------------------------------------- 오디오 준비 */
 
+    /* 안드로이드 WebView 의 AudioContext.
+       1.7.2 까지는 latencyHint:'interactive' 였는데, 이 힌트는 출력 버퍼를 아주
+       작게(≈10~20ms) 잡습니다. 12악기 합주처럼 오디오 스레드가 바쁘면 버퍼가
+       비는 순간이 생겨 소리가 ‘먹먹 끊기며’ 들립니다(page 수만).
+       playback 힌트로 버퍼를 넉넉히 잡아 언더런을 없애고, 안드로이드가 앱을
+       백그라운드로 보내며 suspend 했을 때도 돌아오면 바로 되살립니다. */
     function ctx() {
       if (!E.ctx) {
         var AC = global.AudioContext || global.webkitAudioContext;
         if (!AC) return null;
-        try { E.ctx = new AC({ latencyHint: 'interactive' }); } catch (e) { try { E.ctx = new AC(); } catch (e2) { return null; } }
+        var made = null;
+        [{ latencyHint: 'playback' }, { latencyHint: 'balanced' }, {}].some(function (opt) {
+          try { made = new AC(opt); return true; } catch (e) { return false; }
+        });
+        if (!made) return null;
+        E.ctx = made;
         E.mix = makeMaster(E.ctx, { humanize: E.humanize });
         E.master = E.mix.input;
         E.metroGain = E.ctx.createGain();
         E.metroGain.gain.value = E.metroVol;
         E.metroGain.connect(E.mix.dry);        /* 클릭은 리버브를 태우지 않습니다 */
         try {
+          E.ctx.onstatechange = function () {
+            if (E.ctx && E.ctx.state === 'suspended' && E.playing) {
+              try { E.ctx.resume(); } catch (e) {}
+            }
+          };
+        } catch (e) {}
+        try {
           if (E.categoryInst) loadSoundfont(E.categoryInst, E.ctx);
           E.parts.forEach(function (p) { loadSoundfont(p.inst, E.ctx, p.saxType); });
         } catch (e) {}
+        warmSynth();
       }
       if (E.ctx.state === 'suspended') { try { E.ctx.resume(); } catch (e) {} }
       return E.ctx;
+    }
+
+    /* 합성음 폴백이 곡 도중에 계산을 시작하면 메인 스레드가 멈춥니다.
+       미리 준비할 수 있는 것(기타 현 모델·잡음 버퍼)은 시작 전에 만들어 둡니다. */
+    function warmSynth() {
+      var c = E.ctx; if (!c) return 0;
+      var n = 0;
+      try {
+        noise(c, 0.02); noise(c, 0.06); noise(c, 1.0);
+      } catch (e) {}
+      var seen = {};
+      for (var i = 0; i < E.events.length && n < 64; i++) {
+        var e = E.events[i];
+        var eff = effectiveNote(E.categoryInst, E.writtenTranspose, E.saxType, e, E.parts[e.part]);
+        if (eff.inst !== 'guitar') continue;
+        var midi = clamp(Math.round(eff.midi), 12, 120);
+        if (seen[midi]) continue;
+        seen[midi] = 1;
+        if (soundfontName('guitar') && SF[soundfontName('guitar')] && SF[soundfontName('guitar')].status === 'ready') continue;
+        try { ksBuffer(c, midi); n++; } catch (err) {}
+      }
+      return n;
     }
 
     /* ---------------------------------------------------------------- 곡 넣기 */
@@ -1552,6 +1678,7 @@
       E.q0 = 0; E.curQ = 0;
       build();
       if (E.playing) { stop(); play(); }
+      else if (E.ctx) warmSynth();
     }
 
     function partGain(i) {
@@ -1705,17 +1832,20 @@
       E.playing = true; E.paused = false;
       E.curQ = q;
       E.stats.voices = 0; E.stats.clicks = 0; E.stats.sampleVoices = 0;
+      E.diag.minMargin = 9; E.diag.maxGap = 0; E.diag.maxSchedMs = 0; E.diag.underruns = 0;
+      E.diag.ticks = 0; E.diag.lastTick = 0; E.diag.stalls = 0; E.diag.eco = 0;
+      E.load = 0; E.eco = false;
       refreshGains();
       var token = ++E.playToken;
       var begin = function () {
         if (!E.playing || token !== E.playToken) return;   /* 기다리는 동안 멈췄으면 취소 */
         E.starting = false;
         /* 모든 파트가 하나의 공통 시작 시각(t0)으로 동시에 출발합니다 */
-        E.t0 = c.currentTime + 0.08;
+        E.t0 = c.currentTime + (START_DELAY());
         E.nextEv = firstEvAt(q);
         E.nextMet = firstMetAt(q);
         E.nextCnt = 0;
-        E.timer = setInterval(schedule, 25);
+        startTimer();
         startUI();
         if (E.onTick) E.onTick(state());
       };
@@ -1738,7 +1868,7 @@
       if (!E.playing) return false;
       E.curQ = E.starting ? E.playFrom : curQ();
       E.playing = false; E.paused = true; E.starting = false; E.playToken++;
-      clearInterval(E.timer); E.timer = null;
+      stopTimer();
       cancelAnimationFrame(E.raf);
       killActive();
       if (E.onTick) E.onTick(state());
@@ -1748,7 +1878,7 @@
     function stop() {
       E.curQ = 0; E.q0 = 0; E.playing = false; E.paused = false; E.starting = false; E.playToken++;
       E.countQ = 0; E.countEvents = []; E.nextCnt = 0;
-      clearInterval(E.timer); E.timer = null;
+      stopTimer();
       cancelAnimationFrame(E.raf);
       killActive();
       if (E.onTick) E.onTick(state());
@@ -1758,7 +1888,7 @@
     function seekQ(q, opts) {
       q = Math.max(0, Math.min(E.totalQ, q));
       var was = E.playing;
-      if (was) { E.playing = false; E.starting = false; E.playToken++; clearInterval(E.timer); E.timer = null; killActive(); }
+      if (was) { E.playing = false; E.starting = false; E.playToken++; stopTimer(); killActive(); }
       E.q0 = q; E.curQ = q;
       /* 재생 중 이동은 끊기지 않게 샘플 대기를 건너뜁니다 */
       if (was) play(q, Object.assign({}, opts, { noPreload: true }));
@@ -1773,7 +1903,7 @@
       r = Math.max(0.4, Math.min(1.8, r));
       var q = E.starting ? E.playFrom : curQ();
       var was = E.playing;
-      if (was) { E.playing = false; E.starting = false; E.playToken++; clearInterval(E.timer); E.timer = null; killActive(); }
+      if (was) { E.playing = false; E.starting = false; E.playToken++; stopTimer(); killActive(); }
       E.rate = r;
       E.q0 = was ? q : E.curQ;
       if (was) { E.paused = true; play(E.q0, { noPreload: true }); }
@@ -1816,10 +1946,55 @@
       else refreshGains();
     }
 
+    /* 다음 예약 시각까지 남은 여유(초) — 이 값이 0 아래로 가면 오디오가 굶습니다 */
+    function marginNow() {
+      if (E.nextEv >= E.events.length) return 9;
+      var secQ = 60 / Math.max(20, E.tempo) / E.rate;
+      var e = E.events[E.nextEv];
+      return (E.t0 + (e.q - E.q0) * secQ + (e.delay || 0)) - (E.ctx ? E.ctx.currentTime : 0);
+    }
+
+    function nowMs() {
+      return (global.performance && global.performance.now) ? global.performance.now() : Date.now();
+    }
+
+    /* 틱 간격·예약 여유 기록 — 테스트가 ‘소리 끊김’을 숫자로 확인합니다 */
+    function diagTick(perf) {
+      var d = E.diag;
+      if (d.lastTick) {
+        var gap = perf - d.lastTick;
+        d.lastGap = gap;
+        if (gap > d.maxGap) d.maxGap = gap;
+        if (gap > 400) d.stalls = (d.stalls || 0) + 1;
+      }
+      d.lastTick = perf;
+      d.ticks++;
+      var m = marginNow();
+      if (m < d.minMargin) d.minMargin = m;
+      if (m < 0.02) d.underruns++;
+    }
+
+    /* 합주 밀도에 따른 경량 모드 — 음 하나에 만드는 노드·필터 수를 줄입니다.
+       화음이 빽빽할 때만 켜지므로 평소 음색은 그대로입니다.
+       메인 스레드가 크게 막혔을 때(화면 그리기·GC)도 잠시 켭니다. */
+    function updateLoad(now) {
+      var dt = Math.min(0.5, Math.max(0, now - (E.lastSched || now)));
+      E.lastSched = now;
+      E.load = (E.load || 0) * Math.exp(-dt / 0.8);
+      if ((E.diag.lastGap || 0) > 90) E.ecoUntil = nowMs() + 2500;
+      var heavy = E.load > ECO_LOAD || nowMs() < (E.ecoUntil || 0);
+      if (!E.eco && heavy) { E.eco = true; E.diag.eco++; }
+      else if (E.eco && !heavy) E.eco = false;
+    }
+
     function schedule() {
       var c = E.ctx; if (!c || !E.playing || E.starting) return;
-      /* 화면 그리기로 메인 스레드가 잠깐 밀려도 예약이 과거로 떨어지지 않게 넉넉히 잡습니다 */
-      var horizon = c.currentTime + 0.45;
+      var perf = nowMs();
+      diagTick(perf);
+      updateLoad(c.currentTime);
+      /* 화면 그리기로 메인 스레드가 잠깐 밀려도 예약이 과거로 떨어지지 않게 넉넉히 잡습니다.
+         1.7.3 — 0.45초 → 0.75초. 틱이 한 번 밀려도 다음 틱이 덮어 줍니다. */
+      var horizon = c.currentTime + LOOKAHEAD;
       var secQ = 60 / Math.max(20, E.tempo) / E.rate;
       /* 예비박 클릭 — 곡이 시작되기 전 한 마디를 셉니다 */
       if (E.countQ > 0) {
@@ -1834,6 +2009,7 @@
         if (curQ() >= E.playFrom - 1e-6) E.countQ = 0;
       }
       var gains = null;
+      var before = E.nextEv;
       while (E.nextEv < E.events.length) {
         var e = E.events[E.nextEv];
         var when = E.t0 + (e.q - E.q0) * secQ + (e.delay || 0);
@@ -1844,7 +2020,7 @@
           if (gi) {
             var eff = effectiveNote(E.categoryInst, E.writtenTranspose, E.saxType, e, E.parts[e.part]);
             voice(E.ctx, gi, eff.inst, eff.midi, when, e.dur * secQ, e.vel, {
-              legato: e.legato, stop: reg, saxType: eff.saxType,
+              legato: e.legato, stop: reg, saxType: eff.saxType, eco: E.eco,
               onSample: function () { E.stats.sampleVoices++; }
             });
             E.stats.voices++;
@@ -1852,6 +2028,7 @@
         }
         E.nextEv++;
       }
+      E.load = (E.load || 0) + (E.nextEv - before);
       if (E.metro) {
         while (E.nextMet < E.metroEvents.length) {
           var m = E.metroEvents[E.nextMet];
@@ -1862,6 +2039,8 @@
           E.nextMet++;
         }
       }
+      var spent = nowMs() - perf;
+      if (spent > E.diag.maxSchedMs) E.diag.maxSchedMs = spent;
       if (curQ() > E.totalQ + 0.25) { stop(); return; }
     }
 
@@ -1888,13 +2067,51 @@
       n.start(t); reg(n, t + 0.05);
     }
 
+    /* --------------------------------------------------------- 스케줄러 타이머
+       Worker 시계 + 드리프트 보정 setTimeout 두 길로 깨우고, 화면 rAF 루프
+       에서도 한 번씩 확인합니다. 어느 쪽이 먼저 오든 schedule() 은 같은
+       자리에서 이어 가므로 중복 호출은 무해합니다. */
+    var schedFn = null;
+    function startTimer() {
+      stopTimer();
+      schedFn = function () { if (E.playing && !E.starting) schedule(); };
+      WAKE.subscribe(schedFn);
+      E.timer = { h: null, t0: nowMs() };
+      tickLater(TICK_MS);
+    }
+    function stopTimer() {
+      if (schedFn) { WAKE.unsubscribe(schedFn); schedFn = null; }
+      if (E.timer && E.timer.h) clearTimeout(E.timer.h);
+      E.timer = null;
+    }
+    function tickLater(ms) {
+      if (!E.timer) return;
+      if (E.timer.h) clearTimeout(E.timer.h);
+      E.timer.h = setTimeout(function () {
+        if (!E.timer || !E.playing || E.starting) return;
+        schedule();
+        var lag = (nowMs() - E.timer.t0) % TICK_MS;
+        tickLater(Math.max(12, TICK_MS - lag));
+      }, ms || TICK_MS);
+    }
+
     function startUI() {
       cancelAnimationFrame(E.raf);
-      var loop = function () {
-        if (!E.playing) return;
-        var s = state();
-        E.curQ = s.q;
-        if (E.onTick) E.onTick(s);
+      /* 화면 틱은 초당 30장이면 충분합니다. 60장으로 SVG 속성을 다시 쓰면
+         메인 스레드가 그리기에 몰려 예약이 밀립니다. */
+      var UI_MS = 33;
+      var lastUI = 0;
+      var loop = function (ts) {
+        if (!E.playing && !E.starting) return;
+        var t = typeof ts === 'number' ? ts : nowMs();
+        /* 같은 프레임에서 예약도 한 번 — 타이머가 스로틀됐을 때의 보험 */
+        if (E.playing && !E.starting) schedule();
+        if (t - lastUI >= UI_MS) {
+          lastUI = t;
+          var s = state();
+          if (E.playing) E.curQ = s.q;
+          if (E.onTick) E.onTick(s);
+        }
         E.raf = requestAnimationFrame(loop);
       };
       E.raf = requestAnimationFrame(loop);
@@ -1938,7 +2155,14 @@
           metroOnly: E.metroOnly, metro: E.metro, humanize: E.humanize,
           reverb: !!E.mix, wet: E.mix ? E.mix.wetLevel : 0,
           guitarReady: sampleStatus('guitar').status === 'ready', guitarCount: sampleStatus('guitar').decoded,
-          categoryInst: E.categoryInst, saxType: E.saxType, writtenTranspose: E.writtenTranspose
+          categoryInst: E.categoryInst, saxType: E.saxType, writtenTranspose: E.writtenTranspose,
+          lookahead: LOOKAHEAD, tickMs: TICK_MS, eco: !!E.eco, load: Math.round(E.load || 0),
+          workerTimer: WAKE.worker(), latency: E.ctx ? (E.ctx.baseLatency || 0) : 0,
+          state: E.ctx ? E.ctx.state : 'none',
+          diag: { ticks: E.diag.ticks, maxGap: Math.round(E.diag.maxGap * 10) / 10,
+                  maxSchedMs: Math.round(E.diag.maxSchedMs * 100) / 100,
+                  minMargin: Math.round(E.diag.minMargin * 1000) / 1000,
+                  underruns: E.diag.underruns, eco: E.diag.eco, stalls: E.diag.stalls || 0 }
         };
       },
       get humanize() { return E.humanize; },
