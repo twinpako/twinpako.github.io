@@ -1,0 +1,702 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="오늘의 건배사">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#dc9348">
+<link rel="apple-touch-icon" sizes="512x512" href="icon-512.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>🍻 오늘의 건배사</title>
+<style>
+:root{
+  --bg:#fffaf2;--card:#ffffff;--sunk:#f6efe2;--ink:#1f1915;--sub:#6c6056;--line:#e7dccb;
+  --accent:#d95d1e;--accent-2:#f59e0b;--accent-soft:rgba(217,93,30,.11);--accent-ink:#9a3412;
+  --shadow:0 3px 14px rgba(45,25,10,.07);--r:16px;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#16120f;--card:#211b17;--sunk:#2a221d;--ink:#f8f3ec;--sub:#b5a79b;--line:#382e27;
+    --accent:#fb923c;--accent-2:#fbbf24;--accent-soft:rgba(251,146,60,.15);--accent-ink:#fdba74;
+    --shadow:0 4px 16px rgba(0,0,0,.35);
+  }
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--ink);font-family:'Pretendard',-apple-system,BlinkMacSystemFont,sans-serif;line-height:1.5}
+body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+header{
+  position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%, transparent);
+  backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:14px 16px 10px;
+}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:960px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:9px}
+.brand .ico{font-size:26px;line-height:1}
+.brand h1{font-family:'Jua','Pretendard',sans-serif;font-size:20px;font-weight:400;letter-spacing:-.01em}
+.brand p{font-size:11.5px;color:var(--sub)}
+.roulette-btn{
+  border:none;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;
+  font-weight:700;font-size:12.5px;padding:8px 13px;border-radius:999px;cursor:pointer;
+  box-shadow:0 3px 10px rgba(217,93,30,.28);white-space:nowrap;
+}
+.roulette-btn:active{transform:scale(.96)}
+
+.wrap{max-width:960px;margin:0 auto;padding:12px 14px 0}
+.search-row{display:flex;gap:8px;margin-bottom:10px}
+.search-row input{
+  flex:1;min-width:0;border:1px solid var(--line);background:var(--card);color:var(--ink);
+  border-radius:12px;padding:9px 12px;font-size:13.5px;font-family:inherit;
+}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:6px;min-width:0}
+.chips::-webkit-scrollbar{display:none}
+.chip{
+  flex:none;border:1px solid var(--line);background:var(--card);color:var(--sub);
+  padding:6px 12px;border-radius:999px;font-size:12px;cursor:pointer;font-weight:600;
+}
+.chip.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-ink)}
+
+/* 맞춤 생성 박스 */
+.custom-box{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 13px;
+  box-shadow:var(--shadow);margin:8px 0 12px;
+}
+.custom-box summary{cursor:pointer;font-weight:700;font-size:13px;list-style:none;display:flex;align-items:center;justify-content:space-between}
+.custom-box summary::-webkit-details-marker{display:none}
+.custom-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.custom-grid input,.custom-grid select{
+  width:100%;border:1px solid var(--line);background:var(--sunk);color:var(--ink);
+  border-radius:10px;padding:8px 10px;font-size:13px;font-family:inherit;
+}
+.gen-btn{
+  grid-column:1/-1;border:none;background:var(--accent);color:#fff;font-weight:700;
+  padding:9px;border-radius:10px;cursor:pointer;font-size:13px;
+}
+.gen-out{
+  margin-top:10px;padding:11px 12px;border-radius:12px;background:var(--accent-soft);
+  border:1px dashed var(--accent);display:none;
+}
+.gen-out.show{display:block}
+.gen-out .call{font-size:14px;font-weight:700;color:var(--accent-ink);margin-top:4px}
+
+.stats{font-size:11.5px;color:var(--sub);margin:6px 2px 8px;display:flex;justify-content:space-between;align-items:center}
+
+.grid{display:grid;grid-template-columns:1fr;gap:10px}
+@media (min-width:700px){ .grid{grid-template-columns:repeat(2,minmax(0,1fr))} }
+
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;
+  box-shadow:var(--shadow);display:flex;flex-direction:column;gap:8px;min-width:0;
+}
+.card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.tags{display:flex;gap:5px;flex-wrap:wrap}
+.tag{font-size:10.5px;padding:2px 7px;border-radius:6px;background:var(--sunk);color:var(--sub);font-weight:600}
+.tag.hot{background:var(--accent-soft);color:var(--accent-ink)}
+.fav-btn{
+  border:none;background:none;font-size:18px;cursor:pointer;line-height:1;padding:2px;
+}
+.title{font-family:'Jua','Pretendard',sans-serif;font-size:18px;font-weight:400;letter-spacing:-.01em}
+.call-box{
+  background:var(--sunk);border-radius:11px;padding:9px 11px;font-size:13px;
+}
+.call-box .l{color:var(--sub);font-size:11.5px;font-weight:600}
+.call-box .v{font-weight:700;margin-top:2px;color:var(--ink)}
+.call-box .v b{color:var(--accent)}
+.meaning{font-size:12.5px;color:var(--sub);line-height:1.45}
+.card-actions{display:flex;gap:7px;margin-top:auto;padding-top:4px}
+.btn{
+  flex:1;border:1px solid var(--line);background:var(--card);color:var(--ink);
+  padding:7px 10px;border-radius:10px;font-size:12px;font-weight:600;cursor:pointer;text-align:center;
+}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn:active{transform:scale(.98)}
+
+/* 크게 보기 모달 */
+.modal{
+  position:fixed;inset:0;z-index:50;background:rgba(15,10,6,.76);backdrop-filter:blur(6px);
+  display:none;align-items:center;justify-content:center;padding:18px;
+}
+.modal.open{display:flex}
+.stage{
+  width:100%;max-width:460px;background:var(--card);border:1px solid var(--line);
+  border-radius:24px;padding:24px 20px;text-align:center;box-shadow:0 16px 40px rgba(0,0,0,.4);
+}
+.stage .badge{display:inline-block;font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent-ink);margin-bottom:10px}
+.stage h2{font-family:'Jua','Pretendard',sans-serif;font-size:28px;font-weight:400;margin-bottom:14px}
+.stage .big-line{background:var(--sunk);border-radius:16px;padding:16px 14px;margin-bottom:12px}
+.stage .big-line .who{font-size:12px;color:var(--sub);font-weight:700;margin-bottom:4px}
+.stage .big-line .say{font-size:21px;font-weight:800;line-height:1.35}
+.stage .big-line .say.ac{color:var(--accent)}
+.stage .sub-note{font-size:13px;color:var(--sub);margin-bottom:16px}
+.stage .m-btns{display:flex;gap:8px}
+.toast-msg{
+  position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom));
+  z-index:60;background:var(--ink);color:var(--bg);padding:9px 15px;border-radius:999px;
+  font-size:12.5px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .18s;
+}
+.toast-msg.show{opacity:1}
+</style>
+<style id="pgx-css">
+.pgx-root,.pgx{font-size:13px;color:var(--ink,var(--pgx-ink,#191919))}
+.pgx{min-width:0;max-width:100%;overflow-x:clip}
+.pgx{--pgx-line:var(--line,#e4e4e6);--pgx-ink:var(--ink,#191919);--pgx-sub:var(--sub,var(--ink2,#8a8a8e));--pgx-acc:var(--accent,var(--blue,#3182f6));--pgx-bg:var(--card,var(--bg2,#fff));--pgx-sunk:var(--sunk,var(--chip,var(--line2,#f5f6f8)))}
+.pgx-bar{display:flex;align-items:center;justify-content:center;gap:4px;height:30px;margin:3px 0 5px;font-size:11px;line-height:1;white-space:nowrap}
+.pgx-bar button{display:inline-flex;align-items:center;justify-content:center;height:25px;min-width:25px;padding:0 7px;border:1px solid var(--pgx-line);border-radius:7px;background:var(--pgx-bg);color:var(--pgx-ink);font-size:11px;font-weight:600;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pgx-bar button:active{transform:scale(.96)}
+.pgx-bar button[disabled]{opacity:.3}
+.pgx-bar .pgx-idx{color:var(--pgx-acc);border-color:transparent;background:transparent;padding:0 3px;font-weight:800;letter-spacing:.01em;font-variant-numeric:tabular-nums}
+.pgx-bar .pgx-tog{color:var(--pgx-sub);background:transparent;font-weight:600}
+.pgx-ihead{display:flex;align-items:baseline;gap:7px;font-size:12px;font-weight:800;padding:2px 2px 5px;color:var(--pgx-ink)}
+.pgx-ihead span{font-weight:500;font-size:10.5px;color:var(--pgx-sub)}
+.pgx-grp{font-size:10.5px;font-weight:800;letter-spacing:.05em;color:var(--pgx-acc);padding:9px 2px 3px;border-top:1px solid var(--pgx-line);margin-top:5px}
+.pgx-grp:first-child{border-top:0;margin-top:0;padding-top:2px}
+.pgx-row{display:flex;align-items:center;gap:7px;width:100%;text-align:left;padding:8px 6px;border:0;border-bottom:1px solid var(--pgx-line);background:transparent;color:var(--pgx-ink);font:inherit;font-size:12.5px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pgx-row:active{background:var(--pgx-sunk)}
+.pgx-row.on{background:var(--pgx-sunk)}
+.pgx-no{flex:none;min-width:20px;font-size:10px;font-variant-numeric:tabular-nums;color:var(--pgx-sub);font-weight:700;text-align:right}
+.pgx-t{flex:1;min-width:0;font-weight:600;line-height:1.32;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pgx-s{flex:none;font-size:10px;color:var(--pgx-sub);font-weight:600;max-width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pgx-ar{flex:none;color:var(--pgx-sub);font-size:12px}
+.pgx-empty{padding:26px 12px;text-align:center;color:var(--pgx-sub);font-size:12.5px}
+@media(min-width:600px){.pgx-rows{display:grid;grid-template-columns:1fr 1fr;column-gap:16px}.pgx-grp{grid-column:1/-1}}
+</style>
+<script>
+/*PGX1 — 목차 + 한 장씩 보기 공통 부품: 화면마다 "목차(index) → 한 장(card) / 전체 보기(all)" */
+var PGX=(function(){
+  "use strict";
+  var SPECS={},HOSTS={},ST={};
+  function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+  function state(k){ if(!ST[k]) ST[k]={i:0,mode:"index"}; return ST[k]; }
+  function cnt(k){ var s=SPECS[k]; return s?Math.max(0,s.count|0):0; }
+
+  function bar(k){
+    var s=state(k),n=cnt(k),atEnd=s.i>=n-1,atStart=s.i<=0;
+    return '<div class="pgx-bar">'
+      +'<button data-pgx="prev" title="이전 장" aria-label="이전"'+(atStart?' disabled':'')+'>◀ 이전</button>'
+      +'<button class="pgx-idx" data-pgx="index" title="목차 보기" aria-label="목차">'+Math.min(s.i+1,n)+' / '+n+'</button>'
+      +'<button data-pgx="next" title="다음 장" aria-label="다음"'+(atEnd?' disabled':'')+'>다음 ▶</button>'
+      +'<button class="pgx-tog" data-pgx="index" title="목차">📋 목차</button>'
+      +'<button class="pgx-tog" data-pgx="all">'+(s.mode==="all"?"한 장씩":"전체 보기")+'</button>'
+      +'</div>';
+  }
+  function indexHTML(k){
+    var sp=SPECS[k],s=state(k),n=cnt(k),out=[],last=null,i,g;
+    out.push('<div class="pgx-ihead">'+(sp.indexTitle||("전체 "+n+(sp.unit||"장")))+'<span>누르면 한 장씩 볼 수 있어요</span></div><div class="pgx-rows">');
+    for(i=0;i<n;i++){
+      g=sp.group?sp.group(i):null;
+      if(g&&g!==last){ out.push('<div class="pgx-grp">'+esc(g)+'</div>'); last=g; }
+      out.push('<button class="pgx-row'+(s.opened===i?" on":"")+'" data-pgx="open" data-i="'+i+'">'
+        +'<span class="pgx-no">'+(i+1)+'</span>'
+        +'<span class="pgx-t">'+(sp.title?sp.title(i):("항목 "+(i+1)))+'</span>'
+        +((sp.sub&&sp.sub(i))?'<span class="pgx-s">'+sp.sub(i)+'</span>':'')
+        +'<span class="pgx-ar">›</span></button>');
+    }
+    out.push('</div>');
+    return out.join('');
+  }
+  function allHTML(k){
+    var sp=SPECS[k],n=cnt(k),out=[],i;
+    if(sp.all) return sp.all();
+    for(i=0;i<n;i++) out.push(sp.item(i));
+    return out.join("");
+  }
+  function render(k){
+    var sp=SPECS[k],host=HOSTS[k],s=state(k),n=cnt(k);
+    if(!sp||!host) return;
+    if(n<=0){ host.innerHTML='<div class="pgx"><div class="pgx-empty">'+(sp.empty||"항목이 없습니다")+'</div></div>'; if(sp.after){try{sp.after(host);}catch(e){}} return; }
+    if(s.i>n-1) s.i=n-1; if(s.i<0) s.i=0;
+    if(s.mode==="index") host.innerHTML='<div class="pgx pgx-index">'+indexHTML(k)+'</div>';
+    else if(s.mode==="all") host.innerHTML='<div class="pgx">'+bar(k)+'<div class="pgx-body pgx-allbody">'+allHTML(k)+'</div></div>';
+    else host.innerHTML='<div class="pgx">'+bar(k)+'<div class="pgx-body" data-pgx-swipe>'+sp.item(s.i)+'</div>'+bar(k)+'</div>';
+    host.setAttribute("data-pgx-host",k);
+    if(sp.after){ try{ sp.after(host); }catch(e){ if(window.console) console.warn("pgx after:",e&&e.message); } }
+  }
+  function toTop(k){
+    var host=HOSTS[k]; if(!host) return;
+    try{
+      var r=host.getBoundingClientRect();
+      if(r.top<0||r.top>window.innerHeight*0.5) window.scrollBy(0,r.top-6);
+    }catch(e){}
+  }
+  function go(k,d){ var s=state(k); if(s.mode!=="card") s.mode="card"; s.opened=s.i; s.i=Math.max(0,Math.min(cnt(k)-1,s.i+d)); SPECS[k].onNav&&SPECS[k].onNav(s.i); render(k); toTop(k); }
+  function open(k,i){ var s=state(k); s.mode="card"; s.i=i; s.opened=i; SPECS[k].onNav&&SPECS[k].onNav(i); render(k); toTop(k); }
+  function mode(k,m){ var s=state(k); s.mode=m; SPECS[k].onChange&&SPECS[k].onChange(m); render(k); toTop(k); }
+
+  document.addEventListener("click",function(e){
+    var el=e.target.closest?e.target.closest("[data-pgx]"):null; if(!el) return;
+    var host=el.closest("[data-pgx-host]"); if(!host) return;
+    var k=host.getAttribute("data-pgx-host"), a=el.getAttribute("data-pgx");
+    if(a==="prev"){ go(k,-1); e.preventDefault(); }
+    else if(a==="next"){ go(k,1); e.preventDefault(); }
+    else if(a==="index"){ mode(k,"index"); e.preventDefault(); }
+    else if(a==="all"){ mode(k,state(k).mode==="all"?"card":"all"); e.preventDefault(); }
+    else if(a==="open"){ var ii=parseInt(el.getAttribute("data-i"),10)||0; if(SPECS[k].onOpen){ state(k).opened=ii; SPECS[k].onOpen(ii); render(k); } else open(k,ii); e.preventDefault(); }
+  },false);
+  document.addEventListener("keydown",function(e){
+    if(e.key!=="ArrowLeft"&&e.key!=="ArrowRight") return;
+    var k=null,i; for(i in ST){ if(ST[i].mode==="card"){ k=i; break; } }
+    if(!k) return; go(k,e.key==="ArrowLeft"?-1:1); e.preventDefault();
+  },false);
+  (function(){
+    var sx=0,sy=0,st=0,tgt=null;
+    document.addEventListener("touchstart",function(e){
+      if(!e.touches||e.touches.length!==1) return;
+      tgt=e.target.closest?e.target.closest("[data-pgx-swipe]"):null; if(!tgt) return;
+      sx=e.touches[0].clientX; sy=e.touches[0].clientY; st=Date.now();
+    },{passive:true});
+    document.addEventListener("touchend",function(e){
+      if(!tgt||!e.changedTouches||!e.changedTouches.length) return;
+      var dx=e.changedTouches[0].clientX-sx, dy=e.changedTouches[0].clientY-sy, dt=Date.now()-st;
+      var host=tgt.closest("[data-pgx-host]");
+      if(dt<800&&Math.abs(dx)>56&&Math.abs(dx)>Math.abs(dy)*1.6&&host){
+        go(host.getAttribute("data-pgx-host"),dx<0?1:-1);
+      }
+      tgt=null;
+    },{passive:true});
+  })();
+
+  return {
+    mount:function(host,key,spec){
+      var el=(typeof host==="string")?document.querySelector(host):host;
+      if(!el) return null;
+      HOSTS[key]=el; SPECS[key]=spec||{count:0};
+      var s=state(key);
+      if(spec.reset){ s.i=0; s.mode=spec.mode||"index"; s.opened=null; }
+      else if(spec.mode&&!s._init){ s.mode=spec.mode; }
+      s._init=1;
+      if(s.i>Math.max(0,(spec.count|0)-1)) s.i=Math.max(0,(spec.count|0)-1);
+      render(key);
+      return el;
+    },
+    state:function(k){ return state(k); },
+    go:go, open:open, mode:function(k,m){ mode(k,m); }, refresh:function(k){ render(k); },
+    esc:esc
+  };
+})();
+</script>
+</head>
+<body>
+<header>
+  <div class="hrow">
+    <div class="brand">
+      <span class="ico">🍻</span>
+      <div>
+        <h1>오늘의 건배사</h1>
+        <p>연말·회식·동호회 핫한 최신 건배사</p>
+      </div>
+    </div>
+    <button class="roulette-btn" id="pickRand">🎲 오늘의 픽</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="search-row">
+    <input id="q" type="search" placeholder="키워드·상황 검색 (예: 오징어, 회식, 피클볼, 삼행시)">
+  </div>
+  <div class="chips" id="chips">
+    <button class="chip on" data-cat="all">전체</button>
+    <button class="chip" data-cat="hot">🔥 요즘 핫</button>
+    <button class="chip" data-cat="humor">🤣 유머·빵터짐</button>
+    <button class="chip" data-cat="work">💼 직장·교직원</button>
+    <button class="chip" data-cat="club">🏓 동호회·친구</button>
+    <button class="chip" data-cat="year">🎆 송년·새해</button>
+    <button class="chip" data-cat="short">⚡ 3초 컷</button>
+    <button class="chip" data-cat="fav">⭐ 찜한 것</button>
+  </div>
+
+  <details class="custom-box">
+    <summary><span>✨ 모임 이름 넣어서 1초 맞춤 건배사 만들기</span><span style="font-size:11.5px;color:var(--accent)">열기 ▾</span></summary>
+    <div class="custom-grid">
+      <input id="cName" type="text" placeholder="모임명 (예: 천천중, 피클볼)" maxlength="14">
+      <select id="cMood">
+        <option value="fun">유쾌·빵터지는</option>
+        <option value="warm">훈훈·응원</option>
+        <option value="short">짧고 굵게</option>
+      </select>
+      <button class="gen-btn" id="genBtn">즉석 건배사 조합하기</button>
+    </div>
+    <div class="gen-out" id="genOut">
+      <div style="font-size:12px;color:var(--sub)" id="genDesc"></div>
+      <div class="call" id="genCall"></div>
+      <div style="margin-top:8px;display:flex;gap:6px">
+        <button class="btn pri" id="genStage">📢 크게 보기</button>
+        <button class="btn" id="genCopy">📋 복사</button>
+      </div>
+    </div>
+  </details>
+
+  <div class="stats"><span id="cnt"></span><span>선창 누르면 큰 화면으로 띄워드려요</span></div>
+  <div id="grid"></div>
+</div>
+
+<div class="modal" id="modal">
+  <div class="stage">
+    <div class="badge" id="mBadge"></div>
+    <h2 id="mTitle"></h2>
+    <div class="big-line"><div class="who">🎤 선창 (내가 말할 부분)</div><div class="say" id="mLead"></div></div>
+    <div class="big-line"><div class="who">🙌 후창 (다 같이 외칠 부분)</div><div class="say ac" id="mEcho"></div></div>
+    <div class="sub-note" id="mNote"></div>
+    <div class="m-btns">
+      <button class="btn" id="mCopy">📋 복사</button>
+      <button class="btn pri" id="mClose">닫기</button>
+    </div>
+  </div>
+</div>
+<div class="toast-msg" id="toast"></div>
+
+<script>
+var TOASTS = [
+  {id:'t1', title:'오·징·어', cats:['hot','humor','club'], lead:'제가 "오징어!" 하면 "오래오래 징하게 어울리자!" 해주세요. 오징어!', echo:'오래오래 징하게 어울리자!', note:'요즘 모임 1티어 유머 건배사. 2차 자리나 동호회에서 분위기 확 띄울 때 최고!'},
+  {id:'t2', title:'이·멤버·리·멤버', cats:['hot','club','year'], lead:'이 멤버 그대로 내년까지 갑니다! 제가 "이 멤버!" 하면?', echo:'리멤버!!', note:'짧고 리듬감 있어서 사진 찍기 직전 건배사로 찰떡입니다.'},
+  {id:'t3', title:'사·우·나', cats:['humor','work','club'], lead:'요즘 날씨도 추운데 뜨끈하게! 제가 "사우나!" 하면?', echo:'사랑과 우정을 나누자!', note:'아재개그 같으면서도 모두가 바로 따라 하기 쉬운 스테디셀러.'},
+  {id:'t4', title:'마·취·제', cats:['hot','humor'], lead:'오늘 밤 마취제 한 방 놓고 갑니다! 마취제!', echo:'마시고 취하는 건 제 몫이오!', note:'술자리 텐션 올릴 때 빵 터지는 센스 건배사 (운전자·논알콜 제외 버전도 가능!).'},
+  {id:'t5', title:'재·개발·재·건축', cats:['hot','humor','work'], lead:'내년엔 우리 모두 재개발·재건축 가야죠! 재개발!', echo:'재미있고 개성 있게 발전하자! (재건축: 재주 있고 건강하게 축배를!)', note:'부동산 밈을 유쾌하게 비튼 요즘 회식 인기 건배사.'},
+  {id:'t6', title:'청·바·지', cats:['work','year','short'], lead:'마음만은 늘 20대! 청바지!', echo:'청춘은 바로 지금부터!', note:'나이·직급 상관없이 누구나 기분 좋아지는 국민 건배사.'},
+  {id:'t7', title:'우·아·한', cats:['work','club','year'], lead:'내년에도 우아하게 살자구요! 우아한!', echo:'우리의 아름다운 한 해를 위하여!', note:'선생님·직장 모임에서 품격 있고 따뜻하게 마무리할 때 좋아요.'},
+  {id:'t8', title:'너·나·잘·해', cats:['hot','humor','short'], lead:'제가 "너나!" 하면 설마 진짜 욕하시진 않겠죠? "너나!"', echo:'잘해!! (너와 나의 잘되는 한 해를 위하여!)', note:'반전 매력! 처음엔 웃다가 뜻 듣고 박수 나오는 최신 인기작.'},
+  {id:'t9', title:'지·화·자', cats:['work','year'], lead:'국악 한 가락처럼 신명 나게! 지화자!', echo:'지금부터 화합의 자리를 위하여!', note:'점잖으면서도 흥겨운 자리에 딱 맞습니다.'},
+  {id:'t10', title:'단·무·지', cats:['humor','club'], lead:'짜장면 옆엔 단무지, 우리 사이엔? 단무지!', echo:'단순 무식하게 지금을 즐기자!', note:'고민 다 내려놓고 편하게 놀자는 친구·동호회 모임 추천.'},
+  {id:'t11', title:'통·아·자', cats:['work','club'], lead:'말이 통해야 살맛 나죠! 통아자!', echo:'통하는 사이, 아끼는 마음, 자랑스런 우리!', note:'팀워크나 학교·조직 단합 자리에서 반응이 좋아요.'},
+  {id:'t12', title:'세·우·자', cats:['hot','year','short'], lead:'연말엔 지갑도 마음도 든든하게! 세우자!', echo:'세상에서 제일 웃기는 자리가 되자!', note:'짧고 입에 착 붙어서 3초 컷 건배사로 좋습니다.'},
+  {id:'t13', title:'1·1·9', cats:['humor','short'], lead:'비상벨 하나 누릅니다! 119!', echo:'1차만 하고 1시에 가지 말고 9시 전에 집에 가자! (또는: 일찍 일찍 귀가하자!)', note:'과음 방지 + 웃음까지 잡는 2026 스타일 워라밸 건배사!'},
+  {id:'t14', title:'오·바·마', cats:['humor','club'], lead:'제가 "오바마!" 하면 다 같이?', echo:'오늘은 바가지 긁히지 말고 마시자!', note:'기혼자 모임·동창회에서 웃음 보장!'},
+  {id:'t15', title:'박·보·검', cats:['hot','humor'], lead:'오늘 자리에 박보검 모셨습니다! 박보검!', echo:'박수 치고 보람찬 검(건)배를 위하여!', note:'이름 부를 때 기대감으로 시선 집중시키는 재미가 있어요.'},
+  {id:'t16', title:'아·이·유', cats:['hot','club','year'], lead:'오늘 밤 아이유 노래보다 달콤하게! 아이유!', echo:'아낌없이 이 순간을 유쾌하게!', note:'가벼운 연말 모임·젊은 분위기 자리에서 호응이 좋아요.'},
+  {id:'t17', title:'해당화', cats:['work','year'], lead:'해가 갈수록 더 빛나는 우리! 해당화!', echo:'해가 갈수록 당당하고 화려하게!', note:'연말 송년회·정년·승진 축하 자리에 품위 있게 어울립니다.'},
+  {id:'t18', title:'거·시기·머·시기', cats:['humor','club'], lead:'전북 스타일로 정겹게 갑니다! 제가 "거시기!" 하면?', echo:'거침없이 시방 기분 좋게 마시자!', note:'구수한 사투리 포인트로 순식간에 웃음꽃 피우는 건배사.'},
+  {id:'t19', title:'비·행·기', cats:['year','club','short'], lead:'내년엔 높이 날아올라요! 비행기!', echo:'비전을 갖고 행동하면 기적이 일어난다!', note:'새해 덕담·신년회 첫 건배사로 쓰기 좋은 응원형.'},
+  {id:'t20', title:'스·마·트', cats:['work','short'], lead:'AI 시대에 맞춰 갑니다! 스마트!', echo:'스스로 마음먹은 대로 트이는 한 해!', note:'가볍고 세련된 3초 컷 직장·모임 건배사.'},
+  {id:'t21', title:'무·한·도·전', cats:['club','year'], lead:'제가 "무한!" 하면 다 같이?', echo:'도전!! (무조건 한 번 더 도전하자!)', note:'운동 동호회·피클볼 교류전 뒤풀이에서 에너지 넘치게 외치기 좋아요.'},
+  {id:'t22', title:'사·이다', cats:['hot','humor','short'], lead:'답답한 일 다 날려 버립시다! 사이다!', echo:'사랑해 이 자리 다 함께!', note:'건배사 길게 하기 싫을 때 가장 깔끔한 요즘 스타일.'},
+  {id:'t23', title:'나·가·자', cats:['club','work'], lead:'내년에도 힘차게! 나가자!', echo:'나도 잘되고, 가(그)대도 잘되고, 자(모)두 잘되자!', note:'기운 북돋아 줄 때 찰떡인 삼행시 건배사.'},
+  {id:'t24', title:'마·무·리', cats:['year','work','short'], lead:'올 한 해 정말 고생 많으셨습니다! 마무리!', echo:'마음먹은 대로 무궁무진하게 이루어지길!', note:'송년회·종무식 마지막 잔에 딱 맞는 품격 있는 한 마디.'},
+  {id:'t25', title:'소·화·제', cats:['humor','club'], lead:'오늘 먹은 거 싹 내려갑시다! 소화제!', echo:'소통하고 화합하는 제일 멋진 우리!', note:'고기 먹거나 배부른 회식 자리에서 센스 있게 쓰기 좋아요.'},
+  {id:'t26', title:'변·사·또', cats:['humor','club'], lead:'제가 "변사또!" 하면 다 같이 외쳐주세요! 변사또!', echo:'변치 말고 사랑하자 또 만나자!', note:'오랜만에 모인 동창회·친구 자리에서 웃음과 정을 함께 잡는 건배사.'},
+  {id:'t27', title:'주·전자', cats:['hot','humor'], lead:'오늘 밤 주전자 하나 올립니다! 주전자!', echo:'주저하지 말고, 전화하지 말고, 자지도 마라! (아니, 주인처럼 전진하자!)', note:'분위기 한창 무르익었을 때 2차 텐션 올리기 좋아요.'},
+  {id:'t28', title:'카·스', cats:['humor','short'], lead:'맥주 이름 아닙니다! 제가 "카스!" 하면?', echo:'카~ 스트레스 다 날려 버리자!', note:'맥주 첫 잔 부딪힐 때 1초 만에 외치기 좋은 건배사.'},
+  {id:'t29', title:'진·달·래', cats:['work','year'], lead:'봄꽃처럼 화사하게! 진달래!', echo:'진하고 달콤한 내일을 위하여!', note:'선생님 모임이나 여성 비율이 높은 자리에서 호응이 좋아요.'},
+  {id:'t30', title:'당·나·귀', cats:['club','work'], lead:'제가 "당나귀!" 하면 다 같이?', echo:'당신과 나의 귀한 만남을 위하여!', note:'새로 만난 인연·환영회·교류전 자리에서 따뜻하게 쓰기 좋습니다.'},
+  {id:'t31', title:'무·시·로', cats:['humor','club'], lead:'트로트 한 소절 아니에요! 무시로!', echo:'무조건 시방부터 로맨틱하게!', note:'어르신·선배 모임에서 구수하게 웃음 터뜨릴 때 좋아요.'},
+  {id:'t32', title:'세·글·자', cats:['hot','humor','short'], lead:'가장 짧은 건배사 갑니다! 제가 "세글자!" 하면?', echo:'잘·먹·자! (또는: 행·복·해!)', note:'길게 말하기 싫어하는 자리에서 박수 100% 받는 초단축 건배사.'},
+  {id:'t33', title:'아·자·아·자', cats:['work','short'], lead:'내년에도 건강하게! 제가 "아자!" 하면?', echo:'아프지 말고 자(잘) 먹고 자(잘) 살자!', note:'가장 솔직하고 현실적인 건강 기원 건배사.'},
+  {id:'t34', title:'남·존·여·비', cats:['humor'], lead:'오해 마세요, 요즘 뜻은 다릅니다! 남존여비!', echo:'남자의 존재 이유는 여자의 비위를 맞추는 것!', note:'부부 동반 모임·가족 식사에서 아내분들 박수 받는 필살기.'},
+  {id:'t35', title:'여·필·종·부', cats:['humor'], lead:'이것도 최신 개정판입니다! 여필종부!', echo:'여자의 필수 조건은 종일 부려 먹는 것? 아니 → 여보, 필히 종종 부탁해!', note:'유쾌한 부부 모임에서 남존여비와 세트로 쓰면 빵 터져요.'},
+  {id:'t36', title:'원·더·풀', cats:['club','year'], lead:'인생은 원더풀! 제가 "원더!" 하면?', echo:'풀!! (원하는 대로 더할 나위 없이 풀리자!)', note:'새해 소망·사업·합격 기원 자리에 잘 어울립니다.'},
+  {id:'t37', title:'재·건축', cats:['hot','humor','work'], lead:'내년엔 우리 모두 집 한 채씩! 재건축!', echo:'재미있고 건강하게 축배를 들자!', note:'재개발 건배사와 짝꿍으로 쓰기 좋은 부동산 밈 건배사.'},
+  {id:'t38', title:'마·돈·나', cats:['humor','club'], lead:'제가 "마돈나!" 하면 다 같이?', echo:'마시고 돈 내고 나가자! (아니, 마주 보고 돈독히 나누자!)', note:'계산 타이밍 눈치 싸움할 때 웃으면서 넘기기 좋은 센스 멘트.'},
+  {id:'t39', title:'비·타민', cats:['work','club'], lead:'서로에게 힘이 되는 자리! 비타민!', echo:'비난하지 말고, 타협하며, 믿어주자!', note:'직장·학교 팀워크 다질 때 은근히 여운 남는 건배사.'},
+  {id:'t40', title:'단·합·주', cats:['club','work'], lead:'오늘 밤 단합주 한 잔! 단합주!', echo:'단순하게 합심해서 주(쭉) 가자!', note:'간단하고 힘 있는 회식·동호회용 건배사.'},
+  {id:'t41', title:'9·9·8·8', cats:['year','club','short'], lead:'백세 시대 건강 공식! 제가 "구구팔팔!" 하면?', echo:'이삼사! (99세까지 팔팔하게 살다 2~3일 앓고 사뿐히!)', note:'어르신·동문·교직원 모임에서 빠지지 않는 건강 기원 건배사.'},
+  {id:'t42', title:'어·쩌·라·고', cats:['hot','humor'], lead:'요즘 밈 하나 던집니다! 제가 "어쩌라고!" 하면 기분 나쁘시죠? 뜻이 있어요. 어쩌라고!', echo:'어제도 오늘도 내일도 쩌(쩔)게 잘살라고!', note:'MZ 감성 섞인 반전 유머 건배사. 젊은 직원들이 좋아해요.'},
+  {id:'t43', title:'개·나·리', cats:['work','year'], lead:'노란 개나리처럼 밝게! 개나리!', echo:'계(개)급장 떼고 나란히 리(이)렇게 웃자!', note:'직급·나이 차이 있는 회식 자리 분위기 풀 때 최고.'},
+  {id:'t44', title:'도·레·미', cats:['club','humor'], lead:'음악 한 소절 갑니다! 제가 "도레미!" 하면?', echo:'도(돌)아가기 전에 레(내)일 걱정 말고 미(미)리 마시자!', note:'음악·기타·색소폰·플루트 모임 뒤풀이에 찰떡!'},
+  {id:'t45', title:'미·사·일', cats:['humor','short'], lead:'강력하게 한 방 쏩니다! 미사일!', echo:'미소 짓고 사랑하며 일하자!', note:'강렬한 단어 뒤에 따뜻한 반전이 있는 직장용 건배사.'},
+  {id:'t46', title:'으·샤·으·샤', cats:['club','short'], lead:'힘내자고 한 번 외칩시다! 으샤!', echo:'으리(의리) 있게 샤(사)랑하며 으(으)뜸 가자!', note:'피클볼·탁구·배드민턴·테니스 대회 뒤풀이 추천!'},
+  {id:'t47', title:'고·진·감·래', cats:['work','year'], lead:'고생 끝에 낙이 옵니다! 고진감래!', echo:'고생한 진(지)난날, 감(감)사한 내(래)일을 위하여!', note:'한 해 프로젝트를 마친 회식이나 종업식·송년회에 좋아요.'},
+  {id:'t48', title:'이·기·자', cats:['club','work'], lead:'내년에도 무조건 이깁시다! 이기자!', echo:'이런 기회 다시 없다 지금 당장 자(잘) 나가자!', note:'승부욕 있는 스포츠 모임·영업팀에 딱 맞는 파이팅 건배사.'},
+  {id:'t49', title:'명·품·백', cats:['hot','humor'], lead:'오늘 오신 분들께 하나씩 드립니다! 명품백!', echo:'명쾌하게 품위 있게 백세까지 건강하자!', note:'모두가 웃으면서 "명품백 받자!" 하고 외치는 인기 건배사.'},
+  {id:'t50', title:'코·피·터·진', cats:['humor','work'], lead:'제가 "코피!" 하면 다 같이?', echo:'터진(터지게) 일한 당신, 오늘 밤은 신나게 놀자!', note:'야근·행사 준비로 고생한 동료들을 위로할 때.'},
+  {id:'t51', title:'찬·찬·찬', cats:['club','short'], lead:'박자 맞춰 세 번 갑니다! 찬찬찬!', echo:'찬란하게! 찬미하며! 찬스 잡자!', note:'박수 세 번 치고 잔 부딪히기 좋은 리듬형 건배사.'},
+  {id:'t52', title:'만·사·형·통', cats:['year','short'], lead:'새해 복 많이 받으세요! 만사!', echo:'형통!!', note:'설날·신년회·가족 모임에서 가장 깔끔하고 기분 좋은 건배사.'},
+  {id:'t53', title:'하·쿠·나·마·타·타', cats:['hot','club','year'], lead:'걱정 다 내려놓으시라고! 제가 "하쿠나!" 하면?', echo:'마타타!! (다 잘될 거야!)', note:'무거운 분위기 풀고 희망차게 잔 들 때 좋아요.'},
+  {id:'t54', title:'텐·션·업', cats:['hot','humor','short'], lead:'지금 분위기 너무 점잖아요! 텐션!', echo:'업!! (오늘 밤 끝까지 간다!)', note:'짧고 경쾌하게 분위기 확 끌어올릴 때.'},
+  {id:'t55', title:'박·수·짝', cats:['work','club','short'], lead:'건배사 길면 재미없죠! 제가 "하나 둘 셋!" 하면?', echo:'(다 같이 박수 한 번 치고) 짠!!', note:'가장 쿨하고 센스 있어서 막내·선배 다 좋아하는 1초 컷.'},
+  {id:'t56', title:'오·놀·아·놈', cats:['hot','humor'], lead:'제가 "오놀아놈!" 하면 다 같이?', echo:'오늘 놀고 아쉽지 않게 노는 놈이 승자!', note:'친구들·동호회 늦은 밤 자리에서 반응 좋아요.'},
+  {id:'t57', title:'건·강·제·일', cats:['year','work','short'], lead:'돈도 명예도 다 건강 다음이죠! 건강!', echo:'제일!! (모두 아프지 맙시다!)', note:'가족 모임·선배 모임·정년/연말 자리에 진심이 담긴 건배사.'},
+  {id:'t58', title:'물·만·난·고·기', cats:['humor','club'], lead:'오늘 이 자리가 딱 그렇습니다! 물 만난?', echo:'고기!! (물처럼 흐르고 고기처럼 씹고 뜯고 맛보자!)', note:'삼겹살·횟집 회식 자리에서 즉석으로 쓰기 좋은 유머.'},
+  {id:'t59', title:'빛·나·라', cats:['work','year'], lead:'각자의 자리에서 별처럼! 빛나라!', echo:'빛나는 나날을, 나답게, 라(나)랑 함께!', note:'졸업·입학·새 학기·새 출발 축하 자리 추천.'},
+  {id:'t60', title:'스·마·일', cats:['work','club','short'], lead:'웃으면 복이 옵니다! 스마일!', echo:'스스로 마음 열고 일(한)판 신나게 웃자!', note:'어느 모임에서나 무난하고 밝게 쓰기 좋은 건배사.'},
+  {id:'t61', title:'꿀·잼·인·생', cats:['hot','humor','year'], lead:'내년엔 심심할 틈 없이! 꿀잼!', echo:'인생!! (꿀처럼 달콤하고 재미있는 인생!)', note:'요즘 말투 살린 경쾌한 3초 컷 건배사.'},
+  {id:'t62', title:'꽃·길·만', cats:['year','club'], lead:'여기 계신 모든 분들 내년에는? 꽃길만!', echo:'걷자!! (꽃길만 걸읍시다!)', note:'남녀노소 누구나 좋아하는 따뜻하고 세련된 건배사.'},
+  {id:'t63', title:'한·번·더', cats:['club','humor','short'], lead:'아쉬우니까 우리? 한 번!', echo:'더!! (모임도, 웃음도, 행복도 한 번 더!)', note:'2차 가자고 자연스럽게 분위기 몰아갈 때 딱입니다.'},
+  {id:'t64', title:'원·샷·은·생·략', cats:['hot','work','short'], lead:'요즘 스타일로 부담 없이 갑니다! 제가 "마시고 싶은 만큼만!" 하면?', echo:'원샷은 생략, 마음만 원샷!!', note:'술 못 마시는 분·운전자 배려까지 챙기는 센스 만점 요즘 건배사.'},
+  {id:'t65', title:'대·박·나·자', cats:['hot','year','short'], lead:'이유 불문 내년엔 무조건! 대박!', echo:'나자!! (건강 대박·재물 대박·웃음 대박!)', note:'연말·연초 마무리용으로 언제든 실패 없는 한 방.'},
+  {id:'t66', title:'진·짜·배·기', cats:['club','work'], lead:'가짜는 가라, 우리 모임은 진짜배기! 진짜!', echo:'배기!! (진심을 다해 짜릿하게 배로 기쁨을 나누자!)', note:'오래된 지인·동료 모임에서 끈끈하게 외치기 좋아요.'},
+  {id:'t67', title:'상·한·가', cats:['hot','work','humor'], lead:'내년엔 우리 모두 상한가! 제가 "상한가!" 하면?', echo:'상상 이상으로 한 해가 가득 차고 가뿐하게!', note:'주식·투자 모임이나 직장인 회식에서 반응 폭발!'},
+  {id:'t68', title:'아·메·리·카·노', cats:['humor','club'], lead:'제가 "아메리!" 하면 다 같이?', echo:'카노!! (아주 멋지고 리얼하게 카리스마 있게 노(놀)아보자!)', note:'점심 회식이나 커피 한 잔 들고 가볍게 건배할 때도 좋아요.'},
+  {id:'t69', title:'비·상·구', cats:['work','short'], lead:'막힐 땐 돌아가는 거죠! 비상구!', echo:'비전을 갖고 상쾌하게 구(구)하자(해결하자)!', note:'문제 해결·새 프로젝트 응원 회식용.'},
+  {id:'t70', title:'단·풍·잎', cats:['year','club'], lead:'붉게 물든 단풍처럼 멋지게! 단풍잎!', echo:'단단하게 풍성하게 잎(이)렇게 살자!', note:'가을·초겨울 모임에서 분위기 있게 쓰기 좋아요.'},
+  {id:'t71', title:'오·케·이', cats:['hot','short'], lead:'무엇이든 긍정적으로! 제가 "오케이!" 하면?', echo:'오늘도 케어하고 이(이)렇게 웃자!', note:'간결하고 밝은 3초 컷 건배사.'},
+  {id:'t72', title:'별·다·줄', cats:['hot','humor'], lead:'요즘 애들 말로 가겠습니다! 별다줄!', echo:'별일 없이 다 잘되고 줄(즐)겁게 살자!', note:'MZ 용어("별걸 다 줄인다")를 활용한 유쾌한 패러디.'},
+  {id:'t73', title:'만·만·세', cats:['year','club','short'], lead:'우리 모임 영원히! 만만!', echo:'세!! (만나면 만날수록 세월 가도 변치 말자!)', note:'동창회·향우회·오랜 친구 모임 추천.'},
+  {id:'t74', title:'해·피·바·이·러·스', cats:['work','year'], lead:'좋은 기운 퍼뜨립시다! 해피!', echo:'바이러스!! (해맑고 피곤함 없이 바라는 대로 이루자!)', note:'학교·교직원·봉사 모임에서 따뜻하게 쓰기 좋아요.'},
+  {id:'t75', title:'일·취·월·장', cats:['work','year'], lead:'내년엔 한 뼘 더 성장! 일취!', echo:'월장!! (일요일도 취하지 말고 월요일도 장하게!)', note:'사자성어에 유머 한 스푼 얹은 직장인용.'},
+  {id:'t76', title:'박·장·대·소', cats:['humor','club'], lead:'오늘 밤 웃음소리 크게! 박장!', echo:'대소!! (박수 치고 장난치며 대차게 소주 한 잔!)', note:'유쾌한 술자리 분위기 메이커용.'},
+  {id:'t77', title:'초·심·불·망', cats:['work','year'], lead:'처음 만났던 그 마음으로! 초심!', echo:'불망!! (처음 마음 잊지 말고 끝까지 함께 가자!)', note:'진중하고 의미 있는 자리·취임/송별회 추천.'},
+  {id:'t78', title:'너·무·좋·아', cats:['club','short'], lead:'지금 이 자리 어때요? 제가 "너무!" 하면?', echo:'좋아!! (너도 무탈하고 나도 좋고 아싸!)', note:'리듬감 있게 다 같이 소리치기 좋아요.'},
+  {id:'t79', title:'꿀·꺽·꿀·꺽', cats:['humor','short'], lead:'설명 필요 없습니다! 제가 "꿀꺽!" 하면?', echo:'꿀꺽!! (꿀처럼 달콤하게 꺽임 없이 쭉!)', note:'가장 직관적이고 귀여운 2초 컷.'},
+  {id:'t80', title:'금·상·첨·화', cats:['year','work'], lead:'좋은 일에 더 좋은 일이! 금상!', echo:'첨화!! (금전운도 상승하고 첨(점)점 화목해지자!)', note:'명절·가족 모임·승진 축하 자리에 품격 있게 어울려요.'},
+  {id:'t81', title:'행·복·하·자', cats:['year','club','short'], lead:'이 말보다 좋은 게 없죠! 아프지 말고?', echo:'행복하자!!', note:'담백하지만 진심이 묵직하게 전해지는 국민 건배사.'},
+  {id:'t82', title:'신·토·불·이', cats:['humor','club'], lead:'우리가 최고입니다! 신토!', echo:'불이!! (신나게 토크하고 불타는 이 밤을!)', note:'수다 많이 떠는 유쾌한 모임용.'},
+  {id:'t83', title:'고·고·싱', cats:['hot','club','short'], lead:'망설이지 말고 내년으로! 고고!', echo:'싱!! (고민은 고이 접고 싱싱하게 달리자!)', note:'경쾌하고 빠른 템포로 잔 들 때.'},
+  {id:'t84', title:'청·출·어·람', cats:['work','year'], lead:'선배보다 후배가 더 잘되길! 청출!', echo:'어람!! (청춘은 출근해도 어김없이 람(남)다르다!)', note:'학교·사제·선후배 모임에서 덕담용으로 최고.'},
+  {id:'t85', title:'백·전·백·승', cats:['club','work'], lead:'어떤 일도 이겨냅시다! 백전!', echo:'백승!! (백 살까지 전성기, 백 번 도전 백 번 승리!)', note:'동호회 대회 전야제·사업 번창 기원용.'},
+  {id:'t86', title:'유·쾌·상·쾌·통·쾌', cats:['humor','club'], lead:'오늘 세 가지 쾌를 챙깁시다! 제가 "유쾌!" 하면?', echo:'상쾌! 통쾌!!', note:'세 번 이어 외치면 자리 분위기가 확 살아납니다.'},
+  {id:'t87', title:'마·음·만·은·청·춘', cats:['year','club'], lead:'나이는 숫자일 뿐! 마음만은?', echo:'청춘!! (이팔청춘 뺨치게 멋지게 삽시다!)', note:'동창회·중장년 모임에서 환호 나오는 멘트.'},
+  {id:'t88', title:'오·늘·밤·주·인·공', cats:['hot','humor'], lead:'여기 계신 모든 분이 주인공! 오늘 밤?', echo:'주인공!! (주저 말고 인심 쓰며 공짜로 웃자!)', note:'생일·축하 파티에서 주인공 띄워 줄 때.'},
+  {id:'t89', title:'화·기·애·애', cats:['work','year'], lead:'언제 만나도 편한 우리! 화기!', echo:'애애!! (화내지 말고 기분 좋게 애정하며 애쓰자!)', note:'가족·친척·교직원 식사 자리 추천.'},
+  {id:'t90', title:'찰·떡·궁·합', cats:['club','humor'], lead:'우리 팀워크가 딱이죠! 찰떡!', echo:'궁합!! (찰지게 떡 하니 궁합 맞춰 합심하자!)', note:'복식 파트너·부부·동료 커플 모임에 좋아요.'},
+  {id:'t91', title:'대·동·단·결', cats:['work','club'], lead:'뭉치면 삽니다! 대동!', echo:'단결!! (대박 나고 동행하며 단단하게 결속하자!)', note:'학교·조직 행사 뒤풀이에서 힘차게.'},
+  {id:'t92', title:'럭·키·비·키', cats:['hot','humor','short'], lead:'요즘 제일 핫한 유행어 갑니다! 원영적 사고로? 럭키!', echo:'비키!! (오히려 좋아! 다 잘될 거야!)', note:'2025~2026 최고 유행 밈! 젊은 층·학생·후배들 앞에서 쓰면 인기 만점.'},
+  {id:'t93', title:'존·버·승·리', cats:['hot','work'], lead:'끝까지 버티는 사람이 이깁니다! 존버!', echo:'승리!! (존경하고 버텨서 결국 승리하자!)', note:'힘든 시기 같이 버텨낸 동료들끼리 웃으며 들기 좋아요.'},
+  {id:'t94', title:'물·흐·르·듯', cats:['year','short'], lead:'억지 부리지 말고 순리대로! 물 흐르듯!', echo:'자연스럽게 잘 풀리자!!', note:'편안하고 철학적인 여운을 남기는 건배사.'},
+  {id:'t95', title:'삼·삼·오·오', cats:['club','humor'], lead:'제가 "삼삼!" 하면 다 같이?', echo:'오오!! (삼삼하게 모여 오오~ 소리 나게 놀자!)', note:'소규모 번개 모임·가벼운 맥주 자리 추천.'},
+  {id:'t96', title:'인·생·역·전', cats:['humor','hot'], lead:'로또도 되고 복도 터지고! 인생!', echo:'역전!! (이번 주 금요일 1등 가자!!)', note:'로또·투자 이야기 나온 날 웃음바다 만드는 필살기.'},
+  {id:'t97', title:'다·함·께·차·차·차', cats:['club','humor'], lead:'신나게 스텝 밟으며! 다 함께!', echo:'차차차!! (차별 없이 차분히 차고 나가자!)', note:'흥겨운 노래방·2차 자리에서 리듬 타기 좋아요.'},
+  {id:'t98', title:'무·탈·무·병', cats:['year','work','short'], lead:'올해도 내년에도 제발! 무탈!', echo:'무병!! (탈 없고 병 없으면 그게 최고다!)', note:'연말에 가장 현실적이고 진심 어린 축복.'},
+  {id:'t99', title:'최·고·다', cats:['work','club','short'], lead:'여기 계신 분들 모두! 제가 "우리가?" 하면?', echo:'최고다!!', note:'가장 쉽고 모두가 크게 외칠 수 있는 마법의 3글자.'},
+  {id:'t100', title:'내·년·에·도·함·께', cats:['year','club','work'], lead:'내년에 또 만납시다! 내년에 또?', echo:'함께!! (건강하게 웃으면서 다시 만납시다!)', note:'송년회·연말 모임 대미를 장식하는 훈훈한 마무리.'},
+  {id:'t101', title:'여·기·저·기', cats:['club','short'], lead:'좋은 기운 퍼뜨립니다! 여기!', echo:'저기!! (여기서도 행복하고 저기서도 대박 나자!)', note:'가볍고 리듬감 있는 2초 컷 건배사.'},
+  {id:'t102', title:'사·랑·해·요', cats:['year','club'], lead:'부끄럽지만 크게 한 번! 제가 "우리 서로?" 하면?', echo:'사랑해요!!', note:'가족 모임·부부 동반 모임에서 마음 따뜻해지는 한 마디.'},
+  {id:'t103', title:'올·레', cats:['hot','club','short'], lead:'제주도 올레길처럼 신나게! 제가 "올!" 하면?', echo:'레!! (올해보다 내일이 더 레(내)가 최고다!)', note:'여행 모임·등산·걷기 동호회 추천.'},
+  {id:'t104', title:'당·당·하·게', cats:['work','year'], lead:'어깨 쫙 펴고 삽시다! 당당!', echo:'하게!! (당신도 당당하게 나도 당당하게!)', note:'새해 결심·응원 회식에서 힘 실어 주는 건배사.'},
+  {id:'t105', title:'모·두·다·잘·될·거·야', cats:['hot','year'], lead:'주문 하나 겁니다! 모두 다?', echo:'잘될 거야!!', note:'시험·이직·새 프로젝트 앞둔 분들에게 건네는 응원.'},
+  {id:'t106', title:'웃·음·꽃', cats:['work','club'], lead:'내년에도 웃을 일만! 웃음!', echo:'꽃!! (웃음꽃 피는 한 해 되자!)', note:'어느 자리에서나 무난하고 기분 좋은 건배사.'},
+  {id:'t107', title:'한·우·물', cats:['work','club'], lead:'끈기 있게 갑시다! 한우물!', echo:'한 번 잡은 인연 우(우)정 변치 말고 물(물)처럼 흐르자!', note:'오랜 동창·직장 동료 모임 추천.'},
+  {id:'t108', title:'새·해·복', cats:['year','short'], lead:'미리 인사드립니다! 새해!', echo:'복 많이 받으세요!!', note:'연말·연초 가장 정직하고 확실한 건배사.'},
+  {id:'t109', title:'돈·세·다·잠·들·소·서', cats:['hot','humor'], lead:'오늘 제일 솔직한 덕담 갑니다! 제가 "내년엔?" 하면?', echo:'돈 세다 잠들소서!!', note:'남녀노소 불문하고 100% 환호 나오는 현실 덕담!'},
+  {id:'t110', title:'로·또·1·등', cats:['hot','humor','short'], lead:'이번 주 토요일 주인공은 우리! 로또!', echo:'1등!!', note:'다 같이 웃으며 기분 좋게 잔 부딪히는 한 방.'},
+  {id:'t111', title:'칼·퇴·근', cats:['hot','humor','work'], lead:'직장인의 영원한 로망! 제가 "오늘도 내일도?" 하면?', echo:'칼퇴근!!', note:'평일 저녁 회식에서 다들 눈빛 초롱초롱해지는 멘트.'},
+  {id:'t112', title:'무·한·긍·정', cats:['work','year'], lead:'안 될 것도 되게 만드는 힘! 무한!', echo:'긍정!!', note:'팀 회식·새 학기 준비 모임에 잘 어울려요.'},
+  {id:'t113', title:'으·뜸·이·야', cats:['club','short'], lead:'옆 사람 칭찬 한 번 합시다! 당신이?', echo:'으뜸이야!!', note:'서로 눈 마주치며 잔 들기 좋은 따뜻한 건배사.'},
+  {id:'t114', title:'불·금·이·다', cats:['hot','humor','club'], lead:'내일 출근 걱정 없이! 오늘은?', echo:'불금이다!! (주말이면: 주말이다!!)', note:'금요일·토요일 저녁 모임 텐션 올리는 1초 컷.'},
+  {id:'t115', title:'백·세·청·춘', cats:['year','club'], lead:'나이 잊고 즐깁시다! 백세!', echo:'청춘!!', note:'선배·어르신 모임에서 기분 최고로 만들어 드리는 말.'},
+  {id:'t116', title:'나·만·믿·어', cats:['humor','club'], lead:'오늘 계산은? 아니, 분위기는 나만 믿어! 제가 "나만?" 하면?', echo:'믿어!! (나중에 만나도 믿음직한 어른 되자!)', note:'리더·모임장·회장님이 멋지게 리드할 때.'},
+  {id:'t117', title:'별·빛·처·럼', cats:['year','work'], lead:'밤하늘 별처럼 빛납시다! 별빛!', echo:'처럼!!', note:'잔잔하고 품격 있는 연말 만찬 자리 추천.'},
+  {id:'t118', title:'꿀·잠·예·약', cats:['hot','humor','short'], lead:'오늘 잘 놀고 집에 가서? 꿀잠!', echo:'예약!!', note:'늦은 시간 막잔 들 때 센스 있게 마무리하기 좋아요.'},
+  {id:'t119', title:'대·한·민·국', cats:['club','year','short'], lead:'우리 동네·우리 학교·그리고?', echo:'대한민국 파이팅!!', note:'스포츠 경기·국가대표 응원 뒤풀이 자리 추천.'},
+  {id:'t120', title:'이·심·전·심', cats:['work','club'], lead:'말 안 해도 통하는 사이! 이심!', echo:'전심!!', note:'오래 함께 일한 팀·단짝 친구 모임용.'},
+  {id:'t121', title:'가·화·만·사·성', cats:['year','work'], lead:'집안이 편해야 밖에서도 잘되죠! 가화!', echo:'만사성!!', note:'가족 식사·부부 동반·명절 자리에 딱 맞습니다.'},
+  {id:'t122', title:'청·춘·만·세', cats:['club','year'], lead:'지금 이 순간이 제일 젊은 날! 청춘!', echo:'만세!!', note:'어느 연령대에서나 박수 나오는 클래식.'},
+  {id:'t123', title:'신·선·놀·음', cats:['humor','club'], lead:'오늘 밤 우리가 신선입니다! 신선!', echo:'놀음!! (신나고 선명하게 놀아보자 음~!)', note:'경치 좋은 야외·캠핑·여행지 술자리 추천.'},
+  {id:'t124', title:'떡·상·가·즈·아', cats:['hot','humor'], lead:'주식도 코인도 내 인생도! 제가 "내년엔?" 하면?', echo:'떡상 가즈아!!', note:'투자·경제 이야기 나눈 자리에서 유쾌하게 외치기 좋아요.'},
+  {id:'t125', title:'건강·박·수', cats:['year','short'], lead:'박수 한 번 치고 갑니다! 건강을 위하여 짝짝짝!', echo:'위하여!!', note:'호흡 맞추기 쉬운 리듬형 건배사.'},
+  {id:'t126', title:'한·잔·해', cats:['hot','humor','short'], lead:'고민 많을 땐 일단? 한 잔!', echo:'해!! (한 번 사는 인생 잔뜩 웃고 해피하게!)', note:'가볍고 털털한 친구 모임 1순위.'},
+  {id:'t127', title:'꽃·보·다·우·리', cats:['club','year'], lead:'꽃보다 예쁜 사람들 모였습니다! 꽃보다?', echo:'우리!!', note:'사진 찍을 때 구호로도 쓸 수 있는 예쁜 건배사.'},
+  {id:'t128', title:'천·년·만·년', cats:['club','year'], lead:'이 우정 이대로! 천년!', echo:'만년!!', note:'동문·동창 모임에서 정겹게 외치기 좋아요.'},
+  {id:'t129', title:'비·상·하·자', cats:['work','year'], lead:'더 높이 날아오릅시다! 비상!', echo:'하자!! (비바람 뚫고 상쾌하게 하하 웃자!)', note:'새해·승진·개업 축하 자리 추천.'},
+  {id:'t130', title:'스·트·레·스·아·웃', cats:['hot','club','short'], lead:'오늘 밤 스트레스 다 날립니다! 스트레스!', echo:'아웃!!', note:'야구·스포츠 동호회나 직장 회식에서 속 시원하게.'},
+  {id:'t131', title:'인·생·은·지금', cats:['year','short'], lead:'나중은 없습니다! 인생은?', echo:'지금부터!!', note:'멋지고 힘 있는 중년·선배 모임 건배사.'},
+  {id:'t132', title:'오·손·도·손', cats:['year','club'], lead:'서로 기대며 갑시다! 오손!', echo:'도손!!', note:'가족·이웃·소모임에서 다정하게 쓰기 좋아요.'},
+  {id:'t133', title:'꿀·팁·공·유', cats:['work','humor'], lead:'오늘 좋은 정보 많이 나눴죠! 꿀팁!', echo:'공유!! (꿀처럼 달콤한 팁 나누고 공짜로 유쾌하게!)', note:'스터디·모임·AI·취미 커뮤니티 뒤풀이 추천.'},
+  {id:'t134', title:'해·뜰·날', cats:['year','work'], lead:'쥐구멍에도 볕 들 날, 우리에겐 매일? 해뜰!', echo:'날!! (해맑고 뜰(들)뜨는 날만 가득하길!)', note:'힘든 일 겪은 동료 격려할 때 따뜻해요.'},
+  {id:'t135', title:'기·분·전·환', cats:['humor','short'], lead:'무거웠던 기분 싹 바꿉니다! 기분!', echo:'전환!!', note:'분위기 반전시키고 싶을 때 깔끔한 한 마디.'},
+  {id:'t136', title:'함·박·웃·음', cats:['year','club'], lead:'내년에도 크게 웃읍시다! 함박!', echo:'웃음!!', note:'부담 없고 밝아서 누구에게나 잘 맞아요.'},
+  {id:'t137', title:'일·석·이·조', cats:['work','humor'], lead:'맛있는 것도 먹고 사람도 얻고! 일석!', echo:'이조!! (일도 잘되고 석(석)잔 마셔도 이(이)렇게 멀쩡하고 조(좋)다!)', note:'술자리 유머 얹은 사자성어 버전.'},
+  {id:'t138', title:'별·일·없·다', cats:['hot','short'], lead:'살다 보면 큰일 같아도 다 지나가죠! 다 같이?', echo:'별일 없다!!', note:'요즘 사람들 마음을 제일 편하게 해 주는 위로형 건배사.'},
+  {id:'t139', title:'잘·될·운·명', cats:['hot','year'], lead:'우리는 원래? 잘될!', echo:'운명!!', note:'자신감 뿜뿜! 새해·도전 모임에서 인기 좋아요.'},
+  {id:'t140', title:'멋·지·다', cats:['club','short'], lead:'오늘 오신 여러분 모두 정말? 멋지!', echo:'다!!', note:'짧고 힘차게 박수 유도하기 좋아요.'},
+  {id:'t141', title:'금·메달', cats:['club','year'], lead:'건강도 행복도 모두? 금메!', echo:'달!! (금방이라도 메달 딸 기세로 달리자!)', note:'피클볼·탁구·배드민턴·테니스·골프 모임 단골!'},
+  {id:'t142', title:'어·깨·동·무', cats:['club','year'], lead:'같이 걸어가요! 어깨!', echo:'동무!!', note:'동기·동창·친구 모임에서 정감 있게.'},
+  {id:'t143', title:'만·점·인·생', cats:['work','year'], lead:'백 점 만점에 백 점! 만점!', echo:'인생!!', note:'교직원·학생·가족 축하 자리에 딱 좋아요.'},
+  {id:'t144', title:'꿀·보·장', cats:['hot','humor'], lead:'오늘 밤 재미는 제가 보장합니다! 꿀잼!', echo:'보장!!', note:'주최자·사회자가 오프닝 건배사로 쓰기 좋아요.'},
+  {id:'t145', title:'행·운·가·득', cats:['year','short'], lead:'올해 못 다 이룬 행운 다 몰려오라고! 행운!', echo:'가득!!', note:'연말·연초 선물 같은 건배사.'},
+  {id:'t146', title:'시·원·하·게', cats:['humor','short'], lead:'목도 마음도? 시원!', echo:'하게!!', note:'더운 날·답답한 일 풀고 싶을 때 1초 컷.'},
+  {id:'t147', title:'우·리·끼·리', cats:['club','humor'], lead:'비밀은 지킵니다! 오늘 밤은? 우리!', echo:'끼리!! (우정 깊게, 리(이)해하며 끼리끼리 뭉치자!)', note:'소규모 친목 모임에서 단결력 올릴 때.'},
+  {id:'t148', title:'끝·없·는·전·진', cats:['work','year'], lead:'멈추지 않습니다! 끝없는!', echo:'전진!!', note:'새 사업·학교 비전·도전 응원 자리용.'},
+  {id:'t149', title:'늘·고·맙·다', cats:['year','club','work'], lead:'곁에 있어 줘서 진심으로? 늘!', echo:'고맙다!!', note:'가장 담백하고 진심이 닿는 감동 건배사.'},
+  {id:'t150', title:'오·늘·이·최·고', cats:['hot','year','short'], lead:'어제보다 낫고 내일보다 젊은 날! 오늘이?', echo:'최고!!', note:'언제 어디서나 실패 없는 완벽한 한 마디.'},
+  {id:'t151', title:'인·생·역·전', cats:['hot','humor'], lead:'오늘부터 대박 납니다! 인생!', echo:'역전!!', note:'유쾌하게 복권·성공 이야기 나누며 외치는 건배사.'},
+  {id:'t152', title:'하·하·호·호', cats:['club','short'], lead:'웃을 일만 가득하라고! 하하!', echo:'호호!!', note:'어린이·가족·어르신 모두 따라 하기 쉬운 밝은 구호.'},
+  {id:'t153', title:'만·수·무·강', cats:['year','club'], lead:'무엇보다 건강이 1등! 만수!', echo:'무강!!', note:'어르신·부모님 생신·환갑·칠순 잔치 필수 건배사.'},
+  {id:'t154', title:'꿀·주·말', cats:['hot','humor','short'], lead:'금요일 저녁, 기다리던? 꿀주!', echo:'말!! (달콤한 주말 보내세요!)', note:'금·토요일 모임에서 기분 좋게 한 잔.'},
+  {id:'t155', title:'초·심·불·망', cats:['work','year'], lead:'처음 마음 잃지 맙시다! 초심!', echo:'불망!!', note:'창업·새 학기·신입 환영회 등 의미 있는 자리용.'},
+  {id:'t156', title:'승·승·장·구', cats:['work','year'], lead:'하는 일마다 쭉쭉! 승승!', echo:'장구!!', note:'승진·개업·합격 축하 자리에 격식 있게.'},
+  {id:'t157', title:'별·따·러·가·자', cats:['hot','club'], lead:'목표 크게 잡읍시다! 우리 모두?', echo:'별 따러 가자!!', note:'도전·열정 넘치는 동호회·스터디 모임 추천.'},
+  {id:'t158', title:'아·자·아·자', cats:['club','short'], lead:'기운 내서 외칩시다! 아자!', echo:'아자 파이팅!!', note:'스포츠·야외 행사 뒤풀이 단골 구호.'},
+  {id:'t159', title:'다·행·이·다', cats:['year','club'], lead:'여러분을 만나서 정말? 다행!', echo:'이다!!', note:'연말에 서로에게 따뜻하게 건네는 감사 인사.'},
+  {id:'t160', title:'물·들어·올·때', cats:['hot','humor','work'], lead:'기회가 왔습니다! 물 들어올 때?', echo:'노 젓자!!', note:'새 프로젝트·사업 확장·투자 모임에서 호응 최고.'},
+  {id:'t161', title:'행·복·충·전', cats:['hot','club'], lead:'오늘 여기서 100% 충전하고 갑니다! 행복!', echo:'충전!!', note:'전기차·일상 피로 푸는 모임에서 센스 있게.'},
+  {id:'t162', title:'마·음·만·은·스·물', cats:['humor','club'], lead:'주민등록은 잊고! 마음만은?', echo:'스물!!', note:'동창회·중년 모임에서 폭소와 박수 동시에.'},
+  {id:'t163', title:'황·금·빛·내·일', cats:['year','work'], lead:'오늘보다 빛나는 내일! 황금빛!', echo:'내일!!', note:'새해·송년회 마무리 건배사로 품격 있어요.'},
+  {id:'t164', title:'찰·떡·궁·합', cats:['club','humor'], lead:'우리 팀·우리 부부·우리 모임은? 찰떡!', echo:'궁합!!', note:'부부 모임·커플·파트너 협업 뒤풀이용.'},
+  {id:'t165', title:'눈·치·보·지·마', cats:['hot','humor'], lead:'오늘만큼은 다이어트도 내일 일도? 눈치!', echo:'보지 마!!', note:'맛있는 거 잔뜩 시켜 놓고 마음껏 먹자고 할 때.'},
+  {id:'t166', title:'사·통·팔·달', cats:['work','year'], lead:'막히는 일 없이 술술 풀리라고! 사통!', echo:'팔달!!', note:'사업·계약·이사·여행 모임에 두루 어울려요.'},
+  {id:'t167', title:'백·전·백·승', cats:['work','club'], lead:'어디 가도 지지 말자! 백전!', echo:'백승!!', note:'대회·시합 앞둔 스포츠 동호회 필승 구호.'},
+  {id:'t168', title:'웃·자·웃·자', cats:['humor','short'], lead:'일단 웃고 시작합니다! 웃자!', echo:'웃자!!', note:'어색한 첫 만남 분위기 바로 녹이는 1초 컷.'},
+  {id:'t169', title:'청·출·어·람', cats:['work','year'], lead:'제자·후배가 더 잘되길 바라며! 청출!', echo:'어람!!', note:'학교·교육·스승과 제자 모임에서 뜻깊은 한 마디.'},
+  {id:'t170', title:'금·상·첨·화', cats:['year','club'], lead:'좋은 날에 좋은 사람까지! 금상!', echo:'첨화!!', note:'경사 겹친 날 축하 자리에 딱입니다.'},
+  {id:'t171', title:'여·유·만·만', cats:['club','humor'], lead:'바쁘게 살지 맙시다! 여유!', echo:'만만!!', note:'여유로운 주말·힐링 여행 모임 추천.'},
+  {id:'t172', title:'동·고·동·락', cats:['work','club'], lead:'기쁠 때나 힘들 때나 같이 갑니다! 동고!', echo:'동락!!', note:'오래 함께한 동료·전우·동기 모임용.'},
+  {id:'t173', title:'화·기·애·애', cats:['year','club'], lead:'오늘 우리 분위기 그대로! 화기!', echo:'애애!!', note:'무난하고 품격 있는 가족·직장 식사 자리.'},
+  {id:'t174', title:'일·취·월·장', cats:['work','year'], lead:'실력도 복도 날마다 늘어라! 일취!', echo:'월장!!', note:'악기·외국어·운동 배우는 동호회 모임 추천.'},
+  {id:'t175', title:'대·박·조·짐', cats:['hot','humor'], lead:'왠지 느낌이 좋습니다! 대박!', echo:'조짐!!', note:'새해 첫 모임이나 새 일 시작할 때.'},
+  {id:'t176', title:'진·국·이·야', cats:['club','humor'], lead:'옆 사람 봐요, 이 사람 진짜? 진국!', echo:'이야!!', note:'오래된 친구나 믿음직한 동료 치켜세울 때.'},
+  {id:'t177', title:'천·하·태·평', cats:['year','humor'], lead:'걱정 근심 다 내려놓고! 천하!', echo:'태평!!', note:'명절·연휴 전날 술자리에서.'},
+  {id:'t178', title:'멋·진·하·루', cats:['club','short'], lead:'오늘도 수고한 우리에게! 멋진!', echo:'하루!!', note:'퇴근 후 가벼운 맥주 한 잔에 잘 어울려요.'},
+  {id:'t179', title:'신·바람', cats:['hot','club','short'], lead:'어깨 들썩이게! 신!', echo:'바람!!', note:'흥겨운 노래방·회식 2차에서.'},
+  {id:'t180', title:'단·결·화·합', cats:['work','club'], lead:'하나로 뭉칩시다! 단결!', echo:'화합!!', note:'단체·교직원·동문회 공식 행사 건배사.'},
+  {id:'t181', title:'유·비·무·환', cats:['work','humor'], lead:'내일 해장국까지 챙겼습니다! 유비!', echo:'무환!!', note:'재치 있게 2차·숙취해소제 꺼내며 외치기 좋아요.'},
+  {id:'t182', title:'호·랑·이·기·운', cats:['year','club'], lead:'기운 팍팍 받아 갑시다! 호랑이!', echo:'기운 솟아나라!!', note:'기력 보충 보양식 먹는 날 딱 맞아요.'},
+  {id:'t183', title:'정·말·좋·다', cats:['club','short'], lead:'지금 이 순간! 정말?', echo:'좋다!!', note:'가장 솔직하고 기분 좋은 감탄형 건배사.'},
+  {id:'t184', title:'오·해·없·기', cats:['humor','work'], lead:'오늘 나온 말은 웃자고 한 얘기! 오해!', echo:'없기!!', note:'솔직한 토크 뒤 웃으며 털어내는 센스 멘트.'},
+  {id:'t185', title:'내·년·대·박', cats:['year','short'], lead:'길게 말 안 합니다! 내년!', echo:'대박!!', note:'연말 회식 3차·4차 막잔에 짧고 굵게.'},
+  {id:'t186', title:'반·짝·반·짝', cats:['club','year'], lead:'우리 앞날도 별처럼? 반짝!', echo:'반짝!!', note:'분위기 부드럽고 밝게 만드는 구호.'},
+  {id:'t187', title:'지·금·이·순·간', cats:['year','club'], lead:'뮤지컬처럼 멋지게! 지금 이?', echo:'순간!!', note:'특별한 기념일·축하 파티 하이라이트.'},
+  {id:'t188', title:'알·차·게', cats:['work','short'], lead:'올해도 내년도 빈틈없이? 알차!', echo:'게!!', note:'계획적인 분들의 모임에서 딱 어울리는 한 마디.'},
+  {id:'t189', title:'따·뜻·하·게', cats:['year','club'], lead:'겨울엔 마음만은? 따뜻!', echo:'하게!!', note:'추운 겨울밤 모임에 포근하게 어울려요.'},
+  {id:'t190', title:'쭉·쭉·빵·빵', cats:['hot','humor'], lead:'운도 쭉쭉! 복도 쭉쭉! 재산은 빵빵! 제가 "쭉쭉?" 하면?', echo:'빵빵!!', note:'다 같이 크게 웃기 좋은 유쾌한 건배사.'},
+  {id:'t191', title:'최·선·을', cats:['work','year'], lead:'결과는 하늘에 맡기고 우리는? 최선을!', echo:'다하자!!', note:'시험·경기·큰 행사 앞둔 자리에서.'},
+  {id:'t192', title:'통·하·자', cats:['work','club','short'], lead:'서로 마음이 쫙! 통하!', echo:'자!!', note:'소통·화합을 바라는 회식 자리.'},
+  {id:'t193', title:'한·마·음', cats:['work','club','short'], lead:'우리 모두? 한!', echo:'마음!!', note:'간결하고 힘 있는 단체 구호.'},
+  {id:'t194', title:'무·탈·하·게', cats:['year','club'], lead:'크게 욕심 안 부립니다! 올 한 해?', echo:'무탈하게!!', note:'가장 현실적이고 진심 담긴 어른들의 덕담.'},
+  {id:'t195', title:'웃·음·만·발', cats:['club','year'], lead:'봄꽃처럼 웃음 피우자! 웃음!', echo:'만발!!', note:'화사하고 기분 좋아지는 구호.'},
+  {id:'t196', title:'더·불·어', cats:['work','year'], lead:'혼자보다 같이 가는 길! 더불!', echo:'어 살자!!', note:'공동체·학교·지역 모임에서 뜻깊은 건배사.'},
+  {id:'t197', title:'건강·최·고', cats:['year','short'], lead:'돈보다 명예보다? 건강!', echo:'최고!!', note:'언제 외쳐도 모두 고개 끄덕이는 진리.'},
+  {id:'t198', title:'인·생·만·세', cats:['year','club'], lead:'잘 살아온 우리 모두에게! 인생!', echo:'만세!!', note:'졸업·은퇴·기념일 등 뭉클한 자리.'},
+  {id:'t199', title:'영·원·히', cats:['club','year','short'], lead:'오늘 이 우정? 영원!', echo:'히!!', note:'200번째 직전, 우정을 다짐하는 깔끔한 한 마디.'},
+  {id:'t200', title:'이·백·점', cats:['hot','humor','year'], lead:'백 점 만점에 오늘 모임은 몇 점?! 이백!', echo:'점!! (오늘 모임 200점 만점입니다!)', note:'200번째 대망의 피날레! 모임 점수 200점 주며 박수로 마무리!'}
+];
+
+var favs = {};
+try{ favs = JSON.parse(localStorage.getItem('toast_favs')||'{}'); }catch(e){}
+var curCat = 'all';
+var modalItem = null;
+
+function saveFavs(){ try{ localStorage.setItem('toast_favs', JSON.stringify(favs)); }catch(e){} }
+function showMsg(txt){
+  var el=document.getElementById('toast');
+  el.textContent=txt; el.classList.add('show');
+  clearTimeout(showMsg._t);
+  showMsg._t=setTimeout(function(){el.classList.remove('show');}, 1800);
+}
+function copyText(txt){
+  var ta=document.createElement('textarea'); ta.value=txt;
+  ta.style.position='fixed'; ta.style.left='-9999px';
+  document.body.appendChild(ta); ta.select();
+  var ok=false;
+  try{ ok=document.execCommand('copy'); }catch(e){}
+  ta.remove();
+  showMsg(ok ? '복사했어요!' : '문구를 길게 눌러 복사해 주세요!');
+}
+
+function openStage(item){
+  modalItem = item;
+  document.getElementById('mBadge').textContent = item.badge || '건배사 크게 보기';
+  document.getElementById('mTitle').textContent = item.title;
+  document.getElementById('mLead').textContent = item.lead;
+  document.getElementById('mEcho').textContent = item.echo;
+  document.getElementById('mNote').textContent = item.note || '';
+  document.getElementById('modal').classList.add('open');
+}
+
+var CATNAMES = {hot:'🔥요즘핫',humor:'🤣유머',work:'💼직장',club:'🏓동호회',year:'🎆연말새해',short:'⚡3초컷'};
+function cardHTML(t){
+    var isF = !!favs[t.id];
+    var catNames = CATNAMES;
+    return '<article class="card">'+
+      '<div class="card-top">'+
+        '<div class="tags">'+t.cats.map(function(c){return '<span class="tag '+(c==='hot'?'hot':'')+'">'+(catNames[c]||c)+'</span>';}).join('')+'</div>'+
+        '<button class="fav-btn" data-fav="'+t.id+'" aria-label="찜">'+(isF?'⭐':'☆')+'</button>'+
+      '</div>'+
+      '<div class="title">'+t.title+'</div>'+
+      '<div class="call-box"><div class="l">🎤 선창 → 🙌 후창</div><div class="v">'+t.lead+'<br><b>👉 '+t.echo+'</b></div></div>'+
+      '<div class="meaning">'+t.note+'</div>'+
+      '<div class="card-actions">'+
+        '<button class="btn pri" data-stage="'+t.id+'">📢 크게 보기</button>'+
+        '<button class="btn" data-copy="'+t.id+'">📋 복사</button>'+
+      '</div>'+
+    '</article>';
+}
+function render(){
+  var q = document.getElementById('q').value.trim().toLowerCase();
+  var list = TOASTS.filter(function(t){
+    if(curCat==='fav' && !favs[t.id]) return false;
+    if(curCat!=='all' && curCat!=='fav' && t.cats.indexOf(curCat)<0) return false;
+    if(!q) return true;
+    return (t.title+' '+t.lead+' '+t.echo+' '+t.note).toLowerCase().indexOf(q)>=0;
+  });
+  document.getElementById('cnt').textContent = '총 '+list.length+'개 건배사';
+  PGX.mount('#grid','toast',{
+    count:list.length, unit:'개', indexTitle:'🏷️ 건배사 목차',
+    title:function(i){ return PGX.esc(list[i].title); },
+    sub:function(i){ return (CATNAMES[list[i].cats[0]]||''); },
+    item:function(i){ return cardHTML(list[i]); },
+    empty:'조건에 맞는 건배사가 없어요. 다른 키워드를 입력해 보세요!'
+  });
+}
+document.getElementById('chips').addEventListener('click', function(e){
+  var b = e.target.closest('button[data-cat]');
+  if(!b) return;
+  curCat = b.getAttribute('data-cat');
+  document.querySelectorAll('#chips .chip').forEach(function(x){x.classList.toggle('on', x===b);});
+  render();
+});
+document.getElementById('q').addEventListener('input', render);
+
+document.getElementById('grid').addEventListener('click', function(e){
+  var fb = e.target.closest('[data-fav]');
+  if(fb){
+    var id = fb.getAttribute('data-fav');
+    if(favs[id]) delete favs[id]; else favs[id]=1;
+    saveFavs(); render(); return;
+  }
+  var sb = e.target.closest('[data-stage]');
+  if(sb){
+    var it = TOASTS.find(function(x){return x.id===sb.getAttribute('data-stage');});
+    if(it) openStage(it); return;
+  }
+  var cb = e.target.closest('[data-copy]');
+  if(cb){
+    var it2 = TOASTS.find(function(x){return x.id===cb.getAttribute('data-copy');});
+    if(it2) copyText('['+it2.title+']\n선창: '+it2.lead+'\n후창: '+it2.echo);
+  }
+});
+
+document.getElementById('pickRand').addEventListener('click', function(){
+  var pool = TOASTS;
+  var pick = pool[Math.floor(Math.random()*pool.length)];
+  pick = Object.assign({}, pick, {badge:'🎲 오늘의 랜덤 추천'});
+  openStage(pick);
+});
+
+document.getElementById('mClose').addEventListener('click', function(){ document.getElementById('modal').classList.remove('open'); });
+document.getElementById('modal').addEventListener('click', function(e){ if(e.target===this) this.classList.remove('open'); });
+document.getElementById('mCopy').addEventListener('click', function(){
+  if(modalItem) copyText('['+modalItem.title+']\n선창: '+modalItem.lead+'\n후창: '+modalItem.echo);
+});
+
+var customBuilt = null;
+document.getElementById('genBtn').addEventListener('click', function(){
+  var name = document.getElementById('cName').value.trim() || '우리 모임';
+  var mood = document.getElementById('cMood').value;
+  var res;
+  if(mood==='fun'){
+    res = {
+      title: name+' · 오징어 에디션',
+      lead: name+' 식구들! 제가 "'+name+' 파이팅!" 하면 다 같이 "오늘 밤 집에 못 간다!" 해주세요! '+name+' 파이팅!',
+      echo: '오늘 밤 집에 못 간다! (아니, 즐겁게 놀고 내일 봅시다!)',
+      note: name+' 모임 분위기를 단번에 띄우는 유머 버전이에요.'
+    };
+  }else if(mood==='warm'){
+    res = {
+      title: name+' · 훈훈한 한 잔',
+      lead: '올 한 해 '+name+' 덕분에 정말 든든했습니다. 제가 "'+name+'!" 하면 "우리가 최고다!" 외쳐주세요! '+name+'!',
+      echo: '우리가 최고다!!',
+      note: '어색하지 않고 모두가 기분 좋게 잔을 부딪히는 응원형입니다.'
+    };
+  }else{
+    res = {
+      title: name+' · 3초 컷',
+      lead: '긴 말 안 하겠습니다! '+name+'의 내년 건강과 행복을 위하여! 제가 "'+name+'!" 하면 "만세!"',
+      echo: '만세!!',
+      note: '회식 자리에서 박수 제일 빨리 받는 깔끔한 3초 컷.'
+    };
+  }
+  customBuilt = res;
+  document.getElementById('genDesc').textContent = res.title;
+  document.getElementById('genCall').textContent = res.lead + ' → ' + res.echo;
+  document.getElementById('genOut').classList.add('show');
+});
+document.getElementById('genStage').addEventListener('click', function(){ if(customBuilt) openStage(customBuilt); });
+document.getElementById('genCopy').addEventListener('click', function(){
+  if(customBuilt) copyText('['+customBuilt.title+']\n선창: '+customBuilt.lead+'\n후창: '+customBuilt.echo);
+});
+
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,1063 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="스페인어 사전">
+<meta name="format-detection" content="telephone=no">
+<link rel="apple-touch-icon" sizes="512x512" href="icon-512.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#123a6b" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d1117" media="(prefers-color-scheme: dark)">
+<title>스페인어 사전</title>
+<style>
+  :root{
+    --paper:#fbf5e9; --paper2:#f4ecdb; --card:#fffdf6;
+    --ink:#211e1a; --ink2:#4b4539; --muted:#8d8371;
+    --azul:#1b4f8f; --azul2:#2f6fbe; --azul-soft:#e3ecf8;
+    --terra:#b6431f; --terra-soft:#f8e6dc;
+    --oliva:#5f7133; --oliva-soft:#ecefe0;
+    --gold:#b98a2e; --line:#e8dcc3; --line2:#f0e7d4;
+    --shadow:0 1px 2px rgba(70,50,20,.05), 0 10px 30px -20px rgba(70,50,20,.55);
+    --sans:'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+    --display:'Jua', 'Pretendard', system-ui, sans-serif;
+    --latin:'Bodoni Moda', 'Playfair Display', Georgia, 'Times New Roman', serif;
+    --serif:'Hahmlet', Georgia, serif;
+  }
+  html[data-theme="dark"]{
+    --paper:#101318; --paper2:#151a20; --card:#191e25;
+    --ink:#f2ebdf; --ink2:#cfc6b6; --muted:#968d7e;
+    --azul:#7fb3ee; --azul2:#a8ccf4; --azul-soft:#1a2734;
+    --terra:#e5825a; --terra-soft:#2c1d16;
+    --oliva:#a6bd70; --oliva-soft:#1f2416;
+    --gold:#dcb267; --line:#2a3038; --line2:#232931;
+    --shadow:0 1px 2px rgba(0,0,0,.5), 0 14px 34px -20px rgba(0,0,0,.9);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:var(--sans);
+    font-size:16px; line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:calc(84px + env(safe-area-inset-bottom));
+  }
+  button{font:inherit; color:inherit; background:none; border:0; padding:0; cursor:pointer}
+  input{font:inherit}
+  h1,h2,h3,p{margin:0}
+  .wrap{max-width:900px; margin:0 auto}
+
+  /* ── 머리띠 (아술레호 타일) ───────────────────────────── */
+  .head{position:relative; overflow:hidden; background:linear-gradient(180deg,#1d5495 0%,#123a6b 100%); color:#f7f1e2}
+  html[data-theme="dark"] .head{background:linear-gradient(180deg,#12253c 0%,#0c1626 100%)}
+  .head svg.tiles{position:absolute; inset:0; width:100%; height:100%; opacity:.5}
+  .head .inner{position:relative; padding:calc(14px + env(safe-area-inset-top)) 18px 0}
+  .brand{display:flex; align-items:flex-end; gap:10px; justify-content:space-between}
+  .brand h1{font-family:var(--display); font-size:26px; letter-spacing:.2px; line-height:1.1}
+  .brand .lat{font-family:var(--latin); font-size:11.5px; letter-spacing:.09em; text-transform:uppercase; opacity:.75; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .brand .es{font-family:var(--latin); font-size:14px; opacity:.92; white-space:nowrap; padding-bottom:3px; flex:0 0 auto; margin-left:10px}
+
+  /* ── 검색 ─────────────────────────────────────────────── */
+  .searchbox{position:relative; margin:12px 0 8px}
+  .searchbox input{
+    width:100%; padding:13px 44px 13px 44px; border-radius:14px;
+    border:1.5px solid rgba(255,255,255,.28); background:rgba(255,255,255,.96);
+    color:#1a2533; font-size:16px; outline:none;
+  }
+  html[data-theme="dark"] .searchbox input{background:#0d1622; color:#e9f0f8; border-color:#27405d}
+  .searchbox input::placeholder{color:#7d8794}
+  .searchbox input::-webkit-search-cancel-button,
+  .searchbox input::-webkit-search-decoration{-webkit-appearance:none; appearance:none; display:none}
+  .searchbox .ico{position:absolute; left:14px; top:50%; transform:translateY(-50%); color:#8b95a4; display:flex}
+  .searchbox .clr{position:absolute; right:8px; top:50%; transform:translateY(-50%); width:30px; height:30px; border-radius:50%; display:none; align-items:center; justify-content:center; color:#5a6472; font-size:18px}
+  .searchbox .clr.on{display:flex}
+
+  .dirs{display:flex; gap:6px; padding-bottom:10px; overflow-x:auto; scrollbar-width:none}
+  .dirs::-webkit-scrollbar{display:none}
+  .dirs button{
+    flex:0 0 auto; padding:6px 11px; border-radius:999px; font-size:12.5px; font-weight:600;
+    color:rgba(255,255,255,.82); border:1px solid rgba(255,255,255,.26); background:rgba(255,255,255,.06);
+  }
+  .dirs button.on{background:#fdf8ec; color:#123a6b; border-color:#fdf8ec}
+
+  /* ── 탭 ───────────────────────────────────────────────── */
+  nav.tabs{position:sticky; top:0; z-index:20; display:flex; gap:4px;
+    background:var(--paper); border-bottom:1px solid var(--line);
+    padding:6px 10px 0; box-shadow:0 6px 14px -16px rgba(0,0,0,.6)}
+  nav.tabs button{
+    flex:1; padding:9px 4px 10px; border-radius:10px 10px 0 0; font-size:14px; font-weight:700;
+    color:var(--muted); position:relative;
+  }
+  nav.tabs button.on{color:var(--azul); background:var(--card); box-shadow:0 -1px 0 var(--line), 1px 0 0 var(--line), -1px 0 0 var(--line)}
+  nav.tabs button.on::after{content:""; position:absolute; left:14%; right:14%; bottom:3px; height:3px; border-radius:3px; background:var(--terra)}
+  nav.tabs .em{font-size:13px; margin-right:3px}
+
+  main{padding:14px 14px 8px}
+  section{display:none; animation:fade .18s ease}
+  section.on{display:block}
+  @keyframes fade{from{opacity:0; transform:translateY(3px)}to{opacity:1; transform:none}}
+
+  /* ── 사전 결과 ────────────────────────────────────────── */
+  .hint{font-size:12.5px; color:var(--muted); margin:2px 2px 10px; display:flex; gap:6px; align-items:center}
+  .hint b{color:var(--ink2); font-weight:700}
+  .rows{display:flex; flex-direction:column; gap:8px}
+  .row{
+    display:flex; gap:11px; align-items:flex-start; text-align:left; width:100%;
+    background:var(--card); border:1px solid var(--line); border-left:4px solid var(--azul);
+    border-radius:12px; padding:11px 12px; box-shadow:var(--shadow);
+  }
+  .row[data-pos="동사"]{border-left-color:var(--terra)}
+  .row[data-pos="형용사"]{border-left-color:var(--oliva)}
+  .row[data-pos="부사"]{border-left-color:var(--gold)}
+  .row .main{flex:1; min-width:0}
+  .row .es{font-family:var(--latin); font-size:19px; line-height:1.2; font-weight:600; word-break:break-word}
+  .row .pron{font-size:12.5px; color:var(--muted); margin-top:2px}
+  .row .ko{font-size:14.5px; color:var(--ink2); margin-top:3px; word-break:keep-all}
+  .row .tag{font-size:11px; color:var(--azul); background:var(--azul-soft); border-radius:6px; padding:1px 6px; font-weight:700; white-space:nowrap}
+  .row .side{display:flex; flex-direction:column; align-items:flex-end; gap:5px}
+  .row .star{font-size:17px; color:#c9c0ad; line-height:1}
+  .row .star.on{color:var(--gold)}
+
+  .tcard{background:var(--card); border:1px solid var(--line); border-left:4px solid var(--terra);
+    border-radius:12px; padding:12px 13px; box-shadow:var(--shadow); margin-top:10px}
+  .tcard .lbl{font-size:11.5px; letter-spacing:.04em; color:var(--terra); font-weight:800; margin-bottom:6px}
+  .tcard .t{font-size:17px; word-break:keep-all}
+  .tcard .src{font-size:12.5px; color:var(--muted); margin-top:6px; word-break:break-word}
+
+  .chips{display:flex; gap:6px; flex-wrap:wrap; margin:2px 0 4px}
+  .chips button{padding:6px 11px; border-radius:999px; border:1px solid var(--line); background:var(--card); font-size:13px; color:var(--ink2)}
+  .chips button.on{background:var(--azul); color:#fff; border-color:var(--azul)}
+
+  .empty{padding:26px 10px; text-align:center; color:var(--muted); font-size:14px}
+  .empty .big{font-size:30px; display:block; margin-bottom:8px; opacity:.7}
+
+  /* ── 회화 ─────────────────────────────────────────────── */
+  .cats{display:flex; gap:6px; overflow-x:auto; padding-bottom:8px; scrollbar-width:none; position:sticky; top:44px; background:var(--paper); z-index:5}
+  .cats::-webkit-scrollbar{display:none}
+  .cats button{flex:0 0 auto; padding:7px 12px; border-radius:999px; border:1px solid var(--line);
+    background:var(--card); font-size:13px; font-weight:600; color:var(--ink2)}
+  .cats button.on{background:var(--azul); color:#fff; border-color:var(--azul)}
+  .ph{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px 13px;
+    box-shadow:var(--shadow); display:flex; gap:10px; align-items:flex-start}
+  .ph .body{flex:1; min-width:0}
+  .ph .es{font-family:var(--latin); font-size:17.5px; line-height:1.3; font-weight:600; word-break:break-word}
+  .ph .pron{font-size:12.5px; color:var(--muted); margin-top:3px}
+  .ph .ko{font-size:14.5px; color:var(--ink2); margin-top:5px}
+  .ph .acts{display:flex; flex-direction:column; gap:4px; align-items:center}
+  .round{width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    background:var(--azul-soft); color:var(--azul); font-size:15px}
+  .round.star{background:transparent; color:#c9c0ad; font-size:17px}
+  .round.star.on{color:var(--gold)}
+  .list{display:flex; flex-direction:column; gap:8px}
+
+  /* ── 사진 ─────────────────────────────────────────────── */
+  .photohead{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:13px 14px; box-shadow:var(--shadow)}
+  .photohead h2{font-family:var(--display); font-size:17px; color:var(--azul)}
+  .photohead p{font-size:13px; color:var(--ink2); margin-top:5px; word-break:keep-all}
+  #pdirs button{color:var(--ink2); border-color:var(--line); background:var(--paper2)}
+  #pdirs button.on{background:var(--azul); color:#fff; border-color:var(--azul)}
+  .shot{display:flex; gap:8px; margin-top:11px}
+  .shot button{flex:1; padding:12px 10px; border-radius:12px; font-weight:700; font-size:14px;
+    background:var(--azul); color:#fff; display:flex; align-items:center; justify-content:center; gap:6px}
+  .shot button.ghost{background:var(--card); color:var(--azul); border:1.5px solid var(--azul)}
+  .pwrap{position:relative; margin-top:12px; border-radius:12px; overflow:hidden; background:#0e1116;
+    display:none; touch-action:none; line-height:0}
+  .pwrap.on{display:block}
+  .pwrap canvas{width:100%; height:auto; display:block; touch-action:none}
+  .selbox{position:absolute; border:2px solid #ffd24a; background:rgba(255,210,74,.18);
+    border-radius:3px; display:none; pointer-events:none; box-shadow:0 0 0 9999px rgba(8,12,18,.28)}
+  .selbox.on{display:block}
+  .pbar{margin-top:10px; display:none}
+  .pbar.on{display:block}
+  .pbar .track{height:6px; background:var(--line2); border-radius:6px; overflow:hidden}
+  .pbar .fill{height:100%; width:0; background:var(--terra); transition:width .15s}
+  .pbar .txt{font-size:12px; color:var(--muted); margin-top:5px}
+  .paction{display:flex; gap:8px; margin-top:10px}
+  .paction button{flex:1; padding:12px; border-radius:12px; font-weight:700; background:var(--terra); color:#fff}
+  .paction button.off{opacity:.45; pointer-events:none}
+  .paction button.ghost{background:var(--card); color:var(--ink2); border:1px solid var(--line)}
+  .cropbox{margin-top:10px; display:none; align-items:center; gap:10px; background:var(--card);
+    border:1px solid var(--line); border-radius:12px; padding:9px; overflow:hidden}
+  .cropbox.on{display:flex}
+  .cropbox img{height:52px; width:auto; max-width:46%; object-fit:contain; border-radius:7px;
+    border:1px solid var(--line); background:#eee; flex:0 0 auto}
+  .cropbox span{flex:1; min-width:0; font-size:12.5px; color:var(--muted); line-height:1.4; word-break:keep-all}
+  .result{margin-top:10px; display:none}
+  .result.on{display:block}
+  .rcard{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px 13px; box-shadow:var(--shadow)}
+  .rcard + .rcard{margin-top:8px}
+  .rcard .k{font-size:11.5px; font-weight:800; letter-spacing:.03em; color:var(--muted)}
+  .rcard .v{font-family:var(--latin); font-size:18px; margin-top:4px; word-break:break-word}
+  .rcard .v.ko{font-family:var(--sans); font-size:16px}
+  .rcard .r{display:flex; gap:8px; align-items:center; justify-content:space-between}
+
+  /* ── 상세 시트 ────────────────────────────────────────── */
+  .backdrop{position:fixed; inset:0; background:rgba(10,14,20,.42); opacity:0; pointer-events:none; transition:opacity .2s; z-index:60}
+  .backdrop.on{opacity:1; pointer-events:auto}
+  .sheet{position:fixed; left:0; right:0; bottom:0; z-index:70; background:var(--card);
+    border-radius:18px 18px 0 0; transform:translateY(102%); transition:transform .24s cubic-bezier(.2,.8,.2,1);
+    max-height:88vh; overflow-y:auto; padding:8px 16px calc(22px + env(safe-area-inset-bottom));
+    box-shadow:0 -12px 40px -20px rgba(0,0,0,.5); border-top:1px solid var(--line)}
+  .sheet.on{transform:translateY(0)}
+  .sheet .grab{width:44px; height:4px; border-radius:4px; background:var(--line); margin:6px auto 12px}
+  .sheet .word{font-family:var(--latin); font-size:30px; line-height:1.15; font-weight:600}
+  .sheet .prow{display:flex; align-items:center; gap:8px; margin-top:6px; flex-wrap:wrap}
+  .sheet .pron{font-size:14px; color:var(--muted)}
+  .chip{font-size:11.5px; font-weight:700; padding:2px 8px; border-radius:999px; background:var(--azul-soft); color:var(--azul)}
+  .chip.lv{background:var(--terra-soft); color:var(--terra)}
+  .chip.tp{background:var(--oliva-soft); color:var(--oliva)}
+  .sheet .mean{font-size:19px; margin-top:12px; font-weight:600; word-break:keep-all}
+  .sheet .en{font-size:13px; color:var(--muted); margin-top:5px}
+  .block{margin-top:14px; border-top:1px dashed var(--line); padding-top:12px}
+  .block .k{font-size:11.5px; font-weight:800; color:var(--muted); letter-spacing:.04em}
+  .ex{margin-top:6px; font-size:15px; line-height:1.45}
+  .ex .ko{color:var(--ink2); font-size:14px; margin-top:3px}
+  .conj{display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:8px}
+  .conj button{background:var(--paper2); border:1px solid var(--line); border-radius:9px; padding:7px 6px; text-align:center}
+  .conj b{display:block; font-size:11px; color:var(--muted); font-weight:600}
+  .conj span{font-family:var(--latin); font-size:15px}
+  .sheetbar{display:flex; gap:8px; margin-top:16px}
+  .sheetbar button{flex:1; padding:12px; border-radius:12px; font-weight:700}
+  .sheetbar .play{background:var(--azul); color:#fff}
+  .sheetbar .fav{background:var(--paper2); color:var(--ink2); border:1px solid var(--line)}
+  .sheetbar .fav.on{color:var(--gold); border-color:var(--gold)}
+
+  #toast{position:fixed; left:50%; bottom:calc(92px + env(safe-area-inset-bottom)); transform:translate(-50%,10px);
+    background:rgba(24,28,34,.94); color:#fff; padding:9px 15px; border-radius:999px; font-size:13px;
+    opacity:0; pointer-events:none; transition:.2s; z-index:90; max-width:86vw; text-align:center}
+  #toast.on{opacity:1; transform:translate(-50%,0)}
+
+  .foot{margin:22px 4px 10px; text-align:center; font-size:11.5px; color:var(--muted); line-height:1.7}
+
+  @media (min-width:760px){
+    main{padding:18px 20px}
+    .row .es{font-size:21px}
+    .cols{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+  }
+
+  @media (prefers-color-scheme: dark){
+    html:not([data-theme="light"]){
+      --paper:#101318; --paper2:#151a20; --card:#191e25;
+      --ink:#f2ebdf; --ink2:#cfc6b6; --muted:#968d7e;
+      --azul:#7fb3ee; --azul2:#a8ccf4; --azul-soft:#1a2734;
+      --terra:#e5825a; --terra-soft:#2c1d16;
+      --oliva:#a6bd70; --oliva-soft:#1f2416;
+      --gold:#dcb267; --line:#2a3038; --line2:#232931;
+      --shadow:0 1px 2px rgba(0,0,0,.5), 0 14px 34px -20px rgba(0,0,0,.9);
+    }
+    html:not([data-theme="light"]) .head{background:linear-gradient(180deg,#12253c 0%,#0c1626 100%)}
+    html:not([data-theme="light"]) .searchbox input{background:#0d1622; color:#e9f0f8; border-color:#27405d}
+    html:not([data-theme="light"]) .searchbox .ico{color:#6f8299}
+    html:not([data-theme="light"]) .round{background:#1d2b3a}
+    html:not([data-theme="light"]) .row{box-shadow:none}
+    html:not([data-theme="light"]) .selbox{box-shadow:0 0 0 9999px rgba(0,0,0,.45)}
+  }
+</style>
+</head>
+<body>
+<header class="head">
+  <svg class="tiles" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <pattern id="az" width="56" height="56" patternUnits="userSpaceOnUse">
+        <path d="M28 2 L34 22 L54 28 L34 34 L28 54 L22 34 L2 28 L22 22 Z" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="1.1"/>
+        <circle cx="28" cy="28" r="4.2" fill="rgba(255,255,255,.22)"/>
+        <path d="M0 0 L8 0 L0 8 Z M56 0 L48 0 L56 8 Z M0 56 L8 56 L0 48 Z M56 56 L48 56 L56 48 Z" fill="rgba(255,255,255,.12)"/>
+      </pattern>
+    </defs>
+    <rect width="100%" height="100%" fill="url(#az)"/>
+  </svg>
+  <div class="inner wrap">
+    <div class="brand">
+      <div>
+        <h1>스페인어 사전</h1>
+        <div class="lat">Diccionario español · coreano</div>
+      </div>
+      <div class="es" id="hstat"></div>
+    </div>
+    <div class="searchbox">
+      <span class="ico" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+      </span>
+      <input id="q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false"
+             placeholder="스페인어·한국어 단어나 문장">
+      <button class="clr" id="clr" aria-label="지우기">×</button>
+    </div>
+    <div class="dirs" id="dirs">
+      <button data-dir="auto" class="on">자동</button>
+      <button data-dir="es">스페인어 → 한국어</button>
+      <button data-dir="ko">한국어 → 스페인어</button>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs" id="tabs">
+  <button data-tab="dict" class="on"><span class="em">📖</span>사전</button>
+  <button data-tab="talk"><span class="em">💬</span>회화</button>
+  <button data-tab="photo"><span class="em">📷</span>사진</button>
+  <button data-tab="fav"><span class="em">★</span>즐겨찾기</button>
+</nav>
+
+<main class="wrap">
+  <section id="tab-dict" class="on">
+    <div id="dictHint" class="hint"></div>
+    <div class="chips" id="topics" style="display:none"></div>
+    <div class="rows" id="rows"></div>
+    <div id="starterBox"></div>
+  </section>
+
+  <section id="tab-talk">
+    <div class="cats" id="cats"></div>
+    <div class="list" id="phlist"></div>
+  </section>
+
+  <section id="tab-photo">
+    <div class="photohead">
+      <h2>📷 사진 문지르기 번역</h2>
+      <p>메뉴판·표지판 사진을 찍고, 글자 위를 손가락으로 문지르면 그 부분만 읽어서 번역해 드려요. 사진은 폰 안에서만 읽고, 글자만 번역을 위해 보냅니다.</p>
+      <div class="dirs" id="pdirs" style="padding:6px 0 0">
+        <button data-pdir="es-ko" class="on">스페인어 → 한국어</button>
+        <button data-pdir="ko-es">한국어 → 스페인어</button>
+      </div>
+      <div class="shot">
+        <button id="btnCam">📷 사진 찍기</button>
+        <button id="btnGal" class="ghost">🖼 앨범</button>
+      </div>
+      <input type="file" id="fileCam" accept="image/*" capture="environment" hidden>
+      <input type="file" id="fileGal" accept="image/*" hidden>
+    </div>
+
+    <div class="pwrap" id="pwrap"><canvas id="pcanvas"></canvas><div class="selbox" id="selbox"></div></div>
+
+    <div class="cropbox" id="cropbox">
+      <img id="cropimg" alt="고른 부분">
+      <span id="croptxt">문지른 부분을 읽을 준비가 됐어요</span>
+    </div>
+
+    <div class="paction" id="paction" style="display:none">
+      <button id="btnOCR" class="off">이 부분 번역</button>
+      <button id="btnAll" class="ghost">사진 전체</button>
+    </div>
+
+    <div class="pbar" id="pbar">
+      <div class="track"><div class="fill" id="pfill"></div></div>
+      <div class="txt" id="ptxt">글자를 읽는 중…</div>
+    </div>
+
+    <div class="result" id="result"></div>
+  </section>
+
+  <section id="tab-fav">
+    <div id="favbox"></div>
+  </section>
+
+  <p class="foot">스페인어 사전 · 생활회화 · 사진 번역<br>사전에 없는 말은 그때그때 번역해서 보여 드려요</p>
+</main>
+
+<div class="backdrop" id="backdrop"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true">
+  <div class="grab"></div>
+  <div id="sheetBody"></div>
+</div>
+<div id="toast"></div>
+<audio id="au" preload="none"></audio>
+
+<script src="./tesseract.min.js"></script>
+<script src="./offline.js"></script>
+<script>
+"use strict";
+/* ──────────────────────────────────────────────────────────
+   상태
+   ────────────────────────────────────────────────────────── */
+const S = {
+  tab: "dict",
+  dir: "auto",           // auto | es | ko
+  pdir: "es-ko",         // 사진 방향
+  q: "",
+  items: [],
+  tr: null,
+  phrases: [],
+  cats: [],
+  cat: "all",
+  starter: [],
+  topics: [],
+  total: 0,
+  lastQ: "",
+};
+const CATNAME = {
+  basic: "인사·기본", transport: "공항·교통", hotel: "호텔·숙소", food: "식당·카페",
+  shop: "쇼핑·흥정", way: "길 묻기", emergency: "병원·긴급", time: "숫자·시간",
+};
+const $ = (id) => document.getElementById(id);
+const esc = (s) => (s == null ? "" : String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])));
+const HANGUL = /[가-힣]/;
+
+/* 저장 값 — 하나씩 따로 (미니앱이 값마다 저장·복원한다) */
+function store(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function drop(k) { try { localStorage.removeItem(k); } catch (e) {} }
+function isFav(key) { return load(key) === "1"; }
+function toggleFav(key) { const on = isFav(key); on ? drop(key) : store(key, "1"); return !on; }
+function favKeys(prefix) {
+  const out = [];
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.indexOf(prefix) === 0 && localStorage.getItem(k) === "1") out.push(k.slice(prefix.length));
+    }
+  } catch (e) {}
+  return out;
+}
+
+function toast(msg) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.add("on");
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => t.classList.remove("on"), 1900);
+}
+
+/* 소리 */
+const AU = $("au");
+function say(text, lang) {
+  if (!text) return;
+  /* 앱에서는 기기 TTS 로 읽는다(인터넷 없이도 소리가 난다) */
+  if (window.AndroidTTS) {
+    try { window.AndroidTTS.speak(String(text).slice(0, 300), lang === "ko" ? "ko-KR" : "es-ES", 1.0); return; }
+    catch (e) {}
+  }
+  AU.pause();
+  AU.src = "api/tts?lang=" + (lang || "es") + "&text=" + encodeURIComponent(String(text).slice(0, 180));
+  const p = AU.play();
+  if (p && p.catch) p.catch(() => toast("소리를 재생할 수 없어요"));
+}
+
+async function api(path, params) {
+  /* 앱(APK)에서는 앱 안 사전이 먼저 답한다 — 인터넷 없이도 검색·회화가 열린다 */
+  if (window.SDP) {
+    try { return await window.SDP.api(path, params); }
+    catch (e) { throw e; }
+  }
+  const u = new URL(path, location.href);
+  Object.entries(params || {}).forEach(([k, v]) => u.searchParams.set(k, v));
+  const r = await fetch(u.toString(), { headers: { "Accept": "application/json" } });
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  return r.json();
+}
+
+/* ──────────────────────────────────────────────────────────
+   사전
+   ────────────────────────────────────────────────────────── */
+function posTag(it) {
+  return it.pos ? `<span class="tag">${esc(it.pos)}</span>` : "";
+}
+function wordKey(es) { return "fw:" + es.toLowerCase(); }
+
+function rowHTML(it, i) {
+  const fav = isFav(wordKey(it.es));
+  return `<button class="row" data-pos="${esc(it.pos)}" data-i="${i}">
+    <div class="main">
+      <div class="es">${esc(it.es)}</div>
+      <div class="pron">${esc(it.pron)}</div>
+      <div class="ko">${esc(it.ko)}${posTag(it)}</div>
+    </div>
+    <div class="side"><span class="star ${fav ? "on" : ""}" data-star="${esc(it.es)}">★</span></div>
+  </button>`;
+}
+
+function renderDict() {
+  const rows = $("rows");
+  const hint = $("dictHint");
+  const st = $("starterBox");
+  $("topics").style.display = "none";
+
+  if (!S.q) {
+    hint.innerHTML = `<b>${S.total.toLocaleString()}</b>개 표제어 · 회화 ${S.phrases.length}문장`;
+    rows.innerHTML = "";
+    const recent = (load("recent") || "").split("|").filter(Boolean).slice(0, 6);
+    let h = "";
+    if (recent.length) {
+      h += `<div class="hint" style="margin-top:6px">최근 찾은 말</div><div class="chips" id="recents">` +
+        recent.map((w) => `<button data-recent="${esc(w)}">${esc(w)}</button>`).join("") + `</div>`;
+    }
+    h += `<div class="hint" style="margin-top:14px">오늘의 단어</div><div class="rows">` +
+      S.starter.map((it, i) => rowHTML(it, i)).join("") + `</div>`;
+    st.innerHTML = h;
+    st.querySelectorAll(".row").forEach((el) => el.addEventListener("click", (e) => {
+      if (e.target.dataset.star) return;
+      openSheet(S.starter[+el.dataset.i]);
+    }));
+    st.querySelectorAll("[data-star]").forEach((el) => el.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const on = toggleFav(wordKey(el.dataset.star));
+      el.classList.toggle("on", on);
+      toast(on ? "즐겨찾기에 담았어요" : "즐겨찾기에서 뺐어요");
+    }));
+    st.querySelectorAll("[data-recent]").forEach((el) => el.addEventListener("click", () => {
+      $("q").value = el.dataset.recent; S.q = el.dataset.recent; runSearch();
+    }));
+    return;
+  }
+
+  st.innerHTML = "";
+  if (S.items.length) {
+    hint.innerHTML = `‘<b>${esc(S.q)}</b>’ ${S.items.length}건`;
+    rows.innerHTML = S.items.map(rowHTML).join("");
+  } else {
+    hint.innerHTML = `‘<b>${esc(S.q)}</b>’ 사전에 없어요`;
+    rows.innerHTML = "";
+  }
+  if (S.tr) {
+    rows.insertAdjacentHTML("beforeend", `<div class="tcard">
+      <div class="lbl">구글 번역 ${S.tr.dir === "ko-es" ? "한국어 → 스페인어" : "스페인어 → 한국어"}</div>
+      <div class="r"><div class="t">${esc(S.tr.t)}</div>
+        <button class="round" data-say="${esc(S.tr.t)}" data-lang="${S.tr.dir === "ko-es" ? "es" : "ko"}">🔊</button></div>
+      <div class="src">${esc(S.tr.q)}</div>
+    </div>`);
+  }
+  rows.querySelectorAll(".row").forEach((el) => el.addEventListener("click", (e) => {
+    if (e.target.dataset.star) return;
+    openSheet(S.items[+el.dataset.i]);
+  }));
+  rows.querySelectorAll("[data-star]").forEach((el) => el.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const on = toggleFav(wordKey(el.dataset.star));
+    el.classList.toggle("on", on);
+    toast(on ? "즐겨찾기에 담았어요" : "즐겨찾기에서 뺐어요");
+  }));
+  rows.querySelectorAll("[data-say]").forEach((el) => el.addEventListener("click", () =>
+    say(el.dataset.say, el.dataset.lang)));
+}
+
+let searchSeq = 0;
+async function runSearch() {
+  const q = S.q.trim();
+  S.tr = null;
+  if (!q) { S.items = []; renderDict(); return; }
+  const seq = ++searchSeq;
+  try {
+    const data = await api("api/search", { q: q, mode: S.dir, limit: 30 });
+    if (seq !== searchSeq) return;
+    S.items = data.items || [];
+  } catch (e) {
+    if (seq !== searchSeq) return;
+    S.items = [];
+    toast("사전을 읽지 못했어요");
+  }
+  if (!q) return;
+  const looksSentence = q.split(/\s+/).length >= 3 || /[¿?¡!.,;]/.test(q);
+  const dir = S.dir === "ko" || (S.dir === "auto" && HANGUL.test(q)) ? "ko-es" : "es-ko";
+  if (S.items.length === 0 || looksSentence) {
+    try {
+      const tr = await api("api/translate", { q: q, dir: dir });
+      if (seq === searchSeq && !tr.error) S.tr = tr;
+    } catch (e) {}
+  }
+  if (seq !== searchSeq) return;
+  renderDict();
+  const recent = (load("recent") || "").split("|").filter((x) => x && x !== q);
+  recent.unshift(q);
+  store("recent", recent.slice(0, 8).join("|"));
+}
+
+/* 상세 시트 */
+const CONJLBL = ["yo", "tú", "él", "nosotros", "vosotros", "ellos"];
+function openSheet(it) {
+  if (!it) return;
+  const fav = isFav(wordKey(it.es));
+  let h = `<div class="word">${esc(it.es)}</div>
+    <div class="prow">
+      <span class="pron">${esc(it.pron)}</span>
+      ${it.pos ? `<span class="chip">${esc(it.pos)}</span>` : ""}
+      ${it.level ? `<span class="chip lv">${esc(it.level)}</span>` : ""}
+      ${it.topic ? `<span class="chip tp">${esc(it.topic)}</span>` : ""}
+    </div>
+    <div class="mean">${esc(it.ko)}</div>
+    ${it.en ? `<div class="en">영어: ${esc(it.en)}</div>` : ""}`;
+  if (it.ex) {
+    h += `<div class="block"><div class="k">예문</div>
+      <div class="ex">${esc(it.ex)}
+        <button class="round" style="float:right; margin-left:8px" data-say="${esc(it.ex)}" data-lang="es">🔊</button>
+        <div class="ko">${esc(it.exko)}</div></div></div>`;
+  }
+  if (it.conj) {
+    const forms = it.conj.split("|");
+    h += `<div class="block"><div class="k">현재형 (presente)</div><div class="conj">` +
+      forms.map((f, i) => `<button data-say="${esc(f)}" data-lang="es"><b>${CONJLBL[i] || ""}</b><span>${esc(f)}</span></button>`).join("") +
+      `</div></div>`;
+  }
+  h += `<div class="sheetbar">
+      <button class="play" data-say="${esc(it.es)}" data-lang="es">🔊 발음 듣기</button>
+      <button class="fav ${fav ? "on" : ""}" id="sheetFav">★ 즐겨찾기</button>
+    </div>`;
+  $("sheetBody").innerHTML = h;
+  $("sheetBody").querySelectorAll("[data-say]").forEach((el) =>
+    el.addEventListener("click", () => say(el.dataset.say, el.dataset.lang)));
+  $("sheetFav").addEventListener("click", (e) => {
+    const on = toggleFav(wordKey(it.es));
+    e.currentTarget.classList.toggle("on", on);
+    toast(on ? "즐겨찾기에 담았어요" : "즐겨찾기에서 뺐어요");
+    if (S.tab === "fav") renderFav();
+  });
+  $("backdrop").classList.add("on");
+  $("sheet").classList.add("on");
+}
+function closeSheet() {
+  $("backdrop").classList.remove("on");
+  $("sheet").classList.remove("on");
+}
+$("backdrop").addEventListener("click", closeSheet);
+
+/* ──────────────────────────────────────────────────────────
+   회화
+   ────────────────────────────────────────────────────────── */
+function renderCats() {
+  const cats = [{ k: "all", n: "전체" }].concat(
+    Object.keys(CATNAME).filter((c) => S.phrases.some((p) => p.cat === c)).map((c) => ({ k: c, n: CATNAME[c] })));
+  $("cats").innerHTML = cats.map((c) =>
+    `<button data-cat="${c.k}" class="${S.cat === c.k ? "on" : ""}">${c.n}</button>`).join("");
+  $("cats").querySelectorAll("[data-cat]").forEach((el) =>
+    el.addEventListener("click", () => { S.cat = el.dataset.cat; renderCats(); renderPhrases(); }));
+}
+
+function renderPhrases() {
+  const q = S.q.trim().toLowerCase();
+  let list = S.phrases.filter((p) => S.cat === "all" || p.cat === S.cat);
+  if (q) list = list.filter((p) => p.es.toLowerCase().includes(q) || p.ko.includes(q));
+  const box = $("phlist");
+  if (!list.length) {
+    box.innerHTML = `<div class="empty"><span class="big">🔍</span>${q ? `‘${esc(S.q)}’에 맞는 회화가 없어요` : "해당하는 회화가 없어요"}
+      ${q ? `<div style="margin-top:12px"><button class="chips-clear" id="phClear" style="padding:8px 14px;border-radius:999px;background:var(--azul);color:#fff;font-weight:700;font-size:13px">전체 회화 보기</button></div>` : ""}</div>`;
+    const c = $("phClear");
+    if (c) c.addEventListener("click", () => { $("q").value = ""; S.q = ""; $("clr").classList.remove("on"); renderPhrases(); });
+    return;
+  }
+  box.innerHTML = list.map((p) => {
+    const fav = isFav("fp:" + p.id);
+    return `<div class="ph">
+      <div class="body">
+        <div class="es">${esc(p.es)}</div>
+        <div class="pron">${esc(p.pron)}</div>
+        <div class="ko">${esc(p.ko)}</div>
+      </div>
+      <div class="acts">
+        <button class="round" data-say="${esc(p.es)}" data-lang="es" aria-label="듣기">🔊</button>
+        <button class="round star ${fav ? "on" : ""}" data-fav="${p.id}" aria-label="즐겨찾기">★</button>
+      </div>
+    </div>`;
+  }).join("");
+  box.querySelectorAll("[data-say]").forEach((el) => el.addEventListener("click", () => say(el.dataset.say, "es")));
+  box.querySelectorAll("[data-fav]").forEach((el) => el.addEventListener("click", () => {
+    const on = toggleFav("fp:" + el.dataset.fav);
+    el.classList.toggle("on", on);
+    toast(on ? "회화를 담았어요" : "즐겨찾기에서 뺐어요");
+  }));
+}
+
+/* ──────────────────────────────────────────────────────────
+   즐겨찾기
+   ────────────────────────────────────────────────────────── */
+function renderFav() {
+  const words = favKeys("fw:");
+  const phs = favKeys("fp:");
+  let h = "";
+  if (!words.length && !phs.length) {
+    h = `<div class="empty"><span class="big">★</span>아직 담은 말이 없어요.<br>단어나 회화 옆의 별을 눌러 보세요.</div>`;
+  } else {
+    if (words.length) {
+      h += `<div class="hint">단어 <b>${words.length}</b></div><div class="rows">` +
+        words.map((w) => `<button class="row" data-word="${esc(w)}">
+          <div class="main"><div class="es" style="font-family:var(--latin)">${esc(w)}</div>
+          <div class="pron">눌러서 자세히 보기</div></div>
+          <div class="side"><span class="star on" data-unfav="${esc(w)}">★</span></div></button>`).join("") + `</div>`;
+    }
+    if (phs.length) {
+      h += `<div class="hint" style="margin-top:14px">회화 <b>${phs.length}</b></div><div class="list">` +
+        phs.map((id) => {
+          const p = S.phrases.find((x) => String(x.id) === String(id));
+          if (!p) return "";
+          return `<div class="ph"><div class="body"><div class="es">${esc(p.es)}</div>
+            <div class="pron">${esc(p.pron)}</div><div class="ko">${esc(p.ko)}</div></div>
+            <div class="acts"><button class="round" data-say="${esc(p.es)}" data-lang="es">🔊</button>
+            <button class="round star on" data-unfavp="${p.id}">★</button></div></div>`;
+        }).join("") + `</div>`;
+    }
+  }
+  $("favbox").innerHTML = h;
+  $("favbox").querySelectorAll("[data-unfav]").forEach((el) => el.addEventListener("click", (e) => {
+    e.stopPropagation();
+    drop(wordKey(el.dataset.unfav));
+    renderFav();
+  }));
+  $("favbox").querySelectorAll("[data-unfavp]").forEach((el) => el.addEventListener("click", () => {
+    drop("fp:" + el.dataset.unfavp);
+    renderFav();
+  }));
+  $("favbox").querySelectorAll("[data-say]").forEach((el) => el.addEventListener("click", () => say(el.dataset.say, "es")));
+  $("favbox").querySelectorAll("[data-word]").forEach((el) => el.addEventListener("click", async () => {
+    const w = el.dataset.word;
+    try {
+      const d = await api("api/search", { q: w, mode: "es", limit: 1 });
+      if (d.items && d.items[0]) openSheet(d.items[0]);
+    } catch (e) { toast("불러오지 못했어요"); }
+  }));
+}
+
+/* ──────────────────────────────────────────────────────────
+   사진 (문지르기 + OCR)
+   ────────────────────────────────────────────────────────── */
+const PH = { img: null, sel: null, crop: null, busy: false, lang: "spa" };
+const workers = {};
+
+function enhance(dataUrl, outMax) {
+  return new Promise((res) => {
+    const im = new Image();
+    im.onload = () => {
+      let scale = Math.min(2, Math.max(1, 1000 / Math.max(1, im.width)));
+      if (outMax && im.width * scale > outMax) scale = outMax / im.width;
+      const c = document.createElement("canvas");
+      c.width = Math.max(1, Math.round(im.width * scale));
+      c.height = Math.max(1, Math.round(im.height * scale));
+      const ctx = c.getContext("2d");
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(im, 0, 0, c.width, c.height);
+      try {
+        const d = ctx.getImageData(0, 0, c.width, c.height);
+        const px = d.data;
+        let lo = 255, hi = 0;
+        const g = new Uint8ClampedArray(px.length / 4);
+        for (let i = 0, j = 0; i < px.length; i += 4, j++) {
+          const v = (px[i] * 0.299 + px[i + 1] * 0.587 + px[i + 2] * 0.114) | 0;
+          g[j] = v;
+          if (v < lo) lo = v;
+          if (v > hi) hi = v;
+        }
+        const span = Math.max(1, hi - lo);
+        for (let i = 0, j = 0; i < px.length; i += 4, j++) {
+          const v = Math.max(0, Math.min(255, ((g[j] - lo) * 255) / span));
+          px[i] = px[i + 1] = px[i + 2] = v;
+        }
+        ctx.putImageData(d, 0, 0);
+      } catch (e) {}
+      res(c.toDataURL("image/png"));
+    };
+    im.onerror = () => res(dataUrl);
+    im.src = dataUrl;
+  });
+}
+
+async function getWorker(lang) {
+  if (workers[lang]) return workers[lang];
+  if (typeof Tesseract === "undefined") throw new Error("ocr_missing");
+  const opts = (blob) => ({
+    workerPath: "./worker_ocr.js",
+    corePath: "./",
+    langPath: "./",
+    workerBlobURL: blob,
+    gzip: true,
+    logger: (m) => {
+      if (m.status === "recognizing text") setBar(0.35 + (m.progress || 0) * 0.65, "글자를 읽는 중…");
+      else if (m.status && m.progress > 0 && m.progress < 1) setBar(0.35 * m.progress, "준비 중…");
+    },
+  });
+  let w;
+  try {
+    w = await Tesseract.createWorker(lang, 1, opts(false));
+  } catch (e) {
+    w = await Tesseract.createWorker(lang, 1, opts(true));
+  }
+  workers[lang] = w;
+  return w;
+}
+
+function setBar(p, txt) {
+  $("pbar").classList.add("on");
+  $("pfill").style.width = Math.max(3, Math.min(100, p * 100)) + "%";
+  if (txt) $("ptxt").textContent = txt;
+}
+
+function setPhoto(file) {
+  if (!file) return;
+  const fr = new FileReader();
+  fr.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      PH.img = img; PH.sel = null; PH.crop = null;
+      drawPhoto();
+      $("pwrap").classList.add("on");
+      $("paction").style.display = "flex";
+      $("cropbox").classList.remove("on");
+      $("result").classList.remove("on");
+      $("btnOCR").classList.add("off");
+      $("btnOCR").textContent = "이 부분 번역";
+      $("selbox").classList.remove("on");
+      toast("글자 위를 손가락으로 문질러 보세요");
+    };
+    img.src = fr.result;
+  };
+  fr.readAsDataURL(file);
+}
+
+function drawPhoto() {
+  const cv = $("pcanvas");
+  const wrapW = $("pwrap").clientWidth || 340;
+  const scale = wrapW / PH.img.width;
+  const cssH = Math.round(PH.img.height * scale);
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  cv.width = Math.round(wrapW * dpr);
+  cv.height = Math.round(cssH * dpr);
+  cv.style.width = wrapW + "px";
+  cv.style.height = cssH + "px";
+  const ctx = cv.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.drawImage(PH.img, 0, 0, wrapW, cssH);
+}
+
+function canvasPoint(e) {
+  const r = $("pcanvas").getBoundingClientRect();
+  return {
+    x: Math.max(0, Math.min(r.width, e.clientX - r.left)),
+    y: Math.max(0, Math.min(r.height, e.clientY - r.top)),
+    w: r.width, h: r.height,
+  };
+}
+
+function drawSel() {
+  const box = $("selbox");
+  if (!PH.sel) { box.classList.remove("on"); return; }
+  const s = PH.sel;
+  box.style.left = Math.min(s.x0, s.x1) + "px";
+  box.style.top = Math.min(s.y0, s.y1) + "px";
+  box.style.width = Math.abs(s.x1 - s.x0) + "px";
+  box.style.height = Math.abs(s.y1 - s.y0) + "px";
+  box.classList.add("on");
+}
+
+function cropFromSel(s) {
+  const r = $("pcanvas").getBoundingClientRect();
+  const kx = PH.img.width / r.width, ky = PH.img.height / r.height;
+  let x = Math.min(s.x0, s.x1) * kx, y = Math.min(s.y0, s.y1) * ky;
+  let w = Math.abs(s.x1 - s.x0) * kx, h = Math.abs(s.y1 - s.y0) * ky;
+  if (w < 12 || h < 12) { x = 0; y = 0; w = PH.img.width; h = PH.img.height; }
+  let scl = 1;
+  if (w < 700) scl = Math.min(2.2, 700 / w);
+  if (w * scl > 1500) scl = 1500 / w;
+  const c = document.createElement("canvas");
+  c.width = Math.round(w * scl); c.height = Math.round(h * scl);
+  const ctx = c.getContext("2d");
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(PH.img, x, y, w, h, 0, 0, c.width, c.height);
+  return c.toDataURL("image/jpeg", 0.92);
+}
+
+(function wirePhoto() {
+  const cv = $("pcanvas");
+  let drag = null;
+  cv.addEventListener("pointerdown", (e) => {
+    if (!PH.img || PH.busy) return;
+    cv.setPointerCapture(e.pointerId);
+    const p = canvasPoint(e);
+    drag = { x0: p.x, y0: p.y, x1: p.x, y1: p.y };
+    PH.sel = drag;
+    drawSel();
+  });
+  cv.addEventListener("pointermove", (e) => {
+    if (!drag) return;
+    const p = canvasPoint(e);
+    drag.x1 = p.x; drag.y1 = p.y;
+    drawSel();
+  });
+  const end = () => {
+    if (!drag) return;
+    PH.sel = drag;
+    drag = null;
+    const w = Math.abs(PH.sel.x1 - PH.sel.x0), h = Math.abs(PH.sel.y1 - PH.sel.y0);
+    PH.crop = cropFromSel(PH.sel);
+    $("cropimg").src = PH.crop;
+    $("croptxt").textContent = w < 12 || h < 12 ? "사진 전체를 읽을게요" : "문지른 부분을 읽을 준비가 됐어요";
+    $("cropbox").classList.add("on");
+    $("btnOCR").classList.remove("off");
+  };
+  cv.addEventListener("pointerup", end);
+  cv.addEventListener("pointercancel", end);
+
+  $("btnCam").addEventListener("click", () => $("fileCam").click());
+  $("btnGal").addEventListener("click", () => $("fileGal").click());
+  $("fileCam").addEventListener("change", (e) => setPhoto(e.target.files[0]));
+  $("fileGal").addEventListener("change", (e) => setPhoto(e.target.files[0]));
+
+  $("pdirs").querySelectorAll("[data-pdir]").forEach((b) => b.addEventListener("click", () => {
+    S.pdir = b.dataset.pdir;
+    $("pdirs").querySelectorAll("[data-pdir]").forEach((x) => x.classList.toggle("on", x === b));
+    store("pdir", S.pdir);
+  }));
+
+  $("btnOCR").addEventListener("click", () => runPhoto(false));
+  $("btnAll").addEventListener("click", () => runPhoto(true));
+})();
+
+async function runPhoto(all) {
+  if (!PH.img || PH.busy) return;
+  const dataUrl = all || !PH.crop ? (() => {
+    const c = document.createElement("canvas");
+    let scl = Math.min(1, 1500 / PH.img.width);
+    c.width = Math.round(PH.img.width * scl);
+    c.height = Math.round(PH.img.height * scl);
+    c.getContext("2d").drawImage(PH.img, 0, 0, c.width, c.height);
+    return c.toDataURL("image/jpeg", 0.92);
+  })() : PH.crop;
+
+  PH.busy = true;
+  $("btnOCR").classList.add("off");
+  $("result").classList.remove("on");
+  setBar(0.04, "글자를 읽을 준비를 하는 중…");
+  const lang = S.pdir === "ko-es" ? "kor" : "spa";
+  let text = "";
+  try {
+    const w = await getWorker(lang);
+    setBar(0.3, "사진을 읽기 좋게 다듬는 중…");
+    const prep = await enhance(dataUrl, 1400);
+    setBar(0.35, "글자를 읽는 중…");
+    const { data } = await w.recognize(prep, { tessedit_pageseg_mode: "6" });
+    text = (data.text || "").replace(/\s+/g, " ").trim();
+  } catch (e) {
+    PH.busy = false;
+    $("btnOCR").classList.remove("off");
+    $("pbar").classList.remove("on");
+    $("result").classList.add("on");
+    $("result").innerHTML = `<div class="rcard"><div class="k">사진 읽기</div>
+      <div class="v ko">사진에서 글자를 읽지 못했어요. 화면을 새로 열고 다시 해 보시겠어요?</div></div>`;
+    return;
+  }
+  setBar(0.75, "번역하는 중…");
+  if (!text) {
+    PH.busy = false;
+    $("btnOCR").classList.remove("off");
+    $("pbar").classList.remove("on");
+    $("result").classList.add("on");
+    $("result").innerHTML = `<div class="rcard"><div class="k">사진 읽기</div>
+      <div class="v ko">글자를 찾지 못했어요. 글자 위를 조금 더 넓게 문질러 보세요.</div></div>`;
+    return;
+  }
+  let tr = null;
+  try {
+    tr = await api("api/translate", { q: text.slice(0, 400), dir: S.pdir });
+  } catch (e) {}
+  setBar(1, "다 됐어요");
+  setTimeout(() => $("pbar").classList.remove("on"), 500);
+  PH.busy = false;
+  $("btnOCR").classList.remove("off");
+  $("result").classList.add("on");
+  const srcLang = S.pdir === "ko-es" ? "ko" : "es";
+  const dstLang = S.pdir === "ko-es" ? "es" : "ko";
+  $("result").innerHTML = `
+    <div class="rcard">
+      <div class="k">${S.pdir === "ko-es" ? "읽은 한국어" : "읽은 스페인어"}</div>
+      <div class="r"><div class="v">${esc(text)}</div>
+        <button class="round" data-say="${esc(text)}" data-lang="${srcLang}">🔊</button></div>
+    </div>
+    <div class="rcard">
+      <div class="k">${S.pdir === "ko-es" ? "스페인어로" : "한국어로"}</div>
+      <div class="r"><div class="v ${dstLang === "ko" ? "ko" : ""}">${tr && tr.t ? esc(tr.t) : "번역을 받지 못했어요"}</div>
+        ${tr && tr.t ? `<button class="round" data-say="${esc(tr.t)}" data-lang="${dstLang}">🔊</button>` : ""}</div>
+    </div>`;
+  $("result").querySelectorAll("[data-say]").forEach((el) =>
+    el.addEventListener("click", () => say(el.dataset.say, el.dataset.lang)));
+}
+
+/* ──────────────────────────────────────────────────────────
+   탭 · 검색 연결
+   ────────────────────────────────────────────────────────── */
+function setTab(tab) {
+  S.tab = tab;
+  try { sessionStorage.setItem("tab", tab); } catch (e) {}
+  $("tabs").querySelectorAll("[data-tab]").forEach((b) => b.classList.toggle("on", b.dataset.tab === tab));
+  document.querySelectorAll("main > section").forEach((s) => s.classList.toggle("on", s.id === "tab-" + tab));
+  if (tab === "dict") renderDict();
+  if (tab === "talk") { renderCats(); renderPhrases(); }
+  if (tab === "fav") renderFav();
+}
+$("tabs").querySelectorAll("[data-tab]").forEach((b) =>
+  b.addEventListener("click", () => setTab(b.dataset.tab)));
+
+$("dirs").querySelectorAll("[data-dir]").forEach((b) => b.addEventListener("click", () => {
+  S.dir = b.dataset.dir;
+  $("dirs").querySelectorAll("[data-dir]").forEach((x) => x.classList.toggle("on", x === b));
+  store("dir", S.dir);
+  if (S.q) runSearch();
+}));
+
+let debounce = 0;
+$("q").addEventListener("input", (e) => {
+  S.q = e.target.value;
+  $("clr").classList.toggle("on", !!S.q);
+  clearTimeout(debounce);
+  debounce = setTimeout(() => {
+    if (S.tab === "talk") renderPhrases();
+    else { setTab("dict"); runSearch(); }
+  }, 220);
+});
+$("q").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") { clearTimeout(debounce); setTab("dict"); runSearch(); }
+});
+$("clr").addEventListener("click", () => {
+  $("q").value = ""; S.q = ""; $("clr").classList.remove("on");
+  if (S.tab === "talk") renderPhrases(); else renderDict();
+  $("q").focus();
+});
+
+/* ──────────────────────────────────────────────────────────
+   시작
+   ────────────────────────────────────────────────────────── */
+function applyData(d) {
+  if (!d) return;
+  S.total = d.total || 0;
+  S.phrases = d.phrases || [];
+  S.starter = d.starter || [];
+  S.topics = d.topics || [];
+  $("hstat").textContent = S.total ? S.total.toLocaleString() + " 단어" : "";
+  renderDict();
+  if (S.tab === "talk") { renderCats(); renderPhrases(); }
+  if (S.tab === "fav") renderFav();
+}
+
+(async function boot() {
+  const savedDir = load("dir");
+  if (savedDir) {
+    S.dir = savedDir;
+    $("dirs").querySelectorAll("[data-dir]").forEach((x) => x.classList.toggle("on", x.dataset.dir === savedDir));
+  }
+  const savedP = load("pdir");
+  if (savedP) {
+    S.pdir = savedP;
+    $("pdirs").querySelectorAll("[data-pdir]").forEach((x) => x.classList.toggle("on", x.dataset.pdir === savedP));
+  }
+  try {
+    const t = sessionStorage.getItem("tab");
+    if (t && ["dict", "talk", "photo", "fav"].includes(t)) setTab(t);
+  } catch (e) {}
+
+  if (window.initialData) applyData(window.initialData);
+  try {
+    const d = await api("api/load");
+    applyData(d);
+  } catch (e) {
+    if (!window.initialData) {
+      $("dictHint").textContent = "사전을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.";
+    }
+  }
+})();
+
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && !S.phrases.length) {
+    api("api/load").then(applyData).catch(() => {});
+  }
+});
+</script>
+</body>
+</html>

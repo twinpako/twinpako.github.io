@@ -1,0 +1,2123 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="영어 발음">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#3b6ec0">
+<link rel="apple-touch-icon" sizes="512x512" href="icon-512.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>영어 발음 코치</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,"Noto Sans KR",sans-serif;background:#fff;color:#191f28;padding-bottom:84px}
+header{position:sticky;top:0;background:#fff;z-index:10;padding:14px 16px 10px;border-bottom:1px solid #f2f4f6}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1{font-size:20px;margin:0;font-weight:800}
+.sub{color:#8b95a1;font-size:12px;margin-top:2px}
+.seg{display:flex;background:#f2f4f6;border-radius:10px;padding:3px}
+.seg button{border:0;background:transparent;padding:6px 10px;border-radius:8px;font-size:13px;font-weight:700;color:#6b7684;cursor:pointer}
+.seg button.on{background:#fff;color:#3182f6;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+main{padding:14px 16px;max-width:760px;margin:0 auto}
+.card{background:#f9fafb;border:1px solid #f2f4f6;border-radius:18px;padding:16px;margin-bottom:12px}
+.card h2{font-size:16px;margin:0 0 8px}
+.card h3{font-size:14px;margin:14px 0 6px}
+.muted{color:#6b7684;font-size:13px;line-height:1.55}
+.small{font-size:12px;color:#8b95a1;line-height:1.5}
+.btn{border:0;border-radius:12px;padding:11px 14px;font-size:14px;font-weight:700;cursor:pointer;background:#f2f4f6;color:#333d4b}
+.btn.primary{background:#3182f6;color:#fff}
+.btn.danger{background:#f04452;color:#fff}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.45}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btnrow .btn{flex:1;min-width:104px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
+.symbtn{background:#fff;border:1px solid #e5e8eb;border-radius:14px;padding:12px 4px;text-align:center;cursor:pointer}
+.symbtn .sym{font-size:22px;font-weight:800;color:#3182f6}
+.symbtn .nm{font-size:11px;color:#6b7684;margin-top:3px;line-height:1.3}
+.symbtn .sc{font-size:11px;color:#f59e0b;font-weight:700;margin-top:2px;min-height:13px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.chip{border:1px solid #e5e8eb;background:#fff;border-radius:999px;padding:7px 13px;font-size:13px;font-weight:700;color:#6b7684;cursor:pointer}
+.chip.on{background:#3182f6;border-color:#3182f6;color:#fff}
+.bigipa{font-size:44px;font-weight:800;color:#3182f6;line-height:1.1}
+.exrow{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #f2f4f6;border-radius:14px;padding:11px 12px;margin-top:8px}
+.exrow .w{font-size:17px;font-weight:800}
+.exrow .ipa{color:#3182f6;font-size:14px}
+.exrow .mean{color:#6b7684;font-size:13px}
+.exrow .sp{flex:1}
+.iconbtn{border:0;background:#e8f3ff;color:#3182f6;border-radius:10px;padding:8px 10px;font-weight:800;cursor:pointer;font-size:13px}
+.target{font-size:24px;font-weight:800;line-height:1.35;word-break:break-word}
+.target .bad{color:#f04452;text-decoration:underline wavy #f04452 2px}
+.target .good{color:#03b26c}
+.target .partial{color:#f59e0b;text-decoration:underline dotted #f59e0b 2px}
+.score{font-size:40px;font-weight:800;color:#3182f6}
+.progress{height:10px;background:#e5e8eb;border-radius:999px;overflow:hidden}
+.progress>i{display:block;height:100%;background:#3182f6;border-radius:999px}
+.notice{background:#fff8e6;border:1px solid #ffe4a3;color:#7a5b00;border-radius:14px;padding:11px 13px;font-size:12.5px;line-height:1.55;margin-bottom:12px}
+.rec-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#f04452;margin-right:6px;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.25}}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #e5e8eb;display:flex;z-index:20;padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs button{flex:1;border:0;background:none;padding:9px 2px 8px;font-size:11px;font-weight:700;color:#8b95a1;cursor:pointer}
+nav.tabs button .ic{display:block;font-size:20px;margin-bottom:2px}
+nav.tabs button.on{color:#3182f6}
+.listitem{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #f2f4f6;border-radius:14px;padding:12px;margin-top:8px;cursor:pointer;text-align:left;width:100%}
+.listitem .t{font-weight:800;font-size:16px}
+.badge{display:inline-block;background:#e8f3ff;color:#3182f6;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:800}
+.badge.best{background:#e6f7ef;color:#03b26c}
+audio{width:100%;margin-top:10px}
+svg.diagram{width:100%;max-width:340px;display:block;margin:0 auto}
+.kv{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #f2f4f6;font-size:14px}
+.kv b{color:#3182f6}
+.hidden{display:none!important}
+.pairgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pairbtn{background:#fff;border:2px solid #e5e8eb;border-radius:16px;padding:18px 8px;font-size:20px;font-weight:800;cursor:pointer}
+.pairbtn.correct{border-color:#03b26c;background:#e6f7ef}
+.pairbtn.wrong{border-color:#f04452;background:#ffeef0}
+</style>
+<style id="pgx-css">
+.pgx-root,.pgx{font-size:13px;color:var(--ink,var(--pgx-ink,#191919))}
+.pgx{min-width:0;max-width:100%;overflow-x:clip}
+.pgx{--pgx-line:var(--line,#e4e4e6);--pgx-ink:var(--ink,#191919);--pgx-sub:var(--sub,var(--ink2,#8a8a8e));--pgx-acc:var(--accent,var(--blue,#3182f6));--pgx-bg:var(--card,var(--bg2,#fff));--pgx-sunk:var(--sunk,var(--chip,var(--line2,#f5f6f8)))}
+.pgx-bar{display:flex;align-items:center;justify-content:center;gap:4px;height:30px;margin:3px 0 5px;font-size:11px;line-height:1;white-space:nowrap}
+.pgx-bar button{display:inline-flex;align-items:center;justify-content:center;height:25px;min-width:25px;padding:0 7px;border:1px solid var(--pgx-line);border-radius:7px;background:var(--pgx-bg);color:var(--pgx-ink);font-size:11px;font-weight:600;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pgx-bar button:active{transform:scale(.96)}
+.pgx-bar button[disabled]{opacity:.3}
+.pgx-bar .pgx-idx{color:var(--pgx-acc);border-color:transparent;background:transparent;padding:0 3px;font-weight:800;letter-spacing:.01em;font-variant-numeric:tabular-nums}
+.pgx-bar .pgx-tog{color:var(--pgx-sub);background:transparent;font-weight:600}
+.pgx-ihead{display:flex;align-items:baseline;gap:7px;font-size:12px;font-weight:800;padding:2px 2px 5px;color:var(--pgx-ink)}
+.pgx-ihead span{font-weight:500;font-size:10.5px;color:var(--pgx-sub)}
+.pgx-grp{font-size:10.5px;font-weight:800;letter-spacing:.05em;color:var(--pgx-acc);padding:9px 2px 3px;border-top:1px solid var(--pgx-line);margin-top:5px}
+.pgx-grp:first-child{border-top:0;margin-top:0;padding-top:2px}
+.pgx-row{display:flex;align-items:center;gap:7px;width:100%;text-align:left;padding:8px 6px;border:0;border-bottom:1px solid var(--pgx-line);background:transparent;color:var(--pgx-ink);font:inherit;font-size:12.5px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pgx-row:active{background:var(--pgx-sunk)}
+.pgx-row.on{background:var(--pgx-sunk)}
+.pgx-no{flex:none;min-width:20px;font-size:10px;font-variant-numeric:tabular-nums;color:var(--pgx-sub);font-weight:700;text-align:right}
+.pgx-t{flex:1;min-width:0;font-weight:600;line-height:1.32;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pgx-s{flex:none;font-size:10px;color:var(--pgx-sub);font-weight:600;max-width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pgx-ar{flex:none;color:var(--pgx-sub);font-size:12px}
+.pgx-empty{padding:26px 12px;text-align:center;color:var(--pgx-sub);font-size:12.5px}
+@media(min-width:600px){.pgx-rows{display:grid;grid-template-columns:1fr 1fr;column-gap:16px}.pgx-grp{grid-column:1/-1}}
+</style>
+<script>
+/*PGX1 — 목차 + 한 장씩 보기 공통 부품: 화면마다 "목차(index) → 한 장(card) / 전체 보기(all)" */
+var PGX=(function(){
+  "use strict";
+  var SPECS={},HOSTS={},ST={};
+  function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+  function state(k){ if(!ST[k]) ST[k]={i:0,mode:"index"}; return ST[k]; }
+  function cnt(k){ var s=SPECS[k]; return s?Math.max(0,s.count|0):0; }
+
+  function bar(k){
+    var s=state(k),n=cnt(k),atEnd=s.i>=n-1,atStart=s.i<=0;
+    return '<div class="pgx-bar">'
+      +'<button data-pgx="prev" title="이전 장" aria-label="이전"'+(atStart?' disabled':'')+'>◀ 이전</button>'
+      +'<button class="pgx-idx" data-pgx="index" title="목차 보기" aria-label="목차">'+Math.min(s.i+1,n)+' / '+n+'</button>'
+      +'<button data-pgx="next" title="다음 장" aria-label="다음"'+(atEnd?' disabled':'')+'>다음 ▶</button>'
+      +'<button class="pgx-tog" data-pgx="index" title="목차">📋 목차</button>'
+      +'<button class="pgx-tog" data-pgx="all">'+(s.mode==="all"?"한 장씩":"전체 보기")+'</button>'
+      +'</div>';
+  }
+  function indexHTML(k){
+    var sp=SPECS[k],s=state(k),n=cnt(k),out=[],last=null,i,g;
+    out.push('<div class="pgx-ihead">'+(sp.indexTitle||("전체 "+n+(sp.unit||"장")))+'<span>누르면 한 장씩 볼 수 있어요</span></div><div class="pgx-rows">');
+    for(i=0;i<n;i++){
+      g=sp.group?sp.group(i):null;
+      if(g&&g!==last){ out.push('<div class="pgx-grp">'+esc(g)+'</div>'); last=g; }
+      out.push('<button class="pgx-row'+(s.opened===i?" on":"")+'" data-pgx="open" data-i="'+i+'">'
+        +'<span class="pgx-no">'+(i+1)+'</span>'
+        +'<span class="pgx-t">'+(sp.title?sp.title(i):("항목 "+(i+1)))+'</span>'
+        +((sp.sub&&sp.sub(i))?'<span class="pgx-s">'+sp.sub(i)+'</span>':'')
+        +'<span class="pgx-ar">›</span></button>');
+    }
+    out.push('</div>');
+    return out.join('');
+  }
+  function allHTML(k){
+    var sp=SPECS[k],n=cnt(k),out=[],i;
+    if(sp.all) return sp.all();
+    for(i=0;i<n;i++) out.push(sp.item(i));
+    return out.join("");
+  }
+  function render(k){
+    var sp=SPECS[k],host=HOSTS[k],s=state(k),n=cnt(k);
+    if(!sp||!host) return;
+    if(n<=0){ host.innerHTML='<div class="pgx"><div class="pgx-empty">'+(sp.empty||"항목이 없습니다")+'</div></div>'; if(sp.after){try{sp.after(host);}catch(e){}} return; }
+    if(s.i>n-1) s.i=n-1; if(s.i<0) s.i=0;
+    if(s.mode==="index") host.innerHTML='<div class="pgx pgx-index">'+indexHTML(k)+'</div>';
+    else if(s.mode==="all") host.innerHTML='<div class="pgx">'+bar(k)+'<div class="pgx-body pgx-allbody">'+allHTML(k)+'</div></div>';
+    else host.innerHTML='<div class="pgx">'+bar(k)+'<div class="pgx-body" data-pgx-swipe>'+sp.item(s.i)+'</div>'+bar(k)+'</div>';
+    host.setAttribute("data-pgx-host",k);
+    if(sp.after){ try{ sp.after(host); }catch(e){ if(window.console) console.warn("pgx after:",e&&e.message); } }
+  }
+  function toTop(k){
+    var host=HOSTS[k]; if(!host) return;
+    try{
+      var r=host.getBoundingClientRect();
+      if(r.top<0||r.top>window.innerHeight*0.5) window.scrollBy(0,r.top-6);
+    }catch(e){}
+  }
+  function go(k,d){ var s=state(k); if(s.mode!=="card") s.mode="card"; s.opened=s.i; s.i=Math.max(0,Math.min(cnt(k)-1,s.i+d)); SPECS[k].onNav&&SPECS[k].onNav(s.i); render(k); toTop(k); }
+  function open(k,i){ var s=state(k); s.mode="card"; s.i=i; s.opened=i; SPECS[k].onNav&&SPECS[k].onNav(i); render(k); toTop(k); }
+  function mode(k,m){ var s=state(k); s.mode=m; SPECS[k].onChange&&SPECS[k].onChange(m); render(k); toTop(k); }
+
+  document.addEventListener("click",function(e){
+    var el=e.target.closest?e.target.closest("[data-pgx]"):null; if(!el) return;
+    var host=el.closest("[data-pgx-host]"); if(!host) return;
+    var k=host.getAttribute("data-pgx-host"), a=el.getAttribute("data-pgx");
+    if(a==="prev"){ go(k,-1); e.preventDefault(); }
+    else if(a==="next"){ go(k,1); e.preventDefault(); }
+    else if(a==="index"){ mode(k,"index"); e.preventDefault(); }
+    else if(a==="all"){ mode(k,state(k).mode==="all"?"card":"all"); e.preventDefault(); }
+    else if(a==="open"){ var ii=parseInt(el.getAttribute("data-i"),10)||0; if(SPECS[k].onOpen){ state(k).opened=ii; SPECS[k].onOpen(ii); render(k); } else open(k,ii); e.preventDefault(); }
+  },false);
+  document.addEventListener("keydown",function(e){
+    if(e.key!=="ArrowLeft"&&e.key!=="ArrowRight") return;
+    var k=null,i; for(i in ST){ if(ST[i].mode==="card"){ k=i; break; } }
+    if(!k) return; go(k,e.key==="ArrowLeft"?-1:1); e.preventDefault();
+  },false);
+  (function(){
+    var sx=0,sy=0,st=0,tgt=null;
+    document.addEventListener("touchstart",function(e){
+      if(!e.touches||e.touches.length!==1) return;
+      tgt=e.target.closest?e.target.closest("[data-pgx-swipe]"):null; if(!tgt) return;
+      sx=e.touches[0].clientX; sy=e.touches[0].clientY; st=Date.now();
+    },{passive:true});
+    document.addEventListener("touchend",function(e){
+      if(!tgt||!e.changedTouches||!e.changedTouches.length) return;
+      var dx=e.changedTouches[0].clientX-sx, dy=e.changedTouches[0].clientY-sy, dt=Date.now()-st;
+      var host=tgt.closest("[data-pgx-host]");
+      if(dt<800&&Math.abs(dx)>56&&Math.abs(dx)>Math.abs(dy)*1.6&&host){
+        go(host.getAttribute("data-pgx-host"),dx<0?1:-1);
+      }
+      tgt=null;
+    },{passive:true});
+  })();
+
+  return {
+    mount:function(host,key,spec){
+      var el=(typeof host==="string")?document.querySelector(host):host;
+      if(!el) return null;
+      HOSTS[key]=el; SPECS[key]=spec||{count:0};
+      var s=state(key);
+      if(spec.reset){ s.i=0; s.mode=spec.mode||"index"; s.opened=null; }
+      else if(spec.mode&&!s._init){ s.mode=spec.mode; }
+      s._init=1;
+      if(s.i>Math.max(0,(spec.count|0)-1)) s.i=Math.max(0,(spec.count|0)-1);
+      render(key);
+      return el;
+    },
+    state:function(k){ return state(k); },
+    go:go, open:open, mode:function(k,m){ mode(k,m); }, refresh:function(k){ render(k); },
+    esc:esc
+  };
+})();
+</script>
+</head>
+<body>
+<header>
+  <div class="hrow">
+    <div><h1 id="appTitle">영어 발음 코치</h1><div class="sub" id="appSub"></div></div>
+    <div class="seg" id="langSeg"><button data-lang="ko">한국어</button><button data-lang="en">EN</button></div>
+  </div>
+  <div class="hrow" style="margin-top:10px">
+    <div class="small" id="accentLabel"></div>
+    <div class="seg" id="accentSeg"><button data-accent="us">🇺🇸 US</button><button data-accent="gb">🇬🇧 UK</button></div>
+  </div>
+</header>
+<main id="view"></main>
+<nav class="tabs" id="tabs"></nav>
+
+<script>
+"use strict";
+/* ===== i18n ===== */
+const I18N={
+ko:{title:"영어 발음 코치",sub:"발음 기호부터 문장까지, 듣고 따라 말하고 평가받기",accent:"기준 액센트",
+tabSymbols:"발음 기호",tabSteps:"단계 연습",tabAccent:"액센트",tabPairs:"대립쌍·섀도잉",tabRecords:"내 기록",
+vowels:"모음 12",diphthongs:"이중모음 8",consonants:"자음 24",
+tapSymbol:"기호를 누르면 혀 위치·입모양·교정 팁과 따라 말하기 평가가 열려요.",
+back:"← 목록으로",tonguePos:"혀 위치 (옆모습 단면)",mouth:"입모양",voice:"유성/무성·기식",tip:"한국어 화자가 흔히 틀리는 점",
+examples:"예시 단어",listen:"🔊 듣기",slow:"🐢 느리게",follow:"🎤 따라 말하기",stop:"⏹ 멈추기",
+listening:"듣는 중… 말해 보세요",listenRepeat:"🔊▶🎤 듣고 바로 따라하기",modelPlaying:"🔊 모범 발음 듣는 중… 끝나면 바로 따라 말하세요",sayNow:"🎤 지금 따라 말하세요",retrySay:"한 번 더 말해 주세요",stopped:"멈췄어요.",continuous:"연속 모드",continuousDesc:"평가가 끝나면 다음 항목을 자동으로 듣고 따라해요",score:"점수",recognized:"인식 결과",noResult:"인식된 말이 없어요. 조금 더 크게, 가까이서 말해 보세요.",
+playMine:"▶ 내 녹음 듣기",playModel:"🔊 모범 발음",alternate:"🔁 번갈아 듣기",
+evalNote:"점수는 기기 음성인식(보통 Google 서비스, 인터넷 필요할 수 있음)이 알아들은 결과와 목표를 비교한 추정치예요. 실제 발음의 정확도와 다를 수 있어요.",
+sttNone:"이 환경에서는 음성인식을 쓸 수 없어요. 녹음해서 모범 발음과 번갈아 들으며 스스로 점검해 보세요.",
+recordOnly:"🎙 녹음만 하기",words:"단어",phrases:"구",sentences:"문장",next:"다음 항목 →",prev:"← 이전",
+best:"최고",notTried:"아직 안 함",meaning:"뜻",level:"난이도",
+accentTitle:"미국식 vs 영국식",accentDesc:"위쪽 토글로 기준 액센트를 바꾸면 모범 음성(TTS)과 음성인식 언어가 함께 바뀌어요.",
+listenUS:"🇺🇸 미국식으로 듣기",listenUK:"🇬🇧 영국식으로 듣기",followAccent:"선택한 액센트로 따라 말하기",
+pairs:"최소대립쌍",pairsDesc:"비슷하게 들리는 두 단어예요. 먼저 듣고 어느 단어인지 골라 보세요.",
+quizListen:"🔊 듣고 고르기",quizRight:"맞았어요!",quizWrong:"아쉬워요. 정답은",sayWord:"이 단어 말하기 평가",
+shadowing:"섀도잉",shadowDesc:"문장을 듣고 바로 뒤따라 같은 속도로 말해 보세요. 녹음해서 비교할 수 있어요.",
+speed:"속도",records:"내 기록",practiceCount:"연습 횟수",avgScore:"평균 점수",weak:"약한 발음 기호 (평균 낮은 순)",
+progress:"단계별 진행률",reset:"기록 초기화",resetConfirm:"기록을 모두 지울까요?",noRecords:"아직 기록이 없어요. 따라 말하기 평가를 해 보세요.",
+tried:"연습한 항목",of:"/",times:"회",front:"앞쪽",back2:"뒤쪽",high:"높음",low:"낮음",tongue:"혀",lips:"입술",teeth:"이",palate:"입천장",
+errPerm:"마이크 권한이 필요해요. 권한을 허용한 뒤 다시 눌러 주세요.",errStt:"음성인식에 실패했어요. 인터넷 연결과 마이크를 확인해 주세요.",
+selfCheck:"자가 점검: 내 녹음과 모범 발음을 번갈아 듣고, 혀 위치 그림과 비교해 보세요."},
+en:{title:"English Pronunciation Coach",sub:"From IPA symbols to sentences: listen, repeat, get scored",accent:"Accent",
+tabSymbols:"IPA Symbols",tabSteps:"Practice",tabAccent:"Accents",tabPairs:"Pairs·Shadow",tabRecords:"My Records",
+vowels:"Vowels 12",diphthongs:"Diphthongs 8",consonants:"Consonants 24",
+tapSymbol:"Tap a symbol for tongue position, mouth shape, tips and speaking practice.",
+back:"← Back to list",tonguePos:"Tongue position (side view)",mouth:"Mouth shape",voice:"Voicing / aspiration",tip:"Common mistakes for Korean speakers",
+examples:"Example words",listen:"🔊 Listen",slow:"🐢 Slow",follow:"🎤 Repeat & score",stop:"⏹ Stop",
+listening:"Listening… please speak",listenRepeat:"🔊▶🎤 Listen & repeat",modelPlaying:"🔊 Playing the model… repeat right after it ends",sayNow:"🎤 Say it now",retrySay:"Please say it once more",stopped:"Stopped.",continuous:"Continuous mode",continuousDesc:"After scoring, automatically move to the next item",score:"Score",recognized:"Recognized",noResult:"Nothing was recognized. Try speaking louder and closer.",
+playMine:"▶ Play my recording",playModel:"🔊 Model",alternate:"🔁 Alternate",
+evalNote:"Scores compare the device speech recognition result (usually Google service; may need internet) with the target. They are estimates, not exact pronunciation grades.",
+sttNone:"Speech recognition is not available here. Record yourself and alternate with the model to self-check.",
+recordOnly:"🎙 Record only",words:"Words",phrases:"Phrases",sentences:"Sentences",next:"Next →",prev:"← Prev",
+best:"Best",notTried:"Not tried",meaning:"Meaning",level:"Level",
+accentTitle:"American vs British",accentDesc:"Switch the accent at the top to change model voice (TTS) and recognition language.",
+listenUS:"🇺🇸 Listen (US)",listenUK:"🇬🇧 Listen (UK)",followAccent:"Repeat in selected accent",
+pairs:"Minimal pairs",pairsDesc:"Two words that sound similar. Listen first, then choose which word you heard.",
+quizListen:"🔊 Listen & choose",quizRight:"Correct!",quizWrong:"Not quite. It was",sayWord:"Say this word",
+shadowing:"Shadowing",shadowDesc:"Listen and repeat right after, at the same speed. Record and compare.",
+speed:"Speed",records:"My Records",practiceCount:"Attempts",avgScore:"Average score",weak:"Weakest symbols (lowest average)",
+progress:"Progress by stage",reset:"Reset records",resetConfirm:"Delete all records?",noRecords:"No records yet. Try a repeat-and-score activity.",
+tried:"Items tried",of:"/",times:"",front:"front",back2:"back",high:"high",low:"low",tongue:"tongue",lips:"lips",teeth:"teeth",palate:"palate",
+errPerm:"Microphone permission is needed. Allow it and try again.",errStt:"Speech recognition failed. Check internet and microphone.",
+selfCheck:"Self-check: alternate your recording with the model and compare with the tongue diagram."}
+};
+</script>
+<script>
+"use strict";
+/* ===== Phoneme data (original examples; IPA facts) =====
+   v=vowel d=diphthong c=consonant; x:0=front..1=back, y:0=high..1=low (tongue)
+   pl=articulation place for consonants */
+const PHONEMES=[
+/* --- vowels 12 --- */
+{s:"iː",t:"v",n:"긴 이",x:.08,y:.08,m:"입을 옆으로 살짝 벌리고 미소 짓듯, 입술은 둥글게 하지 않음",v:"유성 · 길게",tip:"한국어 '이'보다 혀를 더 높고 앞에 두고 길게 끌어요. 짧은 /ɪ/와 섞으면 sheep이 ship으로 들려요.",ex:[["sheep","ʃiːp","양"],["green","ɡriːn","초록"],["teacher","ˈtiːtʃər","선생님"]]},
+{s:"ɪ",t:"v",n:"짧은 이",x:.28,y:.28,m:"입을 살짝 벌리고 힘을 빼고 짧게",v:"유성 · 짧게",tip:"'이'라고 또박또박 하지 말고 힘을 빼서 짧게 끊어요. sit을 '싯'으로 길게 하면 seat와 헷갈려요.",ex:[["ship","ʃɪp","배"],["sit","sɪt","앉다"],["fish","fɪʃ","물고기"]]},
+{s:"e",t:"v",n:"에",x:.15,y:.45,m:"입을 중간만큼 벌리고 입술은 평평하게",v:"유성 · 짧게",tip:"한국어 '에'와 비슷하지만 턱을 조금 더 내려요. /æ/보다 입을 덜 벌려요.",ex:[["bed","bed","침대"],["red","red","빨강"],["ten","ten","열"]]},
+{s:"æ",t:"v",n:"애",x:.2,y:.82,m:"입을 크게 벌리고 턱을 확 내림, 입술은 옆으로",v:"유성 · 길게",tip:"'애'와 '에' 사이가 아니라 턱을 떨어뜨려 크게 벌려야 해요. bad를 bed처럼 하면 뜻이 달라져요.",ex:[["cat","kæt","고양이"],["bad","bæd","나쁜"],["apple","ˈæpəl","사과"]]},
+{s:"ɑː",t:"v",n:"긴 아",x:.88,y:.88,m:"입을 크게 벌리고 혀를 뒤쪽 아래로, 목구멍을 열어",v:"유성 · 길게",tip:"한국어 '아'보다 혀를 뒤로 빼고 길게 내요. 미국식 hot의 모음도 이쪽에 가까워요.",ex:[["car","kɑːr","자동차"],["father","ˈfɑːðər","아버지"],["park","pɑːrk","공원"]]},
+{s:"ɒ",t:"v",n:"짧은 오 (영국식)",x:.9,y:.62,m:"입을 벌리고 입술을 살짝 둥글게, 짧게",v:"유성 · 짧게",tip:"영국식에서 쓰는 소리예요. 미국식에서는 보통 /ɑː/로 바뀌어요. hot: 영국 /hɒt/, 미국 /hɑːt/.",ex:[["hot","hɒt","뜨거운"],["dog","dɒɡ","개"],["box","bɒks","상자"]]},
+{s:"ɔː",t:"v",n:"긴 오",x:.85,y:.42,m:"입술을 둥글게 오므리고 혀는 뒤쪽 중간",v:"유성 · 길게",tip:"한국어 '오'보다 입을 더 벌리고 길게 끌어요. law, saw처럼 철자에 w가 있어도 이 소리예요.",ex:[["law","lɔː","법"],["four","fɔːr","넷"],["water","ˈwɔːtər","물"]]},
+{s:"ʊ",t:"v",n:"짧은 우",x:.72,y:.28,m:"입술을 살짝 둥글게, 힘을 빼고 짧게",v:"유성 · 짧게",tip:"'우'를 또박또박 하지 말고 짧게 끊어요. full과 fool을 구분하는 핵심이에요.",ex:[["book","bʊk","책"],["good","ɡʊd","좋은"],["put","pʊt","놓다"]]},
+{s:"uː",t:"v",n:"긴 우",x:.9,y:.1,m:"입술을 작게 둥글게 오므리고 혀는 뒤쪽 위",v:"유성 · 길게",tip:"입술을 앞으로 쭉 내밀어 길게 끌어요. /ʊ/보다 훨씬 길고 둥글어요.",ex:[["food","fuːd","음식"],["blue","bluː","파랑"],["school","skuːl","학교"]]},
+{s:"ʌ",t:"v",n:"어",x:.55,y:.72,m:"입을 중간만큼 벌리고 힘을 빼고 짧게",v:"유성 · 짧게",tip:"한국어 '어'와 비슷하지만 더 짧고 가볍게요. 강세가 있는 음절에서 나와요.",ex:[["cup","kʌp","컵"],["sun","sʌn","태양"],["love","lʌv","사랑"]]},
+{s:"ɜː",t:"v",n:"긴 어 (r 색채)",x:.5,y:.45,m:"입을 중간만큼 벌리고 혀는 가운데, 미국식은 혀끝을 말아 r 색채",v:"유성 · 길게",tip:"bird, work처럼 철자와 다르게 나는 소리예요. 미국식에서는 r 소리가 섞여요.",ex:[["bird","bɜːrd","새"],["work","wɜːrk","일"],["learn","lɜːrn","배우다"]]},
+{s:"ə",t:"v",n:"슈와 (약한 어)",x:.5,y:.52,m:"입을 살짝 벌리고 힘을 완전히 빼고 아주 짧게",v:"유성 · 아주 짧고 약하게",tip:"강세 없는 음절에서 나는 가장 흔한 소리예요. about의 첫 소리처럼 대충 흘려야 자연스러워요. 또박또박 읽으면 오히려 어색해요.",ex:[["about","əˈbaʊt","~에 대해"],["teacher","ˈtiːtʃər","선생님"],["banana","bəˈnɑːnə","바나나"]]},
+/* --- diphthongs 8 --- */
+{s:"eɪ",t:"d",n:"에이",x:.15,y:.45,x2:.28,y2:.28,m:"/e/에서 시작해 /ɪ/ 쪽으로 미끄러지듯 이동",v:"유성 · 길게",tip:"한국어 '에이'처럼 두 소리를 또박또박 나누지 말고 한 번에 미끄러져요. day, name에 나와요.",ex:[["day","deɪ","날"],["name","neɪm","이름"],["rain","reɪn","비"]]},
+{s:"aɪ",t:"d",n:"아이",x:.3,y:.85,x2:.28,y2:.28,m:"입을 크게 벌렸다가 /ɪ/ 쪽으로 좁히며 이동",v:"유성 · 길게",tip:"처음 소리를 길게, 끝 소리는 짧게 스쳐요. my, time에 나와요.",ex:[["my","maɪ","나의"],["time","taɪm","시간"],["light","laɪt","빛"]]},
+{s:"ɔɪ",t:"d",n:"오이",x:.85,y:.42,x2:.28,y2:.28,m:"입술을 둥글게 했다가 /ɪ/ 쪽으로 이동",v:"유성 · 길게",tip:"한국어 '오이'와 비슷하지만 처음을 더 길게 끌어요.",ex:[["boy","bɔɪ","소년"],["voice","vɔɪs","목소리"],["join","dʒɔɪn","합류하다"]]},
+{s:"aʊ",t:"d",n:"아우",x:.3,y:.85,x2:.72,y2:.28,m:"입을 크게 벌렸다가 입술을 둥글게 오므리며 이동",v:"유성 · 길게",tip:"now, house에 나와요. 끝에서 입술이 둥글어지는 움직임이 중요해요.",ex:[["now","naʊ","지금"],["house","haʊs","집"],["out","aʊt","밖으로"]]},
+{s:"əʊ",t:"d",n:"오우",x:.5,y:.52,x2:.72,y2:.28,m:"가운데에서 시작해 입술을 둥글게 오므리며 이동 (미국식은 /oʊ/)",v:"유성 · 길게",tip:"한국어 '오' 하나로 끝내지 말고 입술이 둥글어지며 미끄러져야 해요. go, home에 나와요.",ex:[["go","ɡəʊ","가다"],["home","həʊm","집"],["phone","fəʊn","전화"]]},
+{s:"ɪə",t:"d",n:"이어 (영국식)",x:.28,y:.28,x2:.5,y2:.52,m:"/ɪ/에서 약한 /ə/ 쪽으로 이동",v:"유성 · 길게",tip:"영국식에서 here, near에 나와요. 미국식에서는 r 소리가 붙어 /ɪr/로 들려요.",ex:[["here","hɪə","여기"],["near","nɪə","가까운"],["idea","aɪˈdɪə","생각"]]},
+{s:"eə",t:"d",n:"에어 (영국식)",x:.15,y:.45,x2:.5,y2:.52,m:"/e/에서 약한 /ə/ 쪽으로 이동",v:"유성 · 길게",tip:"영국식 where, care에 나와요. 미국식에서는 /er/로 r 소리가 들려요.",ex:[["where","weə","어디"],["care","keə","돌보다"],["hair","heə","머리카락"]]},
+{s:"ʊə",t:"d",n:"우어 (영국식)",x:.72,y:.28,x2:.5,y2:.52,m:"/ʊ/에서 약한 /ə/ 쪽으로 이동",v:"유성 · 길게",tip:"영국식 sure, tour에 나와요. 요즘은 /ʃɔː/처럼 발음하는 사람도 많아요.",ex:[["sure","ʃʊə","확실한"],["tour","tʊə","여행"],["pure","pjʊə","순수한"]]},
+
+/* --- consonants 24 --- */
+{s:"p",t:"c",n:"파열음 프",pl:"bilabial",m:"두 입술을 붙였다가 터뜨리며 바람을 내보냄",v:"무성 · 단어 처음에서 기식(바람) 강함",tip:"한국어 'ㅍ'과 비슷해요. 손바닥을 입 앞에 대면 바람이 확 느껴져야 해요. spy처럼 s 뒤에서는 바람이 약해져요.",ex:[["pen","pen","펜"],["happy","ˈhæpi","행복한"],["stop","stɑːp","멈추다"]]},
+{s:"b",t:"c",n:"파열음 브",pl:"bilabial",m:"두 입술을 붙였다가 성대를 울리며 터뜨림",v:"유성 · 기식 없음",tip:"목에 손을 대면 떨림이 느껴져야 해요. 한국어 'ㅂ'보다 울림을 분명히 해요.",ex:[["book","bʊk","책"],["baby","ˈbeɪbi","아기"],["job","dʒɑːb","직업"]]},
+{s:"t",t:"c",n:"파열음 트",pl:"alveolar",m:"혀끝을 윗니 뒤 잇몸에 붙였다가 터뜨림",v:"무성 · 단어 처음에서 기식 강함",tip:"미국식에서는 모음 사이에서 혀를 빠르게 한 번 튕기는 플랩 소리가 돼요. water가 '워러'처럼 들리는 이유예요.",ex:[["tea","tiː","차"],["water","ˈwɔːtər","물"],["cat","kæt","고양이"]]},
+{s:"d",t:"c",n:"파열음 드",pl:"alveolar",m:"혀끝을 윗니 뒤 잇몸에 붙였다가 성대를 울리며 터뜨림",v:"유성 · 기식 없음",tip:"단어 끝 d를 '드'라고 모음을 붙여 읽지 마세요. 혀를 붙인 채로 끊어요.",ex:[["dog","dɒɡ","개"],["day","deɪ","날"],["red","red","빨강"]]},
+{s:"k",t:"c",n:"파열음 크",pl:"velar",m:"혀 뒤쪽을 입천장 뒤(연구개)에 붙였다가 터뜨림",v:"무성 · 단어 처음에서 기식 강함",tip:"한국어 'ㅋ'과 비슷해요. school처럼 s 뒤에서는 바람이 약해져요.",ex:[["cat","kæt","고양이"],["school","skuːl","학교"],["book","bʊk","책"]]},
+{s:"ɡ",t:"c",n:"파열음 그",pl:"velar",m:"혀 뒤쪽을 입천장 뒤에 붙였다가 성대를 울리며 터뜨림",v:"유성 · 기식 없음",tip:"단어 끝 g에 '그' 모음을 붙이지 마세요. dog는 한 음절로 끊어요.",ex:[["go","ɡəʊ","가다"],["dog","dɒɡ","개"],["big","bɪɡ","큰"]]},
+{s:"tʃ",t:"c",n:"파찰음 치",pl:"postalveolar",m:"혀를 입천장 앞쪽에 붙였다가 마찰하며 떼고 입술은 살짝 둥글게",v:"무성 · 기식 있음",tip:"한국어 'ㅊ'보다 입술을 둥글게 내밀어요. church처럼 양쪽에 나와요.",ex:[["church","tʃɜːrtʃ","교회"],["teacher","ˈtiːtʃər","선생님"],["watch","wɑːtʃ","시계·보다"]]},
+{s:"dʒ",t:"c",n:"파찰음 지",pl:"postalveolar",m:"혀를 입천장 앞쪽에 붙였다가 성대를 울리며 마찰하며 뗌",v:"유성 · 기식 없음",tip:"한국어 'ㅈ'보다 입술을 둥글게, 목 울림을 분명히 해요. judge처럼 양쪽에 나와요.",ex:[["job","dʒɑːb","직업"],["juice","dʒuːs","주스"],["bridge","brɪdʒ","다리"]]},
+{s:"f",t:"c",n:"마찰음 프(입술-이)",pl:"labiodental",m:"윗니로 아랫입술을 살짝 물고 그 사이로 바람을 냄",v:"무성 · 기식(마찰) 있음",tip:"한국어에 없는 소리예요. 'ㅍ'으로 바꾸면 fan이 pan으로 들려요. 윗니가 아랫입술에 닿는 감각을 먼저 만드세요.",ex:[["fan","fæn","선풍기·팬"],["fish","fɪʃ","물고기"],["coffee","ˈkɔːfi","커피"]]},
+{s:"v",t:"c",n:"마찰음 브(입술-이)",pl:"labiodental",m:"윗니로 아랫입술을 살짝 물고 성대를 울리며 바람을 냄",v:"유성 · 마찰 있음",tip:"/f/와 입 모양은 같고 목만 울려요. 'ㅂ'으로 바꾸지 마세요. very, love에 나와요.",ex:[["very","ˈveri","매우"],["love","lʌv","사랑"],["river","ˈrɪvər","강"]]},
+{s:"θ",t:"c",n:"마찰음 쓰(혀-이)",pl:"dental",m:"혀끝을 윗니와 아랫니 사이에 살짝 내밀고 바람을 냄",v:"무성 · 마찰 있음",tip:"think, three의 소리예요. 'ㅅ'이나 'ㄷ'으로 바꾸면 sink·tree와 헷갈려요. 혀끝이 이 사이에 보이는지 거울로 확인하세요.",ex:[["think","θɪŋk","생각하다"],["three","θriː","셋"],["bath","bæθ","목욕"]]},
+{s:"ð",t:"c",n:"마찰음 드(혀-이)",pl:"dental",m:"혀끝을 이 사이에 살짝 내밀고 성대를 울리며 바람을 냄",v:"유성 · 마찰 있음",tip:"the, this처럼 자주 쓰는 단어에 나와요. /θ/와 모양은 같고 목만 울려요.",ex:[["the","ðə","그"],["this","ðɪs","이것"],["mother","ˈmʌðər","어머니"]]},
+{s:"s",t:"c",n:"마찰음 스",pl:"alveolar",m:"혀끝을 잇몸 가까이 두고 좁은 틈으로 바람을 냄, 이는 거의 붙음",v:"무성 · 마찰 강함",tip:"한국어 'ㅅ'보다 바람 소리가 더 날카로워요. 단어 끝 s를 '스'라고 모음 붙여 읽지 마세요.",ex:[["sun","sʌn","태양"],["bus","bʌs","버스"],["class","klæs","수업"]]},
+{s:"z",t:"c",n:"마찰음 즈",pl:"alveolar",m:"/s/와 같은 모양에서 성대를 울림",v:"유성 · 마찰 있음",tip:"목 울림이 핵심이에요. 복수형 -s가 모음·유성음 뒤에서 /z/가 돼요. dogs, please에 나와요.",ex:[["zoo","zuː","동물원"],["please","pliːz","제발"],["dogs","dɒɡz","개들"]]},
+{s:"ʃ",t:"c",n:"마찰음 쉬",pl:"postalveolar",m:"혀를 입천장 앞쪽 가까이 두고 입술을 둥글게 내밀어 바람을 냄",v:"무성 · 마찰 있음",tip:"한국어 'ㅅ'보다 입술을 둥글게 내밀고 소리를 뒤로 빼요. she와 sea를 구분해요.",ex:[["she","ʃiː","그녀"],["fish","fɪʃ","물고기"],["shoe","ʃuː","신발"]]},
+{s:"ʒ",t:"c",n:"마찰음 지(마찰)",pl:"postalveolar",m:"/ʃ/와 같은 모양에서 성대를 울림",v:"유성 · 마찰 있음",tip:"vision, measure 중간에 나와요. 'ㅈ'으로 끊지 말고 바람 소리를 이어요.",ex:[["vision","ˈvɪʒən","시야"],["measure","ˈmeʒər","재다"],["usual","ˈjuːʒuəl","평소의"]]},
+{s:"h",t:"c",n:"마찰음 흐",pl:"glottal",m:"목구멍에서 바람을 내보내며 다음 모음 모양으로 입을 준비",v:"무성 · 마찰 약함",tip:"한국어 'ㅎ'과 비슷하지만 더 약해요. hour, honest에서는 h가 묵음이에요.",ex:[["hot","hɒt","뜨거운"],["house","haʊs","집"],["hello","həˈləʊ","안녕"]]},
+{s:"m",t:"c",n:"비음 므",pl:"bilabial",m:"두 입술을 붙이고 코로 소리를 냄",v:"유성 · 비음",tip:"단어 끝 m에서 입술을 붙인 채 끝내요. '므'라고 모음을 붙이지 마세요.",ex:[["my","maɪ","나의"],["name","neɪm","이름"],["summer","ˈsʌmər","여름"]]},
+{s:"n",t:"c",n:"비음 느",pl:"alveolar",m:"혀끝을 잇몸에 붙이고 코로 소리를 냄",v:"유성 · 비음",tip:"한국어 'ㄴ'과 비슷해요. 단어 끝에서는 혀를 붙인 채 끊어요.",ex:[["name","neɪm","이름"],["sun","sʌn","태양"],["ten","ten","열"]]},
+{s:"ŋ",t:"c",n:"비음 응",pl:"velar",m:"혀 뒤쪽을 입천장 뒤에 붙이고 코로 소리를 냄, 입은 벌린 채",v:"유성 · 비음",tip:"sing, king 끝 소리예요. 뒤에 '그' 소리를 붙이지 마세요. finger처럼 g가 따로 들리는 단어도 있어요.",ex:[["sing","sɪŋ","노래하다"],["king","kɪŋ","왕"],["morning","ˈmɔːrnɪŋ","아침"]]},
+{s:"l",t:"c",n:"설측음 르",pl:"alveolar",m:"혀끝을 잇몸에 붙이고 혀 양옆으로 소리를 냄",v:"유성",tip:"혀끝이 잇몸에 닿아야 해요. 단어 끝 l은 혀 뒤쪽을 올려 어둡게 내요. light와 right를 구분하는 핵심이에요.",ex:[["light","laɪt","빛"],["love","lʌv","사랑"],["milk","mɪlk","우유"]]},
+{s:"r",t:"c",n:"접근음 르(r)",pl:"postalveolar",m:"혀끝을 입천장에 닿지 않게 말아 올리고 입술은 살짝 둥글게",v:"유성",tip:"혀끝이 어디에도 닿으면 안 돼요. 닿으면 /l/이 돼요. 미국식은 단어 끝 r도 분명히 발음하고, 영국식은 모음 앞이 아니면 보통 생략해요.",ex:[["right","raɪt","오른쪽·맞는"],["red","red","빨강"],["car","kɑːr","자동차"]]},
+{s:"w",t:"c",n:"반모음 우",pl:"labial-velar",m:"입술을 작게 둥글게 오므렸다가 다음 모음으로 빠르게 이동",v:"유성 · 반모음",tip:"'우'를 길게 끌지 말고 빠르게 스쳐요. water, we에 나와요.",ex:[["we","wiː","우리"],["water","ˈwɔːtər","물"],["one","wʌn","하나"]]},
+{s:"j",t:"c",n:"반모음 이(y)",pl:"palatal",m:"혀 앞쪽을 입천장 가까이 올렸다가 다음 모음으로 빠르게 이동",v:"유성 · 반모음",tip:"yes, you의 첫 소리예요. '이'를 길게 끌지 말고 빠르게 스쳐요. 철자 j와 헷갈리지 마세요.",ex:[["yes","jes","네"],["you","juː","너"],["music","ˈmjuːzɪk","음악"]]}
+];
+
+/* ===== Step practice data (all original sentences) [text, IPA(US), meaning, level] ===== */
+const STEP_WORDS_BASE=[
+["cat","kæt","고양이",1],["dog","dɑːɡ","개",1],["sun","sʌn","태양",1],["book","bʊk","책",1],["fish","fɪʃ","물고기",1],
+["red","red","빨강",1],["cup","kʌp","컵",1],["bus","bʌs","버스",1],["egg","eɡ","달걀",1],["milk","mɪlk","우유",1],
+["tree","triː","나무",1],["blue","bluː","파랑",1],["name","neɪm","이름",1],["home","hoʊm","집",1],["day","deɪ","날",1],
+["sheep","ʃiːp","양",2],["ship","ʃɪp","배",2],["think","θɪŋk","생각하다",2],["three","θriː","셋",2],["very","ˈveri","매우",2],
+["fan","fæn","선풍기",2],["van","væn","밴",2],["right","raɪt","오른쪽",2],["light","laɪt","빛",2],["rice","raɪs","쌀·밥",2],
+["lice","laɪs","이(곤충)",2],["water","ˈwɔːtər","물",2],["mother","ˈmʌðər","어머니",2],["father","ˈfɑːðər","아버지",2],["weather","ˈweðər","날씨",2],
+["school","skuːl","학교",2],["teacher","ˈtiːtʃər","선생님",2],["morning","ˈmɔːrnɪŋ","아침",2],["happy","ˈhæpi","행복한",2],["banana","bəˈnænə","바나나",2],
+["comfortable","ˈkʌmftərbəl","편안한",3],["vegetable","ˈvedʒtəbəl","채소",3],["library","ˈlaɪbreri","도서관",3],["February","ˈfebrueri","2월",3],["clothes","kloʊðz","옷",3],
+["world","wɜːrld","세계",3],["girl","ɡɜːrl","소녀",3],["learn","lɜːrn","배우다",3],["earth","ɜːrθ","지구",3],["thirty","ˈθɜːrti","서른",3],
+["through","θruː","~을 통해",3],["thought","θɔːt","생각",3],["although","ɔːlˈðoʊ","비록 ~이지만",3],["strength","streŋθ","힘",3],["sixth","sɪksθ","여섯째",3],
+["particularly","pərˈtɪkjələrli","특히",3],["environment","ɪnˈvaɪrənmənt","환경",3],["pronunciation","prəˌnʌnsiˈeɪʃən","발음",3],["schedule","ˈskedʒuːl","일정 (영국식 ˈʃedjuːl)",3],["dance","dæns","춤 (영국식 dɑːns)",3],
+["hot","hɑːt","뜨거운 (영국식 hɒt)",3],["can't","kænt","할 수 없다 (영국식 kɑːnt)",3],["either","ˈiːðər","어느 쪽이든 (영국식 ˈaɪðə)",3],["tomato","təˈmeɪtoʊ","토마토 (영국식 təˈmɑːtəʊ)",3],["vitamin","ˈvaɪtəmɪn","비타민 (영국식 ˈvɪtəmɪn)",3]
+];
+const STEP_PHRASES_BASE=[
+["good morning","ɡʊd ˈmɔːrnɪŋ","좋은 아침이에요",1],["thank you","θæŋk juː","고마워요",1],["excuse me","ɪkˈskjuːz miː","실례합니다",1],
+["a cup of coffee","ə kʌp əv ˈkɔːfi","커피 한 잔",1],["my name is","maɪ neɪm ɪz","제 이름은 ~예요",1],["how are you","haʊ ɑːr juː","어떻게 지내요",1],
+["see you later","siː juː ˈleɪtər","나중에 봐요",1],["a glass of water","ə ɡlæs əv ˈwɔːtər","물 한 잔",1],["right now","raɪt naʊ","지금 바로",1],
+["over there","ˈoʊvər ðer","저쪽에",1],["a lot of time","ə lɑːt əv taɪm","많은 시간",2],["think about it","θɪŋk əˈbaʊt ɪt","그것에 대해 생각해요",2],
+["three thick books","θriː θɪk bʊks","두꺼운 책 세 권",2],["very fresh fish","ˈveri freʃ fɪʃ","아주 신선한 생선",2],["a red light","ə red laɪt","빨간 불빛",2],
+["turn right here","tɜːrn raɪt hɪr","여기서 오른쪽으로 돌아요",2],["read a good book","riːd ə ɡʊd bʊk","좋은 책을 읽어요",2],["the other day","ði ˈʌðər deɪ","요전 날",2],
+["brothers and sisters","ˈbrʌðərz ənd ˈsɪstərz","형제자매",2],["warm weather today","wɔːrm ˈweðər təˈdeɪ","오늘 따뜻한 날씨",2],
+["a comfortable chair","ə ˈkʌmftərbəl tʃer","편안한 의자",3],["through the thick forest","θruː ðə θɪk ˈfɔːrɪst","울창한 숲을 지나",3],
+["the sixth month","ðə sɪksθ mʌnθ","여섯째 달",3],["thirty-three people","ˈθɜːrti θriː ˈpiːpəl","서른세 명",3],
+["learn English every day","lɜːrn ˈɪŋɡlɪʃ ˈevri deɪ","매일 영어를 배워요",3],["a particularly difficult word","ə pərˈtɪkjələrli ˈdɪfɪkəlt wɜːrd","특히 어려운 단어",3],
+["fresh vegetables and fruit","freʃ ˈvedʒtəbəlz ənd fruːt","신선한 채소와 과일",3],["the library is quiet","ðə ˈlaɪbreri ɪz ˈkwaɪət","도서관은 조용해요",3],
+["practice makes progress","ˈpræktɪs meɪks ˈprɑːɡres","연습하면 늘어요",3],["slowly and clearly","ˈsloʊli ənd ˈklɪrli","천천히 또렷하게",3]
+];
+const STEP_SENTENCES_BASE=[
+["I like cats and dogs.","aɪ laɪk kæts ənd dɑːɡz","나는 고양이와 개를 좋아해요.",1],
+["The sun is hot today.","ðə sʌn ɪz hɑːt təˈdeɪ","오늘 태양이 뜨거워요.",1],
+["She reads a book every day.","ʃiː riːdz ə bʊk ˈevri deɪ","그녀는 매일 책을 읽어요.",1],
+["We drink water in the morning.","wiː drɪŋk ˈwɔːtər ɪn ðə ˈmɔːrnɪŋ","우리는 아침에 물을 마셔요.",1],
+["My mother cooks very well.","maɪ ˈmʌðər kʊks ˈveri wel","어머니는 요리를 아주 잘해요.",1],
+["Thank you for your help.","θæŋk juː fər jər help","도와줘서 고마워요.",1],
+["The fish is fresh and cheap.","ðə fɪʃ ɪz freʃ ənd tʃiːp","생선이 신선하고 싸요.",1],
+["He goes to school by bus.","hiː ɡoʊz tə skuːl baɪ bʌs","그는 버스로 학교에 가요.",1],
+["I think three is enough.","aɪ θɪŋk θriː ɪz ɪˈnʌf","세 개면 충분하다고 생각해요.",2],
+["Turn right at the red light.","tɜːrn raɪt æt ðə red laɪt","빨간 불빛에서 오른쪽으로 돌아요.",2],
+["The weather is better than yesterday.","ðə ˈweðər ɪz ˈbetər ðən ˈjestərdeɪ","날씨가 어제보다 좋아요.",2],
+["She sells fresh vegetables at the market.","ʃiː selz freʃ ˈvedʒtəbəlz æt ðə ˈmɑːrkɪt","그녀는 시장에서 신선한 채소를 팔아요.",2],
+["My brother lives with my father.","maɪ ˈbrʌðər lɪvz wɪð maɪ ˈfɑːðər","남동생은 아버지와 살아요.",2],
+["A sheep is on the ship.","ə ʃiːp ɪz ɑːn ðə ʃɪp","양 한 마리가 배 위에 있어요.",2],
+["Please speak slowly and clearly.","pliːz spiːk ˈsloʊli ənd ˈklɪrli","천천히 또렷하게 말해 주세요.",2],
+["I would like a glass of water.","aɪ wʊd laɪk ə ɡlæs əv ˈwɔːtər","물 한 잔 주세요.",2],
+["Learning a language takes time and patience.","ˈlɜːrnɪŋ ə ˈlæŋɡwɪdʒ teɪks taɪm ənd ˈpeɪʃəns","언어를 배우는 데는 시간과 인내가 필요해요.",3],
+["The library opens at nine in the morning.","ðə ˈlaɪbreri ˈoʊpənz æt naɪn ɪn ðə ˈmɔːrnɪŋ","도서관은 아침 아홉 시에 열어요.",3],
+["Although it was cold, we walked through the park.","ɔːlˈðoʊ ɪt wəz koʊld wiː wɔːkt θruː ðə pɑːrk","추웠지만 우리는 공원을 지나 걸었어요.",3],
+["Thirty-three students joined the English class.","ˈθɜːrti θriː ˈstuːdənts dʒɔɪnd ði ˈɪŋɡlɪʃ klæs","서른세 명의 학생이 영어 수업에 참여했어요.",3],
+["Comfortable shoes are important for long walks.","ˈkʌmftərbəl ʃuːz ɑːr ɪmˈpɔːrtənt fər lɔːŋ wɔːks","편안한 신발은 긴 산책에 중요해요.",3],
+["She thought about the problem all night.","ʃiː θɔːt əˈbaʊt ðə ˈprɑːbləm ɔːl naɪt","그녀는 밤새 그 문제를 생각했어요.",3],
+["The environment needs our care and attention.","ði ɪnˈvaɪrənmənt niːdz aʊər ker ənd əˈtenʃən","환경은 우리의 돌봄과 관심이 필요해요.",3],
+["Practice your pronunciation a little every day.","ˈpræktɪs jər prəˌnʌnsiˈeɪʃən ə ˈlɪtəl ˈevri deɪ","매일 조금씩 발음을 연습하세요.",3],
+["February is usually the coldest month here.","ˈfebrueri ɪz ˈjuːʒuəli ðə ˈkoʊldɪst mʌnθ hɪr","2월은 보통 이곳에서 가장 추운 달이에요.",3],
+["He put the thick book on the shelf.","hiː pʊt ðə θɪk bʊk ɑːn ðə ʃelf","그는 두꺼운 책을 선반에 놓았어요.",3],
+["Would you like some fresh fruit after lunch?","wʊd juː laɪk sʌm freʃ fruːt ˈæftər lʌntʃ","점심 뒤에 신선한 과일 드실래요?",3],
+["The girl learned to swim last summer.","ðə ɡɜːrl lɜːrnd tə swɪm læst ˈsʌmər","그 소녀는 지난여름에 수영을 배웠어요.",3],
+["Check your schedule before you leave home.","tʃek jər ˈskedʒuːl bɪˈfɔːr juː liːv hoʊm","집을 나서기 전에 일정을 확인하세요.",3],
+["A warm cup of coffee makes the morning better.","ə wɔːrm kʌp əv ˈkɔːfi meɪks ðə ˈmɔːrnɪŋ ˈbetər","따뜻한 커피 한 잔이 아침을 더 좋게 해요.",3]
+];
+
+/* ===== Step practice expansion (original examples) ===== */
+const STEP_WORDS_EXTRA=[
+["apple","ˈæpəl","사과",1],["bag","bæɡ","가방",1],["bed","bed","침대",1],["cake","keɪk","케이크",1],
+["chair","tʃer","의자 (영국식 tʃeə)",1],["door","dɔːr","문 (영국식 dɔː)",1],["ear","ɪr","귀 (영국식 ɪə)",1],
+["eye","aɪ","눈",1],["foot","fʊt","발",1],["hand","hænd","손",1],["house","haʊs","집",1],
+["key","kiː","열쇠",1],["love","lʌv","사랑",1],["map","mæp","지도",1],["nose","noʊz","코 (영국식 nəʊz)",1],
+["pen","pen","펜",1],["rain","reɪn","비",1],["sea","siː","바다",1],["tea","tiː","차",1],["zoo","zuː","동물원",1],
+["bridge","brɪdʒ","다리",2],["brother","ˈbrʌðər","형제 (영국식 ˈbrʌðə)",2],["cheese","tʃiːz","치즈",2],
+["chicken","ˈtʃɪkən","닭고기",2],["coffee","ˈkɔːfi","커피 (영국식 ˈkɒfi)",2],["cousin","ˈkʌzən","사촌",2],
+["feather","ˈfeðər","깃털 (영국식 ˈfeðə)",2],["flower","ˈflaʊər","꽃 (영국식 ˈflaʊə)",2],
+["garden","ˈɡɑːrdən","정원 (영국식 ˈɡɑːdn)",2],["healthy","ˈhelθi","건강한",2],
+["journey","ˈdʒɜːrni","여행 (영국식 ˈdʒɜːni)",2],["kitchen","ˈkɪtʃən","부엌",2],
+["letter","ˈletər","편지 (영국식 ˈletə)",2],["river","ˈrɪvər","강 (영국식 ˈrɪvə)",2],
+["salad","ˈsæləd","샐러드",2],["shadow","ˈʃædoʊ","그림자 (영국식 ˈʃædəʊ)",2],
+["travel","ˈtrævəl","여행하다",2],["valley","ˈvæli","계곡",2],["village","ˈvɪlɪdʒ","마을",2],
+["window","ˈwɪndoʊ","창문 (영국식 ˈwɪndəʊ)",2],
+["anxious","ˈæŋkʃəs","불안한",3],["breathe","briːð","숨 쉬다",3],
+["cathedral","kəˈθiːdrəl","대성당",3],["decision","dɪˈsɪʒən","결정",3],
+["especially","ɪˈspeʃəli","특히",3],["fragile","ˈfrædʒəl","깨지기 쉬운 (영국식 ˈfrædʒaɪl)",3],
+["generous","ˈdʒenərəs","관대한",3],["hierarchy","ˈhaɪərɑːrki","위계 (영국식 ˈhaɪərɑːki)",3],
+["jewelry","ˈdʒuːəlri","보석류",3],["literature","ˈlɪtərətʃər","문학 (영국식 ˈlɪtrətʃə)",3],
+["measure","ˈmeʒər","재다 (영국식 ˈmeʒə)",3],["necessary","ˈnesəseri","필요한 (영국식 ˈnesəsəri)",3],
+["ordinary","ˈɔːrdəneri","평범한 (영국식 ˈɔːdənri)",3],["pleasure","ˈpleʒər","기쁨 (영국식 ˈpleʒə)",3],
+["recipe","ˈresəpi","조리법",3],["rhythm","ˈrɪðəm","리듬",3],
+["southern","ˈsʌðərn","남쪽의 (영국식 ˈsʌðən)",3],["thorough","ˈθɜːroʊ","철저한 (영국식 ˈθʌrə)",3],
+["unusual","ʌnˈjuːʒuəl","특이한",3],["vulnerable","ˈvʌlnərəbəl","취약한",3]
+];
+const STEP_PHRASES_EXTRA=[
+["a red apple","ə red ˈæpəl","빨간 사과 하나",1],["a warm cup","ə wɔːrm kʌp","따뜻한 컵 하나",1],
+["come here please","kʌm hɪr pliːz","이리 와 주세요",1],["go to bed","ɡoʊ tə bed","자러 가요 (영국식 ɡəʊ)",1],
+["in the garden","ɪn ðə ˈɡɑːrdən","정원에서",1],["look at me","lʊk æt miː","나를 봐요",1],
+["on the table","ɑːn ðə ˈteɪbəl","탁자 위에",1],["open the door","ˈoʊpən ðə dɔːr","문을 열어요",1],
+["sit down please","sɪt daʊn pliːz","앉아 주세요",1],["under the tree","ˈʌndər ðə triː","나무 아래에",1],
+["a feather on the floor","ə ˈfeðər ɑːn ðə flɔːr","바닥 위 깃털 하나",2],
+["fresh bread and cheese","freʃ bred ənd tʃiːz","신선한 빵과 치즈",2],
+["go through the village","ɡoʊ θruː ðə ˈvɪlɪdʒ","마을을 지나가요",2],
+["healthy food every day","ˈhelθi fuːd ˈevri deɪ","매일 건강한 음식",2],
+["my younger brother","maɪ ˈjʌŋɡər ˈbrʌðər","내 남동생",2],
+["near the river bank","nɪr ðə ˈrɪvər bæŋk","강둑 가까이",2],
+["the third Thursday","ðə θɜːrd ˈθɜːrzdeɪ","셋째 목요일",2],
+["travel with a friend","ˈtrævəl wɪð ə frend","친구와 여행해요",2],
+["very loud thunder","ˈveri laʊd ˈθʌndər","아주 큰 천둥",2],
+["warm clothes for winter","wɔːrm kloʊðz fər ˈwɪntər","겨울용 따뜻한 옷",2],
+["a thoroughly enjoyable journey","ə ˈθɜːroʊli ɪnˈdʒɔɪəbəl ˈdʒɜːrni","아주 즐거운 여행",3],
+["breathe slowly and deeply","briːð ˈsloʊli ənd ˈdiːpli","천천히 깊이 숨 쉬어요",3],
+["especially during the summer","ɪˈspeʃəli ˈdʊrɪŋ ðə ˈsʌmər","특히 여름 동안",3],
+["fragile glass and jewelry","ˈfrædʒəl ɡlæs ənd ˈdʒuːəlri","깨지기 쉬운 유리와 보석류",3],
+["measure the length carefully","ˈmeʒər ðə leŋθ ˈkerfəli","길이를 조심해서 재요",3],
+["necessary for good health","ˈnesəseri fər ɡʊd helθ","건강에 필요한",3],
+["ordinary people, unusual courage","ˈɔːrdəneri ˈpiːpəl ʌnˈjuːʒuəl ˈkʌrɪdʒ","평범한 사람들, 특별한 용기",3],
+["the rhythm of the river","ðə ˈrɪðəm əv ðə ˈrɪvər","강의 리듬",3],
+["through thick and thin","θruː θɪk ənd θɪn","좋을 때나 어려울 때나",3],
+["vulnerable to cold weather","ˈvʌlnərəbəl tə koʊld ˈweðər","추운 날씨에 약한",3]
+];
+const STEP_SENTENCES_EXTRA=[
+["The apple is red and sweet.","ði ˈæpəl ɪz red ənd swiːt","사과가 빨갛고 달아요.",1],
+["My bag is on the chair.","maɪ bæɡ ɪz ɑːn ðə tʃer","내 가방이 의자 위에 있어요.",1],
+["Please open the door.","pliːz ˈoʊpən ðə dɔːr","문을 열어 주세요.",1],
+["The cat sleeps under the tree.","ðə kæt sliːps ˈʌndər ðə triː","고양이가 나무 아래에서 자요.",1],
+["We eat rice and fish.","wiː iːt raɪs ənd fɪʃ","우리는 밥과 생선을 먹어요.",1],
+["Her hands are warm.","hər hændz ɑːr wɔːrm","그녀의 손은 따뜻해요.",1],
+["I see the sea from here.","aɪ siː ðə siː frəm hɪr","여기서 바다가 보여요.",1],
+["The key is in my bag.","ðə kiː ɪz ɪn maɪ bæɡ","열쇠가 내 가방 안에 있어요.",1],
+["Rain falls on the roof.","reɪn fɔːlz ɑːn ðə ruːf","비가 지붕에 떨어져요.",1],
+["They drink tea together.","ðeɪ drɪŋk tiː təˈɡeðər","그들은 함께 차를 마셔요.",1],
+["My brother found a feather near the river.","maɪ ˈbrʌðər faʊnd ə ˈfeðər nɪr ðə ˈrɪvər","남동생이 강 근처에서 깃털을 찾았어요.",2],
+["Fresh cheese and warm bread smell wonderful.","freʃ tʃiːz ənd wɔːrm bred smel ˈwʌndərfəl","신선한 치즈와 따뜻한 빵 냄새가 좋아요.",2],
+["The village is quiet in the early morning.","ðə ˈvɪlɪdʒ ɪz ˈkwaɪət ɪn ði ˈɜːrli ˈmɔːrnɪŋ","마을은 이른 아침에 조용해요.",2],
+["She travels through the valley every spring.","ʃiː ˈtrævəlz θruː ðə ˈvæli ˈevri sprɪŋ","그녀는 매년 봄 계곡을 지나 여행해요.",2],
+["Healthy food gives us strength for the day.","ˈhelθi fuːd ɡɪvz ʌs streŋθ fər ðə deɪ","건강한 음식은 하루를 버틸 힘을 줘요.",2],
+["The third Thursday is a holiday this month.","ðə θɜːrd ˈθɜːrzdeɪ ɪz ə ˈhɑːlədeɪ ðɪs mʌnθ","이번 달 셋째 목요일은 휴일이에요.",2],
+["Please bring the salad to the kitchen.","pliːz brɪŋ ðə ˈsæləd tə ðə ˈkɪtʃən","샐러드를 부엌으로 가져와 주세요.",2],
+["Their garden is full of flowers and vegetables.","ðer ˈɡɑːrdən ɪz fʊl əv ˈflaʊərz ənd ˈvedʒtəbəlz","그들의 정원에는 꽃과 채소가 가득해요.",2],
+["A soft shadow fell across the window.","ə sɔːft ˈʃædoʊ fel əˈkrɔːs ðə ˈwɪndoʊ","부드러운 그림자가 창문에 드리웠어요.",2],
+["We heard very loud thunder last night.","wiː hɜːrd ˈveri laʊd ˈθʌndər læst naɪt","어젯밤 아주 큰 천둥소리를 들었어요.",2],
+["Although the journey was long, everyone remained cheerful.","ɔːlˈðoʊ ðə ˈdʒɜːrni wəz lɔːŋ ˈevriwʌn rɪˈmeɪnd ˈtʃɪrfəl","여행은 길었지만 모두 즐거워했어요.",3],
+["Breathe slowly when you feel anxious.","briːð ˈsloʊli wen juː fiːl ˈæŋkʃəs","불안할 때는 천천히 숨 쉬세요.",3],
+["The cathedral stands above the southern valley.","ðə kəˈθiːdrəl stændz əˈbʌv ðə ˈsʌðərn ˈvæli","대성당은 남쪽 계곡 위에 서 있어요.",3],
+["Her decision brought pleasure to the whole family.","hər dɪˈsɪʒən brɔːt ˈpleʒər tə ðə hoʊl ˈfæməli","그녀의 결정은 온 가족에게 기쁨을 줬어요.",3],
+["Measure the cloth thoroughly before you cut it.","ˈmeʒər ðə klɔːθ ˈθɜːroʊli bɪˈfɔːr juː kʌt ɪt","자르기 전에 천을 꼼꼼히 재세요.",3],
+["Ordinary practice can produce unusual results.","ˈɔːrdəneri ˈpræktɪs kən prəˈduːs ʌnˈjuːʒuəl rɪˈzʌlts","평범한 연습이 특별한 결과를 만들 수 있어요.",3],
+["The rhythm of the music helped her relax.","ðə ˈrɪðəm əv ðə ˈmjuːzɪk helpt hər rɪˈlæks","음악의 리듬이 그녀가 긴장을 푸는 데 도움이 됐어요.",3],
+["Fresh air is especially necessary in winter.","freʃ er ɪz ɪˈspeʃəli ˈnesəseri ɪn ˈwɪntər","신선한 공기는 겨울에 특히 필요해요.",3],
+["The fragile vase was placed beside the jewelry.","ðə ˈfrædʒəl veɪs wəz pleɪst bɪˈsaɪd ðə ˈdʒuːəlri","깨지기 쉬운 꽃병이 보석류 옆에 놓였어요.",3],
+["Vulnerable plants need shelter from the cold.","ˈvʌlnərəbəl plænts niːd ˈʃeltər frəm ðə koʊld","약한 식물은 추위를 피할 보호가 필요해요.",3]
+];
+const byLevel=(a,b)=>a[3]-b[3];
+const STEP_WORDS=STEP_WORDS_BASE.concat(STEP_WORDS_EXTRA).sort(byLevel);
+const STEP_PHRASES=STEP_PHRASES_BASE.concat(STEP_PHRASES_EXTRA).sort(byLevel);
+const STEP_SENTENCES=STEP_SENTENCES_BASE.concat(STEP_SENTENCES_EXTRA).sort(byLevel);
+/* ===== Level wordbooks (general vocabulary selected directly; original examples) =====
+   [word, IPA(US), meaning, example, example meaning] */
+const WORD_BOOKS={
+middle:[
+["ability","əˈbɪləti","능력","I have the ability to swim.","나는 수영할 수 있는 능력이 있어요."],
+["accept","əkˈsept","받아들이다","Please accept my gift.","제 선물을 받아 주세요."],
+["achieve","əˈtʃiːv","이루다","You can achieve your goal.","너는 목표를 이룰 수 있어요."],
+["active","ˈæktɪv","활동적인","She is active every morning.","그녀는 매일 아침 활동적이에요."],
+["advice","ədˈvaɪs","조언","Thank you for your advice.","조언해 줘서 고마워요."],
+["allow","əˈlaʊ","허락하다","Please allow me to help.","제가 돕는 것을 허락해 주세요."],
+["arrive","əˈraɪv","도착하다","We arrive at school early.","우리는 학교에 일찍 도착해요."],
+["borrow","ˈbɑːroʊ","빌리다 (영국식 ˈbɒrəʊ)","Can I borrow your pen?","네 펜을 빌릴 수 있나요?"],
+["brave","breɪv","용감한","The brave girl helped her friend.","용감한 소녀가 친구를 도왔어요."],
+["bright","braɪt","밝은","The room is bright.","방이 밝아요."],
+["careful","ˈkerfəl","조심스러운","Be careful on the road.","길에서 조심하세요."],
+["century","ˈsentʃəri","세기","A century has one hundred years.","한 세기는 백 년이에요."],
+["change","tʃeɪndʒ","바꾸다·변화","The weather can change quickly.","날씨는 빠르게 변할 수 있어요."],
+["choose","tʃuːz","고르다","Choose a color you like.","좋아하는 색을 고르세요."],
+["collect","kəˈlekt","모으다","I collect old coins.","나는 오래된 동전을 모아요."],
+["common","ˈkɑːmən","흔한","This is a common problem.","이것은 흔한 문제예요."],
+["culture","ˈkʌltʃər","문화 (영국식 ˈkʌltʃə)","We learn about another culture.","우리는 다른 문화를 배워요."],
+["decide","dɪˈsaɪd","결정하다","We decide together.","우리는 함께 결정해요."],
+["describe","dɪˈskraɪb","묘사하다","Describe your favorite place.","가장 좋아하는 장소를 묘사해 보세요."],
+["different","ˈdɪfrənt","다른","We have different ideas.","우리는 서로 다른 생각이 있어요."],
+["effort","ˈefərt","노력 (영국식 ˈefət)","Your effort matters.","너의 노력이 중요해요."],
+["enough","ɪˈnʌf","충분한","We have enough time.","우리는 충분한 시간이 있어요."],
+["explain","ɪkˈspleɪn","설명하다","Please explain the rule.","규칙을 설명해 주세요."],
+["famous","ˈfeɪməs","유명한","She is a famous singer.","그녀는 유명한 가수예요."],
+["favorite","ˈfeɪvərət","가장 좋아하는 (영국식 ˈfeɪvərɪt)","Blue is my favorite color.","파란색은 내가 가장 좋아하는 색이에요."],
+["follow","ˈfɑːloʊ","따르다 (영국식 ˈfɒləʊ)","Follow me, please.","저를 따라오세요."],
+["future","ˈfjuːtʃər","미래 (영국식 ˈfjuːtʃə)","Think about your future.","너의 미래를 생각해 보세요."],
+["history","ˈhɪstəri","역사","I study Korean history.","나는 한국사를 공부해요."],
+["honest","ˈɑːnɪst","정직한 (영국식 ˈɒnɪst)","Be honest with your friends.","친구들에게 정직하세요."],
+["important","ɪmˈpɔːrtənt","중요한 (영국식 ɪmˈpɔːtənt)","Sleep is important.","잠은 중요해요."],
+["improve","ɪmˈpruːv","향상시키다","Practice can improve your English.","연습은 영어 실력을 향상시킬 수 있어요."],
+["invite","ɪnˈvaɪt","초대하다","I invite you to dinner.","저녁 식사에 초대해요."],
+["language","ˈlæŋɡwɪdʒ","언어","English is a useful language.","영어는 유용한 언어예요."],
+["local","ˈloʊkəl","지역의 (영국식 ˈləʊkl)","We buy local food.","우리는 지역 음식을 사요."],
+["memory","ˈmeməri","기억","I have a good memory.","나는 기억력이 좋아요."],
+["message","ˈmesɪdʒ","메시지","Send me a message.","나에게 메시지를 보내세요."],
+["nature","ˈneɪtʃər","자연 (영국식 ˈneɪtʃə)","We love nature.","우리는 자연을 사랑해요."],
+["neighbor","ˈneɪbər","이웃 (영국식 ˈneɪbə)","My neighbor is kind.","내 이웃은 친절해요."],
+["opinion","əˈpɪnjən","의견","Tell me your opinion.","너의 의견을 말해 주세요."],
+["prepare","prɪˈper","준비하다 (영국식 prɪˈpeə)","Prepare for the test.","시험을 준비하세요."],
+["promise","ˈprɑːmɪs","약속하다 (영국식 ˈprɒmɪs)","I promise to help you.","너를 돕겠다고 약속해요."],
+["protect","prəˈtekt","보호하다","Protect the earth.","지구를 보호하세요."],
+["receive","rɪˈsiːv","받다","I receive a letter.","나는 편지를 받아요."],
+["recent","ˈriːsənt","최근의","This is a recent photo.","이것은 최근 사진이에요."],
+["remember","rɪˈmembər","기억하다 (영국식 rɪˈmembə)","Remember my name.","내 이름을 기억하세요."],
+["respect","rɪˈspekt","존중하다","Respect other people.","다른 사람들을 존중하세요."],
+["science","ˈsaɪəns","과학","Science is interesting.","과학은 재미있어요."],
+["serious","ˈsɪriəs","진지한·심각한 (영국식 ˈsɪəriəs)","This is a serious problem.","이것은 심각한 문제예요."],
+["several","ˈsevrəl","몇몇의","I have several books.","나는 책이 몇 권 있어요."],
+["share","ʃer","나누다 (영국식 ʃeə)","Share your lunch with me.","점심을 나와 나눠 먹어요."],
+["simple","ˈsɪmpəl","간단한","This question is simple.","이 질문은 간단해요."],
+["special","ˈspeʃəl","특별한","Today is a special day.","오늘은 특별한 날이에요."],
+["success","səkˈses","성공","Hard work brings success.","열심히 일하면 성공해요."],
+["suggest","səˈdʒest","제안하다","I suggest a short break.","짧은 휴식을 제안해요."],
+["support","səˈpɔːrt","지지하다 (영국식 səˈpɔːt)","My family supports me.","가족이 나를 지지해요."],
+["surprise","sərˈpraɪz","놀람·놀라게 하다 (영국식 səˈpraɪz)","Your visit is a surprise.","너의 방문은 놀라운 일이에요."],
+["together","təˈɡeðər","함께 (영국식 təˈɡeðə)","We study together.","우리는 함께 공부해요."],
+["useful","ˈjuːsfəl","유용한","This app is useful.","이 앱은 유용해요."],
+["visit","ˈvɪzɪt","방문하다","We visit our grandparents.","우리는 조부모님을 방문해요."],
+["wonderful","ˈwʌndərfəl","멋진 (영국식 ˈwʌndəfəl)","You did a wonderful job.","정말 잘했어요."]
+],
+high:[
+["abstract","ˈæbstrækt","추상적인","Love is an abstract idea.","사랑은 추상적인 개념이에요."],
+["analyze","ˈænəlaɪz","분석하다","Analyze the results carefully.","결과를 조심스럽게 분석하세요."],
+["approach","əˈproʊtʃ","접근하다·접근법 (영국식 əˈprəʊtʃ)","We need a new approach.","우리는 새로운 접근법이 필요해요."],
+["appropriate","əˈproʊpriət","적절한 (영국식 əˈprəʊpriət)","Wear appropriate clothes.","적절한 옷을 입으세요."],
+["assume","əˈsuːm","가정하다 (영국식 əˈsjuːm)","Do not assume the answer.","답을 가정하지 마세요."],
+["available","əˈveɪləbəl","이용 가능한","Tickets are available online.","표는 온라인에서 구할 수 있어요."],
+["benefit","ˈbenɪfɪt","이익·혜택","Exercise has many benefits.","운동에는 많은 이점이 있어요."],
+["circumstance","ˈsɜːrkəmstæns","상황 (영국식 ˈsɜːkəmstəns)","The circumstance changed suddenly.","상황이 갑자기 바뀌었어요."],
+["communicate","kəˈmjuːnɪkeɪt","의사소통하다","We communicate by email.","우리는 이메일로 소통해요."],
+["community","kəˈmjuːnəti","공동체","Our community is growing.","우리 공동체는 성장하고 있어요."],
+["compare","kəmˈper","비교하다 (영국식 kəmˈpeə)","Compare the two prices.","두 가격을 비교하세요."],
+["concentrate","ˈkɑːnsəntreɪt","집중하다 (영국식 ˈkɒnsəntreɪt)","Concentrate on the lesson.","수업에 집중하세요."],
+["condition","kənˈdɪʃən","상태·조건","The road is in good condition.","도로 상태가 좋아요."],
+["consequence","ˈkɑːnsəkwens","결과 (영국식 ˈkɒnsɪkwəns)","Every choice has a consequence.","모든 선택에는 결과가 있어요."],
+["consider","kənˈsɪdər","고려하다 (영국식 kənˈsɪdə)","Consider both sides.","양쪽을 모두 고려하세요."],
+["contribute","kənˈtrɪbjuːt","기여하다","Everyone can contribute.","누구나 기여할 수 있어요."],
+["define","dɪˈfaɪn","정의하다","Define the word clearly.","단어를 분명히 정의하세요."],
+["demand","dɪˈmænd","요구하다·수요 (영국식 dɪˈmɑːnd)","Demand is rising fast.","수요가 빠르게 늘고 있어요."],
+["demonstrate","ˈdemənstreɪt","보여주다·입증하다","Demonstrate how it works.","어떻게 작동하는지 보여 주세요."],
+["depend","dɪˈpend","의존하다","Children depend on adults.","아이들은 어른에게 의존해요."],
+["develop","dɪˈveləp","발전시키다","Develop a useful skill.","유용한 기술을 발전시키세요."],
+["economy","ɪˈkɑːnəmi","경제 (영국식 ɪˈkɒnəmi)","The economy is changing.","경제가 변하고 있어요."],
+["efficient","ɪˈfɪʃənt","효율적인","This method is efficient.","이 방법은 효율적이에요."],
+["emphasize","ˈemfəsaɪz","강조하다","Emphasize the main point.","핵심 내용을 강조하세요."],
+["establish","ɪˈstæblɪʃ","설립하다","They establish a new school.","그들은 새 학교를 설립해요."],
+["evidence","ˈevɪdəns","증거","Show me the evidence.","증거를 보여 주세요."],
+["expand","ɪkˈspænd","확장하다","The city will expand.","도시는 확장될 거예요."],
+["factor","ˈfæktər","요인 (영국식 ˈfæktə)","Time is an important factor.","시간은 중요한 요인이에요."],
+["function","ˈfʌŋkʃən","기능","What is its function?","그것의 기능은 무엇인가요?"],
+["generation","ˌdʒenəˈreɪʃən","세대","Each generation is different.","각 세대는 서로 달라요."],
+["identify","aɪˈdentɪfaɪ","확인하다","Identify the problem first.","먼저 문제를 확인하세요."],
+["ignore","ɪɡˈnɔːr","무시하다 (영국식 ɪɡˈnɔː)","Do not ignore the warning.","경고를 무시하지 마세요."],
+["increase","ɪnˈkriːs","증가하다","Prices increase every year.","가격은 매년 올라요."],
+["individual","ˌɪndəˈvɪdʒuəl","개인·개별의","Each individual is unique.","각 개인은 특별해요."],
+["influence","ˈɪnfluəns","영향","Music has a strong influence.","음악은 강한 영향을 줘요."],
+["involve","ɪnˈvɑːlv","포함하다·관련되다 (영국식 ɪnˈvɒlv)","The plan involves everyone.","그 계획에는 모두가 관련돼요."],
+["issue","ˈɪʃuː","문제·쟁점","This is a serious issue.","이것은 심각한 문제예요."],
+["maintain","meɪnˈteɪn","유지하다","Maintain a healthy habit.","건강한 습관을 유지하세요."],
+["method","ˈmeθəd","방법","Try another method.","다른 방법을 시도해 보세요."],
+["occur","əˈkɜːr","발생하다 (영국식 əˈkɜː)","Accidents can occur anywhere.","사고는 어디서나 일어날 수 있어요."],
+["particular","pərˈtɪkjələr","특정한 (영국식 pəˈtɪkjələ)","I need a particular book.","나는 특정한 책이 필요해요."],
+["population","ˌpɑːpjuˈleɪʃən","인구 (영국식 ˌpɒpjuˈleɪʃn)","The population is growing.","인구가 늘고 있어요."],
+["predict","prɪˈdɪkt","예측하다","No one can predict the future.","아무도 미래를 예측할 수 없어요."],
+["prevent","prɪˈvent","막다","Prevent accidents with care.","주의해서 사고를 막으세요."],
+["process","ˈprɑːses","과정 (영국식 ˈprəʊses)","Learning is a long process.","배움은 긴 과정이에요."],
+["produce","prəˈduːs","생산하다 (영국식 prəˈdjuːs)","Farms produce fresh food.","농장은 신선한 음식을 생산해요."],
+["provide","prəˈvaɪd","제공하다","Provide clear information.","분명한 정보를 제공하세요."],
+["purpose","ˈpɜːrpəs","목적 (영국식 ˈpɜːpəs)","What is the purpose?","목적이 무엇인가요?"],
+["recognize","ˈrekəɡnaɪz","알아보다","I recognize her voice.","나는 그녀의 목소리를 알아봐요."],
+["reduce","rɪˈduːs","줄이다","Reduce waste at home.","집에서 쓰레기를 줄이세요."],
+["require","rɪˈkwaɪər","요구하다 (영국식 rɪˈkwaɪə)","This job requires patience.","이 일은 인내를 요구해요."],
+["research","rɪˈsɜːrtʃ","연구 (영국식 rɪˈsɜːtʃ)","Research takes time.","연구에는 시간이 걸려요."],
+["resource","ˈriːsɔːrs","자원 (영국식 rɪˈzɔːs)","Water is a precious resource.","물은 소중한 자원이에요."],
+["respond","rɪˈspɑːnd","응답하다 (영국식 rɪˈspɒnd)","Respond to the question.","질문에 답하세요."],
+["significant","sɪɡˈnɪfɪkənt","중요한","There was a significant change.","중요한 변화가 있었어요."],
+["society","səˈsaɪəti","사회","Society needs trust.","사회에는 신뢰가 필요해요."],
+["structure","ˈstrʌktʃər","구조 (영국식 ˈstrʌktʃə)","The structure is strong.","구조가 튼튼해요."],
+["theory","ˈθiːəri","이론 (영국식 ˈθɪəri)","The theory sounds reasonable.","그 이론은 타당해 보여요."],
+["tradition","trəˈdɪʃən","전통","We keep a family tradition.","우리는 가족 전통을 지켜요."],
+["various","ˈveriəs","다양한 (영국식 ˈveəriəs)","There are various choices.","다양한 선택지가 있어요."]
+],
+toeic:[
+["account","əˈkaʊnt","계정·계좌","Open a new account today.","오늘 새 계좌를 여세요."],
+["agenda","əˈdʒendə","안건","Check the meeting agenda.","회의 안건을 확인하세요."],
+["annual","ˈænjuəl","연간의","The annual report is ready.","연간 보고서가 준비됐어요."],
+["applicant","ˈæplɪkənt","지원자","Each applicant needs a resume.","각 지원자는 이력서가 필요해요."],
+["appointment","əˈpɔɪntmənt","약속·예약","I have an appointment at noon.","정오에 약속이 있어요."],
+["approve","əˈpruːv","승인하다","Please approve the budget.","예산을 승인해 주세요."],
+["arrange","əˈreɪndʒ","마련하다","Arrange a room for guests.","손님을 위한 방을 마련하세요."],
+["budget","ˈbʌdʒət","예산","Stay within the budget.","예산 안에 머무르세요."],
+["candidate","ˈkændɪdət","후보자","The candidate answered clearly.","후보자는 분명하게 답했어요."],
+["client","ˈklaɪənt","고객","Meet the client at two.","두 시에 고객을 만나세요."],
+["colleague","ˈkɑːliːɡ","동료 (영국식 ˈkɒliːɡ)","My colleague sent the file.","동료가 파일을 보냈어요."],
+["confirm","kənˈfɜːrm","확인하다 (영국식 kənˈfɜːm)","Confirm your reservation.","예약을 확인하세요."],
+["contract","ˈkɑːntrækt","계약 (영국식 ˈkɒntrækt)","Read the contract carefully.","계약을 조심스럽게 읽으세요."],
+["customer","ˈkʌstəmər","고객 (영국식 ˈkʌstəmə)","The customer asked a question.","고객이 질문했어요."],
+["deadline","ˈdedlaɪn","마감 기한","The deadline is Friday.","마감은 금요일이에요."],
+["delay","dɪˈleɪ","지연","The delay was short.","지연은 짧았어요."],
+["deliver","dɪˈlɪvər","배송하다 (영국식 dɪˈlɪvə)","Deliver the package today.","오늘 소포를 배송하세요."],
+["department","dɪˈpɑːrtmənt","부서 (영국식 dɪˈpɑːtmənt)","Contact the sales department.","영업 부서에 연락하세요."],
+["discount","ˈdɪskaʊnt","할인","Members get a discount.","회원은 할인을 받아요."],
+["document","ˈdɑːkjəmənt","문서 (영국식 ˈdɒkjumənt)","Attach the document here.","여기에 문서를 첨부하세요."],
+["employee","ɪmˈplɔɪiː","직원","Every employee needs training.","모든 직원은 교육이 필요해요."],
+["equipment","ɪˈkwɪpmənt","장비","Check the equipment first.","먼저 장비를 확인하세요."],
+["estimate","ˈestɪmət","견적·추정","Send an estimate by email.","이메일로 견적을 보내세요."],
+["executive","ɪɡˈzekjətɪv","임원","The executive joined the call.","임원이 통화에 참여했어요."],
+["expense","ɪkˈspens","비용","Travel expense was high.","여행 비용이 높았어요."],
+["facility","fəˈsɪləti","시설","The facility opens at nine.","시설은 아홉 시에 열어요."],
+["invoice","ˈɪnvɔɪs","청구서","Pay the invoice this week.","이번 주에 청구서를 결제하세요."],
+["itinerary","aɪˈtɪnəreri","여행 일정 (영국식 aɪˈtɪnərəri)","Review the itinerary tonight.","오늘 밤 여행 일정을 검토하세요."],
+["launch","lɔːntʃ","출시하다","Launch the product in May.","5월에 제품을 출시하세요."],
+["location","loʊˈkeɪʃən","위치 (영국식 ləʊˈkeɪʃn)","Share the location with me.","위치를 나와 공유하세요."],
+["manager","ˈmænɪdʒər","관리자 (영국식 ˈmænɪdʒə)","Ask the manager for help.","관리자에게 도움을 요청하세요."],
+["negotiate","nɪˈɡoʊʃieɪt","협상하다 (영국식 nɪˈɡəʊʃieɪt)","Negotiate the price politely.","정중하게 가격을 협상하세요."],
+["notify","ˈnoʊtɪfaɪ","알리다 (영국식 ˈnəʊtɪfaɪ)","Notify the team of changes.","팀에 변경 사항을 알리세요."],
+["opportunity","ˌɑːpərˈtuːnəti","기회 (영국식 ˌɒpəˈtjuːnəti)","This is a good opportunity.","이것은 좋은 기회예요."],
+["organize","ˈɔːrɡənaɪz","정리하다·조직하다 (영국식 ˈɔːɡənaɪz)","Organize the files by date.","파일을 날짜순으로 정리하세요."],
+["participant","pɑːrˈtɪsəpənt","참가자 (영국식 pɑːˈtɪsɪpənt)","Each participant gets a badge.","각 참가자는 배지를 받아요."],
+["payment","ˈpeɪmənt","지불","Payment is due tomorrow.","지불 기한은 내일이에요."],
+["performance","pərˈfɔːrməns","성과·공연 (영국식 pəˈfɔːməns)","Performance improved this month.","이번 달 성과가 좋아졌어요."],
+["position","pəˈzɪʃən","직책·위치","She applied for the position.","그녀는 그 직책에 지원했어요."],
+["presentation","ˌprezənˈteɪʃən","발표","Prepare a short presentation.","짧은 발표를 준비하세요."],
+["product","ˈprɑːdʌkt","제품 (영국식 ˈprɒdʌkt)","The product is easy to use.","제품은 사용하기 쉬워요."],
+["professional","prəˈfeʃənəl","전문적인","Keep a professional tone.","전문적인 어조를 유지하세요."],
+["proposal","prəˈpoʊzəl","제안서 (영국식 prəˈpəʊzəl)","Submit the proposal today.","오늘 제안서를 제출하세요."],
+["purchase","ˈpɜːrtʃəs","구매하다 (영국식 ˈpɜːtʃəs)","Purchase tickets in advance.","표를 미리 구매하세요."],
+["quality","ˈkwɑːləti","품질 (영국식 ˈkwɒləti)","Quality matters most.","품질이 가장 중요해요."],
+["receipt","rɪˈsiːt","영수증","Keep the receipt.","영수증을 보관하세요."],
+["refund","ˈriːfʌnd","환불","Request a refund online.","온라인으로 환불을 요청하세요."],
+["register","ˈredʒɪstər","등록하다","Register before Friday.","금요일 전에 등록하세요."],
+["report","rɪˈpɔːrt","보고서 (영국식 rɪˈpɔːt)","Write a brief report.","짧은 보고서를 쓰세요."],
+["reservation","ˌrezərˈveɪʃən","예약 (영국식 ˌrezəˈveɪʃn)","Make a reservation early.","일찍 예약하세요."],
+["review","rɪˈvjuː","검토하다","Review the plan together.","계획을 함께 검토하세요."],
+["service","ˈsɜːrvɪs","서비스 (영국식 ˈsɜːvɪs)","Customer service is fast.","고객 서비스가 빨라요."],
+["shipment","ˈʃɪpmənt","배송품","Track the shipment online.","온라인으로 배송품을 추적하세요."],
+["submit","səbˈmɪt","제출하다","Submit the form by noon.","정오까지 양식을 제출하세요."],
+["supplier","səˈplaɪər","공급업체 (영국식 səˈplaɪə)","Call the supplier now.","지금 공급업체에 전화하세요."],
+["survey","ˈsɜːrveɪ","설문 조사 (영국식 ˈsɜːveɪ)","Complete the survey today.","오늘 설문을 완료하세요."],
+["training","ˈtreɪnɪŋ","교육·훈련","Training starts Monday.","교육은 월요일에 시작해요."],
+["update","ʌpˈdeɪt","업데이트하다","Update the schedule now.","지금 일정을 업데이트하세요."],
+["venue","ˈvenjuː","장소","Choose a quiet venue.","조용한 장소를 고르세요."],
+["warranty","ˈwɔːrənti","보증 (영국식 ˈwɒrənti)","The warranty lasts one year.","보증 기간은 일 년이에요."]
+]
+};
+const WORD_LEVELS=[
+["all","전체 단어"],["middle","중학교 수준"],["high","고등학교 수준"],["toeic","토익 수준"]
+];
+const PAIRS=[
+["ship","ʃɪp","배","sheep","ʃiːp","양","ɪ / iː"],["bat","bæt","방망이·박쥐","bet","bet","내기","æ / e"],
+["right","raɪt","오른쪽","light","laɪt","빛","r / l"],["fan","fæn","선풍기","pan","pæn","프라이팬","f / p"],
+["van","væn","밴","ban","bæn","금지","v / b"],["think","θɪŋk","생각하다","sink","sɪŋk","가라앉다","θ / s"],
+["three","θriː","셋","tree","triː","나무","θ / t"],["rice","raɪs","쌀","lice","laɪs","이","r / l"],
+["full","fʊl","가득한","fool","fuːl","바보","ʊ / uː"],["live","lɪv","살다","leave","liːv","떠나다","ɪ / iː"],
+["bad","bæd","나쁜","bed","bed","침대","æ / e"],["cup","kʌp","컵","cap","kæp","모자","ʌ / æ"],
+["hot","hɑːt","뜨거운","hat","hæt","모자","ɑː / æ"],["walk","wɔːk","걷다","work","wɜːrk","일하다","ɔː / ɜː"],
+["cheap","tʃiːp","싼","jeep","dʒiːp","지프차","tʃ / dʒ"],["zoo","zuː","동물원","sue","suː","고소하다","z / s"],
+["very","ˈveri","매우","berry","ˈberi","베리","v / b"],["mouth","maʊθ","입","mouse","maʊs","쥐","θ / s"],
+["breathe","briːð","숨 쉬다","breed","briːd","번식하다","ð / d"],["sing","sɪŋ","노래하다","sin","sɪn","죄","ŋ / n"]
+];
+const ACCENT_CARDS=[
+["r 발음","미국식은 단어 끝 r까지 분명히 발음해요. 영국식은 모음 앞이 아니면 r를 보통 생략해요.","car","kɑːr","kɑː"],
+["dance 류 모음","dance, can't, class처럼 a 뒤에 s·n·f 소리가 오면 영국식은 /ɑː/, 미국식은 /æ/로 갈리는 단어가 많아요.","dance","dæns","dɑːns"],
+["hot 류 모음","hot, dog, box의 모음은 미국식 /ɑː/, 영국식 /ɒ/예요.","hot","hɑːt","hɒt"],
+["플랩 T","미국식에서는 모음 사이 t가 혀를 빠르게 튕기는 소리가 돼 water, better가 부드럽게 들려요. 영국식은 t를 또렷이 내요.","water","ˈwɔːtər","ˈwɔːtə"],
+["go 류 이중모음","go, home의 모음은 미국식 /oʊ/, 영국식 /əʊ/로 시작 위치가 달라요.","go","ɡoʊ","ɡəʊ"],
+["schedule","schedule은 미국식 /ˈskedʒuːl/, 영국식 /ˈʃedjuːl/로 첫 소리부터 달라요.","schedule","ˈskedʒuːl","ˈʃedjuːl"]
+];
+const ACCENT_SENTENCES=[
+"The car is parked near the park.","I can't dance very well.","Hot water is better than cold water.",
+"Go home and check your schedule.","My father works in a large office.","Please pass the tomato and the butter."
+];
+const SHADOW_SENTENCES=STEP_SENTENCES.slice(8,20).map(s=>s[0]);
+</script>
+<script>
+"use strict";
+/* ===== State ===== */
+const $=s=>document.querySelector(s);
+let lang=localStorage.getItem("epc_lang")||"ko";
+let accent=localStorage.getItem("epc_accent")||"us"; // us | gb
+let mouthOnSteps=localStorage.getItem("epc_mouth_steps")!=="0";
+const t=k=>(I18N[lang]&&I18N[lang][k])||I18N.ko[k]||k;
+const accentLang=()=>accent==="gb"?"en-GB":"en-US";
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+
+/* ===== Records ===== */
+function loadRecords(){try{return JSON.parse(localStorage.getItem("epc_records")||"{}");}catch(e){return{};}}
+function saveRecords(r){localStorage.setItem("epc_records",JSON.stringify(r));}
+function dateKey(d){
+  const x=d||new Date();
+  return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");
+}
+function addDays(d,n){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()+n);return x;}
+function dailyGoal(){
+  const n=parseInt(localStorage.getItem("epc_daily_goal")||"20",10);
+  return Math.max(1,Math.min(200,isNaN(n)?20:n));
+}
+function setDailyGoal(n){
+  const v=Math.max(1,Math.min(200,Math.round(+n||20)));
+  localStorage.setItem("epc_daily_goal",String(v));return v;
+}
+function recordGroups(kind){
+  const groups=[];
+  if(kind==="words"||kind==="phrases"||kind==="sentences")groups.push(kind);
+  if(kind&&kind.indexOf("words-")===0){groups.push("words");groups.push(kind.slice(6));}
+  return groups;
+}
+function recordScore(kind,id,symbol,score){
+  const r=loadRecords();r.count=(r.count||0)+1;r.total=(r.total||0)+score;
+  r.best=r.best||{};const key=kind+":"+id;
+  if(r.best[key]==null||score>r.best[key])r.best[key]=score;
+  if(symbol){r.bySymbol=r.bySymbol||{};const b=r.bySymbol[symbol]||{count:0,total:0};b.count++;b.total+=score;r.bySymbol[symbol]=b;}
+  r.daily=r.daily||{};
+  const today=dateKey();
+  const day=r.daily[today]||{count:0,total:0,best:0,groups:{}};
+  day.count++;day.total+=score;day.best=Math.max(day.best||0,score);day.groups=day.groups||{};
+  recordGroups(kind).forEach(g=>{
+    const x=day.groups[g]||{count:0,total:0,best:0};
+    x.count++;x.total+=score;x.best=Math.max(x.best||0,score);day.groups[g]=x;
+  });
+  r.daily[today]=day;
+  saveRecords(r);return r;
+}
+function goalState(records){
+  const r=records||loadRecords(),goal=dailyGoal(),daily=r.daily||{};
+  const todayCount=(daily[dateKey()]||{}).count||0;
+  let streak=0;
+  let cursor=todayCount>=goal?new Date():addDays(new Date(),-1);
+  while(((daily[dateKey(cursor)]||{}).count||0)>=goal){streak++;cursor=addDays(cursor,-1);}
+  return{goal,todayCount,streak,achieved:todayCount>=goal,
+    percent:Math.min(100,Math.round(100*todayCount/goal))};
+}
+function goalCardHTML(compact){
+  const g=goalState();
+  const radius=34,circ=2*Math.PI*radius,filled=circ*g.percent/100;
+  return '<div class="card" id="goalCard"><div style="display:flex;gap:16px;align-items:center">'
+   +'<svg width="84" height="84" viewBox="0 0 84 84" role="img" aria-label="오늘의 목표 진행률">'
+   +'<circle cx="42" cy="42" r="'+radius+'" fill="none" stroke="#e5e8eb" stroke-width="9"/>'
+   +'<circle cx="42" cy="42" r="'+radius+'" fill="none" stroke="'+(g.achieved?"#03b26c":"#3182f6")+'" stroke-width="9" stroke-linecap="round" stroke-dasharray="'+filled.toFixed(1)+' '+circ.toFixed(1)+'" transform="rotate(-90 42 42)"/>'
+   +'<text x="42" y="40" text-anchor="middle" font-size="17" font-weight="800" fill="#191f28">'+g.percent+'%</text>'
+   +'<text x="42" y="56" text-anchor="middle" font-size="10" fill="#8b95a1">오늘 목표</text></svg>'
+   +'<div style="flex:1;min-width:0"><h2 style="margin:0">🎯 오늘의 목표</h2>'
+   +'<div style="font-size:22px;font-weight:800;margin-top:4px">'+g.todayCount+' <span style="color:#8b95a1;font-size:15px">/ '+g.goal+'개</span></div>'
+   +'<div class="progress" style="margin-top:7px"><i style="width:'+g.percent+'%;background:'+(g.achieved?"#03b26c":"#3182f6")+'"></i></div>'
+   +'<div class="muted" style="margin-top:7px">🔥 연속 달성 '+g.streak+'일'+(g.achieved?' · 🎉 오늘 목표 달성!':'')+'</div>'
+   +(compact?'':'<div style="display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap">'
+     +'<label class="small" for="goalInput">하루 목표</label>'
+     +'<button class="iconbtn" data-goal-step="-5">−5</button>'
+     +'<input id="goalInput" type="number" min="1" max="200" value="'+g.goal+'" style="width:72px;padding:9px;border:1px solid #e5e8eb;border-radius:10px;font-weight:800;text-align:center">'
+     +'<button class="iconbtn" data-goal-step="5">+5</button>'
+     +'<button class="btn primary" id="goalSave" style="padding:9px 13px">저장</button></div>')
+   +'</div></div></div>';
+}
+function bindGoalCard(rerender){
+  const input=document.querySelector("#goalInput");
+  if(!input)return;
+  document.querySelectorAll("[data-goal-step]").forEach(b=>b.onclick=()=>{
+    input.value=Math.max(1,Math.min(200,(parseInt(input.value,10)||20)+(+b.dataset.goalStep)));
+  });
+  const save=document.querySelector("#goalSave");
+  if(save)save.onclick=()=>{setDailyGoal(input.value);if(rerender)rerender();};
+}
+
+/* ===== TTS ===== */
+let ttsSeq=0;
+const ttsCallbacks={};
+window.__ttsCb=function(id,ok){
+  const cb=ttsCallbacks[id];
+  if(cb){delete ttsCallbacks[id];cb(!!ok);}
+};
+function speak(text,rate,forceLang,onDone){
+  const lg=forceLang||accentLang();const r=rate||1;
+  const id="utt"+(++ttsSeq);
+  let called=false;
+  const done=ok=>{if(called)return;called=true;delete ttsCallbacks[id];if(onDone)onDone(!!ok);};
+  if(onDone)ttsCallbacks[id]=done;
+  if(window.AndroidTTS&&AndroidTTS.speak){
+    try{
+      // Updated native bridge accepts an utterance id and reports completion.
+      AndroidTTS.speak(text,lg,r,id);
+      return id;
+    }catch(e){
+      try{AndroidTTS.speak(text,lg,r);return id;}catch(e2){done(false);return id;}
+    }
+  }
+  if(window.speechSynthesis){
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);u.lang=lg;u.rate=r;
+    const vs=speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.replace("_","-").startsWith(lg));
+    if(vs.length)u.voice=vs[0];
+    u.onend=()=>done(true);
+    u.onerror=()=>done(false);
+    speechSynthesis.speak(u);
+    return id;
+  }
+  setTimeout(()=>done(false),0);
+  return id;
+}
+function stopSpeak(){
+  Object.keys(ttsCallbacks).forEach(k=>delete ttsCallbacks[k]);
+  if(window.AndroidTTS&&AndroidTTS.cancel){try{AndroidTTS.cancel();}catch(e){}}
+  if(window.speechSynthesis)speechSynthesis.cancel();
+}
+function estimateSpeechMs(text,rate){
+  const words=String(text||"").trim().split(/\s+/).filter(Boolean).length||1;
+  const chars=String(text||"").length;
+  return Math.max(1100,Math.min(10000,(850+words*430+chars*16)/(rate||1)));
+}
+
+/* ===== Scoring ===== */
+const CONTRACTION_MAP={
+  "don't":["do","not"],"cant":["can","not"],"can't":["can","not"],"cannot":["can","not"],
+  "won't":["will","not"],"i'm":["i","am"],"you're":["you","are"],"he's":["he","is"],
+  "she's":["she","is"],"it's":["it","is"],"we're":["we","are"],"they're":["they","are"],
+  "i've":["i","have"],"we've":["we","have"],"they've":["they","have"],"i'll":["i","will"],
+  "you'll":["you","will"],"he'll":["he","will"],"she'll":["she","will"],"we'll":["we","will"],
+  "they'll":["they","will"],"i'd":["i","would"],"you'd":["you","would"],"he'd":["he","would"],
+  "she'd":["she","would"],"we'd":["we","would"],"they'd":["they","would"],"isn't":["is","not"],
+  "aren't":["are","not"],"wasn't":["was","not"],"weren't":["were","not"],"doesn't":["does","not"],
+  "didn't":["did","not"],"haven't":["have","not"],"hasn't":["has","not"],"hadn't":["had","not"],
+  "couldn't":["could","not"],"shouldn't":["should","not"],"wouldn't":["would","not"],
+  "let's":["let","us"],"that's":["that","is"],"what's":["what","is"],"there's":["there","is"],
+  "here's":["here","is"],"who's":["who","is"],"gonna":["going","to"],"wanna":["want","to"],
+  "gotta":["have","to"],"kinda":["kind","of"],"sorta":["sort","of"],"dunno":["do","not","know"],
+  "yeah":["yes"],"yep":["yes"],"nope":["no"],"okay":["ok"],"cuz":["because"],"cause":["because"],
+  "thru":["through"],"tho":["though"]
+};
+const HOMOPHONE_MAP={
+  their:"there",too:"to",two:"to",four:"for",sea:"see",write:"right",here:"hear",
+  know:"no",bye:"by",buy:"by",weak:"week",our:"hour",meat:"meet",piece:"peace",
+  plane:"plain",reign:"rain",sun:"son",where:"wear",witch:"which",hole:"whole",
+  flower:"flour",pear:"pair",cell:"sell",male:"mail",tale:"tail",weight:"wait",
+  red:"read",led:"lead",aloud:"allowed",brake:"break",capitol:"capital",site:"cite",
+  sight:"cite",deer:"dear",dye:"die",fare:"fair",great:"grate",heel:"heal",
+  idol:"idle",night:"knight",lone:"loan",mane:"main",pane:"pain",prey:"pray",
+  principle:"principal",prophet:"profit",roll:"role",seen:"scene",so:"sew",
+  soul:"sole",sum:"some",stationery:"stationary",steel:"steal",sweet:"suite",
+  vein:"vain",waste:"waist",weigh:"way",would:"wood"
+};
+function canonicalTokens(s){
+  const raw=String(s||"").toLowerCase().replace(/[’]/g,"'").replace(/[^a-z' ]/g," ").split(/\s+/).filter(Boolean);
+  const tokens=[],origin=[];
+  raw.forEach((w,idx)=>{
+    const expanded=CONTRACTION_MAP[w]||[w.replace(/^'+|'+$/g,"")];
+    expanded.forEach(x=>{
+      const y=HOMOPHONE_MAP[x]||x;
+      if(y){tokens.push(y);origin.push(idx);}
+    });
+  });
+  return{tokens,origin,rawCount:raw.length};
+}
+function normWords(s){return canonicalTokens(s).tokens;}
+function levenshtein(a,b){
+  const m=a.length,n=b.length;if(!m)return n;if(!n)return m;
+  let prev=Array.from({length:n+1},(_,j)=>j);
+  for(let i=1;i<=m;i++){const cur=[i];
+    for(let j=1;j<=n;j++){cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));}
+    prev=cur;}
+  return prev[n];
+}
+function wordSimilarity(a,b){
+  if(a===b)return 1;
+  if(!a||!b)return 0;
+  const sim=1-levenshtein(a,b)/Math.max(a.length,b.length);
+  // Very short words are too easy to over-credit by edit distance alone.
+  if(Math.max(a.length,b.length)<=3)return sim>=0.67?sim*0.75:0;
+  return sim>=0.5?sim:0;
+}
+function scoreText(target,heard){
+  const T=canonicalTokens(target),H=canonicalTokens(heard);
+  const tw=T.tokens,hw=H.tokens;
+  const marks=new Array(T.rawCount).fill(0);
+  if(!tw.length||!hw.length)return{score:0,marks};
+  const m=tw.length,n=hw.length;
+  const dp=Array.from({length:m+1},()=>new Array(n+1).fill(0));
+  const choice=Array.from({length:m+1},()=>new Array(n+1).fill(""));
+  for(let i=1;i<=m;i++){dp[i][0]=0;choice[i][0]="up";}
+  for(let j=1;j<=n;j++){dp[0][j]=0;choice[0][j]="left";}
+  for(let i=1;i<=m;i++)for(let j=1;j<=n;j++){
+    const sim=wordSimilarity(tw[i-1],hw[j-1]);
+    const diag=dp[i-1][j-1]+sim,up=dp[i-1][j],left=dp[i][j-1];
+    if(diag>=up&&diag>=left){dp[i][j]=diag;choice[i][j]="diag";}
+    else if(up>=left){dp[i][j]=up;choice[i][j]="up";}
+    else{dp[i][j]=left;choice[i][j]="left";}
+  }
+  const tokenScores=new Array(m).fill(0);
+  let i=m,j=n;
+  while(i>0||j>0){
+    const c=choice[i][j];
+    if(i>0&&j>0&&c==="diag"){tokenScores[i-1]=wordSimilarity(tw[i-1],hw[j-1]);i--;j--;}
+    else if(i>0&&(j===0||c==="up"))i--;
+    else if(j>0)j--;
+    else break;
+  }
+  const sums=new Array(T.rawCount).fill(0),counts=new Array(T.rawCount).fill(0);
+  tokenScores.forEach((v,idx)=>{const o=T.origin[idx];sums[o]+=v;counts[o]++;});
+  for(let k=0;k<T.rawCount;k++)marks[k]=counts[k]?sums[k]/counts[k]:0;
+  const score=Math.max(0,Math.min(100,Math.round(100*dp[m][n]/Math.max(m,n))));
+  return{score,marks};
+}
+function bestOfCandidates(target,cands){
+  let best={score:-1,marks:[],heard:""};
+  (cands&&cands.length?cands:[""]).forEach(c=>{
+    const r=scoreText(target,c);
+    if(r.score>best.score)best={score:r.score,marks:r.marks,heard:c};
+  });
+  return best;
+}
+function highlightedTarget(target,marks){
+  const words=String(target).split(/\s+/);
+  return words.map((w,i)=>{
+    const v=typeof marks[i]==="number"?marks[i]:(marks[i]?1:0);
+    const cls=v>=0.85?"good":(v>=0.45?"partial":"bad");
+    return '<span class="'+cls+'">'+esc(w)+"</span>";
+  }).join(" ");
+}
+</script>
+<script>
+"use strict";
+/* ===== Mouth shape profiles: [min,max] for open / width / aspect =====
+   open  = inner-lip distance / face height
+   width = mouth-corner distance / face width
+   aspect= outer-lip width / outer-lip height (high=flat&wide, low=round) */
+const MOUTH_PROFILES={
+"iː":{open:[.01,.055],width:[.42,.58],aspect:[3.5,10],note:"입꼬리를 옆으로 당겨 넓고 납작하게"},
+"ɪ":{open:[.02,.065],width:[.38,.52],aspect:[2.8,8],note:"힘을 빼고 살짝 벌려 짧게"},
+"e":{open:[.04,.095],width:[.38,.52],aspect:[2.2,5.5],note:"중간만큼 벌리고 입술은 평평하게"},
+"æ":{open:[.08,.17],width:[.38,.55],aspect:[1.4,3.2],note:"턱을 떨어뜨려 크게 벌리기"},
+"ɑː":{open:[.09,.18],width:[.34,.5],aspect:[1.2,2.8],note:"크게 벌리되 둥글게 하지 않기"},
+"ɒ":{open:[.06,.13],width:[.32,.46],aspect:[1.3,3],note:"벌리고 살짝 둥글게, 짧게"},
+"ɔː":{open:[.05,.12],width:[.3,.44],aspect:[1.2,2.8],note:"입술을 둥글게 오므려 벌리기"},
+"ʊ":{open:[.03,.075],width:[.3,.44],aspect:[1.6,3.8],note:"살짝 둥글게, 짧게"},
+"uː":{open:[.02,.065],width:[.25,.4],aspect:[1.1,2.8],note:"작고 둥글게 앞으로 내밀기"},
+"ʌ":{open:[.05,.105],width:[.36,.5],aspect:[2,5],note:"중간만큼 벌리고 힘 빼기"},
+"ɜː":{open:[.04,.095],width:[.36,.5],aspect:[2,5],note:"중간만큼 벌리기 (혀는 가운데)"},
+"ə":{open:[.015,.06],width:[.36,.5],aspect:[2.5,7],note:"살짝 벌리고 힘 완전히 빼기"},
+"eɪ":{open:[.03,.09],width:[.38,.54],aspect:[2.4,6],note:"벌렸다가 살짝 좁히며 이동"},
+"aɪ":{open:[.05,.14],width:[.36,.54],aspect:[1.6,4],note:"크게 벌렸다가 좁히기"},
+"ɔɪ":{open:[.04,.11],width:[.3,.48],aspect:[1.4,3.4],note:"둥글게 시작했다가 옆으로"},
+"aʊ":{open:[.05,.14],width:[.3,.5],aspect:[1.4,3.6],note:"크게 벌렸다가 둥글게 오므리기"},
+"əʊ":{open:[.03,.09],width:[.3,.46],aspect:[1.5,3.6],note:"입술이 둥글어지며 이동"},
+"ɪə":{open:[.02,.07],width:[.36,.52],aspect:[2.4,6],note:"살짝 벌려 약하게 끝내기"},
+"eə":{open:[.035,.09],width:[.36,.52],aspect:[2.2,5.5],note:"벌렸다가 약하게 끝내기"},
+"ʊə":{open:[.025,.075],width:[.3,.46],aspect:[1.6,4],note:"둥글게 시작했다가 힘 빼기"},
+"p":{open:[0,.03],width:[.36,.52],aspect:[4,14],note:"두 입술을 붙였다가 터뜨리기"},
+"b":{open:[0,.03],width:[.36,.52],aspect:[4,14],note:"두 입술을 붙이고 목 울리기"},
+"t":{open:[.005,.055],width:[.36,.52],aspect:[3,9],note:"혀끝을 잇몸에 붙이기 (입은 살짝)"},
+"d":{open:[.005,.055],width:[.36,.52],aspect:[3,9],note:"혀끝을 잇몸에 붙이고 목 울리기"},
+"k":{open:[.03,.1],width:[.34,.5],aspect:[2,5.5],note:"입을 벌리고 혀 뒤쪽으로 막기"},
+"ɡ":{open:[.03,.1],width:[.34,.5],aspect:[2,5.5],note:"입을 벌리고 혀 뒤쪽으로 막아 목 울리기"},
+"tʃ":{open:[.025,.08],width:[.3,.45],aspect:[1.5,3.8],note:"입술을 앞으로 둥글게 내밀기"},
+"dʒ":{open:[.025,.08],width:[.3,.45],aspect:[1.5,3.8],note:"입술을 앞으로 둥글게, 목 울리기"},
+"f":{open:[.002,.045],width:[.36,.52],aspect:[3,10],note:"윗니로 아랫입술을 살짝 물기 (아랫입술 올리기)"},
+"v":{open:[.002,.045],width:[.36,.52],aspect:[3,10],note:"윗니로 아랫입술을 물고 목 울리기"},
+"θ":{open:[.018,.07],width:[.36,.52],aspect:[2.5,7],note:"혀끝을 이 사이에 살짝 내밀기 (거울로 확인)"},
+"ð":{open:[.018,.07],width:[.36,.52],aspect:[2.5,7],note:"혀끝을 이 사이에 내밀고 목 울리기"},
+"s":{open:[.005,.045],width:[.38,.54],aspect:[3.5,10],note:"이를 거의 붙이고 좁은 틈으로 바람 내기"},
+"z":{open:[.005,.045],width:[.38,.54],aspect:[3.5,10],note:"이를 거의 붙이고 목 울리기"},
+"ʃ":{open:[.03,.085],width:[.3,.45],aspect:[1.5,3.8],note:"입술을 앞으로 둥글게 내밀기"},
+"ʒ":{open:[.03,.085],width:[.3,.45],aspect:[1.5,3.8],note:"입술을 앞으로 둥글게, 목 울리기"},
+"h":{open:[.03,.1],width:[.34,.5],aspect:[2,5.5],note:"다음 모음 모양으로 입 준비하기"},
+"m":{open:[0,.025],width:[.36,.52],aspect:[4,14],note:"두 입술을 붙이고 코로 소리 내기"},
+"n":{open:[.005,.055],width:[.36,.52],aspect:[3,9],note:"혀끝을 잇몸에 붙이고 코로 소리 내기"},
+"ŋ":{open:[.03,.1],width:[.34,.5],aspect:[2,5.5],note:"입을 벌린 채 혀 뒤쪽으로 막고 코로 소리 내기"},
+"l":{open:[.01,.07],width:[.36,.52],aspect:[2.5,7],note:"혀끝을 잇몸에 붙이기"},
+"r":{open:[.025,.08],width:[.3,.45],aspect:[1.6,4],note:"입술 살짝 둥글게, 혀끝은 닿지 않게 말기"},
+"w":{open:[.015,.06],width:[.24,.38],aspect:[1,2.6],note:"입술을 작게 둥글게 오므리기"},
+"j":{open:[.008,.05],width:[.4,.56],aspect:[3.2,9],note:"입꼬리를 옆으로 당겨 빠르게 스치기"}
+};
+function profileForSymbol(sym){return MOUTH_PROFILES[sym]||null;}
+/* guess a profile for a word/phrase from its first strong vowel letter (approx.) */
+function profileForText(text){
+  const s=String(text).toLowerCase();
+  if(/^(th)/.test(s))return MOUTH_PROFILES["θ"];
+  if(/^[fv]/.test(s))return MOUTH_PROFILES[s[0]];
+  if(/^w/.test(s))return MOUTH_PROFILES["w"];
+  if(/^(sh|ch|j)/.test(s))return MOUTH_PROFILES["ʃ"];
+  const m=s.match(/ee|ea|e|a|o|u|i|y/);
+  if(!m)return MOUTH_PROFILES["ə"];
+  const map={ee:"iː",ea:"iː",e:"e",a:"æ",o:"əʊ",u:"ʌ",i:"ɪ",y:"aɪ"};
+  return MOUTH_PROFILES[map[m[0]]||"ə"];
+}
+function rangeScore(v,range){
+  if(v>=range[0]&&v<=range[1])return 100;
+  const span=Math.max(range[1]-range[0],1e-6);
+  const d=v<range[0]?range[0]-v:v-range[1];
+  return Math.max(0,Math.round(100-160*(d/span)));
+}
+function mouthSampleScore(m,p){
+  if(!m||!p)return 0;
+  return Math.round((rangeScore(m.open,p.open)+rangeScore(m.width,p.width)+rangeScore(m.aspect,p.aspect))/3);
+}
+function mouthFeedback(m,p){
+  if(!m)return "얼굴이 보이게 카메라를 맞춰 주세요.";
+  const dev=[];
+  const rel=(v,r)=>v<r[0]?(r[0]-v)/Math.max(r[1]-r[0],1e-6):v>r[1]?(v-r[1])/Math.max(r[1]-r[0],1e-6):0;
+  if(m.open<p.open[0])dev.push([rel(m.open,p.open),"입을 조금 더 크게 벌려요"]);
+  if(m.open>p.open[1])dev.push([rel(m.open,p.open),"입을 조금 덜 벌려요"]);
+  if(m.width<p.width[0])dev.push([rel(m.width,p.width),"입꼬리를 옆으로 더 당겨요"]);
+  if(m.width>p.width[1])dev.push([rel(m.width,p.width),"입술을 더 둥글게 오므려요"]);
+  if(m.aspect<p.aspect[0])dev.push([rel(m.aspect,p.aspect),"입을 옆으로 더 넓게 펴요"]);
+  if(m.aspect>p.aspect[1])dev.push([rel(m.aspect,p.aspect),"입술을 앞으로 둥글게 내밀어요"]);
+  if(!dev.length)return "좋아요! 목표 입모양 범위 안에 있어요.";
+  dev.sort((a,b)=>b[0]-a[0]);
+  return dev[0][1];
+}
+</script>
+<script>
+"use strict";
+/* ===== Camera mouth analysis (MediaPipe Face Landmarker via CDN) ===== */
+const MP_VERSION="0.10.14";
+let mouth={stream:null,landmarker:null,raf:0,video:null,canvas:null,profile:null,samples:[],collecting:false,last:null,running:false,loading:false,failed:false};
+const LIP_OUTER=[61,185,40,39,37,0,267,269,270,409,291,375,321,405,314,17,84,181,91,146,61];
+function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y);}
+function metricsFromLandmarks(lm){
+  const faceW=dist(lm[234],lm[454]),faceH=dist(lm[10],lm[152]);
+  if(!faceW||!faceH)return null;
+  const open=dist(lm[13],lm[14])/faceH;
+  const width=dist(lm[61],lm[291])/faceW;
+  const outerH=Math.max(dist(lm[0],lm[17]),1e-6);
+  const aspect=dist(lm[61],lm[291])/outerH;
+  // approx: lower lip raised toward upper teeth (f/v) - lower inner lip close to upper inner lip
+  const lipUp=1-Math.min(1,dist(lm[14],lm[152])/Math.max(dist(lm[13],lm[152]),1e-6));
+  return{open,width,aspect,lipUp,lm};
+}
+async function loadLandmarker(){
+  if(mouth.landmarker)return mouth.landmarker;
+  const vision=await import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@"+MP_VERSION+"/vision_bundle.mjs");
+  const fileset=await vision.FilesetResolver.forVisionTasks(
+    "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@"+MP_VERSION+"/wasm");
+  mouth.landmarker=await vision.FaceLandmarker.createFromOptions(fileset,{
+    baseOptions:{modelAssetPath:"https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task"},
+    runningMode:"VIDEO",numFaces:1,
+    outputFaceBlendshapes:false,outputFacialTransformationMatrixes:false
+  });
+  return mouth.landmarker;
+}
+function mouthPanelHTML(id){
+  return '<div class="card" id="'+id+'">'
+   +'<h2>👄 입모양 분석 <span class="badge">카메라</span></h2>'
+   +'<div class="muted" data-mouth-note>목표 입모양: <b data-mouth-target></b></div>'
+   +'<div style="position:relative;margin-top:10px;border-radius:16px;overflow:hidden;background:#111;aspect-ratio:4/3">'
+   +'<video data-mouth-video playsinline muted style="width:100%;height:100%;object-fit:cover;transform:scaleX(-1)"></video>'
+   +'<canvas data-mouth-canvas style="position:absolute;inset:0;width:100%;height:100%"></canvas>'
+   +'<div data-mouth-status style="position:absolute;left:10px;right:10px;bottom:10px;background:rgba(0,0,0,.55);color:#fff;border-radius:10px;padding:8px 10px;font-size:13px">카메라를 켜면 입술 윤곽과 목표 가이드를 겹쳐 보여줘요.</div>'
+   +'</div>'
+   +'<div data-mouth-gauges style="margin-top:12px"></div>'
+   +'<div class="btnrow"><button class="btn primary" data-mouth-toggle>📷 입모양 카메라 켜기</button></div>'
+   +'<div class="small" style="margin-top:8px">혀는 입안에 있어 카메라로 직접 볼 수 없어요. 혀 위치는 아래 단면도와 거울(카메라 미리보기)로 확인하고, 혀끝이 밖으로 나오는 /θ·ð/는 입 벌림으로 근사 측정해요. 혀 위치가 만든 소리 결과는 음성인식 점수로 간접 확인합니다. 영상은 기기 안에서만 분석하고 저장·전송하지 않아요.</div>'
+   +'</div>';
+}
+function gaugeHTML(label,val,range,fmt){
+  const ok=val!=null&&val>=range[0]&&val<=range[1];
+  const pct=val==null?0:Math.max(2,Math.min(100,100*val/(range[1]*1.6)));
+  const lo=100*range[0]/(range[1]*1.6),hi=100*range[1]/(range[1]*1.6);
+  return '<div style="margin-top:8px"><div style="display:flex;justify-content:space-between;font-size:13px">'
+   +'<span>'+label+'</span><b style="color:'+(ok?"#03b26c":"#f59e0b")+'">'+(val==null?"—":fmt(val))+(ok?" ✓":"")+'</b></div>'
+   +'<div style="position:relative;height:10px;background:#e5e8eb;border-radius:999px;margin-top:4px">'
+   +'<div style="position:absolute;left:'+lo+'%;width:'+(hi-lo)+'%;top:0;bottom:0;background:#b9e6cd;border-radius:999px"></div>'
+   +'<div style="position:absolute;left:0;width:'+pct+'%;top:0;bottom:0;background:'+(ok?"#03b26c":"#3182f6")+';border-radius:999px"></div>'
+   +'</div></div>';
+}
+function renderGauges(root){
+  const g=root.querySelector("[data-mouth-gauges]");if(!g||!mouth.profile)return;
+  const m=mouth.last,p=mouth.profile;
+  g.innerHTML=gaugeHTML("입 벌림",m?m.open:null,p.open,v=>v.toFixed(3))
+    +gaugeHTML("입 너비 (입꼬리)",m?m.width:null,p.width,v=>v.toFixed(2))
+    +gaugeHTML("둥글기 비율 (너비/높이)",m?m.aspect:null,p.aspect,v=>v.toFixed(1));
+}
+function drawOverlay(root){
+  const canvas=root.querySelector("[data-mouth-canvas]"),video=root.querySelector("[data-mouth-video]");
+  if(!canvas||!video||!video.videoWidth)return;
+  const w=canvas.clientWidth,h=canvas.clientHeight;
+  if(canvas.width!==w*2){canvas.width=w*2;canvas.height=h*2;}
+  const ctx=canvas.getContext("2d");ctx.clearRect(0,0,canvas.width,canvas.height);
+  const m=mouth.last;if(!m)return;
+  // cover-fit mapping
+  const vw=video.videoWidth,vh=video.videoHeight;
+  const scale=Math.max(w/vw,h/vh),dw=vw*scale,dh=vh*scale,ox=(w-dw)/2,oy=(h-dh)/2;
+  const px=pt=>[(ox+pt.x*dw)*2,(oy+pt.y*dh)*2]; // canvas is 2x; x mirrored below
+  ctx.save();ctx.translate(canvas.width,0);ctx.scale(-1,1);
+  // target guide ellipse around mouth
+  const lm=m.lm,c61=px(lm[61]),c291=px(lm[291]),top=px(lm[0]),bot=px(lm[17]);
+  const cx=(c61[0]+c291[0])/2,cy=(top[1]+bot[1])/2,mw=Math.abs(c291[0]-c61[0]);
+  const p=mouth.profile;
+  if(p){
+    const targetAspect=(p.aspect[0]+p.aspect[1])/2;
+    ctx.strokeStyle="rgba(3,178,108,.95)";ctx.lineWidth=4;ctx.setLineDash([12,8]);
+    ctx.beginPath();ctx.ellipse(cx,cy,mw/2,Math.max(10,(mw/targetAspect)/2),0,0,Math.PI*2);ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  // lip outline
+  ctx.strokeStyle="#3182f6";ctx.lineWidth=4;ctx.beginPath();
+  LIP_OUTER.forEach((idx,i)=>{const q=px(lm[idx]);if(i===0)ctx.moveTo(q[0],q[1]);else ctx.lineTo(q[0],q[1]);});
+  ctx.stroke();
+  ctx.restore();
+}
+async function startMouth(root,profile){
+  const status=root.querySelector("[data-mouth-status]");
+  const btn=root.querySelector("[data-mouth-toggle]");
+  mouth.profile=profile;mouth.failed=false;
+  const setStatus=s=>{if(status)status.textContent=s;};
+  try{
+    setStatus("카메라와 입모양 분석 모델을 불러오는 중… (처음 한 번은 인터넷 필요)");
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error("no-camera-api");
+    mouth.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false});
+    const video=root.querySelector("[data-mouth-video]");
+    video.srcObject=mouth.stream;await video.play();
+    mouth.video=video;
+    await loadLandmarker();
+    mouth.running=true;
+    if(btn)btn.textContent="📷 카메라 끄기";
+    let lastT=-1;
+    const loop=()=>{
+      if(!mouth.running)return;
+      if(video.readyState>=2&&video.currentTime!==lastT){
+        lastT=video.currentTime;
+        try{
+          const res=mouth.landmarker.detectForVideo(video,performance.now());
+          if(res&&res.faceLandmarks&&res.faceLandmarks.length){
+            mouth.last=metricsFromLandmarks(res.faceLandmarks[0]);
+            if(mouth.collecting&&mouth.last)mouth.samples.push(mouth.last);
+            setStatus(mouthFeedback(mouth.last,mouth.profile));
+          }else{mouth.last=null;setStatus("얼굴이 보이게 카메라를 맞춰 주세요.");}
+        }catch(e){/* keep looping */}
+        drawOverlay(root);renderGauges(root);
+      }
+      mouth.raf=requestAnimationFrame(loop);
+    };
+    loop();
+  }catch(e){
+    mouth.failed=true;mouth.running=false;
+    setStatus("입모양 분석을 켤 수 없어요 (카메라 권한 거부 또는 모델 로드 실패/오프라인). 듣기·녹음·음성인식 평가로 계속할 수 있어요.");
+    if(btn)btn.textContent="📷 입모양 카메라 다시 켜기";
+    stopMouthStream();
+  }
+}
+function stopMouthStream(){
+  mouth.running=false;
+  if(mouth.raf)cancelAnimationFrame(mouth.raf);
+  if(mouth.stream){mouth.stream.getTracks().forEach(tr=>tr.stop());mouth.stream=null;}
+}
+function stopMouth(){stopMouthStream();mouth.last=null;mouth.samples=[];mouth.collecting=false;}
+function bindMouthPanel(root,profile){
+  if(!root)return;
+  mouth.profile=profile;
+  const target=root.querySelector("[data-mouth-target]");
+  if(target)target.textContent=profile?profile.note:"";
+  renderGauges(root);
+  const btn=root.querySelector("[data-mouth-toggle]");
+  if(btn)btn.onclick=()=>{
+    if(mouth.running){stopMouth();btn.textContent="📷 입모양 카메라 켜기";
+      const st=root.querySelector("[data-mouth-status]");if(st)st.textContent="카메라를 껐어요.";renderGauges(root);}
+    else startMouth(root,profile);
+  };
+}
+function mouthCollectStart(){mouth.samples=[];mouth.collecting=!!mouth.running;}
+function mouthCollectStop(){
+  mouth.collecting=false;
+  if(!mouth.samples.length||!mouth.profile)return null;
+  const scores=mouth.samples.map(m=>mouthSampleScore(m,mouth.profile)).sort((a,b)=>b-a);
+  const top=scores.slice(0,Math.max(1,Math.ceil(scores.length*0.4)));
+  return Math.round(top.reduce((a,b)=>a+b,0)/top.length);
+}
+</script>
+<script>
+"use strict";
+/* ===== Follow-speak component: listen / STT score / mouth score / recording ===== */
+let sttHandler=null;
+window.__sttCb=function(status,payloadJson){
+  let payload={};try{payload=JSON.parse(payloadJson||"{}");}catch(e){}
+  if(sttHandler)sttHandler(status,payload);
+};
+function sttAvailable(){
+  return !!((window.AndroidSTT&&AndroidSTT.start)||window.webkitSpeechRecognition||window.SpeechRecognition);
+}
+const activeFollowStops=new Set();
+function stopActiveFollow(){Array.from(activeFollowStops).forEach(fn=>{try{fn();}catch(e){}});activeFollowStops.clear();}
+function followHTML(auto){
+  return '<div class="btnrow">'
+   +'<button class="btn" data-f="listen">'+t("listen")+'</button>'
+   +'<button class="btn" data-f="slow">'+t("slow")+'</button></div>'
+   +'<div class="btnrow"><button class="btn primary" data-f="follow">'+(auto?t("listenRepeat"):t("follow"))+'</button>'
+   +'<button class="btn" data-f="record">'+t("recordOnly")+'</button></div>'
+   +'<div data-f="status" class="muted" style="margin-top:8px"></div>'
+   +'<div data-f="result"></div>'
+   +'<div data-f="audio"></div>'
+   +'<div class="small" style="margin-top:8px">'+t("evalNote")+'</div>';
+}
+function bindFollow(root,opts){
+  // opts: {target, symbol, kind, id, getTarget(), getProfile(), autoFlow, onScored, onFlowComplete}
+  const q=s=>root.querySelector('[data-f="'+s+'"]');
+  const status=q("status"),result=q("result"),audioBox=q("audio");
+  const followBtn=q("follow"),recordBtn=q("record");
+  let recorder=null,chunks=[],audioUrl=null,recStream=null,webRec=null;
+  let phase="idle"; // idle | speaking | listening | retry-wait
+  let flowToken=0,attempt=0,timers=[];
+  const target=()=>opts.getTarget?opts.getTarget():opts.target;
+  const followLabel=()=>opts.autoFlow?t("listenRepeat"):t("follow");
+  function later(fn,ms){const id=setTimeout(fn,ms);timers.push(id);return id;}
+  function clearTimers(){timers.forEach(clearTimeout);timers=[];}
+  function setPhase(next){
+    phase=next;
+    followBtn.textContent=phase==="idle"?followLabel():t("stop");
+  }
+  q("listen").onclick=()=>{if(phase==="idle")speak(target(),1);};
+  q("slow").onclick=()=>{if(phase==="idle")speak(target(),0.6);};
+  function showAudio(){
+    if(!audioUrl){audioBox.innerHTML="";return;}
+    audioBox.innerHTML='<audio controls src="'+audioUrl+'"></audio>'
+     +'<div class="btnrow"><button class="btn" data-f="mine">'+t("playMine")+'</button>'
+     +'<button class="btn" data-f="alt">'+t("alternate")+'</button></div>';
+    audioBox.querySelector('[data-f="mine"]').onclick=()=>{const a=audioBox.querySelector("audio");if(a)a.play();};
+    audioBox.querySelector('[data-f="alt"]').onclick=()=>{
+      speak(target(),0.85);
+      const a=audioBox.querySelector("audio");
+      setTimeout(()=>{if(a){a.currentTime=0;a.play();}},Math.max(900,target().length*95));
+    };
+  }
+  let lastRecError="";
+  async function startRecording(){
+    chunks=[];lastRecError="";
+    try{
+      recStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+      let mime="";
+      for(const m of ["audio/mp4","audio/webm;codecs=opus","audio/webm","audio/ogg;codecs=opus"]){
+        if(window.MediaRecorder&&MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(m)){mime=m;break;}
+      }
+      recorder=mime?new MediaRecorder(recStream,{mimeType:mime}):new MediaRecorder(recStream);
+      recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
+      recorder.onstop=()=>{
+        if(recStream){recStream.getTracks().forEach(tr=>tr.stop());recStream=null;}
+        if(chunks.length){
+          if(audioUrl)URL.revokeObjectURL(audioUrl);
+          audioUrl=URL.createObjectURL(new Blob(chunks,{type:recorder.mimeType||"audio/webm"}));
+          showAudio();
+        }
+      };
+      recorder.start(250);
+    }catch(e){recorder=null;lastRecError=(e&&e.name)?e.name:String(e);}
+  }
+  function stopRecording(){try{if(recorder&&recorder.state!=="inactive")recorder.stop();}catch(e){}}
+  function stopStt(cancel){
+    if(window.AndroidSTT){
+      try{
+        if(cancel&&AndroidSTT.cancel)AndroidSTT.cancel();
+        else if(AndroidSTT.stop)AndroidSTT.stop();
+      }catch(e){}
+    }
+    if(webRec){try{webRec.abort?webRec.abort():webRec.stop();}catch(e){}webRec=null;}
+  }
+  function retryableError(code){
+    // 1 network timeout, 2 network, 3 audio, 5 client, 6 speech timeout,
+    // 7 no match, 8 recognizer busy. Permission/unavailable are not retried.
+    return [1,2,3,5,6,7,8].indexOf(code)>=0;
+  }
+  function finish(token,cands,errCode){
+    if(token!==flowToken||phase==="idle")return;
+    if(errCode!=null&&(!cands||!cands.length)&&attempt===0&&retryableError(errCode)){
+      attempt=1;setPhase("retry-wait");
+      status.innerHTML='<span class="rec-dot"></span>'+t("retrySay");
+      stopStt(true);
+      later(()=>beginListening(token,true),700);
+      return;
+    }
+    clearTimers();setPhase("idle");stopRecording();activeFollowStops.delete(stopFlow);
+    const mouthScore=mouthCollectStop();
+    if(errCode!=null&&(!cands||!cands.length)){
+      status.textContent=errCode===-1?t("errPerm"):t("errStt");
+      if(mouthScore!=null)showScores(null,mouthScore,"",[]);
+      if(opts.onFlowComplete)opts.onFlowComplete(false,errCode);
+      return;
+    }
+    const best=bestOfCandidates(target(),cands||[]);
+    status.textContent="";
+    showScores(best.score,mouthScore,best.heard,best.marks);
+    const total=mouthScore!=null?Math.round((best.score+mouthScore)/2):best.score;
+    recordScore(opts.kind||"practice",opts.id||target(),opts.symbol||null,total);
+    if(opts.onScored)opts.onScored(total,best.score,mouthScore);
+    if(opts.onFlowComplete)opts.onFlowComplete(true,null,total);
+  }
+  function showScores(soundScore,mouthScore,heard,marks){
+    let html="";
+    if(soundScore!=null){
+      html+='<div style="margin-top:10px"><div class="target">'+highlightedTarget(target(),marks)+'</div>'
+       +'<div class="muted">'+t("recognized")+': <b>'+esc(heard||"—")+'</b></div>'
+       +'<div style="display:flex;gap:18px;align-items:flex-end;margin-top:6px">'
+       +'<div><div class="small">소리 점수 (음성인식)</div><div class="score">'+soundScore+'</div></div>';
+      if(mouthScore!=null)html+='<div><div class="small">입모양 점수 (카메라)</div><div class="score" style="color:#03b26c">'+mouthScore+'</div></div>'
+       +'<div><div class="small">합산</div><div class="score" style="color:#191f28">'+Math.round((soundScore+mouthScore)/2)+'</div></div>';
+      html+='</div>';
+      if(soundScore<50)html+='<div class="muted">'+t("noResult")+'</div>';
+      html+='</div>';
+    }else if(mouthScore!=null){
+      html='<div style="margin-top:10px"><div class="small">입모양 점수 (카메라)</div><div class="score" style="color:#03b26c">'+mouthScore+'</div></div>';
+    }
+    result.innerHTML=html;
+  }
+  function beginListening(token,isRetry){
+    if(token!==flowToken||phase==="idle")return;
+    setPhase("listening");
+    if(!isRetry)mouthCollectStart();
+    status.innerHTML='<span class="rec-dot"></span>'+(isRetry?t("retrySay"):t("sayNow"));
+    // Mic is used by speech recognition during follow mode; audio recording
+    // runs in record-only mode (simultaneous capture yields silence/errors).
+    if(window.AndroidSTT&&AndroidSTT.start){
+      sttHandler=(st,payload)=>{
+        if(token!==flowToken)return;
+        if(st==="partial"&&payload.results&&payload.results.length)
+          status.innerHTML='<span class="rec-dot"></span>'+esc(payload.results[0]);
+        else if(st==="result")finish(token,payload.results||[],null);
+        else if(st==="error")finish(token,[],payload.code!=null?payload.code:0);
+      };
+      try{AndroidSTT.start(accentLang(),target());}
+      catch(e){
+        try{AndroidSTT.start(accentLang());}catch(e2){finish(token,[],0);return;}
+      }
+      later(()=>{if(token===flowToken&&phase==="listening")finish(token,[],6);},20000);
+    }else if(window.webkitSpeechRecognition||window.SpeechRecognition){
+      const SR=window.webkitSpeechRecognition||window.SpeechRecognition;
+      webRec=new SR();webRec.lang=accentLang();webRec.interimResults=true;webRec.maxAlternatives=5;
+      let finalCands=[],ended=false;
+      webRec.onresult=e=>{
+        if(token!==flowToken)return;
+        for(let i=e.resultIndex;i<e.results.length;i++){
+          if(e.results[i].isFinal){
+            finalCands=[];for(let j=0;j<e.results[i].length;j++)finalCands.push(e.results[i][j].transcript);
+          }else if(e.results[i][0])status.innerHTML='<span class="rec-dot"></span>'+esc(e.results[i][0].transcript);
+        }
+      };
+      webRec.onerror=e=>{
+        if(token!==flowToken||ended)return;ended=true;
+        finish(token,[],e.error==="not-allowed"||e.error==="service-not-allowed"?-1:7);
+      };
+      webRec.onend=()=>{
+        if(token!==flowToken||ended)return;ended=true;
+        finish(token,finalCands,finalCands.length?null:7);
+      };
+      try{webRec.start();}catch(e){finish(token,[],7);}
+      later(()=>{if(token===flowToken&&phase==="listening")finish(token,[],6);},20000);
+    }else{
+      clearTimers();setPhase("idle");mouthCollectStop();stopRecording();
+      status.textContent=t("sttNone");
+      if(opts.onFlowComplete)opts.onFlowComplete(false,-2);
+    }
+  }
+  function startFlow(auto){
+    if(phase!=="idle"){stopFlow();return;}
+    const token=++flowToken;
+    attempt=0;result.innerHTML="";
+    if(opts.getProfile)mouth.profile=opts.getProfile();
+    if(!auto){beginListening(token,false);return;}
+    setPhase("speaking");
+    status.textContent=t("modelPlaying");
+    let advanced=false;
+    const advance=()=>{
+      if(advanced||token!==flowToken||phase!=="speaking")return;
+      advanced=true;clearTimers();
+      later(()=>beginListening(token,false),180);
+    };
+    const rate=opts.rate||0.92;
+    speak(target(),rate,null,advance);
+    // Fallback if a native/web TTS completion callback never arrives.
+    later(advance,estimateSpeechMs(target(),rate));
+  }
+  function stopFlow(){
+    if(phase==="idle")return;
+    flowToken++;clearTimers();setPhase("idle");activeFollowStops.delete(stopFlow);
+    stopSpeak();stopStt(true);stopRecording();mouthCollectStop();
+    status.textContent=t("stopped");
+  }
+  recordBtn.onclick=async()=>{
+    if(phase!=="idle")return;
+    if(recorder&&recorder.state==="recording"){stopRecording();recordBtn.textContent=t("recordOnly");status.textContent=t("selfCheck");return;}
+    await startRecording();
+    if(recorder){recordBtn.textContent=t("stop");status.innerHTML='<span class="rec-dot"></span>'+t("listening");}
+    else status.textContent=t("errPerm")+(lastRecError?" ("+lastRecError+")":"");
+  };
+  followBtn.onclick=()=>startFlow(!!opts.autoFlow);
+  activeFollowStops.add(stopFlow);
+  return{
+    startAuto(){startFlow(true);},
+    start(){startFlow(!!opts.autoFlow);},
+    stop:stopFlow,
+    refresh(){
+      q("listen").textContent=t("listen");q("slow").textContent=t("slow");
+      if(phase==="idle")followBtn.textContent=followLabel();
+    }
+  };
+}
+</script>
+<script>
+"use strict";
+/* ===== Picture-first feedback: blue = target, red = mine =====
+   Overrides mouthPanelHTML / bindMouthPanel / startMouth from previous block. */
+const PHONEME_BY_SYM={};PHONEMES.forEach(p=>PHONEME_BY_SYM[p.s]=p);
+const _profileForSymbol=profileForSymbol;
+profileForSymbol=function(sym){
+  const base=_profileForSymbol(sym);if(!base)return null;
+  const ph=PHONEME_BY_SYM[sym]||{};
+  return Object.assign({},base,{sym:sym,tx:ph.x!=null?ph.x:.5,ty:ph.y!=null?ph.y:.5,place:ph.pl||null});
+};
+const _profileForText=profileForText;
+profileForText=function(text){
+  const base=_profileForText(text);
+  // find which symbol profile it matches to borrow tongue position
+  for(const s in MOUTH_PROFILES){if(MOUTH_PROFILES[s]===base)return profileForSymbol(s);}
+  return Object.assign({},base,{tx:.5,ty:.5,place:null});
+};
+function clamp01(v){return Math.max(0,Math.min(1,v));}
+function tonguePath(tx,ty,place,jawY){
+  // side view, facing left: front of mouth x~40, back x~160
+  let cx=70+tx*65, cy=82+ty*58;
+  let tipX=64,tipY=jawY-16;
+  if(place==="dental"){tipX=40;tipY=104;cx=95;cy=118;}
+  else if(place==="alveolar"){tipX=58;tipY=84;cx=100;cy=112;}
+  else if(place==="postalveolar"){tipX=76;tipY=82;cx=105;cy=110;}
+  else if(place==="palatal"){tipX=92;tipY=80;cx=112;cy=108;}
+  else if(place==="velar"){cx=138;cy=80;tipX=70;tipY=jawY-14;}
+  else if(place==="bilabial"||place==="labiodental"){cx=105;cy=122;}
+  return "M158,168 Q"+cx+","+cy+" "+tipX+","+tipY;
+}
+function sideDiagramSVG(p,m){
+  const openMid=p?(p.open[0]+p.open[1])/2:.05;
+  const aspectMid=p?(p.aspect[0]+p.aspect[1])/2:3;
+  const jawBlue=126+openMid*300;
+  const lipBlueX=aspectMid<2?26:aspectMid<3?32:38; // rounder = lips more forward
+  const jawRed=m?126+m.open*300:null;
+  const lipRedX=m?(m.aspect<2?26:m.aspect<3?32:38):null;
+  let red="";
+  if(m&&p){
+    const tyEst=clamp01((p.ty!=null?p.ty:.5)+(m.open-openMid)*2.0);
+    const txEst=clamp01((p.tx!=null?p.tx:.5)+(((p.width[0]+p.width[1])/2)-m.width)*0.8);
+    red='<path d="'+tonguePath(txEst,tyEst,p.place,jawRed)+'" fill="none" stroke="#f04452" stroke-width="5" stroke-linecap="round" stroke-dasharray="7 6" opacity=".9"/>'
+      +'<text x="118" y="192" font-size="11" fill="#f04452" font-weight="700">혀 추정</text>'
+      // red lips + jaw
+      +'<path d="M'+lipRedX+',100 Q44,112 '+(lipRedX+4)+','+(jawRed-14)+' Q70,'+(jawRed+16)+' 150,'+(jawRed+22)+'" fill="none" stroke="#f04452" stroke-width="5" stroke-linecap="round"/>'
+      +'<circle cx="'+lipRedX+'" cy="100" r="5" fill="#f04452"/>';
+  }
+  const blueTongue=p?tonguePath(p.tx!=null?p.tx:.5,p.ty!=null?p.ty:.5,p.place,jawBlue):"";
+  return '<svg viewBox="0 0 200 200" style="width:100%;display:block" role="img" aria-label="입 구조 그림">'
+   // head outline / palate / throat (neutral gray)
+   +'<path d="M40,58 Q95,38 150,58 Q172,70 170,120 L168,178" fill="none" stroke="#c9d1d9" stroke-width="4" stroke-linecap="round"/>'
+   +'<path d="M52,86 Q100,66 148,84" fill="none" stroke="#c9d1d9" stroke-width="4" stroke-linecap="round"/>' // palate
+   // teeth
+   +'<rect x="44" y="84" width="12" height="20" rx="3" fill="#eef1f4" stroke="#c9d1d9"/>'
+   +'<rect x="46" y="'+(jawBlue-24)+'" width="11" height="18" rx="3" fill="#eef1f4" stroke="#c9d1d9"/>'
+   // blue target tongue (solid) + lips/jaw
+   +(blueTongue?'<path d="'+blueTongue+'" fill="none" stroke="#3182f6" stroke-width="6" stroke-linecap="round"/>':'')
+   +'<path d="M'+lipBlueX+',100 Q44,112 '+(lipBlueX+4)+','+(jawBlue-14)+' Q70,'+(jawBlue+16)+' 150,'+(jawBlue+22)+'" fill="none" stroke="#3182f6" stroke-width="5" stroke-linecap="round"/>'
+   +'<circle cx="'+lipBlueX+'" cy="100" r="5" fill="#3182f6"/>'
+   +red
+   +'</svg>';
+}
+function lipShapePath(cx,cy,w,h){
+  const x1=cx-w/2,x2=cx+w/2;
+  return "M"+x1+","+cy
+    +" Q"+(cx-w*0.22)+","+(cy-h*0.85)+" "+cx+","+(cy-h*0.42)
+    +" Q"+(cx+w*0.22)+","+(cy-h*0.85)+" "+x2+","+cy
+    +" Q"+(cx+w*0.25)+","+(cy+h*0.95)+" "+cx+","+(cy+h*0.8)
+    +" Q"+(cx-w*0.25)+","+(cy+h*0.95)+" "+x1+","+cy+" Z";
+}
+function frontLipsSVG(p,m){
+  const widthMid=p?(p.width[0]+p.width[1])/2:.42;
+  const aspectMid=p?(p.aspect[0]+p.aspect[1])/2:3;
+  const bw=widthMid*320,bh=Math.max(14,bw/aspectMid);
+  let red="";
+  if(m&&m.lm){
+    const lm=m.lm,faceW=dist(lm[234],lm[454])||1;
+    const cx=(lm[61].x+lm[291].x)/2,cy=(lm[0].y+lm[17].y)/2,scale=320/faceW;
+    const pts=LIP_OUTER.map(i=>[100+(lm[i].x-cx)*scale,100+(lm[i].y-cy)*scale]);
+    red='<path d="M'+pts.map(q=>q[0].toFixed(1)+","+q[1].toFixed(1)).join(" L")+' Z" fill="rgba(240,68,82,.14)" stroke="#f04452" stroke-width="5" stroke-linejoin="round"/>';
+  }else if(m){
+    const rw=m.width*320,rh=Math.max(12,rw/Math.max(m.aspect,.5));
+    red='<path d="'+lipShapePath(100,100,rw,rh)+'" fill="rgba(240,68,82,.14)" stroke="#f04452" stroke-width="5"/>';
+  }else{
+    red='<text x="100" y="178" font-size="12" fill="#f04452" text-anchor="middle" font-weight="700">카메라를 켜면 내 입술이 빨강으로 겹쳐요</text>';
+  }
+  return '<svg viewBox="0 0 200 200" style="width:100%;display:block" role="img" aria-label="입술 그림">'
+   +'<path d="'+lipShapePath(100,100,bw,bh)+'" fill="rgba(49,130,246,.12)" stroke="#3182f6" stroke-width="5" stroke-linejoin="round"/>'
+   +red+'</svg>';
+}
+function drawDiagrams(root){
+  if(!root)return;
+  const side=root.querySelector("[data-diagram-side]"),front=root.querySelector("[data-diagram-front]");
+  if(side)side.innerHTML=sideDiagramSVG(mouth.profile,mouth.last);
+  if(front)front.innerHTML=frontLipsSVG(mouth.profile,mouth.last);
+}
+mouthPanelHTML=function(id){
+  return '<div class="card" id="'+id+'">'
+   +'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">'
+   +'<h2 style="margin:0">👄 입모양 그림</h2>'
+   +'<div style="font-size:12.5px;font-weight:700"><span style="color:#3182f6">● 파랑 = 정통 발음</span> &nbsp;<span style="color:#f04452">● 빨강 = 내 발음</span></div></div>'
+   +'<div class="muted" style="margin-top:4px">목표: <b data-mouth-target></b> · 빨간 모양을 파란 모양에 겹치도록 움직여 보세요.</div>'
+   +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">'
+   +'<div style="background:#f9fafb;border:1px solid #f2f4f6;border-radius:16px;padding:8px"><div style="font-weight:800;font-size:13px;text-align:center">입 구조 (옆모습)</div><div data-diagram-side></div></div>'
+   +'<div style="background:#f9fafb;border:1px solid #f2f4f6;border-radius:16px;padding:8px"><div style="font-weight:800;font-size:13px;text-align:center">입술 (정면)</div><div data-diagram-front></div></div>'
+   +'</div>'
+   +'<div style="position:relative;margin-top:10px;border-radius:16px;overflow:hidden;background:#111;aspect-ratio:16/9;max-height:240px">'
+   +'<video data-mouth-video playsinline muted style="width:100%;height:100%;object-fit:cover;transform:scaleX(-1)"></video>'
+   +'<canvas data-mouth-canvas style="position:absolute;inset:0;width:100%;height:100%"></canvas>'
+   +'<div data-mouth-status style="position:absolute;left:10px;right:10px;bottom:10px;background:rgba(0,0,0,.55);color:#fff;border-radius:10px;padding:7px 10px;font-size:12.5px">카메라를 켜면 내 입술·턱 벌림이 빨간 윤곽에 실시간으로 반영돼요.</div>'
+   +'</div>'
+   +'<div data-mouth-gauges style="margin-top:6px"></div>'
+   +'<div class="btnrow"><button class="btn primary" data-mouth-toggle>📷 입모양 카메라 켜기</button></div>'
+   +'<div class="small" style="margin-top:8px">혀는 입안에 있어 카메라로 직접 못 재요. 파란 실선이 정통 혀 위치, 빨간 점선은 턱 벌림·입술 측정으로 추정한 내 혀 위치예요. 영상은 기기 안에서만 분석하고 저장·전송하지 않아요.</div>'
+   +'</div>';
+};
+bindMouthPanel=function(root,profile){
+  if(!root)return;
+  mouth.profile=profile;mouth.root=root;
+  const target=root.querySelector("[data-mouth-target]");
+  if(target)target.textContent=profile?profile.note:"";
+  renderGauges(root);drawDiagrams(root);
+  const btn=root.querySelector("[data-mouth-toggle]");
+  if(btn)btn.onclick=()=>{
+    if(mouth.running){stopMouth();btn.textContent="📷 입모양 카메라 켜기";
+      const st=root.querySelector("[data-mouth-status]");if(st)st.textContent="카메라를 껐어요.";
+      renderGauges(root);drawDiagrams(root);}
+    else startMouth(root,profile);
+  };
+};
+startMouth=async function(root,profile){
+  const status=root.querySelector("[data-mouth-status]");
+  const btn=root.querySelector("[data-mouth-toggle]");
+  mouth.profile=profile;mouth.root=root;mouth.failed=false;
+  const setStatus=s=>{if(status)status.textContent=s;};
+  try{
+    setStatus("카메라와 입모양 분석 모델을 불러오는 중… (처음 한 번은 인터넷 필요)");
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error("no-camera-api");
+    mouth.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false});
+    const video=root.querySelector("[data-mouth-video]");
+    video.srcObject=mouth.stream;await video.play();
+    mouth.video=video;
+    await loadLandmarker();
+    mouth.running=true;
+    if(btn)btn.textContent="📷 카메라 끄기";
+    let lastT=-1,frame=0;
+    const loop=()=>{
+      if(!mouth.running)return;
+      if(video.readyState>=2&&video.currentTime!==lastT){
+        lastT=video.currentTime;frame++;
+        try{
+          const res=mouth.landmarker.detectForVideo(video,performance.now());
+          if(res&&res.faceLandmarks&&res.faceLandmarks.length){
+            mouth.last=metricsFromLandmarks(res.faceLandmarks[0]);
+            if(mouth.collecting&&mouth.last)mouth.samples.push(mouth.last);
+            if(frame%6===0)setStatus(mouthFeedback(mouth.last,mouth.profile));
+          }else{mouth.last=null;if(frame%6===0)setStatus("얼굴이 보이게 카메라를 맞춰 주세요.");}
+        }catch(e){}
+        drawOverlay(root);
+        if(frame%2===0){drawDiagrams(root);renderGauges(root);}
+      }
+      mouth.raf=requestAnimationFrame(loop);
+    };
+    loop();
+  }catch(e){
+    mouth.failed=true;mouth.running=false;
+    setStatus("입모양 분석을 켤 수 없어요 (카메라 권한 거부 또는 모델 로드 실패/오프라인). 파란 목표 그림을 보며 듣기·녹음·음성인식 평가로 계속할 수 있어요.");
+    if(btn)btn.textContent="📷 입모양 카메라 다시 켜기";
+    stopMouthStream();drawDiagrams(root);
+  }
+};
+</script>
+<script>
+"use strict";
+/* ===== Mouth video recording + zoom crop ===== */
+let mouthZoom=localStorage.getItem("epc_mouth_zoom")==="1";
+let mouthVideo={recorder:null,chunks:[],url:null};
+const _mouthPanelHTML=mouthPanelHTML;
+mouthPanelHTML=function(id){
+  let html=_mouthPanelHTML(id);
+  html=html.replace('<div class="btnrow"><button class="btn primary" data-mouth-toggle>',
+    '<div data-mouth-playback-box class="hidden" style="margin-top:10px">'
+    +'<div style="font-weight:800;font-size:13px;margin-bottom:6px">🎬 내 입 영상 (방금 발음)</div>'
+    +'<video data-mouth-playback controls playsinline style="width:100%;border-radius:14px;background:#111;transform:scaleX(-1)"></video>'
+    +'<div class="btnrow"><button class="btn" data-mouth-play-both>▶ 입 영상 + 내 녹음 같이 재생</button></div>'
+    +'<div class="small">입 영상은 이 기기 안에서만 재생돼요. 서버로 보내지 않고, 앱을 닫으면 사라져요. 소리는 아래 녹음 재생으로 함께 들을 수 있어요.</div></div>'
+    +'<div class="btnrow"><button class="btn" data-mouth-zoom></button><button class="btn primary" data-mouth-toggle>');
+  return html;
+};
+function applyMouthZoom(root){
+  const video=root.querySelector("[data-mouth-video]");
+  const canvas=root.querySelector("[data-mouth-canvas]");
+  const btn=root.querySelector("[data-mouth-zoom]");
+  if(video){
+    video.style.transform=mouthZoom?"scaleX(-1) scale(2.4)":"scaleX(-1)";
+    video.style.transformOrigin="50% 68%";
+  }
+  if(canvas)canvas.style.display=mouthZoom?"none":"";
+  if(btn)btn.textContent=mouthZoom?"🔍 입 확대 끄기 (전체 얼굴)":"🔍 입 부분만 확대해서 보기";
+}
+const _bindMouthPanel=bindMouthPanel;
+bindMouthPanel=function(root,profile){
+  _bindMouthPanel(root,profile);
+  applyMouthZoom(root);
+  const z=root.querySelector("[data-mouth-zoom]");
+  if(z)z.onclick=()=>{mouthZoom=!mouthZoom;localStorage.setItem("epc_mouth_zoom",mouthZoom?"1":"0");applyMouthZoom(root);};
+  const both=root.querySelector("[data-mouth-play-both]");
+  if(both)both.onclick=()=>{
+    const v=root.querySelector("[data-mouth-playback]");
+    const a=document.querySelector("main audio");
+    if(v){v.currentTime=0;v.play();}
+    if(a){a.currentTime=0;a.play();}
+  };
+  if(mouthVideo.url){
+    const box=root.querySelector("[data-mouth-playback-box]");
+    const v=root.querySelector("[data-mouth-playback]");
+    if(box&&v){box.classList.remove("hidden");v.src=mouthVideo.url;}
+  }
+};
+function startMouthVideoRecording(){
+  mouthVideo.chunks=[];
+  if(!mouth.running||!mouth.stream||typeof MediaRecorder==="undefined")return;
+  try{
+    const vs=mouth.stream.getVideoTracks();
+    if(!vs.length)return;
+    const stream=new MediaStream([vs[0].clone()]);
+    mouthVideo.recorder=new MediaRecorder(stream);
+    mouthVideo.recorder.ondataavailable=e=>{if(e.data&&e.data.size)mouthVideo.chunks.push(e.data);};
+    mouthVideo.recorder.onstop=()=>{
+      stream.getTracks().forEach(tr=>tr.stop());
+      if(mouthVideo.chunks.length){
+        if(mouthVideo.url)URL.revokeObjectURL(mouthVideo.url);
+        mouthVideo.url=URL.createObjectURL(new Blob(mouthVideo.chunks,{type:mouthVideo.recorder.mimeType||"video/webm"}));
+        if(mouth.root){
+          const box=mouth.root.querySelector("[data-mouth-playback-box]");
+          const v=mouth.root.querySelector("[data-mouth-playback]");
+          if(box&&v){box.classList.remove("hidden");v.src=mouthVideo.url;}
+        }
+      }
+    };
+    mouthVideo.recorder.start();
+  }catch(e){mouthVideo.recorder=null;}
+}
+function stopMouthVideoRecording(){
+  try{if(mouthVideo.recorder&&mouthVideo.recorder.state!=="inactive")mouthVideo.recorder.stop();}catch(e){}
+}
+const _mouthCollectStart=mouthCollectStart;
+mouthCollectStart=function(){_mouthCollectStart();startMouthVideoRecording();};
+const _mouthCollectStop=mouthCollectStop;
+mouthCollectStop=function(){const s=_mouthCollectStop();stopMouthVideoRecording();return s;};
+</script>
+<script>
+"use strict";
+/* ===== Views ===== */
+let currentTab="symbols";
+let symbolFilter="v";
+let stepCat="words",stepIndex=0;
+let stepWordLevel=localStorage.getItem("epc_word_level")||"all";
+let stepContinuous=localStorage.getItem("epc_continuous")==="1";
+let stepAutoPending=false;
+let trendDays=14,trendGroup="all";
+let pairIndex=0,pairAnswer=null,pairPicked=null;
+let shadowIndex=0,shadowSpeed=1;
+const STEP_DATA={words:STEP_WORDS,phrases:STEP_PHRASES,sentences:STEP_SENTENCES};
+function bestScore(kind,id){const r=loadRecords();return r.best?r.best[kind+":"+id]:undefined;}
+function renderChrome(){
+  $("#appTitle").textContent=t("title");$("#appSub").textContent=t("sub");$("#accentLabel").textContent=t("accent");
+  document.querySelectorAll("#langSeg button").forEach(b=>b.classList.toggle("on",b.dataset.lang===lang));
+  document.querySelectorAll("#accentSeg button").forEach(b=>b.classList.toggle("on",b.dataset.accent===accent));
+  const tabs=[["symbols","ə",t("tabSymbols")],["steps","🪜",t("tabSteps")],["accent","🌍",t("tabAccent")],["pairs","👂",t("tabPairs")],["records","📊",t("tabRecords")]];
+  $("#tabs").innerHTML=tabs.map(x=>'<button data-tab="'+x[0]+'" class="'+(currentTab===x[0]?"on":"")+'"><span class="ic">'+x[1]+"</span>"+esc(x[2])+"</button>").join("");
+  document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{currentTab=b.dataset.tab;render();});
+}
+function render(){
+  stopActiveFollow();stopMouth();stopSpeak();renderChrome();
+  if(currentTab==="symbols")renderSymbols();
+  else if(currentTab==="steps")renderSteps();
+  else if(currentTab==="accent")renderAccent();
+  else if(currentTab==="pairs")renderPairs();
+  else renderRecords();
+  window.scrollTo(0,0);
+}
+function renderSymbols(){
+  stopActiveFollow();
+  const r=loadRecords();
+  const groups=[["v",t("vowels")],["d",t("diphthongs")],["c",t("consonants")]];
+  let html='<div class="notice">👄 입모양 그림이 핵심이에요. 기호를 누르면 파란색 정통 입모양·혀 위치와, 카메라로 잰 내 입모양(빨강)을 겹쳐 볼 수 있어요.</div>'
+   +'<div class="chips">'+groups.map(g=>'<button class="chip '+(symbolFilter===g[0]?"on":"")+'" data-g="'+g[0]+'">'+g[1]+"</button>").join("")+"</div>"
+   +'<div class="muted" style="margin-bottom:10px">'+t("tapSymbol")+"</div><div class=\"grid\">";
+  PHONEMES.filter(p=>p.t===symbolFilter).forEach(p=>{
+    const b=r.bySymbol&&r.bySymbol[p.s];
+    const avg=b?Math.round(b.total/b.count):null;
+    html+='<button class="symbtn" data-sym="'+esc(p.s)+'"><div class="sym">/'+esc(p.s)+'/</div><div class="nm">'+esc(p.n)+'</div><div class="sc">'+(avg!=null?avg+"점":"")+"</div></button>";
+  });
+  html+="</div>";
+  $("#view").innerHTML=html;
+  document.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{symbolFilter=b.dataset.g;renderSymbols();});
+  document.querySelectorAll("[data-sym]").forEach(b=>b.onclick=()=>renderSymbolDetail(b.dataset.sym));
+}
+function symbolList(){ return PHONEMES.filter(x=>x.t===symbolFilter); }
+function symbolFlipHTML(sym){
+  const list=symbolList(), n=list.length, k=list.findIndex(x=>x.s===sym);
+  if(n<2||k<0) return "";
+  return '<div class="pgx" style="display:block"><div class="pgx-bar">'
+    +'<button data-sflip="-1"'+(k<=0?' disabled':'')+(k<=0?' data-dis="1"':'')+'>◀ '+L("이전","Prev")+'</button>'
+    +'<span class="pgx-idx">'+(k+1)+' / '+n+'</span>'
+    +'<button data-sflip="1"'+(k>=n-1?' disabled':'')+'>'+L("다음","Next")+' ▶</button>'
+    +'<button class="pgx-tog" id="symList">📋 '+L("목차","Contents")+'</button>'
+    +'</div></div>';
+}
+function L(ko,en){ return lang==="ko"?ko:en; }
+function flipSymbol(step){
+  const list=symbolList();
+  let k=list.findIndex(x=>x.s===curSymbol); if(k<0) k=0;
+  const j=Math.max(0,Math.min(list.length-1,k+step));
+  if(j===k) return;
+  renderSymbolDetail(list[j].s);
+  window.scrollTo(0,0);
+}
+let curSymbol=null;
+function renderSymbolDetail(sym){
+  stopActiveFollow();stopMouth();
+  curSymbol=sym;
+  const p=PHONEMES.find(x=>x.s===sym);if(!p)return;
+  const profile=profileForSymbol(sym);
+  let exIndex=0;
+  let html=symbolFlipHTML(sym)+'<button class="btn" id="backBtn">'+t("back")+'</button>'
+   +'<div class="card" style="margin-top:12px"><div class="bigipa">/'+esc(p.s)+'/</div>'
+   +'<div style="font-weight:800;font-size:17px;margin-top:4px">'+esc(p.n)+'</div>'
+   +'<div class="kv"><span>'+t("mouth")+'</span><span style="text-align:right;max-width:65%">'+esc(p.m)+"</span></div>"
+   +'<div class="kv"><span>'+t("voice")+'</span><b>'+esc(p.v)+"</b></div>"
+   +'<h3>'+t("tip")+'</h3><div class="muted">'+esc(p.tip)+"</div></div>"
+   +mouthPanelHTML("mouthPanel")
+   +'<div class="card"><h2>'+t("examples")+"</h2>"
+   +p.ex.map((e,i)=>'<div class="exrow"><div class="sp"><span class="w">'+esc(e[0])+'</span> <span class="ipa">/'+esc(e[1])+'/</span><div class="mean">'+esc(e[2])+'</div></div>'
+     +'<button class="iconbtn" data-ex-listen="'+i+'">🔊</button><button class="iconbtn" data-ex-pick="'+i+'">🎤</button></div>').join("")
+   +'<h3 style="margin-top:16px">따라 말할 단어: <span id="targetWord" style="color:#3182f6"></span></h3>'
+   +'<div id="followBox"></div></div>';
+  $("#view").innerHTML=html;
+  $("#backBtn").onclick=()=>{stopMouth();renderSymbols();};
+  document.querySelectorAll("[data-sflip]").forEach(b=>b.onclick=()=>flipSymbol(Number(b.dataset.sflip)));
+  const sl=$("#symList"); if(sl) sl.onclick=()=>{stopMouth();renderSymbols();};
+  bindMouthPanel($("#mouthPanel"),profile);
+  const setTarget=i=>{
+    exIndex=i;$("#targetWord").textContent=p.ex[i][0];
+  };
+  setTarget(0);
+  document.querySelectorAll("[data-ex-listen]").forEach(b=>b.onclick=()=>speak(p.ex[+b.dataset.exListen][0],0.85));
+  document.querySelectorAll("[data-ex-pick]").forEach(b=>b.onclick=()=>setTarget(+b.dataset.exPick));
+  $("#followBox").innerHTML=followHTML();
+  bindFollow($("#followBox"),{kind:"symbol",id:sym,symbol:sym,
+    getTarget:()=>p.ex[exIndex][0],getProfile:()=>profile});
+  window.scrollTo(0,0);
+}
+function stepItemsAndKind(){
+  if(stepCat==="words"&&stepWordLevel!=="all"){
+    const levelNo={middle:1,high:2,toeic:3}[stepWordLevel]||1;
+    return{
+      kind:"words-"+stepWordLevel,
+      items:(WORD_BOOKS[stepWordLevel]||[]).map(w=>[w[0],w[1],w[2],levelNo,w[3],w[4]])
+    };
+  }
+  return{kind:stepCat,items:STEP_DATA[stepCat]};
+}
+function triedCount(kind,items){
+  return items.filter(it=>bestScore(kind,it[0])!=null).length;
+}
+function stepCardHTML(items,kind,i,item){
+  const best=bestScore(kind,item[0]);
+  const levelName=(WORD_LEVELS.find(x=>x[0]===stepWordLevel)||[])[1]||"";
+  return '<div class="card" id="stepCard">'
+   +'<div style="display:flex;justify-content:space-between;align-items:center">'
+   +'<span class="badge">'+(stepCat==="words"&&stepWordLevel!=="all"?esc(levelName):t("level")+" "+item[3])+"</span>"
+   +(best!=null?'<span class="badge best">'+t("best")+" "+best+'</span>':"")+'</div>'
+   +'<div class="target" style="margin-top:12px">'+esc(item[0])+"</div>"
+   +'<div style="color:#3182f6;font-size:16px;margin-top:4px">/'+esc(item[1])+"/</div>"
+   +'<div class="muted" style="margin-top:4px">'+esc(item[2])+"</div>"
+   +(item[4]?'<div style="background:#f2f4f6;border-radius:14px;padding:12px;margin-top:12px">'
+      +'<div style="display:flex;gap:10px;align-items:flex-start"><div style="flex:1">'
+      +'<div style="font-weight:700">'+esc(item[4])+'</div>'
+      +'<div class="muted" style="margin-top:3px">'+esc(item[5]||"")+'</div></div>'
+      +'<button class="iconbtn" id="exampleListen">🔊 '+L("예문","X")+'</button></div></div>':"")
+   +'<div id="followBox" style="margin-top:8px"></div></div>';
+}
+function renderSteps(){
+  stopActiveFollow();stopMouth();
+  const cats=[["words",t("words")+" "+STEP_WORDS.length],["phrases",t("phrases")+" "+STEP_PHRASES.length],["sentences",t("sentences")+" "+STEP_SENTENCES.length]];
+  const picked=stepItemsAndKind(),items=picked.items,kind=picked.kind;
+  let levelChips="";
+  if(stepCat==="words"){
+    levelChips='<div class="chips">'+WORD_LEVELS.map(lv=>{
+      let total,tried;
+      if(lv[0]==="all"){total=STEP_WORDS.length;tried=triedCount("words",STEP_WORDS);}
+      else{total=WORD_BOOKS[lv[0]].length;tried=triedCount("words-"+lv[0],WORD_BOOKS[lv[0]]);}
+      return '<button class="chip '+(stepWordLevel===lv[0]?"on":"")+'" data-word-level="'+lv[0]+'">'
+        +esc(lv[1])+" "+total+" · "+tried+"/"+total+"</button>";
+    }).join("")+"</div>";
+  }
+  $("#view").innerHTML=goalCardHTML(true)
+   +'<div class="chips">'+cats.map(c=>'<button class="chip '+(stepCat===c[0]?"on":"")+'" data-cat="'+c[0]+'">'+c[1]+"</button>").join("")+"</div>"
+   +levelChips
+   +'<div style="display:flex;gap:18px;flex-wrap:wrap;margin:6px 0 12px">'
+   +'<label style="display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px">'
+   +'<input type="checkbox" id="continuousToggle" '+(stepContinuous?"checked":"")+' style="width:20px;height:20px"> 🔁 '+t("continuous")+'</label>'
+   +'<label style="display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px">'
+   +'<input type="checkbox" id="mouthToggle" '+(mouthOnSteps?"checked":"")+' style="width:20px;height:20px"> 👄 '+L("입모양 그림·카메라","Mouth & camera")+'</label></div>'
+   +'<div class="small" style="margin:-6px 0 10px">'+t("continuousDesc")+'</div>'
+   +'<div id="pgx-step"></div>'
+   +(mouthOnSteps?mouthPanelHTML("mouthPanel"):"");
+  PGX.mount("#pgx-step","epc-steps",{
+    count:items.length, unit:L("개",""),
+    indexTitle:"🪜 "+t("tabSteps")+L(" 목차"," contents"),
+    title:i=>esc(items[i][0]),
+    sub:i=>esc(items[i][2]),
+    item:i=>stepCardHTML(items,kind,i,items[i]),
+    after:host=>bindStepPage(host,items,kind),
+    onNav:i=>{stepIndex=i;stepAutoPending=stepContinuous;}
+  });
+  const reset=()=>{PGX.state("epc-steps").i=0;PGX.mode("epc-steps","index");PGX.refresh("epc-steps");};
+  document.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{
+    stepCat=b.dataset.cat;stepIndex=0;stepAutoPending=stepContinuous;renderSteps();
+  });
+  document.querySelectorAll("[data-word-level]").forEach(b=>b.onclick=()=>{
+    stepWordLevel=b.dataset.wordLevel;localStorage.setItem("epc_word_level",stepWordLevel);
+    stepIndex=0;stepAutoPending=stepContinuous;renderSteps();
+  });
+  $("#continuousToggle").onchange=e=>{
+    stepContinuous=e.target.checked;
+    localStorage.setItem("epc_continuous",stepContinuous?"1":"0");
+    stepAutoPending=stepContinuous;renderSteps();
+  };
+  $("#mouthToggle").onchange=e=>{
+    mouthOnSteps=e.target.checked;localStorage.setItem("epc_mouth_steps",mouthOnSteps?"1":"0");
+    stepAutoPending=false;renderSteps();
+  };
+}
+function bindStepPage(host,items,kind){
+  const st=PGX.state("epc-steps");
+  const i=Math.min(st.i,items.length-1), item=items[i];
+  stepIndex=i;
+  if(!item) return;
+  if(activeFollow){activeFollow.stop();activeFollow=null;}
+  const exBtn=host.querySelector("#exampleListen");
+  if(exBtn) exBtn.onclick=()=>speak(item[4],0.9);
+  const profile=profileForText(item[0]);
+  if(mouthOnSteps) bindMouthPanel($("#mouthPanel"),profile);
+  const box=host.querySelector("#followBox");
+  if(!box) return;
+  box.innerHTML=followHTML(true);
+  const flowKey=stepCat+"|"+stepWordLevel+"|"+i+"|"+item[0];
+  const controller=bindFollow(box,{
+    kind:kind,id:item[0],target:item[0],autoFlow:true,getProfile:()=>profile,
+    onScored:()=>{ const card=$("#goalCard"); if(card)card.outerHTML=goalCardHTML(true); },
+    onFlowComplete:(success,errCode)=>{
+      if(!stepContinuous||currentTab!=="steps")return;
+      if(!success&&errCode!==6&&errCode!==7)return;
+      setTimeout(()=>{
+        if(!stepContinuous||currentTab!=="steps")return;
+        const now=stepItemsAndKind();
+        const nowItem=now.items[PGX.state("epc-steps").i];
+        if(!nowItem||flowKey!==stepCat+"|"+stepWordLevel+"|"+PGX.state("epc-steps").i+"|"+nowItem[0])return;
+        if(PGX.state("epc-steps").i<now.items.length-1){ stepAutoPending=true; PGX.go("epc-steps",1); }
+      },1400);
+    }
+  });
+  if(stepAutoPending){ stepAutoPending=false; setTimeout(()=>{if(currentTab==="steps")controller.startAuto();},400); }
+}
+function accentCardHTML(c){
+  return '<div class="card"><h2>'+esc(c[0])+'</h2><div class="muted">'+esc(c[1])+"</div>"
+   +'<div class="exrow"><div class="sp"><span class="w">'+esc(c[2])+'</span><div class="mean">🇺🇸 /'+esc(c[3])+'/ · 🇬🇧 /'+esc(c[4])+"/</div></div>"
+   +'<button class="iconbtn" data-acc-us="'+esc(c[2])+'">🇺🇸</button><button class="iconbtn" data-acc-gb="'+esc(c[2])+'">🇬🇧</button></div></div>';
+}
+function renderAccent(){
+  stopActiveFollow();stopMouth();
+  let idx=0;
+  let html='<div class="card"><h2>'+t("accentTitle")+'</h2><div class="muted">'+t("accentDesc")+"</div></div>"
+   +'<div id="pgx-acc"></div>'
+   +'<div class="card"><h2>'+L("문장 번갈아 듣고 따라 말하기","Listen and repeat: sentences")+'</h2>'
+   +'<div class="target" id="accSentence"></div>'
+   +'<div class="btnrow"><button class="btn" id="accUS">'+t("listenUS")+'</button><button class="btn" id="accGB">'+t("listenUK")+"</button></div>"
+   +'<div class="small" style="margin-top:8px">'+t("followAccent")+" ("+(accent==="gb"?"🇬🇧 UK":"🇺🇸 US")+")</div>"
+   +'<div id="followBox"></div>'
+   +'<div class="btnrow"><button class="btn primary" id="accNext">'+t("next")+"</button></div></div>"
+   +mouthPanelHTML("mouthPanel");
+  $("#view").innerHTML=html;
+  PGX.mount("#pgx-acc","epc-accent",{
+    count:ACCENT_CARDS.length, unit:L("개",""),
+    indexTitle:"🌍 "+t("accentTitle")+L(" 목차"," contents"),
+    title:i=>esc(ACCENT_CARDS[i][0]),
+    sub:i=>esc(ACCENT_CARDS[i][2]),
+    item:i=>accentCardHTML(ACCENT_CARDS[i]),
+    after:host=>{
+      host.querySelectorAll("[data-acc-us]").forEach(b=>b.onclick=()=>speak(b.dataset.accUs,0.85,"en-US"));
+      host.querySelectorAll("[data-acc-gb]").forEach(b=>b.onclick=()=>speak(b.dataset.accGb,0.85,"en-GB"));
+    }
+  });
+  const setS=()=>{$("#accSentence").textContent=ACCENT_SENTENCES[idx];};
+  setS();
+  document.querySelectorAll("[data-acc-us]").forEach(b=>b.onclick=()=>speak(b.dataset.accUs,0.85,"en-US"));
+  document.querySelectorAll("[data-acc-gb]").forEach(b=>b.onclick=()=>speak(b.dataset.accGb,0.85,"en-GB"));
+  $("#accUS").onclick=()=>speak(ACCENT_SENTENCES[idx],0.9,"en-US");
+  $("#accGB").onclick=()=>speak(ACCENT_SENTENCES[idx],0.9,"en-GB");
+  $("#accNext").onclick=()=>{stopActiveFollow();idx=(idx+1)%ACCENT_SENTENCES.length;setS();bindMouthPanel($("#mouthPanel"),profileForText(ACCENT_SENTENCES[idx]));};
+  bindMouthPanel($("#mouthPanel"),profileForText(ACCENT_SENTENCES[idx]));
+  $("#followBox").innerHTML=followHTML();
+  bindFollow($("#followBox"),{kind:"accent",id:"sentence",getTarget:()=>ACCENT_SENTENCES[idx],
+    getProfile:()=>profileForText(ACCENT_SENTENCES[idx])});
+}
+function renderPairs(){
+  stopActiveFollow();stopMouth();
+  const pair=PAIRS[pairIndex%PAIRS.length];
+  let html='<div class="card"><h2>'+t("pairs")+' <span class="badge">'+esc(pair[6])+'</span></h2>'
+   +'<div class="muted">'+t("pairsDesc")+"</div>"
+   +'<div class="btnrow"><button class="btn primary" id="quizBtn">'+t("quizListen")+"</button></div>"
+   +'<div class="pairgrid" style="margin-top:12px">'
+   +[0,1].map(i=>{
+      const w=i===0?pair[0]:pair[3],ipa=i===0?pair[1]:pair[4],mean=i===0?pair[2]:pair[5];
+      let cls="pairbtn";
+      if(pairPicked!=null&&pairAnswer!=null)cls+=i===pairAnswer?" correct":(i===pairPicked?" wrong":"");
+      return '<button class="'+cls+'" data-pair="'+i+'">'+esc(w)+'<div class="small">/'+esc(ipa)+"/ · "+esc(mean)+"</div></button>";
+    }).join("")
+   +'</div><div id="quizMsg" class="muted" style="margin-top:10px"></div>'
+   +'<h3>'+t("sayWord")+': <span style="color:#3182f6" id="pairTarget">'+esc(pair[0])+"</span></h3>"
+   +'<div id="followBox"></div>'
+   +'<div class="btnrow"><button class="btn primary" id="pairNext">'+t("next")+"</button></div></div>"
+   +'<div class="card"><h2>'+t("shadowing")+'</h2><div class="muted">'+t("shadowDesc")+"</div>"
+   +'<div class="chips"><span class="small" style="align-self:center">'+t("speed")+"</span>"
+   +[0.7,1.0].map(s=>'<button class="chip '+(shadowSpeed===s?"on":"")+'" data-speed="'+s+'">'+s.toFixed(1)+"x</button>").join("")+"</div>"
+   +'<div class="target" id="shadowSentence"></div>'
+   +'<div id="shadowFollow"></div>'
+   +'<div class="btnrow"><button class="btn primary" id="shadowNext">'+t("next")+"</button></div></div>"
+   +mouthPanelHTML("mouthPanel");
+  $("#view").innerHTML=html;
+  let sayIdx=0;
+  const setSay=i=>{sayIdx=i;$("#pairTarget").textContent=i===0?pair[0]:pair[3];
+    bindMouthPanel($("#mouthPanel"),profileForText(i===0?pair[0]:pair[3]));};
+  $("#quizBtn").onclick=()=>{
+    pairAnswer=Math.random()<0.5?0:1;pairPicked=null;
+    speak(pairAnswer===0?pair[0]:pair[3],0.85);
+    $("#quizMsg").textContent="어느 단어를 들었나요?";
+    document.querySelectorAll("[data-pair]").forEach(b=>b.className="pairbtn");
+  };
+  document.querySelectorAll("[data-pair]").forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.pair;setSay(i);
+    if(pairAnswer==null){speak(i===0?pair[0]:pair[3],0.85);return;}
+    pairPicked=i;
+    $("#quizMsg").textContent=i===pairAnswer?t("quizRight"):t("quizWrong")+" "+(pairAnswer===0?pair[0]:pair[3]);
+    document.querySelectorAll("[data-pair]").forEach(x=>{
+      const xi=+x.dataset.pair;
+      x.className="pairbtn"+(xi===pairAnswer?" correct":(xi===pairPicked?" wrong":""));
+    });
+  });
+  $("#pairNext").onclick=()=>{pairIndex=(pairIndex+1)%PAIRS.length;pairAnswer=null;pairPicked=null;renderPairs();};
+  $("#followBox").innerHTML=followHTML();
+  bindFollow($("#followBox"),{kind:"pair",id:pair[0]+"-"+pair[3],
+    getTarget:()=>sayIdx===0?pair[0]:pair[3],getProfile:()=>profileForText(sayIdx===0?pair[0]:pair[3])});
+  const setShadow=()=>{$("#shadowSentence").textContent=SHADOW_SENTENCES[shadowIndex%SHADOW_SENTENCES.length];};
+  setShadow();
+  document.querySelectorAll("[data-speed]").forEach(b=>b.onclick=()=>{shadowSpeed=+b.dataset.speed;renderPairs();});
+  $("#shadowNext").onclick=()=>{shadowIndex=(shadowIndex+1)%SHADOW_SENTENCES.length;setShadow();};
+  $("#shadowFollow").innerHTML=followHTML();
+  const sf=$("#shadowFollow");
+  bindFollow(sf,{kind:"shadow",id:"shadow",
+    getTarget:()=>SHADOW_SENTENCES[shadowIndex%SHADOW_SENTENCES.length],
+    getProfile:()=>profileForText(SHADOW_SENTENCES[shadowIndex%SHADOW_SENTENCES.length])});
+  // shadow listen uses selected speed
+  const listenBtn=sf.querySelector('[data-f="listen"]');
+  if(listenBtn)listenBtn.onclick=()=>speak(SHADOW_SENTENCES[shadowIndex%SHADOW_SENTENCES.length],shadowSpeed);
+  bindMouthPanel($("#mouthPanel"),profileForText(pair[0]));
+}
+function trendSeries(days,group){
+  const r=loadRecords(),daily=r.daily||{},out=[];
+  for(let i=days-1;i>=0;i--){
+    const d=addDays(new Date(),-i),key=dateKey(d),day=daily[key];
+    let count=0,total=0,best=0;
+    if(day){
+      if(group==="all"){count=day.count||0;total=day.total||0;best=day.best||0;}
+      else{
+        const g=(day.groups||{})[group]||{};
+        count=g.count||0;total=g.total||0;best=g.best||0;
+      }
+    }
+    out.push({date:d,key,count,total,best,avg:count?total/count:null});
+  }
+  return out;
+}
+function trendGraphHTML(){
+  const data=trendSeries(trendDays,trendGroup);
+  const has=data.some(x=>x.count>0);
+  const groups=[["all","전체"],["words","단어"],["phrases","구"],["sentences","문장"],
+    ["middle","중학교"],["high","고등학교"],["toeic","토익"]];
+  let html='<div class="card"><h2>📈 변화 추이</h2>'
+   +'<div class="chips">'+[14,30].map(n=>'<button class="chip '+(trendDays===n?"on":"")+'" data-trend-days="'+n+'">최근 '+n+'일</button>').join("")+"</div>"
+   +'<div class="chips">'+groups.map(g=>'<button class="chip '+(trendGroup===g[0]?"on":"")+'" data-trend-group="'+g[0]+'">'+g[1]+"</button>").join("")+"</div>";
+  if(!has){
+    return html+'<div class="muted">아직 날짜별 기록이 없어요. 오늘 따라 말하기를 하면 연습 개수와 평균 점수가 여기에 쌓여요.</div></div>';
+  }
+  const W=640,H=270,L=42,R=18,T=18,B=38,plotW=W-L-R,plotH=H-T-B;
+  const maxCount=Math.max(1,...data.map(x=>x.count));
+  const x=i=>L+(data.length===1?plotW/2:plotW*i/(data.length-1));
+  const yScore=v=>T+plotH*(1-v/100);
+  const barW=Math.max(5,Math.min(22,plotW/data.length*0.58));
+  let svg='<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;display:block" role="img" aria-label="날짜별 평균 점수와 연습 개수 그래프">';
+  [0,25,50,75,100].forEach(v=>{
+    const y=yScore(v);
+    svg+='<line x1="'+L+'" y1="'+y+'" x2="'+(W-R)+'" y2="'+y+'" stroke="#e5e8eb" stroke-width="1"/>'
+      +'<text x="'+(L-7)+'" y="'+(y+4)+'" text-anchor="end" font-size="11" fill="#8b95a1">'+v+'</text>';
+  });
+  data.forEach((d,i)=>{
+    if(d.count>0){
+      const bh=plotH*d.count/maxCount;
+      svg+='<rect x="'+(x(i)-barW/2).toFixed(1)+'" y="'+(T+plotH-bh).toFixed(1)+'" width="'+barW.toFixed(1)+'" height="'+bh.toFixed(1)+'" rx="3" fill="#cfe4ff">'
+        +'<title>'+d.key+' · '+d.count+'개 · 평균 '+Math.round(d.avg)+'점 · 최고 '+d.best+'점</title></rect>';
+    }
+  });
+  const points=data.map((d,i)=>d.avg==null?null:[x(i),yScore(d.avg),d]).filter(Boolean);
+  if(points.length>1){
+    svg+='<polyline fill="none" stroke="#3182f6" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="'
+      +points.map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join(" ")+'"/>';
+  }
+  points.forEach(p=>{
+    svg+='<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="4" fill="#3182f6">'
+      +'<title>'+p[2].key+' · 평균 '+Math.round(p[2].avg)+'점 · '+p[2].count+'개</title></circle>';
+  });
+  const labelEvery=Math.max(1,Math.ceil(data.length/7));
+  data.forEach((d,i)=>{
+    if(i%labelEvery===0||i===data.length-1){
+      svg+='<text x="'+x(i).toFixed(1)+'" y="'+(H-12)+'" text-anchor="middle" font-size="11" fill="#8b95a1">'
+        +(d.date.getMonth()+1)+"/"+d.date.getDate()+"</text>";
+    }
+  });
+  svg+="</svg>";
+  const totalCount=data.reduce((a,d)=>a+d.count,0);
+  const totalScore=data.reduce((a,d)=>a+d.total,0);
+  const avg=totalCount?Math.round(totalScore/totalCount):0;
+  html+=svg
+   +'<div class="small" style="display:flex;gap:16px;flex-wrap:wrap"><span><span style="color:#3182f6">━</span> 일별 평균 점수</span>'
+   +'<span><span style="color:#9fc7ff">■</span> 일별 연습 개수</span>'
+   +'<span>기간 합계 '+totalCount+'개 · 평균 '+avg+'점</span></div></div>';
+  return html;
+}
+function bindTrendGraph(){
+  document.querySelectorAll("[data-trend-days]").forEach(b=>b.onclick=()=>{trendDays=+b.dataset.trendDays;renderRecords();});
+  document.querySelectorAll("[data-trend-group]").forEach(b=>b.onclick=()=>{trendGroup=b.dataset.trendGroup;renderRecords();});
+}
+function renderRecords(){
+  stopActiveFollow();stopMouth();
+  const r=loadRecords();
+  let html=goalCardHTML(false)+trendGraphHTML();
+  if(!r.count){
+    html+='<div class="card"><h2>'+t("records")+'</h2><div class="muted">'+t("noRecords")+"</div></div>";
+    $("#view").innerHTML=html;
+    bindGoalCard(renderRecords);bindTrendGraph();
+    return;
+  }
+  const avg=Math.round(r.total/r.count);
+  const weak=Object.keys(r.bySymbol||{}).map(s=>({s,avg:Math.round(r.bySymbol[s].total/r.bySymbol[s].count),n:r.bySymbol[s].count}))
+    .sort((a,b)=>a.avg-b.avg).slice(0,10);
+  const prog=Object.keys(STEP_DATA).map(cat=>{
+    const items=STEP_DATA[cat];
+    return{cat,tried:triedCount(cat,items),total:items.length};
+  });
+  const levelProg=["middle","high","toeic"].map(lv=>{
+    const items=WORD_BOOKS[lv];
+    return{cat:lv,tried:triedCount("words-"+lv,items),total:items.length};
+  });
+  const catName={words:t("words"),phrases:t("phrases"),sentences:t("sentences"),
+    middle:"중학교 수준",high:"고등학교 수준",toeic:"토익 수준"};
+  const progressRows=list=>list.map(p=>'<div style="margin-top:10px"><div style="display:flex;justify-content:space-between;font-size:14px"><span>'+catName[p.cat]+"</span><b>"+p.tried+" / "+p.total+'</b></div>'
+     +'<div class="progress" style="margin-top:5px"><i style="width:'+Math.round(100*p.tried/p.total)+'%"></i></div></div>').join("");
+  html+='<div class="card"><h2>'+t("records")+"</h2>"
+   +'<div class="kv"><span>'+t("practiceCount")+"</span><b>"+r.count+t("times")+"</b></div>"
+   +'<div class="kv"><span>'+t("avgScore")+"</span><b>"+avg+"</b></div></div>"
+   +'<div class="card"><h2>'+t("weak")+"</h2>"
+   +(weak.length?weak.map(w=>'<div class="kv"><span style="font-weight:800;color:#3182f6">/'+esc(w.s)+'/</span><span>'+w.avg+"점 · "+w.n+"회</span></div>").join("")
+     :'<div class="muted">'+t("noRecords")+"</div>")
+   +"</div>"
+   +'<div class="card"><h2>'+t("progress")+"</h2>"+progressRows(prog)
+   +'<h3>수준별 단어장</h3>'+progressRows(levelProg)
+   +"</div>"
+   +'<button class="btn danger" id="resetBtn" style="width:100%">'+t("reset")+"</button>";
+  $("#view").innerHTML=html;
+  bindGoalCard(renderRecords);bindTrendGraph();
+  $("#resetBtn").onclick=()=>{if(confirm(t("resetConfirm"))){localStorage.removeItem("epc_records");renderRecords();}};
+}
+/* ===== Init ===== */
+document.querySelectorAll("#langSeg button").forEach(b=>b.onclick=()=>{
+  lang=b.dataset.lang;localStorage.setItem("epc_lang",lang);render();});
+document.querySelectorAll("#accentSeg button").forEach(b=>b.onclick=()=>{
+  accent=b.dataset.accent;localStorage.setItem("epc_accent",accent);render();});
+render();
+</script>
+</body>
+</html>

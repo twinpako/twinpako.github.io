@@ -1,0 +1,3583 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="일본어 발음">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#6147b0">
+<link rel="apple-touch-icon" sizes="512x512" href="icon-512.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>일본어 발음 코치</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,"Noto Sans KR","Noto Sans JP",sans-serif;background:#fff;color:#191f28;padding-bottom:84px}
+header{position:sticky;top:0;background:#fff;z-index:10;padding:14px 16px 10px;border-bottom:1px solid #f2f4f6}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1{font-size:20px;margin:0;font-weight:800}
+.sub{color:#8b95a1;font-size:12px;margin-top:2px}
+.seg{display:flex;background:#f2f4f6;border-radius:10px;padding:3px}
+.seg button{border:0;background:transparent;padding:6px 10px;border-radius:8px;font-size:13px;font-weight:700;color:#6b7684;cursor:pointer}
+.seg button.on{background:#fff;color:#3182f6;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+main{padding:14px 16px;max-width:760px;margin:0 auto}
+.card{background:#f9fafb;border:1px solid #f2f4f6;border-radius:18px;padding:16px;margin-bottom:12px}
+.card h2{font-size:16px;margin:0 0 8px}
+.card h3{font-size:14px;margin:14px 0 6px}
+.muted{color:#6b7684;font-size:13px;line-height:1.55}
+.small{font-size:12px;color:#8b95a1;line-height:1.5}
+.btn{border:0;border-radius:12px;padding:11px 14px;font-size:14px;font-weight:700;cursor:pointer;background:#f2f4f6;color:#333d4b}
+.btn.primary{background:#3182f6;color:#fff}
+.btn:active{transform:scale(.98)}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btnrow .btn{flex:1;min-width:104px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
+.kanagrid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.symbtn{background:#fff;border:1px solid #e5e8eb;border-radius:14px;padding:10px 2px;text-align:center;cursor:pointer}
+.symbtn .sym{font-size:24px;font-weight:800;color:#191f28;line-height:1.15}
+.symbtn .nm{font-size:11px;color:#6b7684;margin-top:2px}
+.symbtn.empty{visibility:hidden}
+.symbtn.sel{border-color:#3182f6;background:#e8f3ff}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.chip{border:1px solid #e5e8eb;background:#fff;border-radius:999px;padding:7px 13px;font-size:13px;font-weight:700;color:#6b7684;cursor:pointer}
+.chip.on{background:#3182f6;border-color:#3182f6;color:#fff}
+.bigjp{font-size:46px;font-weight:800;line-height:1.15}
+.bigkanji{font-size:88px;font-weight:800;line-height:1.1;text-align:center}
+ruby rt{font-size:.42em;color:#3182f6;font-weight:700}
+.exrow{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #f2f4f6;border-radius:14px;padding:11px 12px;margin-top:8px}
+.exrow .w{font-size:18px;font-weight:800}
+.exrow .rd{color:#3182f6;font-size:14px}
+.exrow .mean{color:#6b7684;font-size:13px}
+.exrow .sp{flex:1}
+.iconbtn{border:0;background:#e8f3ff;color:#3182f6;border-radius:10px;padding:8px 10px;font-weight:800;cursor:pointer;font-size:13px;white-space:nowrap}
+.target{font-size:25px;font-weight:800;line-height:1.4;word-break:break-word}
+.target .bad{color:#f04452;text-decoration:underline wavy #f04452 2px}
+.target .good{color:#03b26c}
+.score{font-size:40px;font-weight:800;color:#3182f6}
+.progress{height:10px;background:#e5e8eb;border-radius:999px;overflow:hidden}
+.progress>i{display:block;height:100%;background:#3182f6;border-radius:999px}
+.notice{background:#fff8e6;border:1px solid #ffe4a3;color:#7a5b00;border-radius:14px;padding:11px 13px;font-size:12.5px;line-height:1.55;margin-bottom:12px}
+.rec-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#f04452;margin-right:6px;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.25}}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #e5e8eb;display:flex;z-index:20;padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs button{flex:1;border:0;background:none;padding:9px 2px 8px;font-size:11px;font-weight:700;color:#8b95a1;cursor:pointer}
+nav.tabs button .ic{display:block;font-size:20px;margin-bottom:2px}
+nav.tabs button.on{color:#3182f6}
+.listitem{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #f2f4f6;border-radius:14px;padding:12px;margin-top:8px;cursor:pointer;text-align:left;width:100%}
+.badge{display:inline-block;background:#e8f3ff;color:#3182f6;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:800}
+.badge.best{background:#e6f7ef;color:#03b26c}
+.badge.warn{background:#ffeef0;color:#d92d20}
+.readchip{display:inline-block;border-radius:10px;padding:6px 10px;font-size:17px;font-weight:800;margin:3px 4px 3px 0}
+.readchip.on{background:#e8f3ff;color:#1b64da;border:1px solid #b9d9ff}
+.readchip.kun{background:#fff1e6;color:#b25e09;border:1px solid #ffd9b3}
+audio{width:100%;margin-top:10px}
+.kv{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #f2f4f6;font-size:14px}
+.hidden{display:none!important}
+input.search{width:100%;border:1px solid #e5e8eb;border-radius:12px;padding:11px 13px;font-size:15px;margin-top:8px}
+select.goalnum{border:1px solid #e5e8eb;border-radius:10px;padding:7px 9px;font-size:14px;font-weight:700;background:#fff}
+.switchrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+</style>
+<style id="pgx-css">
+.pgx-root,.pgx{font-size:13px;color:var(--ink,var(--pgx-ink,#191919))}
+.pgx{min-width:0;max-width:100%;overflow-x:clip}
+.pgx{--pgx-line:var(--line,#e4e4e6);--pgx-ink:var(--ink,#191919);--pgx-sub:var(--sub,var(--ink2,#8a8a8e));--pgx-acc:var(--accent,var(--blue,#3182f6));--pgx-bg:var(--card,var(--bg2,#fff));--pgx-sunk:var(--sunk,var(--chip,var(--line2,#f5f6f8)))}
+.pgx-bar{display:flex;align-items:center;justify-content:center;gap:4px;height:30px;margin:3px 0 5px;font-size:11px;line-height:1;white-space:nowrap}
+.pgx-bar button{display:inline-flex;align-items:center;justify-content:center;height:25px;min-width:25px;padding:0 7px;border:1px solid var(--pgx-line);border-radius:7px;background:var(--pgx-bg);color:var(--pgx-ink);font-size:11px;font-weight:600;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pgx-bar button:active{transform:scale(.96)}
+.pgx-bar button[disabled]{opacity:.3}
+.pgx-bar .pgx-idx{color:var(--pgx-acc);border-color:transparent;background:transparent;padding:0 3px;font-weight:800;letter-spacing:.01em;font-variant-numeric:tabular-nums}
+.pgx-bar .pgx-tog{color:var(--pgx-sub);background:transparent;font-weight:600}
+.pgx-ihead{display:flex;align-items:baseline;gap:7px;font-size:12px;font-weight:800;padding:2px 2px 5px;color:var(--pgx-ink)}
+.pgx-ihead span{font-weight:500;font-size:10.5px;color:var(--pgx-sub)}
+.pgx-grp{font-size:10.5px;font-weight:800;letter-spacing:.05em;color:var(--pgx-acc);padding:9px 2px 3px;border-top:1px solid var(--pgx-line);margin-top:5px}
+.pgx-grp:first-child{border-top:0;margin-top:0;padding-top:2px}
+.pgx-row{display:flex;align-items:center;gap:7px;width:100%;text-align:left;padding:8px 6px;border:0;border-bottom:1px solid var(--pgx-line);background:transparent;color:var(--pgx-ink);font:inherit;font-size:12.5px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pgx-row:active{background:var(--pgx-sunk)}
+.pgx-row.on{background:var(--pgx-sunk)}
+.pgx-no{flex:none;min-width:20px;font-size:10px;font-variant-numeric:tabular-nums;color:var(--pgx-sub);font-weight:700;text-align:right}
+.pgx-t{flex:1;min-width:0;font-weight:600;line-height:1.32;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pgx-s{flex:none;font-size:10px;color:var(--pgx-sub);font-weight:600;max-width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pgx-ar{flex:none;color:var(--pgx-sub);font-size:12px}
+.pgx-empty{padding:26px 12px;text-align:center;color:var(--pgx-sub);font-size:12.5px}
+@media(min-width:600px){.pgx-rows{display:grid;grid-template-columns:1fr 1fr;column-gap:16px}.pgx-grp{grid-column:1/-1}}
+</style>
+<script>
+/*PGX1 — 목차 + 한 장씩 보기 공통 부품: 화면마다 "목차(index) → 한 장(card) / 전체 보기(all)" */
+var PGX=(function(){
+  "use strict";
+  var SPECS={},HOSTS={},ST={};
+  function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+  function state(k){ if(!ST[k]) ST[k]={i:0,mode:"index"}; return ST[k]; }
+  function cnt(k){ var s=SPECS[k]; return s?Math.max(0,s.count|0):0; }
+
+  function bar(k){
+    var s=state(k),n=cnt(k),atEnd=s.i>=n-1,atStart=s.i<=0;
+    return '<div class="pgx-bar">'
+      +'<button data-pgx="prev" title="이전 장" aria-label="이전"'+(atStart?' disabled':'')+'>◀ 이전</button>'
+      +'<button class="pgx-idx" data-pgx="index" title="목차 보기" aria-label="목차">'+Math.min(s.i+1,n)+' / '+n+'</button>'
+      +'<button data-pgx="next" title="다음 장" aria-label="다음"'+(atEnd?' disabled':'')+'>다음 ▶</button>'
+      +'<button class="pgx-tog" data-pgx="index" title="목차">📋 목차</button>'
+      +'<button class="pgx-tog" data-pgx="all">'+(s.mode==="all"?"한 장씩":"전체 보기")+'</button>'
+      +'</div>';
+  }
+  function indexHTML(k){
+    var sp=SPECS[k],s=state(k),n=cnt(k),out=[],last=null,i,g;
+    out.push('<div class="pgx-ihead">'+(sp.indexTitle||("전체 "+n+(sp.unit||"장")))+'<span>누르면 한 장씩 볼 수 있어요</span></div><div class="pgx-rows">');
+    for(i=0;i<n;i++){
+      g=sp.group?sp.group(i):null;
+      if(g&&g!==last){ out.push('<div class="pgx-grp">'+esc(g)+'</div>'); last=g; }
+      out.push('<button class="pgx-row'+(s.opened===i?" on":"")+'" data-pgx="open" data-i="'+i+'">'
+        +'<span class="pgx-no">'+(i+1)+'</span>'
+        +'<span class="pgx-t">'+(sp.title?sp.title(i):("항목 "+(i+1)))+'</span>'
+        +((sp.sub&&sp.sub(i))?'<span class="pgx-s">'+sp.sub(i)+'</span>':'')
+        +'<span class="pgx-ar">›</span></button>');
+    }
+    out.push('</div>');
+    return out.join('');
+  }
+  function allHTML(k){
+    var sp=SPECS[k],n=cnt(k),out=[],i;
+    if(sp.all) return sp.all();
+    for(i=0;i<n;i++) out.push(sp.item(i));
+    return out.join("");
+  }
+  function render(k){
+    var sp=SPECS[k],host=HOSTS[k],s=state(k),n=cnt(k);
+    if(!sp||!host) return;
+    if(n<=0){ host.innerHTML='<div class="pgx"><div class="pgx-empty">'+(sp.empty||"항목이 없습니다")+'</div></div>'; if(sp.after){try{sp.after(host);}catch(e){}} return; }
+    if(s.i>n-1) s.i=n-1; if(s.i<0) s.i=0;
+    if(s.mode==="index") host.innerHTML='<div class="pgx pgx-index">'+indexHTML(k)+'</div>';
+    else if(s.mode==="all") host.innerHTML='<div class="pgx">'+bar(k)+'<div class="pgx-body pgx-allbody">'+allHTML(k)+'</div></div>';
+    else host.innerHTML='<div class="pgx">'+bar(k)+'<div class="pgx-body" data-pgx-swipe>'+sp.item(s.i)+'</div>'+bar(k)+'</div>';
+    host.setAttribute("data-pgx-host",k);
+    if(sp.after){ try{ sp.after(host); }catch(e){ if(window.console) console.warn("pgx after:",e&&e.message); } }
+  }
+  function toTop(k){
+    var host=HOSTS[k]; if(!host) return;
+    try{
+      var r=host.getBoundingClientRect();
+      if(r.top<0||r.top>window.innerHeight*0.5) window.scrollBy(0,r.top-6);
+    }catch(e){}
+  }
+  function go(k,d){ var s=state(k); if(s.mode!=="card") s.mode="card"; s.opened=s.i; s.i=Math.max(0,Math.min(cnt(k)-1,s.i+d)); SPECS[k].onNav&&SPECS[k].onNav(s.i); render(k); toTop(k); }
+  function open(k,i){ var s=state(k); s.mode="card"; s.i=i; s.opened=i; SPECS[k].onNav&&SPECS[k].onNav(i); render(k); toTop(k); }
+  function mode(k,m){ var s=state(k); s.mode=m; SPECS[k].onChange&&SPECS[k].onChange(m); render(k); toTop(k); }
+
+  document.addEventListener("click",function(e){
+    var el=e.target.closest?e.target.closest("[data-pgx]"):null; if(!el) return;
+    var host=el.closest("[data-pgx-host]"); if(!host) return;
+    var k=host.getAttribute("data-pgx-host"), a=el.getAttribute("data-pgx");
+    if(a==="prev"){ go(k,-1); e.preventDefault(); }
+    else if(a==="next"){ go(k,1); e.preventDefault(); }
+    else if(a==="index"){ mode(k,"index"); e.preventDefault(); }
+    else if(a==="all"){ mode(k,state(k).mode==="all"?"card":"all"); e.preventDefault(); }
+    else if(a==="open"){ var ii=parseInt(el.getAttribute("data-i"),10)||0; if(SPECS[k].onOpen){ state(k).opened=ii; SPECS[k].onOpen(ii); render(k); } else open(k,ii); e.preventDefault(); }
+  },false);
+  document.addEventListener("keydown",function(e){
+    if(e.key!=="ArrowLeft"&&e.key!=="ArrowRight") return;
+    var k=null,i; for(i in ST){ if(ST[i].mode==="card"){ k=i; break; } }
+    if(!k) return; go(k,e.key==="ArrowLeft"?-1:1); e.preventDefault();
+  },false);
+  (function(){
+    var sx=0,sy=0,st=0,tgt=null;
+    document.addEventListener("touchstart",function(e){
+      if(!e.touches||e.touches.length!==1) return;
+      tgt=e.target.closest?e.target.closest("[data-pgx-swipe]"):null; if(!tgt) return;
+      sx=e.touches[0].clientX; sy=e.touches[0].clientY; st=Date.now();
+    },{passive:true});
+    document.addEventListener("touchend",function(e){
+      if(!tgt||!e.changedTouches||!e.changedTouches.length) return;
+      var dx=e.changedTouches[0].clientX-sx, dy=e.changedTouches[0].clientY-sy, dt=Date.now()-st;
+      var host=tgt.closest("[data-pgx-host]");
+      if(dt<800&&Math.abs(dx)>56&&Math.abs(dx)>Math.abs(dy)*1.6&&host){
+        go(host.getAttribute("data-pgx-host"),dx<0?1:-1);
+      }
+      tgt=null;
+    },{passive:true});
+  })();
+
+  return {
+    mount:function(host,key,spec){
+      var el=(typeof host==="string")?document.querySelector(host):host;
+      if(!el) return null;
+      HOSTS[key]=el; SPECS[key]=spec||{count:0};
+      var s=state(key);
+      if(spec.reset){ s.i=0; s.mode=spec.mode||"index"; s.opened=null; }
+      else if(spec.mode&&!s._init){ s.mode=spec.mode; }
+      s._init=1;
+      if(s.i>Math.max(0,(spec.count|0)-1)) s.i=Math.max(0,(spec.count|0)-1);
+      render(key);
+      return el;
+    },
+    state:function(k){ return state(k); },
+    go:go, open:open, mode:function(k,m){ mode(k,m); }, refresh:function(k){ render(k); },
+    esc:esc
+  };
+})();
+</script>
+</head>
+<body>
+<header>
+  <div class="hrow">
+    <div><h1 id="appTitle">일본어 발음 코치</h1><div class="sub" id="appSub"></div></div>
+    <div class="seg" id="langSeg"><button data-lang="ko">한국어</button><button data-lang="en">EN</button></div>
+  </div>
+</header>
+<main id="view"></main>
+<nav class="tabs" id="tabs"></nav>
+
+<script>
+"use strict";
+/* ===== i18n (ko/en separated) ===== */
+const I18N={
+ko:{title:"일본어 발음 코치",sub:"50음도부터 한자 음·훈, 단어·문장까지 듣고 따라 말하기",
+tabPron:"발음",tabKanji:"한자",tabVocab:"단어장",tabSent:"문장",tabRecords:"내 기록",
+unofficial:"비공식 학습 앱입니다. JLPT 공식 앱이 아니며, 수준 표기는 학습 편의를 위한 대략적인 구분입니다.",
+listen:"🔊 듣기",slow:"🐢 느리게",follow:"🎤 따라 말하기",listenRepeat:"🔊▶🎤 듣고 바로 따라하기",stop:"⏹ 멈추기",
+listening:"듣는 중… 말해 보세요",modelPlaying:"🔊 모범 발음 듣는 중… 끝나면 바로 따라 말하세요",sayNow:"🎤 지금 따라 말하세요",
+retrySay:"한 번 더 말해 주세요",stopped:"멈췄어요.",continuous:"연속 모드",continuousDesc:"평가가 끝나면 다음 항목을 자동으로 듣고 따라해요",
+recognized:"인식 결과",noResult:"인식된 말이 없어요. 조금 더 크게, 가까이서 말해 보세요.",
+evalNote:"점수는 기기 음성인식(보통 Google 서비스, 인터넷 필요할 수 있음)이 알아들은 결과와 목표를 비교한 추정치예요. 실제 발음의 정확도와 다를 수 있어요.",
+sttNone:"이 환경에서는 음성인식을 쓸 수 없어요. 녹음해서 모범 발음과 번갈아 들으며 스스로 점검해 보세요.",
+recordOnly:"🎙 녹음만 하기",playMine:"▶ 내 녹음 듣기",alternate:"🔁 번갈아 듣기",selfCheck:"자가 점검: 내 녹음과 모범 발음을 번갈아 들어 보세요.",
+errPerm:"마이크 권한이 필요해요. 권한을 허용한 뒤 다시 눌러 주세요.",errStt:"음성인식에 실패했어요. 인터넷 연결과 마이크를 확인해 주세요.",errNetwork:"네트워크 문제로 음성인식이 끊겼어요. 인터넷 연결을 확인하고 다시 말해 주세요.",errAudio:"마이크 소리를 받지 못했어요. 다른 녹음·통화가 마이크를 쓰고 있지 않은지 확인해 주세요.",errServer:"음성인식 서버가 응답하지 않았어요. 잠시 뒤 다시 말해 주세요.",errBusy:"음성인식기가 아직 준비 중이에요. 잠시 뒤 다시 말해 주세요.",errNoSpeech:"말소리가 들리지 않았어요. 마이크 가까이서 조금 더 크게 말해 주세요.",errNoMatch:"말을 알아듣지 못했어요. 천천히 또렷하게 다시 말해 주세요.",errUnavailable:"이 기기에서는 일본어 음성인식을 쓸 수 없어요. 기기 음성인식 설정을 확인해 주세요.",
+next:"다음 항목 →",prev:"← 이전",best:"최고",notTried:"아직 안 함",
+goalTitle:"🎯 오늘의 목표",goalUnit:"개 연습",streak:"연속 달성",days:"일",goalDone:"🎉 오늘 목표 달성!",
+records:"내 기록",practiceCount:"연습 횟수",avgScore:"평균 점수",trend:"변화 추이",trend14:"최근 14일",trend30:"최근 30일",
+levelProgress:"수준별 진행률",weak:"약한 항목 (평균 낮은 순)",reset:"기록 초기화",resetConfirm:"기록을 모두 지울까요?",
+noRecords:"아직 기록이 없어요. 따라 말하기 평가를 해 보세요.",tried:"연습한 항목",times:"회",
+onRead:"음독 (音読み)",kunRead:"훈독 (訓読み)",radical:"부수",strokes:"획수",meaning:"뜻",caution:"⚠ 음·훈 주의",
+onExample:"음독으로 읽는 예",kunExample:"훈독으로 읽는 예",searchKanji:"한자·뜻·읽기로 검색",
+mouthScore:"입모양 점수 (카메라)",soundScore:"소리 점수 (음성인식)",total:"합산"},
+en:{title:"Japanese Pronunciation Coach",sub:"From kana to kanji on/kun readings, words and sentences",
+tabPron:"Sounds",tabKanji:"Kanji",tabVocab:"Words",tabSent:"Sentences",tabRecords:"Records",
+unofficial:"Unofficial study app. Not an official JLPT app; levels are rough study guides.",
+listen:"🔊 Listen",slow:"🐢 Slow",follow:"🎤 Repeat & score",listenRepeat:"🔊▶🎤 Listen & repeat",stop:"⏹ Stop",
+listening:"Listening… please speak",modelPlaying:"🔊 Playing the model… repeat right after it ends",sayNow:"🎤 Say it now",
+retrySay:"Please say it once more",stopped:"Stopped.",continuous:"Continuous mode",continuousDesc:"After scoring, automatically move to the next item",
+recognized:"Recognized",noResult:"Nothing was recognized. Try speaking louder and closer.",
+evalNote:"Scores are estimates comparing device speech recognition (usually Google, may need internet) with the target.",
+sttNone:"Speech recognition is unavailable here. Record yourself and compare with the model.",
+recordOnly:"🎙 Record only",playMine:"▶ Play mine",alternate:"🔁 Alternate",selfCheck:"Self-check: alternate your recording with the model.",
+errPerm:"Microphone permission is needed. Allow it and try again.",errStt:"Speech recognition failed. Check internet and microphone.",errNetwork:"Speech recognition lost its network connection. Check the internet and try again.",errAudio:"No microphone audio was received. Check whether another recording or call is using it.",errServer:"The speech recognition server did not respond. Try again shortly.",errBusy:"The recognizer is still getting ready. Try again shortly.",errNoSpeech:"No speech was heard. Speak a little louder and closer to the microphone.",errNoMatch:"Your speech was not recognized. Say it slowly and clearly once more.",errUnavailable:"Japanese speech recognition is unavailable on this device. Check the device speech settings.",
+next:"Next →",prev:"← Prev",best:"Best",notTried:"Not tried",
+goalTitle:"🎯 Today's goal",goalUnit:" practices",streak:"Streak",days:" days",goalDone:"🎉 Goal reached!",
+records:"My Records",practiceCount:"Practices",avgScore:"Average score",trend:"Trend",trend14:"Last 14 days",trend30:"Last 30 days",
+levelProgress:"Progress by level",weak:"Weak items (lowest average)",reset:"Reset records",resetConfirm:"Delete all records?",
+noRecords:"No records yet. Try a repeat-and-score practice.",tried:"Practiced items",times:" times",
+onRead:"On'yomi (音読み)",kunRead:"Kun'yomi (訓読み)",radical:"Radical",strokes:"Strokes",meaning:"Meaning",caution:"⚠ On/kun caution",
+onExample:"Example with on'yomi",kunExample:"Example with kun'yomi",searchKanji:"Search kanji, meaning or reading",
+mouthScore:"Mouth score (camera)",soundScore:"Sound score (recognition)",total:"Total"}};
+let lang=localStorage.getItem("jpc_lang")||"ko";
+function t(k){return (I18N[lang]&&I18N[lang][k])||I18N.ko[k]||k;}
+const $=s=>document.querySelector(s);
+function esc(s){return String(s==null?"":s).replace(/[&<>\"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+</script>
+<script>
+"use strict";
+/* ===== Kana data: [hiragana, katakana, romaji] rows of 5 (a i u e o) ===== */
+const KANA_ROWS=[
+[["あ","ア","a"],["い","イ","i"],["う","ウ","u"],["え","エ","e"],["お","オ","o"]],
+[["か","カ","ka"],["き","キ","ki"],["く","ク","ku"],["け","ケ","ke"],["こ","コ","ko"]],
+[["さ","サ","sa"],["し","シ","shi"],["す","ス","su"],["せ","セ","se"],["そ","ソ","so"]],
+[["た","タ","ta"],["ち","チ","chi"],["つ","ツ","tsu"],["て","テ","te"],["と","ト","to"]],
+[["な","ナ","na"],["に","ニ","ni"],["ぬ","ヌ","nu"],["ね","ネ","ne"],["の","ノ","no"]],
+[["は","ハ","ha"],["ひ","ヒ","hi"],["ふ","フ","fu"],["へ","ヘ","he"],["ほ","ホ","ho"]],
+[["ま","マ","ma"],["み","ミ","mi"],["む","ム","mu"],["め","メ","me"],["も","モ","mo"]],
+[["や","ヤ","ya"],null,["ゆ","ユ","yu"],null,["よ","ヨ","yo"]],
+[["ら","ラ","ra"],["り","リ","ri"],["る","ル","ru"],["れ","レ","re"],["ろ","ロ","ro"]],
+[["わ","ワ","wa"],null,null,null,["を","ヲ","wo"]],
+[["ん","ン","n"],null,null,null,null]];
+const DAKU_ROWS=[
+[["が","ガ","ga"],["ぎ","ギ","gi"],["ぐ","グ","gu"],["げ","ゲ","ge"],["ご","ゴ","go"]],
+[["ざ","ザ","za"],["じ","ジ","ji"],["ず","ズ","zu"],["ぜ","ゼ","ze"],["ぞ","ゾ","zo"]],
+[["だ","ダ","da"],["ぢ","ヂ","ji"],["づ","ヅ","zu"],["で","デ","de"],["ど","ド","do"]],
+[["ば","バ","ba"],["び","ビ","bi"],["ぶ","ブ","bu"],["べ","ベ","be"],["ぼ","ボ","bo"]],
+[["ぱ","パ","pa"],["ぴ","ピ","pi"],["ぷ","プ","pu"],["ぺ","ペ","pe"],["ぽ","ポ","po"]]];
+const YOON_ROWS=[
+[["きゃ","キャ","kya"],["きゅ","キュ","kyu"],["きょ","キョ","kyo"]],
+[["しゃ","シャ","sha"],["しゅ","シュ","shu"],["しょ","ショ","sho"]],
+[["ちゃ","チャ","cha"],["ちゅ","チュ","chu"],["ちょ","チョ","cho"]],
+[["にゃ","ニャ","nya"],["にゅ","ニュ","nyu"],["にょ","ニョ","nyo"]],
+[["ひゃ","ヒャ","hya"],["ひゅ","ヒュ","hyu"],["ひょ","ヒョ","hyo"]],
+[["みゃ","ミャ","mya"],["みゅ","ミュ","myu"],["みょ","ミョ","myo"]],
+[["りゃ","リャ","rya"],["りゅ","リュ","ryu"],["りょ","リョ","ryo"]],
+[["ぎゃ","ギャ","gya"],["ぎゅ","ギュ","gyu"],["ぎょ","ギョ","gyo"]],
+[["じゃ","ジャ","ja"],["じゅ","ジュ","ju"],["じょ","ジョ","jo"]],
+[["びゃ","ビャ","bya"],["びゅ","ビュ","byu"],["びょ","ビョ","byo"]],
+[["ぴゃ","ピャ","pya"],["ぴゅ","ピュ","pyu"],["ぴょ","ピョ","pyo"]]];
+/* Special sounds explanation + practice examples [title, desc, [[word,reading,meaning]...]] */
+const SPECIAL_SOUNDS=[
+["촉음 っ (작은 つ)","다음 자음을 한 박자 막았다가 터뜨려요. 한국어로 '학교'의 받침처럼 짧게 끊는 느낌이에요. きって(우표)와 きて(와서)는 뜻이 달라요.",
+ [["きって","きって","우표"],["がっこう","がっこう","학교"],["ずっと","ずっと","계속, 쭉"],["いっぱい","いっぱい","가득, 한 잔"]]],
+["장음 (길게 늘이기)","모음을 한 박자 더 길게 끌어요. おばさん(아주머니)과 おばあさん(할머니)처럼 길이가 뜻을 바꿔요. 가타카나는 ー로 표시해요.",
+ [["おばあさん","おばあさん","할머니"],["せんせい","せんせい","선생님"],["とうきょう","とうきょう","도쿄"],["コーヒー","こーひー","커피"]]],
+["발음 ん","뒤에 오는 소리에 따라 [n][m][ŋ]으로 바뀌어요. さんま는 '삼마', かんい(간이)는 '칸이'처럼 들려요. 한 박자를 꼭 차지해요.",
+ [["さんま","さんま","꽁치"],["かんい","かんい","간이"],["でんわ","でんわ","전화"],["ほん","ほん","책"]]],
+["탁음·반탁음 (゛ ゜)","점 두 개(탁음)는 목을 울리는 소리, 동그라미(반탁음)는 입술을 터뜨리는 소리예요. か→が, は→ば→ぱ 순서로 강해져요.",
+ [["かぜ","かぜ","바람"],["がっき","がっき","악기"],["はな","はな","꽃, 코"],["ぱん","ぱん","빵"]]],
+["요음 (ゃゅょ)","작은 ゃゅょ를 붙여 한 박자로 발음해요. きや(키야, 두 박자)와 きゃ(캬, 한 박자)를 구분하세요.",
+ [["きょう","きょう","오늘"],["りょこう","りょこう","여행"],["しゃしん","しゃしん","사진"],["でんしゃ","でんしゃ","전철"]]],
+["조사 は·へ·を 발음","조사 は는 '와', へ는 '에', を는 '오'로 읽어요. 글자와 소리가 다른 대표 예예요.",
+ [["わたしは","わたしわ","저는"],["どこへ","どこえ","어디로"],["ほんを","ほんお","책을"],["きょうは","きょうわ","오늘은"]]]];
+/* Pitch accent examples: [word, reading, meaning, pattern(0=low,1=high per mora), type] */
+const PITCH_EXAMPLES=[
+["桜","さくら","벚꽃",[0,1,1],"平板 (평판)"],
+["猫","ねこ","고양이",[1,0],"頭高 (두고)"],
+["卵","たまご","달걀",[0,1,0],"中高 (중고)"],
+["友達","ともだち","친구",[0,1,1,1],"平板 (평판)"],
+["橋","はし","다리",[0,1],"尾高·平板 계열"],
+["箸","はし","젓가락",[1,0],"頭高 (두고)"],
+["雨","あめ","비",[1,0],"頭高 (두고)"],
+["飴","あめ","사탕",[0,1],"尾高·平板 계열"]];
+/* Japanese 5 vowels mouth profiles: open/width/aspect ranges, tongue x(front0-back1)/y(high0-low1) */
+const VOWEL_PROFILES={
+"あ":{kana:"あ",romaji:"a",note:"입을 크게 벌리고 혀는 아래쪽에",open:[.075,.13],width:[.40,.52],aspect:[2.2,3.6],tx:.55,ty:.9},
+"い":{kana:"い",romaji:"i",note:"입꼬리를 옆으로 당기고 혀는 앞·위쪽에",open:[.012,.04],width:[.48,.60],aspect:[4.5,8],tx:.15,ty:.1},
+"う":{kana:"う",romaji:"u",note:"입술을 둥글게 오므리지 않고 살짝 모아, 혀는 뒤·위쪽에 (한국어 '우'보다 입술 힘을 빼요)",open:[.015,.045],width:[.34,.46],aspect:[2.6,4.2],tx:.85,ty:.15},
+"え":{kana:"え",romaji:"e",note:"입을 중간으로 벌리고 혀는 앞쪽 중간 높이에",open:[.04,.075],width:[.44,.56],aspect:[3.2,5],tx:.2,ty:.45},
+"お":{kana:"お",romaji:"o",note:"입술을 둥글게 모아 앞으로, 혀는 뒤쪽 중간 높이에",open:[.04,.08],width:[.32,.44],aspect:[1.8,3],tx:.85,ty:.5}};
+</script>
+<script>
+"use strict";
+/* ===== Records / daily goal / trend (localStorage) ===== */
+function loadRecords(){try{return JSON.parse(localStorage.getItem("jpc_records")||"{}");}catch(e){return{};}}
+function saveRecords(r){localStorage.setItem("jpc_records",JSON.stringify(r));}
+function dateKey(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function addDays(d,n){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()+n);return x;}
+function dailyGoal(){const n=parseInt(localStorage.getItem("jpc_goal")||"20",10);return isNaN(n)?20:Math.max(1,n);}
+function setDailyGoal(n){localStorage.setItem("jpc_goal",String(Math.max(1,n)));}
+function recordScore(kind,id,label,score){
+  const r=loadRecords();r.best=r.best||{};r.daily=r.daily||{};r.items=r.items||{};r.total=(r.total||0)+1;r.scoreSum=(r.scoreSum||0)+score;
+  const key=kind+":"+id;
+  if(r.best[key]==null||score>r.best[key])r.best[key]=score;
+  const it=r.items[key]||{label:label||id,count:0,sum:0};it.label=label||it.label;it.count++;it.sum+=score;r.items[key]=it;
+  const dk=dateKey(new Date());const d=r.daily[dk]||{count:0,sum:0,best:0};d.count++;d.sum+=score;d.best=Math.max(d.best,score);r.daily[dk]=d;
+  saveRecords(r);
+}
+function bestScore(kind,id){const r=loadRecords();return r.best?r.best[kind+":"+id]:undefined;}
+function goalState(){
+  const r=loadRecords(),daily=r.daily||{},goal=dailyGoal();
+  const todayCount=(daily[dateKey(new Date())]||{}).count||0;
+  let streak=0,cursor=new Date();
+  if(todayCount<goal)cursor=addDays(cursor,-1);
+  while(((daily[dateKey(cursor)]||{}).count||0)>=goal){streak++;cursor=addDays(cursor,-1);}
+  return{goal,todayCount,streak,achieved:todayCount>=goal};
+}
+function goalCardHTML(){
+  const g=goalState(),pct=Math.min(100,Math.round(100*g.todayCount/g.goal));
+  const opts=[5,10,15,20,30,40,50].map(n=>'<option value="'+n+'"'+(n===g.goal?" selected":"")+">"+n+"</option>").join("");
+  return '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">'
+   +'<h2 style="margin:0">'+t("goalTitle")+'</h2>'
+   +'<label class="small">'+t("goalUnit")+' <select class="goalnum" id="goalSel">'+opts+'</select></label></div>'
+   +'<div style="display:flex;align-items:baseline;gap:8px;margin-top:8px"><span class="score" style="font-size:32px">'+g.todayCount+'</span>'
+   +'<span class="muted">/ '+g.goal+t("goalUnit")+' · '+pct+'%</span></div>'
+   +'<div class="progress" style="margin-top:6px"><i style="width:'+pct+'%"></i></div>'
+   +'<div class="muted" style="margin-top:7px">🔥 '+t("streak")+' '+g.streak+t("days")+(g.achieved?' · '+t("goalDone"):'')+'</div></div>';
+}
+function bindGoalCard(rerender){
+  const sel=$("#goalSel");if(sel)sel.onchange=()=>{setDailyGoal(parseInt(sel.value,10));rerender();};
+}
+</script>
+<script>
+"use strict";
+/* ===== TTS (native bridge + web fallback) with completion callback ===== */
+let ttsSeq=0;const ttsWaiters={};
+window.__ttsCb=function(id,ok){const w=ttsWaiters[id];if(w){delete ttsWaiters[id];w(!!ok);}};
+function estimateSpeechMs(text,rate){
+  const chars=String(text).replace(/\s/g,"").length;
+  return Math.max(700,chars*230/(rate||1))+350;
+}
+function speak(text,rate,onDone){
+  rate=rate||1;
+  const id="u"+(++ttsSeq);
+  let done=false;
+  const finish=ok=>{if(done)return;done=true;delete ttsWaiters[id];if(onDone)onDone(ok);};
+  if(window.AndroidTTS&&AndroidTTS.speak){
+    ttsWaiters[id]=finish;
+    try{AndroidTTS.speak(text,"ja-JP",rate,id);}catch(e){finish(false);}
+    setTimeout(()=>finish(true),estimateSpeechMs(text,rate)+2500); /* fallback if callback lost */
+  }else if(window.speechSynthesis){
+    try{
+      speechSynthesis.cancel();
+      const u=new SpeechSynthesisUtterance(text);u.lang="ja-JP";u.rate=rate;
+      const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.toLowerCase().startsWith("ja"));
+      if(v)u.voice=v;
+      u.onend=()=>finish(true);u.onerror=()=>finish(false);
+      speechSynthesis.speak(u);
+      setTimeout(()=>finish(true),estimateSpeechMs(text,rate)+2500);
+    }catch(e){finish(false);}
+  }else finish(false);
+}
+function stopSpeak(){
+  if(window.AndroidTTS&&AndroidTTS.cancel){try{AndroidTTS.cancel();}catch(e){}}
+  if(window.speechSynthesis){try{speechSynthesis.cancel();}catch(e){}}
+}
+/* ===== Japanese scoring: reading-aware, phonetically weighted similarity ===== */
+function kataToHira(s){
+  return String(s||"")
+    .replace(/ヶ/g,"ケ").replace(/ヵ/g,"カ").replace(/ヰ/g,"ヰ").replace(/ヱ/g,"ヱ")
+    .replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60));
+}
+function expandIteration(s){
+  const out=[];
+  for(const c of Array.from(String(s||""))){
+    if((c==="々"||c==="〻"||c==="ゝ"||c==="ゞ"||c==="ヽ"||c==="ヾ")&&out.length)out.push(out[out.length-1]);
+    else out.push(c);
+  }
+  return out.join("");
+}
+const JP_DIGIT_KANA=["れい","いち","に","さん","よん","ご","ろく","なな","はち","きゅう"];
+function numberToKana(n){
+  n=parseInt(n,10);if(isNaN(n))return "";
+  if(n<10)return JP_DIGIT_KANA[n];
+  if(n<100){const t=Math.floor(n/10),o=n%10;return (t>1?JP_DIGIT_KANA[t]:"")+"じゅう"+(o?JP_DIGIT_KANA[o]:"");}
+  if(n<1000){const h=Math.floor(n/100),r=n%100;const hp=h===3?"さんびゃく":h===6?"ろっぴゃく":h===8?"はっぴゃく":(h>1?JP_DIGIT_KANA[h]:"")+"ひゃく";return hp+(r?numberToKana(r):"");}
+  if(n<10000){const th=Math.floor(n/1000),r=n%1000;const tp=th===3?"さんぜん":th===8?"はっせん":(th>1?JP_DIGIT_KANA[th]:"")+"せん";return tp+(r?numberToKana(r):"");}
+  return String(n).split("").map(d=>JP_DIGIT_KANA[+d]).join("");
+}
+function digitsToKana(s){
+  return String(s||"").replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0))
+    .replace(/\d+/g,m=>numberToKana(m));
+}
+function normJp(s){
+  return digitsToKana(expandIteration(kataToHira(s)))
+    .replace(/[\s、。！？!?・「」『』（）()\[\]{}:：;；,.]/g,"")
+    .replace(/ゐ/g,"い").replace(/ゑ/g,"え").replace(/を/g,"を")
+    .replace(/づ/g,"づ").replace(/ぢ/g,"ぢ").toLowerCase();
+}
+let _readingMaps=null;
+function readingMaps(){
+  if(_readingMaps)return _readingMaps;
+  const surface=new Map(),chars=new Map();
+  const addSurface=(w,r)=>{if(w&&r&&w!==r&&!surface.has(w))surface.set(w,String(r).replace(/\s/g,""));};
+  const addChar=(ch,r)=>{if(!ch||!r)return;const a=chars.get(ch)||[];if(!a.includes(r))a.push(r);chars.set(ch,a);};
+  const EXTRA_SURFACE={"箸":"はし","橋":"はし","雨":"あめ","飴":"あめ","紙":"かみ","髪":"かみ","神":"かみ",
+    "帰る":"かえる","変える":"かえる","蛙":"かえる","聞く":"きく","効く":"きく","菊":"きく",
+    "日本":"にっぽん","今日":"きょう","昨日":"きのう","明日":"あした","大人":"おとな","一人":"ひとり","二人":"ふたり"};
+  Object.entries(EXTRA_SURFACE).forEach(([w,r])=>addSurface(w,r));
+  const EXTRA_CHARS={"校":["こう"],"箸":["はし"],"橋":["はし","きょう"],"雨":["あめ","う"],"飴":["あめ"],
+    "紙":["かみ","し"],"髪":["かみ","はつ"],"神":["かみ","しん","じん"],"帰":["かえ","き"],"変":["か","へん"]};
+  Object.entries(EXTRA_CHARS).forEach(([ch,rs])=>rs.forEach(r=>addChar(ch,r)));
+  try{
+    if(typeof VOCAB!=="undefined")VOCAB.forEach(v=>addSurface(v.word,v.reading));
+    if(typeof SENTENCES!=="undefined")SENTENCES.forEach(v=>addSurface(v.text,v.reading));
+    if(typeof KANJI!=="undefined")KANJI.forEach(k=>{
+      addSurface(k.onEx.word,k.onEx.reading);addSurface(k.kunEx.word,k.kunEx.reading);
+      (k.on||[]).forEach(r=>addChar(k.kanji,kataToHira(r)));
+      (k.kun||[]).forEach(r=>{
+        if(r.includes("."))addChar(k.kanji,r.split(".")[0]); /* okurigana stem first: 行く -> い + きます */
+        addChar(k.kanji,r.replace(/\./g,""));
+      });
+      if(k.onEx.word===k.kanji)addChar(k.kanji,k.onEx.reading);
+      if(k.kunEx.word===k.kanji)addChar(k.kanji,k.kunEx.reading);
+    });
+  }catch(e){}
+  const surfaces=Array.from(surface.entries()).sort((a,b)=>b[0].length-a[0].length);
+  _readingMaps={surface,surfaces,chars};
+  return _readingMaps;
+}
+function replaceKnownSurfaces(s){
+  const maps=readingMaps();let out=String(s||"");
+  for(const [w,r] of maps.surfaces){if(out.includes(w))out=out.split(w).join(r);}
+  return out;
+}
+function textVariants(s){
+  const base=String(s||"").trim();if(!base)return[];
+  const seeds=new Set([replaceKnownSurfaces(base),base]);
+  const maps=readingMaps();const out=new Set();
+  for(const seed of seeds){
+    let variants=[seed];
+    for(let pass=0;pass<8;pass++){
+      const next=[];
+      for(const v of variants){
+        const chars=Array.from(v);const idx=chars.findIndex(c=>maps.chars.has(c));
+        if(idx<0){next.push(v);continue;}
+        for(const r of maps.chars.get(chars[idx]).slice(0,6)){
+          next.push(chars.slice(0,idx).join("")+r+chars.slice(idx+1).join(""));
+          if(next.length>=32)break;
+        }
+        if(next.length>=32)break;
+      }
+      variants=Array.from(new Set(next)).slice(0,32);
+      if(!variants.some(v=>Array.from(v).some(c=>maps.chars.has(c))))break;
+    }
+    variants.forEach(v=>out.add(v));
+  }
+  const sorted=Array.from(out).sort((a,b)=>{
+    const ka=(a.match(/[\u4e00-\u9fff]/g)||[]).length,kb=(b.match(/[\u4e00-\u9fff]/g)||[]).length;
+    return ka-kb||a.length-b.length;
+  }).slice(0,64);
+  [replaceKnownSurfaces(base),base].forEach(v=>{if(v&&!sorted.includes(v))sorted.unshift(v);});
+  return sorted;
+}
+function jpIndelCost(c,prev){
+  if(c==="い"&&prev&&"えけせてねへめれげぜでべぺ".includes(prev))return .35;
+  if(c==="う"&&prev&&"おこそとのほもよろをごぞどぼぽ".includes(prev))return .35;
+  if(c==="ー")return .35;
+  if(c==="っ")return .45;
+  if(c==="ん")return .5;
+  if("ぁぃぅぇぉゃゅょゎ".includes(c))return .35;
+  if("はへを".includes(c))return .25;
+  return 1;
+}
+function jpSubCost(a,b){
+  if(a===b)return 0;
+  const pair=a+b;
+  const near={"づず":.05,"ずづ":.05,"ぢじ":.05,"じぢ":.05,"を お":0,"をお":.05,"おを":.05,
+    "はわ":.12,"わは":.12,"へえ":.12,"えへ":.12,"ーう":.2,"うー":.2,"ーお":.2,"おー":.2,
+    "いえ":.45,"えい":.45,"しじ":.35,"じし":.35,"ちぢ":.35,"ぢち":.35,"つづ":.35,"づつ":.35,
+    "ゃや":.15,"やゃ":.15,"ゅゆ":.15,"ゆゅ":.15,"ょよ":.15,"よょ":.15,
+    "ぁあ":.15,"あぁ":.15,"ぃい":.15,"いぃ":.15,"ぅう":.15,"うぅ":.15,"ぇえ":.15,"えぇ":.15,"ぉお":.15,"おぉ":.15};
+  if(pair in near)return near[pair];
+  const voiced={"か":"が","さ":"ざ","た":"だ","は":"ば","ひ":"び","ふ":"ぶ","へ":"べ","ほ":"ぼ",
+    "が":"か","ざ":"さ","だ":"た","ば":"ぱ","び":"ぴ","ぶ":"ぷ","べ":"ぺ","ぼ":"ぽ",
+    "ぱ":"は","ぴ":"ひ","ぷ":"ふ","ぺ":"へ","ぽ":"ほ"};
+  if(voiced[a]===b)return .5;
+  if("らりるれろ".includes(a)&&"だぢづでど".includes(b))return .7;
+  if("だぢづでど".includes(a)&&"らりるれろ".includes(b))return .7;
+  return 1;
+}
+function weightedDistance(a,b){
+  const A=Array.from(a),B=Array.from(b),m=A.length,n=B.length;
+  if(!m)return B.reduce((x,c)=>x+jpIndelCost(c),0);
+  if(!n)return A.reduce((x,c)=>x+jpIndelCost(c),0);
+  let prev=[0];for(let j=1;j<=n;j++)prev[j]=prev[j-1]+jpIndelCost(B[j-1],B[j-2]);
+  for(let i=1;i<=m;i++){
+    const cur=[prev[0]+jpIndelCost(A[i-1],A[i-2])];
+    for(let j=1;j<=n;j++)cur[j]=Math.min(
+      prev[j]+jpIndelCost(A[i-1],A[i-2]),
+      cur[j-1]+jpIndelCost(B[j-1],B[j-2]),
+      prev[j-1]+jpSubCost(A[i-1],B[j-1]));
+    prev=cur;
+  }
+  return prev[n];
+}
+function similarity(a,b){
+  if(!a&&!b)return 1;if(!a||!b)return 0;
+  const denom=Math.max(Array.from(a).length,Array.from(b).length,1);
+  return Math.max(0,1-weightedDistance(a,b)/denom);
+}
+/* forms: acceptable target forms (surface, reading...). heard candidates from STT. */
+function scoreCandidates(forms,cands){
+  let best={score:0,heard:"",form:(forms&&forms[0])||""};
+  const formVariants=[];
+  (forms||[]).forEach(f=>{if(f&&!formVariants.includes(f))formVariants.push(f);});
+  (forms||[]).forEach(f=>textVariants(f).forEach(v=>{if(!formVariants.includes(v))formVariants.push(v);}));
+  const heardList=(cands&&cands.length)?cands:[""];
+  for(const heard of heardList){
+    const heardVariants=textVariants(heard);
+    for(const hv of heardVariants){
+      const nh=normJp(hv);
+      for(const form of formVariants){
+        const nf=normJp(form);let sc;
+        if(nh&&nf&&nh===nf)sc=100;
+        else if(nh&&nf&&nf.length>=2&&nh.indexOf(nf)>=0)
+          sc=Math.max(86,100-(nh.length-nf.length)*4);
+        else sc=Math.round(100*similarity(nf,nh));
+        if(sc>best.score)best={score:sc,heard:heard,form:form};
+      }
+    }
+  }
+  return best;
+}
+/* LCS-based highlight of target form chars matched in heard */
+function highlightedForm(form,heard){
+  const heardVariants=textVariants(heard);
+  let b=normJp(heard),bestSim=-1;
+  heardVariants.forEach(v=>{const nv=normJp(v),sim=similarity(normJp(form),nv);if(sim>bestSim){bestSim=sim;b=nv;}});
+  const a=normJp(form);
+  const m=a.length,n=b.length;
+  if(!m)return esc(form);
+  const dp=Array.from({length:m+1},()=>new Array(n+1).fill(0));
+  for(let i=m-1;i>=0;i--)for(let j=n-1;j>=0;j--)
+    dp[i][j]=a[i]===b[j]?dp[i+1][j+1]+1:Math.max(dp[i+1][j],dp[i][j+1]);
+  const matched=new Array(m).fill(false);
+  let i=0,j=0;
+  while(i<m&&j<n){if(a[i]===b[j]){matched[i]=true;i++;j++;}else if(dp[i+1][j]>=dp[i][j+1])i++;else j++;}
+  const chars=Array.from(form);
+  if(chars.length!==m)return esc(form);
+  return chars.map((c,k)=>'<span class="'+(matched[k]?"good":"bad")+'">'+esc(c)+"</span>").join("");
+}
+function sttErrorText(code){
+  if(code===-1||code===9)return t("errPerm");
+  if(code===-2)return t("errUnavailable");
+  if(code===1||code===2)return t("errNetwork");
+  if(code===3)return t("errAudio");
+  if(code===4)return t("errServer");
+  if(code===8)return t("errBusy");
+  if(code===6)return t("errNoSpeech");
+  if(code===7)return t("errNoMatch");
+  return t("errStt");
+}
+</script>
+<script>
+"use strict";
+/* ===== Follow-speak component: listen / auto listen-repeat / STT score / recording ===== */
+let sttHandler=null;
+window.__sttCb=function(status,payloadJson){
+  let payload={};try{payload=typeof payloadJson==="string"?JSON.parse(payloadJson||"{}"):(payloadJson||{});}catch(e){}
+  if(sttHandler)sttHandler(status,payload);
+};
+function sttAvailable(){
+  return !!((window.AndroidSTT&&AndroidSTT.start)||window.webkitSpeechRecognition||window.SpeechRecognition);
+}
+const activeFollowStops=new Set();
+function stopActiveFollow(){Array.from(activeFollowStops).forEach(fn=>{try{fn();}catch(e){}});activeFollowStops.clear();}
+function followHTML(){
+  return '<div class="btnrow">'
+   +'<button class="btn" data-f="listen">'+t("listen")+'</button>'
+   +'<button class="btn" data-f="slow">'+t("slow")+'</button></div>'
+   +'<div class="btnrow"><button class="btn primary" data-f="auto">'+t("listenRepeat")+'</button>'
+   +'<button class="btn" data-f="follow">'+t("follow")+'</button></div>'
+   +'<div class="btnrow"><button class="btn" data-f="record">'+t("recordOnly")+'</button></div>'
+   +'<div data-f="status" class="muted" style="margin-top:8px"></div>'
+   +'<div data-f="result"></div>'
+   +'<div data-f="audio"></div>'
+   +'<div class="small" style="margin-top:8px">'+t("evalNote")+'</div>';
+}
+/* opts: {speakText, forms:[...], bias, kind, id, label, profile?(mouth), onScored(total)} */
+function bindFollow(root,opts){
+  const q=s=>root.querySelector('[data-f="'+s+'"]');
+  const status=q("status"),result=q("result"),audioBox=q("audio");
+  let recorder=null,chunks=[],audioUrl=null,recStream=null,webRec=null;
+  let phase="idle",token=0,retried=false,timers=[],lastPartial=[],sttSession=0;
+  function later(fn,ms){const id=setTimeout(fn,ms);timers.push(id);return id;}
+  function clearTimers(){timers.forEach(clearTimeout);timers=[];}
+  function setButtons(){
+    q("auto").textContent=phase==="idle"?t("listenRepeat"):t("stop");
+    q("follow").textContent=phase==="idle"?t("follow"):t("stop");
+  }
+  function showAudio(){
+    if(!audioUrl){audioBox.innerHTML="";return;}
+    audioBox.innerHTML='<audio controls src="'+audioUrl+'"></audio>'
+     +'<div class="btnrow"><button class="btn" data-f="mine">'+t("playMine")+'</button>'
+     +'<button class="btn" data-f="alt">'+t("alternate")+'</button></div>';
+    audioBox.querySelector('[data-f="mine"]').onclick=()=>{const a=audioBox.querySelector("audio");if(a)a.play();};
+    audioBox.querySelector('[data-f="alt"]').onclick=()=>{
+      speak(opts.speakText,0.85);
+      const a=audioBox.querySelector("audio");
+      setTimeout(()=>{if(a){a.currentTime=0;a.play();}},estimateSpeechMs(opts.speakText,0.85));
+    };
+  }
+  let lastRecError="";
+  async function startRecording(){
+    chunks=[];lastRecError="";
+    try{
+      recStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+      let mime="";
+      for(const mm of ["audio/mp4","audio/webm;codecs=opus","audio/webm","audio/ogg;codecs=opus"]){
+        if(window.MediaRecorder&&MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(mm)){mime=mm;break;}
+      }
+      recorder=mime?new MediaRecorder(recStream,{mimeType:mime}):new MediaRecorder(recStream);
+      recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
+      recorder.onstop=()=>{
+        if(recStream){recStream.getTracks().forEach(tr=>tr.stop());recStream=null;}
+        if(chunks.length){
+          if(audioUrl)URL.revokeObjectURL(audioUrl);
+          audioUrl=URL.createObjectURL(new Blob(chunks,{type:recorder.mimeType||"audio/webm"}));
+          showAudio();
+        }
+      };
+      recorder.start(250);
+    }catch(e){recorder=null;lastRecError=(e&&e.name)?e.name:String(e);}
+  }
+  function stopRecording(){try{if(recorder&&recorder.state!=="inactive")recorder.stop();}catch(e){}}
+  function stopStt(cancel){
+    if(window.AndroidSTT){try{cancel&&AndroidSTT.cancel?AndroidSTT.cancel():AndroidSTT.stop&&AndroidSTT.stop();}catch(e){}}
+    if(webRec){try{webRec.stop();}catch(e){}webRec=null;}
+    if(sttHandler)sttHandler=null;
+  }
+  function retryableError(code){return code===1||code===3||code===6||code===7||code===8;}
+  function finish(tok,cands,errCode){
+    if(tok!==token||phase==="idle")return;
+    phase="idle";clearTimers();setButtons();stopStt(false);
+    const mouthScore=(typeof mouthCollectStop==="function")?mouthCollectStop():null;
+    if(errCode!=null&&(!cands||!cands.length)){
+      status.textContent=sttErrorText(errCode);
+      if(mouthScore!=null)showScores(null,mouthScore,"","");
+      return;
+    }
+    const best=scoreCandidates(opts.forms,cands||[]);
+    status.textContent="";
+    showScores(best.score,mouthScore,best.heard,best.form);
+    const total=mouthScore!=null?Math.round((best.score+mouthScore)/2):best.score;
+    recordScore(opts.kind||"practice",opts.id||opts.speakText,opts.label||opts.speakText,total);
+    if(opts.onScored)opts.onScored(total,best.score,mouthScore);
+  }
+  function showScores(soundScore,mouthScore,heard,form){
+    let html="";
+    if(soundScore!=null){
+      html+='<div style="margin-top:10px"><div class="target">'+highlightedForm(form,heard)+'</div>'
+       +'<div class="muted">'+t("recognized")+': <b>'+esc(heard||"—")+'</b></div>'
+       +'<div style="display:flex;gap:18px;align-items:flex-end;margin-top:6px;flex-wrap:wrap">'
+       +'<div><div class="small">'+t("soundScore")+'</div><div class="score">'+soundScore+'</div></div>';
+      if(mouthScore!=null)html+='<div><div class="small">'+t("mouthScore")+'</div><div class="score" style="color:#03b26c">'+mouthScore+'</div></div>'
+       +'<div><div class="small">'+t("total")+'</div><div class="score" style="color:#191f28">'+Math.round((soundScore+mouthScore)/2)+'</div></div>';
+      html+='</div>';
+      if(soundScore<50)html+='<div class="muted">'+t("noResult")+'</div>';
+      html+='</div>';
+    }else if(mouthScore!=null){
+      html='<div style="margin-top:10px"><div class="small">'+t("mouthScore")+'</div><div class="score" style="color:#03b26c">'+mouthScore+'</div></div>';
+    }
+    result.innerHTML=html;
+  }
+  function biasText(){
+    const vals=[opts.bias,opts.speakText].concat(opts.forms||[]);
+    return Array.from(new Set(vals.filter(Boolean).map(String))).join("\n");
+  }
+  function beginListening(tok,isRetry){
+    if(tok!==token)return;
+    phase="listening";setButtons();
+    status.innerHTML='<span class="rec-dot"></span>'+(isRetry?t("retrySay"):t("sayNow"));
+    if(typeof mouthCollectStart==="function")mouthCollectStart();
+    if(window.AndroidSTT&&AndroidSTT.start){
+      const session=++sttSession;
+      sttHandler=(st,payload)=>{
+        if(tok!==token)return;
+        if(payload.session!=null&&payload.session!==session)return;
+        if(st==="ready"||st==="begin"){
+          if(!isRetry)status.innerHTML='<span class="rec-dot"></span>'+t("sayNow");
+        }else if(st==="partial"&&payload.results&&payload.results.length){
+          lastPartial=payload.results.slice();
+          status.innerHTML='<span class="rec-dot"></span>'+esc(payload.results[0]);
+        }else if(st==="result")finish(tok,payload.results||[],null);
+        else if(st==="error"){
+          const code=payload.code!=null?payload.code:0;
+          if(!retried&&retryableError(code)){
+            retried=true;stopStt(true);
+            status.innerHTML='<span class="rec-dot"></span>'+t("retrySay");
+            later(()=>beginListening(tok,true),650);
+          }else if(lastPartial.length)finish(tok,lastPartial,null);
+          else finish(tok,[],code);
+        }
+      };
+      try{AndroidSTT.start("ja-JP",biasText(),session);}
+      catch(e){try{AndroidSTT.start("ja-JP",biasText());}catch(e2){finish(tok,[],0);}}
+      const listenMs=Math.min(30000,Math.max(12000,7000+String(opts.speakText||"").length*450));
+      later(()=>{if(tok===token&&phase==="listening")finish(tok,lastPartial,lastPartial.length?null:6);},listenMs);
+    }else if(window.webkitSpeechRecognition||window.SpeechRecognition){
+      const SR=window.webkitSpeechRecognition||window.SpeechRecognition;
+      webRec=new SR();webRec.lang="ja-JP";webRec.interimResults=true;webRec.maxAlternatives=5;
+      let finalCands=[];
+      webRec.onresult=e=>{
+        for(let i=e.resultIndex;i<e.results.length;i++){
+          if(e.results[i].isFinal){finalCands=[];for(let j=0;j<e.results[i].length;j++)finalCands.push(e.results[i][j].transcript);}
+          else if(e.results[i][0]){lastPartial=[e.results[i][0].transcript];status.innerHTML='<span class="rec-dot"></span>'+esc(e.results[i][0].transcript);}
+        }
+      };
+      webRec.onerror=e=>{
+        const code=e.error==="not-allowed"?-1:(e.error==="no-speech"?6:(e.error==="network"?2:(e.error==="audio-capture"?3:0)));
+        if(!retried&&retryableError(code)){retried=true;status.innerHTML='<span class="rec-dot"></span>'+t("retrySay");later(()=>beginListening(tok,true),650);}
+        else if(lastPartial.length)finish(tok,lastPartial,null);
+        else finish(tok,[],code);
+      };
+      webRec.onend=()=>{if(finalCands.length)finish(tok,finalCands,null);};
+      try{webRec.start();}catch(e){finish(tok,[],0);}
+      const listenMs=Math.min(30000,Math.max(12000,7000+String(opts.speakText||"").length*450));
+      later(()=>{if(tok===token&&phase==="listening"){const c=finalCands.length?finalCands:lastPartial;finish(tok,c,c.length?null:6);}},listenMs);
+    }else{
+      if(typeof mouthCollectStop==="function")mouthCollectStop();
+      phase="idle";setButtons();status.textContent=t("sttNone");
+    }
+  }
+  function startFlow(auto){
+    if(phase!=="idle"){stopFlow();return;}
+    stopActiveFollow();activeFollowStops.add(stopFlow);
+    const tok=++token;retried=false;lastPartial=[];result.innerHTML="";
+    stopRecording();if(!auto)stopSpeak();
+    if(opts.profile&&typeof mouth!=="undefined")mouth.profile=opts.profile;
+    if(auto){
+      phase="model";setButtons();
+      status.innerHTML=t("modelPlaying");
+      let started=false;
+      const go=()=>{if(started||tok!==token)return;started=true;beginListening(tok,false);};
+      speak(opts.speakText,0.92,go);
+      later(go,estimateSpeechMs(opts.speakText,0.92)+600);
+    }else beginListening(tok,false);
+  }
+  function stopFlow(){
+    token++;phase="idle";clearTimers();stopSpeak();stopStt(true);stopRecording();
+    if(typeof mouthCollectStop==="function")mouthCollectStop();
+    setButtons();status.textContent=t("stopped");
+    activeFollowStops.delete(stopFlow);
+  }
+  q("listen").onclick=()=>speak(opts.speakText,1);
+  q("slow").onclick=()=>speak(opts.speakText,0.6);
+  q("auto").onclick=()=>startFlow(true);
+  q("follow").onclick=()=>startFlow(false);
+  q("record").onclick=async()=>{
+    if(recorder&&recorder.state==="recording"){stopRecording();q("record").textContent=t("recordOnly");status.textContent=t("selfCheck");return;}
+    await startRecording();
+    if(recorder){q("record").textContent=t("stop");status.innerHTML='<span class="rec-dot"></span>'+t("listening");}
+    else status.textContent=t("errPerm")+(lastRecError?" ("+lastRecError+")":"");
+  };
+  return{startAuto:()=>startFlow(true),stop:stopFlow};
+}
+</script>
+<script>
+"use strict";
+/* ===== Mouth picture panel: blue = target, red = mine (camera, MediaPipe CDN) ===== */
+const MP_VERSION="0.10.14";
+let mouth={stream:null,landmarker:null,raf:0,video:null,profile:null,samples:[],collecting:false,last:null,running:false,root:null};
+let mouthZoom=localStorage.getItem("jpc_mouth_zoom")==="1";
+let mouthVideo={recorder:null,chunks:[],url:null};
+const LIP_OUTER=[61,185,40,39,37,0,267,269,270,409,291,375,321,405,314,17,84,181,91,146,61];
+function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y);}
+function clamp01(v){return Math.max(0,Math.min(1,v));}
+function metricsFromLandmarks(lm){
+  const faceW=dist(lm[234],lm[454]),faceH=dist(lm[10],lm[152]);
+  if(!faceW||!faceH)return null;
+  const open=dist(lm[13],lm[14])/faceH;
+  const width=dist(lm[61],lm[291])/faceW;
+  const outerH=Math.max(dist(lm[0],lm[17]),1e-6);
+  const aspect=dist(lm[61],lm[291])/outerH;
+  return{open,width,aspect,lm};
+}
+function rangeScore(v,range){
+  if(v>=range[0]&&v<=range[1])return 100;
+  const d=v<range[0]?range[0]-v:v-range[1];
+  const span=Math.max(range[1]-range[0],1e-6);
+  return Math.max(0,Math.round(100-160*d/span));
+}
+function mouthSampleScore(m,p){
+  if(!m||!p)return 0;
+  return Math.round((rangeScore(m.open,p.open)+rangeScore(m.width,p.width)+rangeScore(m.aspect,p.aspect))/3);
+}
+function mouthFeedback(m,p){
+  if(!m||!p)return"얼굴이 보이게 카메라를 맞춰 주세요.";
+  const msgs=[];
+  if(m.open<p.open[0])msgs.push("입을 조금 더 벌려요");
+  else if(m.open>p.open[1])msgs.push("입 벌림을 조금 줄여요");
+  if(m.width<p.width[0])msgs.push("입꼬리를 옆으로 당겨요");
+  else if(m.width>p.width[1])msgs.push("입 너비를 조금 모아줘요");
+  if(m.aspect<p.aspect[0])msgs.push("입을 옆으로 넓혀요");
+  else if(m.aspect>p.aspect[1])msgs.push("입술을 둥글게 모아줘요");
+  return msgs.length?msgs.join(" · "):"좋아요! 파란 모양과 잘 겹쳐요 ✓";
+}
+async function loadLandmarker(){
+  if(mouth.landmarker)return mouth.landmarker;
+  const vision=await import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@"+MP_VERSION+"/vision_bundle.mjs");
+  const fileset=await vision.FilesetResolver.forVisionTasks(
+    "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@"+MP_VERSION+"/wasm");
+  mouth.landmarker=await vision.FaceLandmarker.createFromOptions(fileset,{
+    baseOptions:{modelAssetPath:"https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task"},
+    runningMode:"VIDEO",numFaces:1,outputFaceBlendshapes:false,outputFacialTransformationMatrixes:false});
+  return mouth.landmarker;
+}
+function tonguePath(tx,ty,jawY){
+  const cx=70+tx*65,cy=82+ty*58,tipX=64,tipY=jawY-16;
+  return "M158,168 Q"+cx+","+cy+" "+tipX+","+tipY;
+}
+function sideDiagramSVG(p,m){
+  const openMid=p?(p.open[0]+p.open[1])/2:.05;
+  const aspectMid=p?(p.aspect[0]+p.aspect[1])/2:3;
+  const jawBlue=126+openMid*300;
+  const lipBlueX=aspectMid<2?26:aspectMid<3?32:38;
+  let red="";
+  if(m&&p){
+    const jawRed=126+m.open*300;
+    const lipRedX=m.aspect<2?26:m.aspect<3?32:38;
+    const tyEst=clamp01(p.ty+(m.open-openMid)*2.0);
+    const txEst=clamp01(p.tx+(((p.width[0]+p.width[1])/2)-m.width)*0.8);
+    red='<path d="'+tonguePath(txEst,tyEst,jawRed)+'" fill="none" stroke="#f04452" stroke-width="5" stroke-linecap="round" stroke-dasharray="7 6" opacity=".9"/>'
+      +'<text x="112" y="194" font-size="11" fill="#f04452" font-weight="700">혀 추정</text>'
+      +'<path d="M'+lipRedX+',100 Q44,112 '+(lipRedX+4)+','+(jawRed-14)+' Q70,'+(jawRed+16)+' 150,'+(jawRed+22)+'" fill="none" stroke="#f04452" stroke-width="5" stroke-linecap="round"/>'
+      +'<circle cx="'+lipRedX+'" cy="100" r="5" fill="#f04452"/>';
+  }
+  return '<svg viewBox="0 0 200 200" style="width:100%;display:block" role="img" aria-label="입 구조 그림">'
+   +'<path d="M40,58 Q95,38 150,58 Q172,70 170,120 L168,178" fill="none" stroke="#c9d1d9" stroke-width="4" stroke-linecap="round"/>'
+   +'<path d="M52,86 Q100,66 148,84" fill="none" stroke="#c9d1d9" stroke-width="4" stroke-linecap="round"/>'
+   +'<rect x="44" y="84" width="12" height="20" rx="3" fill="#eef1f4" stroke="#c9d1d9"/>'
+   +'<rect x="46" y="'+(jawBlue-24)+'" width="11" height="18" rx="3" fill="#eef1f4" stroke="#c9d1d9"/>'
+   +(p?'<path d="'+tonguePath(p.tx,p.ty,jawBlue)+'" fill="none" stroke="#3182f6" stroke-width="6" stroke-linecap="round"/>':'')
+   +'<path d="M'+lipBlueX+',100 Q44,112 '+(lipBlueX+4)+','+(jawBlue-14)+' Q70,'+(jawBlue+16)+' 150,'+(jawBlue+22)+'" fill="none" stroke="#3182f6" stroke-width="5" stroke-linecap="round"/>'
+   +'<circle cx="'+lipBlueX+'" cy="100" r="5" fill="#3182f6"/>'
+   +red+'</svg>';
+}
+function lipShapePath(cx,cy,w,h){
+  const x1=cx-w/2,x2=cx+w/2;
+  return "M"+x1+","+cy+" Q"+(cx-w*0.22)+","+(cy-h*0.85)+" "+cx+","+(cy-h*0.42)
+    +" Q"+(cx+w*0.22)+","+(cy-h*0.85)+" "+x2+","+cy
+    +" Q"+(cx+w*0.25)+","+(cy+h*0.95)+" "+cx+","+(cy+h*0.8)
+    +" Q"+(cx-w*0.25)+","+(cy+h*0.95)+" "+x1+","+cy+" Z";
+}
+function frontLipsSVG(p,m){
+  const widthMid=p?(p.width[0]+p.width[1])/2:.42;
+  const aspectMid=p?(p.aspect[0]+p.aspect[1])/2:3;
+  const bw=widthMid*320,bh=Math.max(14,bw/aspectMid);
+  let red="";
+  if(m&&m.lm){
+    const lm=m.lm,faceW=dist(lm[234],lm[454])||1;
+    const cx=(lm[61].x+lm[291].x)/2,cy=(lm[0].y+lm[17].y)/2,scale=320/faceW;
+    const pts=LIP_OUTER.map(i=>[100+(lm[i].x-cx)*scale,100+(lm[i].y-cy)*scale]);
+    red='<path d="M'+pts.map(q=>q[0].toFixed(1)+","+q[1].toFixed(1)).join(" L")+' Z" fill="rgba(240,68,82,.14)" stroke="#f04452" stroke-width="5" stroke-linejoin="round"/>';
+  }else if(m){
+    const rw=m.width*320,rh=Math.max(12,rw/Math.max(m.aspect,.5));
+    red='<path d="'+lipShapePath(100,100,rw,rh)+'" fill="rgba(240,68,82,.14)" stroke="#f04452" stroke-width="5"/>';
+  }else{
+    red='<text x="100" y="180" font-size="12" fill="#f04452" text-anchor="middle" font-weight="700">카메라를 켜면 내 입술이 빨강으로 겹쳐요</text>';
+  }
+  return '<svg viewBox="0 0 200 200" style="width:100%;display:block" role="img" aria-label="입술 그림">'
+   +'<path d="'+lipShapePath(100,100,bw,bh)+'" fill="rgba(49,130,246,.12)" stroke="#3182f6" stroke-width="5" stroke-linejoin="round"/>'
+   +red+'</svg>';
+}
+function drawDiagrams(root){
+  if(!root)return;
+  const side=root.querySelector("[data-diagram-side]"),front=root.querySelector("[data-diagram-front]");
+  if(side)side.innerHTML=sideDiagramSVG(mouth.profile,mouth.last);
+  if(front)front.innerHTML=frontLipsSVG(mouth.profile,mouth.last);
+}
+function gaugeHTML(label,val,range,fmt){
+  const ok=val!=null&&val>=range[0]&&val<=range[1];
+  const pct=val==null?0:Math.max(2,Math.min(100,100*val/(range[1]*1.6)));
+  const lo=100*range[0]/(range[1]*1.6),hi=100*range[1]/(range[1]*1.6);
+  return '<div style="margin-top:8px"><div style="display:flex;justify-content:space-between;font-size:13px">'
+   +'<span>'+label+'</span><b style="color:'+(ok?"#03b26c":"#f59e0b")+'">'+(val==null?"—":fmt(val))+(ok?" ✓":"")+'</b></div>'
+   +'<div style="position:relative;height:10px;background:#e5e8eb;border-radius:999px;margin-top:4px">'
+   +'<div style="position:absolute;left:'+lo+'%;width:'+(hi-lo)+'%;top:0;bottom:0;background:#b9e6cd;border-radius:999px"></div>'
+   +'<div style="position:absolute;left:0;width:'+pct+'%;top:0;bottom:0;background:'+(ok?"#03b26c":"#3182f6")+';border-radius:999px"></div>'
+   +'</div></div>';
+}
+function renderGauges(root){
+  const g=root.querySelector("[data-mouth-gauges]");if(!g||!mouth.profile)return;
+  const m=mouth.last,p=mouth.profile;
+  g.innerHTML=gaugeHTML("입 벌림",m?m.open:null,p.open,v=>v.toFixed(3))
+    +gaugeHTML("입 너비 (입꼬리)",m?m.width:null,p.width,v=>v.toFixed(2))
+    +gaugeHTML("둥글기 비율 (너비/높이)",m?m.aspect:null,p.aspect,v=>v.toFixed(1));
+}
+function mouthPanelHTML(id){
+  return '<div class="card" id="'+id+'">'
+   +'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">'
+   +'<h2 style="margin:0">👄 입모양 그림</h2>'
+   +'<div style="font-size:12.5px;font-weight:700"><span style="color:#3182f6">● 파랑 = 정통 발음</span> &nbsp;<span style="color:#f04452">● 빨강 = 내 발음</span></div></div>'
+   +'<div class="muted" style="margin-top:4px">목표: <b data-mouth-target></b> · 빨간 모양을 파란 모양에 겹치도록 움직여 보세요.</div>'
+   +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">'
+   +'<div style="background:#f9fafb;border:1px solid #f2f4f6;border-radius:16px;padding:8px"><div style="font-weight:800;font-size:13px;text-align:center">입 구조 (옆모습)</div><div data-diagram-side></div></div>'
+   +'<div style="background:#f9fafb;border:1px solid #f2f4f6;border-radius:16px;padding:8px"><div style="font-weight:800;font-size:13px;text-align:center">입술 (정면)</div><div data-diagram-front></div></div>'
+   +'</div>'
+   +'<div style="position:relative;margin-top:10px;border-radius:16px;overflow:hidden;background:#111;aspect-ratio:16/9;max-height:240px">'
+   +'<video data-mouth-video playsinline muted style="width:100%;height:100%;object-fit:cover;transform:scaleX(-1)"></video>'
+   +'<div data-mouth-status style="position:absolute;left:10px;right:10px;bottom:10px;background:rgba(0,0,0,.55);color:#fff;border-radius:10px;padding:7px 10px;font-size:12.5px">카메라를 켜면 내 입술·턱 벌림이 빨간 윤곽에 실시간으로 반영돼요.</div>'
+   +'</div>'
+   +'<div data-mouth-gauges style="margin-top:6px"></div>'
+   +'<div data-mouth-playback-box class="hidden" style="margin-top:10px">'
+   +'<div style="font-weight:800;font-size:13px;margin-bottom:6px">🎬 내 입 영상 (방금 발음)</div>'
+   +'<video data-mouth-playback controls playsinline style="width:100%;border-radius:14px;background:#111;transform:scaleX(-1)"></video>'
+   +'<div class="small">입 영상은 이 기기 안에서만 재생돼요. 서버로 보내지 않고, 앱을 닫으면 사라져요.</div></div>'
+   +'<div class="btnrow"><button class="btn" data-mouth-zoom></button><button class="btn primary" data-mouth-toggle>📷 입모양 카메라 켜기</button></div>'
+   +'<div class="small" style="margin-top:8px">혀는 입안에 있어 카메라로 직접 못 재요. 파란 실선이 정통 혀 위치, 빨간 점선은 턱 벌림·입술 측정으로 추정한 내 혀 위치예요. 영상·녹음은 기기 안에서만 처리하고 저장·전송하지 않아요.</div>'
+   +'</div>';
+}
+function applyMouthZoom(root){
+  const video=root.querySelector("[data-mouth-video]");
+  const btn=root.querySelector("[data-mouth-zoom]");
+  if(video){video.style.transform=mouthZoom?"scaleX(-1) scale(2.4)":"scaleX(-1)";video.style.transformOrigin="50% 68%";}
+  if(btn)btn.textContent=mouthZoom?"🔍 입 확대 끄기 (전체 얼굴)":"🔍 입 부분만 확대해서 보기";
+}
+function stopMouthStream(){
+  mouth.running=false;
+  if(mouth.raf)cancelAnimationFrame(mouth.raf);
+  if(mouth.stream){mouth.stream.getTracks().forEach(tr=>tr.stop());mouth.stream=null;}
+}
+function stopMouth(){stopMouthStream();mouth.last=null;mouth.samples=[];mouth.collecting=false;}
+async function startMouth(root,profile){
+  const status=root.querySelector("[data-mouth-status]");
+  const btn=root.querySelector("[data-mouth-toggle]");
+  mouth.profile=profile;mouth.root=root;
+  const setStatus=s=>{if(status)status.textContent=s;};
+  try{
+    setStatus("카메라와 입모양 분석 모델을 불러오는 중… (처음 한 번은 인터넷 필요)");
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error("no-camera-api");
+    mouth.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false});
+    const video=root.querySelector("[data-mouth-video]");
+    video.srcObject=mouth.stream;await video.play();
+    mouth.video=video;
+    await loadLandmarker();
+    mouth.running=true;
+    if(btn)btn.textContent="📷 카메라 끄기";
+    let lastT=-1,frame=0;
+    const loop=()=>{
+      if(!mouth.running)return;
+      if(video.readyState>=2&&video.currentTime!==lastT){
+        lastT=video.currentTime;frame++;
+        try{
+          const res=mouth.landmarker.detectForVideo(video,performance.now());
+          if(res&&res.faceLandmarks&&res.faceLandmarks.length){
+            mouth.last=metricsFromLandmarks(res.faceLandmarks[0]);
+            if(mouth.collecting&&mouth.last)mouth.samples.push(mouth.last);
+            if(frame%6===0)setStatus(mouthFeedback(mouth.last,mouth.profile));
+          }else{mouth.last=null;if(frame%6===0)setStatus("얼굴이 보이게 카메라를 맞춰 주세요.");}
+        }catch(e){}
+        if(frame%2===0){drawDiagrams(root);renderGauges(root);}
+      }
+      mouth.raf=requestAnimationFrame(loop);
+    };
+    loop();
+  }catch(e){
+    mouth.running=false;
+    setStatus("입모양 분석을 켤 수 없어요 (카메라 권한 거부 또는 모델 로드 실패/오프라인). 파란 목표 그림을 보며 듣기·녹음·음성인식 평가로 계속할 수 있어요.");
+    if(btn)btn.textContent="📷 입모양 카메라 다시 켜기";
+    stopMouthStream();drawDiagrams(root);
+  }
+}
+function bindMouthPanel(root,profile){
+  if(!root)return;
+  mouth.profile=profile;mouth.root=root;
+  const target=root.querySelector("[data-mouth-target]");
+  if(target)target.textContent=profile?(profile.kana+" ["+profile.romaji+"] — "+profile.note):"";
+  renderGauges(root);drawDiagrams(root);applyMouthZoom(root);
+  const btn=root.querySelector("[data-mouth-toggle]");
+  if(btn)btn.onclick=()=>{
+    if(mouth.running){stopMouth();btn.textContent="📷 입모양 카메라 켜기";
+      const st=root.querySelector("[data-mouth-status]");if(st)st.textContent="카메라를 껐어요.";
+      renderGauges(root);drawDiagrams(root);}
+    else startMouth(root,profile);
+  };
+  const z=root.querySelector("[data-mouth-zoom]");
+  if(z)z.onclick=()=>{mouthZoom=!mouthZoom;localStorage.setItem("jpc_mouth_zoom",mouthZoom?"1":"0");applyMouthZoom(root);};
+  if(mouthVideo.url){
+    const box=root.querySelector("[data-mouth-playback-box]");
+    const v=root.querySelector("[data-mouth-playback]");
+    if(box&&v){box.classList.remove("hidden");v.src=mouthVideo.url;}
+  }
+}
+function startMouthVideoRecording(){
+  mouthVideo.chunks=[];
+  if(!mouth.running||!mouth.stream||typeof MediaRecorder==="undefined")return;
+  try{
+    const vs=mouth.stream.getVideoTracks();if(!vs.length)return;
+    const stream=new MediaStream([vs[0].clone()]);
+    mouthVideo.recorder=new MediaRecorder(stream);
+    mouthVideo.recorder.ondataavailable=e=>{if(e.data&&e.data.size)mouthVideo.chunks.push(e.data);};
+    mouthVideo.recorder.onstop=()=>{
+      stream.getTracks().forEach(tr=>tr.stop());
+      if(mouthVideo.chunks.length){
+        if(mouthVideo.url)URL.revokeObjectURL(mouthVideo.url);
+        mouthVideo.url=URL.createObjectURL(new Blob(mouthVideo.chunks,{type:mouthVideo.recorder.mimeType||"video/webm"}));
+        if(mouth.root){
+          const box=mouth.root.querySelector("[data-mouth-playback-box]");
+          const v=mouth.root.querySelector("[data-mouth-playback]");
+          if(box&&v){box.classList.remove("hidden");v.src=mouthVideo.url;}
+        }
+      }
+    };
+    mouthVideo.recorder.start();
+  }catch(e){mouthVideo.recorder=null;}
+}
+function stopMouthVideoRecording(){
+  try{if(mouthVideo.recorder&&mouthVideo.recorder.state!=="inactive")mouthVideo.recorder.stop();}catch(e){}
+}
+function mouthCollectStart(){mouth.samples=[];mouth.collecting=!!mouth.running;startMouthVideoRecording();}
+function mouthCollectStop(){
+  mouth.collecting=false;stopMouthVideoRecording();
+  if(!mouth.samples.length||!mouth.profile)return null;
+  const scores=mouth.samples.map(m=>mouthSampleScore(m,mouth.profile)).sort((a,b)=>b-a);
+  const top=scores.slice(0,Math.max(1,Math.ceil(scores.length*0.4)));
+  return Math.round(top.reduce((a,b)=>a+b,0)/top.length);
+}
+</script>
+<script>
+"use strict";
+/* ===== Embedded data (placeholders replaced at build time) ===== */
+const KANJI_RAW=`N5|日|날, 해|日|4|ニチ,ジツ|ひ,か|日本:にほん:일본|日:ひ:날, 해|날짜에서는 か로 읽는 경우가 많다
+N5|月|달, 월|月|4|ゲツ,ガツ|つき|月曜日:げつようび:월요일|月:つき:달|개월 수를 셀 때는 かげつ로 읽는다
+N5|火|불|火|4|カ|ひ,ほ|火曜日:かようび:화요일|火:ひ:불|
+N5|水|물|水|4|スイ|みず|水曜日:すいようび:수요일|水:みず:물|
+N5|木|나무|木|4|モク,ボク|き,こ|木曜日:もくようび:목요일|木:き:나무|
+N5|金|금, 돈|金|8|キン,コン|かね,かな|金曜日:きんようび:금요일|金:かね:돈|お金은 おかね로 읽는다
+N5|土|흙, 땅|土|3|ド,ト|つち|土曜日:どようび:토요일|土:つち:흙|
+N5|山|산|山|3|サン,セン|やま|富士山:ふじさん:후지산|山:やま:산|
+N5|川|강|川|3|セン|かわ|河川:かせん:강|川:かわ:강|
+N5|田|논|田|5|デン|た|田園:でんえん:전원|田:た:논|
+N5|中|가운데, 안|丨|4|チュウ,ジュウ|なか|中国:ちゅうごく:중국|中:なか:안, 가운데|하루 종일은 一日中 いちにちじゅう로 읽는다
+N5|小|작다|小|3|ショウ|ちい.さい,こ,お|小学校:しょうがっこう:초등학교|小さい:ちいさい:작다|
+N5|大|크다|大|3|ダイ,タイ|おお.きい,おお|大学:だいがく:대학교|大きい:おおきい:크다|大人은 おとな로 읽는다
+N5|上|위, 오르다|一|3|ジョウ,ショウ|うえ,あ.がる,あ.げる,のぼ.る|上級:じょうきゅう:상급|上:うえ:위|上着는 うわぎ로 읽는다
+N5|下|아래, 내리다|一|3|カ,ゲ|した,さ.がる,さ.げる,くだ.る,お.りる,お.ろす|地下:ちか:지하|下:した:아래|下手는 へた로 읽는다
+N5|左|왼쪽|工|5|サ,シャ|ひだり|左右:さゆう:좌우|左:ひだり:왼쪽|
+N5|右|오른쪽|口|5|ウ,ユウ|みぎ|右翼:うよく:우익|右:みぎ:오른쪽|
+N5|前|앞, 전|刀|9|ゼン|まえ|午前:ごぜん:오전|前:まえ:앞|
+N5|後|뒤, 후|彳|9|ゴ,コウ|あと,うし.ろ,のち|午後:ごご:오후|後:あと:뒤, 나중|後ろ는 うしろ로 읽는다
+N5|人|사람|人|2|ジン,ニン|ひと|日本人:にほんじん:일본인|人:ひと:사람|혼자·두 사람은 ひとり·ふたり로 읽는다
+N5|子|아이|子|3|シ,ス|こ|子供:こども:아이|子:こ:아이|
+N5|女|여자|女|3|ジョ,ニョ,ニョウ|おんな,め|女性:じょせい:여성|女:おんな:여자|
+N5|男|남자|田|7|ダン,ナン|おとこ|男性:だんせい:남성|男:おとこ:남자|
+N5|父|아버지|父|4|フ|ちち|父母:ふぼ:부모|父:ちち:아버지|남의 아버지는 お父さん おとうさん이다
+N5|母|어머니|毋|5|ボ|はは|母国:ぼこく:모국|母:はは:어머니|남의 어머니는 お母さん おかあさん이다
+N5|友|친구|又|4|ユウ|とも|友人:ゆうじん:친구|友達:ともだち:친구|
+N5|先|먼저, 앞|儿|6|セン|さき|先生:せんせい:선생님|先:さき:앞, 먼저|
+N5|生|살다, 태어나다|生|5|セイ,ショウ|い.きる,う.まれる,う.む,は.える,なま|学生:がくせい:학생|生きる:いきる:살다|읽기가 매우 많으니 단어마다 확인한다
+N5|学|배우다|子|8|ガク|まな.ぶ|学校:がっこう:학교|学ぶ:まなぶ:배우다|
+N5|室|방|宀|9|シツ|むろ|教室:きょうしつ:교실|室:むろ:방|
+N5|国|나라|囗|8|コク|くに|外国:がいこく:외국|国:くに:나라|
+N5|語|말, 언어|言|14|ゴ|かた.る,かた.らう|日本語:にほんご:일본어|語る:かたる:이야기하다|
+N5|本|책, 근본|木|5|ホン|もと|本屋:ほんや:서점|本:もと:근본|책 한 권은 ほん으로 읽는다
+N5|年|해, 년|干|6|ネン|とし|今年:ことし:올해|年:とし:해, 나이|今年는 ことし로 읽는다
+N5|時|때, 시간|日|10|ジ|とき|時間:じかん:시간|時:とき:때|
+N5|分|나누다, 분|刀|4|ブン,フン,ブ|わ.ける,わ.かる,わ.かれる|自分:じぶん:자신|分かる:わかる:알다|분 단위는 ふん·ぷん으로 바뀐다
+N5|今|지금|人|4|コン,キン|いま|今週:こんしゅう:이번 주|今:いま:지금|今日는 きょう로 읽는다
+N5|何|무엇|人|7|カ|なに,なん|何時:なんじ:몇 시|何:なに:무엇|뒤에 따라 なに와 なん으로 갈린다
+N5|毎|마다|毋|6|マイ|ごと|毎日:まいにち:매일|毎に:ごとに:마다|
+N5|行|가다, 행하다|行|6|コウ,ギョウ,アン|い.く,ゆ.く,おこな.う|銀行:ぎんこう:은행|行く:いく:가다|行く와 行う는 읽기가 다르다
+N5|来|오다|人|7|ライ|く.る,きた.る,きた.す|来週:らいしゅう:다음 주|来る:くる:오다|来る는 くる·きます처럼 활용이 불규칙하다
+N5|見|보다|見|7|ケン|み.る,み.える,み.せる|見学:けんがく:견학|見る:みる:보다|
+N5|聞|듣다, 묻다|耳|14|ブン,モン|き.く,き.こえる|新聞:しんぶん:신문|聞く:きく:듣다|
+N5|食|먹다|食|9|ショク,ジキ|た.べる,く.う|食事:しょくじ:식사|食べる:たべる:먹다|
+N5|飲|마시다|食|12|イン|の.む|飲料:いんりょう:음료|飲む:のむ:마시다|
+N5|買|사다|貝|12|バイ|か.う|買収:ばいしゅう:매수|買う:かう:사다|
+N5|読|읽다|言|14|ドク,トク,トウ|よ.む|読書:どくしょ:독서|読む:よむ:읽다|
+N5|書|쓰다, 글|聿|10|ショ|か.く|図書館:としょかん:도서관|書く:かく:쓰다|
+N5|話|이야기, 말하다|言|13|ワ|はな.す,はなし|電話:でんわ:전화|話す:はなす:말하다|
+N5|言|말, 말하다|言|7|ゲン,ゴン|い.う,こと|言語:げんご:언어|言う:いう:말하다|
+N5|東|동쪽|木|8|トウ|ひがし|東京:とうきょう:도쿄|東:ひがし:동쪽|
+N5|西|서쪽|襾|6|セイ,サイ|にし|西洋:せいよう:서양|西:にし:서쪽|
+N5|南|남쪽|十|9|ナン,ナ|みなみ|南北:なんぼく:남북|南:みなみ:남쪽|
+N5|北|북쪽|匕|5|ホク|きた|北方:ほっぽう:북방|北:きた:북쪽|
+N5|口|입|口|3|コウ,ク|くち|人口:じんこう:인구|口:くち:입|
+N5|目|눈|目|5|モク,ボク|め,ま|目的:もくてき:목적|目:め:눈|
+N5|耳|귀|耳|6|ジ|みみ|耳鼻科:じびか:이비인후과|耳:みみ:귀|
+N5|手|손|手|4|シュ|て,た|選手:せんしゅ:선수|手:て:손|
+N5|足|발, 다리, 족하다|足|7|ソク|あし,た.りる,た.る,た.す|不足:ふそく:부족|足:あし:발, 다리|
+N5|力|힘|力|2|リョク,リキ|ちから|努力:どりょく:노력|力:ちから:힘|
+N5|雨|비|雨|8|ウ|あめ,あま|雨天:うてん:우천|雨:あめ:비|
+N5|天|하늘|大|4|テン|あま,あめ|天気:てんき:날씨|天:あま:하늘|
+N5|車|수레, 차|車|7|シャ|くるま|電車:でんしゃ:전철|車:くるま:차|
+N5|道|길|辵|12|ドウ,トウ|みち|道路:どうろ:도로|道:みち:길|
+N5|店|가게|广|8|テン|みせ|店員:てんいん:점원|店:みせ:가게|
+N5|社|회사, 신사|示|7|シャ|やしろ|会社:かいしゃ:회사|社:やしろ:신사|
+N5|会|모이다, 만나다|人|6|カイ,エ|あ.う|社会:しゃかい:사회|会う:あう:만나다|
+N5|仕|섬기다, 일하다|人|5|シ,ジ|つか.える|仕事:しごと:일|仕える:つかえる:섬기다|仕事는 しごと로 굳은 읽기이다
+N5|新|새롭다|斤|13|シン|あたら.しい,あら.た,にい|新聞:しんぶん:신문|新しい:あたらしい:새롭다|
+N5|古|오래되다|口|5|コ|ふる.い,ふる.す|古代:こだい:고대|古い:ふるい:오래되다|
+N5|高|높다, 비싸다|高|10|コウ|たか.い,たか,たか.まる,たか.める|高校:こうこう:고등학교|高い:たかい:높다, 비싸다|
+N5|安|싸다, 편안하다|宀|6|アン|やす.い|安全:あんぜん:안전|安い:やすい:싸다|
+N5|多|많다|夕|6|タ|おお.い|多少:たしょう:다소|多い:おおい:많다|
+N5|少|적다|小|4|ショウ|すく.ない,すこ.し|少年:しょうねん:소년|少ない:すくない:적다|
+N5|長|길다, 어른|長|8|チョウ|なが.い,おさ|社長:しゃちょう:사장|長い:ながい:길다|
+N5|早|이르다, 빠르다|日|6|ソウ,サッ|はや.い,はや.まる,はや.める|早朝:そうちょう:이른 아침|早い:はやい:이르다|
+N5|白|희다, 흰색|白|5|ハク,ビャク|しろ,しろ.い,しら|白鳥:はくちょう:백조|白い:しろい:희다|
+N5|黒|검다, 검은색|黒|11|コク|くろ,くろ.い|黒板:こくばん:칠판|黒い:くろい:검다|
+N5|赤|붉다, 빨간색|赤|7|セキ,シャク|あか,あか.い,あか.らむ,あか.らめる|赤道:せきどう:적도|赤い:あかい:붉다|
+N5|青|푸르다, 파란색|青|8|セイ,ショウ|あお,あお.い|青年:せいねん:청년|青い:あおい:푸르다|
+N5|一|하나|一|1|イチ,イツ|ひと.つ,ひと|一月:いちがつ:1월|一つ:ひとつ:하나|사람 수에서는 一人을 ひとり로 읽는다
+N5|二|둘|二|2|ニ|ふた.つ,ふた|二月:にがつ:2월|二つ:ふたつ:둘|사람 수에서는 二人을 ふたり로 읽는다
+N5|三|셋|一|3|サン|みっ.つ,み|三月:さんがつ:3월|三つ:みっつ:셋|
+N5|四|넷|囗|5|シ|よっ.つ,よん,よ|四月:しがつ:4월|四つ:よっつ:넷|날짜와 시간에서는 よっか와 よじ처럼 읽는 경우가 많다
+N5|五|다섯|二|4|ゴ|いつ.つ,いつ|五月:ごがつ:5월|五つ:いつつ:다섯|
+N5|六|여섯|八|4|ロク|むっ.つ,むい|六月:ろくがつ:6월|六つ:むっつ:여섯|날짜에서는 むいか로 읽는다
+N5|七|일곱|一|2|シチ|なな.つ,なな|七月:しちがつ:7월|七つ:ななつ:일곱|날짜에서는 なのか로 읽는다
+N5|八|여덟|八|2|ハチ|やっ.つ,や|八月:はちがつ:8월|八つ:やっつ:여덟|날짜에서는 ようか로 읽는다
+N5|九|아홉|乙|2|キュウ,ク|ここの.つ,ここの|九月:くがつ:9월|九つ:ここのつ:아홉|날짜에서는 ここのか로 읽는다
+N5|十|열|十|2|ジュウ,ジッ|とお,と|十月:じゅうがつ:10월|十日:とおか:10일|
+N5|百|백|白|6|ヒャク|もも|百円:ひゃくえん:100엔|百:もも:백|훈독은 현대 일상에서는 거의 쓰지 않는다
+N5|千|천|十|3|セン|ち|千円:せんえん:1000엔|千:ち:천|훈독은 주로 옛 표현에 남는다
+N5|万|만|一|3|マン,バン|よろず|一万円:いちまんえん:1만 엔|万:よろず:온갖 것|훈독은 현대 일상에서는 드물다
+N5|円|엔, 둥글다|冂|4|エン|まる.い|千円:せんえん:1000엔|円い:まるい:둥글다|둥글다는 보통 丸い로도 쓴다
+N5|私|나, 사사로울|禾|7|シ|わたし,わたくし|私立:しりつ:사립|私:わたし:나|
+N5|事|일, 사건|亅|8|ジ,ズ|こと|事件:じけん:사건|事:こと:일, 것|
+N5|物|물건|牛|8|ブツ,モツ|もの|動物:どうぶつ:동물|物:もの:물건|
+N5|方|방향, 방법, 분|方|4|ホウ|かた|方法:ほうほう:방법|方:かた:분, 방법|사람을 높여 말할 때 かた로 읽는다
+N5|外|밖|夕|5|ガイ,ゲ|そと,ほか,はず.す,はず.れる|外国:がいこく:외국|外:そと:밖|
+N5|内|안|入|4|ナイ,ダイ|うち|国内:こくない:국내|内:うち:안, 집안|
+N5|半|반, 절반|十|5|ハン|なか.ば|半分:はんぶん:절반|半ば:なかば:중간쯤|
+N5|回|돌다, 횟수|囗|6|カイ,エ|まわ.る,まわ.す|一回:いっかい:한 번|回る:まわる:돌다|
+N5|次|다음|欠|6|ジ,シ|つぎ,つ.ぐ|次回:じかい:다음번|次:つぎ:다음|
+N5|同|같다|口|6|ドウ|おな.じ|同時:どうじ:동시|同じ:おなじ:같다|
+N5|全|전부, 온전하다|入|6|ゼン|まった.く,すべ.て|全部:ぜんぶ:전부|全て:すべて:모든 것|
+N5|別|다르다, 나누다|刀|7|ベツ|わか.れる,わ.ける|別々:べつべつ:따로따로|別れる:わかれる:헤어지다|
+N5|最|가장|曰|12|サイ|もっと.も|最近:さいきん:최근|最も:もっとも:가장|
+N5|初|처음|刀|7|ショ|はじ.め,はつ,うい|最初:さいしょ:처음|初めて:はじめて:처음으로|
+N5|間|사이, 동안|門|12|カン,ケン|あいだ,ま|時間:じかん:시간|間:あいだ:사이|
+N5|町|마을, 동네|田|7|チョウ|まち|町内:ちょうない:동네 안|町:まち:마을, 동네|
+N5|村|마을|木|7|ソン|むら|村長:そんちょう:촌장|村:むら:마을|
+N5|市|시, 시장|巾|5|シ|いち|市内:しない:시내|市:いち:시장|
+N5|門|문|門|8|モン|かど|専門:せんもん:전문|門:かど:대문|
+N5|入|들어가다, 넣다|入|2|ニュウ|はい.る,い.れる,い.る|入学:にゅうがく:입학|入る:はいる:들어가다|
+N5|出|나가다, 내다|凵|5|シュツ,スイ|で.る,だ.す|出発:しゅっぱつ:출발|出る:でる:나가다|
+N5|立|서다, 세우다|立|5|リツ,リュウ|た.つ,た.てる|独立:どくりつ:독립|立つ:たつ:서다|
+N5|座|앉다, 자리|广|10|ザ|すわ.る|座席:ざせき:좌석|座る:すわる:앉다|
+N5|休|쉬다|人|6|キュウ|やす.む,やす.める|休日:きゅうじつ:휴일|休む:やすむ:쉬다|
+N5|閉|닫다, 닫히다|門|11|ヘイ|し.める,し.まる,と.じる,と.ざす|閉店:へいてん:폐점|閉める:しめる:닫다|
+N5|始|시작하다|女|8|シ|はじ.める,はじ.まる|開始:かいし:개시|始める:はじめる:시작하다|
+N5|終|끝나다, 마치다|糸|11|シュウ|お.わる,お.える|終了:しゅうりょう:종료|終わる:おわる:끝나다|
+N5|明|밝다|日|8|メイ,ミョウ|あか.るい,あ.ける,あ.く|説明:せつめい:설명|明るい:あかるい:밝다|
+N5|弱|약하다|弓|10|ジャク|よわ.い,よわ.る|弱点:じゃくてん:약점|弱い:よわい:약하다|
+N5|速|빠르다|辶|10|ソク|はや.い,はや.める|速度:そくど:속도|速い:はやい:빠르다|
+N5|遅|늦다, 느리다|辶|12|チ|おそ.い,おく.れる|遅刻:ちこく:지각|遅い:おそい:느리다, 늦다|
+N5|重|무겁다, 겹치다|里|9|ジュウ,チョウ|おも.い,かさ.ねる,かさ.なる|重要:じゅうよう:중요|重い:おもい:무겁다|
+N5|狭|좁다|犬|9|キョウ|せま.い,せば.める|狭小:きょうしょう:협소함|狭い:せまい:좁다|
+N5|低|낮다|人|7|テイ|ひく.い,ひく.める|低温:ていおん:저온|低い:ひくい:낮다|
+N5|短|짧다|矢|12|タン|みじか.い|短時間:たんじかん:짧은 시간|短い:みじかい:짧다|
+N5|太|굵다, 살찌다|大|4|タイ,タ|ふと.い,ふと.る|太陽:たいよう:태양|太い:ふとい:굵다|
+N5|細|가늘다, 자세하다|糸|11|サイ|ほそ.い,こま.かい|細部:さいぶ:세부|細い:ほそい:가늘다|
+N5|丸|둥글다, 원|丶|3|ガン|まる.い,まる,まる.める|丸薬:がんやく:환약|丸い:まるい:둥글다|
+N5|良|좋다|艮|7|リョウ|よ.い,い.い|良好:りょうこう:양호함|良い:よい:좋다|회화에서는 いい로 읽는 경우가 많다
+N5|正|바르다|止|5|セイ,ショウ|ただ.しい,まさ|正月:しょうがつ:설날|正しい:ただしい:바르다|
+N5|違|다르다, 어긋나다|辶|13|イ|ちが.う,ちが.える|違反:いはん:위반|違う:ちがう:다르다, 틀리다|
+N5|雪|눈|雨|11|セツ|ゆき|積雪:せきせつ:적설|雪:ゆき:눈|
+N5|風|바람|風|9|フウ,フ|かぜ,かざ|台風:たいふう:태풍|風:かぜ:바람|
+N5|雲|구름|雨|12|ウン|くも|雲海:うんかい:운해|雲:くも:구름|
+N5|晴|개다, 맑다|日|12|セイ|は.れる,は.らす|晴天:せいてん:맑은 하늘|晴れる:はれる:개다|
+N5|曇|흐리다|日|16|ドン|くも.る|曇天:どんてん:흐린 하늘|曇る:くもる:흐려지다|
+N5|色|색, 색깔|色|6|ショク,シキ|いろ|色彩:しきさい:색채|色:いろ:색, 색깔|
+N5|光|빛, 빛나다|儿|6|コウ|ひかり,ひか.る|観光:かんこう:관광|光:ひかり:빛|
+N5|米|쌀, 미국|米|6|ベイ,マイ|こめ|米国:べいこく:미국|米:こめ:쌀|
+N5|卵|알, 달걀|卩|7|ラン|たまご|卵黄:らんおう:노른자|卵:たまご:달걀|
+N5|野|들, 야생|里|11|ヤ|の|野菜:やさい:채소|野原:のはら:들판|
+N5|菜|채소, 나물|艸|11|サイ|な|野菜:やさい:채소|菜:な:나물, 채소|
+N5|甘|달다|甘|5|カン|あま.い,あま.える|甘味:かんみ:단맛|甘い:あまい:달다|
+N5|辛|맵다, 괴롭다|辛|7|シン|から.い,つら.い|辛抱:しんぼう:인내|辛い:からい:맵다|つらい로 읽으면 괴롭다는 뜻이다
+N5|苦|쓰다, 괴롭다|艸|8|ク|にが.い,くる.しい,くる.しむ|苦労:くろう:고생|苦い:にがい:쓰다|
+N5|弟|남동생|弓|7|テイ,ダイ,デ|おとうと|兄弟:きょうだい:형제|弟:おとうと:남동생|
+N5|妹|여동생|女|8|マイ|いもうと|姉妹:しまい:자매|妹:いもうと:여동생|
+N5|姉|언니, 누나|女|8|シ|あね|姉妹:しまい:자매|姉:あね:언니, 누나|
+N5|夫|남편|大|4|フ,フウ|おっと|夫婦:ふうふ:부부|夫:おっと:남편|
+N5|親|부모, 친하다|見|16|シン|おや,した.しい,した.しむ|親切:しんせつ:친절함|親:おや:부모|
+N5|頭|머리|頁|16|トウ,ズ,ト|あたま,かしら|頭痛:ずつう:두통|頭:あたま:머리|
+N5|顔|얼굴|頁|18|ガン|かお|顔面:がんめん:안면|顔:かお:얼굴|
+N5|体|몸|人|7|タイ,テイ|からだ|体力:たいりょく:체력|体:からだ:몸|
+N5|心|마음, 심장|心|4|シン|こころ|安心:あんしん:안심|心:こころ:마음|
+N5|声|목소리|士|7|セイ,ショウ|こえ,こわ|音声:おんせい:음성|声:こえ:목소리|
+N5|鼻|코|鼻|14|ビ|はな|鼻炎:びえん:비염|鼻:はな:코|
+N4|悪|나쁘다|心|11|アク,オ|わる.い|悪意:あくい:악의|悪い:わるい:나쁘다|
+N4|暗|어둡다|日|13|アン|くら.い|暗記:あんき:암기|暗い:くらい:어둡다|
+N4|医|의원, 치료하다|匚|7|イ|いや.す|医師:いし:의사|医やす:いやす:치료하다|
+N4|味|맛|口|8|ミ|あじ,あじ.わう|意味:いみ:의미|味:あじ:맛|
+N4|衣|옷|衣|6|イ,エ|ころも|衣服:いふく:의복|衣:ころも:옷|
+N4|映|비치다|日|9|エイ|うつ.る,うつ.す,は.える|映画:えいが:영화|映る:うつる:비치다|
+N4|英|영국, 꽃부리|艸|8|エイ|はなぶさ|英語:えいご:영어|英:はなぶさ:꽃부리|
+N4|運|옮기다, 운전|辵|12|ウン|はこ.ぶ|運動:うんどう:운동|運ぶ:はこぶ:옮기다|
+N4|遠|멀다|辵|13|エン,オン|とお.い|遠足:えんそく:소풍|遠い:とおい:멀다|
+N4|屋|집, 가게|尸|9|オク|や|屋上:おくじょう:옥상|屋:や:집, 가게|
+N4|音|소리|音|9|オン,イン|おと,ね|音楽:おんがく:음악|音:おと:소리|
+N4|歌|노래, 노래하다|欠|14|カ|うた,うた.う|歌手:かしゅ:가수|歌:うた:노래|
+N4|夏|여름|夂|10|カ,ゲ|なつ|夏期:かき:하기|夏:なつ:여름|
+N4|家|집, 가족|宀|10|カ,ケ|いえ,や|家族:かぞく:가족|家:いえ:집|
+N4|界|경계, 세계|田|9|カイ|さかい|世界:せかい:세계|界:さかい:경계|
+N4|海|바다|水|9|カイ|うみ|海外:かいがい:해외|海:うみ:바다|
+N4|開|열다, 열리다|門|12|カイ|ひら.く,ひら.ける,あ.く,あ.ける|開始:かいし:개시|開く:あく:열리다|開く는 ひらく와 あく로 갈린다
+N4|階|층, 계단|阜|12|カイ|きざはし|階段:かいだん:계단|階:きざはし:계단|
+N4|寒|춥다|宀|12|カン|さむ.い|寒気:かんき:한기|寒い:さむい:춥다|
+N4|館|건물, 저택|食|16|カン|やかた|図書館:としょかん:도서관|館:やかた:저택|
+N4|帰|돌아가다|巾|10|キ|かえ.る,かえ.す|帰国:きこく:귀국|帰る:かえる:돌아가다|
+N4|起|일어나다|走|10|キ|お.きる,お.こる,お.こす|起床:きしょう:기상|起きる:おきる:일어나다|
+N4|急|급하다, 서두르다|心|9|キュウ|いそ.ぐ|急行:きゅうこう:급행|急ぐ:いそぐ:서두르다|
+N4|強|강하다|弓|11|キョウ,ゴウ|つよ.い,つよ.まる,つよ.める,し.いる|勉強:べんきょう:공부|強い:つよい:강하다|
+N4|教|가르치다|攴|11|キョウ|おし.える,おそ.わる|教室:きょうしつ:교실|教える:おしえる:가르치다|
+N4|近|가깝다|辵|7|キン,コン|ちか.い|最近:さいきん:최근|近い:ちかい:가깝다|
+N4|銀|은|金|14|ギン|しろがね|銀行:ぎんこう:은행|銀:しろがね:은|
+N4|空|하늘, 비다|穴|8|クウ|そら,あ.く,あ.ける,から|空港:くうこう:공항|空:そら:하늘|空く는 あく로 읽는다
+N4|計|재다, 계획|言|9|ケイ|はか.る,はか.らう|計画:けいかく:계획|計る:はかる:재다|
+N4|兄|형, 오빠|儿|5|ケイ,キョウ|あに|兄弟:きょうだい:형제|兄:あに:형, 오빠|남의 형은 お兄さん おにいさん이다
+N4|軽|가볍다|車|12|ケイ|かる.い,かろ.やか|軽食:けいしょく:간단한 식사|軽い:かるい:가볍다|
+N4|研|갈다, 연구하다|石|9|ケン|と.ぐ|研究:けんきゅう:연구|研ぐ:とぐ:갈다|
+N4|建|세우다|廴|9|ケン,コン|た.てる,た.つ|建設:けんせつ:건설|建てる:たてる:세우다|建物는 たてもの로 읽는다
+N4|元|근원, 원래|儿|4|ゲン,ガン|もと|元気:げんき:건강함|元:もと:근원|
+N4|原|들, 근원|厂|10|ゲン|はら|原因:げんいん:원인|原:はら:들|
+N4|戸|문, 집|戸|4|コ|と|戸籍:こせき:호적|戸:と:문|
+N4|湖|호수|水|12|コ|みずうみ|湖水:こすい:호수|湖:みずうみ:호수|
+N4|午|낮, 말|干|4|ゴ|うま|午前:ごぜん:오전|午:うま:말, 낮|
+N4|考|생각하다|老|6|コウ|かんが.える,かんが.え|考察:こうさつ:고찰|考える:かんがえる:생각하다|
+N4|工|장인, 일|工|3|コウ,ク|たくみ|工事:こうじ:공사|工:たくみ:장인|
+N4|広|넓다|广|5|コウ|ひろ.い,ひろ.まる,ひろ.める,ひろ.がる,ひろ.げる|広告:こうこく:광고|広い:ひろい:넓다|
+N4|港|항구|水|12|コウ|みなと|空港:くうこう:공항|港:みなと:항구|
+N4|合|합치다, 맞다|口|6|ゴウ,ガッ,カッ|あ.う,あ.わせる,あ.わす|合計:ごうけい:합계|合う:あう:맞다|
+N4|氷|얼음|水|5|ヒョウ|こおり,ひ|氷山:ひょうざん:빙산|氷:こおり:얼음|
+N4|昼|낮|日|9|チュウ|ひる|昼食:ちゅうしょく:점심|昼:ひる:낮|
+N4|朝|아침|月|12|チョウ|あさ|朝食:ちょうしょく:아침 식사|朝:あさ:아침|
+N4|夕|저녁|夕|3|セキ|ゆう|夕陽:せきよう:석양|夕:ゆう:저녁|
+N4|夜|밤|夕|8|ヤ|よる,よ|夜中:よなか:한밤중|夜:よる:밤|夜中는 よなか로 읽는다
+N4|秋|가을|禾|9|シュウ|あき|秋季:しゅうき:가을철|秋:あき:가을|
+N4|春|봄|日|9|シュン|はる|春分:しゅんぶん:춘분|春:はる:봄|
+N4|冬|겨울|冫|5|トウ|ふゆ|冬季:とうき:겨울철|冬:ふゆ:겨울|
+N4|暑|덥다|日|12|ショ|あつ.い|暑中:しょちゅう:한여름|暑い:あつい:덥다|
+N4|暖|따뜻하다|日|13|ダン|あたた.か,あたた.かい,あたた.まる,あたた.める|暖房:だんぼう:난방|暖かい:あたたかい:따뜻하다|
+N4|涼|시원하다|水|11|リョウ|すず.しい,すず.む|涼風:りょうふう:시원한 바람|涼しい:すずしい:시원하다|
+N4|冷|차갑다, 식다|冫|7|レイ|つめ.たい,ひ.える,ひ.やす,ひ.や,さ.める,さ.ます|冷蔵庫:れいぞうこ:냉장고|冷たい:つめたい:차갑다|
+N4|熱|뜨겁다, 열|火|15|ネツ|あつ.い|熱心:ねっしん:열심|熱い:あつい:뜨겁다|
+N4|忙|바쁘다|心|6|ボウ|いそが.しい|多忙:たぼう:매우 바쁨|忙しい:いそがしい:바쁘다|
+N4|楽|즐겁다, 음악|木|13|ガク,ラク|たの.しい,たの.しむ|音楽:おんがく:음악|楽しい:たのしい:즐겁다|音楽은 がく, 楽しい는 たのしい로 읽는다
+N4|嬉|기쁘다|女|15|キ|うれ.しい|嬉々:きき:기뻐하는 모양|嬉しい:うれしい:기쁘다|
+N4|悲|슬프다|心|12|ヒ|かな.しい,かな.しむ|悲劇:ひげき:비극|悲しい:かなしい:슬프다|
+N4|痛|아프다|疒|12|ツウ|いた.い,いた.む,いた.める|痛感:つうかん:통감|痛い:いたい:아프다|
+N4|病|병, 앓다|疒|10|ビョウ,ヘイ|や.む,やまい|病院:びょういん:병원|病:やまい:병|
+N4|薬|약|艸|16|ヤク|くすり|薬局:やっきょく:약국|薬:くすり:약|
+N4|庭|뜰|广|10|テイ|にわ|庭園:ていえん:정원|庭:にわ:뜰|
+N4|席|자리|巾|10|セキ|むしろ|席次:せきじ:석차|席:むしろ:돗자리|
+N4|場|장소|土|12|ジョウ|ば|会場:かいじょう:회장|場:ば:장소|場所는 ばしょ로 읽는다
+N4|所|곳|戸|8|ショ|ところ|住所:じゅうしょ:주소|所:ところ:곳|
+N4|住|살다|人|7|ジュウ|す.む,す.まう|住所:じゅうしょ:주소|住む:すむ:살다|
+N4|働|일하다|人|13|ドウ|はたら.く|労働:ろうどう:노동|働く:はたらく:일하다|
+N4|動|움직이다|力|11|ドウ|うご.く,うご.かす|運動:うんどう:운동|動く:うごく:움직이다|
+N4|止|멈추다|止|4|シ|と.まる,と.める|中止:ちゅうし:중지|止まる:とまる:멈추다|
+N4|歩|걷다|止|8|ホ,ブ,フ|ある.く,あゆ.む|散歩:さんぽ:산책|歩く:あるく:걷다|
+N4|走|달리다|走|7|ソウ|はし.る|走行:そうこう:주행|走る:はしる:달리다|
+N4|乗|타다|丿|9|ジョウ|の.る,の.せる|乗車:じょうしゃ:승차|乗る:のる:타다|
+N4|降|내리다, 내리다 비|阜|10|コウ|お.りる,お.ろす,ふ.る|下降:かこう:하강|降りる:おりる:내리다|비가 내리는 것은 降る ふる이다
+N4|着|입다, 도착하다|羊|12|チャク,ジャク|き.る,き.せる,つ.く,つ.ける|到着:とうちゃく:도착|着る:きる:입다|옷을 입는 것과 도착하는 것은 읽기가 다르다
+N4|脱|벗다|肉|11|ダツ|ぬ.ぐ,ぬ.げる|脱衣:だつい:탈의|脱ぐ:ぬぐ:벗다|
+N4|洗|씻다|水|9|セン|あら.う|洗濯:せんたく:세탁|洗う:あらう:씻다|
+N4|掃|쓸다|手|11|ソウ|は.く|掃除:そうじ:청소|掃く:はく:쓸다|
+N4|勉|힘쓰다|力|10|ベン|つと.める|勉強:べんきょう:공부|勉める:つとめる:힘쓰다|
+N4|習|익히다|羽|11|シュウ|なら.う|習慣:しゅうかん:습관|習う:ならう:배우다|
+N4|練|익히다, 반죽하다|糸|14|レン|ね.る|練習:れんしゅう:연습|練る:ねる:반죽하다|
+N4|試|시험하다|言|13|シ|こころ.みる,ため.す|試験:しけん:시험|試す:ためす:시험하다|
+N4|問|묻다|口|11|モン|と.う,と.い,とん|問題:もんだい:문제|問う:とう:묻다|
+N4|答|답하다|竹|12|トウ|こた.える,こた.え|回答:かいとう:회답|答える:こたえる:답하다|
+N4|覚|깨닫다, 외우다|見|12|カク|おぼ.える,さ.める,さ.ます|感覚:かんかく:감각|覚える:おぼえる:외우다|覚める는 さめる로 읽는다
+N4|忘|잊다|心|7|ボウ|わす.れる|忘年会:ぼうねんかい:송년회|忘れる:わすれる:잊다|
+N4|思|생각하다|心|9|シ|おも.う|思考:しこう:사고|思う:おもう:생각하다|
+N4|知|알다|矢|8|チ|し.る|知識:ちしき:지식|知る:しる:알다|
+N4|作|만들다|人|7|サク,サ|つく.る|作品:さくひん:작품|作る:つくる:만들다|
+N4|使|쓰다, 사용하다|人|8|シ|つか.う|使用:しよう:사용|使う:つかう:사용하다|
+N4|送|보내다|辵|9|ソウ|おく.る|送信:そうしん:송신|送る:おくる:보내다|
+N4|受|받다|又|8|ジュ|う.ける,う.かる|受験:じゅけん:수험|受ける:うける:받다|
+N4|渡|건너다|水|12|ト|わた.る,わた.す|渡航:とこう:도항|渡る:わたる:건너다|
+N4|返|돌아가다, 돌려주다|辵|7|ヘン|かえ.る,かえ.す|返事:へんじ:대답|返す:かえす:돌려주다|
+N4|貸|빌려주다|貝|12|タイ|か.す|貸与:たいよ:대여|貸す:かす:빌려주다|貸出는 かしだし로 읽는다
+N4|借|빌리다|人|10|シャク|か.りる|借金:しゃっきん:빚|借りる:かりる:빌리다|
+N4|払|지불하다|手|5|フツ|はら.う|払拭:ふっしょく:불식|払う:はらう:지불하다|支払い는 しはらい로 읽는다
+N4|売|팔다|士|7|バイ|う.る,う.れる|販売:はんばい:판매|売る:うる:팔다|
+N4|品|물건, 품격|口|9|ヒン|しな|商品:しょうひん:상품|品:しな:물건|
+N4|理|이치|玉|11|リ|ことわり|理由:りゆう:이유|理:ことわり:이치|
+N4|飯|밥|食|12|ハン|めし|夕飯:ゆうはん:저녁밥|飯:めし:밥|
+N4|酒|술|酉|10|シュ|さけ,さか|酒類:しゅるい:주류|酒:さけ:술|
+N4|魚|물고기|魚|11|ギョ|さかな,うお|魚類:ぎょるい:어류|魚:さかな:물고기|
+N4|鳥|새|鳥|11|チョウ|とり|鳥類:ちょうるい:조류|鳥:とり:새|
+N4|犬|개|犬|4|ケン|いぬ|犬種:けんしゅ:견종|犬:いぬ:개|
+N4|猫|고양이|犬|11|ビョウ|ねこ|愛猫:あいびょう:애묘|猫:ねこ:고양이|
+N4|馬|말|馬|10|バ|うま|馬車:ばしゃ:마차|馬:うま:말|
+N4|牛|소|牛|4|ギュウ|うし|牛肉:ぎゅうにく:소고기|牛:うし:소|
+N4|豚|돼지|肉|11|トン|ぶた|養豚:ようとん:양돈|豚:ぶた:돼지|豚肉는 ぶたにく로 읽는다
+N4|森|숲|木|12|シン|もり|森林:しんりん:삼림|森:もり:숲|
+N4|林|숲, 수풀|木|8|リン|はやし|林業:りんぎょう:임업|林:はやし:숲|
+N4|花|꽃|艸|7|カ,ケ|はな|花瓶:かびん:꽃병|花:はな:꽃|花火는 はなび로 읽는다
+N4|草|풀|艸|9|ソウ|くさ|草原:そうげん:초원|草:くさ:풀|
+N4|葉|잎|艸|12|ヨウ|は|葉緑素:ようりょくそ:엽록소|葉:は:잎|
+N4|島|섬|山|10|トウ|しま|島民:とうみん:섬 주민|島:しま:섬|
+N4|橋|다리|木|16|キョウ|はし|橋梁:きょうりょう:교량|橋:はし:다리|
+N4|池|연못|水|6|チ|いけ|電池:でんち:전지|池:いけ:연못|
+N4|岸|언덕, 기슭|山|8|ガン|きし|海岸:かいがん:해안|岸:きし:기슭|
+N4|岩|바위|山|8|ガン|いわ|岩石:がんせき:암석|岩:いわ:바위|
+N4|選|고르다|辶|15|セン|えら.ぶ|選択:せんたく:선택|選ぶ:えらぶ:고르다|
+N4|決|정하다, 정해지다|水|7|ケツ|き.める,き.まる|決定:けってい:결정|決める:きめる:정하다|
+N4|定|정하다, 일정하다|宀|8|テイ,ジョウ|さだ.める,さだ.まる,さだ.か|予定:よてい:예정|定める:さだめる:정하다|
+N4|予|미리|亅|4|ヨ|あらかじ.め|予定:よてい:예정|予め:あらかじめ:미리|
+N4|記|적다, 기록|言|10|キ|しる.す|記事:きじ:기사|記す:しるす:적다|
+N4|連|잇다, 데리고 가다|辶|10|レン|つら.なる,つら.ねる,つ.れる|連絡:れんらく:연락|連れる:つれる:데리고 가다|
+N4|絡|얽히다, 연락하다|糸|12|ラク|から.む,から.まる|連絡:れんらく:연락|絡む:からむ:얽히다|
+N4|報|알리다, 갚다|土|12|ホウ|むく.いる|報告:ほうこく:보고|報いる:むくいる:보답하다|
+N4|発|발생하다, 출발하다|癶|9|ハツ,ホツ|た.つ,あば.く|出発:しゅっぱつ:출발|発つ:たつ:떠나다|
+N4|表|표면, 나타내다|衣|8|ヒョウ|おもて,あらわ.す,あらわ.れる|発表:はっぴょう:발표|表:おもて:겉면|
+N4|成|되다, 이루다|戈|6|セイ,ジョウ|な.る,な.す|成功:せいこう:성공|成る:なる:되다, 이루어지다|
+N4|反|반대하다, 휘다|又|4|ハン,ホン,タン|そ.る,そ.らす,かえ.す|反対:はんたい:반대|反る:そる:휘다|
+N4|比|비교하다|比|4|ヒ|くら.べる|比較:ひかく:비교|比べる:くらべる:비교하다|
+N4|増|늘다, 늘리다|土|14|ゾウ|ふ.える,ふ.やす,ま.す|増加:ぞうか:증가|増える:ふえる:늘다|
+N4|変|변하다, 바꾸다|夂|9|ヘン|か.わる,か.える|変化:へんか:변화|変わる:かわる:변하다|
+N4|進|나아가다|辶|11|シン|すす.む,すす.める|進歩:しんぽ:진보|進む:すすむ:나아가다|
+N4|退|물러나다, 그만두다|辶|9|タイ|しりぞ.く,しりぞ.ける|退院:たいいん:퇴원|退く:しりぞく:물러나다|
+N4|加|더하다, 참가하다|力|5|カ|くわ.える,くわ.わる|参加:さんか:참가|加える:くわえる:더하다|
+N4|通|통하다, 다니다|辶|10|ツウ,ツ|とお.る,とお.す,かよ.う|交通:こうつう:교통|通る:とおる:지나가다|
+N4|交|사귀다, 주고받다|亠|6|コウ|まじ.わる,まじ.える,か.わす|交通:こうつう:교통|交わる:まじわる:섞이다, 사귀다|
+N4|向|향하다, 쪽|口|6|コウ|む.く,む.ける,む.かう,む.こう|方向:ほうこう:방향|向く:むく:향하다|
+N4|側|쪽, 곁|人|11|ソク|がわ|側面:そくめん:측면|右側:みぎがわ:오른쪽|
+N4|辺|근처, 가장자리|辶|5|ヘン|あた.り,べ|周辺:しゅうへん:주변|辺り:あたり:근처|
+N4|隣|이웃, 옆|阜|16|リン|とな.る,とな.り|隣人:りんじん:이웃 사람|隣:となり:옆, 이웃|
+N4|持|가지다, 들다|手|9|ジ|も.つ,も.てる|持参:じさん:가지고 감|持つ:もつ:가지다|
+N4|取|집다, 받다|又|8|シュ|と.る|取得:しゅとく:취득|取る:とる:집다, 받다|
+N4|置|두다, 놓다|网|13|チ|お.く|位置:いち:위치|置く:おく:두다|
+N4|遊|놀다|辶|12|ユウ,ユ|あそ.ぶ|遊園地:ゆうえんち:유원지|遊ぶ:あそぶ:놀다|
+N4|泳|헤엄치다|水|8|エイ|およ.ぐ|水泳:すいえい:수영|泳ぐ:およぐ:헤엄치다|
+N4|笑|웃다|竹|10|ショウ|わら.う,え.む|微笑:びしょう:미소|笑う:わらう:웃다|
+N4|泣|울다|水|8|キュウ|な.く|号泣:ごうきゅう:통곡|泣く:なく:울다|
+N4|怒|화내다|心|9|ド|おこ.る,いか.る|怒号:どごう:노호|怒る:おこる:화내다|
+N4|喜|기뻐하다|口|12|キ|よろこ.ぶ|喜劇:きげき:희극|喜ぶ:よろこぶ:기뻐하다|
+N4|写|베끼다, 찍다|宀|5|シャ|うつ.す,うつ.る|写真:しゃしん:사진|写す:うつす:베끼다, 찍다|
+N4|真|참, 진실|目|10|シン|ま|写真:しゃしん:사진|真ん中:まんなか:한가운데|
+N4|健|건강하다|人|11|ケン|すこ.やか|健康:けんこう:건강|健やか:すこやか:건강하다|
+N4|汚|더럽다, 더럽히다|水|6|オ|よご.れる,よご.す,きたな.い,けが.す|汚染:おせん:오염|汚い:きたない:더럽다|
+N4|保|지키다, 유지하다|人|9|ホ,ホウ|たも.つ|保険:ほけん:보험|保つ:たもつ:유지하다|
+N4|源|근원|水|13|ゲン|みなもと|資源:しげん:자원|源:みなもと:근원|
+N4|節|마디, 절기|竹|13|セツ,セチ|ふし|季節:きせつ:계절|節:ふし:마디|
+N4|防|막다|阜|7|ボウ|ふせ.ぐ|予防:よぼう:예방|防ぐ:ふせぐ:막다|
+N4|災|재앙|火|7|サイ|わざわ.い|災害:さいがい:재해|災い:わざわい:재앙|
+N4|数|수, 세다|攵|13|スウ,ス|かず,かぞ.える|数学:すうがく:수학|数える:かぞえる:세다|
+N4|経|지나다, 경전|糸|11|ケイ,キョウ|へ.る|経験:けいけん:경험|経る:へる:거치다|
+N4|商|장사하다, 상업|口|11|ショウ|あきな.う|商品:しょうひん:상품|商う:あきなう:장사하다|
+N4|値|값, 가치|人|10|チ|ね,あたい|価値:かち:가치|値段:ねだん:가격|
+N4|費|쓰다, 비용|貝|12|ヒ|つい.やす,つい.える|費用:ひよう:비용|費やす:ついやす:쓰다, 소비하다|
+N4|得|얻다|彳|11|トク|え.る,う.る|得意:とくい:자신 있음, 특기|得る:える:얻다|
+N4|失|잃다|大|5|シツ|うしな.う|失敗:しっぱい:실패|失う:うしなう:잃다|
+N4|勝|이기다, 뛰어나다|力|12|ショウ|か.つ,まさ.る|勝利:しょうり:승리|勝つ:かつ:이기다|
+N3|愛|사랑|心|13|アイ|いと.しい,まな|愛情:あいじょう:애정|愛しい:いとしい:사랑스럽다|
+N3|圧|누르다, 압력|土|5|アツ|お.す|圧力:あつりょく:압력|圧す:おす:누르다|
+N3|移|옮기다, 옮다|禾|11|イ|うつ.る,うつ.す|移動:いどう:이동|移る:うつる:옮다|
+N3|囲|둘러싸다|囗|7|イ|かこ.む,かこ.う|囲碁:いご:바둑|囲む:かこむ:둘러싸다|
+N3|委|맡기다|女|8|イ|ゆだ.ねる|委員:いいん:위원|委ねる:ゆだねる:맡기다|
+N3|育|기르다, 자라다|肉|8|イク|そだ.つ,そだ.てる,はぐく.む|教育:きょういく:교육|育てる:そだてる:기르다|
+N3|印|도장, 표시|卩|6|イン|しるし|印象:いんしょう:인상|印:しるし:표시|
+N3|栄|번영하다|木|9|エイ|さか.える,は.え,は.える|栄養:えいよう:영양|栄える:さかえる:번영하다|
+N3|永|길다, 영원하다|水|5|エイ|なが.い|永遠:えいえん:영원|永い:ながい:길다|
+N3|営|경영하다, 영위하다|口|12|エイ|いとな.む|営業:えいぎょう:영업|営む:いとなむ:경영하다|
+N3|塩|소금|鹵|13|エン|しお|塩分:えんぶん:염분|塩:しお:소금|
+N3|応|응하다, 답하다|心|7|オウ|こた.える,あた.る|応答:おうとう:응답|応える:こたえる:응하다|
+N3|押|누르다, 밀다|手|8|オウ|お.す,お.さえる|押収:おうしゅう:압수|押す:おす:누르다|
+N3|横|옆, 가로|木|15|オウ|よこ|横断:おうだん:횡단|横:よこ:옆|
+N3|沖|바다 한가운데|水|7|チュウ|おき|沖積:ちゅうせき:충적|沖:おき:먼바다|
+N3|温|따뜻하다|水|12|オン|あたた.か,あたた.かい,あたた.まる,あたた.める,ぬく.い|温度:おんど:온도|温かい:あたたかい:따뜻하다|
+N3|仮|임시, 거짓|人|6|カ,ケ|かり|仮定:かてい:가정|仮:かり:임시|
+N3|価|값, 가치|人|8|カ|あたい|価格:かかく:가격|価:あたい:값|
+N3|果|열매, 이루다|木|8|カ|は.たす,は.てる,は.て|果実:かじつ:과실|果たす:はたす:이루다|果物는 くだもの로 읽는다
+N3|過|지나다, 지나치다|辵|12|カ|す.ぎる,す.ごす,あやま.つ|過去:かこ:과거|過ぎる:すぎる:지나다|
+N3|改|고치다|攴|7|カイ|あらた.める,あらた.まる|改札:かいさつ:개찰|改める:あらためる:고치다|
+N3|皆|모두|白|9|カイ|みな,みんな|皆無:かいむ:전무|皆:みな:모두|
+N3|街|거리|行|12|ガイ,カイ|まち|街灯:がいとう:가로등|街:まち:거리|
+N3|各|각각|口|6|カク|おのおの|各地:かくち:각지|各:おのおの:각각|
+N3|確|확실하다|石|15|カク|たし.か,たし.かめる|確認:かくにん:확인|確か:たしか:확실함|
+N3|拡|넓히다|手|8|カク|ひろ.がる,ひろ.げる|拡大:かくだい:확대|拡がる:ひろがる:넓어지다|
+N3|割|나누다, 쪼개다|刀|12|カツ|わ.る,わ.れる,さ.く|割愛:かつあい:할애|割る:わる:나누다|割合는 わりあい로 읽는다
+N3|株|그루, 주식|木|10|シュ|かぶ|株守:しゅしゅ:그루터기를 지키는 고집|株:かぶ:주식, 그루|株式는 かぶしき로 읽는다
+N3|巻|말다, 두루마리|巾|9|カン,ケン|ま.く,まき|巻頭:かんとう:권두|巻く:まく:말다|
+N3|官|관청, 관리|宀|8|カン|つかさ|官庁:かんちょう:관청|官:つかさ:관리|
+N3|管|대롱, 관|竹|14|カン|くだ|管理:かんり:관리|管:くだ:대롱|
+N3|関|관계, 관문|門|14|カン|せき,かか.わる|関係:かんけい:관계|関わる:かかわる:관계되다|
+N3|観|보다|見|18|カン|み.る|観光:かんこう:관광|観る:みる:보다|
+N3|願|원하다, 부탁|頁|19|ガン|ねが.う,ねがい|願望:がんぼう:소망|願う:ねがう:원하다|
+N3|危|위험하다|卩|6|キ|あぶ.ない,あや.うい,あや.ぶむ|危険:きけん:위험|危ない:あぶない:위험하다|
+N3|機|기계, 베틀|木|16|キ|はた|機械:きかい:기계|機:はた:베틀|
+N3|逆|거꾸로|辵|9|ギャク,ゲキ|さか,さか.らう|逆転:ぎゃくてん:역전|逆らう:さからう:거스르다|
+N3|旧|옛, 오래되다|日|5|キュウ|ふる.い,もと|旧友:きゅうゆう:옛 친구|旧い:ふるい:오래되다|
+N3|居|있다, 거주하다|尸|8|キョ,コ|い.る,お.る|居住:きょじゅう:거주|居る:いる:있다|
+N3|許|허락하다|言|11|キョ|ゆる.す,もと|許可:きょか:허가|許す:ゆるす:허락하다|
+N3|境|경계|土|14|キョウ,ケイ|さかい|境界:きょうかい:경계|境:さかい:경계|
+N3|競|다투다|立|20|キョウ,ケイ|きそ.う,せ.る|競争:きょうそう:경쟁|競う:きそう:다투다|
+N3|供|바치다, 함께|人|8|キョウ,ク|そな.える,とも|供給:きょうきゅう:공급|供える:そなえる:바치다|
+N3|恐|두려워하다|心|10|キョウ|おそ.れる,おそ.ろしい|恐縮:きょうしゅく:황송함|恐れる:おそれる:두려워하다|
+N3|曲|굽다, 곡|曰|6|キョク|ま.がる,ま.げる|曲線:きょくせん:곡선|曲がる:まがる:굽다|
+N3|局|국, 부서|尸|7|キョク|つぼね|郵便局:ゆうびんきょく:우체국|局:つぼね:방, 부서|
+N3|極|극, 다하다|木|12|キョク,ゴク|きわ.める,きわ.まる,きわ.み|極端:きょくたん:극단|極める:きわめる:극에 달하다|
+N3|勤|근무하다|力|12|キン,ゴン|つと.める,つと.まる|勤務:きんむ:근무|勤める:つとめる:근무하다|
+N3|均|고르다|土|7|キン|ひと.しい,なら.す|平均:へいきん:평균|均しい:ひとしい:고르다|
+N3|駆|달리다, 몰다|馬|14|ク|か.ける,か.る|駆使:くし:구사|駆ける:かける:달리다|
+N3|具|갖추다, 도구|八|8|グ|そな.える,つぶさ|道具:どうぐ:도구|具える:そなえる:갖추다|
+N3|偶|우연, 짝|人|11|グウ|たま|偶然:ぐうぜん:우연|偶:たま:짝, 우연|
+N3|掘|파다|手|11|クツ|ほ.る|掘削:くっさく:굴착|掘る:ほる:파다|
+N3|君|너, 임금|口|7|クン|きみ|君主:くんしゅ:군주|君:きみ:너|
+N3|訓|가르치다, 읽다|言|10|クン|おし.える,よ.む,くん.ずる|訓練:くんれん:훈련|訓える:おしえる:가르치다|訓読み는 くんよみ로 읽는다
+N3|群|무리|羊|13|グン|む.れる,むれ,むら|群衆:ぐんしゅう:군중|群れ:むれ:무리|
+N3|恵|은혜|心|10|ケイ,エ|めぐ.む,めぐみ|恩恵:おんけい:은혜|恵む:めぐむ:은혜를 베풀다|
+N3|激|격렬하다|水|16|ゲキ|はげ.しい|激怒:げきど:격노|激しい:はげしい:격렬하다|
+N3|欠|빠지다, 부족하다|欠|4|ケツ|か.ける,か.く|欠席:けっせき:결석|欠ける:かける:빠지다|
+N3|結|맺다|糸|12|ケツ,ケチ|むす.ぶ,ゆ.う,ゆ.わえる|結婚:けっこん:결혼|結ぶ:むすぶ:맺다|
+N3|険|험하다|阜|11|ケン|けわ.しい|保険:ほけん:보험|険しい:けわしい:험하다|
+N3|憲|법, 규칙|心|16|ケン|のり|憲法:けんぽう:헌법|憲:のり:법|
+N3|限|한정하다|阜|9|ゲン|かぎ.る|限度:げんど:한도|限る:かぎる:한정하다|
+N3|現|나타나다|玉|11|ゲン|あらわ.れる,あらわ.す,うつつ|現在:げんざい:현재|現れる:あらわれる:나타나다|
+N3|減|줄다, 줄이다|水|12|ゲン|へ.る,へ.らす|減少:げんしょう:감소|減る:へる:줄다|
+N3|互|서로|二|4|ゴ|たが.い,かたみ.に|互角:ごかく:호각|互い:たがい:서로|
+N3|誤|그르치다|言|14|ゴ|あやま.る|誤解:ごかい:오해|誤る:あやまる:그르치다|
+N3|候|기후, 기다리다|人|10|コウ|そうろう,うかが.う|候補:こうほ:후보|候う:そうろう:있다의 겸양어|
+N3|構|얽다, 차리다|木|14|コウ|かま.える,かま.う|構造:こうぞう:구조|構える:かまえる:차리다|
+N3|耕|밭 갈다|耒|10|コウ|たがや.す|耕地:こうち:경작지|耕す:たがやす:밭을 갈다|
+N3|項|목덜미, 항목|頁|12|コウ|うなじ|項目:こうもく:항목|項:うなじ:목덜미|
+N3|告|알리다|口|7|コク|つ.げる|告白:こくはく:고백|告げる:つげる:알리다|
+N3|骨|뼈|骨|10|コツ|ほね|骨折:こっせつ:골절|骨:ほね:뼈|
+N3|混|섞이다, 붐비다|水|11|コン|ま.ざる,ま.じる,ま.ぜる,こ.む|混乱:こんらん:혼란|混む:こむ:붐비다|
+N3|査|조사하다|木|9|サ|しら.べる|調査:ちょうさ:조사|査べる:しらべる:조사하다|
+N3|差|차이, 꽂다|工|10|サ|さ.す,さ.し|差別:さべつ:차별|差す:さす:꽂다, 비치다|
+N3|再|다시|冂|6|サイ,サ|ふたた.び|再会:さいかい:재회|再び:ふたたび:다시|
+N3|妻|아내|女|8|サイ|つま|夫妻:ふさい:부부|妻:つま:아내|
+N3|採|캐다, 취하다|手|11|サイ|と.る|採用:さいよう:채용|採る:とる:캐다|
+N3|済|마치다, 구제하다|水|11|サイ,セイ|す.む,す.ます|経済:けいざい:경제|済む:すむ:마치다|
+N3|祭|제사, 축제|示|11|サイ|まつ.る,まつり|祭日:さいじつ:축제일|祭り:まつり:축제|
+N3|際|즈음, 가장자리|阜|14|サイ|きわ|国際:こくさい:국제|際:きわ:가장자리|
+N3|在|있다|土|6|ザイ|あ.る|存在:そんざい:존재|在る:ある:있다|
+N3|財|재물|貝|10|ザイ,サイ|たから|財産:ざいさん:재산|財:たから:재물|
+N3|罪|죄|网|13|ザイ|つみ|犯罪:はんざい:범죄|罪:つみ:죄|
+N3|殺|죽이다|殳|10|サツ,サイ,セツ|ころ.す|殺人:さつじん:살인|殺す:ころす:죽이다|
+N3|参|참여하다, 가다|厶|8|サン|まい.る,みつ|参加:さんか:참가|参る:まいる:가다의 겸양어|
+N3|産|낳다, 산물|生|11|サン|う.む,う.まれる,うぶ|産業:さんぎょう:산업|産む:うむ:낳다|
+N3|散|흩어지다|攴|12|サン|ち.る,ち.らす,ち.らかす,ち.らかる|散歩:さんぽ:산책|散る:ちる:흩어지다|
+N3|残|남다|歹|10|ザン|のこ.る,のこ.す|残業:ざんぎょう:잔업|残る:のこる:남다|
+N3|支|버티다, 지탱하다|支|4|シ|ささ.える|支店:してん:지점|支える:ささえる:지탱하다|
+N3|志|뜻|心|7|シ|こころざ.す,こころざし|志望:しぼう:지망|志:こころざし:뜻|
+N3|枝|가지|木|8|シ|えだ|枝葉:しよう:지엽|枝:えだ:가지|
+N3|詩|시|言|13|シ|うた|詩人:しじん:시인|詩:うた:시|
+N3|児|아이|儿|7|ジ,ニ|こ|児童:じどう:아동|児:こ:아이|
+N3|治|다스리다, 낫다|水|8|ジ,チ|おさ.める,おさ.まる,なお.る,なお.す|政治:せいじ:정치|治る:なおる:낫다|治める와 治る는 읽기가 다르다
+N3|辞|그만두다, 말|辛|13|ジ|や.める,いな.む|辞書:じしょ:사전|辞める:やめる:그만두다|
+N3|式|법식|弋|6|シキ|のり|形式:けいしき:형식|式:のり:법식|
+N3|識|알다|言|19|シキ|し.る,しる.す|知識:ちしき:지식|識る:しる:알다|
+N3|質|바탕, 묻다|貝|15|シツ,シチ,チ|たち,ただ.す|質問:しつもん:질문|質す:ただす:묻다|
+N3|捨|버리다|手|11|シャ|す.てる|捨象:しゃしょう:추상화|捨てる:すてる:버리다|
+N3|謝|사과하다, 감사하다|言|17|シャ|あやま.る|謝罪:しゃざい:사죄|謝る:あやまる:사과하다|
+N3|若|젊다, 만약|艸|8|ジャク,ニャク|わか.い,も.しくは|若年:じゃくねん:젊은 나이|若い:わかい:젊다|
+N3|授|주다, 받다|手|11|ジュ|さず.ける,さず.かる|授業:じゅぎょう:수업|授ける:さずける:주다|
+N3|収|거두다|又|4|シュウ|おさ.める,おさ.まる|収入:しゅうにゅう:수입|収める:おさめる:거두다|
+N3|宗|종교, 근본|宀|8|シュウ,ソウ|むね|宗教:しゅうきょう:종교|宗:むね:근본|
+N3|就|나아가다, 붙다|尢|12|シュウ,ジュ|つ.く,つ.ける|就職:しゅうしょく:취직|就く:つく:자리에 앉다|
+N3|修|닦다, 고치다|人|10|シュウ,シュ|おさ.める,おさ.まる|修理:しゅうり:수리|修める:おさめる:닦다|
+N3|衆|무리, 많다|血|12|シュウ,シュ|おお.い|衆議院:しゅうぎいん:중의원|衆い:おおい:많다|
+N3|従|따르다|彳|10|ジュウ,ショウ,ジュ|したが.う,したが.える|従業員:じゅうぎょういん:종업원|従う:したがう:따르다|
+N3|宿|숙소, 묵다|宀|11|シュク|やど,やど.る,やど.す|宿泊:しゅくはく:숙박|宿:やど:숙소|
+N3|処|곳, 처리하다|虍|5|ショ|ところ|処理:しょり:처리|処:ところ:곳|
+N3|緒|실마리|糸|14|ショ,チョ|お,いとぐち|緒論:しょろん:서론|緒:お:실마리|
+N3|諸|모두, 여러|言|15|ショ|もろ|諸国:しょこく:여러 나라|諸:もろ:여러|
+N3|除|없애다, 피하다|阜|10|ジョ,ジ|のぞ.く,よ.ける|除外:じょがい:제외|除く:のぞく:없애다|
+N3|承|받들다, 듣다|手|8|ショウ,ジョウ|うけたまわ.る,う.ける|承知:しょうち:승낙|承る:うけたまわる:받들다|
+N3|昇|오르다|日|8|ショウ|のぼ.る|昇進:しょうしん:승진|昇る:のぼる:오르다|
+N3|消|사라지다, 끄다|水|10|ショウ|き.える,け.す|消費:しょうひ:소비|消える:きえる:사라지다|
+N3|渉|건너다, 관계하다|水|11|ショウ|わた.る|渉外:しょうがい:섭외|渉る:わたる:건너다|
+N3|証|증거|言|12|ショウ|あかし|証明:しょうめい:증명|証:あかし:증거|
+N3|象|코끼리, 모양|豕|12|ショウ,ゾウ|かたど.る,かたち|象徴:しょうちょう:상징|象る:かたどる:본뜨다|코끼리는 ぞう로 읽는다
+N3|傷|상처|人|13|ショウ|きず,いた.む,いた.める|傷害:しょうがい:상해|傷:きず:상처|
+N3|障|막다, 장애|阜|14|ショウ|さわ.る|障害:しょうがい:장애|障る:さわる:방해되다|
+N3|城|성|土|9|ジョウ|しろ|城下:じょうか:성 아래 마을|城:しろ:성|
+N3|情|정, 사정|心|11|ジョウ,セイ|なさけ|情報:じょうほう:정보|情け:なさけ:정|
+N3|常|항상, 보통|巾|11|ジョウ|つね,とこ|常識:じょうしき:상식|常:つね:항상|
+N3|植|심다|木|12|ショク|う.える,う.わる|植物:しょくぶつ:식물|植える:うえる:심다|
+N3|織|짜다|糸|18|ショク,シキ|お.る|組織:そしき:조직|織る:おる:짜다|
+N3|触|닿다|角|13|ショク|ふ.れる,さわ.る|触覚:しょっかく:촉각|触れる:ふれる:닿다|
+N3|伸|펴다, 늘다|人|7|シン|の.びる,の.ばす,の.べる|伸縮:しんしゅく:신축|伸びる:のびる:늘어나다|
+N3|寝|자다|宀|13|シン|ね.る,ね.かす|寝室:しんしつ:침실|寝る:ねる:자다|
+N3|審|살피다|宀|15|シン|つまび.らか|審査:しんさ:심사|審らか:つまびらか:자세함|
+N3|震|흔들리다|雨|15|シン|ふる.う,ふる.える|地震:じしん:지진|震える:ふるえる:떨리다|
+N3|図|그림, 꾀하다|囗|7|ズ,ト|はか.る|図書館:としょかん:도서관|図る:はかる:꾀하다|
+N3|推|밀다, 추측하다|手|11|スイ|お.す|推薦:すいせん:추천|推す:おす:밀다, 추천하다|
+N3|垂|드리우다|土|8|スイ|た.れる,た.らす|垂直:すいちょく:수직|垂れる:たれる:드리워지다|
+N3|吹|불다|口|7|スイ|ふ.く|吹奏:すいそう:취주|吹く:ふく:불다|
+N3|酔|취하다|酉|11|スイ|よ.う|酔漢:すいかん:취객|酔う:よう:취하다|
+N3|説|말하다, 설명|言|14|セツ,ゼイ|と.く|説明:せつめい:설명|説く:とく:설명하다|小説는 しょうせつ로 읽는다
+N3|宣|알리다, 펴다|宀|9|セン|の.る,のたま.う|宣伝:せんでん:선전|宣る:のる:알리다|
+N3|性|성질, 성별|心|8|セイ,ショウ|さが|性格:せいかく:성격|性:さが:성질|
+N3|政|정치|攴|9|セイ,ショウ|まつりごと|政治:せいじ:정치|政:まつりごと:정치|
+N3|星|별|日|9|セイ,ショウ|ほし|星座:せいざ:별자리|星:ほし:별|
+N3|精|정밀하다, 쌀을 찧다|米|14|セイ,ショウ|しら.げる,くわ.しい|精神:せいしん:정신|精げる:しらげる:정미하다|
+N3|誠|정성, 참|言|13|セイ|まこと|誠実:せいじつ:성실|誠:まこと:정성|
+N3|税|세금|禾|12|ゼイ|みつぎ|税金:ぜいきん:세금|税:みつぎ:세금|
+N3|折|꺾다|手|7|セツ|お.る,お.れる,おり|折衷:せっちゅう:절충|折る:おる:꺾다|
+N3|設|세우다, 마련하다|言|11|セツ|もう.ける|設備:せつび:설비|設ける:もうける:마련하다|
+N3|絶|끊어지다|糸|12|ゼツ|た.える,た.やす,た.つ|絶対:ぜったい:절대|絶える:たえる:끊어지다|
+N3|浅|얕다|水|9|セン|あさ.い|浅海:せんかい:천해|浅い:あさい:얕다|
+N2|握|쥘 악|手|12|アク|にぎ.る|握手:あくしゅ:악수|握る:にぎる:쥐다|
+N2|偉|위대할 위|人|10|イ|えら.い|偉大:いだい:위대함|偉い:えらい:훌륭하다|
+N2|慰|위로할 위|心|15|イ|なぐさ.める,なぐさ.む|慰問:いもん:위문|慰める:なぐさめる:위로하다|
+N2|遺|남길 유|辵|15|イ,ユイ|のこ.す|遺産:いさん:유산|遺す:のこす:남기다|보통 残す로 씀
+N2|越|넘을 월|走|12|エツ|こ.える,こ.す|越冬:えっとう:월동|越える:こえる:넘다|
+N2|延|늘일 연|廴|8|エン|の.びる,の.べる,の.ばす|延長:えんちょう:연장|延びる:のびる:늘어나다|
+N2|奥|깊을 오|大|12|オウ|おく|奥地:おうち:오지|奥:おく:안쪽|
+N2|殴|때릴 구|殳|8|オウ|なぐ.る|殴打:おうだ:구타|殴る:なぐる:때리다|
+N2|穏|온화할 온|禾|16|オン|おだ.やか|穏当:おんとう:온당함|穏やか:おだやか:온화하다|
+N2|架|시렁 가|木|9|カ|か.ける,か.かる|架空:かくう:가공|架ける:かける:걸다|
+N2|稼|벌 가|禾|15|カ|かせ.ぐ|稼働:かどう:가동|稼ぐ:かせぐ:벌다|
+N2|雅|우아할 아|隹|13|ガ|みや.び|雅楽:ががく:아악|雅び:みやび:우아함|
+N2|戒|경계할 계|戈|7|カイ|いまし.める|警戒:けいかい:경계|戒める:いましめる:경계하다|
+N2|怪|괴이할 괴|心|8|カイ,ケ|あや.しい,あや.しむ|怪獣:かいじゅう:괴수|怪しい:あやしい:수상하다|
+N2|悔|뉘우칠 회|心|9|カイ|く.いる,く.やむ,くや.しい|後悔:こうかい:후회|悔しい:くやしい:분하다|
+N2|壊|무너질 괴|土|16|カイ|こわ.す,こわ.れる|破壊:はかい:파괴|壊す:こわす:부수다|
+N2|懐|품을 회|心|16|カイ|なつ.かしい,なつ.かしむ,なつ.く,なつ.ける,ふところ|懐疑:かいぎ:회의|懐かしい:なつかしい:그립다|
+N2|較|견줄 교|車|13|カク,コウ|くら.べる|比較:ひかく:비교|較べる:くらべる:비교하다|보통 比べる로 씀
+N2|郭|성곽 곽|邑|11|カク|くるわ|城郭:じょうかく:성곽|郭:くるわ:성곽|
+N2|獲|얻을 획|犬|16|カク|え.る|獲得:かくとく:획득|獲る:える:얻다|보통 得る로 씀
+N2|括|묶을 괄|手|9|カツ|くく.る|一括:いっかつ:일괄|括る:くくる:묶다|
+N2|渇|목마를 갈|水|11|カツ|かわ.く|渇水:かっすい:갈수|渇く:かわく:목마르다|
+N2|滑|미끄러울 활|水|13|カツ,コツ|すべ.る,なめ.らか|滑走:かっそう:활주|滑る:すべる:미끄러지다|
+N2|乾|마를 건|乙|11|カン,ケン|かわ.く,かわ.かす,ほ.す|乾燥:かんそう:건조|乾く:かわく:마르다|
+N2|患|근심할 환|心|11|カン|わずら.う|患者:かんじゃ:환자|患う:わずらう:앓다|
+N2|換|바꿀 환|手|12|カン|か.える,か.わる|交換:こうかん:교환|換える:かえる:바꾸다|
+N2|敢|감히 감|攴|12|カン|あ.えて|勇敢:ゆうかん:용감함|敢えて:あえて:감히|
+N2|勧|권할 권|力|13|カン|すす.める|勧告:かんこく:권고|勧める:すすめる:권하다|
+N2|環|고리 환|玉|17|カン|わ|環境:かんきょう:환경|環:わ:고리|
+N2|還|돌아올 환|辵|16|カン|かえ.る|還元:かんげん:환원|還る:かえる:돌아오다|보통 帰る와 구별
+N2|鑑|거울 감|金|23|カン|かんが.みる|鑑賞:かんしょう:감상|鑑みる:かんがみる:비추어 보다|
+N2|含|머금을 함|口|7|ガン|ふく.む,ふく.める|含有:がんゆう:함유|含む:ふくむ:포함하다|
+N2|頑|완고할 완|頁|13|ガン|かたくな|頑固:がんこ:완고함|頑な:かたくな:완고하다|
+N2|企|꾀할 기|人|6|キ|くわだ.てる|企業:きぎょう:기업|企てる:くわだてる:계획하다|
+N2|祈|빌 기|示|8|キ|いの.る|祈願:きがん:기원|祈る:いのる:기도하다|
+N2|既|이미 기|无|10|キ|すで.に|既存:きそん:기존|既に:すでに:이미|
+N2|鬼|귀신 귀|鬼|10|キ|おに|鬼才:きさい:귀재|鬼:おに:도깨비|
+N2|亀|거북 귀|亀|11|キ|かめ|亀裂:きれつ:균열|亀:かめ:거북|
+N2|偽|거짓 위|人|11|ギ|いつわ.る,にせ|偽造:ぎぞう:위조|偽る:いつわる:속이다|
+N2|欺|속일 기|欠|12|ギ|あざむ.く|詐欺:さぎ:사기|欺く:あざむく:속이다|
+N2|犠|희생 희|牛|17|ギ|いけにえ|犠牲:ぎせい:희생|犠:いけにえ:제물|
+N2|詰|물을 힐|言|13|キツ|つ.める,つ.まる,つ.む|詰問:きつもん:힐문|詰める:つめる:채우다|
+N2|却|물리칠 각|卩|7|キャク|かえ.って|却下:きゃっか:각하|却って:かえって:오히려|
+N2|脚|다리 각|肉|11|キャク,キャ|あし|脚本:きゃくほん:각본|脚:あし:다리|
+N2|丘|언덕 구|一|5|キュウ|おか|丘陵:きゅうりょう:구릉|丘:おか:언덕|
+N2|朽|썩을 후|木|6|キュウ|く.ちる|老朽:ろうきゅう:노후|朽ちる:くちる:썩다|
+N2|及|미칠 급|又|3|キュウ|およ.ぶ,およ.び,およ.ぼす|及第:きゅうだい:급제|及ぶ:およぶ:미치다|
+N2|吸|마실 흡|口|6|キュウ|す.う|吸収:きゅうしゅう:흡수|吸う:すう:빨아들이다|
+N2|窮|궁할 궁|穴|15|キュウ|きわ.める,きわ.まる,きわ.み|窮屈:きゅうくつ:답답함|窮める:きわめる:극한까지 하다|
+N2|拒|막을 거|手|8|キョ|こば.む|拒否:きょひ:거부|拒む:こばむ:거부하다|
+N2|拠|근거 거|手|8|キョ,コ|よ.る|拠点:きょてん:거점|拠る:よる:근거하다|
+N2|虚|빌 허|虍|12|キョ,コ|むな.しい|虚偽:きょぎ:허위|虚しい:むなしい:공허하다|
+N2|享|누릴 향|亠|8|キョウ|う.ける|享受:きょうじゅ:향수|享ける:うける:받다|보통 受ける로 씀
+N2|況|하물며 황|水|8|キョウ|いわ.んや|状況:じょうきょう:상황|況んや:いわんや:하물며|
+N2|峡|골짜기 협|山|9|キョウ|はざま|峡谷:きょうこく:협곡|峡:はざま:골짜기|
+N2|挟|낄 협|手|9|キョウ|はさ.む,はさ.まる,はさ.める|挟撃:きょうげき:협공|挟む:はさむ:끼우다|
+N2|脅|위협할 협|肉|10|キョウ|おびや.かす,おど.す,おど.かす|脅迫:きょうはく:협박|脅す:おどす:위협하다|
+N2|凝|엉길 응|冫|16|ギョウ|こ.る,こ.らす|凝固:ぎょうこ:응고|凝る:こる:몰두하다|
+N2|暁|새벽 효|日|12|ギョウ|あかつき|暁天:ぎょうてん:새벽 하늘|暁:あかつき:새벽|
+N2|仰|우러를 앙|人|6|ギョウ,コウ|あお.ぐ,おお.せ|仰天:ぎょうてん:깜짝 놀람|仰ぐ:あおぐ:우러러보다|
+N2|謹|삼갈 근|言|17|キン|つつし.む|謹慎:きんしん:근신|謹む:つつしむ:삼가다|
+N2|愚|어리석을 우|心|13|グ|おろ.か|愚痴:ぐち:푸념|愚か:おろか:어리석다|
+N2|遇|만날 우|辵|12|グウ|あ.う|待遇:たいぐう:대우|遇う:あう:만나다|보통 会う로 씀
+N2|隅|모퉁이 우|阜|11|グウ|すみ|一隅:いちぐう:한 모퉁이|隅:すみ:구석|
+N2|掲|걸 게|手|11|ケイ|かか.げる|掲示:けいじ:게시|掲げる:かかげる:내걸다|
+N2|携|이끌 휴|手|13|ケイ|たずさ.える,たずさ.わる|携帯:けいたい:휴대|携える:たずさえる:휴대하다|
+N2|継|이을 계|糸|13|ケイ|つ.ぐ|継続:けいぞく:계속|継ぐ:つぐ:잇다|
+N2|茎|줄기 경|艸|8|ケイ|くき|茎葉:けいよう:줄기와 잎|茎:くき:줄기|
+N2|蛍|반딧불 형|虫|11|ケイ|ほたる|蛍光:けいこう:형광|蛍:ほたる:반딧불|
+N2|傾|기울 경|人|13|ケイ|かたむ.く,かたむ.ける|傾向:けいこう:경향|傾く:かたむく:기울다|
+N2|慶|경사 경|心|15|ケイ|よろこ.び|慶事:けいじ:경사|慶び:よろこび:기쁨|보통 喜び로 씀
+N2|憩|쉴 게|心|16|ケイ|いこ.い,いこ.う|休憩:きゅうけい:휴게|憩う:いこう:쉬다|
+N2|撃|칠 격|手|15|ゲキ|う.つ|攻撃:こうげき:공격|撃つ:うつ:쏘다|
+N2|潔|깨끗할 결|水|15|ケツ|いさぎよ.い|清潔:せいけつ:청결|潔い:いさぎよい:깨끗하다|
+N2|兼|겸할 겸|八|10|ケン|か.ねる|兼務:けんむ:겸무|兼ねる:かねる:겸하다|
+N2|剣|칼 검|刀|10|ケン|つるぎ|剣道:けんどう:검도|剣:つるぎ:검|
+N2|堅|굳을 견|土|12|ケン|かた.い|堅実:けんじつ:견실함|堅い:かたい:단단하다|
+N2|嫌|싫어할 혐|女|13|ケン,ゲン|きら.う,いや|嫌悪:けんお:혐오|嫌う:きらう:싫어하다|
+N2|遣|보낼 견|辵|13|ケン|つか.う,つか.わす|派遣:はけん:파견|遣う:つかう:쓰다|보통 使う와 구별
+N2|賢|어질 현|貝|16|ケン|かしこ.い|賢明:けんめい:현명함|賢い:かしこい:현명하다|
+N2|幻|헛보일 환|幺|5|ゲン|まぼろし|幻想:げんそう:환상|幻:まぼろし:환상|
+N2|弦|활줄 현|弓|8|ゲン|つる|弦楽器:げんがっき:현악기|弦:つる:현|
+N2|厳|엄할 엄|口|17|ゲン,ゴン|おごそ.か,きび.しい|厳格:げんかく:엄격함|厳しい:きびしい:엄하다|
+N2|己|자기 기|己|3|コ,キ|おのれ|自己:じこ:자기|己:おのれ:자기|
+N2|雇|고용할 고|隹|12|コ|やと.う|雇用:こよう:고용|雇う:やとう:고용하다|
+N2|鼓|북 고|鼓|13|コ|つづみ|鼓動:こどう:고동|鼓:つづみ:북|
+N2|悟|깨달을 오|心|10|ゴ|さと.る|悟性:ごせい:오성|悟る:さとる:깨닫다|
+N2|護|지킬 호|言|20|ゴ|まも.る|保護:ほご:보호|護る:まもる:지키다|보통 守る로 씀
+N2|貢|바칠 공|貝|10|コウ,ク|みつ.ぐ|貢献:こうけん:공헌|貢ぐ:みつぐ:바치다|
+N2|控|당길 공|手|11|コウ|ひか.える|控除:こうじょ:공제|控える:ひかえる:삼가다|
+N2|慌|당황할 황|心|12|コウ|あわ.てる,あわ.ただしい|慌忙:こうぼう:황망함|慌てる:あわてる:당황하다|
+N2|硬|굳을 경|石|12|コウ|かた.い|硬貨:こうか:동전|硬い:かたい:딱딱하다|
+N2|絞|짤 교|糸|12|コウ|しぼ.る,し.める,し.まる|絞首:こうしゅ:교수|絞る:しぼる:짜다|
+N2|綱|벼리 강|糸|14|コウ|つな|綱領:こうりょう:강령|綱:つな:밧줄|
+N2|巧|공교할 교|工|5|コウ|たく.み|巧妙:こうみょう:교묘함|巧み:たくみ:능숙함|
+N2|抗|막을 항|手|7|コウ|あらが.う|抵抗:ていこう:저항|抗う:あらがう:맞서다|
+N2|更|다시 갱|日|7|コウ|さら,ふ.ける,ふ.かす|更新:こうしん:갱신|更に:さらに:더욱|
+N2|拘|잡을 구|手|8|コウ|かか.わる,こだわ.る|拘束:こうそく:구속|拘る:こだわる:집착하다|
+N2|荒|거칠 황|艸|9|コウ|あら.い,あ.れる,あ.らす|荒廃:こうはい:황폐|荒い:あらい:거칠다|
+N2|香|향기 향|香|9|コウ,キョウ|か,かお.り,かお.る|香水:こうすい:향수|香り:かおり:향기|
+N2|整|가지런할 정|攴|16|セイ|ととの.える,ととの.う|整理:せいり:정리|整える:ととのえる:정돈하다|
+N2|痕|흔적 흔|疒|11|コン|あと|痕跡:こんせき:흔적|痕:あと:흔적|
+N2|魂|넋 혼|鬼|14|コン|たましい|魂魄:こんぱく:혼백|魂:たましい:영혼|
+N2|催|재촉할 최|人|13|サイ|もよお.す|開催:かいさい:개최|催す:もよおす:개최하다|
+N2|砕|부술 쇄|石|9|サイ|くだ.く,くだ.ける|粉砕:ふんさい:분쇄|砕く:くだく:부수다|
+N2|斎|재계할 재|斉|11|サイ|い.む|斎場:さいじょう:장례식장|斎む:いむ:재계하다|
+N2|載|실을 재|車|12|サイ|の.せる,の.る|掲載:けいさい:게재|載せる:のせる:싣다|
+N2|裁|마를 재|衣|12|サイ|た.つ,さば.く|裁判:さいばん:재판|裁く:さばく:판결하다|
+N2|削|깎을 삭|刀|9|サク|けず.る|削除:さくじょ:삭제|削る:けずる:깎다|
+N2|搾|짤 착|手|13|サク|しぼ.る|搾取:さくしゅ:착취|搾る:しぼる:짜다|
+N2|刷|인쇄할 쇄|刀|8|サツ|す.る|印刷:いんさつ:인쇄|刷る:する:인쇄하다|
+N2|擦|문지를 찰|手|17|サツ|す.る,す.れる,こす.る|摩擦:まさつ:마찰|擦る:こする:문지르다|
+N2|傘|우산 산|人|12|サン|かさ|傘下:さんか:산하|傘:かさ:우산|
+N2|斬|벨 참|斤|11|ザン|き.る|斬新:ざんしん:참신함|斬る:きる:베다|
+N2|暫|잠시 잠|日|15|ザン|しばら.く|暫定:ざんてい:잠정|暫く:しばらく:잠시|
+N2|惜|아낄 석|心|11|セキ|お.しい,お.しむ|惜別:せきべつ:석별|惜しい:おしい:아깝다|
+N2|刺|찌를 자|刀|8|シ|さ.す,さ.さる,さ.し|刺激:しげき:자극|刺す:さす:찌르다|
+N2|施|베풀 시|方|9|シ,セ|ほどこ.す|施設:しせつ:시설|施す:ほどこす:베풀다|
+N2|姿|모습 자|女|9|シ|すがた|姿勢:しせい:자세|姿:すがた:모습|
+N2|諮|자문할 자|言|16|シ|はか.る|諮問:しもん:자문|諮る:はかる:자문하다|
+N2|雌|암컷 자|隹|14|シ|め,めす|雌雄:しゆう:자웅|雌:めす:암컷|
+N2|飼|기를 사|食|13|シ|か.う|飼育:しいく:사육|飼う:かう:기르다|
+N2|執|잡을 집|土|11|シツ,シュウ|と.る|執行:しっこう:집행|執る:とる:잡다|
+N2|湿|습할 습|水|12|シツ|しめ.る,しめ.す|湿度:しつど:습도|湿る:しめる:눅눅해지다|
+N2|漆|옻 칠|水|14|シツ|うるし|漆器:しっき:칠기|漆:うるし:옻|
+N2|射|쏠 사|寸|10|シャ|い.る|射撃:しゃげき:사격|射る:いる:쏘다|
+N2|斜|비낄 사|斗|11|シャ|なな.め|斜面:しゃめん:사면|斜め:ななめ:비스듬함|
+N2|煮|삶을 자|火|12|シャ|に.る,に.える,に.やす|煮沸:しゃふつ:자비|煮る:にる:삶다|
+N2|遮|가릴 차|辵|14|シャ|さえぎ.る|遮断:しゃだん:차단|遮る:さえぎる:가리다|
+N2|邪|간사할 사|邑|8|ジャ|よこしま|邪悪:じゃあく:사악함|邪:よこしま:간사함|
+N2|蛇|뱀 사|虫|11|ジャ,ダ|へび|蛇口:じゃぐち:수도꼭지|蛇:へび:뱀|
+N2|酌|따를 작|酉|10|シャク|く.む|酌量:しゃくりょう:작량|酌む:くむ:따르다|
+N2|寂|고요할 적|宀|11|ジャク,セキ|さび.しい,さび.れる,さび|寂寞:じゃくまく:적막|寂しい:さびしい:쓸쓸하다|
+N2|狩|사냥할 수|犬|9|シュ|か.る,か.り|狩猟:しゅりょう:수렵|狩る:かる:사냥하다|
+N2|珠|구슬 주|玉|10|シュ|たま|珠玉:しゅぎょく:주옥|珠:たま:구슬|
+N2|趣|뜻 취|走|15|シュ|おもむき|趣味:しゅみ:취미|趣:おもむき:정취|
+N2|渋|떫을 삽|水|11|ジュウ|しぶ.い,しぶ.る,しぶ|渋滞:じゅうたい:정체|渋い:しぶい:떫다|
+N2|獣|짐승 수|犬|16|ジュウ|けもの|獣医:じゅうい:수의사|獣:けもの:짐승|
+N2|縦|세로 종|糸|16|ジュウ|たて|縦断:じゅうだん:종단|縦:たて:세로|
+N2|祝|빌 축|示|9|シュク,シュウ|いわ.う|祝日:しゅくじつ:축일|祝う:いわう:축하하다|
+N2|縮|줄일 축|糸|17|シュク|ちぢ.む,ちぢ.まる,ちぢ.める,ちぢ.れる,ちぢ.らす|縮小:しゅくしょう:축소|縮む:ちぢむ:줄어들다|
+N2|熟|익을 숙|火|15|ジュク|う.れる|熟練:じゅくれん:숙련|熟れる:うれる:익다|
+N2|述|말할 술|辵|8|ジュツ|の.べる|記述:きじゅつ:기술|述べる:のべる:말하다|
+N2|瞬|깜짝일 순|目|17|シュン|またた.く|瞬間:しゅんかん:순간|瞬く:またたく:깜박이다|
+N2|巡|돌 순|巛|6|ジュン|めぐ.る|巡回:じゅんかい:순회|巡る:めぐる:돌다|
+N2|盾|방패 순|目|9|ジュン|たて|矛盾:むじゅん:모순|盾:たて:방패|
+N2|蒸|찔 증|艸|13|ジョウ|む.す,む.れる,む.らす|蒸気:じょうき:증기|蒸す:むす:찌다|
+N2|譲|양보할 양|言|20|ジョウ|ゆず.る|譲渡:じょうと:양도|譲る:ゆずる:양보하다|
+N2|醸|빚을 양|酉|20|ジョウ|かも.す|醸造:じょうぞう:양조|醸す:かもす:빚다|
+N2|侵|침노할 침|人|9|シン|おか.す|侵略:しんりゃく:침략|侵す:おかす:침범하다|
+N2|唇|입술 순|肉|10|シン|くちびる|口唇:こうしん:입술|唇:くちびる:입술|
+N2|振|떨칠 진|手|10|シン|ふ.る,ふ.るう,ふ.れる|振動:しんどう:진동|振る:ふる:흔들다|
+N2|浸|담글 침|水|10|シン|ひた.す,ひた.る|浸水:しんすい:침수|浸す:ひたす:담그다|
+N2|針|바늘 침|金|10|シン|はり|針路:しんろ:침로|針:はり:바늘|
+N2|診|진찰할 진|言|12|シン|み.る|診断:しんだん:진단|診る:みる:진찰하다|
+N2|慎|삼갈 신|心|13|シン|つつし.む|慎重:しんちょう:신중함|慎む:つつしむ:삼가다|
+N2|尋|찾을 심|寸|12|ジン|たず.ねる|尋問:じんもん:심문|尋ねる:たずねる:묻다|
+N2|甚|심할 심|甘|9|ジン|はなは.だ,はなは.だしい|甚大:じんだい:심대함|甚だしい:はなはだしい:심하다|
+N2|尽|다할 진|皿|6|ジン|つ.くす,つ.きる,つ.かす|尽力:じんりょく:진력|尽くす:つくす:다하다|
+N2|炊|불땔 취|火|8|スイ|た.く|炊飯:すいはん:취반|炊く:たく:밥을 짓다|
+N2|衰|쇠할 쇠|衣|10|スイ|おとろ.える|衰退:すいたい:쇠퇴|衰える:おとろえる:쇠퇴하다|
+N2|遂|이룰 수|辵|12|スイ|と.げる|遂行:すいこう:수행|遂げる:とげる:이루다|
+N2|崇|높을 숭|山|11|スウ|あが.める|崇拝:すうはい:숭배|崇める:あがめる:숭배하다|
+N2|澄|맑을 징|水|15|チョウ|す.む,す.ます|澄明:ちょうめい:징명함|澄む:すむ:맑다|
+N2|誓|맹세할 서|言|14|セイ|ちか.う|誓約:せいやく:서약|誓う:ちかう:맹세하다|
+N2|請|청할 청|言|15|セイ,シン|こ.う,う.ける|請求:せいきゅう:청구|請う:こう:청하다|
+N1|哀|슬플 애|衣|9|アイ|あわ.れ,あわ.れむ|哀悼:あいとう:애도|哀れ:あわれ:가엾음|
+N1|威|위엄 위|女|9|イ|おど.す|威厳:いげん:위엄|威す:おどす:위협하다|
+N1|異|다를 이|田|11|イ|こと.なる|異常:いじょう:이상|異なる:ことなる:다르다|
+N1|逸|편안할 일|辵|11|イツ|そ.れる,そ.らす,はぐ.れる|逸話:いつわ:일화|逸れる:それる:벗어나다|
+N1|依|의지할 의|人|8|イ,エ|よ.る|依存:いそん:의존|依る:よる:의지하다|帰依는 きえ로 읽는다
+N1|畏|두려워할 외|田|9|イ|おそ.れる|畏敬:いけい:외경|畏れる:おそれる:두려워하다|
+N1|咽|목구멍 인|口|9|イン|むせ.ぶ|咽喉:いんこう:인후|咽ぶ:むせぶ:목이 메다|
+N1|陰|그늘 음|阜|11|イン|かげ,かげ.る|陰影:いんえい:음영|陰:かげ:그늘|
+N1|隠|숨을 은|阜|14|イン|かく.す,かく.れる|隠居:いんきょ:은거|隠れる:かくれる:숨다|
+N1|淫|음란할 음|水|11|イン|みだ.ら,みだ.れる|淫乱:いんらん:음란|淫ら:みだら:음란함|
+N1|詠|읊을 영|言|12|エイ|よ.む|詠唱:えいしょう:영창|詠む:よむ:읊다|
+N1|悦|기쁠 열|心|10|エツ|よろこ.ぶ|悦楽:えつらく:열락|悦ぶ:よろこぶ:기뻐하다|
+N1|閲|볼 열|門|15|エツ|けみ.する|閲覧:えつらん:열람|閲する:けみする:살펴보다|
+N1|怨|원망할 원|心|9|エン,オン|うら.む,うらみ|怨恨:えんこん:원한|怨む:うらむ:원망하다|怨念은 おんねん으로 읽는다
+N1|宴|잔치 연|宀|10|エン|うたげ|宴会:えんかい:연회|宴:うたげ:잔치|
+N1|沿|따를 연|水|8|エン|そ.う|沿岸:えんがん:연안|沿う:そう:따르다|
+N1|鉛|납 연|金|13|エン|なまり|鉛筆:えんぴつ:연필|鉛:なまり:납|
+N1|艶|고울 염|色|19|エン|つや,なま.めかしい|艶麗:えんれい:곱고 아름다움|艶:つや:윤기|
+N1|猿|원숭이 원|犬|13|エン|さる|猿人:えんじん:원인|猿:さる:원숭이|
+N1|凹|오목할 요|凵|5|オウ|くぼ.む,へこ.む|凹凸:おうとつ:요철|凹む:へこむ:움푹 들어가다|
+N1|翁|늙은이 옹|羽|10|オウ|おきな|老翁:ろうおう:노인|翁:おきな:노인|
+N1|虞|염려할 우|虍|13|グ|おそれ|虞犯:ぐはん:우범|虞:おそれ:우려|
+N1|佳|아름다울 가|人|8|カ|よ.い|佳作:かさく:가작|佳い:よい:좋다|
+N1|苛|가혹할 가|艸|8|カ|いじ.める,いらだ.つ|苛酷:かこく:가혹|苛める:いじめる:괴롭히다|
+N1|華|빛날 화|艸|10|カ,ケ|はな|華麗:かれい:화려|華:はな:꽃|華厳은 けごん으로 읽는다
+N1|嫁|시집갈 가|女|13|カ|よめ,とつ.ぐ|転嫁:てんか:전가|嫁:よめ:며느리, 신부|
+N1|禍|재앙 화|示|13|カ|わざわい|禍福:かふく:화복|禍:わざわい:재앙|
+N1|靴|신 화|革|13|カ|くつ|製靴:せいか:제화|靴:くつ:신발|
+N1|寡|적을 과|宀|14|カ|すく.ない|寡黙:かもく:과묵|寡ない:すくない:적다|
+N1|渦|소용돌이 와|水|12|カ|うず|渦中:かちゅう:와중|渦:うず:소용돌이|
+N1|牙|어금니 아|牙|4|ガ,ゲ|きば|牙城:がじょう:아성|牙:きば:송곳니|象牙는 ぞうげ로 읽는다
+N1|塊|흙덩이 괴|土|13|カイ|かたまり|塊茎:かいけい:덩이줄기|塊:かたまり:덩어리|
+N1|慨|슬퍼할 개|心|13|ガイ|なげ.く|感慨:かんがい:감개|慨く:なげく:탄식하다|
+N1|涯|물가 애|水|11|ガイ|はて|生涯:しょうがい:생애|涯:はて:끝|
+N1|概|대개 개|木|14|ガイ|おおむ.ね|概要:がいよう:개요|概ね:おおむね:대체로|
+N1|殻|껍질 각|殳|11|カク|から|地殻:ちかく:지각|殻:から:껍데기|
+N1|隔|막을 격|阜|13|カク|へだ.てる,へだ.たる|隔離:かくり:격리|隔てる:へだてる:사이에 두다|
+N1|嚇|놀랄 혁|口|17|カク|おど.かす|威嚇:いかく:위협|嚇かす:おどかす:위협하다|
+N1|岳|큰 산 악|山|8|ガク|たけ|山岳:さんがく:산악|岳:たけ:높은 산|
+N1|顎|턱 악|頁|18|ガク|あご|顎関節:がくかんせつ:턱관절|顎:あご:턱|
+N1|歓|기뻐할 환|欠|15|カン|よろこ.ぶ|歓迎:かんげい:환영|歓ぶ:よろこぶ:기뻐하다|
+N1|葛|칡 갈|艸|11|カツ|くず|葛藤:かっとう:갈등|葛:くず:칡|
+N1|轄|다스릴 할|車|17|カツ|くさび|管轄:かんかつ:관할|轄:くさび:쐐기|
+N1|暇|겨를 가|日|13|カ|ひま|余暇:よか:여가|暇:ひま:한가함|
+N1|瓦|기와 와|瓦|5|ガ|かわら|瓦解:がかい:와해|瓦:かわら:기와|
+N1|干|방패 간|干|3|カン|ほ.す,ひ.る|干渉:かんしょう:간섭|干す:ほす:말리다|
+N1|肝|간 간|肉|7|カン|きも|肝臓:かんぞう:간|肝:きも:간, 속마음|
+N1|冠|갓 관|冖|9|カン|かんむり|冠詞:かんし:관사|冠:かんむり:관, 왕관|
+N1|陥|빠질 함|阜|10|カン|おちい.る,おとしい.れる|陥落:かんらく:함락|陥る:おちいる:빠지다|
+N1|貫|꿸 관|貝|11|カン|つらぬ.く|貫通:かんつう:관통|貫く:つらぬく:꿰뚫다|
+N1|喚|부를 환|口|12|カン|わめ.く|喚起:かんき:환기|喚く:わめく:외치다|
+N1|堪|견딜 감|土|12|カン,タン|た.える,こら.える|堪能:たんのう:능숙함|堪える:たえる:견디다|堪能은 たんのう로 읽는다
+N1|閑|한가할 한|門|12|カン|ひま|閑散:かんさん:한산|閑:ひま:한가함|
+N1|寛|너그러울 관|宀|13|カン|くつろ.ぐ|寛容:かんよう:관용|寛ぐ:くつろぐ:편히 쉬다|
+N1|幹|줄기 간|干|13|カン|みき|幹部:かんぶ:간부|幹:みき:줄기|
+N1|簡|대쪽 간|竹|18|カン|ふだ|簡単:かんたん:간단|簡:ふだ:쪽지|
+N1|憾|섭섭할 감|心|16|カン|うら.む|遺憾:いかん:유감|憾む:うらむ:원망하다|
+N1|緩|느슨할 완|糸|15|カン|ゆる.い,ゆる.やか,ゆる.む,ゆる.める|緩和:かんわ:완화|緩やか:ゆるやか:완만함|
+N1|伎|재주 기|人|6|キ|わざ|歌舞伎:かぶき:가부키|伎:わざ:재주|
+N1|義|옳을 의|羊|13|ギ|よ.い|義理:ぎり:의리|義い:よい:좋다|
+N1|儀|거동 의|人|15|ギ|のり|儀式:ぎしき:의식|儀:のり:법도|
+N1|戯|놀 희|戈|15|ギ|たわむ.れる|戯曲:ぎきょく:희곡|戯れる:たわむれる:장난치다|
+N1|菊|국화 국|艸|11|キク|きく|菊花:きっか:국화|菊:きく:국화|
+N1|虐|모질 학|虍|9|ギャク|しいた.げる|虐待:ぎゃくたい:학대|虐げる:しいたげる:학대하다|
+N1|臼|절구 구|臼|6|キュウ|うす|臼歯:きゅうし:어금니|臼:うす:절구|
+N1|糾|얽힐 규|糸|9|キュウ|ただ.す|糾弾:きゅうだん:규탄|糾す:ただす:바로잡다|
+N1|嗅|맡을 후|口|13|キュウ|か.ぐ|嗅覚:きゅうかく:후각|嗅ぐ:かぐ:냄새 맡다|
+N1|距|떨어질 거|足|12|キョ|へだ.たる|距離:きょり:거리|距たる:へだたる:떨어지다|
+N1|御|어거할 어|彳|12|ギョ,ゴ|おん,お,み|御殿:ごてん:궁전|御:おん:귀하의|制御는 せいぎょ로 읽는다
+N1|漁|고기잡을 어|水|14|ギョ,リョウ|あさ.る|漁業:ぎょぎょう:어업|漁る:あさる:뒤지다|漁師는 りょうし로 읽는다
+N1|凶|흉할 흉|凵|4|キョウ|わる.い|凶作:きょうさく:흉작|凶い:わるい:나쁘다|
+N1|叫|부르짖을 규|口|6|キョウ|さけ.ぶ|叫喚:きょうかん:규환|叫ぶ:さけぶ:외치다|
+N1|狂|미칠 광|犬|7|キョウ|くる.う,くる.おしい|狂気:きょうき:광기|狂う:くるう:미치다|
+N1|恭|공손할 공|心|10|キョウ|うやうや.しい|恭順:きょうじゅん:공순|恭しい:うやうやしい:공손하다|
+N1|胸|가슴 흉|肉|10|キョウ|むね,むな|胸部:きょうぶ:흉부|胸:むね:가슴|
+N1|郷|시골 향|邑|11|キョウ,ゴウ|さと|故郷:こきょう:고향|郷:さと:고향|近郷은 きんごう로 읽는다
+N1|矯|바로잡을 교|矢|17|キョウ|た.める|矯正:きょうせい:교정|矯める:ためる:바로잡다|
+N1|鏡|거울 경|金|19|キョウ|かがみ|鏡面:きょうめん:경면|鏡:かがみ:거울|
+N1|響|울릴 향|音|20|キョウ|ひび.く|影響:えいきょう:영향|響く:ひびく:울리다|
+N1|驚|놀랄 경|馬|22|キョウ|おどろ.く,おどろ.かす|驚異:きょうい:경이|驚く:おどろく:놀라다|
+N1|斤|도끼 근|斤|4|キン|おの|斤量:きんりょう:근량|斤:おの:도끼|
+N1|菌|버섯 균|艸|11|キン|きのこ|細菌:さいきん:세균|菌:きのこ:버섯|
+N1|琴|거문고 금|玉|12|キン|こと|琴線:きんせん:금선|琴:こと:거문고|
+N1|筋|힘줄 근|竹|12|キン|すじ|筋肉:きんにく:근육|筋:すじ:줄기, 힘줄|
+N1|僅|겨우 근|人|13|キン|わず.か|僅少:きんしょう:근소|僅か:わずか:겨우, 조금|
+N1|錦|비단 금|金|16|キン|にしき|錦秋:きんしゅう:단풍 든 가을|錦:にしき:비단|
+N1|吟|읊을 음|口|7|ギン|うた.う|吟味:ぎんみ:음미|吟う:うたう:읊다|
+N1|惧|두려워할 구|心|11|グ|おそ.れる|危惧:きぐ:위구|惧れる:おそれる:두려워하다|
+N1|屈|굽을 굴|尸|8|クツ|かが.む|屈折:くっせつ:굴절|屈む:かがむ:굽히다|
+N1|窟|굴 굴|穴|13|クツ|いわや|洞窟:どうくつ:동굴|窟:いわや:동굴|
+N1|勲|공 훈|力|15|クン|いさお|勲章:くんしょう:훈장|勲:いさお:공적|
+N1|薫|향풀 훈|艸|16|クン|かお.る|薫風:くんぷう:훈풍|薫る:かおる:향기나다|
+N1|軍|군사 군|車|9|グン|いくさ|軍隊:ぐんたい:군대|軍:いくさ:전쟁, 군대|
+N1|郡|고을 군|邑|10|グン|こおり|郡部:ぐんぶ:군 지역|郡:こおり:군|
+N1|刑|형벌 형|刀|6|ケイ|つみ|刑罰:けいばつ:형벌|刑:つみ:죄|
+N1|型|모형 형|土|9|ケイ|かた|典型:てんけい:전형|型:かた:형태|
+N1|契|맺을 계|大|9|ケイ|ちぎ.る|契約:けいやく:계약|契る:ちぎる:맺다|
+N1|啓|열 계|口|11|ケイ|ひら.く|啓発:けいはつ:계발|啓く:ひらく:열다|
+N1|渓|시내 계|水|11|ケイ|たに|渓谷:けいこく:계곡|渓:たに:계곡|
+N1|敬|공경할 경|攵|12|ケイ|うやま.う|敬意:けいい:경의|敬う:うやまう:공경하다|
+N1|鶏|닭 계|鳥|19|ケイ|にわとり|鶏肉:けいにく:닭고기|鶏:にわとり:닭|
+N1|鯨|고래 경|魚|19|ゲイ|くじら|鯨油:げいゆ:고래기름|鯨:くじら:고래|
+N1|迎|맞을 영|辵|7|ゲイ|むか.える|歓迎:かんげい:환영|迎える:むかえる:맞이하다|
+N1|劇|심할 극|刀|15|ゲキ|はげ.しい|劇場:げきじょう:극장|劇しい:はげしい:격렬하다|
+N1|隙|틈 극|阜|13|ゲキ|すき|間隙:かんげき:간극|隙:すき:틈|
+N1|傑|뛰어날 걸|人|13|ケツ|すぐ.れる|傑作:けっさく:걸작|傑れる:すぐれる:뛰어나다|
+N1|縛|묶다|糸|16|バク|しば.る|束縛:ソクバク:속박|縛る:しばる:묶다|
+N1|縫|꿰매다|糸|16|ホウ|ぬ.う|裁縫:サイホウ:재봉|縫う:ぬう:꿰매다|
+N1|繕|고치다|糸|18|ゼン|つくろ.う|修繕:シュウゼン:수선|繕う:つくろう:고치다|
+N1|罵|욕하다|罒|15|バ|ののし.る|罵倒:バトウ:매도|罵る:ののしる:욕하다|
+N1|羨|부러워하다|羊|13|エン,セン|うらや.む,うらや.ましい|羨望:センボウ:선망|羨む:うらやむ:부러워하다|
+N1|翻|뒤집히다|羽|18|ホン|ひるがえ.る,ひるがえ.す|翻訳:ホンヤク:번역|翻る:ひるがえる:뒤집히다|
+N1|翼|날개|羽|17|ヨク|つばさ|左翼:サヨク:좌익|翼:つばさ:날개|
+N1|耐|견디다|而|9|タイ|た.える|耐久:タイキュウ:내구|耐える:たえる:견디다|
+N1|耽|빠지다|耳|10|タン|ふけ.る|耽美:タンビ:탐미|耽る:ふける:탐닉하다|
+N1|肴|안주|肉|9|コウ|さかな|酒肴:シュコウ:술안주|肴:さかな:안주|さかな는 생선(魚)과 동음
+N1|脆|무르다|肉|10|ゼイ|もろ.い|脆弱:ゼイジャク:취약|脆い:もろい:연약하다|
+N1|腫|붓다|肉|13|シュ|は.れる,は.らす|腫瘍:シュヨウ:종양|腫れる:はれる:붓다|
+N1|膝|무릎|肉|15|シツ|ひざ|膝下:シツカ:슬하|膝:ひざ:무릎|
+N1|膚|살갗|肉|15|フ|はだ|皮膚:ヒフ:피부|膚:はだ:살갗|훈독은 단독 사용이 드묾
+N1|芳|향기롭다|艸|7|ホウ|かんば.しい|芳香:ホウコウ:방향|芳しい:かんばしい:향기롭다|
+N1|茂|무성하다|艸|8|モ|しげ.る|繁茂:ハンモ:번무|茂る:しげる:무성하다|
+N1|苗|모종|艸|8|ビョウ,ミョウ|なえ,なわ|種苗:シュビョウ:종묘|苗:なえ:모종|
+N1|萌|싹트다|艸|11|ホウ|も.える|萌芽:ホウガ:맹아|萌える:もえる:싹트다|
+N1|萎|시들다|艸|11|イ|な.える,しぼ.む|萎縮:イシュク:위축|萎える:なえる:쇠약해지다|
+N1|葬|매장하다|艸|12|ソウ|ほうむ.る|葬式:ソウシキ:장례식|葬る:ほうむる:매장하다|
+N1|蓄|비축하다|艸|13|チク|たくわ.える|蓄積:チクセキ:축적|蓄える:たくわえる:비축하다|
+N1|薄|얇다|艸|16|ハク|うす.い,うす.める,うす.まる,うす.らぐ,うす.れる|薄弱:ハクジャク:박약|薄い:うすい:얇다|
+N1|薦|추천하다|艸|16|セン|すす.める|推薦:スイセン:추천|薦める:すすめる:추천하다|
+N1|薪|장작|艸|16|シン|たきぎ|薪炭:シンタン:신탄|薪:たきぎ:장작|
+N1|藻|수초|艸|19|ソウ|も|海藻:カイソウ:해조|藻:も:수초|
+N1|藤|등나무|艸|18|トウ,ドウ|ふじ|葛藤:カットウ:갈등|藤:ふじ:등나무|
+N1|蚊|모기|虫|10|ブン|か|飛蚊症:ヒブンショウ:비문증|蚊:か:모기|
+N1|蚕|누에|虫|10|サン|かいこ|養蚕:ヨウサン:양잠|蚕:かいこ:누에|
+N1|蜂|벌|虫|13|ホウ|はち|蜂蜜:ホウミツ:꿀|蜂:はち:벌|蜂蜜은 はちみつ로도 읽음
+N1|融|녹다|虫|16|ユウ|と.ける,と.かす|融資:ユウシ:융자|融ける:とける:녹다|
+N1|裂|찢다|衣|12|レツ|さ.く,さ.ける|破裂:ハレツ:파열|裂く:さく:찢다|
+N1|裸|알몸|衣|13|ラ|はだか|裸体:ラタイ:나체|裸:はだか:알몸|
+N1|褒|칭찬하다|衣|15|ホウ|ほ.める|褒賞:ホウショウ:포상|褒める:ほめる:칭찬하다|
+N1|襟|옷깃|衣|18|キン|えり|襟度:キンド:도량|襟:えり:옷깃|
+N1|襲|습격하다|衣|22|シュウ|おそ.う|襲撃:シュウゲキ:습격|襲う:おそう:습격하다|
+N1|覆|덮다|襾|18|フク|おお.う,くつがえ.る,くつがえ.す|覆面:フクメン:복면|覆う:おおう:덮다|
+N1|誇|자랑하다|言|13|コ|ほこ.る|誇張:コチョウ:과장|誇る:ほこる:자랑하다|
+N1|誉|명예|言|13|ヨ|ほま.れ|名誉:メイヨ:명예|誉れ:ほまれ:영예|
+N1|諭|타이르다|言|16|ユ|さと.す|教諭:キョウユ:교사|諭す:さとす:타이르다|
+N1|諦|포기하다|言|16|テイ|あきら.める|諦観:テイカン:체관|諦める:あきらめる:포기하다|
+N1|謀|꾀하다|言|16|ボウ,ム|はか.る|謀略:ボウリャク:모략|謀る:はかる:꾀하다|
+N1|謙|겸손하다|言|17|ケン|へりくだ.る|謙遜:ケンソン:겸손|謙る:へりくだる:겸손하게 굴다|
+N1|贈|선물하다|貝|18|ゾウ,ソウ|おく.る|贈与:ゾウヨ:증여|贈る:おくる:선물하다|
+N1|赴|향하다|走|9|フ|おもむ.く|赴任:フニン:부임|赴く:おもむく:향하다|
+N1|跡|자취|足|13|セキ|あと|遺跡:イセキ:유적|跡:あと:자취|
+N1|跳|뛰다|足|13|チョウ|と.ぶ,は.ねる|跳躍:チョウヤク:도약|跳ぶ:とぶ:뛰다|
+N1|踊|춤추다|足|14|ヨウ|おど.る|舞踊:ブヨウ:무용|踊る:おどる:춤추다|
+N1|踏|밟다|足|15|トウ|ふ.む,ふ.まえる|踏襲:トウシュウ:답습|踏む:ふむ:밟다|
+N1|蹴|차다|足|19|シュウ|け.る|一蹴:イッシュウ:일축|蹴る:ける:차다|
+N1|軒|처마|車|10|ケン|のき|一軒:イッケン:한 채|軒:のき:처마|
+N1|軟|부드럽다|車|11|ナン|やわ.らかい,やわ.らか|軟弱:ナンジャク:연약|軟らかい:やわらかい:부드럽다|
+N1|辱|욕보이다|辰|10|ジョク|はずかし.める|侮辱:ブジョク:모욕|辱める:はずかしめる:욕보이다|
+N1|逝|세상을 떠나다|辵|10|セイ|ゆ.く,い.く|逝去:セイキョ:서거|逝く:ゆく:세상을 떠나다|
+N1|遍|널리|辵|12|ヘン|あまね.く|普遍:フヘン:보편|遍く:あまねく:널리|
+N1|遁|달아나다|辵|12|トン|のが.れる|遁走:トンソウ:도주|遁れる:のがれる:피하다|
+N1|遡|거슬러 올라가다|辵|14|ソ|さかのぼ.る|遡及:ソキュウ:소급|遡る:さかのぼる:거슬러 올라가다|
+N1|避|피하다|辵|16|ヒ|さ.ける|避難:ヒナン:피난|避ける:さける:피하다|
+N1|邸|저택|邑|8|テイ|やしき|邸宅:テイタク:저택|邸:やしき:저택|
+N1|酬|보답하다|酉|13|シュウ|むく.いる|報酬:ホウシュウ:보수|酬いる:むくいる:보답하다|
+N1|酸|시다|酉|14|サン|す.い|酸素:サンソ:산소|酸い:すい:시다|
+N1|醜|추하다|酉|17|シュウ|みにく.い|醜悪:シュウアク:추악|醜い:みにくい:추하다|
+N1|鈴|방울|金|13|レイ,リン|すず|風鈴:フウリン:풍령|鈴:すず:방울|
+N1|銭|돈|金|14|セン|ぜに|金銭:キンセン:금전|銭:ぜに:돈|
+N1|鋭|날카롭다|金|15|エイ|するど.い|鋭敏:エイビン:예민|鋭い:するどい:날카롭다|
+N1|鋼|강철|金|16|コウ|はがね|鋼鉄:コウテツ:강철|鋼:はがね:강철|
+N1|錬|단련하다|金|16|レン|ね.る|鍛錬:タンレン:단련|錬る:ねる:단련하다|
+N1|鍛|단련하다|金|17|タン|きた.える|鍛造:タンゾウ:단조|鍛える:きたえる:단련하다|
+N1|鍵|열쇠|金|17|ケン|かぎ|鍵盤:ケンバン:건반|鍵:かぎ:열쇠|
+N1|鎖|사슬|金|18|サ|くさり|連鎖:レンサ:연쇄|鎖:くさり:사슬|
+N1|鎮|진정시키다|金|18|チン|しず.める,しず.まる|鎮圧:チンアツ:진압|鎮める:しずめる:진정시키다|`;
+const VOCAB_RAW=`N5|私|わたし|나|私は学生です。|나는 학생입니다.
+N5|学生|がくせい|학생|彼は学生です。|그는 학생입니다.
+N5|先生|せんせい|선생님|先生に質問します。|선생님께 질문합니다.
+N5|学校|がっこう|학교|学校へ行きます。|학교에 갑니다.
+N5|本|ほん|책|この本は面白いです。|이 책은 재미있습니다.
+N5|水|みず|물|水を飲みます。|물을 마십니다.
+N5|ご飯|ごはん|밥|ご飯を食べます。|밥을 먹습니다.
+N5|今日|きょう|오늘|今日はいい天気です。|오늘은 날씨가 좋습니다.
+N5|明日|あした|내일|明日友達に会います。|내일 친구를 만납니다.
+N5|昨日|きのう|어제|昨日映画を見ました。|어제 영화를 봤습니다.
+N5|朝|あさ|아침|朝早く起きます。|아침에 일찍 일어납니다.
+N5|夜|よる|밤|夜は静かです。|밤은 조용합니다.
+N5|電車|でんしゃ|전차|電車で学校へ行きます。|전차로 학교에 갑니다.
+N5|車|くるま|자동차|車で旅行します。|자동차로 여행합니다.
+N5|家|いえ|집|家に帰ります。|집에 돌아갑니다.
+N5|部屋|へや|방|部屋を掃除します。|방을 청소합니다.
+N5|友達|ともだち|친구|友達と話します。|친구와 이야기합니다.
+N5|家族|かぞく|가족|家族と食事をします。|가족과 식사를 합니다.
+N5|父|ちち|아버지|父は会社員です。|아버지는 회사원입니다.
+N5|母|はは|어머니|母は料理が上手です。|어머니는 요리를 잘합니다.
+N5|犬|いぬ|개|犬と散歩します。|개와 산책합니다.
+N5|猫|ねこ|고양이|猫が寝ています。|고양이가 자고 있습니다.
+N5|花|はな|꽃|花が咲いています。|꽃이 피어 있습니다.
+N5|雨|あめ|비|雨が降っています。|비가 내리고 있습니다.
+N5|天気|てんき|날씨|今日の天気はいいです。|오늘 날씨는 좋습니다.
+N5|山|やま|산|山に登ります。|산에 오릅니다.
+N5|海|うみ|바다|海で泳ぎます。|바다에서 수영합니다.
+N5|空|そら|하늘|空が青いです。|하늘이 파랗습니다.
+N5|時間|じかん|시간|時間がありません。|시간이 없습니다.
+N5|映画|えいが|영화|映画を見ます。|영화를 봅니다.
+N5|音楽|おんがく|음악|音楽を聞きます。|음악을 듣습니다.
+N5|写真|しゃしん|사진|写真を撮ります。|사진을 찍습니다.
+N5|店|みせ|가게|店で本を買います。|가게에서 책을 삽니다.
+N5|駅|えき|역|駅で友達を待ちます。|역에서 친구를 기다립니다.
+N5|道|みち|길|この道をまっすぐ行きます。|이 길을 곧장 갑니다.
+N5|大きい|おおきい|크다|この家は大きい。|이 집은 크다.
+N5|小さい|ちいさい|작다|この部屋は小さい。|이 방은 작다.
+N5|新しい|あたらしい|새롭다|この本は新しい。|이 책은 새롭다.
+N5|古い|ふるい|오래되다|この建物は古い。|이 건물은 오래됐다.
+N5|暑い|あつい|덥다|今日は暑い。|오늘은 덥다.
+N5|寒い|さむい|춥다|今日は寒い。|오늘은 춥다.
+N5|忙しい|いそがしい|바쁘다|今日は忙しい。|오늘은 바쁘다.
+N5|楽しい|たのしい|즐겁다|この映画は楽しい。|이 영화는 즐겁다.
+N5|難しい|むずかしい|어렵다|この問題は難しい。|이 문제는 어렵다.
+N5|易しい|やさしい|쉽다|この問題は易しい。|이 문제는 쉽다.
+N5|近い|ちかい|가깝다|駅は近い。|역은 가깝다.
+N5|遠い|とおい|멀다|学校は遠い。|학교는 멀다.
+N5|明るい|あかるい|밝다|この部屋は明るい。|이 방은 밝다.
+N5|暗い|くらい|어둡다|この部屋は暗い。|이 방은 어둡다.
+N5|行く|いく|가다|明日学校へ行く。|내일 학교에 간다.
+N5|来る|くる|오다|友達が家へ来る。|친구가 집에 온다.
+N5|見る|みる|보다|映画を見る。|영화를 본다.
+N5|聞く|きく|듣다|音楽を聞く。|음악을 듣는다.
+N5|話す|はなす|말하다|日本語を話す。|일본어를 말한다.
+N5|読む|よむ|읽다|本を読む。|책을 읽는다.
+N5|書く|かく|쓰다|手紙を書く。|편지를 쓴다.
+N5|買う|かう|사다|新しい本を買う。|새 책을 산다.
+N5|食べる|たべる|먹다|朝ご飯を食べる。|아침밥을 먹는다.
+N5|飲む|のむ|마시다|水を飲む。|물을 마신다.
+N5|会う|あう|만나다|明日友達に会う。|내일 친구와 만난다.
+N5|兄|あに|형, 오빠|兄は会社員です。|형은 회사원입니다.
+N5|姉|あね|누나, 언니|姉はピアノが上手です。|누나는 피아노를 잘 칩니다.
+N5|弟|おとうと|남동생|弟はサッカーが好きです。|남동생은 축구를 좋아합니다.
+N5|妹|いもうと|여동생|妹は絵を描きます。|여동생은 그림을 그립니다.
+N5|子供|こども|아이|子供が公園で遊んでいます。|아이가 공원에서 놀고 있습니다.
+N5|男|おとこ|남자|あの男の人は先生です。|저 남자는 선생님입니다.
+N5|女|おんな|여자|あの女の人は歌手です。|저 여자는 가수입니다.
+N5|人|ひと|사람|この町には人が多いです。|이 마을에는 사람이 많습니다.
+N5|皆|みんな|모두|皆で歌を歌いました。|모두 함께 노래를 불렀습니다.
+N5|今|いま|지금|今、雨が降っています。|지금 비가 내리고 있습니다.
+N5|午前|ごぜん|오전|午前九時に授業が始まります。|오전 9시에 수업이 시작됩니다.
+N5|午後|ごご|오후|午後は図書館へ行きます。|오후에는 도서관에 갑니다.
+N5|昼|ひる|낮, 점심|昼にうどんを食べました。|점심에 우동을 먹었습니다.
+N5|晩|ばん|저녁, 밤|晩に家族と話します。|저녁에 가족과 이야기합니다.
+N5|毎日|まいにち|매일|毎日日本語を勉強します。|매일 일본어를 공부합니다.
+N5|毎朝|まいあさ|매일 아침|毎朝六時に起きます。|매일 아침 6시에 일어납니다.
+N5|先週|せんしゅう|지난주|先週、海へ行きました。|지난주에 바다에 갔습니다.
+N5|来週|らいしゅう|다음 주|来週、試験があります。|다음 주에 시험이 있습니다.
+N5|去年|きょねん|작년|去年、日本へ旅行しました。|작년에 일본으로 여행했습니다.
+N5|今年|ことし|올해|今年は新しい仕事を始めます。|올해는 새 일을 시작합니다.
+N5|来年|らいねん|내년|来年、大学を卒業します。|내년에 대학을 졸업합니다.
+N5|週間|しゅうかん|주간, ~주일|二週間、休みがあります。|2주일 동안 휴가가 있습니다.
+N5|か月|かげつ|개월|三か月日本語を習いました。|3개월 동안 일본어를 배웠습니다.
+N5|分|ふん|분|五分待ってください。|5분 기다려 주세요.
+N5|秒|びょう|초|十秒数えてください。|10초를 세어 주세요.
+N5|円|えん|엔|この本は千円です。|이 책은 천 엔입니다.
+N5|一|いち|일, 하나|一から十まで数えます。|1부터 10까지 셉니다.
+N5|二|に|이, 둘|二と三で五になります。|2와 3을 더하면 5가 됩니다.
+N5|三|さん|삼, 셋|学生が三人います。|학생이 세 명 있습니다.
+N5|四|よん|사, 넷|四月は暖かいです。|4월은 따뜻합니다.
+N5|五|ご|오, 다섯|五時に家へ帰ります。|5시에 집에 돌아갑니다.
+N5|六|ろく|육, 여섯|六月には雨が多いです。|6월에는 비가 많습니다.
+N5|七|なな|칠, 일곱|七時に朝ご飯を食べます。|7시에 아침밥을 먹습니다.
+N5|八|はち|팔, 여덟|八月は暑いです。|8월은 덥습니다.
+N5|九|きゅう|구, 아홉|九階にレストランがあります。|9층에 레스토랑이 있습니다.
+N5|十|じゅう|십, 열|十人で旅行しました。|열 명이 여행했습니다.
+N5|百|ひゃく|백|百円のパンです。|백 엔짜리 빵입니다.
+N5|千|せん|천|千円札を出しました。|천 엔 지폐를 냈습니다.
+N5|万|まん|만|このかばんは一万円です。|이 가방은 만 엔입니다.
+N5|少し|すこし|조금|少し休みたいです。|조금 쉬고 싶습니다.
+N5|台所|だいどころ|부엌|母は台所で料理をしています。|어머니는 부엌에서 요리를 하고 있습니다.
+N5|庭|にわ|정원, 마당|庭に花が咲いています。|정원에 꽃이 피어 있습니다.
+N5|公園|こうえん|공원|公園で犬と散歩します。|공원에서 개와 산책합니다.
+N5|図書館|としょかん|도서관|図書館で本を借りました。|도서관에서 책을 빌렸습니다.
+N5|銀行|ぎんこう|은행|銀行でお金を下ろしました。|은행에서 돈을 찾았습니다.
+N5|郵便局|ゆうびんきょく|우체국|郵便局で切手を買いました。|우체국에서 우표를 샀습니다.
+N5|レストラン|レストラン|레스토랑|レストランで夕ご飯を食べます。|레스토랑에서 저녁밥을 먹습니다.
+N5|ホテル|ホテル|호텔|ホテルは駅の近くです。|호텔은 역 근처입니다.
+N5|空港|くうこう|공항|空港までバスで行きます。|공항까지 버스로 갑니다.
+N5|町|まち|마을, 도시|この町は静かです。|이 마을은 조용합니다.
+N5|村|むら|마을|村の人は親切です。|마을 사람들은 친절합니다.
+N5|国|くに|나라|日本は島の国です。|일본은 섬나라입니다.
+N5|外|そと|밖|外は寒いです。|밖은 춥습니다.
+N5|中|なか|안, 속|かばんの中に本があります。|가방 안에 책이 있습니다.
+N5|上|うえ|위|机の上に眼鏡があります。|책상 위에 안경이 있습니다.
+N5|下|した|아래|椅子の下に猫がいます。|의자 아래에 고양이가 있습니다.
+N5|前|まえ|앞|駅の前で友達に会いました。|역 앞에서 친구를 만났습니다.
+N5|後ろ|うしろ|뒤|家の後ろに山があります。|집 뒤에 산이 있습니다.
+N5|右|みぎ|오른쪽|右に曲がってください。|오른쪽으로 돌아 주세요.
+N5|左|ひだり|왼쪽|左に銀行があります。|왼쪽에 은행이 있습니다.
+N5|隣|となり|옆|隣の部屋は静かです。|옆방은 조용합니다.
+N5|パン|パン|빵|朝、パンを食べます。|아침에 빵을 먹습니다.
+N5|肉|にく|고기|肉と野菜を買いました。|고기와 채소를 샀습니다.
+N5|魚|さかな|생선, 물고기|魚は海で泳ぎます。|물고기는 바다에서 헤엄칩니다.
+N5|野菜|やさい|채소|野菜をたくさん食べます。|채소를 많이 먹습니다.
+N5|果物|くだもの|과일|果物が好きです。|과일을 좋아합니다.
+N5|卵|たまご|달걀|卵を二つ買いました。|달걀을 두 개 샀습니다.
+N5|牛乳|ぎゅうにゅう|우유|牛乳を一杯飲みました。|우유를 한 잔 마셨습니다.
+N5|お茶|おちゃ|차|お茶をどうぞ。|차를 드세요.
+N5|コーヒー|コーヒー|커피|コーヒーは熱いです。|커피는 뜨겁습니다.
+N5|りんご|りんご|사과|りんごは赤いです。|사과는 빨갛습니다.
+N5|かばん|かばん|가방|かばんは重いです。|가방은 무겁습니다.
+N5|傘|かさ|우산|雨の日は傘を持ちます。|비 오는 날은 우산을 듭니다.
+N5|時計|とけい|시계|時計は三時を指しています。|시계는 3시를 가리키고 있습니다.
+N5|鍵|かぎ|열쇠|鍵をなくしました。|열쇠를 잃어버렸습니다.
+N5|椅子|いす|의자|椅子に座ってください。|의자에 앉아 주세요.
+N5|机|つくえ|책상|机で手紙を書きます。|책상에서 편지를 씁니다.
+N5|テレビ|テレビ|텔레비전|テレビでニュースを見ます。|텔레비전으로 뉴스를 봅니다.
+N5|新聞|しんぶん|신문|新聞を読みます。|신문을 읽습니다.
+N5|地図|ちず|지도|地図を見て道を探します。|지도를 보고 길을 찾습니다.
+N5|切符|きっぷ|표|切符を買いました。|표를 샀습니다.
+N5|お金|おかね|돈|お金が少しあります。|돈이 조금 있습니다.
+N5|服|ふく|옷|新しい服を買いました。|새 옷을 샀습니다.
+N5|靴|くつ|신발|靴は黒いです。|신발은 검습니다.
+N5|頭|あたま|머리|頭が痛いです。|머리가 아픕니다.
+N5|目|め|눈|目は大きいです。|눈은 큽니다.
+N5|耳|みみ|귀|耳が聞こえにくいです。|귀가 잘 안 들립니다.
+N5|口|くち|입|口を開けてください。|입을 벌려 주세요.
+N5|雲|くも|구름|空に雲が多いです。|하늘에 구름이 많습니다.
+N5|川|かわ|강|川で魚を釣ります。|강에서 물고기를 잡습니다.
+N5|高い|たかい|비싸다, 높다|この山は高いです。|이 산은 높습니다.
+N5|安い|やすい|싸다|この店は安いです。|이 가게는 쌉니다.
+N5|長い|ながい|길다|髪が長いです。|머리카락이 깁니다.
+N5|短い|みじかい|짧다|この鉛筆は短いです。|이 연필은 짧습니다.
+N5|広い|ひろい|넓다|部屋は広いです。|방은 넓습니다.
+N5|重い|おもい|무겁다|荷物が重いです。|짐이 무겁습니다.
+N5|軽い|かるい|가볍다|このかばんは軽いです。|이 가방은 가볍습니다.
+N5|強い|つよい|강하다|風が強いです。|바람이 강합니다.
+N5|早い|はやい|이르다, 빠르다|今日は早いですね。|오늘은 이르네요.
+N5|遅い|おそい|늦다, 느리다|バスが遅いです。|버스가 늦습니다.
+N5|おいしい|おいしい|맛있다|このケーキはおいしいです。|이 케이크는 맛있습니다.
+N5|甘い|あまい|달다|このみかんは甘いです。|이 귤은 답니다.
+N5|辛い|からい|맵다|カレーは辛いです。|카레는 맵습니다.
+N5|冷たい|つめたい|차갑다|水が冷たいです。|물이 차갑습니다.
+N5|涼しい|すずしい|시원하다|秋は涼しいです。|가을은 시원합니다.
+N5|暇|ひま|한가함|明日は暇です。|내일은 한가합니다.
+N5|好き|すき|좋아함|私は音楽が好きです。|나는 음악을 좋아합니다.
+N5|嫌い|きらい|싫어함|彼は雨が嫌いです。|그는 비를 싫어합니다.
+N5|上手|じょうず|잘함|彼女は歌が上手です。|그녀는 노래를 잘합니다.
+N5|きれい|きれい|예쁨, 깨끗함|花がきれいです。|꽃이 예쁩니다.
+N5|起きる|おきる|일어나다|私は六時に起きる。|나는 6시에 일어난다.
+N5|寝る|ねる|자다|夜十一時に寝る。|밤 11시에 잔다.
+N5|働く|はたらく|일하다|父は銀行で働く。|아버지는 은행에서 일한다.
+N5|休む|やすむ|쉬다|日曜日は家で休む。|일요일은 집에서 쉰다.
+N5|勉強する|べんきょうする|공부하다|毎日日本語を勉強する。|매일 일본어를 공부한다.
+N5|散歩する|さんぽする|산책하다|朝、公園を散歩する。|아침에 공원을 산책한다.
+N5|走る|はしる|달리다|彼は速く走る。|그는 빨리 달린다.
+N5|歩く|あるく|걷다|駅まで歩く。|역까지 걷는다.
+N5|泳ぐ|およぐ|헤엄치다|夏に海で泳ぐ。|여름에 바다에서 헤엄친다.
+N5|遊ぶ|あそぶ|놀다|子供が庭で遊ぶ。|아이가 정원에서 논다.
+N5|笑う|わらう|웃다|彼女はよく笑う。|그녀는 잘 웃는다.
+N5|泣く|なく|울다|赤ちゃんが泣く。|아기가 운다.
+N5|立つ|たつ|서다|ここに立つ。|여기에 선다.
+N5|座る|すわる|앉다|椅子に座る。|의자에 앉는다.
+N5|入る|はいる|들어가다|部屋に入る。|방에 들어간다.
+N5|出る|でる|나가다, 나오다|家を出る。|집을 나선다.
+N5|開ける|あける|열다|窓を開ける。|창문을 연다.
+N5|閉める|しめる|닫다|ドアを閉める。|문을 닫는다.
+N5|つける|つける|켜다, 붙이다|電気をつける。|전등을 켠다.
+N5|消す|けす|끄다, 지우다|電気を消す。|전등을 끈다.
+N5|作る|つくる|만들다|母はケーキを作る。|어머니는 케이크를 만든다.
+N5|使う|つかう|사용하다|パソコンを使う。|컴퓨터를 사용한다.
+N5|知る|しる|알다|彼の名前を知る。|그의 이름을 안다.
+N5|思う|おもう|생각하다|明日は晴れると思う。|내일은 맑을 것이라고 생각한다.
+N5|分かる|わかる|알다, 이해하다|日本語が分かる。|일본어를 안다.
+N5|乗る|のる|타다|電車に乗る。|전철을 탄다.
+N5|降りる|おりる|내리다|次の駅で降りる。|다음 역에서 내린다.
+N5|帰る|かえる|돌아가다|夜、家へ帰る。|밤에 집으로 돌아간다.
+N5|ある|ある|있다 (사물)|机の上に本がある。|책상 위에 책이 있다.
+N5|いる|いる|있다 (사람, 동물)|庭に犬がいる。|정원에 개가 있다.
+N4|経験|けいけん|경험|いい経験になりました。|좋은 경험이 되었습니다.
+N4|準備|じゅんび|준비|旅行の準備をします。|여행 준비를 합니다.
+N4|約束|やくそく|약속|友達と約束をしました。|친구와 약속을 했습니다.
+N4|旅行|りょこう|여행|来月旅行に行きます。|다음 달 여행을 갑니다.
+N4|仕事|しごと|일|仕事が忙しいです。|일이 바쁩니다.
+N4|会社|かいしゃ|회사|会社で働いています。|회사에서 일하고 있습니다.
+N4|会議|かいぎ|회의|会議は三時からです。|회의는 3시부터입니다.
+N4|質問|しつもん|질문|質問があります。|질문이 있습니다.
+N4|答え|こたえ|답|答えを書いてください。|답을 써 주세요.
+N4|問題|もんだい|문제|この問題は難しいです。|이 문제는 어렵습니다.
+N4|練習|れんしゅう|연습|毎日練習をします。|매일 연습을 합니다.
+N4|試験|しけん|시험|明日試験があります。|내일 시험이 있습니다.
+N4|宿題|しゅくだい|숙제|宿題を終わらせました。|숙제를 끝냈습니다.
+N4|手紙|てがみ|편지|手紙を書きました。|편지를 썼습니다.
+N4|電話|でんわ|전화|電話をかけます。|전화를 겁니다.
+N4|住所|じゅうしょ|주소|住所を教えてください。|주소를 알려 주세요.
+N4|病院|びょういん|병원|病院へ行きます。|병원에 갑니다.
+N4|薬|くすり|약|薬を飲みました。|약을 먹었습니다.
+N4|熱|ねつ|열|熱があります。|열이 있습니다.
+N4|体|からだ|몸|体を大切にしてください。|몸을 소중히 하세요.
+N4|顔|かお|얼굴|顔を洗います。|얼굴을 씻습니다.
+N4|手|て|손|手を洗います。|손을 씻습니다.
+N4|足|あし|발|足が痛いです。|발이 아픕니다.
+N4|声|こえ|목소리|声が小さいです。|목소리가 작습니다.
+N4|言葉|ことば|말|新しい言葉を覚えます。|새 말을 외웁니다.
+N4|意味|いみ|의미|意味を調べます。|의미를 찾아봅니다.
+N4|理由|りゆう|이유|理由を教えてください。|이유를 알려 주세요.
+N4|方法|ほうほう|방법|方法を考えます。|방법을 생각합니다.
+N4|場所|ばしょ|장소|場所を決めました。|장소를 정했습니다.
+N4|季節|きせつ|계절|好きな季節は春です。|좋아하는 계절은 봄입니다.
+N4|春|はる|봄|春に花が咲きます。|봄에 꽃이 핍니다.
+N4|夏|なつ|여름|夏は暑いです。|여름은 덥습니다.
+N4|秋|あき|가을|秋は涼しいです。|가을은 시원합니다.
+N4|冬|ふゆ|겨울|冬は寒いです。|겨울은 춥습니다.
+N4|風|かぜ|바람|風が強いです。|바람이 강합니다.
+N4|雪|ゆき|눈|雪が降っています。|눈이 내리고 있습니다.
+N4|島|しま|섬|島へ船で行きます。|섬에 배로 갑니다.
+N4|橋|はし|다리|橋を渡ります。|다리를 건넙니다.
+N4|森|もり|숲|森を歩きます。|숲을 걷습니다.
+N4|便利|べんり|편리하다|この店は便利です。|이 가게는 편리합니다.
+N4|静か|しずか|조용하다|部屋は静かです。|방은 조용합니다.
+N4|有名|ゆうめい|유명하다|彼は有名です。|그는 유명합니다.
+N4|元気|げんき|건강하다|母は元気です。|어머니는 건강합니다.
+N4|大切|たいせつ|소중하다|家族は大切です。|가족은 소중합니다.
+N4|安全|あんぜん|안전하다|この道は安全です。|이 길은 안전합니다.
+N4|簡単|かんたん|간단하다|この問題は簡単です。|이 문제는 간단합니다.
+N4|複雑|ふくざつ|복잡하다|話が複雑です。|이야기가 복잡합니다.
+N4|親切|しんせつ|친절하다|先生は親切です。|선생님은 친절합니다.
+N4|丁寧|ていねい|정중하다|彼は丁寧です。|그는 정중합니다.
+N4|特別|とくべつ|특별하다|今日は特別です。|오늘은 특별합니다.
+N4|始める|はじめる|시작하다|明日から勉強を始める。|내일부터 공부를 시작한다.
+N4|終わる|おわる|끝나다|会議は五時に終わる。|회의는 5시에 끝난다.
+N4|忘れる|わすれる|잊다|時々名前を忘れる。|때때로 이름을 잊는다.
+N4|覚える|おぼえる|외우다|新しい言葉を覚える。|새 단어를 외운다.
+N4|教える|おしえる|가르치다|先生は日本語を教える。|선생님은 일본어를 가르친다.
+N4|習う|ならう|배우다|ピアノを習う。|피아노를 배운다.
+N4|運ぶ|はこぶ|운반하다|荷物を運ぶ。|짐을 운반한다.
+N4|選ぶ|えらぶ|고르다|好きな色を選ぶ。|좋아하는 색을 고른다.
+N4|集める|あつめる|모으다|切手を集める。|우표를 모은다.
+N4|決める|きめる|정하다|日程を決める。|일정을 정한다.
+N4|予定|よてい|예정|明日の予定を教えてください。|내일 일정을 알려 주세요.
+N4|気持ち|きもち|기분, 마음|気持ちがいい朝です。|기분이 좋은 아침입니다.
+N4|気分|きぶん|기분|今日は気分が悪いです。|오늘은 기분이 좋지 않습니다.
+N4|具合|ぐあい|상태, 몸 상태|体の具合はどうですか。|몸 상태는 어떻습니까?
+N4|機会|きかい|기회|いい機会だと思います。|좋은 기회라고 생각합니다.
+N4|場合|ばあい|경우|雨の場合、試合は中止です。|비의 경우 경기는 취소입니다.
+N4|途中|とちゅう|도중|帰る途中で友達に会いました。|돌아가는 도중에 친구를 만났습니다.
+N4|最初|さいしょ|처음|最初は難しかったです。|처음에는 어려웠습니다.
+N4|最後|さいご|마지막|最後まで頑張りました。|마지막까지 열심히 했습니다.
+N4|全部|ぜんぶ|전부|全部で五千円です。|전부 합쳐서 5천 엔입니다.
+N4|半分|はんぶん|절반|ケーキを半分食べました。|케이크를 절반 먹었습니다.
+N4|以上|いじょう|이상|十人以上の学生がいます。|10명 이상의 학생이 있습니다.
+N4|以下|いか|이하|五歳以下は無料です。|5세 이하는 무료입니다.
+N4|以外|いがい|이외|日曜日以外は働きます。|일요일 이외에는 일합니다.
+N4|連絡|れんらく|연락|後で連絡します。|나중에 연락하겠습니다.
+N4|相談|そうだん|상담|先生に相談しました。|선생님께 상담했습니다.
+N4|挨拶|あいさつ|인사|朝、挨拶をします。|아침에 인사를 합니다.
+N4|返事|へんじ|답장, 대답|返事がまだ来ません。|답장이 아직 오지 않습니다.
+N4|報告|ほうこく|보고|結果を報告しました。|결과를 보고했습니다.
+N4|説明|せつめい|설명|説明が分かりやすいです。|설명이 이해하기 쉽습니다.
+N4|紹介|しょうかい|소개|友達を紹介します。|친구를 소개합니다.
+N4|案内|あんない|안내|駅まで案内します。|역까지 안내하겠습니다.
+N4|予約|よやく|예약|ホテルを予約しました。|호텔을 예약했습니다.
+N4|注文|ちゅうもん|주문|コーヒーを注文しました。|커피를 주문했습니다.
+N4|会計|かいけい|계산|会計をお願いします。|계산을 부탁합니다.
+N4|料金|りょうきん|요금|料金は千円です。|요금은 천 엔입니다.
+N4|割引|わりびき|할인|学生は割引があります。|학생은 할인이 있습니다.
+N4|品物|しなもの|물건, 상품|この品物は人気があります。|이 상품은 인기가 있습니다.
+N4|荷物|にもつ|짐|荷物が重いです。|짐이 무겁습니다.
+N4|道具|どうぐ|도구|道具を箱に入れました。|도구를 상자에 넣었습니다.
+N4|機械|きかい|기계|この機械は新しいです。|이 기계는 새것입니다.
+N4|冷蔵庫|れいぞうこ|냉장고|冷蔵庫に牛乳があります。|냉장고에 우유가 있습니다.
+N4|洗濯機|せんたくき|세탁기|洗濯機が壊れました。|세탁기가 고장 났습니다.
+N4|掃除|そうじ|청소|部屋の掃除をしました。|방 청소를 했습니다.
+N4|洗濯|せんたく|세탁, 빨래|洗濯をしました。|빨래를 했습니다.
+N4|料理|りょうり|요리|料理を作りました。|요리를 만들었습니다.
+N4|買い物|かいもの|쇼핑, 장보기|買い物に行きます。|쇼핑하러 갑니다.
+N4|運動|うんどう|운동|毎日運動をします。|매일 운동을 합니다.
+N4|市役所|しやくしょ|시청|市役所で手続きをしました。|시청에서 절차를 밟았습니다.
+N4|警察|けいさつ|경찰|警察に電話しました。|경찰에 전화했습니다.
+N4|交番|こうばん|파출소|交番で道を聞きました。|파출소에서 길을 물었습니다.
+N4|消防署|しょうぼうしょ|소방서|消防署は駅の近くです。|소방서는 역 근처입니다.
+N4|美術館|びじゅつかん|미술관|美術館で絵を見ました。|미술관에서 그림을 봤습니다.
+N4|博物館|はくぶつかん|박물관|博物館は月曜日が休みです。|박물관은 월요일이 휴관입니다.
+N4|映画館|えいがかん|영화관|映画館で映画を見ました。|영화관에서 영화를 봤습니다.
+N4|劇場|げきじょう|극장|劇場で演劇を見ました。|극장에서 연극을 봤습니다.
+N4|会場|かいじょう|행사장|会場に人が集まりました。|행사장에 사람들이 모였습니다.
+N4|事務所|じむしょ|사무실|事務所で働いています。|사무실에서 일하고 있습니다.
+N4|工場|こうじょう|공장|工場で車を作っています。|공장에서 자동차를 만들고 있습니다.
+N4|港|みなと|항구|港に船がいます。|항구에 배가 있습니다.
+N4|交差点|こうさてん|교차로|交差点を渡ります。|교차로를 건넙니다.
+N4|信号|しんごう|신호등|信号が青になりました。|신호등이 파란불이 되었습니다.
+N4|駐車場|ちゅうしゃじょう|주차장|駐車場に車を止めました。|주차장에 차를 세웠습니다.
+N4|高速道路|こうそくどうろ|고속도로|高速道路は混んでいます。|고속도로가 붐비고 있습니다.
+N4|寮|りょう|기숙사|寮に住んでいます。|기숙사에 살고 있습니다.
+N4|マンション|マンション|맨션, 아파트|マンションの三階に住んでいます。|맨션 3층에 살고 있습니다.
+N4|アパート|アパート|아파트|アパートは駅から遠いです。|아파트는 역에서 멉니다.
+N4|階段|かいだん|계단|階段を上がります。|계단을 올라갑니다.
+N4|玄関|げんかん|현관|玄関で靴を脱ぎます。|현관에서 신발을 벗습니다.
+N4|屋根|やね|지붕|屋根の上に猫がいます。|지붕 위에 고양이가 있습니다.
+N4|病気|びょうき|병|病気で会社を休みました。|병으로 회사를 쉬었습니다.
+N4|怪我|けが|부상|足に怪我をしました。|다리에 부상을 입었습니다.
+N4|汗|あせ|땀|汗をたくさんかきました。|땀을 많이 흘렸습니다.
+N4|咳|せき|기침|咳が止まりません。|기침이 멈추지 않습니다.
+N4|風邪|かぜ|감기|風邪をひきました。|감기에 걸렸습니다.
+N4|地震|じしん|지진|地震で家が揺れました。|지진으로 집이 흔들렸습니다.
+N4|台風|たいふう|태풍|台風が近づいています。|태풍이 다가오고 있습니다.
+N4|雷|かみなり|천둥, 번개|雷の音が大きいです。|천둥 소리가 큽니다.
+N4|霧|きり|안개|朝、霧が出ました。|아침에 안개가 꼈습니다.
+N4|氷|こおり|얼음|コップに氷を入れました。|컵에 얼음을 넣었습니다.
+N4|波|なみ|파도|波の音が聞こえます。|파도 소리가 들립니다.
+N4|砂|すな|모래|砂が靴に入りました。|모래가 신발에 들어갔습니다.
+N4|石|いし|돌|石を川に投げました。|돌을 강에 던졌습니다.
+N4|土|つち|흙|土に種をまきました。|흙에 씨앗을 뿌렸습니다.
+N4|葉|は|잎|葉が赤くなりました。|잎이 붉어졌습니다.
+N4|枝|えだ|가지|枝に鳥が止まっています。|가지에 새가 앉아 있습니다.
+N4|動物|どうぶつ|동물|ここには動物がたくさんいます。|여기에는 동물이 많이 있습니다.
+N4|植物|しょくぶつ|식물|植物に水をやります。|식물에 물을 줍니다.
+N4|虫|むし|벌레|虫が花の周りを飛んでいます。|벌레가 꽃 주위를 날고 있습니다.
+N4|蛇|へび|뱀|蛇を見て驚きました。|뱀을 보고 놀랐습니다.
+N4|危ない|あぶない|위험하다|この道は危ないです。|이 길은 위험합니다.
+N4|恥ずかしい|はずかしい|부끄럽다|人前で歌うのは恥ずかしいです。|사람들 앞에서 노래하는 것은 부끄럽습니다.
+N4|嬉しい|うれしい|기쁘다|合格して嬉しいです。|합격해서 기쁩니다.
+N4|悲しい|かなしい|슬프다|悲しい映画を見ました。|슬픈 영화를 봤습니다.
+N4|寂しい|さびしい|외롭다|一人だと寂しいです。|혼자 있으면 외롭습니다.
+N4|珍しい|めずらしい|드물다, 진귀하다|珍しい花を見ました。|진귀한 꽃을 봤습니다.
+N4|厳しい|きびしい|엄격하다|先生は厳しいです。|선생님은 엄격합니다.
+N4|優しい|やさしい|상냥하다|彼は優しい人です。|그는 상냥한 사람입니다.
+N4|怖い|こわい|무섭다|暗い道は怖いです。|어두운 길은 무섭습니다.
+N4|痛い|いたい|아프다|歯が痛いです。|이가 아픕니다.
+N4|眠い|ねむい|졸리다|眠いので早く寝ます。|졸려서 일찍 잡니다.
+N4|すごい|すごい|대단하다|すごい雨ですね。|대단한 비네요.
+N4|ひどい|ひどい|심하다|ひどい風邪をひきました。|심한 감기에 걸렸습니다.
+N4|素晴らしい|すばらしい|훌륭하다|素晴らしい景色です。|훌륭한 경치입니다.
+N4|必要|ひつよう|필요함|パスポートが必要です。|여권이 필요합니다.
+N4|十分|じゅうぶん|충분함|時間は十分あります。|시간은 충분히 있습니다.
+N4|不便|ふべん|불편함|ここは交通が不便です。|여기는 교통이 불편합니다.
+N4|不安|ふあん|불안함|試験が不安です。|시험이 불안합니다.
+N4|心配|しんぱい|걱정|心配しないでください。|걱정하지 마세요.
+N4|残念|ざんねん|아쉬움, 유감|残念ですが、行けません。|아쉽지만 갈 수 없습니다.
+N4|確か|たしか|확실함|彼の話は確かです。|그의 이야기는 확실합니다.
+N4|変|へん|이상함|変な音が聞こえます。|이상한 소리가 들립니다.
+N4|熱心|ねっしん|열심임|彼は熱心に勉強します。|그는 열심히 공부합니다.
+N4|真面目|まじめ|성실함|彼女は真面目な学生です。|그녀는 성실한 학생입니다.
+N4|正直|しょうじき|솔직함|正直に話してください。|솔직하게 말해 주세요.
+N4|丈夫|じょうぶ|튼튼함|このかばんは丈夫です。|이 가방은 튼튼합니다.
+N4|柔らかい|やわらかい|부드럽다|このパンは柔らかいです。|이 빵은 부드럽습니다.
+N4|硬い|かたい|딱딱하다|この肉は硬いです。|이 고기는 질깁니다.
+N4|深い|ふかい|깊다|この川は深いです。|이 강은 깊습니다.
+N4|浅い|あさい|얕다|このプールは浅いです。|이 수영장은 얕습니다.
+N4|続ける|つづける|계속하다|勉強を続ける。|공부를 계속한다.
+N4|続く|つづく|계속되다|雨が三日続く。|비가 사흘 계속된다.
+N4|増える|ふえる|늘어나다|学生の数が増える。|학생 수가 늘어난다.
+N4|減る|へる|줄어들다|人口が減る。|인구가 줄어든다.
+N4|変わる|かわる|바뀌다|天気が変わる。|날씨가 바뀐다.
+N4|直す|なおす|고치다|自転車を直す。|자전거를 고친다.
+N4|直る|なおる|고쳐지다, 낫다|時計が直る。|시계가 고쳐진다.
+N4|壊れる|こわれる|부서지다, 고장 나다|時計が壊れる。|시계가 고장 난다.
+N4|落とす|おとす|떨어뜨리다|鍵を落とす。|열쇠를 떨어뜨린다.
+N4|落ちる|おちる|떨어지다|葉が落ちる。|잎이 떨어진다.
+N4|拾う|ひろう|줍다|道でお金を拾う。|길에서 돈을 줍는다.
+N4|探す|さがす|찾다|仕事を探す。|일을 찾는다.
+N4|見つける|みつける|발견하다, 찾다|いい店を見つける。|좋은 가게를 찾는다.
+N4|届く|とどく|도착하다, 닿다|手紙が届く。|편지가 도착한다.
+N4|届ける|とどける|배달하다, 전하다|荷物を届ける。|짐을 배달한다.
+N4|渡す|わたす|건네다|お金を渡す。|돈을 건넨다.
+N4|受ける|うける|받다|試験を受ける。|시험을 본다.
+N4|返す|かえす|돌려주다|本を返す。|책을 돌려준다.
+N4|借りる|かりる|빌리다|図書館で本を借りる。|도서관에서 책을 빌린다.
+N4|貸す|かす|빌려주다|友達に傘を貸す。|친구에게 우산을 빌려준다.
+N4|払う|はらう|지불하다|料金を払う。|요금을 지불한다.
+N4|並ぶ|ならぶ|줄 서다|店の前に並ぶ。|가게 앞에 줄 선다.
+N4|並べる|ならべる|늘어놓다|本を並べる。|책을 늘어놓는다.
+N4|比べる|くらべる|비교하다|値段を比べる。|가격을 비교한다.
+N4|調べる|しらべる|조사하다, 알아보다|言葉の意味を調べる。|단어의 뜻을 알아본다.
+N4|試す|ためす|시험해 보다|新しい方法を試す。|새로운 방법을 시험해 본다.
+N4|触る|さわる|만지다|絵に触る。|그림을 만진다.
+N4|押す|おす|누르다, 밀다|ボタンを押す。|버튼을 누른다.
+N4|引く|ひく|당기다|ドアを引く。|문을 당긴다.
+N4|置く|おく|놓다, 두다|机に本を置く。|책상에 책을 놓는다.
+N3|環境|かんきょう|환경|環境について話し合った。|환경에 대해 이야기했다.
+N3|社会|しゃかい|사회|社会が私たちの生活に影響を与える。|사회가 우리 생활에 영향을 준다.
+N3|経済|けいざい|경제|経済の重要性が高まっている。|경제의 중요성이 높아지고 있다.
+N3|政治|せいじ|정치|政治を正しく理解する必要がある。|정치를 바르게 이해할 필요가 있다.
+N3|文化|ぶんか|문화|最近、文化への関心が増えている。|최근 문화에 대한 관심이 늘고 있다.
+N3|歴史|れきし|역사|歴史は私たちの生活と深く関わっている。|역사는 우리 생활과 깊이 관련되어 있다.
+N3|技術|ぎじゅつ|기술|技術について話し合った。|기술에 대해 이야기했다.
+N3|情報|じょうほう|정보|情報が私たちの生活に影響を与える。|정보가 우리 생활에 영향을 준다.
+N3|関係|かんけい|관계|関係の重要性が高まっている。|관계의 중요성이 높아지고 있다.
+N3|影響|えいきょう|영향|最近、影響への関心が増えている。|최근 영향에 대한 관심이 늘고 있다.
+N3|結果|けっか|결과|最近、結果への関心が増えている。|최근 결과에 대한 관심이 늘고 있다.
+N3|原因|げんいん|원인|原因は私たちの生活と深く関わっている。|원인은 우리 생활과 깊이 관련되어 있다.
+N3|目的|もくてき|목적|目的について話し合った。|목적에 대해 이야기했다.
+N3|計画|けいかく|계획|計画が私たちの生活に影響を与える。|계획이 우리 생활에 영향을 준다.
+N3|意見|いけん|의견|意見の重要性が高まっている。|의견의 중요성이 높아지고 있다.
+N3|印象|いんしょう|인상|印象を正しく理解する必要がある。|인상을 바르게 이해할 필요가 있다.
+N3|感覚|かんかく|감각|最近、感覚への関心が増えている。|최근 감각에 대한 관심이 늘고 있다.
+N3|態度|たいど|태도|態度は私たちの生活と深く関わっている。|태도는 우리 생활과 깊이 관련되어 있다.
+N3|習慣|しゅうかん|습관|習慣について話し合った。|습관에 대해 이야기했다.
+N3|性格|せいかく|성격|性格が私たちの生活に影響を与える。|성격이 우리 생활에 영향을 준다.
+N3|能力|のうりょく|능력|能力の重要性が高まっている。|능력의 중요성이 높아지고 있다.
+N3|努力|どりょく|노력|努力を正しく理解する必要がある。|노력을 바르게 이해할 필요가 있다.
+N3|成功|せいこう|성공|最近、成功への関心が増えている。|최근 성공에 대한 관심이 늘고 있다.
+N3|失敗|しっぱい|실패|失敗は私たちの生活と深く関わっている。|실패는 우리 생활과 깊이 관련되어 있다.
+N3|発展|はってん|발전|発展について話し合った。|발전에 대해 이야기했다.
+N3|変化|へんか|변화|変化が私たちの生活に影響を与える。|변화가 우리 생활에 영향을 준다.
+N3|増加|ぞうか|증가|人口の増加が続いている。|인구의 증가가 계속되고 있다.
+N3|減少|げんしょう|감소|人口の減少が問題だ。|인구의 감소가 문제다.
+N3|比較|ひかく|비교|二つの結果の比較を行った。|두 결과의 비교를 했다.
+N3|調査|ちょうさ|조사|調査は私たちの生活と深く関わっている。|조사는 우리 생활과 깊이 관련되어 있다.
+N3|研究|けんきゅう|연구|研究について話し合った。|연구에 대해 이야기했다.
+N3|教育|きょういく|교육|教育が私たちの生活に影響を与える。|교육이 우리 생활에 영향을 준다.
+N3|医療|いりょう|의료|医療の重要性が高まっている。|의료의 중요성이 높아지고 있다.
+N3|健康|けんこう|건강|健康を正しく理解する必要がある。|건강을 바르게 이해할 필요가 있다.
+N3|食品|しょくひん|식품|最近、食品への関心が増えている。|최근 식품에 대한 관심이 늘고 있다.
+N3|農業|のうぎょう|농업|農業は私たちの生活と深く関わっている。|농업은 우리 생활과 깊이 관련되어 있다.
+N3|工業|こうぎょう|공업|工業について話し合った。|공업에 대해 이야기했다.
+N3|貿易|ぼうえき|무역|貿易が私たちの生活に影響を与える。|무역이 우리 생활에 영향을 준다.
+N3|交通|こうつう|교통|交通の重要性が高まっている。|교통의 중요성이 높아지고 있다.
+N3|通信|つうしん|통신|通信を正しく理解する必要がある。|통신을 바르게 이해할 필요가 있다.
+N3|資源|しげん|자원|最近、資源への関心が増えている。|최근 자원에 대한 관심이 늘고 있다.
+N3|エネルギー|えねるぎー|에너지|エネルギーは私たちの生活と深く関わっている。|에너지는 우리 생활과 깊이 관련되어 있다.
+N3|地域|ちいき|지역|地域について話し合った。|지역에 대해 이야기했다.
+N3|人口|じんこう|인구|人口が私たちの生活に影響を与える。|인구가 우리 생활에 영향을 준다.
+N3|都市|とし|도시|都市の重要性が高まっている。|도시의 중요성이 높아지고 있다.
+N3|農村|のうそん|농촌|農村を正しく理解する必要がある。|농촌을 바르게 이해할 필요가 있다.
+N3|伝統|でんとう|전통|最近、伝統への関心が増えている。|최근 전통에 대한 관심이 늘고 있다.
+N3|行事|ぎょうじ|행사|行事は私たちの生活と深く関わっている。|행사는 우리 생활과 깊이 관련되어 있다.
+N3|祭り|まつり|축제|祭りについて話し合った。|축제에 대해 이야기했다.
+N3|芸術|げいじゅつ|예술|芸術が私たちの生活に影響を与える。|예술이 우리 생활에 영향을 준다.
+N3|文学|ぶんがく|문학|文学の重要性が高まっている。|문학의 중요성이 높아지고 있다.
+N3|科学|かがく|과학|科学を正しく理解する必要がある。|과학을 바르게 이해할 필요가 있다.
+N3|法律|ほうりつ|법률|最近、法律への関心が増えている。|최근 법률에 대한 관심이 늘고 있다.
+N3|制度|せいど|제도|制度は私たちの生活と深く関わっている。|제도는 우리 생활과 깊이 관련되어 있다.
+N3|組織|そしき|조직|組織について話し合った。|조직에 대해 이야기했다.
+N3|責任|せきにん|책임|責任が私たちの生活に影響を与える。|책임이 우리 생활에 영향을 준다.
+N3|権利|けんり|권리|権利の重要性が高まっている。|권리의 중요성이 높아지고 있다.
+N3|義務|ぎむ|의무|義務を正しく理解する必要がある。|의무를 바르게 이해할 필요가 있다.
+N3|自由|じゆう|자유|最近、自由への関心が増えている。|최근 자유에 대한 관심이 늘고 있다.
+N3|平等|びょうどう|평등|平等は私たちの生活と深く関わっている。|평등은 우리 생활과 깊이 관련되어 있다.
+N3|曖昧|あいまい|애매한|彼の返事は曖昧で、よく分からなかった。|그의 대답은 애매해서 잘 알 수 없었다.
+N3|相手|あいて|상대|試合の相手はとても強いチームだ。|경기 상대는 아주 강한 팀이다.
+N3|間違い|まちがい|실수, 틀림|計算に間違いがないか確認した。|계산에 틀림이 없는지 확인했다.
+N3|慌てる|あわてる|당황하다, 허둥대다|慌てる前に深呼吸をした。|당황하기 전에 심호흡을 했다.
+N3|諦める|あきらめる|포기하다|夢を諦めるつもりはない。|꿈을 포기할 생각은 없다.
+N3|預ける|あずける|맡기다|荷物を預ける場所を探している。|짐을 맡길 곳을 찾고 있다.
+N3|暖房|だんぼう|난방|寒いので暖房をつけた。|추워서 난방을 켰다.
+N3|冷房|れいぼう|냉방|夏は冷房の電気代が高くなる。|여름에는 냉방 전기 요금이 비싸진다.
+N3|以前|いぜん|이전|以前この町に住んでいたことがある。|이전에 이 마을에 살았던 적이 있다.
+N3|以内|いない|이내|一週間以内に返事をください。|일주일 이내에 답장을 주세요.
+N3|意外|いがい|의외인|彼の成功は意外だった。|그의 성공은 의외였다.
+N3|意志|いし|의지|彼女は強い意志で目標を達成した。|그녀는 강한 의지로 목표를 달성했다.
+N3|医師|いし|의사|医師に薬の飲み方を聞いた。|의사에게 약 먹는 법을 물었다.
+N3|故障|こしょう|고장|洗濯機が故障して使えない。|세탁기가 고장 나서 쓸 수 없다.
+N3|修理|しゅうり|수리|自転車を修理に出した。|자전거를 수리에 맡겼다.
+N3|変更|へんこう|변경|会議の時間を来週に変更した。|회의 시간을 다음 주로 변경했다.
+N3|確認|かくにん|확인|出発前に荷物を確認した。|출발 전에 짐을 확인했다.
+N3|希望|きぼう|희망|将来への希望を持ち続けたい。|장래에 대한 희망을 계속 품고 싶다.
+N3|期待|きたい|기대|新しい映画に期待している。|새 영화에 기대하고 있다.
+N3|満足|まんぞく|만족|今日の結果に満足している。|오늘 결과에 만족하고 있다.
+N3|不満|ふまん|불만|彼は給料に不満を持っている。|그는 급여에 불만을 가지고 있다.
+N3|楽しみ|たのしみ|기대, 즐거움|旅行の日が楽しみで仕方がない。|여행 날이 몹시 기대된다.
+N3|興味|きょうみ|흥미, 관심|私は歴史に興味がある。|나는 역사에 관심이 있다.
+N3|趣味|しゅみ|취미|私の趣味は写真を撮ることです。|내 취미는 사진 찍기입니다.
+N3|夢|ゆめ|꿈|子供の頃の夢は歌手になることだった。|어린 시절 꿈은 가수가 되는 것이었다.
+N3|勇気|ゆうき|용기|勇気を出して自分の意見を言った。|용기를 내어 자기 의견을 말했다.
+N3|自信|じしん|자신감|練習を重ねて自信がついた。|연습을 거듭해 자신감이 생겼다.
+N3|記憶|きおく|기억|子供の頃の記憶がよみがえった。|어린 시절 기억이 되살아났다.
+N3|記録|きろく|기록|毎日の運動をノートに記録している。|매일의 운동을 노트에 기록하고 있다.
+N3|思い出|おもいで|추억|この写真を見ると旅行の思い出が浮かぶ。|이 사진을 보면 여행 추억이 떠오른다.
+N3|感情|かんじょう|감정|嬉しいときは感情を素直に表したい。|기쁠 때는 감정을 솔직하게 표현하고 싶다.
+N3|表情|ひょうじょう|표정|彼女は明るい表情で話した。|그녀는 밝은 표정으로 말했다.
+N3|姿勢|しせい|자세|姿勢を正して椅子に座った。|자세를 바르게 하고 의자에 앉았다.
+N3|動作|どうさ|동작|彼は素早い動作でボールを取った。|그는 재빠른 동작으로 공을 잡았다.
+N3|方向|ほうこう|방향|駅はあちらの方向にあります。|역은 저쪽 방향에 있습니다.
+N3|距離|きょり|거리|家から学校までの距離は二キロだ。|집에서 학교까지 거리는 2킬로미터다.
+N3|速度|そくど|속도|車の速度を落として運転した。|차 속도를 줄여 운전했다.
+N3|重さ|おもさ|무게|この荷物の重さを量ってください。|이 짐의 무게를 재 주세요.
+N3|大きさ|おおきさ|크기|部屋の大きさに合う机を選んだ。|방 크기에 맞는 책상을 골랐다.
+N3|長さ|ながさ|길이|ロープの長さを測った。|로프 길이를 쟀다.
+N3|深さ|ふかさ|깊이|この川の深さは三メートルほどだ。|이 강의 깊이는 3미터 정도다.
+N3|幅|はば|폭, 너비|道の幅が狭くて車が通れない。|길 폭이 좁아 차가 지나갈 수 없다.
+N3|形|かたち|모양, 형태|雲の形が動物のように見える。|구름 모양이 동물처럼 보인다.
+N3|色|いろ|색|この服の色が気に入った。|이 옷의 색이 마음에 들었다.
+N3|匂い|におい|냄새|焼きたてのパンの匂いがする。|갓 구운 빵 냄새가 난다.
+N3|味|あじ|맛|このスープは味が薄い。|이 수프는 맛이 싱겁다.
+N3|音|おと|소리|遠くから鐘の音が聞こえた。|멀리서 종소리가 들렸다.
+N3|光|ひかり|빛|窓から朝の光が入ってきた。|창문으로 아침 빛이 들어왔다.
+N3|影|かげ|그림자|夕方になると影が長くなる。|저녁이 되면 그림자가 길어진다.
+N3|自然|しぜん|자연|休みの日は自然の中で過ごしたい。|쉬는 날은 자연 속에서 보내고 싶다.
+N3|景色|けしき|경치|山の上から見た景色は美しかった。|산 위에서 본 경치는 아름다웠다.
+N3|空気|くうき|공기|山の空気は冷たくておいしい。|산 공기는 차고 상쾌하다.
+N3|気温|きおん|기온|今日は気温が三十度を超えた。|오늘은 기온이 30도를 넘었다.
+N3|湿度|しつど|습도|梅雨の時期は湿度が高い。|장마철에는 습도가 높다.
+N3|洪水|こうずい|홍수|大雨で川があふれ洪水になった。|큰비로 강이 넘쳐 홍수가 났다.
+N3|火事|かじ|화재|火事のときはすぐに逃げてください。|화재 때는 곧바로 대피하세요.
+N3|事故|じこ|사고|交差点で車の事故があった。|교차로에서 차 사고가 있었다.
+N3|事件|じけん|사건|その事件は新聞で大きく報じられた。|그 사건은 신문에서 크게 보도되었다.
+N3|ニュース|ニュース|뉴스|毎朝ニュースを見てから家を出る。|매일 아침 뉴스를 보고 집을 나선다.
+N3|雑誌|ざっし|잡지|この雑誌には料理の記事が多い。|이 잡지에는 요리 기사가 많다.
+N3|番組|ばんぐみ|방송 프로그램|好きな番組が今夜放送される。|좋아하는 프로그램이 오늘 밤 방송된다.
+N3|放送|ほうそう|방송|天気予報は六時に放送される。|일기예보는 6시에 방송된다.
+N3|広告|こうこく|광고|駅の壁に新しい広告が貼ってある。|역 벽에 새 광고가 붙어 있다.
+N3|記事|きじ|기사|この記事は若者の仕事について書かれている。|이 기사는 젊은이들의 일에 대해 쓰여 있다.
+N3|文章|ぶんしょう|문장, 글|短い文章で自分の考えをまとめた。|짧은 문장으로 자기 생각을 정리했다.
+N3|表現|ひょうげん|표현|この表現は丁寧な言い方だ。|이 표현은 정중한 말투이다.
+N3|発音|はつおん|발음|日本語の発音を練習している。|일본어 발음을 연습하고 있다.
+N3|文法|ぶんぽう|문법|文法を理解すると文章が読みやすくなる。|문법을 이해하면 문장을 읽기 쉬워진다.
+N3|単語|たんご|단어|新しい単語を毎日十個覚えている。|새 단어를 매일 열 개 외우고 있다.
+N3|辞書|じしょ|사전|分からない言葉を辞書で調べた。|모르는 말을 사전에서 찾았다.
+N3|会話|かいわ|회화, 대화|友達と日本語で会話をした。|친구와 일본어로 대화를 했다.
+N3|議論|ぎろん|논의, 토론|会議で新しい計画について議論した。|회의에서 새 계획에 대해 논의했다.
+N3|招待|しょうたい|초대|誕生日パーティーに招待された。|생일 파티에 초대받았다.
+N3|訪問|ほうもん|방문|来週、祖母の家を訪問する予定だ。|다음 주 할머니 댁을 방문할 예정이다.
+N3|参加|さんか|참가|地域の祭りに参加した。|지역 축제에 참가했다.
+N3|出席|しゅっせき|출석, 참석|会議に出席できない場合は連絡してください。|회의에 참석할 수 없을 경우에는 연락해 주세요.
+N3|欠席|けっせき|결석|風邪のため学校を欠席した。|감기 때문에 학교를 결석했다.
+N3|卒業|そつぎょう|졸업|兄は来年大学を卒業する。|형은 내년에 대학을 졸업한다.
+N3|入学|にゅうがく|입학|妹は四月に小学校に入学した。|여동생은 4월에 초등학교에 입학했다.
+N3|就職|しゅうしょく|취직|彼は卒業後すぐに就職した。|그는 졸업 후 곧 취직했다.
+N3|退職|たいしょく|퇴직|父は六十歳で会社を退職した。|아버지는 예순 살에 회사를 퇴직했다.
+N3|給料|きゅうりょう|급여|今月の給料で新しい靴を買った。|이번 달 급여로 새 신발을 샀다.
+N3|残業|ざんぎょう|잔업, 야근|昨日は残業で帰りが遅くなった。|어제는 야근으로 귀가가 늦어졌다.
+N3|休暇|きゅうか|휴가|夏休みに一週間の休暇を取った。|여름휴가에 일주일 휴가를 냈다.
+N3|出張|しゅっちょう|출장|来週大阪へ出張に行きます。|다음 주 오사카로 출장을 갑니다.
+N3|転勤|てんきん|전근|父の転勤で家族は引っ越した。|아버지의 전근으로 가족은 이사했다.
+N3|引っ越し|ひっこし|이사|引っ越しの荷造りを手伝った。|이사 짐 꾸리기를 도왔다.
+N3|家賃|やちん|집세, 월세|この部屋は家賃が安い。|이 방은 월세가 싸다.
+N3|貯金|ちょきん|저금|毎月少しずつ貯金をしている。|매달 조금씩 저금을 하고 있다.
+N3|借金|しゃっきん|빚|彼は借金を返すために働いている。|그는 빚을 갚기 위해 일하고 있다.
+N3|費用|ひよう|비용|旅行の費用を計算した。|여행 비용을 계산했다.
+N3|税金|ぜいきん|세금|給料から税金が引かれている。|급여에서 세금이 공제되고 있다.
+N3|保険|ほけん|보험|車の保険に入っている。|자동차 보험에 들어 있다.
+N3|動物園|どうぶつえん|동물원|子供たちは動物園で象を見た。|아이들은 동물원에서 코끼리를 보았다.
+N3|市場|いちば|시장|市場で新鮮な魚を買った。|시장에서 신선한 생선을 샀다.
+N3|商店|しょうてん|상점|駅前の商店で野菜を買った。|역 앞 상점에서 채소를 샀다.
+N3|受付|うけつけ|접수, 안내 데스크|受付で名前を書いてください。|접수처에서 이름을 써 주세요.
+N3|入口|いりぐち|입구|入口の近くで友達を待った。|입구 근처에서 친구를 기다렸다.
+N3|出口|でぐち|출구|出口は階段の左側にあります。|출구는 계단 왼쪽에 있습니다.
+N3|廊下|ろうか|복도|廊下を走ってはいけません。|복도를 뛰면 안 됩니다.
+N3|屋上|おくじょう|옥상|屋上から町全体が見える。|옥상에서 마을 전체가 보인다.
+N3|地下|ちか|지하|地下に駐車場があります。|지하에 주차장이 있습니다.
+N3|歩道|ほどう|보도, 인도|歩道を歩いて駅まで行った。|인도를 걸어 역까지 갔다.
+N3|運転|うんてん|운전|彼は安全に車を運転する。|그는 안전하게 차를 운전한다.
+N3|免許|めんきょ|면허|去年運転免許を取った。|작년에 운전면허를 땄다.
+N3|席|せき|자리, 좌석|電車の中で席が空いていた。|전철 안에 자리가 비어 있었다.
+N3|窓側|まどがわ|창가 쪽|窓側の席を予約した。|창가 쪽 좌석을 예약했다.
+N3|通路|つうろ|통로|通路に荷物を置かないでください。|통로에 짐을 놓지 마세요.
+N3|乗り換え|のりかえ|환승, 갈아타기|次の駅で乗り換えをします。|다음 역에서 환승합니다.
+N3|遅れる|おくれる|늦다, 지연되다|電車が遅れる場合は連絡してください。|전철이 늦어지는 경우에는 연락해 주세요.
+N3|間に合う|まにあう|시간에 맞다, 제시간에 닿다|走れば授業に間に合うはずだ。|뛰면 수업에 제시간에 닿을 것이다.
+N3|迎える|むかえる|맞이하다, 마중하다|駅で母を迎えるために早く出た。|역에서 어머니를 마중하기 위해 일찍 나갔다.
+N3|見送る|みおくる|배웅하다|空港で兄を見送る日が来た。|공항에서 형을 배웅하는 날이 왔다.
+N3|訪ねる|たずねる|방문하다, 찾아가다|休みに祖父母を訪ねる予定だ。|휴일에 조부모님을 찾아뵐 예정이다.
+N3|戻る|もどる|돌아오다, 돌아가다|家に戻る前に買い物をした。|집에 돌아오기 전에 장을 봤다.
+N3|帰り|かえり|돌아오는 길, 귀가|帰りにスーパーで牛乳を買った。|돌아오는 길에 슈퍼에서 우유를 샀다.
+N3|出発|しゅっぱつ|출발|バスは九時に出発します。|버스는 9시에 출발합니다.
+N3|到着|とうちゃく|도착|電車は予定より早く到着した。|전철은 예정보다 일찍 도착했다.
+N3|滞在|たいざい|체류, 머무름|京都に三日間滞在した。|교토에 사흘간 머물렀다.
+N3|観光|かんこう|관광|京都で観光を楽しんだ。|교토에서 관광을 즐겼다.
+N3|土産|みやげ|기념품, 선물|旅行先で家族に土産を買った。|여행지에서 가족에게 기념품을 샀다.
+N3|記念|きねん|기념|卒業の記念に写真を撮った。|졸업 기념으로 사진을 찍었다.
+N3|祝う|いわう|축하하다|友達の誕生日を祝うために集まった。|친구의 생일을 축하하기 위해 모였다.
+N3|贈る|おくる|보내다, 선물하다|母の日に花を贈るつもりだ。|어머니날에 꽃을 선물할 생각이다.
+N3|受け取る|うけとる|받다|手紙を受け取る前に住所を確認した。|편지를 받기 전에 주소를 확인했다.
+N3|隠す|かくす|숨기다|子供はおもちゃを隠すのが好きだ。|아이는 장난감을 숨기는 것을 좋아한다.
+N3|現れる|あらわれる|나타나다|雲の間から太陽が現れるのを見た。|구름 사이로 태양이 나타나는 것을 보았다.
+N3|消える|きえる|사라지다, 꺼지다|電気が消える前にろうそくを用意した。|전등이 꺼지기 전에 양초를 준비했다.
+N3|残る|のこる|남다|会議のあとで三人だけ残ることになった。|회의 뒤 세 명만 남게 되었다.
+N3|残す|のこす|남기다|ご飯を残すのはもったいない。|밥을 남기는 것은 아깝다.
+N3|締め切り|しめきり|마감|レポートの締め切りは明日の夕方です。|보고서 마감은 내일 저녁입니다.
+N3|申し込む|もうしこむ|신청하다|日本語の試験に申し込むことにしました。|일본어 시험에 신청하기로 했습니다.
+N3|手続き|てつづき|절차|引っ越しの手続きは思ったより簡単でした。|이사 절차는 생각보다 간단했습니다.
+N3|書類|しょるい|서류|必要な書類をかばんに入れました。|필요한 서류를 가방에 넣었습니다.
+N3|提出|ていしゅつ|제출|宿題の提出は来週の月曜日までです。|숙제 제출은 다음 주 월요일까지입니다.
+N3|取り消す|とりけす|취소하다|予約を取り消す場合は早めに連絡してください。|예약을 취소할 경우에는 일찍 연락해 주세요.
+N3|延期|えんき|연기|雨のため試合は来週に延期になりました。|비 때문에 경기는 다음 주로 연기되었습니다.
+N3|中止|ちゅうし|중지|台風の影響で祭りは中止になりました。|태풍의 영향으로 축제는 중지되었습니다.
+N3|遅刻|ちこく|지각|電車が遅れて授業に遅刻しました。|전철이 늦어 수업에 지각했습니다.
+N3|休憩|きゅうけい|휴식|一時間働いたら少し休憩しましょう。|한 시간 일했으니 조금 휴식합시다.
+N3|昇進|しょうしん|승진|彼女は努力が認められて昇進しました。|그녀는 노력이 인정받아 승진했습니다.
+N3|転職|てんしょく|이직|彼は新しい仕事を求めて転職を考えています。|그는 새 일을 찾아 이직을 생각하고 있습니다.
+N3|面接|めんせつ|면접|明日の面接のために早く寝ます。|내일 면접을 위해 일찍 자겠습니다.
+N3|履歴書|りれきしょ|이력서|履歴書に自分の経験を書きました。|이력서에 자신의 경험을 썼습니다.
+N3|採用|さいよう|채용|その会社は来月新しい社員を採用します。|그 회사는 다음 달 새 직원을 채용합니다.
+N3|募集|ぼしゅう|모집|ボランティアの募集は今週で終わります。|자원봉사자 모집은 이번 주로 끝납니다.
+N3|宣伝|せんでん|선전|新しい店の宣伝を駅前で見ました。|새 가게의 선전을 역 앞에서 보았습니다.
+N3|販売|はんばい|판매|この店では野菜の販売もしています。|이 가게에서는 채소 판매도 하고 있습니다.
+N3|購入|こうにゅう|구입|切符の購入は機械でできます。|표 구입은 기계로 할 수 있습니다.
+N3|返品|へんぴん|반품|サイズが合わないので靴を返品しました。|사이즈가 맞지 않아 신발을 반품했습니다.
+N3|交換|こうかん|교환|壊れた商品を新しいものと交換しました。|고장 난 상품을 새것과 교환했습니다.
+N3|保証|ほしょう|보증|この時計には一年間の保証が付いています。|이 시계에는 1년간의 보증이 붙어 있습니다.
+N3|電池|でんち|건전지|電池が切れて時計が止まりました。|건전지가 다 되어 시계가 멈췄습니다.
+N3|充電|じゅうでん|충전|寝る前に携帯電話を充電します。|자기 전에 휴대전화를 충전합니다.
+N3|画面|がめん|화면|画面が暗くて文字が読めません。|화면이 어두워 글자를 읽을 수 없습니다.
+N3|接続|せつぞく|접속|インターネットへの接続が急に切れました。|인터넷 접속이 갑자기 끊겼습니다.
+N3|検索|けんさく|검색|知らない言葉を辞書で検索しました。|모르는 단어를 사전에서 검색했습니다.
+N3|保存|ほぞん|저장|大切な写真をパソコンに保存しました。|소중한 사진을 컴퓨터에 저장했습니다.
+N3|削除|さくじょ|삭제|不要なメールを削除しました。|불필요한 메일을 삭제했습니다.
+N3|設定|せってい|설정|携帯電話の設定を日本語に変えました。|휴대전화 설정을 일본어로 바꿨습니다.
+N2|傾向|けいこう|경향|傾向について話し合った。|경향에 대해 이야기했다.
+N2|状況|じょうきょう|상황|状況が私たちの生活に影響を与える。|상황이 우리 생활에 영향을 준다.
+N2|条件|じょうけん|조건|条件の重要性が高まっている。|조건의 중요성이 높아지고 있다.
+N2|対象|たいしょう|대상|対象を正しく理解する必要がある。|대상을 바르게 이해할 필요가 있다.
+N2|範囲|はんい|범위|調査の範囲を決めた。|조사의 범위를 정했다.
+N2|程度|ていど|정도|汚れの程度を確認した。|오염 정도를 확인했다.
+N2|割合|わりあい|비율|割合について話し合った。|비율에 대해 이야기했다.
+N2|平均|へいきん|평균|平均を計算した。|평균을 계산했다.
+N2|基準|きじゅん|기준|基準の重要性が高まっている。|기준의 중요성이 높아지고 있다.
+N2|原則|げんそく|원칙|原則を正しく理解する必要がある。|원칙을 바르게 이해할 필요가 있다.
+N2|例外|れいがい|예외|例外を認めるべきだ。|예외를 인정해야 한다.
+N2|前提|ぜんてい|전제|前提は私たちの生活と深く関わっている。|전제는 우리 생활과 깊이 관련되어 있다.
+N2|根拠|こんきょ|근거|根拠について話し合った。|근거에 대해 이야기했다.
+N2|証拠|しょうこ|증거|証拠が私たちの生活に影響を与える。|증거가 우리 생활에 영향을 준다.
+N2|事実|じじつ|사실|事実の重要性が高まっている。|사실의 중요성이 높아지고 있다.
+N2|現象|げんしょう|현상|現象を正しく理解する必要がある。|현상을 바르게 이해할 필요가 있다.
+N2|過程|かてい|과정|最近、過程への関心が増えている。|최근 과정에 대한 관심이 늘고 있다.
+N2|段階|だんかい|단계|次の段階へ進んだ。|다음 단계로 나아갔다.
+N2|要素|ようそ|요소|要素について話し合った。|요소에 대해 이야기했다.
+N2|機能|きのう|기능|機能が私たちの生活に影響を与える。|기능이 우리 생활에 영향을 준다.
+N2|役割|やくわり|역할|役割の重要性が高まっている。|역할의 중요성이 높아지고 있다.
+N2|効果|こうか|효과|効果を正しく理解する必要がある。|효과를 바르게 이해할 필요가 있다.
+N2|効率|こうりつ|효율|最近、効率への関心が増えている。|최근 효율에 대한 관심이 늘고 있다.
+N2|品質|ひんしつ|품질|品質は私たちの生活と深く関わっている。|품질은 우리 생활과 깊이 관련되어 있다.
+N2|価格|かかく|가격|価格について話し合った。|가격에 대해 이야기했다.
+N2|需要|じゅよう|수요|需要が私たちの生活に影響を与える。|수요가 우리 생활에 영향을 준다.
+N2|供給|きょうきゅう|공급|供給の重要性が高まっている。|공급의 중요성이 높아지고 있다.
+N2|競争|きょうそう|경쟁|競争を正しく理解する必要がある。|경쟁을 바르게 이해할 필요가 있다.
+N2|協力|きょうりょく|협력|最近、協力への関心が増えている。|최근 협력에 대한 관심이 늘고 있다.
+N2|支援|しえん|지원|支援は私たちの生活と深く関わっている。|지원은 우리 생활과 깊이 관련되어 있다.
+N2|政策|せいさく|정책|政策について話し合った。|정책에 대해 이야기했다.
+N2|対策|たいさく|대책|対策が私たちの生活に影響を与える。|대책이 우리 생활에 영향을 준다.
+N2|課題|かだい|과제|課題の重要性が高まっている。|과제의 중요성이 높아지고 있다.
+N2|解決|かいけつ|해결|解決を正しく理解する必要がある。|해결을 바르게 이해할 필요가 있다.
+N2|改善|かいぜん|개선|最近、改善への関心が増えている。|최근 개선에 대한 관심이 늘고 있다.
+N2|改革|かいかく|개혁|改革は私たちの生活と深く関わっている。|개혁은 우리 생활과 깊이 관련되어 있다.
+N2|導入|どうにゅう|도입|導入について話し合った。|도입에 대해 이야기했다.
+N2|普及|ふきゅう|보급|普及が私たちの生活に影響を与える。|보급이 우리 생활에 영향을 준다.
+N2|促進|そくしん|촉진|促進の重要性が高まっている。|촉진의 중요성이 높아지고 있다.
+N2|抑制|よくせい|억제|抑制を正しく理解する必要がある。|억제를 바르게 이해할 필요가 있다.
+N2|維持|いじ|유지|最近、維持への関心が増えている。|최근 유지에 대한 관심이 늘고 있다.
+N2|管理|かんり|관리|管理は私たちの生活と深く関わっている。|관리는 우리 생활과 깊이 관련되어 있다.
+N2|運営|うんえい|운영|運営について話し合った。|운영에 대해 이야기했다.
+N2|評価|ひょうか|평가|評価が私たちの生活に影響を与える。|평가가 우리 생활에 영향을 준다.
+N2|分析|ぶんせき|분석|分析の重要性が高まっている。|분석의 중요성이 높아지고 있다.
+N2|検討|けんとう|검토|検討を正しく理解する必要がある。|검토를 바르게 이해할 필요가 있다.
+N2|判断|はんだん|판단|最近、判断への関心が増えている。|최근 판단에 대한 관심이 늘고 있다.
+N2|決定|けってい|결정|決定は私たちの生活と深く関わっている。|결정은 우리 생활과 깊이 관련되어 있다.
+N2|提案|ていあん|제안|提案について話し合った。|제안에 대해 이야기했다.
+N2|主張|しゅちょう|주장|主張が私たちの生活に影響を与える。|주장이 우리 생활에 영향을 준다.
+N2|批判|ひはん|비판|批判の重要性が高まっている。|비판의 중요성이 높아지고 있다.
+N2|賛成|さんせい|찬성|彼の提案に賛成を示した。|그의 제안에 찬성을 표시했다.
+N2|反対|はんたい|반대|その意見に反対を表明した。|그 의견에 반대를 표명했다.
+N2|理解|りかい|이해|理解は私たちの生活と深く関わっている。|이해는 우리 생활과 깊이 관련되어 있다.
+N2|認識|にんしき|인식|認識について話し合った。|인식에 대해 이야기했다.
+N2|意識|いしき|의식|意識が私たちの生活に影響を与える。|의식이 우리 생활에 영향을 준다.
+N2|価値|かち|가치|価値の重要性が高まっている。|가치의 중요성이 높아지고 있다.
+N2|目標|もくひょう|목표|目標を正しく理解する必要がある。|목표를 바르게 이해할 필요가 있다.
+N2|成果|せいか|성과|最近、成果への関心が増えている。|최근 성과에 대한 관심이 늘고 있다.
+N2|負担|ふたん|부담|負担は私たちの生活と深く関わっている。|부담은 우리 생활과 깊이 관련되어 있다.
+N2|扱う|あつかう|다루다|個人情報を扱うときは、細心の注意が必要だ。|개인정보를 다룰 때는 세심한 주의가 필요하다.
+N2|預かる|あずかる|맡다|旅行の間、友達の荷物を預かる約束をした。|여행 동안 친구의 짐을 맡기로 약속했다.
+N2|与える|あたえる|주다, 영향을 미치다|小さな一言が相手に大きな勇気を与えることがある。|작은 한마디가 상대에게 큰 용기를 주는 경우가 있다.
+N2|争う|あらそう|다투다|限られた席を争うより、協力して増やす方法を考えよう。|한정된 자리를 두고 다투기보다 협력해 늘리는 방법을 생각하자.
+N2|表す|あらわす|나타내다|彼は笑顔で感謝の気持ちを表すことにした。|그는 미소로 감사의 마음을 나타내기로 했다.
+N2|合わせる|あわせる|맞추다|皆の予定を合わせるのは意外と難しい。|모두의 일정을 맞추는 것은 의외로 어렵다.
+N2|抱く|いだく|품다, 안다|子どもは夢を抱くことで前に進む力を得る。|아이는 꿈을 품음으로써 앞으로 나아갈 힘을 얻는다.
+N2|頂く|いただく|받다(겸양)|先生から貴重な助言を頂くことができた。|선생님께 귀중한 조언을 받을 수 있었다.
+N2|致す|いたす|하다(겸양)|ご迷惑をおかけし、心よりお詫び致す次第です。|폐를 끼쳐 진심으로 사과드리는 바입니다.
+N2|抱える|かかえる|안다, 안고 있다|一人で問題を抱えるより、誰かに相談したほうがいい。|혼자 문제를 안고 있기보다 누군가에게 상담하는 편이 좋다.
+N2|欠かす|かかす|빠뜨리다|健康のためには睡眠を欠かすことはできない。|건강을 위해서는 수면을 빠뜨릴 수 없다.
+N2|限る|かぎる|제한하다|参加者を二十人に限る理由を説明した。|참가자를 스무 명으로 제한하는 이유를 설명했다.
+N2|重ねる|かさねる|겹치다, 거듭하다|練習を重ねるうちに、少しずつ上達した。|연습을 거듭하는 동안 조금씩 실력이 늘었다.
+N2|飾る|かざる|장식하다|部屋を花で飾るだけで雰囲気が明るくなる。|방을 꽃으로 장식하는 것만으로 분위기가 밝아진다.
+N2|傾く|かたむく|기울다|夕方になると日が西に傾く。|저녁이 되면 해가 서쪽으로 기운다.
+N2|語る|かたる|이야기하다|彼は自分の経験を語ることで若者を励ました。|그는 자신의 경험을 이야기함으로써 젊은이들을 격려했다.
+N2|叶う|かなう|이루어지다|努力を続ければ、いつか夢が叶うと信じている。|노력을 계속하면 언젠가 꿈이 이루어진다고 믿고 있다.
+N2|構う|かまう|상관하다, 신경 쓰다|周りの目を構う暇があるなら練習しよう。|주위의 시선을 신경 쓸 틈이 있다면 연습하자.
+N2|乾く|かわく|마르다|洗濯物が乾くまで、窓を開けておいた。|빨래가 마를 때까지 창문을 열어 두었다.
+N2|効く|きく|효과가 있다|この薬は頭痛に効くと聞いた。|이 약은 두통에 효과가 있다고 들었다.
+N2|気付く|きづく|알아차리다|間違いに気付くのが早ければ、修正も容易だ。|잘못을 알아차리는 것이 빠르면 수정도 쉽다.
+N2|決まる|きまる|정해지다|会場が決まるまで、招待状は送れない。|장소가 정해질 때까지 초대장을 보낼 수 없다.
+N2|切り替える|きりかえる|전환하다, 바꾸다|気分を切り替えるために、短い散歩をした。|기분을 전환하기 위해 짧은 산책을 했다.
+N2|崩す|くずす|무너뜨리다|体調を崩す前に、十分に休んだほうがいい。|몸 상태가 나빠지기 전에 충분히 쉬는 편이 좋다.
+N2|崩れる|くずれる|무너지다|古い壁が崩れる危険があるので近づかないでください。|낡은 벽이 무너질 위험이 있으니 가까이 가지 마세요.
+N2|加える|くわえる|더하다|塩を少し加えるだけで味が引き立つ。|소금을 조금 더하는 것만으로 맛이 살아난다.
+N2|暮らす|くらす|살아가다|田舎で静かに暮らす生活に憧れている。|시골에서 조용히 살아가는 생활을 동경하고 있다.
+N2|苦しむ|くるしむ|고통받다|彼は長い間、腰の痛みに苦しむ日々を送った。|그는 오랫동안 허리 통증에 고통받는 나날을 보냈다.
+N2|削る|けずる|깎다, 줄이다|無駄な支出を削ることで貯金が増えた。|불필요한 지출을 줄임으로써 저축이 늘었다.
+N2|凍る|こおる|얼다|冬の朝は池の水が凍ることがある。|겨울 아침에는 연못 물이 어는 경우가 있다.
+N2|断る|ことわる|거절하다|無理な依頼は丁寧に断ることも大切だ。|무리한 의뢰는 정중히 거절하는 것도 중요하다.
+N2|込む|こむ|붐비다|朝の駅は通勤客で込むことが多い。|아침 역은 출근하는 사람들로 붐비는 경우가 많다.
+N2|避ける|さける|피하다|混雑を避けるために早めに出発した。|혼잡을 피하기 위해 일찍 출발했다.
+N2|支える|ささえる|지탱하다, 뒷받침하다|家族の支えが彼の挑戦を支える力になった。|가족의 뒷받침이 그의 도전을 지탱하는 힘이 되었다.
+N2|刺す|さす|찌르다|誤って指を針で刺すことがないよう注意した。|실수로 손가락을 바늘로 찌르지 않도록 주의했다.
+N2|誘う|さそう|권유하다, 초대하다|友達を食事に誘う前に、都合を聞いた。|친구를 식사에 초대하기 전에 사정을 물었다.
+N2|騒ぐ|さわぐ|떠들다|夜遅くに騒ぐと近所の迷惑になる。|밤늦게 떠들면 이웃에게 폐가 된다.
+N2|叱る|しかる|꾸짖다|子どもを叱る前に、理由を聞くべきだ。|아이를 꾸짖기 전에 이유를 들어야 한다.
+N2|従う|したがう|따르다|規則に従うことは安全のために欠かせない。|규칙을 따르는 것은 안전을 위해 빠뜨릴 수 없다.
+N2|縛る|しばる|묶다|荷物をロープで縛る方法を教えてください。|짐을 밧줄로 묶는 방법을 알려 주세요.
+N2|絞る|しぼる|짜다|レモンを絞ると爽やかな香りが広がる。|레몬을 짜면 상쾌한 향기가 퍼진다.
+N2|占める|しめる|차지하다|売上の中でオンライン販売が大きな割合を占める。|매출 중에서 온라인 판매가 큰 비율을 차지한다.
+N2|示す|しめす|보이다, 나타내다|実験の結果は新しい可能性を示すものだった。|실험 결과는 새로운 가능성을 보여 주는 것이었다.
+N2|勧める|すすめる|권하다|医師は毎日歩くことを勧める場合が多い。|의사는 매일 걷는 것을 권하는 경우가 많다.
+N2|進める|すすめる|진행하다, 나아가게 하다|計画を進めるには、関係者の協力が必要だ。|계획을 진행하려면 관계자의 협력이 필요하다.
+N2|捨てる|すてる|버리다|古い家具を捨てる前に、再利用できないか考えた。|낡은 가구를 버리기 전에 재사용할 수 없는지 생각했다.
+N2|滑る|すべる|미끄러지다|雨の日は床が滑るので気をつけてください。|비 오는 날은 바닥이 미끄러우니 조심하세요.
+N2|済ませる|すませる|끝내다, 마치다|昼までに用事を済ませるつもりだ。|점심때까지 볼일을 마칠 생각이다.
+N2|迫る|せまる|다가오다, 재촉하다|締め切りが迫ると、集中力が高まることがある。|마감이 다가오면 집중력이 높아지는 경우가 있다.
+N2|攻める|せめる|공격하다|相手の弱点を攻める戦略が功を奏した。|상대의 약점을 공격하는 전략이 효과를 거두었다.
+N2|揃う|そろう|갖춰지다, 모이다|全員が揃うまで会議を始めなかった。|전원이 모일 때까지 회의를 시작하지 않았다.
+N2|揃える|そろえる|갖추다|道具を揃えるのに時間がかかった。|도구를 갖추는 데 시간이 걸렸다.
+N2|備える|そなえる|대비하다, 갖추다|災害に備えるため、水と食料を保管している。|재해에 대비하기 위해 물과 식량을 보관하고 있다.
+N2|染める|そめる|물들이다|白い布を青く染める作業は意外と難しい。|흰 천을 파랗게 물들이는 작업은 의외로 어렵다.
+N2|倒す|たおす|넘어뜨리다|木を倒すほどの強い風が吹いた。|나무를 넘어뜨릴 정도의 강한 바람이 불었다.
+N2|倒れる|たおれる|쓰러지다|疲れがたまると倒れる危険がある。|피로가 쌓이면 쓰러질 위험이 있다.
+N2|確かめる|たしかめる|확인하다|出発前に持ち物を確かめる習慣をつけよう。|출발 전에 소지품을 확인하는 습관을 들이자.
+N2|助ける|たすける|돕다|困っている人を助けることは自然な行動だ。|곤란을 겪는 사람을 돕는 것은 자연스러운 행동이다.
+N2|尋ねる|たずねる|묻다|分からないことは遠慮なく尋ねるとよい。|모르는 것은 주저하지 말고 묻는 것이 좋다.
+N2|立ち上がる|たちあがる|일어서다|彼はゆっくり立ち上がると、窓の外を見た。|그는 천천히 일어서더니 창밖을 보았다.
+N2|溜まる|たまる|쌓이다, 고이다|仕事が溜まると、気持ちまで重くなる。|일이 쌓이면 마음까지 무거워진다.
+N2|溜める|ためる|모으다, 쌓다|旅行のために毎月少しずつお金を溜めることにした。|여행을 위해 매달 조금씩 돈을 모으기로 했다.
+N2|保つ|たもつ|유지하다|健康を保つには、食事と運動の両方が重要だ。|건강을 유지하려면 식사와 운동 모두가 중요하다.
+N2|近づく|ちかづく|가까워지다|台風が近づくと、風が強くなる。|태풍이 가까워지면 바람이 강해진다.
+N2|散らかる|ちらかる|어질러지다|部屋が散らかる前に、毎日少しずつ片付けよう。|방이 어질러지기 전에 매일 조금씩 정리하자.
+N2|捕まえる|つかまえる|붙잡다|逃げた猫を捕まえるのに一時間かかった。|도망친 고양이를 붙잡는 데 한 시간이 걸렸다.
+N2|尽くす|つくす|다하다, 힘쓰다|彼は家族のために力を尽くす人だ。|그는 가족을 위해 힘을 다하는 사람이다.
+N2|包む|つつむ|감싸다, 싸다|大切な品物は柔らかい布で包むと安心だ。|소중한 물건은 부드러운 천으로 감싸면 안심이다.
+N2|務める|つとめる|맡다, 근무하다|彼は十年間、委員長を務めることになった。|그는 십 년간 위원장을 맡게 되었다.
+N2|積む|つむ|쌓다|経験を積むことで判断力が養われる。|경험을 쌓음으로써 판단력이 길러진다.
+N2|詰める|つめる|채우다, 넣다|箱に本を詰める作業が終わった。|상자에 책을 채우는 작업이 끝났다.
+N2|連れる|つれる|데려가다|子どもを公園へ連れる前に帽子をかぶせた。|아이를 공원에 데려가기 전에 모자를 씌웠다.
+N2|照らす|てらす|비추다|朝日が山の頂上を照らす光景は美しい。|아침 해가 산 정상을 비추는 광경은 아름답다.
+N2|明らか|あきらか|분명함|調査の結果、原因が明らかになった。|조사 결과 원인이 분명해졌다.
+N2|厚い|あつい|두껍다|厚い本を読むには時間と集中力が必要だ。|두꺼운 책을 읽으려면 시간과 집중력이 필요하다.
+N2|偉い|えらい|훌륭하다, 대단하다|困難な状況でも諦めない彼は本当に偉いと思う。|어려운 상황에서도 포기하지 않는 그는 정말 대단하다고 생각한다.
+N2|幼い|おさない|어리다|幼い子どもには分かりやすい言葉で説明しよう。|어린 아이에게는 알기 쉬운 말로 설명하자.
+N2|穏やか|おだやか|온화함, 평온함|穏やかな海を眺めていると心が落ち着く。|평온한 바다를 바라보고 있으면 마음이 안정된다.
+N2|固い|かたい|단단하다|固いパンを切るのに苦労した。|단단한 빵을 자르는 데 고생했다.
+N2|堅い|かたい|견고하다, 굳다|彼は堅い意志を持って目標に向かっている。|그는 굳은 의지를 가지고 목표를 향해 나아가고 있다.
+N2|詳しい|くわしい|자세하다, 잘 알다|彼は歴史に詳しいので、話を聞くのが楽しい。|그는 역사에 대해 잘 알아서 이야기를 듣는 것이 즐겁다.
+N2|険しい|けわしい|험하다|険しい山道を登るには十分な準備がいる。|험한 산길을 오르려면 충분한 준비가 필요하다.
+N2|細かい|こまかい|세밀하다, 자잘하다|細かい作業を続けると目が疲れる。|세밀한 작업을 계속하면 눈이 피곤해진다.
+N2|賢い|かしこい|영리하다|賢い選択をするためには情報を集めることが大切だ。|영리한 선택을 하려면 정보를 모으는 것이 중요하다.
+N2|鋭い|するどい|날카롭다|彼女の鋭い指摘で問題点がはっきりした。|그녀의 날카로운 지적으로 문제점이 분명해졌다.
+N2|乏しい|とぼしい|부족하다|この地域は水が乏しいため、農業が難しい。|이 지역은 물이 부족해 농업이 어렵다.
+N2|懐かしい|なつかしい|그립다|懐かしい写真を見ると学生時代を思い出す。|그리운 사진을 보면 학창 시절이 떠오른다.
+N2|激しい|はげしい|격렬하다|激しい雨が降り、川の水位が上がった。|격렬한 비가 내려 강의 수위가 올랐다.
+N2|等しい|ひとしい|같다|二つの三角形の面積は等しいことが分かった。|두 삼각형의 넓이는 같다는 것을 알았다.
+N2|不思議|ふしぎ|신기함, 불가사의함|不思議な夢を見て、朝から考え込んでしまった。|신기한 꿈을 꾸어 아침부터 생각에 잠겨 버렸다.
+N2|豊か|ゆたか|풍부함|自然が豊かな土地では野菜がよく育つ。|자연이 풍부한 땅에서는 채소가 잘 자란다.
+N2|緩やか|ゆるやか|완만함|緩やかな坂道をゆっくり登った。|완만한 비탈길을 천천히 올랐다.
+N2|幼稚|ようち|유치함|幼稚な言い訳をしても、誰も納得しないだろう。|유치한 변명을 해도 아무도 납득하지 않을 것이다.
+N2|優秀|ゆうしゅう|우수함|優秀な学生が集まる学校として知られている。|우수한 학생들이 모이는 학교로 알려져 있다.
+N2|盛ん|さかん|활발함, 성행함|この町では漁業が盛んで、新鮮な魚が手に入る。|이 마을에서는 어업이 활발해 신선한 생선을 구할 수 있다.
+N2|あらかじめ|あらかじめ|미리|会議の資料はあらかじめ配っておいた。|회의 자료는 미리 나누어 두었다.
+N2|いきなり|いきなり|갑자기|彼はいきなり大きな声を出したので驚いた。|그는 갑자기 큰 소리를 내서 놀랐다.
+N2|いずれ|いずれ|언젠가, 어느 쪽이든|いずれこの努力が実を結ぶと信じている。|언젠가 이 노력이 결실을 맺을 것이라고 믿고 있다.
+N2|一層|いっそう|한층 더|努力を重ねることで、技術が一層向上した。|노력을 거듭함으로써 기술이 한층 더 향상되었다.
+N2|一旦|いったん|일단|一旦家に戻ってから、改めて出かけることにした。|일단 집에 돌아온 뒤 다시 나가기로 했다.
+N2|必ず|かならず|반드시|約束したことは必ず守るようにしている。|약속한 것은 반드시 지키려고 한다.
+N2|決して|けっして|결코|決して諦めないという気持ちが大切だ。|결코 포기하지 않겠다는 마음이 중요하다.
+N2|さすが|さすが|역시|さすが経験豊富な彼は、落ち着いて対応した。|역시 경험이 풍부한 그는 차분하게 대응했다.
+N2|さらに|さらに|더욱, 게다가|彼はさらに詳しい説明を求めた。|그는 더욱 자세한 설명을 요구했다.
+N2|しばらく|しばらく|잠시, 한동안|しばらく休んでから、作業を再開した。|잠시 쉰 뒤 작업을 재개했다.
+N2|すでに|すでに|이미|会議はすでに始まっていた。|회의는 이미 시작되어 있었다.
+N2|せっかく|せっかく|모처럼|せっかく来たのだから、ゆっくり見ていこう。|모처럼 왔으니 천천히 보고 가자.
+N2|ただちに|ただちに|즉시|異常を見つけたら、ただちに報告してください。|이상을 발견하면 즉시 보고해 주세요.
+N2|ついに|ついに|마침내|長い努力の末、ついに目標を達成した。|오랜 노력 끝에 마침내 목표를 달성했다.
+N2|とにかく|とにかく|어쨌든|とにかく一度試してみることが重要だ。|어쨌든 한 번 시도해 보는 것이 중요하다.
+N2|圧力|あつりょく|압력|強い圧力を受けても、自分の意見を守った。|강한 압력을 받아도 자신의 의견을 지켰다.
+N2|暗示|あんじ|암시|彼の言葉には何か暗示が含まれているようだった。|그의 말에는 무언가 암시가 포함되어 있는 것 같았다.
+N2|依頼|いらい|의뢰|専門家への依頼が増え、対応に時間がかかっている。|전문가에게 의뢰하는 일이 늘어 대응에 시간이 걸리고 있다.
+N2|演技|えんぎ|연기|彼女の演技は観客を深く感動させた。|그녀의 연기는 관객을 깊이 감동시켰다.
+N2|応募|おうぼ|응모, 지원|その仕事への応募は明日で締め切られる。|그 일에 대한 지원은 내일 마감된다.
+N2|欠陥|けっかん|결함|製品に欠陥が見つかり、販売が中止された。|제품에서 결함이 발견되어 판매가 중지되었다.
+N2|候補|こうほ|후보|新しい代表の候補が三人挙がっている。|새 대표 후보가 세 명 거론되고 있다.
+N2|混乱|こんらん|혼란|情報が不足すると、現場に混乱が生じやすい。|정보가 부족하면 현장에 혼란이 생기기 쉽다.
+N2|災害|さいがい|재해|災害に備えて避難場所を確認しておこう。|재해에 대비해 피난 장소를 확인해 두자.
+N2|財産|ざいさん|재산|健康こそが何より大切な財産だと思う。|건강이야말로 무엇보다 소중한 재산이라고 생각한다.
+N2|刺激|しげき|자극|新しい環境は脳に良い刺激を与える。|새로운 환경은 뇌에 좋은 자극을 준다.
+N2|施設|しせつ|시설|その施設には図書室と体育館がある。|그 시설에는 도서실과 체육관이 있다.
+N2|資料|しりょう|자료|発表のために資料を集めている。|발표를 위해 자료를 모으고 있다.
+N2|申請|しんせい|신청|補助金の申請にはいくつかの書類が必要だ。|보조금 신청에는 몇 가지 서류가 필요하다.
+N2|損害|そんがい|손해|台風による損害は予想以上に大きかった。|태풍으로 인한 손해는 예상 이상으로 컸다.
+N2|停電|ていでん|정전|停電の際は、懐中電灯が役に立つ。|정전 시에는 손전등이 도움이 된다.
+N2|投票|とうひょう|투표|投票は民主主義の基本的な仕組みである。|투표는 민주주의의 기본적인 제도이다.
+N2|雰囲気|ふんいき|분위기|その店は落ち着いた雰囲気で人気がある。|그 가게는 차분한 분위기로 인기가 있다.
+N2|削減|さくげん|삭감|会社は無駄な費用の削減に取り組んでいます。|회사는 불필요한 비용 삭감에 힘쓰고 있습니다.
+N2|拡大|かくだい|확대|その店は来年事業を拡大する予定です。|그 가게는 내년 사업을 확대할 예정입니다.
+N2|縮小|しゅくしょう|축소|需要の減少に伴い生産を縮小しました。|수요 감소에 따라 생산을 축소했습니다.
+N2|強化|きょうか|강화|安全対策の強化が求められています。|안전 대책 강화가 요구되고 있습니다.
+N2|伴う|ともなう|동반하다|引っ越しに伴う手続きを済ませました。|이사에 동반되는 절차를 마쳤습니다.
+N2|基づく|もとづく|근거하다|この計画は調査の結果に基づくものです。|이 계획은 조사 결과에 근거한 것입니다.
+N2|関わる|かかわる|관련되다|彼は教育に関わる仕事をしています。|그는 교육과 관련된 일을 하고 있습니다.
+N2|防ぐ|ふせぐ|막다|事故を防ぐために注意が必要です。|사고를 막기 위해 주의가 필요합니다.
+N2|超える|こえる|넘다|参加者は百人を超える見込みです。|참가자는 백 명을 넘을 전망입니다.
+N2|達する|たっする|도달하다|気温は三十度に達するでしょう。|기온은 30도에 도달할 것입니다.
+N2|及ぶ|およぶ|미치다|被害は広い範囲に及ぶ恐れがあります。|피해는 넓은 범위에 미칠 우려가 있습니다.
+N2|取り組む|とりくむ|임하다|彼女は新しい課題に取り組む姿勢を見せました。|그녀는 새로운 과제에 임하는 자세를 보였습니다.
+N2|試みる|こころみる|시도하다|彼は新しい方法を試みることにしました。|그는 새로운 방법을 시도하기로 했습니다.
+N2|担う|になう|담당하다|若い世代が未来を担う存在です。|젊은 세대가 미래를 담당할 존재입니다.
+N2|補う|おぎなう|보충하다|不足している部分を補う必要があります。|부족한 부분을 보충할 필요가 있습니다.
+N2|果たす|はたす|완수하다|彼は自分の役割を果たすことができました。|그는 자신의 역할을 완수할 수 있었습니다.
+N2|成り立つ|なりたつ|성립하다|この話は三つの部分から成り立つものです。|이 이야기는 세 부분으로 성립되는 것입니다.
+N2|当てはまる|あてはまる|해당되다|この条件に当てはまる人は少ないです。|이 조건에 해당하는 사람은 적습니다.
+N2|含む|ふくむ|포함하다|料金には食事代を含むものとします。|요금에는 식사비를 포함하는 것으로 합니다.
+N2|除く|のぞく|제외하다|日曜日を除く毎日店は開いています。|일요일을 제외한 매일 가게는 열려 있습니다.
+N2|措置|そち|조치|政府は緊急の措置を発表しました。|정부는 긴급 조치를 발표했습니다.
+N2|対応|たいおう|대응|問題への対応が遅れてしまいました。|문제에 대한 대응이 늦어졌습니다.
+N2|処理|しょり|처리|書類の処理に時間がかかっています。|서류 처리에 시간이 걸리고 있습니다.
+N2|実施|じっし|실시|アンケートの実施は来週からです。|설문 실시는 다음 주부터입니다.
+N2|廃止|はいし|폐지|古い制度の廃止が決まりました。|낡은 제도의 폐지가 결정되었습니다.
+N2|浸透|しんとう|침투|新しい考え方が社会に浸透しています。|새로운 사고방식이 사회에 침투하고 있습니다.
+N2|定着|ていちゃく|정착|その習慣は地域に定着しました。|그 습관은 지역에 정착했습니다.
+N2|要因|よういん|요인|失敗の要因を詳しく調べました。|실패의 요인을 자세히 조사했습니다.
+N2|経緯|けいい|경위|事故に至る経緯を説明しました。|사고에 이르는 경위를 설명했습니다.
+N2|仕組み|しくみ|구조|この機械の仕組みを教えてください。|이 기계의 구조를 가르쳐 주세요.
+N1|概念|がいねん|개념|概念について話し合った。|개념에 대해 이야기했다.
+N1|抽象|ちゅうしょう|추상|抽象と具体の違いを考える。|추상과 구체의 차이를 생각한다.
+N1|具体|ぐたい|구체|具体的な例を挙げた。|구체적인 예를 들었다.
+N1|普遍|ふへん|보편|普遍的な価値について考える。|보편적인 가치에 대해 생각한다.
+N1|特殊|とくしゅ|특수|特殊な事情がある。|특별한 사정이 있다.
+N1|本質|ほんしつ|본질|本質は私たちの生活と深く関わっている。|본질은 우리 생활과 깊이 관련되어 있다.
+N1|矛盾|むじゅん|모순|矛盾について話し合った。|모순에 대해 이야기했다.
+N1|葛藤|かっとう|갈등|葛藤が私たちの生活に影響を与える。|갈등이 우리 생활에 영향을 준다.
+N1|妥協|だきょう|타협|妥協の重要性が高まっている。|타협의 중요성이 높아지고 있다.
+N1|調整|ちょうせい|조정|調整を正しく理解する必要がある。|조정을 바르게 이해할 필요가 있다.
+N1|均衡|きんこう|균형|最近、均衡への関心が増えている。|최근 균형에 대한 관심이 늘고 있다.
+N1|偏り|かたより|치우침|偏りは私たちの生活と深く関わっている。|치우침은 우리 생활과 깊이 관련되어 있다.
+N1|格差|かくさ|격차|格差について話し合った。|격차에 대해 이야기했다.
+N1|貧困|ひんこん|빈곤|貧困が私たちの生活に影響を与える。|빈곤이 우리 생활에 영향을 준다.
+N1|富裕|ふゆう|부유하다|彼は富裕だ。|그는 부유하다.
+N1|搾取|さくしゅ|착취|搾取を正しく理解する必要がある。|착취를 바르게 이해할 필요가 있다.
+N1|抑圧|よくあつ|억압|最近、抑圧への関心が増えている。|최근 억압에 대한 관심이 늘고 있다.
+N1|解放|かいほう|해방|解放は私たちの生活と深く関わっている。|해방은 우리 생활과 깊이 관련되어 있다.
+N1|革新|かくしん|혁신|革新について話し合った。|혁신에 대해 이야기했다.
+N1|停滞|ていたい|정체|停滞が私たちの生活に影響を与える。|정체가 우리 생활에 영향을 준다.
+N1|衰退|すいたい|쇠퇴|産業の衰退が進んでいる。|산업의 쇠퇴가 진행되고 있다.
+N1|繁栄|はんえい|번영|繁栄を正しく理解する必要がある。|번영을 바르게 이해할 필요가 있다.
+N1|崩壊|ほうかい|붕괴|最近、崩壊への関心が増えている。|최근 붕괴에 대한 관심이 늘고 있다.
+N1|再建|さいけん|재건|再建は私たちの生活と深く関わっている。|재건은 우리 생활과 깊이 관련되어 있다.
+N1|持続|じぞく|지속|持続について話し合った。|지속에 대해 이야기했다.
+N1|循環|じゅんかん|순환|循環が私たちの生活に影響を与える。|순환이 우리 생활에 영향을 준다.
+N1|枯渇|こかつ|고갈|資源の枯渇が心配だ。|자원의 고갈이 걱정이다.
+N1|再生|さいせい|재생|再生を正しく理解する必要がある。|재생을 바르게 이해할 필요가 있다.
+N1|汚染|おせん|오염|最近、汚染への関心が増えている。|최근 오염에 대한 관심이 늘고 있다.
+N1|保全|ほぜん|보전|保全は私たちの生活と深く関わっている。|보전은 우리 생활과 깊이 관련되어 있다.
+N1|倫理|りんり|윤리|倫理について話し合った。|윤리에 대해 이야기했다.
+N1|道徳|どうとく|도덕|道徳が私たちの生活に影響を与える。|도덕이 우리 생활에 영향을 준다.
+N1|正義|せいぎ|정의|正義の重要性が高まっている。|정의의 중요성이 높아지고 있다.
+N1|公正|こうせい|공정하다|その判断は公正だ。|그 판단은 공정하다.
+N1|偏見|へんけん|편견|最近、偏見への関心が増えている。|최근 편견에 대한 관심이 늘고 있다.
+N1|差別|さべつ|차별|差別は私たちの生活と深く関わっている。|차별은 우리 생활과 깊이 관련되어 있다.
+N1|尊重|そんちょう|존중|尊重について話し合った。|존중에 대해 이야기했다.
+N1|尊厳|そんげん|존엄|尊厳が私たちの生活に影響を与える。|존엄이 우리 생활에 영향을 준다.
+N1|信頼|しんらい|신뢰|信頼の重要性が高まっている。|신뢰의 중요성이 높아지고 있다.
+N1|裏切り|うらぎり|배신|彼は裏切りを許さなかった。|그는 배신을 용서하지 않았다.
+N1|誠実|せいじつ|성실하다|彼は誠実だ。|그는 성실하다.
+N1|謙虚|けんきょ|겸허하다|彼女は謙虚だ。|그녀는 겸허하다.
+N1|傲慢|ごうまん|오만하다|その態度は傲慢だ。|그 태도는 오만하다.
+N1|慎重|しんちょう|신중하다|彼は慎重だ。|그는 신중하다.
+N1|大胆|だいたん|대담하다|彼女は大胆だ。|그녀는 대담하다.
+N1|繊細|せんさい|섬세하다|彼の感覚は繊細だ。|그의 감각은 섬세하다.
+N1|頑固|がんこ|완고하다|父は頑固だ。|아버지는 완고하다.
+N1|柔軟|じゅうなん|유연하다|その考えは柔軟だ。|그 생각은 유연하다.
+N1|敏捷|びんしょう|민첩하다|彼は敏捷だ。|그는 민첩하다.
+N1|洞察|どうさつ|통찰|洞察が私たちの生活に影響を与える。|통찰이 우리 생활에 영향을 준다.
+N1|直感|ちょっかん|직관|直感の重要性が高まっている。|직관의 중요성이 높아지고 있다.
+N1|推論|すいろん|추론|推論を正しく理解する必要がある。|추론을 바르게 이해할 필요가 있다.
+N1|検証|けんしょう|검증|最近、検証への関心が増えている。|최근 검증에 대한 관심이 늘고 있다.
+N1|反証|はんしょう|반증|反証を示して議論した。|반증을 제시하며 논의했다.
+N1|仮説|かせつ|가설|仮説について話し合った。|가설에 대해 이야기했다.
+N1|理論|りろん|이론|理論が私たちの生活に影響を与える。|이론이 우리 생활에 영향을 준다.
+N1|実証|じっしょう|실증|実証の重要性が高まっている。|실증의 중요성이 높아지고 있다.
+N1|体系|たいけい|체계|体系を正しく理解する必要がある。|체계를 바르게 이해할 필요가 있다.
+N1|枠組み|わくぐみ|틀|新しい枠組みを作った。|새 틀을 만들었다.
+N1|視点|してん|시점|視点は私たちの生活と深く関わっている。|시점은 우리 생활과 깊이 관련되어 있다.
+N1|促す|うながす|재촉하다, 촉진하다|政府は企業に省エネを促す政策を打ち出した。|정부는 기업에 에너지 절약을 촉진하는 정책을 내놓았다.
+N1|覆す|くつがえす|뒤집다|新しい証拠が従来の説を覆す可能性がある。|새로운 증거가 기존 학설을 뒤집을 가능성이 있다.
+N1|損なう|そこなう|해치다, 손상시키다|無理な運動は健康を損なう恐れがある。|무리한 운동은 건강을 해칠 우려가 있다.
+N1|損ねる|そこねる|그르치다, 상하게 하다|彼は言い方を間違えて相手の気分を損ねる結果になった。|그는 말하는 방식을 잘못해 상대의 기분을 상하게 하는 결과를 낳았다.
+N1|妨げる|さまたげる|방해하다|騒音は集中を妨げる大きな要因だ。|소음은 집중을 방해하는 큰 요인이다.
+N1|阻む|はばむ|막다, 가로막다|厚い壁が人々の往来を阻む形になっている。|두꺼운 벽이 사람들의 왕래를 가로막는 형태가 되어 있다.
+N1|拒む|こばむ|거부하다|彼は不当な要求を拒む勇気を持っていた。|그는 부당한 요구를 거부할 용기를 가지고 있었다.
+N1|退ける|しりぞける|물리치다, 기각하다|委員会はその提案を退ける決定を下した。|위원회는 그 제안을 기각하는 결정을 내렸다.
+N1|斥ける|しりぞける|배척하다|彼は根拠のない批判を斥ける姿勢を示した。|그는 근거 없는 비판을 배척하는 자세를 보였다.
+N1|免れる|まぬかれる|면하다, 벗어나다|彼は責任を免れることはできないと自覚していた。|그는 책임을 면할 수 없다고 자각하고 있었다.
+N1|逸れる|それる|벗어나다|話が本題から逸れる前に、論点を整理した。|이야기가 본론에서 벗어나기 전에 논점을 정리했다.
+N1|逸らす|そらす|돌리다, 피하다|彼女は視線を逸らすことで動揺を隠した。|그녀는 시선을 돌림으로써 동요를 숨겼다.
+N1|歪む|ゆがむ|일그러지다, 비뚤어지다|強い力を受けると金属の板が歪むことがある。|강한 힘을 받으면 금속판이 일그러지는 경우가 있다.
+N1|歪める|ゆがめる|왜곡하다|事実を歪める報道は信頼を失う。|사실을 왜곡하는 보도는 신뢰를 잃는다.
+N1|揺らぐ|ゆらぐ|흔들리다|経済の先行きが揺らぐ中で、慎重な判断が求められる。|경제 전망이 흔들리는 가운데 신중한 판단이 요구된다.
+N1|揺さぶる|ゆさぶる|흔들다|その発言は組織全体を揺さぶるものだった。|그 발언은 조직 전체를 흔드는 것이었다.
+N1|脅かす|おびやかす|위협하다|気候変動は人々の生活を脅かす問題である。|기후 변화는 사람들의 생활을 위협하는 문제이다.
+N1|脅す|おどす|협박하다|人を脅す行為は決して許されない。|사람을 협박하는 행위는 결코 용서되지 않는다.
+N1|怯える|おびえる|겁먹다|子どもは大きな音に怯える様子を見せた。|아이는 큰 소리에 겁먹은 모습을 보였다.
+N1|恐れる|おそれる|두려워하다|失敗を恐れるあまり、挑戦を避けてはいけない。|실패를 두려워한 나머지 도전을 피해서는 안 된다.
+N1|危ぶむ|あやぶむ|우려하다, 위태롭게 여기다|専門家は計画の実現を危ぶむ声を上げた。|전문가들은 계획 실현을 우려하는 목소리를 냈다.
+N1|案じる|あんじる|걱정하다|母は遠くで暮らす息子の健康を案じる日々を送っている。|어머니는 멀리서 사는 아들의 건강을 걱정하는 나날을 보내고 있다.
+N1|憂える|うれえる|근심하다|彼は国の将来を憂える気持ちを語った。|그는 나라의 장래를 근심하는 마음을 이야기했다.
+N1|嘆く|なげく|한탄하다|彼は機会を逃したことを嘆くばかりだった。|그는 기회를 놓친 것을 한탄하기만 했다.
+N1|悔やむ|くやむ|후회하다|過去を悔やむより、今できることに集中しよう。|과거를 후회하기보다 지금 할 수 있는 일에 집중하자.
+N1|悔いる|くいる|뉘우치다|彼は自分の過ちを悔いる気持ちを手紙に書いた。|그는 자신의 잘못을 뉘우치는 마음을 편지에 썼다.
+N1|償う|つぐなう|보상하다, 갚다|彼は被害者に損害を償う約束をした。|그는 피해자에게 손해를 보상하겠다고 약속했다.
+N1|贖う|あがなう|속죄하다|彼は罪を贖うために長年奉仕活動を続けた。|그는 죄를 속죄하기 위해 오랫동안 봉사활동을 계속했다.
+N1|報いる|むくいる|보답하다|恩師の期待に報いるため、彼は努力を重ねた。|은사의 기대에 보답하기 위해 그는 노력을 거듭했다.
+N1|凌ぐ|しのぐ|견디다, 능가하다|厳しい冬を凌ぐための準備が整った。|혹독한 겨울을 견디기 위한 준비가 갖추어졌다.
+N1|堪える|たえる|견디다|彼は批判に堪える強さを持っている。|그는 비판을 견디는 강함을 가지고 있다.
+N1|耐える|たえる|참다, 견디다|長時間の作業に耐える体力が求められる。|장시간 작업에 견디는 체력이 요구된다.
+N1|味わう|あじわう|맛보다, 경험하다|彼は成功の喜びを味わう瞬間を夢見ていた。|그는 성공의 기쁨을 맛보는 순간을 꿈꾸고 있었다.
+N1|噛み締める|かみしめる|곱씹다, 음미하다|彼は言葉の意味を噛み締めるようにうなずいた。|그는 말의 의미를 곱씹듯이 고개를 끄덕였다.
+N1|噛み砕く|かみくだく|잘게 씹다, 쉽게 풀어 설명하다|難しい概念を噛み砕く説明が初心者に役立つ。|어려운 개념을 쉽게 풀어 설명하는 것이 초보자에게 도움이 된다.
+N1|飲み込む|のみこむ|삼키다, 이해하다|彼は不満を飲み込むことで場を収めた。|그는 불만을 삼킴으로써 상황을 수습했다.
+N1|吐き出す|はきだす|토해내다|彼は長年の思いを吐き出すように話し始めた。|그는 오랜 생각을 토해내듯이 이야기하기 시작했다.
+N1|漏らす|もらす|누설하다, 흘리다|彼は秘密を漏らすつもりはなかった。|그는 비밀을 누설할 생각은 없었다.
+N1|漏れる|もれる|새다|屋根から雨が漏れる音が聞こえた。|지붕에서 비가 새는 소리가 들렸다.
+N1|滲む|にじむ|번지다, 스며 나오다|インクが紙に滲むと文字が読みにくくなる。|잉크가 종이에 번지면 글자를 읽기 어려워진다.
+N1|滲み出る|にじみでる|스며 나오다|彼の言葉からは優しさが滲み出るのを感じた。|그의 말에서 다정함이 스며 나오는 것을 느꼈다.
+N1|染み込む|しみこむ|스며들다|雨水が土に染み込むまで時間がかかった。|빗물이 흙에 스며들 때까지 시간이 걸렸다.
+N1|染み付く|しみつく|배다, 스며들다|煙のにおいが服に染み付くことがある。|연기 냄새가 옷에 배는 경우가 있다.
+N1|刻む|きざむ|새기다|彼は石に名前を刻む作業を続けた。|그는 돌에 이름을 새기는 작업을 계속했다.
+N1|刻み込む|きざみこむ|깊이 새기다|彼はその教訓を心に刻み込む決意をした。|그는 그 교훈을 마음에 깊이 새기기로 결심했다.
+N1|削ぎ落とす|そぎおとす|깎아내다|無駄な部分を削ぎ落とすことで文章が引き締まる。|불필요한 부분을 깎아냄으로써 문장이 단단해진다.
+N1|削り取る|けずりとる|깎아내다|木の表面を削り取る作業には注意が必要だ。|나무 표면을 깎아내는 작업에는 주의가 필요하다.
+N1|剥ぎ取る|はぎとる|벗겨내다, 떼어내다|古い壁紙を剥ぎ取るのに半日かかった。|낡은 벽지를 떼어내는 데 반나절이 걸렸다.
+N1|剥がれる|はがれる|벗겨지다|塗装が剥がれる前に補修したほうがいい。|도장이 벗겨지기 전에 보수하는 편이 좋다.
+N1|剥がす|はがす|벗기다, 떼다|シールを剥がすときはゆっくり行うと跡が残らない。|스티커를 뗄 때는 천천히 하면 자국이 남지 않는다.
+N1|兆し|きざし|조짐|春の兆しが見え始め、庭の花が咲き出した。|봄의 조짐이 보이기 시작해 정원 꽃이 피기 시작했다.
+N1|兆候|ちょうこう|징후|病気の兆候を早期に見つけることが重要だ。|병의 징후를 조기에 발견하는 것이 중요하다.
+N1|動向|どうこう|동향|市場の動向を注視しながら投資判断を行った。|시장 동향을 주시하면서 투자 판단을 했다.
+N1|推移|すいい|추이|人口の推移をグラフで確認した。|인구 추이를 그래프로 확인했다.
+N1|変遷|へんせん|변천|時代の変遷とともに価値観も変わってきた。|시대의 변천과 함께 가치관도 바뀌어 왔다.
+N1|変容|へんよう|변용, 모습이 바뀜|都市の変容は人々の暮らしに大きな影響を与えた。|도시의 변용은 사람들의 생활에 큰 영향을 주었다.
+N1|変革|へんかく|변혁|組織の変革には時間と忍耐が必要だ。|조직의 변혁에는 시간과 인내가 필요하다.
+N1|転換|てんかん|전환|発想の転換が問題解決の鍵となった。|발상의 전환이 문제 해결의 열쇠가 되었다.
+N1|転機|てんき|전환점|その出会いが彼の人生の転機となった。|그 만남이 그의 인생의 전환점이 되었다.
+N1|岐路|きろ|갈림길|彼は人生の岐路に立たされ、選択を迫られた。|그는 인생의 갈림길에 서서 선택을 강요받았다.
+N1|局面|きょくめん|국면|交渉は新たな局面を迎えている。|교섭은 새로운 국면을 맞이하고 있다.
+N1|情勢|じょうせい|정세|国際情勢の変化に対応する必要がある。|국제 정세의 변화에 대응할 필요가 있다.
+N1|実態|じったい|실태|調査によって現場の実態が明らかになった。|조사에 의해 현장의 실태가 분명해졌다.
+N1|実情|じつじょう|실정|数字だけでは実情を正確に把握できない。|숫자만으로는 실정을 정확히 파악할 수 없다.
+N1|内情|ないじょう|내부 사정|会社の内情を知る者でなければ判断は難しい。|회사 내부 사정을 아는 사람이 아니면 판단하기 어렵다.
+N1|内実|ないじつ|실제 내용, 내실|制度の内実を検証することが求められている。|제도의 실제 내용을 검증하는 것이 요구되고 있다.
+N1|本音|ほんね|속마음|彼は会議では本音を語らなかった。|그는 회의에서는 속마음을 말하지 않았다.
+N1|建前|たてまえ|겉으로 내세우는 명분|建前と本音の使い分けが求められる場面もある。|겉명분과 속마음을 구분해 써야 하는 장면도 있다.
+N1|体裁|ていさい|체면, 겉모양|体裁を気にするあまり、本質が見えなくなることがある。|체면을 신경 쓴 나머지 본질이 보이지 않게 되는 경우가 있다.
+N1|面目|めんもく|체면|彼は失敗を取り返して面目を保った。|그는 실패를 만회해 체면을 지켰다.
+N1|威厳|いげん|위엄|彼の態度には自然な威厳が感じられた。|그의 태도에서는 자연스러운 위엄이 느껴졌다.
+N1|威信|いしん|위신|国家の威信をかけて交渉に臨んだ。|국가의 위신을 걸고 교섭에 임했다.
+N1|権威|けんい|권위|専門家の権威に頼るだけでなく、自分でも調べるべきだ。|전문가의 권위에만 의존하지 말고 스스로도 조사해야 한다.
+N1|権限|けんげん|권한|その決定は私の権限を超えている。|그 결정은 내 권한을 넘어서 있다.
+N1|権益|けんえき|권익|自国の権益を守るための外交が展開された。|자국의 권익을 지키기 위한 외교가 전개되었다.
+N1|利権|りけん|이권|利権をめぐる争いが政治を停滞させた。|이권을 둘러싼 다툼이 정치를 정체시켰다.
+N1|既得権|きとくけん|기득권|既得権を守ろうとする動きが改革を妨げた。|기득권을 지키려는 움직임이 개혁을 방해했다.
+N1|特権|とっけん|특권|特権を持つ者ほど責任が重い。|특권을 가진 사람일수록 책임이 무겁다.
+N1|優遇|ゆうぐう|우대|高齢者への優遇措置が検討されている。|고령자에 대한 우대 조치가 검토되고 있다.
+N1|優位|ゆうい|우위|彼は交渉で優位に立つことができた。|그는 교섭에서 우위에 설 수 있었다.
+N1|劣位|れつい|열위|劣位に置かれた人々への支援が課題となっている。|열위에 놓인 사람들에 대한 지원이 과제가 되고 있다.
+N1|劣勢|れっせい|열세|チームは劣勢を跳ね返して勝利した。|팀은 열세를 뒤집고 승리했다.
+N1|優勢|ゆうせい|우세|序盤は相手が優勢だったが、終盤に逆転した。|초반에는 상대가 우세했지만 종반에 역전했다.
+N1|勢力|せいりょく|세력|新たな勢力が台頭し、勢力図が変わった。|새로운 세력이 대두해 세력 구도가 바뀌었다.
+N1|勢い|いきおい|기세|彼の勢いは止まることを知らなかった。|그의 기세는 멈출 줄 몰랐다.
+N1|弾み|はずみ|탄력, 계기|一つの成功が弾みとなって、次々と成果が生まれた。|하나의 성공이 계기가 되어 잇달아 성과가 생겼다.
+N1|拍車|はくしゃ|박차|その事件が議論に拍車をかけた。|그 사건이 논의에 박차를 가했다.
+N1|歯止め|はどめ|제동, 억제|物価上昇に歯止めをかける政策が必要だ。|물가 상승에 제동을 거는 정책이 필요하다.
+N1|歯車|はぐるま|톱니바퀴|小さな歯車の故障が機械全体を止めた。|작은 톱니바퀴의 고장이 기계 전체를 멈추게 했다.
+N1|歯痒さ|はがゆさ|안타까움, 답답함|思うように進まない歯痒さを感じていた。|뜻대로 진행되지 않는 답답함을 느끼고 있었다.
+N1|焦燥|しょうそう|초조|彼は焦燥に駆られて判断を誤った。|그는 초조함에 쫓겨 판단을 잘못했다.
+N1|焦り|あせり|조급함|焦りは冷静な判断を妨げる。|조급함은 냉정한 판단을 방해한다.
+N1|動揺|どうよう|동요|突然の知らせに彼は動揺を隠せなかった。|갑작스러운 소식에 그는 동요를 감출 수 없었다.
+N1|動悸|どうき|두근거림|緊張で動悸が激しくなった。|긴장으로 두근거림이 심해졌다.
+N1|鼓動|こどう|고동|静かな部屋に心臓の鼓動が響いた。|조용한 방에 심장의 고동이 울렸다.
+N1|脈拍|みゃくはく|맥박|運動後は脈拍が速くなる。|운동 후에는 맥박이 빨라진다.
+N1|脈絡|みゃくらく|맥락|彼の話には脈絡がなく、理解しにくかった。|그의 이야기에는 맥락이 없어 이해하기 어려웠다.
+N1|文脈|ぶんみゃく|문맥|文脈を踏まえて言葉の意味を解釈する必要がある。|문맥을 고려해 말의 의미를 해석할 필요가 있다.
+N1|背景|はいけい|배경|事件の背景には長年の対立があった。|사건의 배경에는 오랜 대립이 있었다.
+N1|前景|ぜんけい|전경|写真の前景に大きな木が写っている。|사진의 전경에 큰 나무가 찍혀 있다.
+N1|顕著|けんちょ|현저함|その効果は若い世代で顕著に現れた。|그 효과는 젊은 세대에서 현저하게 나타났다.
+N1|潜在的|せんざいてき|잠재적|潜在的な危険を事前に把握することが大切だ。|잠재적인 위험을 사전에 파악하는 것이 중요하다.
+N1|顕在的|けんざいてき|현재적, 드러나 있는|問題が顕在的な形で現れる前に手を打つべきだ。|문제가 드러난 형태로 나타나기 전에 대책을 세워야 한다.
+N1|画期的|かっきてき|획기적|画期的な技術が医療の現場を変えつつある。|획기적인 기술이 의료 현장을 바꾸어 가고 있다.
+N1|抜本的|ばっぽんてき|근본적|抜本的な改革なしに問題は解決しない。|근본적인 개혁 없이는 문제가 해결되지 않는다.
+N1|徹底的|てっていてき|철저함|徹底的な調査によって原因が判明した。|철저한 조사에 의해 원인이 밝혀졌다.
+N1|根本的|こんぽんてき|근본적|根本的な原因に目を向けなければ再発を防げない。|근본적인 원인에 주목하지 않으면 재발을 막을 수 없다.
+N1|表面的|ひょうめんてき|표면적|表面的な理解では応用問題に対応できない。|표면적인 이해로는 응용 문제에 대응할 수 없다.
+N1|本質的|ほんしつてき|본질적|本質的な議論を避けてはならない。|본질적인 논의를 피해서는 안 된다.
+N1|致命的|ちめいてき|치명적|小さなミスが致命的な結果を招くことがある。|작은 실수가 치명적인 결과를 초래하는 경우가 있다.
+N1|決定的|けっていてき|결정적|決定的な証拠が裁判の行方を左右した。|결정적인 증거가 재판의 향방을 좌우했다.
+N1|圧倒的|あっとうてき|압도적|圧倒的な支持を得て彼は当選した。|압도적인 지지를 얻어 그는 당선되었다.
+N1|劇的|げきてき|극적|劇的な変化が短期間で起こった。|극적인 변화가 단기간에 일어났다.
+N1|飛躍的|ひやくてき|비약적|技術の進歩により性能が飛躍的に向上した。|기술의 진보로 성능이 비약적으로 향상되었다.
+N1|段階的|だんかいてき|단계적|段階的な導入によって混乱を避けることができた。|단계적인 도입으로 혼란을 피할 수 있었다.
+N1|継続的|けいぞくてき|지속적|継続的な努力が成果につながる。|지속적인 노력이 성과로 이어진다.
+N1|一時的|いちじてき|일시적|一時的な現象に惑わされてはいけない。|일시적인 현상에 현혹되어서는 안 된다.
+N1|恒常的|こうじょうてき|항상적, 지속적인|恒常的な監視体制が必要とされている。|지속적인 감시 체제가 필요하다고 여겨진다.
+N1|偶発的|ぐうはつてき|우발적|偶発的な事故を防ぐための対策が講じられた。|우발적인 사고를 막기 위한 대책이 마련되었다.
+N1|必然的|ひつぜんてき|필연적|その結果は必然的なものだったと言える。|그 결과는 필연적인 것이었다고 할 수 있다.
+N1|恣意的|しいてき|자의적|恣意的な判断は公平性を損なう。|자의적인 판단은 공정성을 해친다.
+N1|作為的|さくいてき|작위적|作為的な演出が視聴者に見抜かれた。|작위적인 연출이 시청자에게 간파되었다.
+N1|露骨|ろこつ|노골적|露骨な批判が会議の雰囲気を悪くした。|노골적인 비판이 회의 분위기를 나쁘게 했다.
+N1|婉曲|えんきょく|완곡함|婉曲な表現で断りの意を伝えた。|완곡한 표현으로 거절의 뜻을 전했다.
+N1|冗長|じょうちょう|장황함|冗長な説明は聞き手の集中力を奪う。|장황한 설명은 듣는 사람의 집중력을 빼앗는다.
+N1|あえて|あえて|굳이, 감히|彼はあえて困難な道を選んだ。|그는 굳이 어려운 길을 선택했다.
+N1|あくまで|あくまで|어디까지나, 끝까지|あくまで事実に基づいて議論すべきだ。|어디까지나 사실에 근거해 논의해야 한다.
+N1|いわば|いわば|말하자면|彼は組織のいわば頭脳のような存在だ。|그는 조직의 말하자면 두뇌 같은 존재이다.
+N1|おおむね|おおむね|대체로|計画はおおむね順調に進んでいる。|계획은 대체로 순조롭게 진행되고 있다.
+N1|かえって|かえって|오히려|急ぐとかえって時間がかかることがある。|서두르면 오히려 시간이 걸리는 경우가 있다.
+N1|くれぐれも|くれぐれも|부디, 거듭|くれぐれも無理をしないでください。|부디 무리하지 마세요.
+N1|ことごとく|ことごとく|모조리, 전부|彼の予想はことごとく外れた。|그의 예상은 모조리 빗나갔다.
+N1|さぞ|さぞ|틀림없이, 분명히|さぞお疲れのことでしょう。|분명 피곤하실 것입니다.
+N1|さほど|さほど|그다지|その問題はさほど深刻ではない。|그 문제는 그다지 심각하지 않다.
+N1|しきりに|しきりに|자주, 계속|彼はしきりに時計を気にしていた。|그는 계속 시계를 신경 쓰고 있었다.
+N1|すなわち|すなわち|즉|彼は社長、すなわち組織の最高責任者である。|그는 사장, 즉 조직의 최고 책임자이다.
+N1|せいぜい|せいぜい|기껏해야|せいぜい一時間ほどで終わる作業だ。|기껏해야 한 시간 정도면 끝나는 작업이다.
+N1|たいてい|たいてい|대개|彼はたいてい朝早く起きて散歩する。|그는 대개 아침 일찍 일어나 산책한다.
+N1|たとえ|たとえ|비록 ~일지라도|たとえ困難でも、最後まで諦めない。|비록 어려워도 끝까지 포기하지 않겠다.
+N1|つくづく|つくづく|절실히, 깊이|健康の大切さをつくづく感じた。|건강의 소중함을 절실히 느꼈다.`;
+const SENT_RAW=`すみません。|すみません。|죄송합니다.
+私は学生です。|わたしわ がくせいです。|나는 학생입니다.
+水をください。|みずお ください。|물을 주세요.
+これは本です。|これわ ほんです。|이것은 책입니다.
+学校へ行きます。|がっこうえ いきます。|학교에 갑니다.
+ご飯を食べます。|ごはんお たべます。|밥을 먹습니다.
+友達と話します。|ともだちと はなします。|친구와 이야기합니다.
+部屋は静かです。|へやわ しずかです。|방은 조용합니다.
+今日は暑いです。|きょうわ あついです。|오늘은 덥습니다.
+私は韓国人です。|わたしわ かんこくじんです。|나는 한국인입니다.
+明日映画を見ます。|あした えいがお みます。|내일 영화를 봅니다.
+雨が降っています。|あめが ふっています。|비가 내리고 있습니다.
+昨日早く寝ました。|きのう はやく ねました。|어제 일찍 잤습니다.
+これは私の傘です。|これわ わたしの かさです。|이것은 제 우산입니다.
+母は台所にいます。|ははわ だいどころに います。|어머니는 부엌에 있습니다.
+おはようございます。|おはようございます。|좋은 아침입니다.
+今日はいい天気です。|きょうわ いい てんきです。|오늘은 날씨가 좋습니다.
+この本は面白いです。|この ほんわ おもしろいです。|이 책은 재미있습니다.
+猫が庭で寝ています。|ねこが にわで ねています。|고양이가 정원에서 자고 있습니다.
+ありがとうございます。|ありがとうございます。|감사합니다.
+電車で会社へ行きます。|でんしゃで かいしゃえ いきます。|전차로 회사에 갑니다.
+電車はもう来ましたか。|でんしゃわ もう きましたか。|전차는 벌써 왔습니까?
+彼は約束を守る人です。|かれわ やくそくお まもる ひとです。|그는 약속을 지키는 사람입니다.
+駅の近くに店があります。|えきの ちかくに みせが あります。|역 근처에 가게가 있습니다.
+旅行の計画を立てました。|りょこうの けいかくお たてました。|여행 계획을 세웠습니다.
+私は毎朝六時に起きます。|わたしわ まいあさ ろくじに おきます。|나는 매일 아침 6시에 일어납니다.
+私は野菜と魚が好きです。|わたしわ やさいと さかなが すきです。|나는 채소와 생선을 좋아합니다.
+山の上から海が見えます。|やまの うえから うみが みえます。|산 위에서 바다가 보입니다.
+週末に家族と食事をします。|しゅうまつに かぞくと しょくじお します。|주말에 가족과 식사를 합니다.
+彼は毎日運動をしています。|かれわ まいにち うんどうお しています。|그는 매일 운동을 하고 있습니다.
+会議は三時から始まります。|かいぎわ さんじから はじまります。|회의는 3시부터 시작합니다.
+天気が悪ければ家にいます。|てんきが わるければ いえに います。|날씨가 나쁘면 집에 있습니다.
+環境を守ることが大切です。|かんきょうお まもることが たいせつです。|환경을 지키는 것이 소중합니다.
+明日は友達と海へ行きます。|あしたわ ともだちと うみえ いきます。|내일은 친구와 바다에 갑니다.
+私は週に二回運動をします。|わたしわ しゅうに にかい うんどうお します。|나는 일주일에 두 번 운동을 합니다.
+この問題は少し難しいです。|この もんだいわ すこし むずかしいです。|이 문제는 조금 어렵습니다.
+私は日本語を勉強しています。|わたしわ にほんごお べんきょうしています。|나는 일본어를 공부하고 있습니다.
+健康のために野菜を食べます。|けんこうの ために やさいお たべます。|건강을 위해 채소를 먹습니다.
+新しい仕事に慣れてきました。|あたらしい しごとに なれてきました。|새 일에 익숙해졌습니다.
+情報を集めてから判断します。|じょうほうお あつめてから はんだんします。|정보를 모은 뒤 판단합니다.
+協力すれば効率が上がります。|きょうりょくすれば こうりつが あがります。|협력하면 효율이 오릅니다.
+資源の枯渇は深刻な課題です。|しげんの こかつわ しんこくな かだいです。|자원의 고갈은 심각한 과제입니다.
+この店のパンはおいしいです。|この みせの パンわ おいしいです。|이 가게의 빵은 맛있습니다.
+図書館で本を三冊借りました。|としょかんで ほんお さんさつ かりました。|도서관에서 책을 세 권 빌렸습니다.
+雨が止んだら散歩しましょう。|あめが やんだら さんぽしましょう。|비가 그치면 산책합시다.
+この部屋は明るくて広いです。|この へやわ あかるくて ひろいです。|이 방은 밝고 넓습니다.
+昨日は映画を見て泣きました。|きのうわ えいがお みて なきました。|어제는 영화를 보고 울었습니다.
+駅まで歩いて十分かかります。|えきまで あるいて じゅっぷん かかります。|역까지 걸어서 10분 걸립니다.
+私は新しい靴を買いたいです。|わたしわ あたらしい くつお かいたいです。|나는 새 신발을 사고 싶습니다.
+明日雨が降るかもしれません。|あした あめが ふるかも しれません。|내일 비가 올지도 모릅니다.
+努力すれば結果がついてきます。|どりょくすれば けっかが ついてきます。|노력하면 결과가 따라옵니다.
+彼女はピアノを上手に弾きます。|かのじょわ ピアノお じょうずに ひきます。|그녀는 피아노를 잘 칩니다.
+子供たちは公園で遊んでいます。|こどもたちわ こうえんで あそんでいます。|아이들은 공원에서 놀고 있습니다.
+彼は日本語で手紙を書きました。|かれわ にほんごで てがみお かきました。|그는 일본어로 편지를 썼습니다.
+私たちは来月引っ越す予定です。|わたしたちわ らいげつ ひっこす よていです。|우리는 다음 달 이사할 예정입니다.
+窓を開けると風が入ってきます。|まどお あけると かぜが はいってきます。|창문을 열면 바람이 들어옵니다.
+彼女は毎晩日記を書いています。|かのじょわ まいばん にっきお かいています。|그녀는 매일 밤 일기를 쓰고 있습니다.
+この町は静かで住みやすいです。|この まちわ しずかで すみやすいです。|이 마을은 조용하고 살기 좋습니다.
+彼女は病気で学校を休みました。|かのじょわ びょうきで がっこうお やすみました。|그녀는 아파서 학교를 쉬었습니다.
+今日は仕事が早く終わりました。|きょうわ しごとが はやく おわりました。|오늘은 일이 일찍 끝났습니다.
+私は旅行の前に天気を調べます。|わたしわ りょこうの まえに てんきお しらべます。|나는 여행 전에 날씨를확인합니다.
+彼女は意見をはっきり述べました。|かのじょわ いけんお はっきり のべました。|그녀는 의견을 분명히 말했습니다.
+彼は自転車で学校へ通っています。|かれわ じてんしゃで がっこうえ かよっています。|그는 자전거로 학교에 다니고 있습니다.
+この料理には塩が少し足りません。|この りょうりにわ しおが すこし たりません。|이 요리에는 소금이 조금 부족합니다.
+私はコーヒーよりお茶が好きです。|わたしわ コーヒーより おちゃが すきです。|나는 커피보다 차를 좋아합니다.
+この本を読んだことがありますか。|この ほんお よんだことが ありますか。|이 책을 읽은 적이 있습니까?
+私はまだ昼ご飯を食べていません。|わたしわ まだ ひるごはんお たべていません。|나는 아직 점심을 먹지 않았습니다.
+私は日本へ一度行ってみたいです。|わたしわ にほんえ いちど いってみたいです。|나는 일본에 한 번 가 보고 싶습니다.
+私は母に花をプレゼントしました。|わたしわ ははに はなお プレゼントしました。|나는 어머니께 꽃을 선물했습니다.
+この店は夜遅くまで開いています。|この みせわ よる おそくまで あいています。|이 가게는 밤늦게까지 열려 있습니다.
+社会の変化に合わせて学び続けます。|しゃかいの へんかに あわせて まなびつづけます。|사회의 변화에 맞춰 계속 배웁니다.
+経済の状況を慎重に見守っています。|けいざいの じょうきょうお しんちょうに みまもっています。|경제 상황을 신중히 지켜보고 있습니다.
+偏見を持たずに事実を見るべきです。|へんけんお もたずに じじつお みるべきです。|편견을 갖지 않고 사실을 봐야 합니다.
+仮説を検証するには証拠が必要です。|かせつお けんしょうするにわ しょうこが ひつようです。|가설을 검증하려면 증거가 필요합니다.
+買い物に行く前にリストを作ります。|かいものに いく まえに リストお つくります。|장보기 전에 목록을 만듭니다.
+今日の授業はとても面白かったです。|きょうの じゅぎょうわ とても おもしろかったです。|오늘 수업은 매우 재미있었습니다.
+彼女は歌を歌いながら料理をします。|かのじょわ うたお うたいながら りょうりお します。|그녀는 노래를 부르면서 요리를 합니다.
+彼は忙しいのに手伝ってくれました。|かれわ いそがしいのに てつだってくれました。|그는 바쁜데도 도와주었습니다.
+私たちは写真をたくさん撮りました。|わたしたちわ しゃしんお たくさん とりました。|우리는 사진을 많이 찍었습니다.
+私たちは週末に山へ登るつもりです。|わたしたちわ しゅうまつに やまえ のぼるつもりです。|우리는 주말에 산에 오를 생각입니다.
+この映画は子供にも人気があります。|この えいがわ こどもにも にんきが あります。|이 영화는 아이들에게도 인기가 있습니다.
+私たちは地域の行事に参加しました。|わたしたちわ ちいきの ぎょうじに さんかしました。|우리는 지역 행사에 참가했습니다.
+問題の原因を分析する必要があります。|もんだいの げんいんお ぶんせきする ひつようが あります。|문제의 원인을 분석할 필요가 있습니다.
+地域の伝統を次の世代へ伝えたいです。|ちいきの でんとうお つぎの せだいえ つたえたいです。|지역의 전통을 다음 세대에게 전하고 싶습니다.
+技術の発展は生活を大きく変えました。|ぎじゅつの はってんわ せいかつお おおきく かえました。|기술의 발전은 생활을 크게 바꿨습니다.
+抽象的な概念を具体例で説明しました。|ちゅうしょうてきな がいねんお ぐたいれいで せつめいしました。|추상적인 개념을 구체적인 예로 설명했습니다.
+均衡を保つために調整が欠かせません。|きんこうお たもつために ちょうせいが かかせません。|균형을 유지하기 위해 조정이 필수입니다.
+倫理的な判断には勇気が求められます。|りんりてきな はんだんにわ ゆうきが もとめられます。|윤리적인 판단에는 용기가 요구됩니다.
+格差の拡大は社会の安定を脅かします。|かくさの かくだいわ しゃかいの あんていお おびやかします。|격차의 확대는 사회의 안정을 위협합니다.
+バスが遅れたので会議に遅刻しました。|バスが おくれたので かいぎに ちこくしました。|버스가 늦어 회의에 지각했습니다.
+彼はサッカーが上手で人気があります。|かれわ サッカーが じょうずで にんきが あります。|그는 축구를 잘해서 인기가 있습니다.
+この川では魚がたくさん泳いでいます。|この かわでわ さかなが たくさん およいでいます。|이 강에서는 물고기가 많이 헤엄치고 있습니다.
+彼女は笑いながら話を聞いていました。|かのじょわ わらいながら はなしお きいていました。|그녀는 웃으면서 이야기를 듣고 있었습니다.
+私は毎日少しずつ漢字を覚えています。|わたしわ まいにち すこしずつ かんじお おぼえています。|나는 매일 조금씩 한자를 외우고 있습니다.
+彼は鍵を忘れて家に入れませんでした。|かれわ かぎお わすれて いえに はいれませんでした。|그는 열쇠를 잊어 집에 들어가지 못했습니다.
+彼は失敗してもあきらめませんでした。|かれわ しっぱいしても あきらめませんでした。|그는 실패해도 포기하지 않았습니다.
+この問題を解くには時間がかかります。|この もんだいお とくにわ じかんが かかります。|이 문제를 풀려면 시간이 걸립니다.
+彼は新しい技術を学ぶことに熱心です。|かれわ あたらしい ぎじゅつお まなぶことに ねっしんです。|그는 새 기술을 배우는 데 열심입니다.
+この本は読みやすくて内容も深いです。|この ほんわ よみやすくて ないようも ふかいです。|이 책은 읽기 쉽고 내용도 깊습니다.
+彼は証拠に基づいて結論を導きました。|かれわ しょうこに もとづいて けつろんお みちびきました。|그는 증거에 근거해 결론을 이끌어 냈습니다.
+政策の効果を評価しなければなりません。|せいさくの こうかお ひょうかしなければ なりません。|정책의 효과를 평가해야 합니다.
+価値観の違いを尊重することが重要です。|かちかんの ちがいお そんちょうすることが じゅうようです。|가치관의 차이를 존중하는 것이 중요합니다.
+持続可能な社会の実現を目指しています。|じぞくかのうな しゃかいの じつげんお めざしています。|지속 가능한 사회의 실현을 목표로 하고 있습니다.
+矛盾を乗り越えて妥協点を見つけました。|むじゅんお のりこえて だきょうてんお みつけました。|모순을 극복하고 타협점을 찾았습니다.
+彼は意見が違っても相手の話を聞きます。|かれわ いけんが ちがっても あいての はなしお ききます。|그는 의견이 달라도 상대의 이야기를 듣습니다.
+彼女は自分の考えをはっきり言いました。|かのじょわ じぶんの かんがえお はっきり いいました。|그녀는 자기 생각을 분명히 말했습니다.
+私は毎朝ニュースを見てから出かけます。|わたしわ まいあさ ニュースお みてから でかけます。|나는 매일 아침 뉴스를 보고 나서 나갑니다.
+私は将来先生になりたいと思っています。|わたしわ しょうらい せんせいに なりたいと おもっています。|나는 장래에 선생님이 되고 싶다고 생각합니다.
+私たちは計画を立ててから実行しました。|わたしたちわ けいかくお たててから じっこうしました。|우리는 계획을 세운 뒤 실행했습니다.
+彼女は失敗を恐れずに挑戦し続けました。|かのじょわ しっぱいお おそれずに ちょうせんしつづけました。|그녀는 실패를 두려워하지 않고 계속 도전했습니다.
+彼は経験を生かして問題を解決しました。|かれわ けいけんお いかして もんだいお かいけつしました。|그는 경험을 살려 문제를 해결했습니다.
+洞察力を磨くには経験と反省が不可欠です。|どうさつりょくお みがくにわ けいけんと はんせいが ふかけつです。|통찰력을 기르려면 경험과 반성이 필수입니다.
+尊厳を守りながら共に生きる道を探ります。|そんげんお まもりながら ともに いきる みちお さぐります。|존엄을 지키면서 함께 사는 길을 찾습니다.
+彼女は困っている人を助けるのが好きです。|かのじょわ こまっている ひとお たすけるのが すきです。|그녀는 곤란한 사람을 돕는 것을 좋아합니다.
+この町では伝統的な祭りが毎年開かれます。|この まちでわ でんとうてきな まつりが まいとし ひらかれます。|이 마을에서는 전통 축제가 매년 열립니다.
+この技術は医療の分野でも使われています。|この ぎじゅつわ いりょうの ぶんやでも つかわれています。|이 기술은 의료 분야에서도 사용되고 있습니다.
+彼女は意見の違いを対話で乗り越えました。|かのじょわ いけんの ちがいお たいわで のりこえました。|그녀는 의견 차이를 대화로 극복했습니다.
+私は健康のために早く寝るようにしています。|わたしわ けんこうの ために はやく ねるように しています。|나는 건강을 위해 일찍 자려고 합니다.
+私たちは環境のためにごみを減らしています。|わたしたちわ かんきょうの ために ごみお へらしています。|우리는 환경을 위해 쓰레기를 줄이고 있습니다.
+彼は忙しくても家族との時間を大切にします。|かれわ いそがしくても かぞくとの じかんお たいせつに します。|그는 바빠도 가족과의 시간을 소중히 합니다.
+彼女は努力を続けた結果、夢をかなえました。|かのじょわ どりょくお つづけた けっか、ゆめお かなえました。|그녀는 노력을 계속한 결과 꿈을 이루었습니다.
+私は情報を集めてから決めるようにしています。|わたしわ じょうほうお あつめてから きめるように しています。|나는 정보를 모은 뒤 결정하려고 합니다.
+彼は自分の弱点を認めて改善しようとしました。|かれわ じぶんの じゃくてんお みとめて かいぜんしようと しました。|그는 자기 약점을 인정하고 개선하려고 했습니다.
+私たちは資源を無駄にしない工夫をしています。|わたしたちわ しげんお むだにしない くふうお しています。|우리는 자원을 낭비하지 않는 궁리를 하고 있습니다.
+彼は困難な状況でも冷静さを失いませんでした。|かれわ こんなんな じょうきょうでも れいせいさお うしないませんでした。|그는 어려운 상황에서도 냉정함을 잃지 않았습니다.
+この問題は一つの原因だけでは説明できません。|この もんだいわ ひとつの げんいんだけでわ せつめいできません。|이 문제는 하나의 원인만으로는 설명할 수 없습니다.
+彼は抽象的な議論を具体的な事例で補いました。|かれわ ちゅうしょうてきな ぎろんお ぐたいてきな じれいで おぎないました。|그는 추상적인 논의를 구체적인 사례로 보완했습니다.
+彼女は約束の時間に遅れないように早く出ました。|かのじょわ やくそくの じかんに おくれないように はやく でました。|그녀는 약속 시간에 늦지 않도록 일찍 나갔습니다.
+彼女は批判を受けても建設的な姿勢を保ちました。|かのじょわ ひはんお うけても けんせつてきな しせいお たもちました。|그녀는 비판을 받아도 건설적인 자세를 유지했습니다.
+彼女は新しい仕事に慣れるまで時間がかかりました。|かのじょわ あたらしい しごとに なれるまで じかんが かかりました。|그녀는 새 일에 익숙해지기까지 시간이 걸렸습니다.
+私たちは均衡を保ちながら成長する道を探っています。|わたしたちわ きんこうお たもちながら せいちょうする みちお さぐっています。|우리는 균형을 유지하면서 성장하는 길을 찾고 있습니다.
+彼は柔軟な発想と堅実な実行力を兼ね備えた人物です。|かれわ じゅうなんな はっそうと けんじつな じっこうりょくお かねそなえた じんぶつです。|그는 유연한 발상과 견실한 실행력을 겸비한 인물입니다.
+私たちは互いの違いを認め合うことが大切だと思います。|わたしたちわ たがいの ちがいお みとめあうことが たいせつだと おもいます。|우리는 서로의 차이를 인정하는 것이 소중하다고 생각합니다.
+私は社会の変化に合わせて学び直す必要を感じています。|わたしわ しゃかいの へんかに あわせて まなびなおす ひつようお かんじています。|나는 사회 변화에 맞춰 다시 배울 필요를 느끼고 있습니다.
+彼女は自分の経験を次の世代に伝えたいと考えています。|かのじょわ じぶんの けいけんお つぎの せだいに つたえたいと かんがえています。|그녀는 자기 경험을 다음 세대에 전하고 싶다고 생각합니다.
+私たちは持続可能な生活のために消費を見直しています。|わたしたちわ じぞくかのうな せいかつの ために しょうひお みなおしています。|우리는 지속 가능한 생활을 위해 소비를 재검토하고 있습니다.
+私は未来の世代に豊かな環境を残す責任を感じています。|わたしわ みらいの せだいに ゆたかな かんきょうお のこす せきにんお かんじています。|나는 미래 세대에 풍요로운 환경을 남길 책임을 느끼고 있습니다.
+この政策は若い世代の負担を減らすことを目指しています。|この せいさくわ わかい せだいの ふたんお へらすことを めざしています。|이 정책은 젊은 세대의 부담을 줄이는 것을 목표로 합니다.
+私は事実を確認せずに判断しないように気をつけています。|わたしわ じじつお かくにんせずに はんだんしないように きお つけています。|나는 사실을 확인하지 않고 판단하지 않도록 조심합니다.
+私たちは伝統を守りながら新しい方法も取り入れています。|わたしたちわ でんとうお まもりながら あたらしい ほうほうも とりいれています。|우리는 전통을 지키면서 새로운 방법도 도입하고 있습니다.
+この研究は長期的な視点から社会の変化を分析しています。|この けんきゅうわ ちょうきてきな してんから しゃかいの へんかお ぶんせきしています。|이 연구는 장기적인 관점에서 사회 변화를 분석하고 있습니다.
+彼女は倫理的な観点からその決定に疑問を投げかけました。|かのじょわ りんりてきな かんてんから その けっていに ぎもんお なげかけました。|그녀는 윤리적인 관점에서 그 결정에 의문을 제기했습니다.
+彼女は複雑な問題を整理し、優先順位をつけて임했습니다。|かのじょわ ふくざつな もんだいお せいりし、ゆうせんじゅんいお つけて とりくみました。|그녀는 복잡한 문제를 정리하고 우선순위를 매겨임했습니다.
+この制度は公平さを保つために定期的に見直されています。|この せいどわ こうへいさお たもつために ていきてきに みなおされています。|이 제도는 공정함을 유지하기 위해 정기적으로 재검토되고 있습니다.
+私は失敗から学んだ教訓を次に生かすよう心がけています。|わたしわ しっぱいから まなんだ きょうくんお つぎに いかすよう こころがけています。|나는 실패에서 배운 교훈을 다음에 살리려고 마음먹고 있습니다.
+彼は他者の意見に耳を傾けつつ、自分の信念も貫きました。|かれわ たしゃの いけんに みみお かたむけつつ、じぶんの しんねんも つらぬきました。|그는 다른 사람의 의견에 귀 기울이면서 자기 신념도 관철했습니다.
+彼女は困難を乗り越えた経験が人を強くすると語りました。|かのじょわ こんなんお のりこえた けいけんが ひとお つよくすると かたりました。|그녀는 어려움을 극복한 경험이 사람을 강하게 한다고 말했습니다.
+彼は矛盾を指摘されても感情的にならず、冷静に答えました。|かれわ むじゅんお してきされても かんじょうてきに ならず、れいせいに こたえました。|그는 모순을 지적받아도 감정적이 되지 않고 냉정히 답했습니다.
+彼は逆境にあっても希望を捨てず、着実に歩みを進めました。|かれわ ぎゃっきょうに あっても きぼうお すてず、ちゃくじつに あゆみお すすめました。|그는 역경에서도 희망을 버리지 않고 착실히 나아갔습니다.
+この格差を縮めるには教育の機会を広げることが欠かせません。|この かくさお ちぢめるにわ きょういくの きかいお ひろげることが かかせません。|이 격차를 줄이려면 교육 기회를 넓히는 것이 필수입니다.
+彼女は洞察力を磨くために、経験と反省を繰り返してきました。|かのじょわ どうさつりょくお みがくために、けいけんと はんせいお くりかえしてきました。|그녀는 통찰력을 기르기 위해 경험과 반성을 반복해 왔습니다.
+この議論では感情と論理のバランスを取ることが求められます。|この ぎろんでわ かんじょうと ろんりの バランスお とることが もとめられます。|이 논의에서는 감정과 논리의 균형을 잡는 것이 요구됩니다.
+彼は曖昧な表現を避け、明確な言葉で説明しようと努めました。|かれわ あいまいな ひょうげんお さけ、めいかくな ことばで せつめいしようと つとめました。|그는 애매한 표현을 피하고 명확한 말로 설명하려고 노력했습니다.
+彼は公正な判断を下すために、私情を挟まないよう努めました。|かれわ こうせいな はんだんお くだすために、しじょうお はさまないよう つとめました。|그는 공정한 판단을 내리기 위해 사정을 끼우지 않으려고 노력했습니다.
+この経験を通して、私は忍耐と継続の力を改めて実感しました。|この けいけんお とおして、わたしわ にんたいと けいぞくの ちからお あらためて じっかんしました。|이 경험을 통해 나는 인내와 지속의 힘을 다시 실감했습니다.
+私は多様な価値観を尊重しながら自分の意見も大切にしたいです。|わたしわ たような かちかんお そんちょうしながら じぶんの いけんも たいせつにしたいです。|나는 다양한 가치관을 존중하면서 내 의견도 소중히 하고 싶습니다.
+私は偏見にとらわれず、相手の立場を理解しようと努めています。|わたしわ へんけんに とらわれず、あいての たちばお りかいしようと つとめています。|나는 편견에 사로잡히지 않고 상대의 입장을 이해하려고 노력합니다.
+私は仮説を立て、実験を通して検証する過程を大切にしています。|わたしわ かせつお たて、じっけんお とおして けんしょうする かていお たいせつにしています。|나는 가설을 세우고 실험을 통해 검증하는 과정을 소중히 합니다.
+私たちは協力と競争の両面を理解したうえで関係を築いています。|わたしたちわ きょうりょくと きょうそうの りょうめんお りかいした うえで かんけいお きずいています。|우리는 협력과 경쟁의 양면을 이해한 뒤 관계를 쌓고 있습니다.
+この技術の進歩は便利さと同時に新たな課題も生み出しています。|この ぎじゅつの しんぽわ べんりさと どうじに あらたな かだいも うみだしています。|이 기술의 진보는 편리함과 동시에 새로운 과제도 만들어 내고 있습니다.
+私たちは言葉だけでなく行動によって信頼を築いていくべきです。|わたしたちわ ことばだけでなく こうどうに よって しんらいお きずいていくべきです。|우리는 말뿐 아니라 행동으로 신뢰를 쌓아 가야 합니다.
+彼女は複眼的な視点から物事を捉えることの大切さを説きました。|かのじょわ ふくがんてきな してんから ものごとお とらえることの たいせつさお ときました。|그녀는 복안적인 관점에서 사물을 파악하는 것의 소중함을 설파했습니다.
+私は情報を鵜呑みにせず、複数の出典を照らし合わせて判断します。|わたしわ じょうほうお うのみにせず、ふくすうの しゅってんお てらしあわせて はんだんします。|나는 정보를 그대로 믿지 않고 여러 출처를 대조해 판단합니다.
+彼は批判的な思考を持ちつつも、相手への敬意を忘れませんでした。|かれわ ひはんてきな しこうお もちつつも、あいてえの けいいお わすれませんでした。|그는 비판적인 사고를 가지면서도 상대에 대한 경의를 잊지 않았습니다.
+この社会では個人の自由と公共の利益の調和が常に問われています。|この しゃかいでわ こじんの じゆうと こうきょうの りえきの ちょうわが つねに とわれています。|이 사회에서는 개인의 자유와 공공의 이익의 조화가 항상 묻고 있습니다.
+私たちは妥協点を探りながら、互いの尊厳を守る合意を目指しました。|わたしたちわ だきょうてんお さぐりながら、たがいの そんげんお まもる ごういお めざしました。|우리는 타협점을 찾으면서 서로의 존엄을 지키는 합의를 목표로 했습니다.
+私たちは限られた資源の中で最大の効果を得る方法を模索しています。|わたしたちわ かぎられた しげんの なかで さいだいの こうかお える ほうほうお もさくしています。|우리는 제한된 자원 속에서 최대 효과를 얻는 방법을 모색하고 있습니다.
+私は知的好奇心を持ち続け、生涯学び続けることを目標にしています。|わたしわ ちてきこうきしんお もちつづけ、しょうがい まなびつづけることを もくひょうにしています。|나는 지적 호기심을 계속 가지고 평생 배우는 것을 목표로 합니다.
+私たちは対話を通じて誤解を解き、相互理解を深めることができます。|わたしたちわ たいわお つうじて ごかいお とき、そうごりかいお ふかめることが できます。|우리는 대화를 통해 오해를 풀고 상호 이해를 깊게 할 수 있습니다.
+私たちは文化の違いを学ぶことで、自分の視野を広げることができます。|わたしたちわ ぶんかの ちがいお まなぶことで、じぶんの しやお ひろげることが できます。|우리는 문화 차이를 배움으로써 자기 시야를 넓힐 수 있습니다.
+私は自分の限界を知りながらも、挑戦を続ける姿勢を大切にしています。|わたしわ じぶんの げんかいお しりながらも、ちょうせんお つづける しせいお たいせつにしています。|나는 자기 한계를 알면서도 도전을 계속하는 자세를 소중히 합니다.
+私は過去の失敗を糧として、より慎重に計画を立てるようになりました。|わたしわ かこの しっぱいお かてとして、より しんちょうに けいかくお たてるように なりました。|나는 과거의 실패를 양식으로 삼아 더 신중히 계획을 세우게 되었습니다.
+この課題を解決するには、短期的な対策と長期的な戦略の両方が必要です。|この かだいお かいけつするにわ、たんきてきな たいさくと ちょうきてきな せんりゃくの りょうほうが ひつようです。|이 과제를 해결하려면 단기 대책과 장기 전략 모두가 필요합니다.
+彼女は言葉の選び方一つで相手の受け止め方が変わることを知っています。|かのじょわ ことばの えらびかた ひとつで あいての うけとめかたが かわることを しっています。|그녀는 말 선택 하나로 상대의 받아들이는 방식이 달라짐을 알고 있습니다.
+彼女は歴史を学ぶことで現在の社会をより深く理解できると考えています。|かのじょわ れきしお まなぶことで げんざいの しゃかいお より ふかく りかいできると かんがえています。|그녀는 역사를 배움으로써 현재 사회를 더 깊이 이해할 수 있다고 생각합니다.
+私たちは多様性を受け入れることで、より豊かな社会を築けると信じています。|わたしたちわ たようせいお うけいれることで、より ゆたかな しゃかいお きずけると しんじています。|우리는 다양성을 받아들임으로써 더 풍요로운 사회를 만들 수 있다고 믿습니다.
+この問題の本質を見極めるには、表面的な現象にとらわれないことが重要です。|この もんだいの ほんしつお みきわめるにわ、ひょうめんてきな げんしょうに とらわれないことが じゅうようです。|이 문제의 본질을 가려내려면 표면적인 현상에 사로잡히지 않는 것이 중요합니다.
+彼女は自分の信念を貫きながらも、他者の立場への配慮を欠かしませんでした。|かのじょわ じぶんの しんねんお つらぬきながらも、たしゃの たちばえの はいりょお かかしませんでした。|그녀는 자기 신념을 관철하면서도 다른 사람의 입장에 대한 배려를 빠뜨리지 않았습니다.`;
+const KANJI=KANA_PARSE_KANJI();
+function KANA_PARSE_KANJI(){
+  return KANJI_RAW.trim().split("\n").filter(Boolean).map(line=>{
+    const f=line.split("|");
+    const ex=s=>{const p=(s||"").split(":");return{word:p[0]||"",reading:p[1]||"",meaning:p[2]||""};};
+    return{level:f[0],kanji:f[1],meaning:f[2],radical:f[3],strokes:f[4],
+      on:(f[5]||"").split(",").filter(Boolean),kun:(f[6]||"").split(",").filter(Boolean),
+      onEx:ex(f[7]),kunEx:ex(f[8]),caution:f[9]||""};
+  });
+}
+const VOCAB=VOCAB_RAW.trim().split("\n").filter(Boolean).map(line=>{
+  const f=line.split("|");
+  return{level:f[0],word:f[1],reading:f[2],meaning:f[3],example:f[4],exampleMeaning:f[5]};
+});
+const SENTENCES=SENT_RAW.trim().split("\n").filter(Boolean).map(line=>{
+  const f=line.split("|");
+  return{text:f[0],reading:f[1],meaning:f[2]};
+});
+</script>
+<script>
+"use strict";
+/* ===== Views ===== */
+let currentTab="pron";
+let kanaScript=localStorage.getItem("jpc_kana_script")||"hira";
+let selKana=null,selVowel="あ";
+let kanjiLevel="N5",kanjiQuery="",selKanji=null;
+let vocabLevel="N5",vocabIndex=0,vocabContinuous=localStorage.getItem("jpc_continuous")==="1",vocabAutoPending=false;
+let sentIndex=0,sentContinuous=localStorage.getItem("jpc_continuous")==="1",sentAutoPending=false;
+let trendDays=14;
+function renderChrome(){
+  $("#appTitle").textContent=t("title");$("#appSub").textContent=t("sub");
+  document.querySelectorAll("#langSeg button").forEach(b=>b.classList.toggle("on",b.dataset.lang===lang));
+  const tabs=[["pron","あ",t("tabPron")],["kanji","漢",t("tabKanji")],["vocab","語",t("tabVocab")],["sent","文",t("tabSent")],["records","📈",t("tabRecords")]];
+  $("#tabs").innerHTML=tabs.map(x=>'<button data-tab="'+x[0]+'" class="'+(currentTab===x[0]?"on":"")+'"><span class="ic">'+x[1]+"</span>"+esc(x[2])+"</button>").join("");
+  document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{
+    if(currentTab===b.dataset.tab)return;
+    stopActiveFollow();stopMouth();currentTab=b.dataset.tab;render();window.scrollTo(0,0);
+  });
+}
+function render(){
+  renderChrome();
+  if(currentTab==="pron")renderPron();
+  else if(currentTab==="kanji")renderKanji();
+  else if(currentTab==="vocab")renderVocab();
+  else if(currentTab==="sent")renderSent();
+  else renderRecords();
+}
+function kanaCell(cell){
+  if(!cell)return '<div class="symbtn empty"></div>';
+  const ch=kanaScript==="hira"?cell[0]:cell[1];
+  const sel=selKana&&selKana[0]===cell[0]&&selKana[2]===cell[2];
+  return '<button class="symbtn'+(sel?" sel":"")+'" data-kana="'+esc(cell[0])+'|'+esc(cell[1])+'|'+esc(cell[2])+'">'
+   +'<div class="sym">'+esc(ch)+'</div><div class="nm">'+esc(cell[2])+'</div></button>';
+}
+function kanaFlat(){
+  const out=[];
+  [KANA_ROWS,DAKU_ROWS,YOON_ROWS].forEach(rows=>rows.forEach(r=>r.forEach(k=>{ if(k&&k[0]) out.push(k); })));
+  return out;
+}
+function kanaFlipHTML(sel){
+  const list=kanaFlat(), n=list.length;
+  const k=list.findIndex(x=>x[0]===sel[0]&&x[1]===sel[1]);
+  if(n<2||k<0) return "";
+  return '<div class="pgx" style="display:block"><div class="pgx-bar">'
+   +'<button data-kflip="-1"'+(k<=0?' disabled':'')+'>◀ '+L("이전","Prev")+'</button>'
+   +'<span class="pgx-idx">'+(k+1)+' / '+n+'</span>'
+   +'<button data-kflip="1"'+(k>=n-1?' disabled':'')+'>'+L("다음","Next")+' ▶</button>'
+   +'</div></div>';
+}
+function L(ko,en){ return (typeof lang!=="undefined"&&lang==="en")?en:ko; }
+function kanaGridHTML(rows,cols){
+  return '<div class="kanagrid" style="grid-template-columns:repeat('+cols+',1fr)">'
+   +rows.map(r=>r.map(kanaCell).join("")).join("")+'</div>';
+}
+function pitchCurveSVG(pattern,reading){
+  const mora=Array.from(reading);
+  const w=Math.max(160,mora.length*44),h=74;
+  const pts=pattern.map((p,i)=>[26+i*44,p?18:48]);
+  let path="M"+pts.map(q=>q[0]+","+q[1]).join(" L");
+  let dots=pts.map((q,i)=>'<circle cx="'+q[0]+'" cy="'+q[1]+'" r="5" fill="#3182f6"/>'
+    +'<text x="'+q[0]+'" y="70" font-size="15" font-weight="700" text-anchor="middle" fill="#191f28">'+esc(mora[i]||"")+'</text>').join("");
+  return '<svg viewBox="0 0 '+w+' '+h+'" style="width:100%;max-width:320px;display:block" role="img" aria-label="고저 악센트 곡선">'
+   +'<path d="'+path+'" fill="none" stroke="#3182f6" stroke-width="3" stroke-linejoin="round"/>'+dots+'</svg>';
+}
+function renderPron(){
+  const v=VOWEL_PROFILES[selVowel];
+  let html='<div class="notice">'+esc(t("unofficial"))+'</div>'+goalCardHTML();
+  html+='<div class="card"><h2>50음도 (五十音図)</h2>'
+   +'<div class="muted">글자를 누르면 듣고 따라 말할 수 있어요. 히라가나·가타카나를 바꿔 보세요.</div>'
+   +'<div class="chips"><button class="chip'+(kanaScript==="hira"?" on":"")+'" data-script="hira">히라가나</button>'
+   +'<button class="chip'+(kanaScript==="kata"?" on":"")+'" data-script="kata">가타카나</button></div>'
+   +kanaGridHTML(KANA_ROWS,5)
+   +'<h3>탁음·반탁음 (濁音・半濁音)</h3>'+kanaGridHTML(DAKU_ROWS,5)
+   +'<h3>요음 (拗音)</h3>'+kanaGridHTML(YOON_ROWS,3)
+   +'<div id="kanaDetail"></div></div>';
+  html+='<div class="card"><h2>모음 5개 입모양 (あいうえお)</h2>'
+   +'<div class="muted">일본어 모음은 한국어보다 입을 덜 벌리고 짧고 또렷하게 내요. 특히 う는 입술을 둥글게 오므리지 않는 게 핵심이에요.</div>'
+   +'<div class="chips">'+Object.keys(VOWEL_PROFILES).map(k=>'<button class="chip'+(selVowel===k?" on":"")+'" data-vowel="'+k+'">'+k+' ['+VOWEL_PROFILES[k].romaji+']</button>').join("")+'</div>'
+   +'<div class="bigjp" style="text-align:center">'+esc(v.kana)+' <span style="font-size:20px;color:#3182f6">['+esc(v.romaji)+']</span></div>'
+   +'<div class="muted" style="text-align:center">'+esc(v.note)+'</div>'
+   +'<div id="vowelFollow" style="margin-top:10px">'+followHTML()+'</div></div>'
+   +mouthPanelHTML("mouthPanel");
+  html+='<div class="card"><h2>특수한 소리</h2>';
+  SPECIAL_SOUNDS.forEach((s,i)=>{
+    html+='<h3>'+esc(s[0])+'</h3><div class="muted">'+esc(s[1])+'</div>'
+     +s[2].map((e,j)=>'<div class="exrow"><div><span class="w">'+esc(e[0])+'</span> <span class="rd">'+esc(e[1])+'</span><div class="mean">'+esc(e[2])+'</div></div><div class="sp"></div>'
+       +'<button class="iconbtn" data-sp-listen="'+i+'-'+j+'">🔊</button><button class="iconbtn" data-sp-follow="'+i+'-'+j+'">🎤</button></div>').join("")
+     +'<div id="spFollow'+i+'"></div>';
+  });
+  html+='</div>';
+  html+='<div class="card"><h2>고저 악센트 (피치)</h2>'
+   +'<div class="muted">일본어는 강세가 아니라 높낮이로 뜻이 갈려요. 곡선이 내려가는 지점을 의식해서 들어 보세요.</div>';
+  PITCH_EXAMPLES.forEach((p,i)=>{
+    html+='<div class="exrow"><div><span class="w">'+esc(p[0])+'</span> <span class="rd">'+esc(p[1])+'</span> <span class="badge">'+esc(p[4])+'</span><div class="mean">'+esc(p[2])+'</div>'+pitchCurveSVG(p[3],p[1])+'</div><div class="sp"></div>'
+     +'<button class="iconbtn" data-pitch-listen="'+i+'">🔊</button><button class="iconbtn" data-pitch-follow="'+i+'">🎤</button></div>'
+     +'<div id="pitchFollow'+i+'"></div>';
+  });
+  html+='</div>';
+  $("#view").innerHTML=html;
+  bindGoalCard(render);
+  document.querySelectorAll("[data-script]").forEach(b=>b.onclick=()=>{
+    kanaScript=b.dataset.script;localStorage.setItem("jpc_kana_script",kanaScript);render();
+  });
+  document.querySelectorAll("[data-kana]").forEach(b=>b.onclick=()=>{
+    const p=b.dataset.kana.split("|");selKana=p;render();
+    const d=$("#kanaDetail");if(d)d.scrollIntoView({behavior:"smooth",block:"center"});
+  });
+  document.querySelectorAll("[data-kflip]").forEach(b=>b.onclick=()=>{
+    const list=kanaFlat();let k=list.findIndex(x=>x[0]===selKana[0]&&x[1]===selKana[1]);
+    if(k<0)k=0;const j=Math.max(0,Math.min(list.length-1,k+Number(b.dataset.kflip)));
+    if(j===k)return;selKana=list[j];render();
+    const dd=$("#kanaDetail");if(dd)dd.scrollIntoView({block:"start"});
+  });
+  if(selKana){
+    const ch=kanaScript==="hira"?selKana[0]:selKana[1];
+    const d=$("#kanaDetail");
+    d.innerHTML=kanaFlipHTML(selKana)+'<div style="margin-top:6px;border-top:1px solid #f2f4f6;padding-top:12px">'
+     +'<div class="bigjp" style="text-align:center">'+esc(ch)+' <span style="font-size:20px;color:#3182f6">['+esc(selKana[2])+']</span></div>'
+     +'<div class="muted" style="text-align:center">'+esc(selKana[0])+' · '+esc(selKana[1])+'</div>'
+     +followHTML()+'</div>';
+    bindFollow(d,{speakText:selKana[0],forms:[selKana[0],selKana[1]],bias:selKana[0],
+      kind:"kana",id:selKana[0],label:selKana[0]+" ["+selKana[2]+"]"});
+  }
+  document.querySelectorAll("[data-vowel]").forEach(b=>b.onclick=()=>{selVowel=b.dataset.vowel;stopMouth();render();});
+  bindFollow($("#vowelFollow"),{speakText:v.kana,forms:[v.kana],bias:v.kana,
+    kind:"vowel",id:v.kana,label:v.kana+" ["+v.romaji+"]",profile:v});
+  bindMouthPanel($("#mouthPanel"),v);
+  document.querySelectorAll("[data-sp-listen]").forEach(b=>b.onclick=()=>{
+    const p=b.dataset.spListen.split("-");speak(SPECIAL_SOUNDS[+p[0]][2][+p[1]][1],0.9);
+  });
+  document.querySelectorAll("[data-sp-follow]").forEach(b=>b.onclick=()=>{
+    const p=b.dataset.spFollow.split("-"),e=SPECIAL_SOUNDS[+p[0]][2][+p[1]];
+    const box=$("#spFollow"+p[0]);box.innerHTML=followHTML();
+    bindFollow(box,{speakText:e[1],forms:[e[0],e[1]],bias:e[0],kind:"special",id:e[0],label:e[0]}).startAuto();
+  });
+  document.querySelectorAll("[data-pitch-listen]").forEach(b=>b.onclick=()=>{
+    speak(PITCH_EXAMPLES[+b.dataset.pitchListen][1],0.85);
+  });
+  document.querySelectorAll("[data-pitch-follow]").forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.pitchFollow,p=PITCH_EXAMPLES[i];
+    const box=$("#pitchFollow"+i);box.innerHTML=followHTML();
+    bindFollow(box,{speakText:p[1],forms:[p[0],p[1]],bias:p[0],kind:"pitch",id:p[0],label:p[0]+" "+p[1]}).startAuto();
+  });
+}
+</script>
+<script>
+"use strict";
+/* ===== Kanji view: on'yomi vs kun'yomi ===== */
+function kanjiList(level){return KANJI.filter(k=>k.level===level);}
+function kanjiFlipHTML(k){
+  const list=kanjiList(kanjiLevel), n=list.length;
+  const i=list.findIndex(x=>x.kanji===k.kanji);
+  if(n<2||i<0) return "";
+  return '<div class="pgx" style="display:block"><div class="pgx-bar">'
+   +'<button data-kjflip="-1"'+(i<=0?' disabled':'')+'>◀ '+L("이전","Prev")+'</button>'
+   +'<span class="pgx-idx">'+(i+1)+' / '+n+'</span>'
+   +'<button data-kjflip="1"'+(i>=n-1?' disabled':'')+'>'+L("다음","Next")+' ▶</button>'
+   +'<button class="pgx-tog" id="kjList">📋 '+L("목차","Contents")+'</button>'
+   +'</div></div>';
+}
+function renderKanji(){
+  const levels=["N5","N4","N3","N2","N1"];
+  let html='<div class="notice">'+esc(t("unofficial"))+'</div>';
+  html+='<div class="card"><h2>한자 음·훈 (音読み・訓読み)</h2>'
+   +'<div class="muted">한자 한 글자마다 <b style="color:#1b64da">음독(파랑, 가타카나)</b>과 <b style="color:#b25e09">훈독(주황, 히라가나)</b>을 나눠서 익혀요. '
+   +'보통 두 글자 이상 붙은 한자어(漢語)는 음독, 한자 하나에 오쿠리가나가 붙은 말은 훈독으로 읽는 경우가 많아요.</div>'
+   +'<div class="chips">'+levels.map(l=>'<button class="chip'+(kanjiLevel===l?" on":"")+'" data-klevel="'+l+'">'+l+' ('+kanjiList(l).length+'자)</button>').join("")+'</div>'
+   +'<input class="search" id="kanjiSearch" placeholder="'+esc(t("searchKanji"))+'" value="'+esc(kanjiQuery)+'">'
+   +'<div id="kanjiDetail"></div>'
+   +'<div class="grid" style="margin-top:12px" id="kanjiGrid"></div></div>';
+  $("#view").innerHTML=html;
+  const drawGrid=()=>{
+    const q=kanjiQuery.trim();
+    const list=kanjiList(kanjiLevel).filter(k=>!q||k.kanji===q||k.meaning.indexOf(q)>=0
+      ||k.on.join("").indexOf(q)>=0||k.kun.join("").indexOf(q)>=0
+      ||kataToHira(k.on.join("")).indexOf(kataToHira(q))>=0);
+    $("#kanjiGrid").innerHTML=list.length?list.map(k=>{
+      const best=bestScore("kanji",k.kanji);
+      return '<button class="symbtn'+(selKanji===k.kanji?" sel":"")+'" data-kanji="'+esc(k.kanji)+'">'
+       +'<div class="sym" style="font-size:30px">'+esc(k.kanji)+'</div>'
+       +'<div class="nm">'+esc(k.meaning)+'</div>'
+       +'<div class="nm" style="color:#f59e0b;font-weight:700">'+(best!=null?t("best")+" "+best:"")+'</div></button>';
+    }).join(""):'<div class="muted">검색 결과가 없어요.</div>';
+    document.querySelectorAll("[data-kjflip]").forEach(b=>b.onclick=()=>{
+      const list=kanjiList(kanjiLevel);let k=list.findIndex(x=>x.kanji===selKanji);
+      if(k<0)k=0;const j=Math.max(0,Math.min(list.length-1,k+Number(b.dataset.kjflip)));
+      if(j===k)return;selKanji=list[j].kanji;drawGrid();drawDetail();
+      const dd=$("#kanjiDetail");if(dd)dd.scrollIntoView({block:"start"});
+    });
+    document.querySelectorAll("[data-kanji]").forEach(b=>b.onclick=()=>{
+      selKanji=b.dataset.kanji;drawGrid();drawDetail();
+      const d=$("#kanjiDetail");if(d)d.scrollIntoView({behavior:"smooth",block:"start"});
+    });
+  };
+  const drawDetail=()=>{
+    const box=$("#kanjiDetail");
+    const k=KANJI.find(x=>x.kanji===selKanji);
+    if(!k){box.innerHTML='<div class="muted" style="margin-top:10px">아래에서 한자를 누르면 음독·훈독과 예시 단어가 열려요.</div>';return;}
+    const onChips=k.on.map(r=>'<span class="readchip on">'+esc(r)+'</span>').join("");
+    const kunChips=k.kun.map(r=>'<span class="readchip kun">'+esc(r)+'</span>').join("");
+    box.innerHTML=kanjiFlipHTML(k)+'<div style="margin-top:6px;border-top:1px solid #f2f4f6;padding-top:12px">'
+     +'<div class="bigkanji">'+esc(k.kanji)+'</div>'
+     +'<div style="text-align:center"><span class="badge">'+esc(k.level)+'</span> <b>'+esc(k.meaning)+'</b></div>'
+     +'<div class="kv"><span>'+t("radical")+'</span><b>'+esc(k.radical)+'</b></div>'
+     +'<div class="kv"><span>'+t("strokes")+'</span><b>'+esc(k.strokes)+'획</b></div>'
+     +(k.caution?'<div class="notice" style="margin-top:10px"><b>'+t("caution")+'</b> '+esc(k.caution)+'</div>':'')
+     +'<h3 style="color:#1b64da">'+t("onRead")+'</h3><div>'+onChips+'</div>'
+     +'<div class="exrow"><div><span class="w">'+esc(k.onEx.word)+'</span> <span class="rd">'+esc(k.onEx.reading)+'</span><div class="mean">'+esc(k.onEx.meaning)+'</div></div><div class="sp"></div>'
+     +'<button class="iconbtn" id="onListen">🔊</button><button class="iconbtn" id="onFollowBtn">🎤</button></div>'
+     +'<div id="onFollow"></div>'
+     +'<h3 style="color:#b25e09">'+t("kunRead")+'</h3><div>'+kunChips+'</div>'
+     +'<div class="muted small">훈독 표기의 점(.) 뒤가 오쿠리가나예요. 예: た.べる → 食べる</div>'
+     +'<div class="exrow"><div><span class="w">'+esc(k.kunEx.word)+'</span> <span class="rd">'+esc(k.kunEx.reading)+'</span><div class="mean">'+esc(k.kunEx.meaning)+'</div></div><div class="sp"></div>'
+     +'<button class="iconbtn" id="kunListen">🔊</button><button class="iconbtn" id="kunFollowBtn">🎤</button></div>'
+     +'<div id="kunFollow"></div>'
+     +'</div>';
+    $("#onListen").onclick=()=>speak(k.onEx.reading,0.9);
+    $("#kunListen").onclick=()=>speak(k.kunEx.reading,0.9);
+    $("#onFollowBtn").onclick=()=>{
+      const b=$("#onFollow");b.innerHTML=followHTML();
+      bindFollow(b,{speakText:k.onEx.reading,forms:[k.onEx.word,k.onEx.reading],bias:k.onEx.word,
+        kind:"kanji",id:k.kanji,label:k.kanji+" 음독 "+k.onEx.word}).startAuto();
+    };
+    $("#kunFollowBtn").onclick=()=>{
+      const b=$("#kunFollow");b.innerHTML=followHTML();
+      bindFollow(b,{speakText:k.kunEx.reading,forms:[k.kunEx.word,k.kunEx.reading],bias:k.kunEx.word,
+        kind:"kanji",id:k.kanji,label:k.kanji+" 훈독 "+k.kunEx.word}).startAuto();
+    };
+  };
+  document.querySelectorAll("[data-klevel]").forEach(b=>b.onclick=()=>{
+    kanjiLevel=b.dataset.klevel;render();
+  });
+  const search=$("#kanjiSearch");
+  search.oninput=()=>{kanjiQuery=search.value;drawGrid();};
+  drawGrid();drawDetail();
+}
+/* ===== Vocab / sentence practice ===== */
+function practiceCardHTML(itemHTML,idx,total,best,continuous){
+  return '<div class="card">'+itemHTML
+   +'<div class="muted" style="margin-top:8px">'+(idx+1)+' / '+total
+   +(best!=null?' · <span class="badge best">'+t("best")+' '+best+'</span>':' · '+t("notTried"))+'</div>'
+   +'<div class="progress" style="margin-top:6px"><i style="width:'+Math.round(100*(idx+1)/total)+'%"></i></div>'
+   +'<div id="practiceFollow" style="margin-top:6px">'+followHTML()+'</div>'
+   +'<div class="switchrow"><div><b style="font-size:14px">'+t("continuous")+'</b><div class="small">'+t("continuousDesc")+'</div></div>'
+   +'<button class="chip'+(continuous?" on":"")+'" id="contToggle">'+(continuous?"ON":"OFF")+'</button></div>'
+   +'<div class="btnrow"><button class="btn" id="prevItem">'+t("prev")+'</button><button class="btn" id="nextItem">'+t("next")+'</button></div>'
+   +'</div>';
+}
+function vocabItemHTML(v){
+  return '<div style="text-align:center"><span class="badge">'+esc(v.level)+'</span>'
+   +'<div class="bigjp"><ruby>'+esc(v.word)+'<rt>'+esc(v.reading)+'</rt></ruby></div>'
+   +'<div class="muted" style="font-size:16px">'+esc(v.meaning)+'</div>'
+   +'<div style="margin-top:12px;background:#fff;border:1px solid #f2f4f6;border-radius:14px;padding:12px;text-align:left">'
+   +'<div style="font-size:17px;font-weight:700">'+esc(v.example)+'</div>'
+   +'<div class="muted">'+esc(v.exampleMeaning)+'</div>'
+   +'<div class="btnrow"><button class="btn" id="exListen">🔊 '+L("예문 듣기","Listen")+'</button></div></div></div>';
+}
+function practiceBoxHTML(best,continuous){
+  return '<div id="practiceFollow" style="margin-top:6px">'+followHTML()+'</div>'
+   +'<div class="switchrow"><div><b style="font-size:14px">'+t("continuous")+'</b><div class="small">'+t("continuousDesc")+'</div></div>'
+   +'<button class="chip'+(continuous?" on":"")+'" id="contToggle">'+(continuous?"ON":"OFF")+'</button></div>';
+}
+function renderVocab(){
+  const levels=["N5","N4","N3","N2","N1"];
+  const list=VOCAB.filter(v=>v.level===vocabLevel);
+  if(!list.length) return;
+  let html='<div class="notice">'+esc(t("unofficial"))+'</div>'+goalCardHTML();
+  html+='<div class="chips">'+levels.map(l=>'<button class="chip'+(vocabLevel===l?" on":"")+'" data-vlevel="'+l+'">'+l+'</button>').join("")+'</div>';
+  html+='<div id="pgx-vocab"></div>';
+  $("#view").innerHTML=html;
+  bindGoalCard(render);
+  PGX.mount("#pgx-vocab","jpc-vocab",{
+    count:list.length, unit:L("개",""),
+    indexTitle:"📚 "+t("tabVocab")+L(" 목차"," contents"),
+    title:i=>esc(list[i].word)+' <span style="opacity:.55">'+esc(list[i].reading)+'</span>',
+    sub:i=>esc(list[i].meaning),
+    item:i=>'<div class="card">'+vocabItemHTML(list[i])
+      +(bestScore("vocab",list[i].level+":"+list[i].word)!=null?'<div class="muted" style="margin-top:6px"><span class="badge best">'+t("best")+' '+bestScore("vocab",list[i].level+":"+list[i].word)+'</span></div>':"")
+      +practiceBoxHTML(vocabContinuous)+'</div>',
+    after:host=>bindVocabPage(host,list),
+    onNav:i=>{vocabIndex=i;}
+  });
+  document.querySelectorAll("[data-vlevel]").forEach(b=>b.onclick=()=>{
+    vocabLevel=b.dataset.vlevel;vocabIndex=0;stopActiveFollow();PGX.state("jpc-vocab").i=0;PGX.mode("jpc-vocab","index");render();
+  });
+}
+function bindVocabPage(host,list){
+  const st=PGX.state("jpc-vocab");
+  const i=Math.min(st.i,list.length-1), v=list[i];
+  vocabIndex=i;
+  if(activeFollow){activeFollow.stop();activeFollow=null;}
+  const ex=host.querySelector("#exListen"); if(ex) ex.onclick=()=>speak(v.example,0.9);
+  const ct=host.querySelector("#contToggle");
+  if(ct) ct.onclick=()=>{vocabContinuous=!vocabContinuous;localStorage.setItem("jpc_continuous",vocabContinuous?"1":"0");render();};
+  const box=host.querySelector("#practiceFollow"); if(!box) return;
+  const ctl=bindFollow(box,{speakText:v.reading,forms:[v.word,v.reading],bias:v.word,
+    kind:"vocab",id:v.level+":"+v.word,label:v.word+" "+v.reading,
+    onScored:()=>{
+      if(vocabContinuous&&PGX.state("jpc-vocab").i<list.length-1){
+        vocabAutoPending=true;
+        setTimeout(()=>{if(currentTab==="vocab"&&vocabAutoPending){vocabAutoPending=false;PGX.go("jpc-vocab",1);}},1600);
+      }
+    }});
+  if(vocabAutoPending){vocabAutoPending=false;setTimeout(()=>ctl.startAuto(),350);}
+}
+function renderSent(){
+  if(!SENTENCES.length) return;
+  $("#view").innerHTML=goalCardHTML()+'<div id="pgx-sent"></div>';
+  bindGoalCard(render);
+  PGX.mount("#pgx-sent","jpc-sent",{
+    count:SENTENCES.length, unit:L("개",""),
+    indexTitle:"💬 "+t("tabSent")+L(" 목차"," contents"),
+    title:i=>esc(SENTENCES[i].text),
+    sub:i=>esc(SENTENCES[i].meaning),
+    item:i=>{
+      const s=SENTENCES[i];
+      return '<div class="card"><div><div class="target">'+esc(s.text)+'</div>'
+       +'<div class="muted" style="margin-top:6px">'+esc(s.reading)+'</div>'
+       +'<div class="muted" style="font-size:15px;margin-top:4px">'+esc(s.meaning)+'</div></div>'
+       +(bestScore("sentence",s.text)!=null?'<div class="muted" style="margin-top:6px"><span class="badge best">'+t("best")+' '+bestScore("sentence",s.text)+'</span></div>':"")
+       +practiceBoxHTML(sentContinuous)+'</div>';
+    },
+    after:host=>bindSentPage(host),
+    onNav:i=>{sentIndex=i;}
+  });
+}
+function bindSentPage(host){
+  const st=PGX.state("jpc-sent");
+  const i=Math.min(st.i,SENTENCES.length-1), s=SENTENCES[i];
+  sentIndex=i;
+  if(activeFollow){activeFollow.stop();activeFollow=null;}
+  const ct=host.querySelector("#contToggle");
+  if(ct) ct.onclick=()=>{sentContinuous=!sentContinuous;localStorage.setItem("jpc_continuous",sentContinuous?"1":"0");render();};
+  const box=host.querySelector("#practiceFollow"); if(!box) return;
+  const ctl=bindFollow(box,{speakText:s.text,forms:[s.text,s.reading],bias:s.text,
+    kind:"sentence",id:s.text,label:s.text,
+    onScored:()=>{
+      if(sentContinuous&&PGX.state("jpc-sent").i<SENTENCES.length-1){
+        sentAutoPending=true;
+        setTimeout(()=>{if(currentTab==="sent"&&sentAutoPending){sentAutoPending=false;PGX.go("jpc-sent",1);}},1600);
+      }
+    }});
+  if(sentAutoPending){sentAutoPending=false;setTimeout(()=>ctl.startAuto(),350);}
+}
+/* ===== Records: trend graph, level progress, weak items ===== */
+function trendSeries(days){
+  const r=loadRecords(),daily=r.daily||{},out=[];
+  for(let i=days-1;i>=0;i--){
+    const d=addDays(new Date(),-i),key=dateKey(d),rec=daily[key];
+    out.push({key,label:(d.getMonth()+1)+"/"+d.getDate(),
+      count:rec?rec.count:0,avg:rec&&rec.count?Math.round(rec.sum/rec.count):null});
+  }
+  return out;
+}
+function trendGraphHTML(){
+  const data=trendSeries(trendDays);
+  const W=640,H=220,padL=34,padR=10,padT=14,padB=30;
+  const iw=W-padL-padR,ih=H-padT-padB;
+  const maxCount=Math.max(5,...data.map(d=>d.count));
+  const x=i=>padL+iw*(data.length===1?0.5:i/(data.length-1));
+  const yScore=v=>padT+ih*(1-v/100);
+  const barW=Math.max(4,iw/data.length*0.55);
+  let bars="",labels="";
+  data.forEach((d,i)=>{
+    const bh=ih*d.count/maxCount;
+    bars+='<rect x="'+(x(i)-barW/2)+'" y="'+(padT+ih-bh)+'" width="'+barW+'" height="'+bh+'" rx="3" fill="#cfe4ff"/>';
+    if(i%Math.ceil(data.length/7)===0||i===data.length-1)
+      labels+='<text x="'+x(i)+'" y="'+(H-8)+'" font-size="11" text-anchor="middle" fill="#8b95a1">'+d.label+'</text>';
+  });
+  const pts=data.map((d,i)=>d.avg==null?null:[x(i),yScore(d.avg)]).filter(Boolean);
+  const line=pts.length>1?'<path d="M'+pts.map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join(" L")+'" fill="none" stroke="#3182f6" stroke-width="3" stroke-linejoin="round"/>':"";
+  const dots=pts.map(p=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="4" fill="#3182f6"/>').join("");
+  const grid=[0,50,100].map(v=>'<line x1="'+padL+'" x2="'+(W-padR)+'" y1="'+yScore(v)+'" y2="'+yScore(v)+'" stroke="#eef1f4"/>'
+    +'<text x="'+(padL-5)+'" y="'+(yScore(v)+4)+'" font-size="11" text-anchor="end" fill="#8b95a1">'+v+'</text>').join("");
+  const hasData=data.some(d=>d.count>0);
+  return '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">'
+   +'<h2 style="margin:0">📈 '+t("trend")+'</h2>'
+   +'<div class="seg"><button data-trend="14" class="'+(trendDays===14?"on":"")+'">'+t("trend14")+'</button>'
+   +'<button data-trend="30" class="'+(trendDays===30?"on":"")+'">'+t("trend30")+'</button></div></div>'
+   +'<div class="small" style="margin-top:6px"><span style="color:#3182f6;font-weight:800">—</span> 일별 평균 점수 &nbsp;<span style="color:#9fc6ff;font-weight:800">■</span> 연습 개수</div>'
+   +(hasData?'<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;display:block;margin-top:8px" role="img" aria-label="추이 그래프">'+grid+bars+line+dots+labels+'</svg>'
+     :'<div class="muted" style="margin-top:10px">'+t("noRecords")+'</div>')
+   +'</div>';
+}
+function levelProgressHTML(){
+  const r=loadRecords(),best=r.best||{};
+  const tried=(kind,ids)=>ids.filter(id=>best[kind+":"+id]!=null).length;
+  const rows=[];
+  ["N5","N4","N3","N2","N1"].forEach(l=>{
+    const ids=kanjiList(l).map(k=>k.kanji);
+    rows.push(["한자 "+l,tried("kanji",ids),ids.length]);
+  });
+  ["N5","N4","N3","N2","N1"].forEach(l=>{
+    const ids=VOCAB.filter(v=>v.level===l).map(v=>l+":"+v.word);
+    rows.push(["단어 "+l,tried("vocab",ids),ids.length]);
+  });
+  rows.push(["문장",tried("sentence",SENTENCES.map(s=>s.text)),SENTENCES.length]);
+  return '<div class="card"><h2>'+t("levelProgress")+'</h2>'
+   +rows.map(row=>{
+     const pct=row[2]?Math.round(100*row[1]/row[2]):0;
+     return '<div style="margin-top:10px"><div style="display:flex;justify-content:space-between;font-size:13px">'
+      +'<b>'+esc(row[0])+'</b><span class="muted">'+row[1]+" / "+row[2]+" ("+pct+'%)</span></div>'
+      +'<div class="progress" style="margin-top:4px"><i style="width:'+pct+'%"></i></div></div>';
+   }).join("")+'</div>';
+}
+function renderRecords(){
+  const r=loadRecords();
+  const total=r.total||0,avg=total?Math.round((r.scoreSum||0)/total):0;
+  const items=Object.values(r.items||{}).filter(i=>i.count>=1)
+    .map(i=>({label:i.label,count:i.count,avg:Math.round(i.sum/i.count)}))
+    .sort((a,b)=>a.avg-b.avg).slice(0,10);
+  let html=goalCardHTML();
+  html+='<div class="card"><h2>'+t("records")+'</h2>'
+   +'<div style="display:flex;gap:22px;flex-wrap:wrap">'
+   +'<div><div class="small">'+t("practiceCount")+'</div><div class="score">'+total+'<span style="font-size:16px;color:#6b7684">'+t("times")+'</span></div></div>'
+   +'<div><div class="small">'+t("avgScore")+'</div><div class="score">'+(total?avg:"—")+'</div></div></div>'
+   +(total?'':'<div class="muted" style="margin-top:8px">'+t("noRecords")+'</div>')
+   +'</div>';
+  html+=trendGraphHTML();
+  html+=levelProgressHTML();
+  html+='<div class="card"><h2>'+t("weak")+'</h2>'
+   +(items.length?items.map(i=>'<div class="kv"><span>'+esc(i.label)+' <span class="small">('+i.count+t("times")+')</span></span><b>'+i.avg+'</b></div>').join("")
+     :'<div class="muted">'+t("noRecords")+'</div>')
+   +'<div class="btnrow"><button class="btn" id="resetBtn">'+t("reset")+'</button></div>'
+   +'<div class="small" style="margin-top:10px">'+esc(t("unofficial"))+'</div></div>';
+  $("#view").innerHTML=html;
+  bindGoalCard(render);
+  document.querySelectorAll("[data-trend]").forEach(b=>b.onclick=()=>{trendDays=+b.dataset.trend;render();});
+  $("#resetBtn").onclick=()=>{
+    if(confirm(t("resetConfirm"))){localStorage.removeItem("jpc_records");render();}
+  };
+}
+/* ===== Init ===== */
+document.querySelectorAll("#langSeg button").forEach(b=>b.onclick=()=>{
+  lang=b.dataset.lang;localStorage.setItem("jpc_lang",lang);stopActiveFollow();stopMouth();render();
+});
+render();
+</script>
+</body>
+</html>

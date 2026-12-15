@@ -1,0 +1,1349 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="중국어 발음">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#b44648">
+<link rel="apple-touch-icon" sizes="512x512" href="icon-512.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>중국어 발음 코치</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,"Noto Sans KR","Noto Sans SC",sans-serif;background:#fff;color:#191f28;padding-bottom:86px}
+header{position:sticky;top:0;background:rgba(255,255,255,.97);z-index:10;padding:14px 16px 10px;border-bottom:1px solid #f2f4f6}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1{font-size:20px;margin:0;font-weight:800}.sub{color:#8b95a1;font-size:12px;margin-top:2px}
+.logo{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:10px;background:#d73031;color:#fff;font-weight:900;margin-right:8px;vertical-align:-9px}
+.seg{display:flex;background:#f2f4f6;border-radius:10px;padding:3px}.seg button{border:0;background:transparent;padding:6px 10px;border-radius:8px;font-size:13px;font-weight:700;color:#6b7684;cursor:pointer}.seg button.on{background:#fff;color:#3182f6;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+main{padding:14px 16px;max-width:780px;margin:0 auto}.card{background:#f9fafb;border:1px solid #f2f4f6;border-radius:18px;padding:16px;margin-bottom:12px}.card h2{font-size:16px;margin:0 0 8px}.card h3{font-size:14px;margin:14px 0 6px}
+.muted{color:#6b7684;font-size:13px;line-height:1.55}.small{font-size:12px;color:#8b95a1;line-height:1.5}
+.btn{border:0;border-radius:12px;padding:11px 14px;font-size:14px;font-weight:700;cursor:pointer;background:#f2f4f6;color:#333d4b}.btn.primary{background:#3182f6;color:#fff}.btn.red{background:#d73031;color:#fff}.btn.danger{background:#f04452;color:#fff}.btn:active{transform:scale(.98)}.btn:disabled{opacity:.45}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.btnrow .btn{flex:1;min-width:104px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}.symbtn{background:#fff;border:1px solid #e5e8eb;border-radius:14px;padding:11px 4px;text-align:center;cursor:pointer}.symbtn.on{border-color:#3182f6;background:#e8f3ff}.symbtn .sym{font-size:21px;font-weight:800;color:#3182f6}.symbtn .nm{font-size:11px;color:#6b7684;margin-top:3px;line-height:1.3}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.chip{border:1px solid #e5e8eb;background:#fff;border-radius:999px;padding:7px 13px;font-size:13px;font-weight:700;color:#6b7684;cursor:pointer}.chip.on{background:#3182f6;border-color:#3182f6;color:#fff}
+.big{font-size:46px;font-weight:900;line-height:1.15}.pinyin{font-size:22px;color:#3182f6;font-weight:800}.target{font-size:30px;font-weight:900;line-height:1.35;word-break:break-word}.target .bad{color:#f04452;text-decoration:underline wavy #f04452 2px}.target .good{color:#03b26c}.target .partial{color:#f59e0b;text-decoration:underline dotted #f59e0b 2px}
+.score{font-size:40px;font-weight:900;color:#3182f6}.progress{height:10px;background:#e5e8eb;border-radius:999px;overflow:hidden}.progress>i{display:block;height:100%;background:#3182f6;border-radius:999px}
+.notice{background:#fff8e6;border:1px solid #ffe4a3;color:#7a5b00;border-radius:14px;padding:11px 13px;font-size:12.5px;line-height:1.55;margin-bottom:12px}.rec-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#f04452;margin-right:6px;animation:blink 1s infinite}@keyframes blink{50%{opacity:.25}}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #e5e8eb;display:flex;z-index:20;padding-bottom:env(safe-area-inset-bottom)}nav.tabs button{flex:1;border:0;background:none;padding:9px 2px 8px;font-size:11px;font-weight:700;color:#8b95a1;cursor:pointer}nav.tabs button .ic{display:block;font-size:20px;margin-bottom:2px}nav.tabs button.on{color:#3182f6}
+.listitem{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #f2f4f6;border-radius:14px;padding:12px;margin-top:8px;cursor:pointer;text-align:left;width:100%}.listitem.on{border-color:#3182f6;background:#f4f9ff}.listitem .t{font-weight:900;font-size:19px}.badge{display:inline-block;background:#e8f3ff;color:#3182f6;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:800}.badge.best{background:#e6f7ef;color:#03b26c}.badge.red{background:#ffeef0;color:#d73031}
+audio{width:100%;margin-top:10px}.kv{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #f2f4f6;font-size:14px}.kv b{color:#3182f6}.hidden{display:none!important}
+.search{width:100%;padding:12px 14px;border:1px solid #e5e8eb;border-radius:14px;font-size:15px;background:#fff}.toneGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:9px}.toneBtn{background:#fff;border:2px solid #e5e8eb;border-radius:16px;padding:12px;cursor:pointer;text-align:left}.toneBtn.on{border-color:#3182f6;background:#f4f9ff}.toneBtn .han{font-size:30px;font-weight:900}.toneBtn .py{color:#3182f6;font-weight:800}
+.switch{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:#4e5968}.switch input{width:20px;height:20px;accent-color:#3182f6}
+.example{background:#fff;border:1px solid #f2f4f6;border-radius:14px;padding:12px;margin-top:10px}.example .zh{font-size:19px;font-weight:800;line-height:1.45}
+@media(max-width:520px){.target{font-size:26px}.big{font-size:40px}}
+</style>
+<style id="pgx-css">
+.pgx-root,.pgx{font-size:13px;color:var(--ink,var(--pgx-ink,#191919))}
+.pgx{min-width:0;max-width:100%;overflow-x:clip}
+.pgx{--pgx-line:var(--line,#e4e4e6);--pgx-ink:var(--ink,#191919);--pgx-sub:var(--sub,var(--ink2,#8a8a8e));--pgx-acc:var(--accent,var(--blue,#3182f6));--pgx-bg:var(--card,var(--bg2,#fff));--pgx-sunk:var(--sunk,var(--chip,var(--line2,#f5f6f8)))}
+.pgx-bar{display:flex;align-items:center;justify-content:center;gap:4px;height:30px;margin:3px 0 5px;font-size:11px;line-height:1;white-space:nowrap}
+.pgx-bar button{display:inline-flex;align-items:center;justify-content:center;height:25px;min-width:25px;padding:0 7px;border:1px solid var(--pgx-line);border-radius:7px;background:var(--pgx-bg);color:var(--pgx-ink);font-size:11px;font-weight:600;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pgx-bar button:active{transform:scale(.96)}
+.pgx-bar button[disabled]{opacity:.3}
+.pgx-bar .pgx-idx{color:var(--pgx-acc);border-color:transparent;background:transparent;padding:0 3px;font-weight:800;letter-spacing:.01em;font-variant-numeric:tabular-nums}
+.pgx-bar .pgx-tog{color:var(--pgx-sub);background:transparent;font-weight:600}
+.pgx-ihead{display:flex;align-items:baseline;gap:7px;font-size:12px;font-weight:800;padding:2px 2px 5px;color:var(--pgx-ink)}
+.pgx-ihead span{font-weight:500;font-size:10.5px;color:var(--pgx-sub)}
+.pgx-grp{font-size:10.5px;font-weight:800;letter-spacing:.05em;color:var(--pgx-acc);padding:9px 2px 3px;border-top:1px solid var(--pgx-line);margin-top:5px}
+.pgx-grp:first-child{border-top:0;margin-top:0;padding-top:2px}
+.pgx-row{display:flex;align-items:center;gap:7px;width:100%;text-align:left;padding:8px 6px;border:0;border-bottom:1px solid var(--pgx-line);background:transparent;color:var(--pgx-ink);font:inherit;font-size:12.5px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pgx-row:active{background:var(--pgx-sunk)}
+.pgx-row.on{background:var(--pgx-sunk)}
+.pgx-no{flex:none;min-width:20px;font-size:10px;font-variant-numeric:tabular-nums;color:var(--pgx-sub);font-weight:700;text-align:right}
+.pgx-t{flex:1;min-width:0;font-weight:600;line-height:1.32;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pgx-s{flex:none;font-size:10px;color:var(--pgx-sub);font-weight:600;max-width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pgx-ar{flex:none;color:var(--pgx-sub);font-size:12px}
+.pgx-empty{padding:26px 12px;text-align:center;color:var(--pgx-sub);font-size:12.5px}
+@media(min-width:600px){.pgx-rows{display:grid;grid-template-columns:1fr 1fr;column-gap:16px}.pgx-grp{grid-column:1/-1}}
+</style>
+<script>
+/*PGX1 — 목차 + 한 장씩 보기 공통 부품: 화면마다 "목차(index) → 한 장(card) / 전체 보기(all)" */
+var PGX=(function(){
+  "use strict";
+  var SPECS={},HOSTS={},ST={};
+  function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+  function state(k){ if(!ST[k]) ST[k]={i:0,mode:"index"}; return ST[k]; }
+  function cnt(k){ var s=SPECS[k]; return s?Math.max(0,s.count|0):0; }
+
+  function bar(k){
+    var s=state(k),n=cnt(k),atEnd=s.i>=n-1,atStart=s.i<=0;
+    return '<div class="pgx-bar">'
+      +'<button data-pgx="prev" title="이전 장" aria-label="이전"'+(atStart?' disabled':'')+'>◀ 이전</button>'
+      +'<button class="pgx-idx" data-pgx="index" title="목차 보기" aria-label="목차">'+Math.min(s.i+1,n)+' / '+n+'</button>'
+      +'<button data-pgx="next" title="다음 장" aria-label="다음"'+(atEnd?' disabled':'')+'>다음 ▶</button>'
+      +'<button class="pgx-tog" data-pgx="index" title="목차">📋 목차</button>'
+      +'<button class="pgx-tog" data-pgx="all">'+(s.mode==="all"?"한 장씩":"전체 보기")+'</button>'
+      +'</div>';
+  }
+  function indexHTML(k){
+    var sp=SPECS[k],s=state(k),n=cnt(k),out=[],last=null,i,g;
+    out.push('<div class="pgx-ihead">'+(sp.indexTitle||("전체 "+n+(sp.unit||"장")))+'<span>누르면 한 장씩 볼 수 있어요</span></div><div class="pgx-rows">');
+    for(i=0;i<n;i++){
+      g=sp.group?sp.group(i):null;
+      if(g&&g!==last){ out.push('<div class="pgx-grp">'+esc(g)+'</div>'); last=g; }
+      out.push('<button class="pgx-row'+(s.opened===i?" on":"")+'" data-pgx="open" data-i="'+i+'">'
+        +'<span class="pgx-no">'+(i+1)+'</span>'
+        +'<span class="pgx-t">'+(sp.title?sp.title(i):("항목 "+(i+1)))+'</span>'
+        +((sp.sub&&sp.sub(i))?'<span class="pgx-s">'+sp.sub(i)+'</span>':'')
+        +'<span class="pgx-ar">›</span></button>');
+    }
+    out.push('</div>');
+    return out.join('');
+  }
+  function allHTML(k){
+    var sp=SPECS[k],n=cnt(k),out=[],i;
+    if(sp.all) return sp.all();
+    for(i=0;i<n;i++) out.push(sp.item(i));
+    return out.join("");
+  }
+  function render(k){
+    var sp=SPECS[k],host=HOSTS[k],s=state(k),n=cnt(k);
+    if(!sp||!host) return;
+    if(n<=0){ host.innerHTML='<div class="pgx"><div class="pgx-empty">'+(sp.empty||"항목이 없습니다")+'</div></div>'; if(sp.after){try{sp.after(host);}catch(e){}} return; }
+    if(s.i>n-1) s.i=n-1; if(s.i<0) s.i=0;
+    if(s.mode==="index") host.innerHTML='<div class="pgx pgx-index">'+indexHTML(k)+'</div>';
+    else if(s.mode==="all") host.innerHTML='<div class="pgx">'+bar(k)+'<div class="pgx-body pgx-allbody">'+allHTML(k)+'</div></div>';
+    else host.innerHTML='<div class="pgx">'+bar(k)+'<div class="pgx-body" data-pgx-swipe>'+sp.item(s.i)+'</div>'+bar(k)+'</div>';
+    host.setAttribute("data-pgx-host",k);
+    if(sp.after){ try{ sp.after(host); }catch(e){ if(window.console) console.warn("pgx after:",e&&e.message); } }
+  }
+  function toTop(k){
+    var host=HOSTS[k]; if(!host) return;
+    try{
+      var r=host.getBoundingClientRect();
+      if(r.top<0||r.top>window.innerHeight*0.5) window.scrollBy(0,r.top-6);
+    }catch(e){}
+  }
+  function go(k,d){ var s=state(k); if(s.mode!=="card") s.mode="card"; s.opened=s.i; s.i=Math.max(0,Math.min(cnt(k)-1,s.i+d)); SPECS[k].onNav&&SPECS[k].onNav(s.i); render(k); toTop(k); }
+  function open(k,i){ var s=state(k); s.mode="card"; s.i=i; s.opened=i; SPECS[k].onNav&&SPECS[k].onNav(i); render(k); toTop(k); }
+  function mode(k,m){ var s=state(k); s.mode=m; SPECS[k].onChange&&SPECS[k].onChange(m); render(k); toTop(k); }
+
+  document.addEventListener("click",function(e){
+    var el=e.target.closest?e.target.closest("[data-pgx]"):null; if(!el) return;
+    var host=el.closest("[data-pgx-host]"); if(!host) return;
+    var k=host.getAttribute("data-pgx-host"), a=el.getAttribute("data-pgx");
+    if(a==="prev"){ go(k,-1); e.preventDefault(); }
+    else if(a==="next"){ go(k,1); e.preventDefault(); }
+    else if(a==="index"){ mode(k,"index"); e.preventDefault(); }
+    else if(a==="all"){ mode(k,state(k).mode==="all"?"card":"all"); e.preventDefault(); }
+    else if(a==="open"){ var ii=parseInt(el.getAttribute("data-i"),10)||0; if(SPECS[k].onOpen){ state(k).opened=ii; SPECS[k].onOpen(ii); render(k); } else open(k,ii); e.preventDefault(); }
+  },false);
+  document.addEventListener("keydown",function(e){
+    if(e.key!=="ArrowLeft"&&e.key!=="ArrowRight") return;
+    var k=null,i; for(i in ST){ if(ST[i].mode==="card"){ k=i; break; } }
+    if(!k) return; go(k,e.key==="ArrowLeft"?-1:1); e.preventDefault();
+  },false);
+  (function(){
+    var sx=0,sy=0,st=0,tgt=null;
+    document.addEventListener("touchstart",function(e){
+      if(!e.touches||e.touches.length!==1) return;
+      tgt=e.target.closest?e.target.closest("[data-pgx-swipe]"):null; if(!tgt) return;
+      sx=e.touches[0].clientX; sy=e.touches[0].clientY; st=Date.now();
+    },{passive:true});
+    document.addEventListener("touchend",function(e){
+      if(!tgt||!e.changedTouches||!e.changedTouches.length) return;
+      var dx=e.changedTouches[0].clientX-sx, dy=e.changedTouches[0].clientY-sy, dt=Date.now()-st;
+      var host=tgt.closest("[data-pgx-host]");
+      if(dt<800&&Math.abs(dx)>56&&Math.abs(dx)>Math.abs(dy)*1.6&&host){
+        go(host.getAttribute("data-pgx-host"),dx<0?1:-1);
+      }
+      tgt=null;
+    },{passive:true});
+  })();
+
+  return {
+    mount:function(host,key,spec){
+      var el=(typeof host==="string")?document.querySelector(host):host;
+      if(!el) return null;
+      HOSTS[key]=el; SPECS[key]=spec||{count:0};
+      var s=state(key);
+      if(spec.reset){ s.i=0; s.mode=spec.mode||"index"; s.opened=null; }
+      else if(spec.mode&&!s._init){ s.mode=spec.mode; }
+      s._init=1;
+      if(s.i>Math.max(0,(spec.count|0)-1)) s.i=Math.max(0,(spec.count|0)-1);
+      render(key);
+      return el;
+    },
+    state:function(k){ return state(k); },
+    go:go, open:open, mode:function(k,m){ mode(k,m); }, refresh:function(k){ render(k); },
+    esc:esc
+  };
+})();
+</script>
+</head>
+<body>
+<header>
+  <div class="hrow">
+    <div><h1><span class="logo">中</span><span id="appTitle">중국어 발음 코치</span></h1><div class="sub" id="appSub"></div></div>
+    <div class="seg" id="langSeg"><button data-lang="ko">한국어</button><button data-lang="en">EN</button></div>
+  </div>
+  <div class="hrow" style="margin-top:10px"><div class="small" id="goalMini"></div><span class="badge red" id="unofficialBadge"></span></div>
+</header>
+<main id="view"></main>
+<nav class="tabs" id="tabs"></nav>
+<script>
+"use strict";
+const I18N={
+ko:{title:"중국어 발음 코치",sub:"성모·운모·성조부터 HSK 수준별 단어와 문장까지",unofficial:"비공식 학습 앱",tabPron:"발음",tabWords:"한자·단어장",tabSent:"문장 연습",tabRecords:"내 기록",initials:"성모 (자음)",finals:"운모 (모음)",tones:"성조 연습",toneDesc:"같은 ma라도 성조가 다르면 뜻이 달라져요. 곡선을 보고 듣고 바로 따라해 보세요.",difficult:"한국인이 어려워하는 발음",listen:"🔊 듣기",slow:"🐢 느리게",follow:"🎤 따라 말하기",listenRepeat:"🔊▶🎤 듣고 바로 따라하기",stop:"⏹ 멈추기",recordOnly:"🎙 녹음만 하기",modelPlaying:"🔊 모범 발음 듣는 중… 끝나면 바로 따라 말하세요",sayNow:"🎤 지금 따라 말하세요",listening:"듣는 중… 말해 보세요",retrySay:"한 번 더 말해 주세요",stopped:"멈췄어요.",recognized:"인식 결과",score:"점수",best:"최고",notTried:"아직 안 함",meaning:"뜻",example:"예문",continuous:"연속 모드",continuousDesc:"평가 뒤 다음 항목을 자동으로 듣고 따라해요",search:"한자·병음·뜻 검색",level:"수준",next:"다음 →",prev:"← 이전",goal:"오늘의 목표",streak:"연속 달성",days:"일",goalDone:"오늘 목표 달성!",dailyGoal:"하루 목표",save:"저장",records:"내 기록",practiceCount:"연습 횟수",avgScore:"평균 점수",trend:"변화 추이",weak:"약한 성조·발음",progress:"수준별 진행률",reset:"기록 초기화",resetConfirm:"기록을 모두 지울까요?",noRecords:"아직 기록이 없어요. 따라 말하기 평가를 해 보세요.",evalNote:"점수는 기기 음성인식(보통 Google 서비스, 인터넷 필요할 수 있음)이 알아들은 한자와 목표를 비교한 추정치예요. 성조만 틀린 경우도 인식 결과가 달라질 수 있지만 실제 정확도와 다를 수 있어요.",sttNone:"이 환경에서는 음성인식을 쓸 수 없어요. 녹음해서 모범 발음과 번갈아 들으며 스스로 점검해 보세요.",errPerm:"마이크 권한이 필요해요. 권한을 허용한 뒤 다시 눌러 주세요.",errStt:"음성인식에 실패했어요. 인터넷 연결과 마이크를 확인해 주세요.",selfCheck:"자가 점검: 내 녹음과 모범 발음을 번갈아 듣고 입모양 그림과 비교해 보세요.",playMine:"▶ 내 녹음 듣기",alternate:"🔁 번갈아 듣기",noResult:"인식된 말이 없어요. 조금 더 크게, 가까이서 말해 보세요.",unofficialNote:"이 앱은 비공식 학습 앱입니다. HSK 주관 기관과 무관하며, 단어와 예문은 학습용으로 직접 구성했어요.",all:"전체",items:"개",recent:"최근",periodTotal:"기간 합계",avg:"평균"},
+en:{title:"Chinese Pronunciation Coach",sub:"Initials, finals, tones, HSK-level words and sentences",unofficial:"Unofficial study app",tabPron:"Pronunciation",tabWords:"Words",tabSent:"Sentences",tabRecords:"Records",initials:"Initials",finals:"Finals",tones:"Tone practice",toneDesc:"The same ma changes meaning with tone. Follow the curve, listen, and repeat.",difficult:"Hard sounds for Korean speakers",listen:"🔊 Listen",slow:"🐢 Slow",follow:"🎤 Repeat & score",listenRepeat:"🔊▶🎤 Listen & repeat",stop:"⏹ Stop",recordOnly:"🎙 Record only",modelPlaying:"🔊 Playing model… repeat right after it ends",sayNow:"🎤 Say it now",listening:"Listening… please speak",retrySay:"Please say it once more",stopped:"Stopped.",recognized:"Recognized",score:"Score",best:"Best",notTried:"Not tried",meaning:"Meaning",example:"Example",continuous:"Continuous mode",continuousDesc:"After scoring, automatically continue to the next item",search:"Search hanzi, pinyin, meaning",level:"Level",next:"Next →",prev:"← Prev",goal:"Today's goal",streak:"Streak",days:"days",goalDone:"Goal achieved!",dailyGoal:"Daily goal",save:"Save",records:"My records",practiceCount:"Attempts",avgScore:"Average score",trend:"Progress trend",weak:"Weak tones & sounds",progress:"Progress by level",reset:"Reset records",resetConfirm:"Delete all records?",noRecords:"No records yet. Try repeat-and-score practice.",evalNote:"Scores compare device speech recognition (usually Google service; may need internet) with the target hanzi. They are estimates, not exact pronunciation grades.",sttNone:"Speech recognition is unavailable here. Record yourself and alternate with the model.",errPerm:"Microphone permission is needed. Allow it and try again.",errStt:"Speech recognition failed. Check internet and microphone.",selfCheck:"Self-check: alternate your recording with the model and compare with the mouth diagram.",playMine:"▶ Play my recording",alternate:"🔁 Alternate",noResult:"Nothing was recognized. Try speaking louder and closer.",unofficialNote:"This is an unofficial study app, not affiliated with HSK organizers. Words and examples were composed for study.",all:"All",items:"items",recent:"Last",periodTotal:"Period total",avg:"Average"}
+};
+</script>
+<script>
+"use strict";
+/* Pronunciation data: original examples and general phonetic facts. */
+const PROFILES={
+ closed:{open:[0,.03],width:[.36,.52],aspect:[4,14],tx:.5,ty:.75,place:"bilabial",note:"두 입술을 붙였다가 열기"},
+ labiodental:{open:[.002,.045],width:[.36,.52],aspect:[3,10],tx:.5,ty:.75,place:"labiodental",note:"윗니를 아랫입술에 살짝 대기"},
+ alveolar:{open:[.01,.06],width:[.36,.52],aspect:[3,9],tx:.18,ty:.25,place:"alveolar",note:"혀끝을 윗잇몸에 대기"},
+ dental:{open:[.005,.05],width:[.38,.54],aspect:[3.5,10],tx:.08,ty:.35,place:"dental",note:"혀끝을 윗니 뒤에 가깝게 두기"},
+ palatal:{open:[.01,.055],width:[.42,.58],aspect:[3.5,10],tx:.45,ty:.18,place:"palatal",note:"입꼬리를 당기고 혀 앞부분을 경구개에 가깝게"},
+ retroflex:{open:[.025,.085],width:[.3,.45],aspect:[1.5,4],tx:.35,ty:.18,place:"retroflex",note:"혀끝을 뒤로 말아 올리고 입술은 살짝 둥글게"},
+ velar:{open:[.03,.1],width:[.34,.5],aspect:[2,5.5],tx:.85,ty:.25,place:"velar",note:"혀 뒤쪽을 연구개 쪽으로 올리기"},
+ throat:{open:[.04,.11],width:[.34,.5],aspect:[2,5.5],tx:.8,ty:.65,place:"velar",note:"목구멍 뒤쪽에서 마찰시키기"},
+ openA:{open:[.09,.18],width:[.34,.52],aspect:[1.2,3],tx:.55,ty:.85,place:"vowel",note:"턱을 떨어뜨려 크게 벌리기"},
+ roundO:{open:[.05,.12],width:[.28,.44],aspect:[1.1,2.8],tx:.75,ty:.55,place:"vowel",note:"입술을 둥글게 오므리기"},
+ flatE:{open:[.04,.095],width:[.38,.54],aspect:[2.2,6],tx:.35,ty:.55,place:"vowel",note:"입술을 평평하게 하고 중간만큼 벌리기"},
+ spreadI:{open:[.01,.055],width:[.42,.58],aspect:[3.5,10],tx:.25,ty:.2,place:"vowel",note:"입꼬리를 옆으로 당겨 납작하게"},
+ roundU:{open:[.02,.07],width:[.24,.4],aspect:[1,2.8],tx:.85,ty:.25,place:"vowel",note:"작고 둥글게 앞으로 내밀기"},
+ roundUE:{open:[.015,.06],width:[.26,.42],aspect:[1.2,3],tx:.25,ty:.2,place:"vowel",note:"혀는 i 위치, 입술만 둥글게 오므리기"},
+ diph:{open:[.035,.12],width:[.32,.52],aspect:[1.5,4.5],tx:.5,ty:.55,place:"vowel",note:"입모양이 한 위치에서 다른 위치로 이동"},
+ nasalN:{open:[.01,.06],width:[.36,.52],aspect:[3,9],tx:.18,ty:.25,place:"alveolar",note:"혀끝을 잇몸에 대고 코로 울리기"},
+ nasalNG:{open:[.03,.1],width:[.34,.5],aspect:[2,5.5],tx:.85,ty:.25,place:"velar",note:"혀 뒤쪽을 올리고 코로 울리기"}
+};
+const INITIALS=[
+["b","爸爸","bàba","아빠","한국어 ㅂ처럼 세게 터뜨리지 말고, 입술을 붙였다가 부드럽게 여세요.","closed"],
+["p","朋友","péngyou","친구","b와 같은 자리에서 강한 바람을 내보내세요. 손바닥에 바람이 닿아야 해요.","closed"],
+["m","妈妈","māma","엄마","입술을 붙이고 코로 울리세요.","closed"],
+["f","饭","fàn","밥","윗니를 아랫입술에 살짝 대고 바람을 마찰시키세요.","labiodental"],
+["d","大","dà","크다","혀끝을 윗잇몸에 댔다가 떼세요. 바람은 약하게요.","alveolar"],
+["t","他","tā","그","d와 같은 자리에서 강한 바람을 내세요.","alveolar"],
+["n","你","nǐ","너","혀끝을 잇몸에 대고 코로 소리를 내세요.","nasalN"],
+["l","来","lái","오다","혀끝을 잇몸에 붙인 채 옆으로 소리를 흘리세요.","alveolar"],
+["g","高","gāo","높다","혀 뒤쪽으로 막았다가 부드럽게 여세요.","velar"],
+["k","看","kàn","보다","g와 같은 자리에서 강한 바람을 내세요.","velar"],
+["h","好","hǎo","좋다","한국어 ㅎ보다 목구멍 뒤쪽 마찰을 조금 더 분명히 하세요.","throat"],
+["j","鸡","jī","닭","혀 앞부분을 경구개에 가깝게 두고 입꼬리를 당기세요. 한국어 ㅈ보다 앞쪽이에요.","palatal"],
+["q","七","qī","일곱","j와 같은 자리에서 강한 바람을 내세요.","palatal"],
+["x","西","xī","서쪽","혀 앞부분과 경구개 사이 좁은 틈으로 바람을 마찰시키세요.","palatal"],
+["zh","知道","zhīdào","알다","혀끝을 뒤로 말아 올려 경구개 앞쪽에 가깝게 두세요. z와 달라요.","retroflex"],
+["ch","吃","chī","먹다","zh와 같은 권설 위치에서 강한 바람을 내세요.","retroflex"],
+["sh","书","shū","책","혀끝을 말아 올린 채 마찰시키세요. 입술은 살짝 둥글게요.","retroflex"],
+["r","人","rén","사람","혀끝을 말아 올린 권설 마찰음이에요. 영어 r처럼 입술만 둥글게 하지 마세요.","retroflex"],
+["z","字","zì","글자","혀끝을 윗니 뒤에 가깝게 두고 짧게 터뜨리세요. zh보다 앞쪽이에요.","dental"],
+["c","次","cì","차례","z와 같은 자리에서 강한 바람을 내세요.","dental"],
+["s","三","sān","셋","혀끝을 윗니 뒤에 가깝게 두고 좁은 틈으로 바람을 내세요.","dental"]
+];
+const FINALS=[
+["a","妈","mā","엄마","턱을 떨어뜨려 크게 벌리세요.","openA"],
+["o","波","bō","물결","입술을 둥글게 하고 짧게 내세요.","roundO"],
+["e","喝","hē","마시다","입술을 평평하게, 혀는 뒤쪽 중간에 두세요. 한국어 ㅓ와 달라요.","flatE"],
+["i","衣","yī","옷","입꼬리를 옆으로 당기고 혀 앞부분을 높이세요.","spreadI"],
+["u","五","wǔ","다섯","입술을 작고 둥글게 앞으로 내미세요.","roundU"],
+["ü","鱼","yú","물고기","혀는 i 위치에 두고 입술만 둥글게 오므리세요. u와 구별이 중요해요.","roundUE"],
+["ai","爱","ài","사랑하다","크게 벌렸다가 i 쪽으로 좁히세요.","diph"],
+["ei","北","běi","북쪽","e에서 i로 부드럽게 이동하세요.","diph"],
+["ui","水","shuǐ","물","uei의 줄인 표기예요. u에서 ei로 이어 내세요.","diph"],
+["ao","好","hǎo","좋다","크게 벌렸다가 둥글게 오므리세요.","diph"],
+["ou","走","zǒu","걷다","o에서 u로 입술을 더 둥글게 하세요.","diph"],
+["iu","六","liù","여섯","iou의 줄인 표기예요. i에서 ou로 이어 내세요.","diph"],
+["ie","谢谢","xièxie","고맙습니다","i에서 e로 벌리며 이동하세요.","diph"],
+["üe","月","yuè","달","ü 입모양에서 e로 이동하세요. 입술 둥글기를 유지해 시작해요.","diph"],
+["er","二","èr","둘","혀끝을 살짝 말아 올리며 e를 내세요.","retroflex"],
+["an","安","ān","편안하다","a 뒤에 혀끝을 잇몸에 대는 n으로 닫으세요.","nasalN"],
+["en","人","rén","사람","e 뒤에 n으로 닫으세요.","nasalN"],
+["in","心","xīn","마음","i 뒤에 n으로 닫으세요.","nasalN"],
+["un","问","wèn","묻다","uen의 줄인 표기예요. u에서 en으로 이어 n으로 닫으세요.","nasalN"],
+["ün","云","yún","구름","ü 입모양을 유지하며 n으로 닫으세요.","nasalN"],
+["ang","忙","máng","바쁘다","a 뒤에 혀 뒤쪽을 올리는 ng로 닫으세요. n과 달라요.","nasalNG"],
+["eng","风","fēng","바람","e 뒤에 ng로 닫으세요.","nasalNG"],
+["ing","听","tīng","듣다","i 뒤에 ng로 닫으세요. 혀끝을 잇몸에 대지 마세요.","nasalNG"],
+["ong","中","zhōng","가운데","둥근 입술에서 ng로 닫으세요.","nasalNG"]
+];
+const TONES=[
+{han:"妈",py:"mā",name:"1성",mean:"엄마",desc:"높은 자리에서 평평하게 길게",curve:"M10,22 L110,22"},
+{han:"麻",py:"má",name:"2성",mean:"삼, 저리다",desc:"중간에서 높게 올려요",curve:"M10,58 L110,20"},
+{han:"马",py:"mǎ",name:"3성",mean:"말",desc:"낮게 내려갔다가 살짝 올려요",curve:"M10,42 Q55,82 110,34"},
+{han:"骂",py:"mà",name:"4성",mean:"욕하다",desc:"높은 곳에서 강하게 떨어뜨려요",curve:"M10,18 L110,68"},
+{han:"吗",py:"ma",name:"경성",mean:"의문 조사",desc:"짧고 가볍게, 앞 음절에 붙여요",curve:"M35,48 L85,48"}
+];
+const CONTRASTS=[
+["zh / z", "知道 · 字", "zhīdào · zì", "혀끝을 말아 올리면 zh, 윗니 뒤에 두면 z예요.", "知道"],
+["ch / c", "吃 · 次", "chī · cì", "둘 다 강한 바람이지만 혀 위치가 달라요.", "吃"],
+["sh / s", "书 · 三", "shū · sān", "sh는 권설, s는 혀끝이 앞쪽이에요.", "书"],
+["j / q / x", "鸡 · 七 · 西", "jī · qī · xī", "혀 앞부분을 경구개에 가깝게, q만 강한 바람이에요.", "鸡"],
+["ü / u", "鱼 · 五", "yú · wǔ", "ü는 혀가 앞쪽, u는 혀가 뒤쪽이에요. 입술은 둘 다 둥글게요.", "鱼"],
+["-n / -ng", "心 · 听", "xīn · tīng", "n은 혀끝, ng는 혀 뒤쪽으로 닫아요.", "心"],
+["3성 vs 4성 — 사다와 팔다", "买(사다) · 卖(팔다)", "mǎi · mài", "3성은 낮게 내려갔다 올라오고, 4성은 높게 시작해 단호하게 떨어져요. 성조만으로 뜻이 반대가 되니 주의하세요.", "买卖"],
+["4성 vs 3성 — 묻다와 입 맞추다", "问(묻다) · 吻(입 맞추다)", "wèn · wěn", "问은 짧고 강하게 떨어지는 4성, 吻은 낮게 깔리는 3성이에요. 길게 끌면 3성처럼 들려요.", "请问"],
+["1성 vs 2성 — 국과 사탕", "汤(국) · 糖(사탕)", "tāng · táng", "1성은 높고 평평하게 유지하고, 2성은 중간에서 위로 올려요. 끝을 올리면 糖이 됩니다.", "糖果"],
+["경성 vs 1성 — 물건과 동서", "东西(물건) · 东西(동쪽과 서쪽)", "dōngxi · dōngxī", "물건이라는 뜻일 때는 뒤의 西가 짧고 약한 경성이에요. 동서 방향을 말할 때는 西를 1성으로 또렷이 발음해요.", "买东西"],
+["r vs l — 고기와 새다", "肉(고기) · 漏(새다)", "ròu · lòu", "r은 혀끝을 뒤로 말아 입천장에 닿지 않게 울리고, l은 혀끝을 윗잇몸에 붙였다 떼요.", "牛肉"],
+["n vs l — 해와 잇다", "年(해) · 连(잇다)", "nián · lián", "n은 코로 소리가 나가고, l은 혀끝을 윗잇몸에 대며 입으로 소리가 나가요. 코를 막으면 n이 안 돼요.", "今年"],
+["b vs p — 배부르다와 달리다", "饱(배부르다) · 跑(달리다)", "bǎo · pǎo", "b는 숨을 거의 내보내지 않는 무기음, p는 숨을 확 터뜨리는 유기음이에요. 손바닥에 바람이 닿으면 p예요.", "跑步"],
+["d vs t — 읽다와 그림", "读(읽다) · 图(그림)", "dú · tú", "d는 숨이 약하고 t는 숨이 강하게 터져요. 한국어 ㄷ과 ㅌ의 차이와 비슷해요.", "读书"],
+["g vs k — 형과 과목", "哥(형) · 科(과목)", "gē · kē", "g는 목 뒤에서 숨을 약하게, k는 숨을 강하게 터뜨려 발음해요.", "哥哥"],
+["f vs h — 밥과 한(漢)", "饭(밥) · 汉(한족의 한)", "fàn · hàn", "f는 윗니가 아랫입술에 닿고, h는 목구멍에서 숨이 나와요. 입술을 쓰면 f, 안 쓰면 h예요.", "吃饭"],
+["zh vs ch — 알다와 먹다", "知(알다) · 吃(먹다)", "zhī · chī", "둘 다 혀끝을 뒤로 마는 권설음이에요. zh는 숨이 약하고 ch는 숨이 강하게 터져요.", "知道"],
+["j vs q — 닭과 일곱", "鸡(닭) · 七(일곱)", "jī · qī", "둘 다 혀를 앞으로 내미는 소리예요. j는 숨이 약하고 q는 숨이 강하게 터져요.", "鸡蛋"],
+["모음 ai vs ei — 사다와 아름답다", "买(사다) · 美(아름답다)", "mǎi · měi", "ai는 입을 크게 벌렸다 닫고, ei는 입을 덜 벌린 채 발음해요. 첫소리 a와 e의 차이를 분명히 하세요.", "美丽"],
+["3성 연속 변조 — 안녕하세요", "你好(안녕하세요) · 很好(아주 좋다)", "nǐ hǎo → ní hǎo · hěn hǎo → hén hǎo", "3성이 두 개 이어지면 앞의 3성은 2성처럼 올라가게 발음해요. 쓸 때는 원래 성조로 적어요.", "你好吗"]
+];
+const TONE_RULES=[
+["3성 + 3성","你好","nǐ hǎo → ní hǎo","앞의 3성이 2성처럼 올라가요. 병음 표기는 원래대로 써요."],
+["一의 성조 변화","一个 · 一起","yí gè · yìqǐ","一는 뒤 음절 성조에 따라 yí 또는 yì로 읽혀요."],
+["不의 성조 변화","不是 · 不好","bú shì · bù hǎo","不는 4성 앞에서는 bú, 그 밖에서는 bù로 읽혀요."],
+["경성","妈妈 · 谢谢","māma · xièxie","뒤 음절을 짧고 가볍게 붙여 읽어요."]
+];
+const SENTENCES=[
+["现在几点？", "Xiànzài jǐ diǎn?", "지금 몇 시예요?"],
+["请说慢一点。", "Qǐng shuō màn yìdiǎn.", "조금 천천히 말해 주세요."],
+["你想吃什么？", "Nǐ xiǎng chī shénme?", "뭐 먹고 싶어요?"],
+["你听懂了吗？", "Nǐ tīng dǒng le ma?", "알아들었어요?"],
+["请再说一遍。", "Qǐng zài shuō yí biàn.", "한 번 더 말해 주세요."],
+["我不吃辣的。", "Wǒ bù chī là de", "저는 매운 건 안 먹어요."],
+["他正在看书。", "Tā zhèngzài kàn shū", "그는 지금 책을 보고 있어요."],
+["请慢一点说。", "Qǐng màn yìdiǎn shuō", "조금 천천히 말해 주세요."],
+["这个多少钱？", "Zhège duōshao qián?", "이거 얼마예요?"],
+["请给我发票。", "Qǐng gěi wǒ fāpiào", "영수증 주세요."],
+["别忘了带伞。", "Bié wàng le dài sǎn", "우산 챙기는 거 잊지 마세요."],
+["今天天气很好。", "Jīntiān tiānqì hěn hǎo.", "오늘 날씨가 아주 좋아요."],
+["我有一点儿累。", "Wǒ yǒu yìdiǎnr lèi.", "나는 조금 피곤해요."],
+["你会说汉语吗？", "Nǐ huì shuō Hànyǔ ma?", "중국어를 할 줄 아세요?"],
+["请把窗户打开。", "Qǐng bǎ chuānghu dǎkāi.", "창문을 열어 주세요."],
+["他跑得比我快。", "Tā pǎo de bǐ wǒ kuài.", "그는 나보다 빨리 달려요."],
+["请给我一杯水。", "Qǐng gěi wǒ yì bēi shuǐ.", "물 한 잔 주세요."],
+["今天比昨天冷。", "Jīntiān bǐ zuótiān lěng.", "오늘은 어제보다 추워요."],
+["谢谢你的帮助。", "Xièxie nǐ de bāngzhù", "도와줘서 고마워요."],
+["没关系，别着急。", "Méi guānxi, bié zháojí", "괜찮아요, 조급해하지 마세요."],
+["今天天气真好。", "Jīntiān tiānqì zhēn hǎo", "오늘 날씨가 정말 좋아요."],
+["你周末有空吗？", "Nǐ zhōumò yǒu kòng ma?", "주말에 시간 있어요?"],
+["我有一只小狗。", "Wǒ yǒu yì zhī xiǎogǒu", "저는 작은 개 한 마리가 있어요."],
+["这是什么意思？", "Zhè shì shénme yìsi?", "이건 무슨 뜻이에요?"],
+["洗手间在哪儿？", "Xǐshǒujiān zài nǎr?", "화장실이 어디예요?"],
+["我想去火车站。", "Wǒ xiǎng qù huǒchēzhàn", "기차역에 가고 싶어요."],
+["这条路怎么走？", "Zhè tiáo lù zěnme zǒu?", "이 길은 어떻게 가요?"],
+["有大一点的吗？", "Yǒu dà yìdiǎn de ma?", "좀 더 큰 거 있어요?"],
+["我可以试试吗？", "Wǒ kěyǐ shìshi ma?", "입어 봐도 돼요?"],
+["我用手机付款。", "Wǒ yòng shǒujī fùkuǎn", "휴대전화로 결제할게요."],
+["早餐几点开始？", "Zǎocān jǐ diǎn kāishǐ?", "아침 식사는 몇 시에 시작해요?"],
+["我的护照丢了。", "Wǒ de hùzhào diū le", "제 여권을 잃어버렸어요."],
+["你去过北京吗？", "Nǐ qùguo Běijīng ma?", "베이징에 가 본 적 있어요?"],
+["你应该多喝水。", "Nǐ yīnggāi duō hē shuǐ", "물을 많이 마셔야 해요."],
+["他对我很友好。", "Tā duì wǒ hěn yǒuhǎo", "그는 저에게 친절해요."],
+["时间过得真快。", "Shíjiān guò de zhēn kuài", "시간이 정말 빨리 가네요."],
+["她和我一样高。", "Tā hé wǒ yíyàng gāo", "그녀는 저와 키가 같아요."],
+["比赛被推迟了。", "Bǐsài bèi tuīchí le", "경기가 연기됐어요."],
+["我每天早上喝茶。", "Wǒ měitiān zǎoshang hē chá.", "나는 매일 아침 차를 마셔요."],
+["他正在看一本书。", "Tā zhèngzài kàn yì běn shū.", "그는 책 한 권을 읽고 있어요."],
+["我们明天见面吧。", "Wǒmen míngtiān jiànmiàn ba.", "우리 내일 만나요."],
+["这件衣服多少钱？", "Zhè jiàn yīfu duōshao qián?", "이 옷은 얼마예요?"],
+["我坐地铁去公司。", "Wǒ zuò dìtiě qù gōngsī.", "나는 지하철을 타고 회사에 가요."],
+["老师说得很清楚。", "Lǎoshī shuō de hěn qīngchu.", "선생님은 아주 또렷하게 말씀하세요."],
+["这道菜有点儿辣。", "Zhè dào cài yǒudiǎnr là.", "이 요리는 조금 매워요."],
+["我想去中国旅行。", "Wǒ xiǎng qù Zhōngguó lǚxíng.", "나는 중국으로 여행 가고 싶어요."],
+["你最近工作忙吗？", "Nǐ zuìjìn gōngzuò máng ma?", "요즘 일로 바쁘세요?"],
+["这本书很有意思。", "Zhè běn shū hěn yǒu yìsi.", "이 책은 아주 재미있어요."],
+["我把作业写完了。", "Wǒ bǎ zuòyè xiěwán le.", "나는 숙제를 다 썼어요."],
+["她唱歌唱得很好。", "Tā chànggē chàng de hěn hǎo.", "그녀는 노래를 아주 잘해요."],
+["你为什么学中文？", "Nǐ wèishénme xué Zhōngwén?", "왜 중국어를 공부해요?"],
+["他说他明天会来。", "Tā shuō tā míngtiān huì lái.", "그는 내일 오겠다고 말했어요."],
+["慢慢说，我听得懂。", "Mànman shuō, wǒ tīng de dǒng.", "천천히 말하세요. 알아들을 수 있어요."],
+["对不起，我来晚了。", "Duìbuqǐ, wǒ lái wǎn le", "미안해요, 늦었어요."],
+["明天可能会下雨。", "Míngtiān kěnéng huì xiàyǔ", "내일은 비가 올지도 몰라요."],
+["我每天七点起床。", "Wǒ měitiān qī diǎn qǐchuáng", "저는 매일 일곱 시에 일어나요."],
+["我昨天去了超市。", "Wǒ zuótiān qù le chāoshì", "저는 어제 마트에 갔어요."],
+["她是我的好朋友。", "Tā shì wǒ de hǎo péngyou", "그녀는 제 좋은 친구예요."],
+["我的手机没电了。", "Wǒ de shǒujī méi diàn le", "제 휴대전화 배터리가 다 됐어요."],
+["我想买一件衬衫。", "Wǒ xiǎng mǎi yí jiàn chènshān", "셔츠 한 벌을 사고 싶어요."],
+["我想订一个房间。", "Wǒ xiǎng dìng yí gè fángjiān", "방 하나를 예약하고 싶어요."],
+["房间里有空调吗？", "Fángjiān li yǒu kōngtiáo ma?", "방에 에어컨이 있어요?"],
+["这趟火车晚点了。", "Zhè tàng huǒchē wǎndiǎn le", "이 기차는 연착됐어요."],
+["我在网上买了票。", "Wǒ zài wǎngshàng mǎi le piào", "인터넷으로 표를 샀어요."],
+["我想拍几张照片。", "Wǒ xiǎng pāi jǐ zhāng zhàopiàn", "사진 몇 장 찍고 싶어요."],
+["运动对身体很好。", "Yùndòng duì shēntǐ hěn hǎo", "운동은 몸에 좋아요."],
+["我同意你的看法。", "Wǒ tóngyì nǐ de kànfǎ", "당신의 견해에 동의해요."],
+["我今天心情很好。", "Wǒ jīntiān xīnqíng hěn hǎo", "오늘 기분이 좋아요."],
+["我把作业做完了。", "Wǒ bǎ zuòyè zuòwán le", "숙제를 다 했어요."],
+["我的钱包被偷了。", "Wǒ de qiánbāo bèi tōu le", "지갑을 도둑맞았어요."],
+["他被老师表扬了。", "Tā bèi lǎoshī biǎoyáng le", "그는 선생님께 칭찬받았어요."],
+["你好，很高兴认识你。", "Nǐ hǎo, hěn gāoxìng rènshi nǐ.", "안녕하세요, 만나서 반가워요."],
+["我去学校学习中文。", "Wǒ qù xuéxiào xuéxí Zhōngwén.", "나는 학교에 가서 중국어를 공부해요."],
+["请问，洗手间在哪里？", "Qǐngwèn, xǐshǒujiān zài nǎlǐ?", "실례합니다, 화장실이 어디예요?"],
+["她喜欢听中国音乐。", "Tā xǐhuan tīng Zhōngguó yīnyuè.", "그녀는 중국 음악 듣기를 좋아해요."],
+["孩子们在公园里玩。", "Háizimen zài gōngyuán lǐ wán.", "아이들이 공원에서 놀고 있어요."],
+["我昨天买了新手机。", "Wǒ zuótiān mǎile xīn shǒujī.", "나는 어제 새 휴대전화를 샀어요."],
+["她每天练习说中文。", "Tā měitiān liànxí shuō Zhōngwén.", "그녀는 매일 중국어 말하기를 연습해요."],
+["我不知道他的名字。", "Wǒ bù zhīdào tā de míngzi.", "나는 그의 이름을 몰라요."],
+["我们一起去吃饭吧。", "Wǒmen yìqǐ qù chī fàn ba.", "우리 함께 밥 먹으러 가요."],
+["请不要在这里抽烟。", "Qǐng búyào zài zhèlǐ chōuyān.", "여기서 담배를 피우지 마세요."],
+["我希望明年去北京。", "Wǒ xīwāng míngnián qù Běijīng.", "나는 내년에 베이징에 가고 싶어요."],
+["这条路离车站很近。", "Zhè tiáo lù lí chēzhàn hěn jìn.", "이 길은 역에서 아주 가까워요."],
+["你可以帮我一下吗？", "Nǐ kěyǐ bāng wǒ yíxià ma?", "저를 좀 도와줄 수 있어요?"],
+["请问，你叫什么名字？", "Qǐngwèn, nǐ jiào shénme míngzi?", "실례지만, 이름이 뭐예요?"],
+["我们一起看电影吧。", "Wǒmen yìqǐ kàn diànyǐng ba", "같이 영화 봐요."],
+["到机场要多长时间？", "Dào jīchǎng yào duō cháng shíjiān?", "공항까지 얼마나 걸려요?"],
+["这里的风景很漂亮。", "Zhèlǐ de fēngjǐng hěn piàoliang", "이곳 풍경이 아주 예뻐요."],
+["我头疼，可能感冒了。", "Wǒ tóuténg, kěnéng gǎnmào le", "머리가 아파요, 감기에 걸린 것 같아요."],
+["你能教我这个词吗？", "Nǐ néng jiāo wǒ zhège cí ma?", "이 단어를 가르쳐 줄 수 있어요?"],
+["我每天练习说中文。", "Wǒ měitiān liànxí shuō Zhōngwén", "저는 매일 중국어 말하기를 연습해요."],
+["我在一家公司工作。", "Wǒ zài yì jiā gōngsī gōngzuò", "저는 한 회사에서 일해요."],
+["他的意见很有道理。", "Tā de yìjiàn hěn yǒu dàoli", "그의 의견은 일리가 있어요."],
+["只要努力，就会进步。", "Zhǐyào nǔlì, jiù huì jìnbù", "노력만 하면 발전해요."],
+["我先洗澡，然后睡觉。", "Wǒ xiān xǐzǎo, ránhòu shuìjiào", "먼저 샤워하고 그다음 자요."],
+["她越学越喜欢中文。", "Tā yuè xué yuè xǐhuan Zhōngwén", "그녀는 배울수록 중국어를 좋아해요."],
+["健康比金钱更重要。", "Jiànkāng bǐ jīnqián gèng zhòngyào", "건강이 돈보다 더 중요해요."],
+["今天比昨天冷多了。", "Jīntiān bǐ zuótiān lěng duō le", "오늘은 어제보다 훨씬 추워요."],
+["如果下雨，我们就在家。", "Rúguǒ xià yǔ, wǒmen jiù zài jiā.", "비가 오면 우리는 집에 있을 거예요."],
+["他每天骑自行车上班。", "Tā měitiān qí zìxíngchē shàngbān.", "그는 매일 자전거를 타고 출근해요."],
+["这家饭馆的菜很好吃。", "Zhè jiā fànguǎn de cài hěn hǎochī.", "이 식당 음식은 아주 맛있어요."],
+["她把礼物送给了朋友。", "Tā bǎ lǐwù sòng gěile péngyou.", "그녀는 선물을 친구에게 줬어요."],
+["我们应该早点儿睡觉。", "Wǒmen yīnggāi zǎodiǎnr shuìjiào.", "우리는 일찍 자야 해요."],
+["我饿了，我们去吃饭吧。", "Wǒ è le, wǒmen qù chīfàn ba", "배고파요, 밥 먹으러 가요."],
+["我听不懂，请再说一遍。", "Wǒ tīng bù dǒng, qǐng zài shuō yí biàn", "못 알아들었어요, 한 번 더 말해 주세요."],
+["太贵了，能便宜一点吗？", "Tài guì le, néng piányi yìdiǎn ma?", "너무 비싸요, 조금 싸게 해 줄 수 있어요?"],
+["请帮我叫一辆出租车。", "Qǐng bāng wǒ jiào yí liàng chūzūchē", "택시 한 대 불러 주세요."],
+["我们明天出发去旅行。", "Wǒmen míngtiān chūfā qù lǚxíng", "우리는 내일 여행을 떠나요."],
+["我每天跑步半个小时。", "Wǒ měitiān pǎobù bàn gè xiǎoshí", "저는 매일 30분씩 달려요."],
+["今天有很多工作要做。", "Jīntiān yǒu hěn duō gōngzuò yào zuò", "오늘 할 일이 많아요."],
+["会议改到下午三点了。", "Huìyì gǎi dào xiàwǔ sān diǎn le", "회의가 오후 세 시로 바뀌었어요."],
+["别担心，一切都会好的。", "Bié dānxīn, yíqiè dōu huì hǎo de", "걱정 마세요, 다 잘될 거예요."],
+["这部电影让我很感动。", "Zhè bù diànyǐng ràng wǒ hěn gǎndòng", "이 영화는 저를 감동시켰어요."],
+["我相信你一定能做到。", "Wǒ xiāngxìn nǐ yídìng néng zuòdào", "당신이 꼭 해낼 수 있다고 믿어요."],
+["这件衣服没有那件贵。", "Zhè jiàn yīfu méiyǒu nà jiàn guì", "이 옷은 저 옷만큼 비싸지 않아요."],
+["他把钥匙忘在家里了。", "Tā bǎ yàoshi wàng zài jiā li le", "그는 열쇠를 집에 두고 왔어요."],
+["声音太小，我听不清楚。", "Shēngyīn tài xiǎo, wǒ tīng bù qīngchu", "소리가 너무 작아서 잘 안 들려요."],
+["你看得懂这篇文章吗？", "Nǐ kàn de dǒng zhè piān wénzhāng ma?", "이 글을 이해할 수 있어요?"],
+["他一边走路，一边听音乐。", "Tā yìbiān zǒulù, yìbiān tīng yīnyuè.", "그는 걸으면서 음악을 들어요."],
+["我觉得学习声调很重要。", "Wǒ juéde xuéxí shēngdiào hěn zhòngyào.", "나는 성조 공부가 중요하다고 생각해요."],
+["我正在准备明天的考试。", "Wǒ zhèngzài zhǔnbèi míngtiān de kǎoshì.", "나는 내일 시험을 준비하고 있어요."],
+["早上好，你昨晚睡得好吗？", "Zǎoshang hǎo, nǐ zuówǎn shuì de hǎo ma?", "좋은 아침이에요, 어젯밤 잘 잤어요?"],
+["我是韩国人，我住在首尔。", "Wǒ shì Hánguórén, wǒ zhù zài Shǒu'ěr", "저는 한국 사람이고 서울에 살아요."],
+["我有点儿累，想休息一下。", "Wǒ yǒudiǎnr lèi, xiǎng xiūxi yíxià", "좀 피곤해서 쉬고 싶어요."],
+["请你明天把报告交给我。", "Qǐng nǐ míngtiān bǎ bàogào jiāo gěi wǒ", "내일 보고서를 저에게 제출해 주세요."],
+["我们需要讨论这个问题。", "Wǒmen xūyào tǎolùn zhège wèntí", "이 문제를 논의해야 해요."],
+["虽然很忙，但是我很开心。", "Suīrán hěn máng, dànshì wǒ hěn kāixīn", "바쁘지만 행복해요."],
+["听到这个消息，我很吃惊。", "Tīngdào zhège xiāoxi, wǒ hěn chījīng", "이 소식을 듣고 깜짝 놀랐어요."],
+["手机改变了我们的生活。", "Shǒujī gǎibiàn le wǒmen de shēnghuó", "휴대전화가 우리 생활을 바꿨어요."],
+["这本书比那本书有意思。", "Zhè běn shū bǐ nà běn shū yǒu yìsi", "이 책이 저 책보다 재미있어요."],
+["请把这句话翻译成韩语。", "Qǐng bǎ zhè jù huà fānyì chéng Hányǔ", "이 문장을 한국어로 번역해 주세요."],
+["我喜欢春天，因为花都开了。", "Wǒ xǐhuan chūntiān, yīnwèi huā dōu kāi le.", "나는 봄을 좋아해요. 꽃이 다 피었거든요."],
+["我喜欢喝茶，也喜欢喝咖啡。", "Wǒ xǐhuan hē chá, yě xǐhuan hē kāfēi", "저는 차도 좋아하고 커피도 좋아해요."],
+["我在学中文，已经学了半年。", "Wǒ zài xué Zhōngwén, yǐjīng xué le bàn nián", "중국어를 배우고 있는데 벌써 반년이 됐어요."],
+["因为下雨，所以比赛取消了。", "Yīnwèi xiàyǔ, suǒyǐ bǐsài qǔxiāo le", "비가 와서 경기가 취소됐어요."],
+["他一边听音乐，一边写作业。", "Tā yìbiān tīng yīnyuè, yìbiān xiě zuòyè", "그는 음악을 들으면서 숙제를 해요."],
+["我有点儿紧张，明天要考试。", "Wǒ yǒudiǎnr jǐnzhāng, míngtiān yào kǎoshì", "좀 긴장돼요, 내일 시험이 있어요."],
+["我想家了，想给妈妈打电话。", "Wǒ xiǎng jiā le, xiǎng gěi māma dǎ diànhuà", "집이 그리워서 엄마에게 전화하고 싶어요."],
+["失败了不要放弃，再试一次。", "Shībài le búyào fàngqì, zài shì yí cì", "실패해도 포기하지 말고 다시 해 보세요."],
+["我觉得学习语言需要耐心。", "Wǒ juéde xuéxí yǔyán xūyào nàixīn", "언어 공부에는 인내심이 필요하다고 생각해요."],
+["请把窗户关上，外面太吵了。", "Qǐng bǎ chuānghu guānshàng, wàimiàn tài chǎo le", "창문을 닫아 주세요, 밖이 너무 시끄러워요."],
+["这道题太难了，我做不出来。", "Zhè dào tí tài nán le, wǒ zuò bù chūlái", "이 문제는 너무 어려워서 풀 수 없어요."],
+["他把房间收拾得干干净净。", "Tā bǎ fángjiān shōushi de gāngān jìngjìng", "그는 방을 깨끗이 정리했어요."],
+["汉字有点儿难，但是很有意思。", "Hànzì yǒudiǎnr nán, dànshì hěn yǒu yìsi", "한자는 좀 어렵지만 재미있어요."],
+["我不太同意，因为太花时间了。", "Wǒ bú tài tóngyì, yīnwèi tài huā shíjiān le", "시간이 너무 들어서 별로 동의하지 않아요."],
+["如果你有时间，我们就一起去。", "Rúguǒ nǐ yǒu shíjiān, wǒmen jiù yìqǐ qù", "시간 있으면 같이 가요."],
+["只有每天练习，才能说得流利。", "Zhǐyǒu měitiān liànxí, cáinéng shuō de liúlì", "매일 연습해야 유창하게 말할 수 있어요."],
+["说错了也没关系，重要的是开口。", "Shuō cuò le yě méi guānxi, zhòngyào de shì kāikǒu", "틀려도 괜찮아요, 중요한 건 입을 여는 거예요."],
+["要是你早一点来，就能见到他了。", "Yàoshi nǐ zǎo yìdiǎn lái, jiù néng jiàndào tā le", "조금 일찍 왔더라면 그를 만날 수 있었을 거예요."],
+["不管天气怎么样，他都坚持跑步。", "Bùguǎn tiānqì zěnmeyàng, tā dōu jiānchí pǎobù", "날씨가 어떻든 그는 꾸준히 달려요."],
+["与其抱怨，不如想办法解决问题。", "Yǔqí bàoyuàn, bùrú xiǎng bànfǎ jiějué wèntí", "불평하기보다 해결 방법을 찾는 게 나아요."],
+["如果明天下雨，我们就不去爬山了。", "Rúguǒ míngtiān xiàyǔ, wǒmen jiù bú qù páshān le", "내일 비가 오면 등산을 가지 않을 거예요."],
+["这个箱子太重了，我一个人搬不动。", "Zhège xiāngzi tài zhòng le, wǒ yí gè rén bān bù dòng", "이 상자는 너무 무거워서 혼자 옮길 수 없어요."],
+["这件事对我来说是一个很大的挑战。", "Zhè jiàn shì duì wǒ lái shuō shì yí gè hěn dà de tiǎozhàn", "이 일은 저에게 큰 도전이에요."],
+["我希望将来能用中文和朋友自由地聊天。", "Wǒ xīwàng jiānglái néng yòng Zhōngwén hé péngyou zìyóu de liáotiān", "앞으로 중국어로 친구와 자유롭게 이야기할 수 있기를 바라요."],
+["虽然他很累，但是他还是坚持把工作做完了。", "Suīrán tā hěn lèi, dànshì tā háishi jiānchí bǎ gōngzuò zuòwán le", "피곤했지만 그는 끝까지 일을 마쳤어요."],
+["随着科技的发展，人们的生活越来越方便了。", "Suízhe kējì de fāzhǎn, rénmen de shēnghuó yuèláiyuè fāngbiàn le", "기술 발전에 따라 생활이 점점 편해졌어요."],
+["无论遇到什么困难，我们都应该保持乐观的态度。", "Wúlùn yùdào shénme kùnnan, wǒmen dōu yīnggāi bǎochí lèguān de tàidu", "어떤 어려움을 만나도 낙관적인 태도를 유지해야 해요."]
+];
+const WORDS={"1":[["我","wǒ","나","我今天在家休息。","나는 오늘 집에서 쉰다."],["你","nǐ","너, 당신","你明天有空吗？","너 내일 시간 있니?"],["他","tā","그","他是我的朋友。","그는 내 친구이다."],["她","tā","그녀","她很喜欢音乐。","그녀는 음악을 매우 좋아한다."],["我们","wǒmen","우리","我们一起吃饭吧。","우리 함께 밥 먹자."],["这","zhè","이것, 이","这本书很有意思。","이 책은 재미있다."],["那","nà","저것, 저","那个人是老师。","저 사람은 선생님이다."],["谁","shéi","누구","谁在门口？","누가 문 앞에 있니?"],["什么","shénme","무엇","你想吃什么？","너는 무엇을 먹고 싶니?"],["哪儿","nǎr","어디","你家在哪儿？","네 집은 어디에 있니?"],["吗","ma","~입니까 (의문 조사)","你累吗？","너 피곤하니?"],["呢","ne","~는요 (조사)","我很好，你呢？","나는 잘 지내, 너는?"],["的","de","~의 (조사)","这是我的书。","이것은 내 책이다."],["是","shì","~이다","我是学生。","나는 학생이다."],["不","bù","아니다, ~하지 않다","我不喝咖啡。","나는 커피를 마시지 않는다."],["有","yǒu","있다, 가지다","我有一只猫。","나는 고양이 한 마리가 있다."],["在","zài","~에 있다","他在学校。","그는 학교에 있다."],["人","rén","사람","这里有很多人。","여기에 사람이 많다."],["朋友","péngyou","친구","我的朋友住在北京。","내 친구는 베이징에 산다."],["老师","lǎoshī","선생님","老师今天很忙。","선생님은 오늘 바쁘다."],["学生","xuésheng","학생","学生们在教室里。","학생들은 교실에 있다."],["中国","Zhōngguó","중국","我去过中国。","나는 중국에 가 본 적이 있다."],["汉语","Hànyǔ","중국어","我学习汉语。","나는 중국어를 공부한다."],["学校","xuéxiào","학교","学校离我家不远。","학교는 우리 집에서 멀지 않다."],["家","jiā","집, 가족","我家有四个人。","우리 집은 네 명이다."],["妈妈","māma","엄마","妈妈做的菜很好吃。","엄마가 만든 음식은 맛있다."],["爸爸","bàba","아빠","爸爸每天跑步。","아빠는 매일 달린다."],["儿子","érzi","아들","他的儿子五岁了。","그의 아들은 다섯 살이다."],["女儿","nǚ'ér","딸","她的女儿很可爱。","그녀의 딸은 귀엽다."],["水","shuǐ","물","请给我一杯水。","물 한 잔 주세요."],["茶","chá","차","我喜欢喝茶。","나는 차 마시는 것을 좋아한다."],["米饭","mǐfàn","쌀밥","我想吃米饭。","나는 쌀밥을 먹고 싶다."],["菜","cài","음식, 채소","这个菜有点辣。","이 음식은 조금 맵다."],["苹果","píngguǒ","사과","苹果很甜。","사과는 달다."],["猫","māo","고양이","猫在睡觉。","고양이가 자고 있다."],["狗","gǒu","개","狗跑得很快。","개가 빨리 달린다."],["今天","jīntiān","오늘","今天天气很好。","오늘 날씨가 좋다."],["明天","míngtiān","내일","明天我们见面。","내일 우리 만나자."],["昨天","zuótiān","어제","昨天我去了商店。","어제 나는 가게에 갔다."],["上午","shàngwǔ","오전","上午我有课。","오전에 나는 수업이 있다."],["下午","xiàwǔ","오후","下午我们去公园。","오후에 우리는 공원에 간다."],["现在","xiànzài","지금","现在几点？","지금 몇 시야?"],["点","diǎn","시 (시간)","现在三点。","지금 세 시이다."],["分","fēn","분","还差十分钟。","아직 십 분 남았다."],["钱","qián","돈","我没有钱了。","나는 돈이 없다."],["买","mǎi","사다","我要买一本书。","나는 책 한 권을 사려 한다."],["卖","mài","팔다","这家店卖水果。","이 가게는 과일을 판다."],["去","qù","가다","我去学校。","나는 학교에 간다."],["来","lái","오다","请来我家玩。","우리 집에 놀러 오세요."],["看","kàn","보다","我看电视。","나는 텔레비전을 본다."],["听","tīng","듣다","她听音乐。","그녀는 음악을 듣는다."],["说","shuō","말하다","请慢慢说。","천천히 말해 주세요."],["读","dú","읽다","我读这本书。","나는 이 책을 읽는다."],["写","xiě","쓰다","他写汉字。","그는 한자를 쓴다."],["爱","ài","사랑하다","我爱我的家人。","나는 가족을 사랑한다."],["喜欢","xǐhuan","좋아하다","我喜欢游泳。","나는 수영을 좋아한다."],["想","xiǎng","생각하다, ~하고 싶다","我想回家。","나는 집에 가고 싶다."],["要","yào","원하다, 필요하다","我要一杯茶。","차 한 잔 주세요."],["会","huì","~할 수 있다","我会说汉语。","나는 중국어를 할 수 있다."],["能","néng","~할 수 있다","你能帮我吗？","나를 도와줄 수 있니?"],["好","hǎo","좋다","这个方法很好。","이 방법은 좋다."],["大","dà","크다","这个房间很大。","이 방은 크다."],["小","xiǎo","작다","我的狗很小。","내 개는 작다."],["多","duō","많다","这里人很多。","여기 사람이 많다."],["少","shǎo","적다","今天人很少。","오늘 사람이 적다."],["冷","lěng","춥다","今天很冷。","오늘 춥다."],["你好","nǐhǎo","안녕하세요","你好，我是学生。","안녕하세요, 저는 학생입니다."],["谢谢","xièxie","감사합니다","谢谢你。","감사합니다."],["再见","zàijiàn","안녕히 가세요","明天再见。","내일 봐요."],["请","qǐng","부탁하다, ~해 주세요","请坐。","앉으세요."],["对不起","duìbuqǐ","미안합니다","对不起，我来晚了。","미안해요, 늦었어요."],["没关系","méiguānxi","괜찮아요","没关系，我不累。","괜찮아요, 저는 피곤하지 않아요."],["一","yī","하나, 1","我有一个苹果。","사과 하나가 있어요."],["二","èr","둘, 2","二月很冷。","2월은 추워요."],["三","sān","셋, 3","我有三个朋友。","친구 세 명이 있어요."],["四","sì","넷, 4","四点见。","네 시에 만나요."],["五","wǔ","다섯, 5","五个人来了。","다섯 명이 왔어요."],["六","liù","여섯, 6","六月很热。","6월은 더워요."],["七","qī","일곱, 7","七点我起床。","일곱 시에 일어나요."],["八","bā","여덟, 8","八个人在学校。","여덟 명이 학교에 있어요."],["九","jiǔ","아홉, 9","九月我去中国。","9월에 중국에 가요."],["十","shí","열, 10","这里有十个人。","여기에 열 명이 있어요."],["零","líng","영, 0","零下五度很冷。","영하 5도는 추워요."],["个","gè","개(양사)","我买一个面包。","빵 하나를 사요."],["岁","suì","살, 세","我二十岁。","저는 스무 살입니다."],["年","nián","년, 해","今年我很忙。","올해 저는 바빠요."],["月","yuè","달, 월","这个月我去北京。","이번 달에 베이징에 가요."],["日","rì","일, 날","今天是五月三日。","오늘은 5월 3일입니다."],["星期","xīngqī","요일, 주","今天星期一。","오늘은 월요일입니다."],["号","hào","일, 날짜","今天是三号。","오늘은 3일입니다."],["时候","shíhou","때","我来的时候他在家。","내가 왔을 때 그는 집에 있었어요."],["早上","zǎoshang","아침","早上我喝茶。","아침에 차를 마셔요."],["中午","zhōngwǔ","정오, 점심때","中午我吃饭。","점심에 밥을 먹어요."],["晚上","wǎnshang","저녁, 밤","晚上我看书。","저녁에 책을 읽어요."],["天气","tiānqì","날씨","今天天气很好。","오늘 날씨가 좋아요."],["热","rè","덥다","今天很热。","오늘 더워요."],["雨","yǔ","비","今天有雨。","오늘 비가 와요."],["下雨","xiàyǔ","비가 내리다","外面下雨了。","밖에 비가 내리고 있어요."],["哥哥","gēge","형, 오빠","我哥哥是老师。","우리 형은 선생님입니다."],["姐姐","jiějie","누나, 언니","我姐姐很漂亮。","우리 누나는 예뻐요."],["弟弟","dìdi","남동생","我弟弟十岁。","남동생은 열 살입니다."],["妹妹","mèimei","여동생","我妹妹喜欢猫。","여동생은 고양이를 좋아해요."],["先生","xiānsheng","선생님, 씨","王先生来了。","왕 선생님이 왔어요."],["小姐","xiǎojiě","아가씨, 양","李小姐很忙。","리 양은 바빠요."],["同学","tóngxué","동급생, 학교 친구","他是我的同学。","그는 제 동급생입니다."],["医生","yīshēng","의사","我爸爸是医生。","아버지는 의사입니다."],["医院","yīyuàn","병원","医院在学校旁边。","병원은 학교 옆에 있어요."],["商店","shāngdiàn","상점","商店里有苹果。","상점에 사과가 있어요."],["饭店","fàndiàn","식당, 호텔","我们去饭店吃饭。","우리는 식당에 밥 먹으러 가요."],["北京","Běijīng","베이징","我去北京。","베이징에 가요."],["韩国","Hánguó","한국","我是韩国人。","저는 한국 사람입니다."],["汉字","Hànzì","한자","汉字很难。","한자는 어려워요."],["书","shū","책","这本书很好。","이 책은 좋아요."],["电脑","diànnǎo","컴퓨터","我有电脑。","컴퓨터가 있어요."],["手机","shǒujī","휴대폰","我的手机在桌子上。","휴대폰이 책상 위에 있어요."],["电视","diànshì","텔레비전","我看电视。","텔레비전을 봐요."],["电影","diànyǐng","영화","我喜欢看电影。","영화 보는 것을 좋아해요."],["桌子","zhuōzi","책상, 탁자","桌子上有书。","책상 위에 책이 있어요."],["椅子","yǐzi","의자","椅子在桌子旁边。","의자는 책상 옆에 있어요."],["杯子","bēizi","컵","杯子里有水。","컵에 물이 있어요."],["衣服","yīfu","옷","这件衣服很好看。","이 옷은 보기 좋아요."],["面包","miànbāo","빵","我吃面包。","빵을 먹어요."],["牛奶","niúnǎi","우유","我喝牛奶。","우유를 마셔요."],["鸡蛋","jīdàn","달걀","早上我吃鸡蛋。","아침에 달걀을 먹어요."],["水果","shuǐguǒ","과일","我喜欢吃水果。","과일 먹는 것을 좋아해요."],["饭","fàn","밥, 식사","我吃饭了。","밥을 먹었어요."],["吃","chī","먹다","我吃苹果。","사과를 먹어요."],["喝","hē","마시다","我喝水。","물을 마셔요."],["睡觉","shuìjiào","자다","我晚上十点睡觉。","밤 열 시에 자요."],["起床","qǐchuáng","일어나다","我七点起床。","일곱 시에 일어나요."],["工作","gōngzuò","일하다, 일","我爸爸工作很忙。","아버지는 일로 바빠요."],["学习","xuéxí","공부하다","我学习汉语。","중국어를 공부해요."],["上课","shàngkè","수업하다, 수업을 듣다","我们上午上课。","우리는 오전에 수업을 들어요."],["下课","xiàkè","수업이 끝나다","我们十二点下课。","우리는 열두 시에 수업이 끝나요."],["回家","huíjiā","집에 돌아가다","我晚上回家。","저녁에 집에 돌아가요."],["住","zhù","살다, 거주하다","我住在北京。","베이징에 살아요."],["坐","zuò","앉다, 타다","我坐在椅子上。","의자에 앉아 있어요."],["开","kāi","열다, 운전하다","请开门。","문을 열어 주세요."],["关","guān","닫다","请关门。","문을 닫아 주세요."],["认识","rènshi","알다, 알게 되다","我认识他。","그를 알아요."],["知道","zhīdào","알다","我知道他的名字。","그의 이름을 알아요."],["觉得","juéde","생각하다, 느끼다","我觉得很好。","좋다고 생각해요."],["说话","shuōhuà","말하다","他不说话。","그는 말하지 않아요."],["唱歌","chànggē","노래하다","我喜欢唱歌。","노래하는 것을 좋아해요."],["跳舞","tiàowǔ","춤추다","她喜欢跳舞。","그녀는 춤추는 것을 좋아해요."],["打电话","dǎdiànhuà","전화하다","我给妈妈打电话。","엄마에게 전화해요."],["帮助","bāngzhù","돕다","谢谢你的帮助。","도와줘서 고마워요."],["问","wèn","묻다","我问老师。","선생님께 물어요."],["回答","huídá","대답하다","他回答得很好。","그는 대답을 잘해요."],["懂","dǒng","이해하다","我懂了。","이해했어요."],["叫","jiào","부르다, ~라고 하다","我叫小明。","저는 샤오밍이라고 해요."],["姓","xìng","성, 성이 ~이다","我姓王。","제 성은 왕입니다."],["名字","míngzi","이름","我的名字是小明。","제 이름은 샤오밍입니다."],["漂亮","piàoliang","예쁘다","她很漂亮。","그녀는 예뻐요."],["高兴","gāoxìng","기쁘다","我很高兴。","저는 기뻐요."],["快乐","kuàilè","즐겁다, 행복하다","生日快乐。","생일 축하해요."],["累","lèi","피곤하다","我很累。","피곤해요."],["忙","máng","바쁘다","我今天很忙。","오늘 바빠요."],["难","nán","어렵다","汉语很难。","중국어는 어려워요."],["容易","róngyì","쉽다","这个很容易。","이것은 쉬워요."],["贵","guì","비싸다","这个太贵了。","이것은 너무 비싸요."],["便宜","piányi","싸다","这个很便宜。","이것은 싸요."],["新","xīn","새롭다","这是新书。","이것은 새 책입니다."],["旧","jiù","오래되다, 낡다","这件衣服很旧。","이 옷은 낡았어요."],["快","kuài","빠르다","他跑得很快。","그는 빨리 달려요."],["慢","màn","느리다","请说慢一点。","천천히 말해 주세요."],["远","yuǎn","멀다","学校很远。","학교가 멀어요."],["近","jìn","가깝다","医院很近。","병원이 가까워요."],["高","gāo","높다, 키가 크다","他很高。","그는 키가 커요."],["长","cháng","길다","她的头发很长。","그녀의 머리카락은 길어요."],["短","duǎn","짧다","这条路很短。","이 길은 짧아요."],["红","hóng","빨갛다","苹果是红的。","사과는 빨개요."],["白","bái","하얗다","猫是白的。","고양이는 하얘요."],["黑","hēi","검다","狗是黑的。","개는 검어요."],["上","shàng","위, 오르다","书在桌子上。","책이 책상 위에 있어요."],["下","xià","아래, 내리다","猫在桌子下。","고양이가 책상 아래에 있어요."],["前面","qiánmiàn","앞","学校前面有商店。","학교 앞에 상점이 있어요."],["后面","hòumiàn","뒤","医院后面有学校。","병원 뒤에 학교가 있어요."],["里面","lǐmiàn","안","杯子里面有水。","컵 안에 물이 있어요."],["外面","wàimiàn","밖","外面很冷。","밖은 추워요."],["旁边","pángbiān","옆","学校旁边有医院。","학교 옆에 병원이 있어요."],["左边","zuǒbiān","왼쪽","商店在左边。","상점은 왼쪽에 있어요."],["右边","yòubiān","오른쪽","医院在右边。","병원은 오른쪽에 있어요."],["这里","zhèlǐ","여기","我住在这里。","여기에 살아요."],["那里","nàlǐ","저기, 거기","学校在那里。","학교는 저기에 있어요."],["哪里","nǎlǐ","어디","我不知道他在哪里。","그가 어디에 있는지 몰라요."],["怎么","zěnme","어떻게","我不知道怎么去。","어떻게 가는지 몰라요."],["多少","duōshao","얼마, 몇","我不知道多少钱。","얼마인지 몰라요."],["几","jǐ","몇","我不知道几个人。","몇 명인지 몰라요."],["很","hěn","매우, 아주","我很好。","저는 잘 지내요."],["太","tài","너무","今天太热了。","오늘 너무 더워요."],["都","dōu","모두","我们都是学生。","우리는 모두 학생입니다."],["也","yě","또한, ~도","我也喜欢猫。","저도 고양이를 좋아해요."],["还","hái","아직, 또한","他还在学校。","그는 아직 학교에 있어요."],["没","méi","~하지 않았다, 없다","我没去学校。","학교에 가지 않았어요."],["了","le","~했다","我吃饭了。","밥을 먹었어요."],["和","hé","~와, ~과","我和朋友去学校。","친구와 학교에 가요."],["给","gěi","주다, ~에게","我给他一本书。","그에게 책 한 권을 줘요."],["从","cóng","~부터, ~에서","我从韩国来。","한국에서 왔어요."],["到","dào","~까지, 도착하다","我到学校了。","학교에 도착했어요."],["对","duì","맞다, 옳다","你说得对。","당신 말이 맞아요."],["错","cuò","틀리다","我说错了。","잘못 말했어요."],["一起","yìqǐ","함께","我们一起学习。","함께 공부해요."],["真","zhēn","정말","今天真热。","오늘 정말 더워요."],["最","zuì","가장","我最喜欢苹果。","사과를 가장 좋아해요."],["些","xiē","조금, 몇몇","这里有一些书。","여기에 책이 몇 권 있어요."]],"2":[["因为","yīnwèi","왜냐하면","因为下雨，我没出门。","비가 와서 나는 외출하지 않았다."],["所以","suǒyǐ","그래서","我累了，所以想休息。","피곤해서 쉬고 싶다."],["但是","dànshì","하지만","这本书贵，但是很好。","이 책은 비싸지만 좋다."],["虽然","suīrán","비록 ~이지만","虽然很忙，他还是来了。","바쁘지만 그는 왔다."],["已经","yǐjīng","이미","他已经到了。","그는 이미 도착했다."],["就","jiù","바로, 곧","我马上就来。","곧 갈게."],["非常","fēicháng","매우, 아주","我非常高兴。","나는 매우 기쁘다."],["真的","zhēn de","정말로","这件事是真的吗？","이 일은 정말이니?"],["开始","kāishǐ","시작하다","会议开始了。","회의가 시작됐다."],["结束","jiéshù","끝나다","电影结束了。","영화가 끝났다."],["准备","zhǔnbèi","준비하다","我准备去旅行。","나는 여행을 준비한다."],["希望","xīwàng","희망하다","我希望你健康。","네가 건강하길 바란다."],["可以","kěyǐ","~할 수 있다, ~해도 된다","我可以进来吗？","들어가도 될까요?"],["应该","yīnggāi","~해야 한다","你应该早点休息。","일찍 쉬어야 한다."],["可能","kěnéng","아마, 가능성","他可能明天来。","그는 아마 내일 올 것이다."],["房间","fángjiān","방","这个房间很干净。","이 방은 깨끗하다."],["公司","gōngsī","회사","我在公司工作。","나는 회사에서 일한다."],["机场","jīchǎng","공항","机场离这里很远。","공항은 여기서 멀다."],["车站","chēzhàn","역, 정류장","车站在前面。","역은 앞에 있다."],["路","lù","길","这条路很长。","이 길은 길다."],["好吃","hǎochī","맛있다","妈妈做的饭很好吃。","엄마가 만든 밥은 맛있다."],["生气","shēngqì","화나다","他生气了。","그는 화가 났다."],["笑","xiào","웃다","孩子笑了。","아이가 웃었다."],["哭","kū","울다","妹妹哭了。","여동생이 울었다."],["跑","pǎo","달리다","他每天早上跑步。","그는 매일 아침 달린다."],["走","zǒu","걷다, 가다","我们走回家吧。","걸어서 집에 가자."],["游泳","yóuyǒng","수영하다","我夏天喜欢游泳。","나는 여름에 수영을 좋아한다."],["打篮球","dǎ lánqiú","농구를 하다","他们在打篮球。","그들은 농구를 하고 있다."],["踢足球","tī zúqiú","축구를 하다","孩子们喜欢踢足球。","아이들은 축구를 좋아한다."],["旅游","lǚyóu","여행하다","我们去旅游了。","우리는 여행을 갔다."],["考试","kǎoshì","시험","明天有考试。","내일 시험이 있다."],["问题","wèntí","문제, 질문","我有一个问题。","질문이 하나 있다."],["告诉","gàosu","알려주다","请告诉我你的名字。","네 이름을 알려줘."],["送","sòng","보내다, 선물하다","我送她一本书。","나는 그녀에게 책을 선물했다."],["时间","shíjiān","시간","我没有时间。","나는 시간이 없습니다."],["小时","xiǎoshí","시간(단위)","我学了两个小时。","나는 두 시간 공부했습니다."],["分钟","fēnzhōng","분","等我五分钟。","저를 오 분 기다려 주세요."],["生日","shēngrì","생일","今天是妈妈的生日。","오늘은 엄마의 생일입니다."],["孩子","háizi","아이","孩子在公园玩。","아이가 공원에서 놉니다."],["丈夫","zhàngfu","남편","她的丈夫是医生。","그녀의 남편은 의사입니다."],["妻子","qīzi","아내","我的妻子喜欢茶。","나의 아내는 차를 좋아합니다."],["男人","nánrén","남자","那个男人很高。","저 남자는 키가 아주 큽니다."],["女人","nǚrén","여자","那个女人是老师。","저 여자는 선생님입니다."],["咖啡馆","kāfēiguǎn","카페","咖啡馆里有很多人。","카페 안에 많은 사람이 있습니다."],["电影院","diànyǐngyuàn","영화관","电影院在商店旁边。","영화관은 상점 옆에 있습니다."],["银行","yínháng","은행","银行在前面。","은행은 앞에 있습니다."],["宾馆","bīnguǎn","호텔","宾馆的房间很干净。","호텔 방은 아주 깨끗합니다."],["超市","chāoshì","슈퍼마켓","我去超市买苹果。","나는 슈퍼마켓에 사과를 사러 갑니다."],["公园","gōngyuán","공원","公园里有很多花。","공원 안에 많은 꽃이 있습니다."],["图书馆","túshūguǎn","도서관","我在图书馆看书。","나는 도서관에서 책을 봅니다."],["面条","miàntiáo","국수","妈妈做的面条很好吃。","엄마가 만든 국수는 아주 맛있습니다."],["咖啡","kāfēi","커피","我不喝咖啡。","나는 커피를 마시지 않습니다."],["香蕉","xiāngjiāo","바나나","妹妹吃香蕉。","여동생은 바나나를 먹습니다."],["西瓜","xīguā","수박","夏天我喜欢吃西瓜。","여름에 나는 수박 먹는 것을 좋아합니다."],["鱼","yú","생선","这条鱼很新鲜。","이 생선은 아주 신선합니다."],["肉","ròu","고기","他不吃肉。","그는 고기를 먹지 않습니다."],["汤","tāng","국, 수프","汤很热。","국은 아주 뜨겁습니다."],["鞋","xié","신발","我买了一双新鞋。","나는 새 신발 한 켤레를 샀습니다."],["票","piào","표","我买了火车票。","나는 기차표를 샀습니다."],["报纸","bàozhǐ","신문","爷爷看报纸。","할아버지는 신문을 봅니다."],["药","yào","약","你要吃药。","당신은 약을 먹어야 합니다."],["眼镜","yǎnjìng","안경","我的眼镜在桌子上。","나의 안경은 탁자 위에 있습니다."],["回","huí","돌아가다","我晚上回家。","나는 저녁에 집에 돌아갑니다."],["站","zhàn","서다","他站在门口。","그는 문 앞에 서 있습니다."],["洗澡","xǐzǎo","샤워하다","我晚上洗澡。","나는 저녁에 샤워합니다."],["做","zuò","하다, 만들다","妈妈做饭。","엄마는 밥을 만듭니다."],["找","zhǎo","찾다","我在找手机。","나는 휴대전화를 찾고 있습니다."],["等","děng","기다리다","我等朋友。","나는 친구를 기다립니다."],["重要","zhòngyào","중요하다","健康很重要。","건강은 아주 중요합니다."],["有名","yǒumíng","유명하다","他很有名。","그는 아주 유명합니다."],["干净","gānjìng","깨끗하다","房间很干净。","방은 아주 깨끗합니다."],["汽车","qìchē","자동차","爸爸开汽车。","아빠는 자동차를 운전합니다."],["火车","huǒchē","기차","我坐火车去北京。","나는 기차를 타고 베이징에 갑니다."],["飞机","fēijī","비행기","飞机很快。","비행기는 아주 빠릅니다."],["自行车","zìxíngchē","자전거","我骑自行车去学校。","나는 자전거를 타고 학교에 갑니다."],["出租车","chūzūchē","택시","我们坐出租车去机场。","우리는 택시를 타고 공항에 갑니다."],["雪","xuě","눈","冬天常常下雪。","겨울에는 자주 눈이 내립니다."],["阴天","yīntiān","흐린 날","今天是阴天。","오늘은 흐린 날입니다."],["晴天","qíngtiān","맑은 날","明天是晴天。","내일은 맑은 날입니다."],["一百","yìbǎi","100, 백","这本书一百块。","이 책은 백 위안입니다."],["千","qiān","천","手机三千块。","휴대전화는 삼천 위안입니다."],["第一","dì-yī","첫 번째","他是第一名。","그는 일등입니다."],["一次","yí cì","한 번","我去过一次中国。","나는 중국에 한 번 가 본 적이 있습니다."],["一点儿","yìdiǎnr","조금","我会说一点儿汉语。","나는 중국어를 조금 말할 수 있습니다."],["几个","jǐ ge","몇 개","我有几个朋友。","나는 친구가 몇 명 있습니다."],["为什么","wèishénme","왜","为什么他不来我不知道。","그가 왜 오지 않는지 나는 모릅니다."],["上面","shàngmiàn","위쪽","书在桌子上面。","책은 탁자 위에 있습니다."],["爷爷","yéye","할아버지","爷爷早上喜欢去公园走走。","할아버지는 아침에 공원에 산책 가는 것을 좋아하신다."],["奶奶","nǎinai","할머니","奶奶做的饭特别香。","할머니가 만든 밥은 특히 맛있는 냄새가 난다."],["叔叔","shūshu","삼촌, 아저씨","叔叔明天来我们家吃饭。","삼촌이 내일 우리 집에 밥 먹으러 온다."],["阿姨","āyí","이모, 아주머니","阿姨给我买了一件新衣服。","이모가 나에게 새 옷 한 벌을 사 주었다."],["客人","kèrén","손님","今天晚上家里有客人。","오늘 밤 집에 손님이 있다."],["服务员","fúwùyuán","종업원","服务员，请给我一杯水。","종업원, 물 한 잔 주세요."],["眼睛","yǎnjing","눈","她的眼睛又大又亮。","그녀의 눈은 크고 밝다."],["耳朵","ěrduo","귀","小狗的耳朵很长。","강아지의 귀는 길다."],["鼻子","bízi","코","他的鼻子有点儿疼。","그의 코가 조금 아프다."],["嘴巴","zuǐba","입","孩子张开嘴巴吃了一口饭。","아이가 입을 벌려 밥 한 입을 먹었다."],["头发","tóufa","머리카락","她今天把头发剪短了。","그녀는 오늘 머리카락을 짧게 잘랐다."],["手","shǒu","손","请你先洗手再吃饭。","먼저 손을 씻고 밥을 먹어라."],["脚","jiǎo","발","走了很远，我的脚很累。","멀리 걸어서 내 발이 피곤하다."],["肚子","dùzi","배","我肚子饿了，想吃面条。","배가 고파서 국수를 먹고 싶다."],["生病","shēngbìng","병이 나다, 아프다","他生病了，今天没来学校。","그는 아파서 오늘 학교에 오지 않았다."],["疼","téng","아프다","我的头有点儿疼。","머리가 조금 아프다."],["舒服","shūfu","편안하다","这张椅子坐着很舒服。","이 의자는 앉으면 편하다."],["午饭","wǔfàn","점심밥","我们中午一起吃午饭吧。","우리 점심에 함께 점심밥을 먹자."],["晚饭","wǎnfàn","저녁밥","妈妈正在准备晚饭。","엄마가 저녁밥을 준비하고 있다."],["饺子","jiǎozi","만두","我最喜欢吃妈妈包的饺子。","나는 엄마가 빚은 만두를 가장 좋아한다."],["包子","bāozi","찐빵","早餐我吃了一个包子。","아침으로 찐빵 하나를 먹었다."],["猪肉","zhūròu","돼지고기","这盘猪肉炒得很好吃。","이 돼지고기 볶음은 맛있게 볶아졌다."],["牛肉","niúròu","소고기","他不吃牛肉，只吃鸡肉。","그는 소고기는 먹지 않고 닭고기만 먹는다."],["橙子","chéngzi","오렌지","这个橙子很甜，水也多。","이 오렌지는 달고 수분도 많다."],["葡萄","pútáo","포도","夏天我喜欢吃冰葡萄。","여름에는 차가운 포도를 먹는 것을 좋아한다."],["草莓","cǎoméi","딸기","妹妹买了一盒草莓。","여동생이 딸기 한 상자를 샀다."],["啤酒","píjiǔ","맥주","他只喝了一杯啤酒。","그는 맥주 한 잔만 마셨다."],["糖","táng","설탕, 사탕","咖啡里不要放糖。","커피에 설탕을 넣지 마라."],["盐","yán","소금","汤里盐放得太多了。","국에 소금을 너무 많이 넣었다."],["甜","tián","달다","这个西瓜真甜。","이 수박은 정말 달다."],["辣","là","맵다","这道菜太辣了，我吃不了。","이 음식은 너무 매워서 먹을 수 없다."],["酸","suān","시다","柠檬吃起来很酸。","레몬은 먹으면 시다."],["饿","è","배고프다","我饿了，想先吃点儿面包。","배고파서 먼저 빵을 조금 먹고 싶다."],["渴","kě","목마르다","跑完步以后我很渴。","달리기를 마친 뒤 목이 말랐다."],["饱","bǎo","배부르다","我吃饱了，不想再吃了。","배불러서 더 먹고 싶지 않다."],["裤子","kùzi","바지","这条裤子有点儿长。","이 바지는 조금 길다."],["裙子","qúnzi","치마","她穿了一条红裙子。","그녀는 빨간 치마를 입었다."],["帽子","màozi","모자","太阳很大，戴上帽子吧。","햇볕이 강하니 모자를 쓰자."],["袜子","wàzi","양말","我的袜子洗干净了。","내 양말을 깨끗이 빨았다."],["雨伞","yǔsǎn","우산","下雨了，别忘了带雨伞。","비가 오니 우산 챙기는 것을 잊지 마라."],["毛巾","máojīn","수건","洗脸以后用毛巾擦一擦。","세수한 뒤 수건으로 닦아라."],["牙刷","yáshuā","칫솔","我买了一把新牙刷。","새 칫솔 하나를 샀다."],["镜子","jìngzi","거울","她站在镜子前面看自己。","그녀는 거울 앞에 서서 자신을 본다."],["床","chuáng","침대","这张床睡两个人也可以。","이 침대는 두 사람이 자도 된다."],["门","mén","문","请把门关好。","문을 잘 닫아 주세요."],["窗户","chuānghu","창문","打开窗户，房间里凉快多了。","창문을 여니 방이 훨씬 시원해졌다."],["电梯","diàntī","엘리베이터","我们坐电梯上十楼。","우리는 엘리베이터를 타고 10층으로 간다."],["楼梯","lóutī","계단","楼梯有点儿滑，小心走。","계단이 조금 미끄러우니 조심해서 걸어라."],["灯","dēng","등, 전등","晚上记得把灯打开。","밤에는 등 켜는 것을 기억해라."],["墙","qiáng","벽","墙上挂着一张照片。","벽에 사진 한 장이 걸려 있다."],["厕所","cèsuǒ","화장실","厕所在二楼左边。","화장실은 2층 왼쪽에 있다."],["邮局","yóujú","우체국","我去邮局寄一封信。","우체국에 가서 편지 한 통을 부친다."],["书店","shūdiàn","서점","周末我常去书店看书。","주말에 나는 자주 서점에 가서 책을 본다."],["商场","shāngchǎng","쇼핑몰, 백화점","商场里人很多，很热闹。","쇼핑몰 안에 사람이 많아 북적이다."],["路口","lùkǒu","교차로, 길목","在前面的路口左转。","앞의 교차로에서 왼쪽으로 돌아라."],["桥","qiáo","다리","河上有一座长桥。","강 위에 긴 다리가 하나 있다."],["河","hé","강","这条河里的水很清。","이 강물은 맑다."],["湖","hú","호수","湖边有很多人在散步。","호숫가에서 많은 사람이 산책하고 있다."],["海","hǎi","바다","夏天我想去看海。","여름에 바다를 보러 가고 싶다."],["山","shān","산","我们明天一起去爬山。","우리는 내일 함께 산에 오른다."],["树","shù","나무","公园里的树都绿了。","공원 안의 나무들이 모두 푸르러졌다."],["花","huā","꽃","春天花开得特别漂亮。","봄에 꽃이 특히 예쁘게 핀다."],["草","cǎo","풀","小猫喜欢在草地上玩。","고양이는 풀밭에서 노는 것을 좋아한다."],["动物","dòngwù","동물","孩子们喜欢去看动物。","아이들은 동물을 보러 가는 것을 좋아한다."],["鸟","niǎo","새","早上鸟在树上唱歌。","아침에 새가 나무 위에서 노래한다."],["马","mǎ","말","草原上有很多马。","초원에 말이 많다."],["太阳","tàiyáng","태양, 해","太阳出来了，天气暖和了。","해가 나와서 날씨가 따뜻해졌다."],["月亮","yuèliang","달","今晚的月亮又圆又亮。","오늘 밤 달은 둥글고 밝다."],["星星","xīngxing","별","夜里天上有许多星星。","밤하늘에 별이 많다."],["刮风","guāfēng","바람이 불다","今天刮风，出门多穿点儿。","오늘 바람이 부니 외출할 때 옷을 더 입어라."],["凉快","liángkuai","시원하다","下雨以后天气凉快了。","비가 온 뒤 날씨가 시원해졌다."],["暖和","nuǎnhuo","따뜻하다","房间里很暖和，不用穿外套。","방 안이 따뜻해서 외투를 입지 않아도 된다."],["早晨","zǎochén","아침, 이른 아침","早晨的空气特别好。","아침 공기가 특히 좋다."],["刚才","gāngcái","방금","刚才他还在这里。","방금 그는 여기 있었다."],["每天","měitiān","매일","我每天早上六点起床。","나는 매일 아침 6시에 일어난다."],["平时","píngshí","평소","平时我很少喝咖啡。","평소에는 커피를 거의 마시지 않는다."],["穿","chuān","입다, 신다","天冷了，多穿一件衣服吧。","날씨가 추워졌으니 옷을 한 벌 더 입자."],["脱","tuō","벗다","进屋以后请脱鞋。","집에 들어온 뒤 신발을 벗어 주세요."],["戴","dài","쓰다, 착용하다","他戴着一副眼镜看书。","그는 안경을 쓰고 책을 본다."],["刷牙","shuāyá","양치하다","睡觉前一定要刷牙。","자기 전에 꼭 양치해야 한다."],["骑","qí","타다","他每天骑自行车去学校。","그는 매일 자전거를 타고 학교에 간다."],["拿","ná","들다, 가지다","请帮我拿一下书包。","내 책가방을 좀 들어 주세요."],["放","fàng","놓다, 두다","把杯子放在桌子上。","컵을 탁자 위에 놓아라."],["打开","dǎkāi","열다, 켜다","请打开书，翻到第十页。","책을 펴서 10페이지를 열어 주세요."],["借","jiè","빌리다","我想借一本汉语书。","중국어 책 한 권을 빌리고 싶다."],["换","huàn","바꾸다","这件衣服小了，我想换一件。","이 옷이 작아서 다른 것으로 바꾸고 싶다."],["尝","cháng","맛보다","你尝一尝这个菜好吃吗。","이 음식을 맛보고 맛있는지 봐라."],["抱","bào","안다, 껴안다","妈妈抱着孩子走进房间。","엄마가 아이를 안고 방으로 들어간다."],["推","tuī","밀다","他推开门走了进去。","그는 문을 밀고 들어갔다."],["拉","lā","당기다","小狗拉着他往前跑。","강아지가 그를 끌고 앞으로 달린다."],["接","jiē","받다, 맞이하다","下午我要去车站接朋友。","오후에 역에 친구를 마중 나가야 한다."],["教","jiāo","가르치다","老师教我们说汉语。","선생님이 우리에게 중국어 말하기를 가르친다."],["画","huà","그리다","孩子在纸上画了一只猫。","아이가 종이에 고양이 한 마리를 그렸다."],["照相","zhàoxiàng","사진을 찍다","我们在公园里照相吧。","공원에서 사진을 찍자."],["寄","jì","부치다, 보내다","我给朋友寄了一个包裹。","친구에게 소포 하나를 부쳤다."],["打扫","dǎsǎo","청소하다","周末我们一起打扫房间。","주말에 함께 방을 청소한다."],["做饭","zuòfàn","요리하다, 밥을 짓다","今天晚上我来做饭。","오늘 밤은 내가 요리하겠다."],["炒","chǎo","볶다","妈妈炒了一盘青菜。","엄마가 채소 한 접시를 볶았다."],["开心","kāixīn","기쁘다, 즐겁다","收到礼物，她很开心。","선물을 받아 그녀는 기뻤다."],["伤心","shāngxīn","슬프다, 속상하다","朋友搬走了，他有点儿伤心。","친구가 이사 가서 그는 조금 슬펐다."],["紧张","jǐnzhāng","긴장하다","考试前我有点儿紧张。","시험 전에 나는 조금 긴장한다."],["无聊","wúliáo","지루하다, 심심하다","一个人待着真无聊。","혼자 있는 것은 정말 지루하다."],["有趣","yǒuqù","재미있다","这本书很有趣，我看了两遍。","이 책은 재미있어서 두 번 읽었다."],["可爱","kě'ài","귀엽다","这只小猫真可爱。","이 고양이는 정말 귀엽다."],["帅","shuài","잘생기다, 멋지다","他穿西装的样子很帅。","정장을 입은 그의 모습이 멋지다."],["胖","pàng","뚱뚱하다","他最近吃得多，有点儿胖了。","그는 요즘 많이 먹어 조금 살이 쪘다."],["瘦","shòu","마르다, 날씬하다","她个子高，人也瘦。","그녀는 키가 크고 마르다."],["矮","ǎi","키가 작다","弟弟比哥哥矮一点儿。","남동생은 형보다 키가 조금 작다."],["年轻","niánqīng","젊다","这位老师看起来很年轻。","이 선생님은 젊어 보인다."],["轻","qīng","가볍다","这个包很轻，我自己拿。","이 가방은 가벼워서 내가 들겠다."],["重","zhòng","무겁다","箱子太重了，我搬不动。","상자가 너무 무거워 옮길 수 없다."],["软","ruǎn","부드럽다","这块面包又软又香。","이 빵은 부드럽고 향긋하다."],["硬","yìng","딱딱하다","这把椅子太硬了，坐着不舒服。","이 의자는 너무 딱딱해서 앉으면 편하지 않다."],["脏","zāng","더럽다","鞋子脏了，需要洗一洗。","신발이 더러워져 씻어야 한다."],["乱","luàn","어지럽다","房间太乱了，快收拾一下。","방이 너무 어지러우니 빨리 정리해라."],["整齐","zhěngqí","가지런하다","他的书桌收拾得很整齐。","그의 책상은 가지런히 정리되어 있다."],["明白","míngbai","이해하다, 알다","老师讲得很清楚，我都明白了。","선생님이 분명하게 설명해 모두 이해했다."],["一样","yíyàng","같다","我们穿的鞋颜色一样。","우리가 신은 신발 색이 같다."],["钓鱼","diàoyú","낚시하다","爷爷周末喜欢去河边钓鱼。","할아버지는 주말에 강가에서 낚시하는 것을 좋아하신다."],["弹琴","tánqín","피아노를 치다","她每天晚上练习弹琴。","그녀는 매일 밤 피아노 치는 연습을 한다."],["散步","sànbù","산책하다","晚饭后我们去公园散步。","저녁밥을 먹은 뒤 공원에 산책하러 간다."],["跑步","pǎobù","달리기하다","他每天早上跑步半小时。","그는 매일 아침 30분 달리기한다."],["乒乓球","pīngpāngqiú","탁구","他乒乓球打得很好。","그는 탁구를 잘 친다."],["羽毛球","yǔmáoqiú","배드민턴","周末我们一起打羽毛球吧。","주말에 함께 배드민턴을 치자."],["网球","wǎngqiú","테니스","她刚开始学打网球。","그녀는 막 테니스를 배우기 시작했다."]],"3":[["突然","tūrán","갑자기","天突然下雨了。","갑자기 비가 내렸다."],["马上","mǎshàng","곧, 바로","我马上回来。","곧 돌아올게."],["终于","zhōngyú","마침내","他终于到了。","그는 마침내 도착했다."],["其实","qíshí","사실은","其实我不喜欢咖啡。","사실 나는 커피를 좋아하지 않는다."],["或者","huòzhě","또는","喝茶或者咖啡都可以。","차나 커피 둘 다 괜찮다."],["如果","rúguǒ","만약","如果下雨，我们就不去。","비가 오면 우리는 가지 않는다."],["除了","chúle","~을 제외하고","除了他，大家都来了。","그를 제외하고 모두 왔다."],["关于","guānyú","~에 관하여","这是一本关于历史的书。","이것은 역사에 관한 책이다."],["附近","fùjìn","근처","我家附近有公园。","우리 집 근처에 공원이 있다."],["环境","huánjìng","환경","这里的环境很好。","이곳의 환경은 좋다."],["习惯","xíguàn","습관, 익숙하다","我习惯早起。","나는 일찍 일어나는 데 익숙하다."],["健康","jiànkāng","건강하다","健康最重要。","건강이 가장 중요하다."],["锻炼","duànliàn","운동하다, 단련하다","我每天锻炼身体。","나는 매일 운동한다."],["努力","nǔlì","노력하다","他学习很努力。","그는 열심히 공부한다."],["认真","rènzhēn","진지하다, 성실하다","她做事很认真。","그녀는 일을 성실히 한다."],["清楚","qīngchu","분명하다","我听清楚了。","나는 분명히 들었다."],["方便","fāngbiàn","편리하다","这里交通很方便。","이곳은 교통이 편리하다."],["安全","ānquán","안전하다","开车要注意安全。","운전할 때 안전에 주의해야 한다."],["简单","jiǎndān","간단하다","这个问题很简单。","이 문제는 간단하다."],["复杂","fùzá","복잡하다","这件事很复杂。","이 일은 복잡하다."],["机会","jīhuì","기회","这是一个好机会。","이것은 좋은 기회이다."],["经验","jīngyàn","경험","他有丰富的经验。","그는 풍부한 경험이 있다."],["文化","wénhuà","문화","我喜欢中国文化。","나는 중국 문화를 좋아한다."],["历史","lìshǐ","역사","我对历史感兴趣。","나는 역사에 관심이 있다."],["地图","dìtú","지도","请看地图。","지도를 보세요."],["照片","zhàopiàn","사진","这张照片很好看。","이 사진은 보기 좋다."],["礼物","lǐwù","선물","这是给你的礼物。","이것은 너를 위한 선물이다."],["故事","gùshi","이야기","妈妈讲了一个故事。","엄마가 이야기를 들려주었다."],["新闻","xīnwén","뉴스","我每天看新闻。","나는 매일 뉴스를 본다."],["节目","jiémù","프로그램","这个节目很有意思。","이 프로그램은 재미있다."],["比赛","bǐsài","경기, 대회","明天有一场比赛。","내일 경기가 있다."],["运动","yùndòng","운동","运动对身体好。","운동은 몸에 좋다."],["季节","jìjié","계절","我最喜欢的季节是秋天。","내가 가장 좋아하는 계절은 가을이다."],["晴","qíng","맑다","明天是晴天。","내일은 맑은 날이다."],["阴","yīn","흐리다","今天是阴天。","오늘은 흐린 날이다."],["风","fēng","바람","今天风很大。","오늘 바람이 세다."],["云","yún","구름","天上有很多云。","하늘에 구름이 많다."],["夏天","xiàtiān","여름","夏天很热。","여름은 덥다."],["冬天","dōngtiān","겨울","冬天我们去滑雪。","겨울에 우리는 스키를 타러 간다."],["春天","chūntiān","봄","春天花开了。","봄에 꽃이 피었다."],["秋天","qiūtiān","가을","秋天很凉快。","가을은 시원하다."],["城市","chéngshì","도시","这座城市很大。","이 도시는 크다."],["街道","jiēdào","거리","街道上人很多。","거리에 사람이 많다."],["餐厅","cāntīng","식당","这家餐厅的菜很好吃。","이 식당의 음식은 맛있다."],["办公室","bàngōngshì","사무실","他在办公室工作。","그는 사무실에서 일한다."],["会议","huìyì","회의","会议下午三点开始。","회의는 오후 세 시에 시작한다."],["计划","jìhuà","계획","我有一个旅行计划。","나는 여행 계획이 있다."],["决定","juédìng","결정하다","我决定明天出发。","나는 내일 출발하기로 결정했다."],["选择","xuǎnzé","선택하다","你可以选择自己喜欢的。","네가 좋아하는 것을 선택할 수 있다."],["忘记","wàngjì","잊다","我忘记带钥匙了。","나는 열쇠 가져오는 것을 잊었다."],["记得","jìde","기억하다","我记得他的生日。","나는 그의 생일을 기억한다."],["相信","xiāngxìn","믿다","我相信你。","나는 너를 믿는다."],["担心","dānxīn","걱정하다","不要担心，我没事。","걱정하지 마, 나는 괜찮아."],["放心","fàngxīn","안심하다","你放心吧。","안심해."],["满意","mǎnyì","만족하다","我对结果很满意。","나는 결과에 만족한다."],["特别","tèbié","특별하다, 특히","这个礼物很特别。","이 선물은 특별하다."],["影响","yǐngxiǎng","영향","天气会影响我们的计划。","날씨가 우리 계획에 영향을 줄 거예요."],["关系","guānxì","관계","他们两个人的关系很好。","그 두 사람의 관계는 아주 좋아요."],["变化","biànhuà","변화","这个城市的变化很大。","이 도시의 변화가 커요."],["发现","fāxiàn","발견하다","我发现钱包不见了。","지갑이 없어진 것을 발견했어요."],["认为","rènwéi","여기다","我认为这个办法不错。","이 방법이 괜찮다고 생각해요."],["必须","bìxū","반드시 ~해야 한다","你必须早点回家。","너는 반드시 일찍 집에 가야 해."],["当然","dāngrán","당연히","我当然愿意帮你。","당연히 너를 돕고 싶어."],["一直","yìzhí","계속","他一直住在北京。","그는 계속 베이징에 살고 있어요."],["还是","háishi","여전히","外面还是很冷。","밖은 여전히 추워요."],["然后","ránhòu","그다음에","先洗手，然后吃饭。","먼저 손을 씻고 그다음에 밥을 먹어요."],["后来","hòulái","나중에","后来我们成了朋友。","나중에 우리는 친구가 됐어요."],["以前","yǐqián","이전","以前我不会游泳。","이전에는 수영을 못 했어요."],["以后","yǐhòu","이후","下课以后去图书馆吧。","수업이 끝난 뒤 도서관에 가요."],["最近","zuìjìn","최근","最近我工作很忙。","최근에 일이 바빠요."],["经常","jīngcháng","자주","她经常去公园跑步。","그녀는 자주 공원에서 달려요."],["总是","zǒngshì","항상","他总是迟到。","그는 항상 늦어요."],["从来","cónglái","지금까지","我从来没去过上海。","상하이에 가 본 적이 없어요."],["比较","bǐjiào","비교적","今天比较暖和。","오늘은 비교적 따뜻해요."],["更加","gèngjiā","더욱","学习让我更加自信。","공부가 나를 더욱 자신 있게 해요."],["参加","cānjiā","참가하다","我想参加明天的活动。","내일 행사에 참가하고 싶어요."],["复习","fùxí","복습하다","考试前要认真复习。","시험 전에 열심히 복습해야 해요."],["练习","liànxí","연습하다","每天练习说中文。","매일 중국어 말하기를 연습해요."],["成绩","chéngjì","성적","他的成绩进步了。","그의 성적이 올랐어요."],["了解","liǎojiě","이해하다","我想了解中国文化。","중국 문화를 이해하고 싶어요."],["需要","xūyào","필요로 하다","我需要一杯水。","물 한 잔이 필요해요."],["愿意","yuànyì","기꺼이 ~하다","我愿意和你一起去。","너와 함께 가고 싶어."],["帮忙","bāngmáng","돕다","他来帮忙了。","그가 도우러 왔어요."],["关心","guānxīn","관심을 갖다","老师很关心学生。","선생님은 학생에게 관심이 많아요."],["照顾","zhàogù","돌보다","姐姐照顾生病的弟弟。","언니가 아픈 동생을 돌봐요."],["见面","jiànmiàn","만나다","我们明天见面吧。","우리 내일 만나요."],["聊天","liáotiān","이야기하다","朋友们喜欢一起聊天。","친구들은 함께 이야기하는 것을 좋아해요."],["讨论","tǎolùn","토론하다","大家正在讨论这个问题。","모두 이 문제를 토론하고 있어요."],["介绍","jièshào","소개하다","请介绍一下你自己。","자기소개를 해 주세요."],["同意","tóngyì","동의하다","我同意你的看法。","네 의견에 동의해."],["拒绝","jùjué","거절하다","他拒绝了我的邀请。","그는 내 초대를 거절했어요."],["感谢","gǎnxiè","감사하다","感谢你的帮助。","도와줘서 고마워요."],["道歉","dàoqiàn","사과하다","他向朋友道歉了。","그는 친구에게 사과했어요."],["祝贺","zhùhè","축하하다","祝贺你考试通过。","시험 합격 축하해요."],["欢迎","huānyíng","환영하다","欢迎来到我们学校。","우리 학교에 온 것을 환영해요."],["邀请","yāoqǐng","초대하다","我想邀请你来我家。","너를 우리 집에 초대하고 싶어."],["参观","cānguān","참관하다","学生们参观了博物馆。","학생들이 박물관을 관람했어요."],["旅行","lǚxíng","여행하다","暑假我想去旅行。","여름방학에 여행을 가고 싶어요."],["出发","chūfā","출발하다","我们八点出发。","우리는 여덟 시에 출발해요."],["到达","dàodá","도착하다","火车已经到达车站。","기차가 이미 역에 도착했어요."],["离开","líkāi","떠나다","他离开家去工作了。","그는 집을 떠나 일하러 갔어요."],["返回","fǎnhuí","돌아오다","晚上我们返回酒店。","밤에 호텔로 돌아왔어요."],["方向","fāngxiàng","방향","车站就在这个方向。","역은 바로 이 방향에 있어요."],["距离","jùlí","거리","学校距离我家不远。","학교는 우리 집에서 멀지 않아요."],["地址","dìzhǐ","주소","请写下你的地址。","주소를 적어 주세요."],["信息","xìnxī","정보","这条信息很重要。","이 정보는 중요해요."],["网络","wǎngluò","네트워크","这里的网络很慢。","여기 네트워크가 느려요."],["网站","wǎngzhàn","웹사이트","这个网站有很多新闻。","이 웹사이트에는 뉴스가 많아요."],["音乐","yīnyuè","음악","我喜欢听音乐。","음악 듣는 것을 좋아해요."],["爬山","páshān","등산하다","周末一起去爬山吧。","주말에 함께 등산해요."],["购物","gòuwù","쇼핑하다","妈妈去商场购物了。","엄마가 쇼핑몰에 쇼핑하러 갔어요."],["价格","jiàgé","가격","这台电脑的价格不贵。","이 컴퓨터 가격은 비싸지 않아요."],["付款","fùkuǎn","지불하다","我用手机付款了。","휴대폰으로 결제했어요."],["免费","miǎnfèi","무료","这个活动是免费的。","이 행사는 무료예요."],["打折","dǎzhé","할인하다","这家店今天打折。","이 가게는 오늘 할인해요."],["手表","shǒubiǎo","손목시계","这块手表是爸爸送的。","이 손목시계는 아빠가 준 거예요."],["厨房","chúfáng","부엌","妈妈在厨房做饭。","엄마가 부엌에서 요리해요."],["卫生间","wèishēngjiān","화장실","卫生间在二楼。","화장실은 2층에 있어요."],["客厅","kètīng","거실","客厅里有一张沙发。","거실에 소파가 있어요."],["阳台","yángtái","베란다","阳台上有很多花。","베란다에 꽃이 많아요."],["家具","jiājù","가구","新家的家具很简单。","새집 가구는 단순해요."],["冰箱","bīngxiāng","냉장고","冰箱里有牛奶。","냉장고에 우유가 있어요."],["空调","kōngtiáo","에어컨","房间里的空调坏了。","방 에어컨이 고장 났어요."],["钥匙","yàoshi","열쇠","我忘带钥匙了。","열쇠를 가져오는 걸 잊었어요."],["身体","shēntǐ","몸","运动对身体好。","운동은 몸에 좋아요."],["头疼","tóuténg","두통","我今天有点头疼。","오늘 머리가 조금 아파요."],["感冒","gǎnmào","감기","他感冒了，在家休息。","그는 감기에 걸려 집에서 쉬어요."],["发烧","fāshāo","열이 나다","孩子发烧了。","아이가 열이 나요."],["咳嗽","késou","기침하다","她咳嗽得很厉害。","그녀는 기침이 심해요."],["休息","xiūxi","쉬다","工作累了就休息一下。","일이 힘들면 좀 쉬어요."],["早餐","zǎocān","아침 식사","我每天吃早餐。","매일 아침 식사를 해요."],["蔬菜","shūcài","채소","我喜欢吃蔬菜。","채소 먹는 것을 좋아해요."],["味道","wèidao","맛","这道菜的味道不错。","이 요리 맛이 괜찮아요."],["新鲜","xīnxiān","신선하다","这些水果很新鲜。","이 과일들은 신선해요."],["周末","zhōumò","주말","周末我打算去爬山。","주말에 등산할 계획이에요."],["节日","jiérì","명절","春节是中国的重要节日。","춘절은 중국의 중요한 명절이에요."],["假期","jiàqī","휴가","假期我想回老家。","휴가에 고향에 가고 싶어요."],["提高","tígāo","향상시키다","多练习能提高水平。","많이 연습하면 실력이 향상돼요."],["增加","zēngjiā","증가하다","学生人数增加了。","학생 수가 늘었어요."],["减少","jiǎnshǎo","감소하다","我们要减少浪费。","낭비를 줄여야 해요."],["完成","wánchéng","완성하다","作业已经完成了。","숙제를 이미 끝냈어요."],["解决","jiějué","해결하다","这个问题很难解决。","이 문제는 해결하기 어려워요."],["办法","bànfǎ","방법","这是一个好办法。","이것은 좋은 방법이에요."],["原因","yuányīn","원인","迟到的原因是堵车。","늦은 원인은 교통 체증이에요."],["结果","jiéguǒ","결과","考试结果出来了。","시험 결과가 나왔어요."],["情况","qíngkuàng","상황","现在的情况好多了。","지금 상황은 훨씬 좋아졌어요."],["条件","tiáojiàn","조건","这份工作的条件不错。","이 일의 조건이 괜찮아요."],["要求","yāoqiú","요구하다","老师要求我们早到。","선생님은 일찍 오라고 요구해요."],["检查","jiǎnchá","검사하다","请检查一下你的作业。","숙제를 확인해 주세요."],["注意","zhùyì","주의하다","过马路要注意安全。","길을 건널 때 안전에 주의해야 해요."],["小心","xiǎoxīn","조심하다","下雨天开车要小心。","비 오는 날 운전은 조심해야 해요."],["着急","zháojí","조급해하다","别着急，慢慢来。","조급해하지 말고 천천히 해요."],["难过","nánguò","슬프다","听到消息后她很难过。","소식을 듣고 그녀는 슬퍼했어요."],["害怕","hàipà","무서워하다","小女孩害怕黑暗。","어린 소녀는 어둠을 무서워해요."],["奇怪","qíguài","이상하다","这件事很奇怪。","이 일은 이상해요."],["热闹","rènao","떠들썩하다","市场里很热闹。","시장이 떠들썩해요."],["安静","ānjìng","조용하다","图书馆里很安静。","도서관은 조용해요."],["聪明","cōngming","똑똑하다","这个孩子很聪明。","이 아이는 똑똑해요."],["勇敢","yǒnggǎn","용감하다","他是一个勇敢的人。","그는 용감한 사람이에요."],["诚实","chéngshí","정직하다","诚实是一种好习惯。","정직은 좋은 습관이에요."],["礼貌","lǐmào","예의","对客人要有礼貌。","손님에게 예의를 갖춰야 해요."],["热情","rèqíng","열정적이다","这里的人很热情。","여기 사람들은 친절하고 열정적이에요."],["交通","jiāotōng","교통","这个城市的交通很方便。","이 도시는 교통이 편리해요."],["护照","hùzhào","여권","出国要带护照。","해외에 갈 때는 여권을 가져가야 해요."],["行李","xíngli","짐","我的行李不多。","내 짐은 많지 않아요."],["梦想","mèngxiǎng","꿈","我的梦想是当老师。","내 꿈은 선생님이 되는 거예요."],["迟到","chídào","지각하다","他今天起晚了，所以迟到了。","그는 오늘 늦게 일어나서 지각했다."],["词典","cídiǎn","사전","不懂的词可以查词典。","모르는 단어는 사전에서 찾을 수 있다."],["地铁","dìtiě","지하철","坐地铁去公司又快又方便。","지하철을 타고 회사에 가면 빠르고 편리하다."],["放假","fàngjià","방학하다, 휴가를 가다","学校下周开始放假。","학교는 다음 주부터 방학한다."],["感兴趣","gǎn xìngqù","관심이 있다","我对音乐很感兴趣。","나는 음악에 관심이 많다."],["几乎","jīhū","거의","班里的同学几乎都来了。","반 친구들이 거의 다 왔다."],["结婚","jiéhūn","결혼하다","他们打算明年结婚。","그들은 내년에 결혼할 계획이다."],["经过","jīngguò","지나다, 거치다","我们经过一家新开的咖啡馆。","우리는 새로 문을 연 카페 한 곳을 지나갔다."],["筷子","kuàizi","젓가락","他用筷子吃面条。","그는 젓가락으로 국수를 먹는다."],["邻居","línjū","이웃","我的邻居经常帮助我。","내 이웃은 자주 나를 도와준다."],["留学","liúxué","유학하다","她想去中国留学。","그녀는 중국으로 유학 가고 싶어 한다."],["普通话","pǔtōnghuà","표준 중국어","她普通话说得很好。","그녀는 표준 중국어를 잘한다."],["伞","sǎn","우산","下雨了，别忘了带伞。","비가 오니 우산 가져가는 것을 잊지 마세요."],["上网","shàngwǎng","인터넷을 하다","他晚上喜欢上网看新闻。","그는 저녁에 인터넷으로 뉴스를 보는 것을 좋아한다."],["声音","shēngyīn","소리, 목소리","她的声音很好听。","그녀의 목소리는 듣기 좋다."],["世界","shìjiè","세계","我想去世界各地旅行。","나는 세계 곳곳으로 여행 가고 싶다."],["数学","shùxué","수학","数学课上我们学了很多新知识。","수학 시간에 우리는 새로운 지식을 많이 배웠다."],["腿","tuǐ","다리","跑步以后我的腿有点儿疼。","달린 뒤에 내 다리가 조금 아프다."],["碗","wǎn","그릇","桌子上有一碗热汤。","탁자 위에 따뜻한 국 한 그릇이 있다."],["为了","wèile","~을 위해","为了身体健康，他每天跑步。","건강을 위해 그는 매일 달린다."],["熊猫","xióngmāo","판다","动物园里有一只大熊猫。","동물원에 큰 판다 한 마리가 있다."],["游戏","yóuxì","게임, 놀이","孩子们在院子里玩游戏。","아이들은 마당에서 놀이를 하고 있다."],["遇到","yùdào","만나다, 마주치다","我在车站遇到了老朋友。","나는 역에서 오랜 친구를 만났다."],["自己","zìjǐ","자기, 자신","他自己做饭，自己洗衣服。","그는 스스로 밥을 하고 스스로 옷을 빤다."],["作业","zuòyè","숙제","学生们正在教室里写作业。","학생들은 교실에서 숙제를 하고 있다."],["衬衫","chènshān","셔츠","他穿了一件白衬衫。","그는 흰 셔츠를 입었다."],["颜色","yánsè","색깔","你喜欢什么颜色？","너는 무슨 색을 좋아하니?"],["卧室","wòshì","침실","卧室里有一张大床。","침실에 큰 침대가 있다."],["浴室","yùshì","욕실","浴室在卧室旁边。","욕실은 침실 옆에 있다."],["钱包","qiánbāo","지갑","钱包里有两百块钱。","지갑에 200위안이 있다."],["公交车","gōngjiāochē","버스","公交车马上就来了。","버스가 곧 온다."],["船","chuán","배","我们坐船去岛上。","우리는 배를 타고 섬에 간다."],["岛","dǎo","섬","这个岛很小。","이 섬은 작다."],["森林","sēnlín","숲","森林里空气很好。","숲 속 공기가 좋다."]],"4":[["安排","ānpái","배치하다","我已经安排好明天的行程了。","나는 이미 내일 일정을 잘 배치했다."],["堵车","dǔchē","차가 막히다","下班时路上常常堵车。","퇴근할 때 길은 자주 막힌다."],["毕业","bìyè","졸업하다","他明年就要毕业了。","그는 내년에 졸업한다."],["怀疑","huáiyí","의심하다","我怀疑他忘了这件事。","나는 그가 이 일을 잊었는지 의심한다."],["景色","jǐngsè","경치","这里的景色非常美丽。","이곳의 경치는 매우 아름답다."],["工资","gōngzī","월급","他的工资比去年高。","그의 월급은 작년보다 높다."],["国际","guójì","국제","这是一次国际会议。","이것은 국제 회의이다."],["节约","jiéyuē","절약하다","我们应该节约用水。","우리는 물을 절약해야 한다."],["表格","biǎogé","표, 양식","请把这张表格填好。","이 양식을 작성해 주세요."],["出差","chūchāi","출장 가다","爸爸下周要去上海出差。","아빠는 다음 주에 상하이로 출장을 간다."],["丰富","fēngfù","풍부하다","他的经验很丰富。","그의 경험은 매우 풍부하다."],["压力","yālì","압력, 스트레스","最近工作压力很大。","요즘 업무 스트레스가 크다."],["儿童","értóng","어린이","儿童需要足够的睡眠。","어린이는 충분한 수면이 필요하다."],["广告","guǎnggào","광고","这个广告很有意思。","이 광고는 매우 재미있다."],["经历","jīnglì","경험하다","他经历了很多困难。","그는 많은 어려움을 경험했다."],["差不多","chàbuduō","거의","时间差不多到了。","시간이 거의 다 되었다."],["法律","fǎlǜ","법률","我们要遵守法律。","우리는 법률을 지켜야 한다."],["交流","jiāoliú","교류하다","学生们经常交流学习经验。","학생들은 자주 학습 경험을 교류한다."],["责任","zérèn","책임","每个人都有自己的责任。","모든 사람에게는 각자의 책임이 있다."],["目标","mùbiāo","목표","我的目标是学好中文。","내 목표는 중국어를 잘 배우는 것이다."],["代替","dàitì","대신하다","谁能代替他参加会议？","누가 그를 대신해 회의에 참석할 수 있나요?"],["态度","tàidù","태도","他的学习态度很认真。","그의 학습 태도는 매우 진지하다."],["考虑","kǎolǜ","고려하다","请考虑一下我的建议。","제 제안을 고려해 주세요."],["打扰","dǎrǎo","방해하다","不好意思，打扰你一下。","죄송합니다, 잠시 방해하겠습니다."],["地球","dìqiú","지구","地球是我们共同的家。","지구는 우리의 공동의 집이다."],["护士","hùshi","간호사","护士正在照顾病人。","간호사는 환자를 돌보고 있다."],["坚持","jiānchí","견지하다","只要坚持，就会成功。","견지하기만 하면 성공할 것이다."],["抱歉","bàoqiàn","미안하다","很抱歉，我迟到了。","미안합니다, 제가 늦었습니다."],["成为","chéngwéi","되다","他想成为一名医生。","그는 의사가 되고 싶어 한다."],["导游","dǎoyóu","가이드","导游带我们参观了博物馆。","가이드는 우리를 데리고 박물관을 관람했다."],["翻译","fānyì","번역하다","请把这句话翻译成韩语。","이 문장을 한국어로 번역해 주세요."],["鼓励","gǔlì","격려하다","老师经常鼓励学生。","선생님은 자주 학생들을 격려한다."],["技术","jìshù","기술","这项技术很先进。","이 기술은 매우 선진적이다."],["耐心","nàixīn","인내심","学习语言需要耐心。","언어 학습에는 인내심이 필요하다."],["短信","duǎnxìn","문자 메시지","我给你发了一条短信。","나는 당신에게 문자 메시지를 보냈다."],["活动","huódòng","활동","学校组织了很多活动。","학교는 많은 활동을 조직했다."],["加班","jiābān","야근하다","他今晚又要加班。","그는 오늘 밤 또 야근해야 한다."],["出现","chūxiàn","나타나다","太阳从云后面出现了。","태양이 구름 뒤에서 나타났다."],["当地","dāngdì","현지","我们尝了当地的小吃。","우리는 현지 간식을 맛보았다."],["地点","dìdiǎn","장소","集合地点在学校门口。","집합 장소는 학교 정문이다."],["对话","duìhuà","대화","这段对话很简单。","이 대화는 매우 간단하다."],["发展","fāzhǎn","발전하다","这个城市发展得很快。","이 도시는 빠르게 발전한다."],["烦恼","fánnǎo","고민","每个人都有自己的烦恼。","모든 사람은 각자의 고민이 있다."],["改变","gǎibiàn","바꾸다","我想改变一下计划。","나는 계획을 조금 바꾸고 싶다."],["干杯","gānbēi","건배하다","让我们一起干杯！","우리 함께 건배합시다!"],["感受","gǎnshòu","느끼다","我能感受到你的关心。","나는 당신의 관심을 느낄 수 있다."],["顾客","gùkè","고객","顾客对服务很满意。","고객은 서비스에 매우 만족한다."],["规定","guīdìng","규정하다","学校规定不能迟到。","학교는 지각하면 안 된다고 규정한다."],["积累","jīlěi","쌓다","学习需要积累词汇。","학습에는 어휘를 쌓는 것이 필요하다."],["激动","jīdòng","흥분하다","听到这个消息，他很激动。","이 소식을 듣고 그는 매우 흥분했다."],["继续","jìxù","계속하다","请继续说下去。","계속 말씀해 주세요."],["教育","jiàoyù","교육","教育对孩子很重要。","교육은 아이에게 매우 중요하다."],["解释","jiěshì","설명하다","老师解释了这个问题。","선생님은 이 문제를 설명했다."],["竞争","jìngzhēng","경쟁하다","市场竞争越来越激烈。","시장 경쟁은 점점 치열해진다."],["勇气","yǒngqì","용기","他有勇气说出自己的想法。","그는 자기 생각을 말할 용기가 있다."],["大使馆","dàshǐguǎn","대사관","大使馆在市中心。","대사관은 시내 중심에 있다."],["放弃","fàngqì","포기하다","不要轻易放弃梦想。","꿈을 쉽게 포기하지 마세요."],["方法","fāngfǎ","방법","这个方法简单又有效。","이 방법은 간단하고 효과적이다."],["保护","bǎohù","보호하다","我们应该保护野生动物。","우리는 야생동물을 보호해야 한다."],["兴趣","xìngqù","흥미; 관심","他对摄影很有兴趣。","그는 사진 촬영에 관심이 많다."],["成功","chénggōng","성공하다; 성공","这次实验终于成功了。","이번 실험이 드디어 성공했다."],["失败","shībài","실패하다; 실패","失败并不可怕。","실패는 두려운 일이 아니다."],["困难","kùnnan","어려움; 어렵다","遇到困难时不要放弃。","어려움을 만났을 때 포기하지 마세요."],["危险","wēixiǎn","위험; 위험하다","在河边玩耍很危险。","강가에서 노는 것은 위험하다."],["便利","biànlì","편리하다","这里的交通很便利。","이곳의 교통은 편리하다."],["特殊","tèshū","특수하다","这是一种特殊的情况。","이것은 특수한 상황이다."],["普通","pǔtōng","보통이다; 평범하다","他只是一个普通的学生。","그는 평범한 학생일 뿐이다."],["关键","guānjiàn","핵심; 관건이다","坚持是成功的关键。","꾸준함이 성공의 관건이다."],["必要","bìyào","필요하다","没有必要这么着急。","이렇게 서두를 필요가 없다."],["应当","yīngdāng","마땅히 ~해야 한다","我们应当尊重别人的意见。","우리는 다른 사람의 의견을 존중해야 한다."],["盼望","pànwàng","바라다; 기다리다","孩子们盼望着假期快点到来。","아이들은 방학이 빨리 오기를 바란다."],["信任","xìnrèn","신뢰하다; 신뢰","朋友之间需要互相信任。","친구 사이에는 서로 신뢰가 필요하다."],["以为","yǐwéi","~라고 생각하다(착각)","我以为你已经回家了。","나는 네가 이미 집에 간 줄 알았다."],["意识","yìshí","의식; 깨닫다","他意识到了自己的错误。","그는 자신의 잘못을 깨달았다."],["熟悉","shúxī","익숙하다; 잘 알다","他对这条路很熟悉。","그는 이 길에 익숙하다."],["遗忘","yíwàng","잊다","那段经历很难遗忘。","그 경험은 잊기 어렵다."],["记住","jìzhù","기억해 두다","请记住这个电话号码。","이 전화번호를 기억해 주세요."],["开展","kāizhǎn","전개하다; 실시하다","学校开展了读书活动。","학교에서 독서 활동을 실시했다."],["举办","jǔbàn","개최하다","公司举办了一场晚会。","회사에서 파티를 개최했다."],["表演","biǎoyǎn","공연하다; 연기하다","孩子们在台上表演节目。","아이들이 무대에서 공연을 한다."],["演出","yǎnchū","공연","今晚的演出非常精彩。","오늘 밤 공연은 매우 훌륭했다."],["乐器","yuèqì","악기","吉他是我最喜欢的乐器。","기타는 내가 가장 좋아하는 악기이다."],["演员","yǎnyuán","배우","这位演员演技很好。","이 배우는 연기를 잘한다."],["小说","xiǎoshuō","소설","这本小说写得很有意思。","이 소설은 재미있게 쓰였다."],["消息","xiāoxi","소식","他带来了一个好消息。","그는 좋은 소식을 가져왔다."],["通知","tōngzhī","통지; 알리다","学校发了放假的通知。","학교에서 방학 통지를 보냈다."],["企业","qǐyè","기업","这家企业发展得很快。","이 기업은 빠르게 발전하고 있다."],["同事","tóngshì","동료","我的同事都很友好。","내 동료들은 모두 친절하다."],["老板","lǎobǎn","사장; 주인","老板今天不在公司。","사장은 오늘 회사에 없다."],["职业","zhíyè","직업","教师是一个受人尊敬的职业。","교사는 존경받는 직업이다."],["招聘","zhāopìn","채용하다; 모집하다","这家公司正在招聘新员工。","이 회사는 신입 직원을 채용 중이다."],["申请","shēnqǐng","신청하다","他申请了去国外学习。","그는 해외 유학을 신청했다."],["报名","bàomíng","신청하다; 등록하다","报名时间到周五结束。","신청 기간은 금요일까지이다."],["测验","cèyàn","테스트; 시험","明天有一场小测验。","내일 작은 테스트가 있다."],["课程","kèchéng","과정; 교과목","这门课程一共十六周。","이 과정은 총 16주이다."],["学期","xuéqī","학기","新学期下周开始。","새 학기는 다음 주에 시작한다."],["教授","jiàoshòu","교수","王教授讲课很有趣。","왕 교수님 강의는 재미있다."],["博士","bóshì","박사","他正在读博士学位。","그는 박사 과정을 밟고 있다."],["硕士","shuòshì","석사","她去年拿到了硕士学位。","그녀는 작년에 석사 학위를 받았다."],["研究","yánjiū","연구하다","科学家在研究这种植物。","과학자들이 이 식물을 연구하고 있다."],["调查","diàochá","조사하다","他们调查了当地的市场。","그들은 현지 시장을 조사했다."],["分析","fēnxī","분석하다","请分析一下失败的原因。","실패 원인을 분석해 주세요."],["总结","zǒngjié","총결하다; 정리하다","他总结了今天的工作。","그는 오늘 일을 정리했다."],["意见","yìjiàn","의견","我想听听你的意见。","네 의견을 듣고 싶다."],["建议","jiànyì","제안하다; 건의","我建议你早点休息。","일찍 쉬는 것을 권한다."],["允许","yǔnxǔ","허락하다","这里不允许停车。","여기는 주차가 허용되지 않는다."],["禁止","jìnzhǐ","금지하다","图书馆里禁止大声说话。","도서관에서는 큰 소리로 말하는 것이 금지되어 있다."],["按照","ànzhào","~에 따라","请按照说明操作。","설명에 따라 조작해 주세요."],["通过","tōngguò","통과하다; ~을 통해","他通过了这次考试。","그는 이번 시험에 합격했다."],["根据","gēnjù","~에 근거하여; 근거","根据天气预报，明天会下雨。","일기예보에 따르면 내일 비가 온다."],["对于","duìyú","~에 대해","对于这件事，我有不同的看法。","이 일에 대해 나는 다른 견해가 있다."],["不管","bùguǎn","~에 상관없이","不管多忙，他都坚持锻炼。","아무리 바빠도 그는 운동을 계속한다."],["无论","wúlùn","~하든 상관없이","无论结果如何，我都接受。","결과가 어떻든 나는 받아들인다."],["只要","zhǐyào","~하기만 하면","只要努力，就能学好汉语。","노력하기만 하면 중국어를 잘 배울 수 있다."],["只有","zhǐyǒu","오직 ~해야만","只有多练习，才能说得流利。","많이 연습해야만 유창하게 말할 수 있다."],["即使","jíshǐ","설령 ~라도","即使下雨，我也会去。","비가 와도 나는 갈 것이다."],["尽管","jǐnguǎn","비록 ~이지만","尽管很累，他还是完成了工作。","피곤했지만 그는 일을 끝냈다."],["然而","rán'ér","그러나","他很努力，然而成绩不理想。","그는 노력했지만 성적이 좋지 않다."],["因此","yīncǐ","따라서","他生病了，因此没来上课。","그는 아파서 수업에 오지 않았다."],["于是","yúshì","그래서; 이에","雨停了，于是我们出发了。","비가 그쳐서 우리는 출발했다."],["过程","guòchéng","과정","学习的过程也很重要。","배우는 과정도 중요하다."],["方式","fāngshì","방식","每个人都有自己的生活方式。","사람마다 생활 방식이 다르다."],["方面","fāngmiàn","측면; 방면","他在音乐方面很有天赋。","그는 음악 방면에 재능이 있다."],["部分","bùfen","부분","大部分学生都同意。","대부분의 학생이 동의한다."],["种类","zhǒnglèi","종류","这里水果的种类很多。","여기는 과일 종류가 많다."],["质量","zhìliàng","품질; 질","这件衣服质量很好。","이 옷은 품질이 좋다."],["优惠","yōuhuì","우대; 할인 혜택","会员可以享受优惠。","회원은 할인 혜택을 받을 수 있다."],["支付","zhīfù","지불하다","你可以用手机支付。","휴대폰으로 결제할 수 있다."],["信用卡","xìnyòngkǎ","신용카드","我忘记带信用卡了。","신용카드를 가져오는 것을 잊었다."],["保险","bǎoxiǎn","보험","他给汽车买了保险。","그는 자동차 보험에 들었다."],["账户","zhànghù","계좌","请把钱转到这个账户。","이 계좌로 돈을 보내 주세요."],["存款","cúnkuǎn","예금; 저축","他的存款越来越多。","그의 예금이 점점 늘고 있다."],["贷款","dàikuǎn","대출","他们贷款买了一套房子。","그들은 대출을 받아 집을 샀다."],["投资","tóuzī","투자하다","投资之前要仔细考虑。","투자하기 전에 신중히 생각해야 한다."],["经济","jīngjì","경제","这个城市的经济发展很快。","이 도시의 경제는 빠르게 발전한다."],["市场","shìchǎng","시장","周末市场里人很多。","주말 시장에는 사람이 많다."],["产品","chǎnpǐn","제품","这种产品很受年轻人欢迎。","이 제품은 젊은이들에게 인기가 많다."],["商品","shāngpǐn","상품","商店里的商品种类丰富。","상점의 상품 종류가 풍부하다."],["品牌","pǐnpái","브랜드","这个品牌很有名。","이 브랜드는 유명하다."],["服务","fúwù","서비스; 봉사하다","这家饭店的服务很好。","이 식당의 서비스는 좋다."],["客户","kèhù","고객; 거래처","我们要认真对待每一位客户。","모든 고객을 성실히 대해야 한다."],["合作","hézuò","협력하다","两家公司决定合作。","두 회사가 협력하기로 했다."],["合同","hétong","계약","请仔细阅读这份合同。","이 계약서를 자세히 읽어 주세요."],["签字","qiānzì","서명하다","请在这里签字。","여기에 서명해 주세요."],["签证","qiānzhèng","비자","他的签证下个月到期。","그의 비자는 다음 달에 만료된다."],["机票","jīpiào","항공권","我已经订好了机票。","항공권을 이미 예약했다."],["航班","hángbān","항공편","今天的航班延误了。","오늘 항공편이 지연됐다."],["铁路","tiělù","철도","这条铁路连接两个城市。","이 철도는 두 도시를 연결한다."],["站台","zhàntái","승강장","请在站台上等车。","승강장에서 차를 기다려 주세요."],["线路","xiànlù","노선; 회선","这条公交线路经过学校。","이 버스 노선은 학교를 지난다."],["司机","sījī","운전기사","司机把车停在了路边。","운전기사가 길가에 차를 세웠다."],["乘客","chéngkè","승객","乘客们陆续上了车。","승객들이 차례로 차에 올랐다."],["酒店","jiǔdiàn","호텔","我们住在一家小酒店里。","우리는 작은 호텔에 묵었다."],["爱情","àiqíng","사랑","这部电影讲了一个动人的爱情故事。","이 영화는 감동적인 사랑 이야기를 들려준다."],["保证","bǎozhèng","보장하다, 약속하다","我保证明天准时到。","나는 내일 제시간에 도착하겠다고 약속한다."],["本来","běnlái","원래","我本来想早点回家，后来改变了主意。","나는 원래 일찍 집에 가려고 했지만 나중에 생각을 바꿨다."],["不得不","bùdébù","~하지 않을 수 없다","下雨了，我们不得不取消野餐。","비가 와서 우리는 소풍을 취소하지 않을 수 없었다."],["材料","cáiliào","재료, 자료","做这个菜需要准备好材料。","이 요리를 하려면 재료를 잘 준비해야 한다."],["重新","chóngxīn","다시, 새로","他决定重新开始学习汉语。","그는 중국어 공부를 다시 시작하기로 결정했다."],["大概","dàgài","대략, 아마","从这里到机场大概要一个小时。","여기서 공항까지 대략 한 시간이 걸린다."],["发生","fāshēng","발생하다","昨晚这里发生了一件奇怪的事。","어젯밤 이곳에서 이상한 일이 발생했다."],["负责","fùzé","책임지다","他负责这个项目的全部工作。","그는 이 프로젝트의 모든 일을 책임진다."],["感动","gǎndòng","감동하다","她的话让我非常感动。","그녀의 말은 나를 매우 감동시켰다."],["管理","guǎnlǐ","관리하다","他把公司管理得很好。","그는 회사를 잘 관리한다."],["好像","hǎoxiàng","마치 ~같다","天阴了，好像要下雨。","날이 흐려져서 비가 올 것 같다."],["合适","héshì","알맞다","这件衣服的大小很合适。","이 옷의 크기가 잘 맞는다."],["互相","hùxiāng","서로","同学之间应该互相帮助。","친구들끼리는 서로 도와야 한다."],["及时","jíshí","제때에, 시기적절하다","他及时赶到，解决了问题。","그는 제때 도착해서 문제를 해결했다."],["记者","jìzhě","기자","记者采访了几位市民。","기자는 시민 몇 명을 인터뷰했다."],["简直","jiǎnzhí","그야말로, 정말","这里的风景简直太美了。","이곳의 풍경은 그야말로 너무 아름답다."],["肯定","kěndìng","확실히; 긍정하다","他肯定会来参加聚会。","그는 분명히 모임에 참석할 것이다."],["来不及","láibují","시간이 없다, 늦다","时间不多了，我来不及吃早饭了。","시간이 많지 않아 나는 아침을 먹을 시간이 없다."],["例如","lìrú","예를 들면","他喜欢很多运动，例如游泳和跑步。","그는 수영과 달리기 같은 많은 운동을 좋아한다."],["联系","liánxì","연락하다","有事请随时和我联系。","일이 있으면 언제든 나에게 연락하세요."],["律师","lǜshī","변호사","他将来想当一名律师。","그는 장래에 변호사가 되고 싶어 한다."],["麻烦","máfan","번거롭다; 폐를 끼치다","这件事有点儿麻烦，需要慢慢处理。","이 일은 조금 번거로워서 천천히 처리해야 한다."],["美丽","měilì","아름답다","春天的小镇非常美丽。","봄의 작은 마을은 매우 아름답다."],["内容","nèiróng","내용","这本书的内容很有意思。","이 책의 내용은 매우 재미있다."],["能力","nénglì","능력","他的学习能力很强。","그의 학습 능력은 매우 뛰어나다."],["偶尔","ǒu'ěr","가끔","他偶尔会去看电影。","그는 가끔 영화를 보러 간다."],["排队","páiduì","줄을 서다","买票的人都在门口排队。","표를 사는 사람들이 모두 입구에 줄을 서 있다."],["判断","pànduàn","판단하다","你不能只看外表就判断一个人。","외모만 보고 사람을 판단해서는 안 된다."],["批评","pīpíng","비판하다","老师批评了他迟到的行为。","선생님은 그가 지각한 행동을 비판했다."],["其中","qízhōng","그 중에서","班里有三十个学生，其中一半是女生。","반에 학생이 서른 명 있는데 그중 절반이 여학생이다."],["轻松","qīngsōng","홀가분하다, 가볍다","听完音乐，我感到很轻松。","음악을 듣고 나니 마음이 가벼워졌다."],["请假","qǐngjià","휴가를 신청하다","他生病了，向公司请假一天。","그는 아파서 회사에 하루 휴가를 신청했다."],["确实","quèshí","확실히, 정말로","这家餐厅的菜确实好吃。","이 식당의 음식은 확실히 맛있다."],["任何","rènhé","어떤 ~도","他不愿意放弃任何机会。","그는 어떤 기회도 포기하려 하지 않는다."],["任务","rènwu","임무, 과제","我们今天的任务是完成报告。","오늘 우리의 과제는 보고서를 완성하는 것이다."],["社会","shèhuì","사회","每个人都应该为社会做贡献。","모든 사람은 사회에 기여해야 한다."],["生活","shēnghuó","생활; 생활하다","他在农村过着简单的生活。","그는 시골에서 소박한 생활을 하고 있다."],["适合","shìhé","적합하다","这种工作很适合他。","이런 일은 그에게 잘 맞는다."],["顺利","shùnlì","순조롭다","会议进行得很顺利。","회의는 순조롭게 진행되었다."],["谈","tán","이야기하다","我们找个时间好好谈谈。","시간을 내서 제대로 이야기합시다."],["讨厌","tǎoyàn","싫어하다","他讨厌下雨天出门。","그는 비 오는 날 외출하는 것을 싫어한다."],["提供","tígōng","제공하다","酒店为客人提供免费早餐。","호텔은 손님에게 무료 아침 식사를 제공한다."],["提前","tíqián","앞당기다, 미리","为了不迟到，他提前半小时出发。","지각하지 않기 위해 그는 30분 일찍 출발했다."],["完全","wánquán","완전히","我完全同意你的看法。","나는 당신의 견해에 완전히 동의한다."],["吸引","xīyǐn","끌어들이다, 매료시키다","美丽的景色吸引了很多游客。","아름다운 경치가 많은 관광객을 끌어들였다."],["羡慕","xiànmù","부러워하다","大家都很羡慕他的好成绩。","모두 그의 좋은 성적을 부러워한다."],["详细","xiángxì","자세하다","请把情况详细地告诉我。","상황을 자세히 알려 주세요."],["心情","xīnqíng","기분, 마음","今天天气好，我的心情也很好。","오늘 날씨가 좋아서 내 기분도 좋다."],["严格","yángé","엄격하다","这位老师对学生要求很严格。","이 선생님은 학생들에게 요구가 매우 엄격하다."],["也许","yěxǔ","아마도","也许他明天会来。","아마 그는 내일 올 것이다."],["印象","yìnxiàng","인상","她给我留下了很好的印象。","그녀는 나에게 좋은 인상을 남겼다."],["优秀","yōuxiù","우수하다","他是一名优秀的学生。","그는 우수한 학생이다."],["由于","yóuyú","~때문에","由于天气不好，航班取消了。","날씨가 좋지 않아 항공편이 취소되었다."],["尊重","zūnzhòng","존중하다","我们应该尊重别人的意见。","우리는 다른 사람의 의견을 존중해야 한다."]],"5":[["抽象","chōuxiàng","추상적이다","这个概念太抽象了。","이 개념은 너무 추상적이다."],["奋斗","fèndòu","분투하다","年轻人应该为梦想奋斗。","젊은이는 꿈을 위해 분투해야 한다."],["合格","hégé","합격하다","这批产品全部合格。","이 제품들은 전부 합격이다."],["机器","jīqì","기계","这台机器坏了。","이 기계는 고장 났다."],["单调","dāndiào","단조롭다","他的生活有点单调。","그의 생활은 조금 단조롭다."],["冠军","guànjūn","우승자","她是这次比赛的冠军。","그녀는 이번 경기의 우승자이다."],["怀念","huáiniàn","그리워하다","我很怀念家乡的味道。","나는 고향의 맛이 매우 그립다."],["出版","chūbǎn","출판하다","这本书去年出版了。","이 책은 작년에 출판되었다."],["道德","dàodé","도덕","我们要遵守社会道德。","우리는 사회 도덕을 지켜야 한다."],["否定","fǒudìng","부정하다","他否定了这个说法。","그는 이 주장을 부정했다."],["基础","jīchǔ","기초","打好基础很重要。","기초를 잘 다지는 것이 중요하다."],["吵架","chǎojià","말다툼하다","他们昨天吵架了。","그들은 어제 말다툼했다."],["登记","dēngjì","등록하다","请先登记你的名字。","먼저 당신의 이름을 등록해 주세요."],["改革","gǎigé","개혁하다","公司正在进行改革。","회사는 개혁을 진행하고 있다."],["后果","hòuguǒ","결과","你要考虑后果。","당신은 결과를 고려해야 한다."],["货币","huòbì","화폐","不同国家的货币不同。","나라마다 화폐가 다르다."],["传统","chuántǒng","전통","这是我们的传统节日。","이것은 우리의 전통 명절이다."],["地震","dìzhèn","지진","昨晚发生了一次地震。","어젯밤 지진이 발생했다."],["概念","gàiniàn","개념","我不理解这个概念。","나는 이 개념을 이해하지 못한다."],["忽视","hūshì","소홀히 하다","不要忽视安全问题。","안전 문제를 소홀히 하지 마세요."],["活跃","huóyuè","활발하다","课堂气氛很活跃。","수업 분위기는 매우 활발하다."],["创造","chuàngzào","창조하다","艺术家创造了美丽的作品。","예술가는 아름다운 작품을 창조했다."],["电池","diànchí","배터리","手机电池没电了。","휴대폰 배터리가 방전되었다."],["概括","gàikuò","개괄하다","请概括一下文章内容。","글의 내용을 개괄해 주세요."],["恢复","huīfù","회복하다","他的身体恢复得很好。","그의 몸은 잘 회복되었다."],["承担","chéngdān","맡다","他承担了这项任务。","그는 이 임무를 맡았다."],["点心","diǎnxin","간식","下午我们吃点心。","오후에 우리는 간식을 먹는다."],["干涉","gānshè","간섭하다","不要干涉别人的生活。","다른 사람의 생활에 간섭하지 마세요."],["化学","huàxué","화학","我喜欢学化学。","나는 화학 배우는 것을 좋아한다."],["挥","huī","흔들다","他向我们挥了挥手。","그는 우리에게 손을 흔들었다."],["翅膀","chìbǎng","날개","鸟的翅膀受伤了。","새의 날개가 다쳤다."],["洞","dòng","구멍","墙上有一个洞。","벽에 구멍이 하나 있다."],["钢铁","gāngtiě","강철","钢铁是重要的材料。","강철은 중요한 재료이다."],["缓解","huǎnjiě","완화하다","休息可以缓解疲劳。","휴식은 피로를 완화할 수 있다."],["幻想","huànxiǎng","환상","不要沉迷于幻想。","환상에 빠지지 마세요."],["待遇","dàiyù","대우","这家公司的待遇不错。","이 회사의 대우는 괜찮다."],["独立","dúlì","독립하다","孩子长大后要独立。","아이는 자란 뒤 독립해야 한다."],["高档","gāodàng","고급의","这是一家高档餐厅。","이곳은 고급 식당이다."],["格外","géwài","유난히","今天格外冷。","오늘은 유난히 춥다."],["个别","gèbié","개별의","个别学生需要帮助。","개별 학생은 도움이 필요하다."],["担任","dānrèn","맡다","他担任班长。","그는 반장을 맡고 있다."],["独特","dútè","독특하다","她的风格很独特。","그녀의 스타일은 매우 독특하다."],["根本","gēnběn","근본","这是问题的根本。","이것이 문제의 근본이다."],["公布","gōngbù","공포하다","学校公布了成绩。","학교는 성적을 공포했다."],["沟通","gōutōng","소통하다","我们需要多沟通。","우리는 소통을 많이 해야 한다."],["度过","dùguò","보내다","我们度过了一个愉快的周末。","우리는 즐거운 주말을 보냈다."],["发表","fābiǎo","발표하다","他发表了一篇文章。","그는 글 한 편을 발표했다."],["构成","gòuchéng","구성하다","这些部分构成一个整体。","이 부분들이 하나의 전체를 구성한다."],["估计","gūjì","추정하다","我估计他明天会来。","나는 그가 내일 올 것으로 추정한다."],["固定","gùdìng","고정하다","请把桌子固定好。","탁자를 잘 고정해 주세요."],["发达","fādá","발달하다","这个地区经济发达。","이 지역은 경제가 발달했다."],["反应","fǎnyìng","반응","他的反应很快。","그의 반응은 매우 빠르다."],["观察","guānchá","관찰하다","仔细观察这幅画。","이 그림을 자세히 관찰하세요."],["观点","guāndiǎn","관점","每个人都有自己的观点。","모든 사람은 각자의 관점이 있다."],["规律","guīlǜ","규칙","生活要有规律。","생활에는 규칙이 있어야 한다."],["范围","fànwéi","범위","考试范围不大。","시험 범위는 크지 않다."],["妨碍","fáng'ài","방해하다","噪音妨碍我学习。","소음은 나의 학습을 방해한다."],["分别","fēnbié","각각","他们分别来自三个城市。","그들은 각각 세 도시에서 왔다."],["规模","guīmó","규모","这家工厂规模很大。","이 공장은 규모가 크다."],["风格","fēnggé","스타일","我喜欢他的写作风格。","나는 그의 글쓰기 스타일을 좋아한다."],["等待","děngdài","기다리다","我们在门口等待朋友。","우리는 문 앞에서 친구를 기다린다."],["爱惜","àixī","아끼다, 소중히 여기다","我们要爱惜时间。","우리는 시간을 아껴야 한다."],["安慰","ānwèi","위로하다","她安慰了哭泣的孩子。","그녀는 우는 아이를 위로했다."],["暗示","ànshì","암시하다","他的话暗示了他的想法。","그의 말은 그의 생각을 암시했다."],["保留","bǎoliú","보존하다, 남겨두다","请保留这张收据。","이 영수증을 보관해 주세요."],["抱怨","bàoyuàn","불평하다, 원망하다","他总是抱怨天气不好。","그는 늘 날씨가 나쁘다고 불평한다."],["悲观","bēiguān","비관적이다","不要对未来太悲观。","미래에 대해 너무 비관하지 마라."],["背景","bèijǐng","배경","这张照片的背景是海边。","이 사진의 배경은 바닷가이다."],["彼此","bǐcǐ","서로","我们应该彼此信任。","우리는 서로 신뢰해야 한다."],["避免","bìmiǎn","피하다","开车时要避免看手机。","운전할 때는 휴대폰을 보는 것을 피해야 한다."],["编辑","biānjí","편집하다","她负责编辑这本杂志。","그녀는 이 잡지를 편집하는 일을 맡고 있다."],["辩论","biànlùn","토론하다, 변론하다","学生们在教室里辩论。","학생들이 교실에서 토론하고 있다."],["标志","biāozhì","표시, 상징","这个标志表示禁止吸烟。","이 표시는 금연을 나타낸다."],["表达","biǎodá","표현하다","他很难表达自己的感情。","그는 자신의 감정을 표현하기 어려워한다."],["表面","biǎomiàn","표면","桌子的表面很光滑。","책상의 표면이 매우 매끄럽다."],["不安","bù'ān","불안하다","听到消息后，他感到不安。","소식을 들은 뒤 그는 불안함을 느꼈다."],["步骤","bùzhòu","단계, 절차","请按照步骤操作。","단계에 따라 조작해 주세요."],["部门","bùmén","부서","他在销售部门工作。","그는 영업 부서에서 일한다."],["采访","cǎifǎng","취재하다","记者采访了那位作家。","기자는 그 작가를 취재했다."],["参考","cānkǎo","참고하다","你可以参考这本书。","이 책을 참고해도 된다."],["参与","cānyù","참여하다","很多人参与了这次活动。","많은 사람이 이번 활동에 참여했다."],["产生","chǎnshēng","생기다, 발생하다","他们之间产生了误会。","그들 사이에 오해가 생겼다."],["长度","chángdù","길이","这条绳子的长度是两米。","이 밧줄의 길이는 2미터이다."],["尝试","chángshì","시도하다","我想尝试一种新方法。","나는 새로운 방법을 시도해 보고 싶다."],["潮湿","cháoshī","습하다","梅雨季节空气很潮湿。","장마철에는 공기가 매우 습하다."],["吵闹","chǎonào","시끄럽다","孩子们在院子里吵闹。","아이들이 마당에서 시끄럽게 떠든다."],["成就","chéngjiù","성취, 업적","他在科学上取得了很大的成就。","그는 과학 분야에서 큰 업적을 이루었다."],["成立","chénglì","설립하다","这家公司去年成立。","이 회사는 작년에 설립되었다."],["成熟","chéngshú","성숙하다, 익다","这些苹果已经成熟了。","이 사과들은 이미 익었다."],["承认","chéngrèn","인정하다","他承认自己做错了。","그는 자신이 잘못했음을 인정했다."],["承受","chéngshòu","감당하다, 견디다","他承受了很大的压力。","그는 큰 압력을 견뎠다."],["程度","chéngdù","정도","他的汉语达到了中级程度。","그의 중국어는 중급 수준에 도달했다."],["持续","chíxù","지속되다","这场雨持续了一整天。","이 비는 하루 종일 지속되었다."],["充分","chōngfèn","충분하다","出发前要做充分的准备。","출발 전에 충분한 준비를 해야 한다."],["充满","chōngmǎn","가득 차다","房间里充满了笑声。","방 안에 웃음소리가 가득 찼다."],["出席","chūxí","참석하다","他出席了昨天的会议。","그는 어제 회의에 참석했다."],["传播","chuánbō","전파하다, 퍼뜨리다","网络传播消息很快。","인터넷은 소식을 빠르게 전파한다."],["创新","chuàngxīn","혁신하다","企业需要不断创新。","기업은 끊임없이 혁신해야 한다."],["辞职","cízhí","사직하다","他决定辞职去旅行。","그는 사직하고 여행을 가기로 결정했다."],["刺激","cìjī","자극하다","辛辣的食物会刺激胃。","매운 음식은 위를 자극할 수 있다."],["从事","cóngshì","종사하다","她从事教育工作多年。","그녀는 오랫동안 교육 일에 종사했다."],["促进","cùjìn","촉진하다","运动能促进健康。","운동은 건강을 촉진할 수 있다."],["措施","cuòshī","조치","学校采取了安全措施。","학교는 안전 조치를 취했다."],["答案","dá'àn","답, 정답","我找到了这个问题的答案。","나는 이 문제의 답을 찾았다."],["达到","dádào","도달하다","气温达到了三十度。","기온이 30도에 도달했다."],["打听","dǎting","알아보려고 묻다","我想打听一下火车的时间。","기차 시간을 좀 알아보려고 한다."],["大方","dàfang","시원시원하다, 인색하지 않다","她待人很大方。","그녀는 사람을 대할 때 매우 시원시원하다."],["大厦","dàshà","고층 빌딩","这座大厦有四十层。","이 고층 빌딩은 40층이다."],["代表","dàibiǎo","대표하다, 대표","他代表公司发言。","그는 회사를 대표해 발언했다."],["导致","dǎozhì","초래하다","大雨导致了交通堵塞。","큰비가 교통 체증을 초래했다."],["道理","dàolǐ","도리, 이치","你说的话很有道理。","네 말은 매우 이치가 있다."],["得意","déyì","득의양양하다","考试得了第一名，他很得意。","시험에서 1등을 해 그는 득의양양했다."],["地位","dìwèi","지위","他在公司里的地位很高。","그는 회사에서 지위가 높다."],["地区","dìqū","지역","这个地区经常下雨。","이 지역은 자주 비가 온다."],["典型","diǎnxíng","전형적이다","这是典型的南方天气。","이것은 전형적인 남방 날씨이다."],["动画","dònghuà","애니메이션","孩子们喜欢看动画。","아이들은 애니메이션 보기를 좋아한다."],["豆腐","dòufu","두부","我晚饭吃了豆腐汤。","나는 저녁으로 두부탕을 먹었다."],["断","duàn","끊다, 끊어지다","绳子突然断了。","밧줄이 갑자기 끊어졌다."],["对比","duìbǐ","대비하다, 비교하다","对比一下两个方案吧。","두 방안을 비교해 보자."],["对待","duìdài","대하다","要认真对待这件事。","이 일을 진지하게 대해야 한다."],["对手","duìshǒu","상대, 라이벌","他的对手非常强。","그의 상대는 매우 강하다."],["对象","duìxiàng","대상","这次调查的对象是学生。","이번 조사의 대상은 학생이다."],["吨","dūn","톤","这辆卡车能装五吨货。","이 트럭은 5톤의 화물을 실을 수 있다."],["蹲","dūn","쪼그려 앉다","他蹲在地上系鞋带。","그는 땅에 쪼그려 앉아 신발 끈을 묶었다."],["多亏","duōkuī","덕분이다","多亏你的帮助，我完成了工作。","네 도움 덕분에 나는 일을 마쳤다."],["恶劣","èliè","열악하다, 나쁘다","恶劣的天气影响了航班。","열악한 날씨가 항공편에 영향을 주었다."],["发抖","fādǒu","떨다","他冷得直发抖。","그는 추워서 계속 떨었다."],["发挥","fāhuī","발휘하다","她发挥了自己的特长。","그녀는 자신의 특기를 발휘했다."],["发明","fāmíng","발명하다","他发明了一种新工具。","그는 새로운 도구를 발명했다."],["罚款","fákuǎn","벌금","违章停车要交罚款。","불법 주차는 벌금을 내야 한다."],["反对","fǎnduì","반대하다","我反对这个计划。","나는 이 계획에 반대한다."],["反复","fǎnfù","반복하다, 반복해서","他反复检查了答案。","그는 답을 반복해서 확인했다."],["反映","fǎnyìng","반영하다","这部电影反映了现实生活。","이 영화는 현실 생활을 반영했다."],["方案","fāng'àn","방안","我们讨论了两个方案。","우리는 두 가지 방안을 논의했다."],["非法","fēifǎ","불법이다","非法停车会被罚款。","불법 주차는 벌금을 물게 된다."],["肥皂","féizào","비누","洗手时要用肥皂。","손을 씻을 때는 비누를 써야 한다."],["风险","fēngxiǎn","위험, 리스크","投资总是有风险。","투자에는 늘 위험이 있다."],["疯狂","fēngkuáng","미친 듯하다, 열광적이다","球迷们疯狂地欢呼。","팬들이 미친 듯이 환호했다."],["扶","fú","부축하다","他扶老人过马路。","그는 노인을 부축해 길을 건넜다."],["符合","fúhé","부합하다, 맞다","这个产品符合标准。","이 제품은 기준에 부합한다."],["服装","fúzhuāng","복장, 의류","这家店卖传统服装。","이 가게는 전통 복장을 판다."],["辅导","fǔdǎo","지도하다, 과외하다","老师辅导学生写作业。","선생님이 학생의 숙제를 지도한다."],["复制","fùzhì","복제하다, 복사하다","请复制一份文件给我。","파일 한 부를 복사해 주세요."],["改善","gǎishàn","개선하다","我们要改善工作环境。","우리는 작업 환경을 개선해야 한다."],["干脆","gāncuì","시원시원하다, 차라리","太晚了，我们干脆明天去吧。","너무 늦었으니 차라리 내일 가자."],["感激","gǎnjī","감격하다, 감사하다","我非常感激你的帮助。","나는 네 도움에 매우 감사한다."],["赶紧","gǎnjǐn","서둘러","快下雨了，我们赶紧回家。","곧 비가 오니 서둘러 집에 가자."],["高级","gāojí","고급이다","这是一家高级餐厅。","이곳은 고급 식당이다."],["个性","gèxìng","개성","她的个性很开朗。","그녀의 개성은 매우 밝다."],["公平","gōngpíng","공평하다","比赛应该公平。","경기는 공평해야 한다."],["故意","gùyì","고의로","他不是故意迟到的。","그는 고의로 지각한 것이 아니다."],["观念","guānniàn","관념","年轻人的观念在变化。","젊은이들의 관념이 변하고 있다."],["管子","guǎnzi","관, 파이프","这根管子漏水了。","이 파이프에서 물이 샌다."],["广播","guǎngbō","방송","他每天听广播新闻。","그는 매일 라디오 뉴스를 듣는다."],["归纳","guīnà","귀납하다, 정리하다","请归纳一下文章的主要内容。","글의 주요 내용을 정리해 주세요."],["规矩","guīju","규칙, 예의","孩子要懂规矩。","아이는 예의를 알아야 한다."],["柜台","guìtái","카운터, 계산대","请到柜台付款。","카운터에서 결제해 주세요."],["锅","guō","냄비","锅里的汤开了。","냄비 속 국이 끓었다."],["国籍","guójí","국적","他的国籍是韩国。","그의 국적은 한국이다."],["果然","guǒrán","과연","他果然通过了考试。","그는 과연 시험에 합격했다."],["过分","guòfèn","지나치다","你这样说太过分了。","네가 그렇게 말하는 것은 너무 지나치다."],["哈欠","hāqian","하품","他困得直打哈欠。","그는 졸려서 계속 하품을 했다."],["海关","hǎiguān","세관","行李要经过海关检查。","짐은 세관 검사를 거쳐야 한다."],["喊","hǎn","외치다","他大声喊我的名字。","그는 큰 소리로 내 이름을 외쳤다."],["行业","hángyè","업종, 업계","他在旅游行业工作。","그는 관광 업계에서 일한다."],["豪华","háohuá","호화롭다","这是一家豪华酒店。","이곳은 호화로운 호텔이다."],["好奇","hàoqí","호기심이 많다","孩子对世界很好奇。","아이는 세상에 대해 호기심이 많다."],["合法","héfǎ","합법이다","这是一项合法的活动。","이것은 합법적인 활동이다."],["合理","hélǐ","합리적이다","这个安排很合理。","이 배치는 매우 합리적이다."],["何必","hébì","굳이 ~할 필요 없다","小事而已，你何必生气。","작은 일일 뿐인데 굳이 화낼 필요가 없다."],["何况","hékuàng","하물며","大人都做不到，何况孩子。","어른도 못 하는데 하물며 아이는 더 그렇다."],["核心","héxīn","핵심","这是问题的核心。","이것이 문제의 핵심이다."],["恨","hèn","미워하다, 한스럽다","他恨自己太粗心。","그는 자신이 너무 부주의한 것을 한스러워한다."],["猴子","hóuzi","원숭이","动物园里有几只猴子。","동물원에 원숭이 몇 마리가 있다."],["呼吸","hūxī","호흡하다","深呼吸能让人放松。","심호흡은 사람을 편안하게 한다."],["忽然","hūrán","갑자기","天忽然下起了雨。","하늘에서 갑자기 비가 내리기 시작했다."],["壶","hú","주전자","桌上有一壶茶。","탁자 위에 차 한 주전자가 있다."],["糊涂","hútu","어리둥절하다, 멍하다","他睡醒后还有点糊涂。","그는 잠에서 깬 뒤에도 조금 멍했다."],["花生","huāshēng","땅콩","我喜欢吃花生。","나는 땅콩 먹기를 좋아한다."],["滑","huá","미끄럽다","下雪后路面很滑。","눈이 온 뒤 노면이 매우 미끄럽다."],["化妆","huàzhuāng","화장하다","她出门前化妆了。","그녀는 외출 전에 화장을 했다."],["话题","huàtí","화제","我们聊了很多话题。","우리는 많은 화제에 대해 이야기했다."],["慌张","huāngzhāng","당황하다","遇到问题不要慌张。","문제를 만나도 당황하지 마라."],["回忆","huíyì","회상하다, 추억","他回忆起童年的时光。","그는 어린 시절을 회상했다."],["汇款","huìkuǎn","송금하다","我去银行汇款。","나는 은행에 송금하러 간다."],["婚礼","hūnlǐ","결혼식","他们的婚礼在春天举行。","그들의 결혼식은 봄에 열린다."],["火柴","huǒchái","성냥","他用火柴点燃了蜡烛。","그는 성냥으로 촛불을 켰다."],["伙伴","huǒbàn","동료, 파트너","他是我的好伙伴。","그는 나의 좋은 동료이다."],["或许","huòxǔ","어쩌면","或许他明天会来。","어쩌면 그는 내일 올 것이다."],["遗憾","yíhàn","아쉬움, 유감","这次没能参加比赛，我感到很遗憾。","이번 경기에 참가하지 못해 매우 아쉽다."],["幸运","xìngyùn","행운의, 운이 좋다","能遇到这么好的老师，我觉得自己很幸运。","이렇게 좋은 선생님을 만날 수 있어 나는 운이 좋다고 생각한다."],["倒霉","dǎoméi","운이 나쁘다","他刚出门就被雨淋了，真是倒霉。","그는 문을 나서자마자 비를 맞아 정말 운이 나빴다."],["恐怕","kǒngpà","아마 ~일 것이다","天这么阴，恐怕下午会下雨。","하늘이 이렇게 흐리니 오후에는 비가 올 것 같다."],["甚至","shènzhì","심지어","他忙得甚至没时间吃午饭。","그는 점심 먹을 시간조차 없을 만큼 바빴다."],["逐渐","zhújiàn","점차, 차츰","天气逐渐变暖，街上的人也多了。","날씨가 점차 따뜻해지자 거리의 사람도 많아졌다."],["尽量","jǐnliàng","가능한 한","我会尽量早点到，你不用担心。","가능한 한 일찍 도착할 테니 걱정하지 마라."],["实在","shízài","정말로, 실제로","这道菜实在太好吃了，我还想再吃一碗。","이 요리는 정말 너무 맛있어서 한 그릇 더 먹고 싶다."],["尤其","yóuqí","특히","我喜欢水果，尤其喜欢吃芒果。","나는 과일을 좋아하는데 특히 망고를 좋아한다."],["至少","zhìshǎo","적어도, 최소한","每天至少运动半小时，对身体有好处。","매일 최소 30분 운동하면 몸에 좋다."],["推迟","tuīchí","연기하다, 미루다","因为下雪，会议推迟到明天举行。","눈 때문에 회의는 내일로 연기됐다."],["取消","qǔxiāo","취소하다","航班取消了，我们只能改坐火车。","항공편이 취소돼 우리는 기차로 바꿀 수밖에 없었다."],["录取","lùqǔ","선발하다, 합격시키다","他被一所大学录取了，全家人都很高兴。","그는 한 대학교에 합격해 온 가족이 기뻐했다."],["退休","tuìxiū","퇴직하다, 은퇴하다","爷爷退休以后，每天去公园散步。","할아버지는 퇴직한 뒤 매일 공원에 산책하러 간다."],["原谅","yuánliàng","용서하다","他向朋友道歉，希望朋友能原谅他。","그는 친구에게 사과하며 친구가 용서해 주기를 바랐다."],["谦虚","qiānxū","겸손하다","他取得了好成绩，却依然很谦虚。","그는 좋은 성적을 거두었지만 여전히 겸손하다."],["骄傲","jiāo'ào","자랑스럽다, 거만하다","女儿考上了理想的大学，父母感到很骄傲。","딸이 원하는 대학교에 합격해 부모는 매우 자랑스러워했다."],["害羞","hàixiū","수줍어하다","小女孩见到陌生人时有点害羞。","어린 소녀는 낯선 사람을 만날 때 조금 수줍어했다."],["幸福","xìngfú","행복하다, 행복","和家人一起吃饭，是我最幸福的时刻。","가족과 함께 밥을 먹는 것이 내가 가장 행복한 순간이다."]],"6":[["策划","cèhuà","기획하다","他策划了一场活动。","그는 행사를 기획했다."],["挫折","cuòzhé","좌절","遇到挫折不要放弃。","좌절을 만나도 포기하지 마세요."],["导航","dǎoháng","내비게이션","开车时我常用导航。","운전할 때 나는 자주 내비게이션을 사용한다."],["冻结","dòngjié","동결하다","银行冻结了他的账户。","은행은 그의 계좌를 동결했다."],["恶化","èhuà","악화되다","他的病情恶化了。","그의 병세가 악화되었다."],["奉献","fèngxiàn","헌신하다","他把一生奉献给了教育。","그는 평생을 교육에 헌신했다."],["腐败","fǔbài","부패하다","我们要反对腐败。","우리는 부패에 반대해야 한다."],["干扰","gānrǎo","방해하다","噪音干扰了我的睡眠。","소음은 나의 수면을 방해했다."],["港口","gǎngkǒu","항구","船停在港口里。","배는 항구에 정박해 있다."],["孤独","gūdú","고독하다","一个人住有时会孤独。","혼자 살면 때로 고독하다."],["故障","gùzhàng","고장","汽车出现了故障。","자동차에 고장이 발생했다."],["广阔","guǎngkuò","광활하다","草原非常广阔。","초원은 매우 광활하다."],["轨道","guǐdào","궤도","火车在轨道上行驶。","기차는 궤도 위를 달린다."],["国防","guófáng","국방","国防对国家很重要。","국방은 국가에 매우 중요하다."],["过滤","guòlǜ","여과하다","这个设备可以过滤水。","이 장비는 물을 여과할 수 있다."],["海拔","hǎibá","해발","这座山的海拔很高。","이 산의 해발은 매우 높다."],["罕见","hǎnjiàn","드물다","这是一种罕见的动物。","이것은 드문 동물이다."],["航天","hángtiān","우주 비행","航天技术发展很快。","우주 비행 기술은 빠르게 발전한다."],["合并","hébìng","합병하다","两家公司合并了。","두 회사가 합병했다."],["和谐","héxié","조화롭다","社会需要和谐。","사회에는 조화가 필요하다."],["痕迹","hénjì","흔적","雪地上留下了脚印的痕迹。","눈밭에 발자국 흔적이 남았다."],["洪水","hóngshuǐ","홍수","洪水冲毁了桥梁。","홍수가 다리를 무너뜨렸다."],["候选","hòuxuǎn","후보","他是候选人之一。","그는 후보 중 한 명이다."],["呼吁","hūyù","호소하다","我们呼吁保护环境。","우리는 환경 보호를 호소한다."],["忽略","hūlüè","소홀히 하다","不要忽略细节。","세부 사항을 소홀히 하지 마세요."],["补偿","bǔcháng","보상하다","公司补偿了他的损失。","회사는 그의 손실을 보상했다."],["残酷","cánkù","잔혹하다","战争是残酷的。","전쟁은 잔혹하다."],["冲突","chōngtū","충돌","他们之间发生了冲突。","그들 사이에 충돌이 발생했다."],["筹备","chóubèi","준비하다","我们在筹备婚礼。","우리는 결혼식을 준비하고 있다."],["丛林","cónglín","밀림","丛林里有很多动物。","밀림에는 많은 동물이 있다."],["诞生","dànshēng","탄생하다","新公司今天诞生了。","새 회사가 오늘 탄생했다."],["淡季","dànjì","비수기","淡季时游客很少。","비수기에는 관광객이 적다."],["抵抗","dǐkàng","저항하다","他无法抵抗诱惑。","그는 유혹에 저항할 수 없다."],["典礼","diǎnlǐ","의식","毕业典礼在礼堂举行。","졸업 의식은 강당에서 열린다."],["雕刻","diāokè","조각하다","他喜欢雕刻木头。","그는 나무 조각하는 것을 좋아한다."],["洞穴","dòngxué","동굴","洞穴里很黑。","동굴 안은 매우 어둡다."],["督促","dūcù","재촉하다","老师督促学生交作业。","선생님은 학생들에게 숙제 제출을 재촉한다."],["杜绝","dùjué","근절하다","我们要杜绝浪费。","우리는 낭비를 근절해야 한다."],["断定","duàndìng","단정하다","现在还不能断定结果。","지금은 아직 결과를 단정할 수 없다."],["堆积","duījī","쌓이다","桌上堆积了很多书。","책상 위에 많은 책이 쌓여 있다."],["顿时","dùnshí","즉시","听到消息，他顿时笑了。","소식을 듣고 그는 즉시 웃었다."],["多元化","duōyuánhuà","다원화","公司的业务越来越多元化。","회사의 업무는 점점 다원화되고 있다."],["额外","éwài","추가의","他得到了额外奖励。","그는 추가 보상을 받았다."],["遏制","èzhì","억제하다","我们要遏制污染。","우리는 오염을 억제해야 한다."],["恩怨","ēnyuàn","은원과 원한","他们之间的恩怨很深。","그들 사이의 은원과 원한은 깊다."],["发布","fābù","발표하다","政府发布了新政策。","정부는 새 정책을 발표했다."],["发觉","fājué","알아차리다","我发觉他不高兴。","나는 그가 기분이 좋지 않음을 알아차렸다."],["发射","fāshè","발사하다","火箭明天发射。","로켓은 내일 발사된다."],["发誓","fāshì","맹세하다","他发誓不再迟到。","그는 다시는 지각하지 않겠다고 맹세했다."],["发行","fāxíng","발행하다","这本杂志每月发行。","이 잡지는 매월 발행된다."],["发扬","fāyáng","발양하다","我们要发扬传统美德。","우리는 전통 미덕을 발양해야 한다."],["贩卖","fànmài","판매하다","禁止贩卖假药。","가짜 약 판매는 금지된다."],["激励","jīlì","격려하다","这句话激励了我。","이 말이 나를 격려했다."],["寂寞","jìmò","외롭다","夜里他感到寂寞。","밤에 그는 외로움을 느낀다."],["坚韧","jiānrèn","강인하다","她性格坚韧。","그녀는 성격이 강인하다."],["监督","jiāndū","감독하다","公众监督政府工作。","대중은 정부 업무를 감독한다."],["简陋","jiǎnlòu","누추하다","他的房子很简陋。","그의 집은 매우 누추하다."],["僵硬","jiāngyìng","뻣뻣하다","他的身体很僵硬。","그의 몸은 매우 뻣뻣하다."],["讲究","jiǎngjiu","따지다","他很讲究卫生。","그는 위생을 매우 따진다."],["奖励","jiǎnglì","포상하다","学校奖励优秀学生。","학교는 우수한 학생을 포상한다."],["降临","jiànglín","도래하다","夜幕降临了。","밤이 도래했다."],["交叉","jiāochā","교차하다","两条路在这里交叉。","두 길이 여기서 교차한다."],["焦点","jiāodiǎn","초점","他成为大家的焦点。","그는 모두의 초점이 되었다."],["逻辑","luóji","논리","这段话的逻辑很清楚。","이 글의 논리는 매우 분명하다."],["本质","běnzhì","본질","要看清问题的本质。","문제의 본질을 똑바로 보아야 한다."],["矛盾","máodùn","모순","他的话前后矛盾。","그의 말은 앞뒤가 모순된다."],["统一","tǒngyī","통일하다","大家的意见逐渐统一了。","모두의 의견이 점차 통일되었다."],["分裂","fēnliè","분열하다","内部意见使团队分裂了。","내부 의견이 팀을 분열시켰다."],["维持","wéichí","유지하다","他们努力维持合作关系。","그들은 협력 관계를 유지하려고 노력한다."],["频繁","pínfán","빈번하다","最近他出差很频繁。","요즘 그는 출장이 매우 잦다."],["偶然","ǒurán","우연하다","这是一次偶然的相遇。","이것은 우연한 만남이다."],["必然","bìrán","필연적이다","努力不一定必然成功。","노력이 반드시 성공을 보장하지는 않는다."],["相对","xiāngduì","상대적이다","这里的物价相对较低。","이곳의 물가는 상대적으로 낮다."],["绝对","juéduì","절대적이다","没有绝对完美的方案。","절대적으로 완벽한 방안은 없다."],["具体","jùtǐ","구체적이다","请说说具体的计划。","구체적인 계획을 말해 주세요."],["普遍","pǔbiàn","보편적이다","这种现象很普遍。","이런 현상은 매우 보편적이다."],["显著","xiǎnzhù","현저하다","他的进步很显著。","그의 발전은 매우 두드러진다."],["潜在","qiánzài","잠재하다","要发现潜在的问题。","잠재적인 문제를 발견해야 한다."],["深刻","shēnkè","깊다; 심오하다","这次谈话给我深刻的印象。","이번 대화는 내게 깊은 인상을 주었다."],["单纯","dānchún","단순하다","他的想法很单纯。","그의 생각은 매우 단순하다."],["严谨","yánjǐn","엄밀하다","他做事一向严谨。","그는 일을 늘 엄밀하게 한다."],["谨慎","jǐnshèn","신중하다","做决定时要谨慎。","결정을 내릴 때는 신중해야 한다."],["客观","kèguān","객관적이다","我们要客观地看问题。","우리는 문제를 객관적으로 보아야 한다."],["主观","zhǔguān","주관적이다","这只是他的主观看法。","이것은 단지 그의 주관적인 견해이다."],["偏见","piānjiàn","편견","不要带着偏见看人。","편견을 가지고 사람을 보지 마라."],["歧视","qíshì","차별하다","任何歧视都不应该存在。","어떤 차별도 존재해서는 안 된다."],["平等","píngděng","평등하다","人人应该平等相待。","모든 사람은 평등하게 대해야 한다."],["公正","gōngzhèng","공정하다","裁判必须公正。","심판은 반드시 공정해야 한다."],["权利","quánlì","권리","每个人都有受教育的权利。","모든 사람에게는 교육받을 권리가 있다."],["义务","yìwù","의무","保护环境是我们的义务。","환경을 보호하는 것은 우리의 의무이다."],["制度","zhìdù","제도","公司建立了新的制度。","회사는 새로운 제도를 만들었다."],["政策","zhèngcè","정책","新政策下个月实行。","새 정책은 다음 달에 시행된다."],["贸易","màoyì","무역","两国贸易不断增长。","두 나라의 무역이 계속 늘고 있다."],["消费","xiāofèi","소비하다","年轻人消费观念变了。","젊은이들의 소비 관념이 바뀌었다."],["垄断","lǒngduàn","독점하다","一家公司垄断了市场。","한 회사가 시장을 독점했다."],["利润","lìrùn","이윤","今年公司的利润增加了。","올해 회사의 이윤이 늘었다."],["成本","chéngběn","원가; 비용","我们要降低生产成本。","우리는 생산 비용을 낮추어야 한다."],["预算","yùsuàn","예산","这个项目超出预算了。","이 프로젝트는 예산을 초과했다."],["财政","cáizhèng","재정","政府财政压力很大。","정부의 재정 압박이 크다."],["税收","shuìshōu","세수","税收用于公共服务。","세수는 공공 서비스에 쓰인다."],["通货膨胀","tōnghuò péngzhàng","인플레이션","通货膨胀影响了物价。","인플레이션이 물가에 영향을 주었다."],["失业","shīyè","실업하다","他失业已经半年了。","그는 실업한 지 이미 반년이 되었다."],["就业","jiùyè","취업하다","毕业生就业机会增加了。","졸업생의 취업 기회가 늘었다."],["产业","chǎnyè","산업","旅游产业发展迅速。","관광 산업이 빠르게 발전한다."],["资源","zīyuán","자원","水是宝贵的资源。","물은 소중한 자원이다."],["污染","wūrǎn","오염시키다","工厂污染了河水。","공장이 강물을 오염시켰다."],["浪费","làngfèi","낭비하다","不要浪费粮食。","식량을 낭비하지 마라."],["能源","néngyuán","에너지","太阳能是清洁能源。","태양 에너지는 깨끗한 에너지이다."],["气候","qìhòu","기후","这里的气候很温暖。","이곳의 기후는 매우 따뜻하다."],["生态","shēngtài","생태","湿地生态需要保护。","습지 생태는 보호가 필요하다."],["物种","wùzhǒng","종; 생물종","森林里有许多物种。","숲에는 많은 생물종이 있다."],["进化","jìnhuà","진화하다","生物在漫长岁月中进化。","생물은 긴 세월 동안 진화한다."],["遗传","yíchuán","유전하다","有些特征会遗传。","어떤 특징은 유전된다."],["细胞","xìbāo","세포","人体由细胞构成。","인체는 세포로 구성되어 있다."],["基因","jīyīn","유전자","科学家研究基因的作用。","과학자들은 유전자의 작용을 연구한다."],["疾病","jíbìng","질병","预防疾病很重要。","질병을 예방하는 것이 중요하다."],["症状","zhèngzhuàng","증상","他出现了发烧的症状。","그에게 발열 증상이 나타났다."],["治疗","zhìliáo","치료하다","医生正在治疗病人。","의사가 환자를 치료하고 있다."],["康复","kāngfù","회복하다","他康复后回到了学校。","그는 회복한 뒤 학교로 돌아왔다."],["营养","yíngyǎng","영양","早餐要有营养。","아침 식사는 영양이 있어야 한다."],["心理","xīnlǐ","심리","要关注孩子的心理健康。","아이의 심리 건강에 관심을 가져야 한다."],["情绪","qíngxù","정서; 감정","她的情绪慢慢稳定了。","그녀의 감정은 천천히 안정되었다."],["焦虑","jiāolǜ","초조하다","考试前他有点焦虑。","시험 전에 그는 조금 초조하다."],["乐观","lèguān","낙관적이다","他对未来很乐观。","그는 미래에 대해 매우 낙관적이다."],["信心","xìnxīn","자신감","她对自己有信心。","그녀는 자신에게 자신감이 있다."],["毅力","yìlì","인내력","成功需要毅力。","성공에는 인내력이 필요하다."],["智慧","zhìhuì","지혜","老人充满智慧。","노인은 지혜로 가득하다."],["才能","cáinéng","재능","她有音乐才能。","그녀는 음악적 재능이 있다."],["潜力","qiánlì","잠재력","这个孩子潜力很大。","이 아이는 잠재력이 크다."],["培养","péiyǎng","양성하다","学校培养学生的兴趣。","학교는 학생의 흥미를 길러 준다."],["启发","qǐfā","계발하다","这本书启发了我。","이 책이 나를 계발해 주었다."],["探索","tànsuǒ","탐색하다","科学家探索宇宙的奥秘。","과학자들은 우주의 비밀을 탐색한다."],["实验","shíyàn","실험하다","我们做了一个实验。","우리는 실험 하나를 했다."],["证明","zhèngmíng","증명하다","事实证明他是对的。","사실이 그가 옳음을 증명한다."],["假设","jiǎshè","가설; 가정하다","先提出一个假设。","먼저 가설 하나를 제시하자."],["理论","lǐlùn","이론","理论要联系实际。","이론은 실제와 연결되어야 한다."],["实践","shíjiàn","실천하다","他在实践中学习。","그는 실천 속에서 배운다."],["知识","zhīshi","지식","读书能增长知识。","독서는 지식을 늘릴 수 있다."],["习俗","xísú","풍습","各地习俗各不相同。","각지의 풍습은 서로 다르다."],["信仰","xìnyǎng","신앙","他尊重别人的信仰。","그는 다른 사람의 신앙을 존중한다."],["伦理","lúnlǐ","윤리","科技发展带来伦理问题。","과학기술 발전은 윤리 문제를 가져온다."],["哲学","zhéxué","철학","他喜欢读哲学书。","그는 철학책 읽기를 좋아한다."],["文学","wénxué","문학","她热爱文学。","그녀는 문학을 사랑한다."],["艺术","yìshù","예술","艺术让生活更美好。","예술은 생활을 더 아름답게 한다."],["审美","shěnměi","미적 감각","他的审美很好。","그의 미적 감각은 좋다."],["创作","chuàngzuò","창작하다","作家正在创作新小说。","작가는 새 소설을 창작하고 있다."],["欣赏","xīnshǎng","감상하다","我们欣赏了美丽的风景。","우리는 아름다운 풍경을 감상했다."],["媒体","méitǐ","매체","媒体报道了这件事。","매체가 이 일을 보도했다."],["舆论","yúlùn","여론","舆论对他不利。","여론은 그에게 불리하다."],["数据","shùjù","데이터","数据表明销量上升了。","데이터는 판매량이 올랐다고 보여 준다."],["智能","zhìnéng","지능형의","智能手机很方便。","스마트폰은 매우 편리하다."],["隐私","yǐnsī","사생활","要保护个人隐私。","개인 사생활을 보호해야 한다."],["危机","wēijī","위기","公司面临危机。","회사는 위기에 직면해 있다."],["挑战","tiǎozhàn","도전하다","他敢于挑战自己。","그는 감히 자신에게 도전한다."],["机遇","jīyù","기회","抓住机遇很重要。","기회를 잡는 것이 중요하다."],["趋势","qūshì","추세","这是未来的发展趋势。","이것은 미래의 발전 추세이다."],["预测","yùcè","예측하다","专家预测明天会下雨。","전문가는 내일 비가 올 것이라고 예측한다."],["评估","pínggū","평가하다","请评估这个方案。","이 방안을 평가해 주세요."],["决策","juécè","결정하다","重大决策要慎重。","중대한 결정은 신중해야 한다."],["战略","zhànlüè","전략","公司制定了新战略。","회사는 새 전략을 세웠다."],["效率","xiàolǜ","효율","新方法提高了效率。","새 방법이 효율을 높였다."],["标准","biāozhǔn","기준","请按照标准操作。","기준에 따라 조작해 주세요."],["规范","guīfàn","규범; 규범화하다","要规范市场行为。","시장 행위를 규범화해야 한다."],["协调","xiétiáo","조율하다","他协调各方意见。","그는 각측의 의견을 조율한다."],["阐述","chǎnshù","서술하다, 밝히다","他在报告中阐述了自己的观点。","그는 보고서에서 자신의 관점을 밝혔다."],["质疑","zhìyí","의문을 제기하다","有人质疑这组数据的准确性。","누군가 이 데이터의 정확성에 의문을 제기했다."],["妥协","tuǒxié","타협하다","双方互不让步，最后只能选择妥协。","양쪽이 서로 양보하지 않아 결국 타협할 수밖에 없었다."],["僵局","jiāngjú","교착 상태","谈判陷入僵局，暂时没有进展。","협상이 교착 상태에 빠져 당분간 진전이 없다."],["突破","tūpò","돌파하다","这项技术突破了过去的限制。","이 기술은 과거의 한계를 돌파했다."],["局限","júxiàn","한계, 제한","任何方法都有它的局限。","어떤 방법에도 한계가 있다."],["束缚","shùfù","속박하다","他不想被旧观念束缚。","그는 낡은 관념에 속박되고 싶어 하지 않는다."],["沉淀","chéndiàn","침전하다, 가라앉다","时间会让浮躁的心慢慢沉淀下来。","시간은 들뜬 마음을 천천히 가라앉게 한다."],["沉着","chénzhuó","침착하다","遇到突发情况时，他表现得很沉着。","돌발 상황이 생겼을 때 그는 침착하게 행동했다."],["从容","cóngróng","차분하다, 여유롭다","她从容地回答了记者的问题。","그녀는 차분하게 기자의 질문에 답했다."],["惆怅","chóuchàng","서글프고 쓸쓸하다","离开故乡时，他心里有些惆怅。","고향을 떠날 때 그는 마음이 조금 서글펐다."],["忧郁","yōuyù","우울하다","连日的阴雨让她感到忧郁。","며칠째 이어진 흐린 비에 그녀는 우울함을 느꼈다."],["沮丧","jǔsàng","낙담하다","考试失败后，他一度十分沮丧。","시험에 떨어진 뒤 그는 한동안 몹시 낙담했다."],["振奋","zhènfèn","분발하다, 고무되다","听到好消息，大家都振奋起来。","좋은 소식을 듣고 모두 분발했다."],["激发","jīfā","불러일으키다","这次活动激发了学生们的兴趣。","이번 행사는 학생들의 흥미를 불러일으켰다."],["抑制","yìzhì","억제하다","他努力抑制住自己的怒气。","그는 자신의 분노를 억누르려고 애썼다."],["克制","kèzhì","자제하다","面对诱惑，他表现得很克制。","유혹 앞에서 그는 자제하는 모습을 보였다."],["纵容","zòngróng","방임하다, 내버려두다","父母不应该纵容孩子的坏习惯。","부모는 아이의 나쁜 습관을 방임해서는 안 된다."],["嫉妒","jídù","질투하다","不要因为别人的成功而嫉妒。","다른 사람의 성공 때문에 질투하지 마라."],["崇拜","chóngbài","숭배하다","许多年轻人崇拜这位运动员。","많은 젊은이가 이 운동선수를 숭배한다."],["蔑视","mièshì","멸시하다","我们不应该蔑视任何职业。","우리는 어떤 직업도 멸시해서는 안 된다."],["敬畏","jìngwèi","경외하다","面对大自然，人类应怀有敬畏之心。","자연 앞에서 인간은 경외심을 가져야 한다."],["憧憬","chōngjǐng","동경하다","她憧憬着将来能去世界各地旅行。","그녀는 장래에 세계 곳곳을 여행하기를 동경한다."],["渴望","kěwàng","갈망하다","他渴望得到一次证明自己的机会。","그는 자신을 증명할 기회를 갈망한다."],["幻灭","huànmiè","환멸을 느끼다","现实与想象相差太远，让他感到幻灭。","현실과 상상이 너무 달라 그는 환멸을 느꼈다."],["觉醒","juéxǐng","각성하다","经历这次失败后，他终于觉醒了。","이번 실패를 겪은 뒤 그는 마침내 각성했다."],["领悟","lǐngwù","깨닫다","读完这本书，他领悟了许多道理。","이 책을 다 읽고 그는 많은 이치를 깨달았다."],["熏陶","xūntáo","훈도하다, 영향을 받다","他从小受到音乐的熏陶。","그는 어릴 때부터 음악의 영향을 받으며 자랐다."],["潜移默化","qiányímòhuà","은연중에 영향을 미치다","家庭环境会潜移默化地影响孩子。","가정 환경은 은연중에 아이에게 영향을 미친다."],["根深蒂固","gēnshēndìgù","뿌리 깊다","这种观念在当地根深蒂固。","이런 관념은 그 지역에 뿌리 깊게 자리 잡고 있다."],["根源","gēnyuán","근원","找到问题的根源，才能真正解决它。","문제의 근원을 찾아야 진정으로 해결할 수 있다."],["脉络","màiluò","맥락","理清文章的脉络有助于理解内容。","글의 맥락을 정리하면 내용을 이해하는 데 도움이 된다."],["轮廓","lúnkuò","윤곽","远处的山只剩下一个模糊的轮廓。","먼 산은 흐릿한 윤곽만 남아 있다."],["格局","géjú","구도, 판세","新技术的出现改变了整个行业的格局。","신기술의 등장은 업계 전체의 구도를 바꿨다."],["契机","qìjī","계기, 전환점","这次合作是公司发展的重要契机。","이번 협력은 회사 발전의 중요한 계기이다."],["转折","zhuǎnzhé","전환, 굴곡","他的事业在那一年出现了转折。","그의 사업은 그해에 전환점을 맞았다."],["边缘","biānyuán","가장자리, 경계","小村庄位于森林的边缘。","작은 마을은 숲 가장자리에 있다."],["要害","yàohài","급소, 핵심","这句话说到了问题的要害。","이 말은 문제의 핵심을 짚었다."],["枢纽","shūniǔ","중추, 허브","这座城市是重要的交通枢纽。","이 도시는 중요한 교통 중추이다."],["环节","huánjié","고리, 단계","每个环节都不能出错。","어느 단계에서도 실수가 있어서는 안 된다."],["衔接","xiánjiē","연결하다, 이어지다","这两个部分衔接得很自然。","이 두 부분은 아주 자연스럽게 이어진다."],["脱节","tuōjié","단절되다, 어긋나다","理论与实际脱节，就难以发挥作用。","이론과 실제가 어긋나면 제 역할을 하기 어렵다."],["瓦解","wǎjiě","와해되다","内部矛盾使这个组织逐渐瓦解。","내부 갈등으로 이 조직은 점차 와해됐다."],["衰落","shuāiluò","쇠락하다","这座古城曾经繁华，如今已经衰落。","이 옛 도시는 한때 번화했지만 지금은 쇠락했다."],["繁荣","fánróng","번영하다, 번영","港口的贸易带来了城市的繁荣。","항구의 무역은 도시의 번영을 가져왔다."],["萧条","xiāotiáo","불황, 쓸쓸하다","经济萧条时，许多商店关门了。","경기가 불황일 때 많은 가게가 문을 닫았다."],["停滞","tíngzhì","정체되다","资金不足使项目停滞了几个月。","자금 부족으로 프로젝트가 몇 달간 정체됐다."]]};
+</script>
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+let lang=localStorage.getItem("cpc_lang")||"ko";
+const t=k=>(I18N[lang]&&I18N[lang][k])||I18N.ko[k]||k;
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function loadRecords(){try{return JSON.parse(localStorage.getItem("cpc_records")||"{}");}catch(e){return{};}}
+function saveRecords(r){localStorage.setItem("cpc_records",JSON.stringify(r));}
+function dateKey(d){const x=d||new Date();return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");}
+function addDays(d,n){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()+n);return x;}
+function dailyGoal(){const n=parseInt(localStorage.getItem("cpc_daily_goal")||"20",10);return Math.max(1,Math.min(200,isNaN(n)?20:n));}
+function setDailyGoal(n){const v=Math.max(1,Math.min(200,Math.round(+n||20)));localStorage.setItem("cpc_daily_goal",String(v));return v;}
+function tonesFromPinyin(py){
+  const groups={1:"āēīōūǖ",2:"áéíóúǘ",3:"ǎěǐǒǔǚ",4:"àèìòùǜ"},out=[];
+  for(const ch of String(py||""))for(const k in groups)if(groups[k].includes(ch))out.push("tone"+k);
+  return out;
+}
+function recordScore(kind,id,tags,score){
+  const r=loadRecords();r.count=(r.count||0)+1;r.total=(r.total||0)+score;
+  r.best=r.best||{};const key=kind+":"+id;
+  if(r.best[key]==null||score>r.best[key])r.best[key]=score;
+  r.byTag=r.byTag||{};
+  (tags||[]).forEach(tag=>{const b=r.byTag[tag]||{count:0,total:0};b.count++;b.total+=score;r.byTag[tag]=b;});
+  r.daily=r.daily||{};const today=dateKey();
+  const day=r.daily[today]||{count:0,total:0,best:0,groups:{}};
+  day.count++;day.total+=score;day.best=Math.max(day.best||0,score);day.groups=day.groups||{};
+  const groups=[kind.split(":")[0]];
+  if(kind.startsWith("word:"))groups.push("words","hsk"+kind.split(":")[1]);
+  if(kind.startsWith("sentence"))groups.push("sentences");
+  if(kind.startsWith("pron"))groups.push("pronunciation");
+  [...new Set(groups)].forEach(g=>{const x=day.groups[g]||{count:0,total:0,best:0};x.count++;x.total+=score;x.best=Math.max(x.best||0,score);day.groups[g]=x;});
+  r.daily[today]=day;saveRecords(r);renderChrome();return r;
+}
+function goalState(records){
+  const r=records||loadRecords(),goal=dailyGoal(),daily=r.daily||{};
+  const todayCount=(daily[dateKey()]||{}).count||0;
+  let streak=0,cursor=todayCount>=goal?new Date():addDays(new Date(),-1);
+  while(((daily[dateKey(cursor)]||{}).count||0)>=goal){streak++;cursor=addDays(cursor,-1);}
+  return{goal,todayCount,streak,achieved:todayCount>=goal,percent:Math.min(100,Math.round(100*todayCount/goal))};
+}
+function goalCardHTML(compact){
+  const g=goalState(),radius=34,circ=2*Math.PI*radius,filled=circ*g.percent/100;
+  return '<div class="card" id="goalCard"><div style="display:flex;gap:16px;align-items:center">'
+   +'<svg width="84" height="84" viewBox="0 0 84 84" role="img" aria-label="오늘의 목표 진행률"><circle cx="42" cy="42" r="'+radius+'" fill="none" stroke="#e5e8eb" stroke-width="9"/>'
+   +'<circle cx="42" cy="42" r="'+radius+'" fill="none" stroke="'+(g.achieved?"#03b26c":"#3182f6")+'" stroke-width="9" stroke-linecap="round" stroke-dasharray="'+filled.toFixed(1)+' '+circ.toFixed(1)+'" transform="rotate(-90 42 42)"/>'
+   +'<text x="42" y="40" text-anchor="middle" font-size="17" font-weight="800" fill="#191f28">'+g.percent+'%</text><text x="42" y="56" text-anchor="middle" font-size="10" fill="#8b95a1">'+t("goal")+'</text></svg>'
+   +'<div style="flex:1;min-width:0"><h2 style="margin:0">🎯 '+t("goal")+'</h2><div style="font-size:22px;font-weight:900;margin-top:4px">'+g.todayCount+' <span style="color:#8b95a1;font-size:15px">/ '+g.goal+t("items")+'</span></div>'
+   +'<div class="progress" style="margin-top:7px"><i style="width:'+g.percent+'%;background:'+(g.achieved?"#03b26c":"#3182f6")+'"></i></div>'
+   +'<div class="muted" style="margin-top:7px">🔥 '+t("streak")+' '+g.streak+t("days")+(g.achieved?' · 🎉 '+t("goalDone"):'')+'</div>'
+   +(compact?'':'<div style="display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap"><label class="small" for="goalInput">'+t("dailyGoal")+'</label><button class="btn" data-goal-step="-5" style="padding:8px 11px">−5</button><input id="goalInput" type="number" min="1" max="200" value="'+g.goal+'" style="width:72px;padding:9px;border:1px solid #e5e8eb;border-radius:10px;font-weight:800;text-align:center"><button class="btn" data-goal-step="5" style="padding:8px 11px">+5</button><button class="btn primary" id="goalSave" style="padding:9px 13px">'+t("save")+'</button></div>')
+   +'</div></div></div>';
+}
+function bindGoalCard(rerender){
+  const input=document.querySelector("#goalInput");if(!input)return;
+  document.querySelectorAll("[data-goal-step]").forEach(b=>b.onclick=()=>{input.value=Math.max(1,Math.min(200,(parseInt(input.value,10)||20)+(+b.dataset.goalStep)));});
+  const save=document.querySelector("#goalSave");if(save)save.onclick=()=>{setDailyGoal(input.value);renderChrome();if(rerender)rerender();};
+}
+/* TTS with completion callback + fallback handled by caller */
+let ttsSeq=0;const ttsCallbacks={};
+window.__ttsCb=function(id,ok){const cb=ttsCallbacks[id];if(cb){delete ttsCallbacks[id];cb(!!ok);}};
+function speak(text,rate,onDone){
+  const r=rate||0.92,id="utt"+(++ttsSeq);let called=false;
+  const done=ok=>{if(called)return;called=true;delete ttsCallbacks[id];if(onDone)onDone(!!ok);};
+  if(onDone)ttsCallbacks[id]=done;
+  if(window.AndroidTTS&&AndroidTTS.speak){
+    try{AndroidTTS.speak(text,"zh-CN",r,id);return id;}
+    catch(e){try{AndroidTTS.speak(text,"zh-CN",r);return id;}catch(e2){done(false);return id;}}
+  }
+  if(window.speechSynthesis){
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);u.lang="zh-CN";u.rate=r;
+    const vs=speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.replace("_","-").toLowerCase().startsWith("zh"));
+    if(vs.length)u.voice=vs[0];
+    u.onend=()=>done(true);u.onerror=()=>done(false);speechSynthesis.speak(u);return id;
+  }
+  setTimeout(()=>done(false),0);return id;
+}
+function stopSpeak(){Object.keys(ttsCallbacks).forEach(k=>delete ttsCallbacks[k]);if(window.AndroidTTS&&AndroidTTS.cancel){try{AndroidTTS.cancel();}catch(e){}}if(window.speechSynthesis)speechSynthesis.cancel();}
+function estimateSpeechMs(text,rate){
+  const chars=String(text||"").replace(/[^\u4e00-\u9fff]/g,"").length||String(text||"").length||1;
+  return Math.max(900,Math.min(12000,(650+chars*430)/(rate||1)));
+}
+/* Chinese character alignment scoring */
+function hanziOnly(s){return String(s||"").replace(/[^\u4e00-\u9fff]/g,"");}
+/* Traditional -> simplified (common chars) so recognizer variants still match. */
+const TRAD2SIMP={"這":"这","個":"个","們":"们","麼":"么","為":"为","國":"国","漢":"汉","語":"语","學":"学","習":"习","書":"书","讀":"读","寫":"写","聽":"听","說":"说","話":"话","謝":"谢","請":"请","問":"问","時":"时","間":"间","點":"点","鐘":"钟","現":"现","還":"还","過":"过","來":"来","進":"进","遠":"远","運":"运","動":"动","車":"车","馬":"马","飛":"飞","機":"机","場":"场","門":"门","開":"开","關":"关","電":"电","腦":"脑","話":"话","號":"号","買":"买","賣":"卖","錢":"钱","貴":"贵","飯":"饭","飲":"饮","館":"馆","廳":"厅","廚":"厨","衛":"卫","醫":"医","藥":"药","歡":"欢","樂":"乐","愛":"爱","親":"亲","兒":"儿","孫":"孙","媽":"妈","爺":"爷","姊":"姐","裡":"里","邊":"边","東":"东","南":"南","氣":"气","風":"风","雲":"云","雨":"雨","雪":"雪","熱":"热","涼":"凉","輕":"轻","重":"重","長":"长","短":"短","高":"高","低":"低","寬":"宽","窄":"窄","紅":"红","綠":"绿","藍":"蓝","黃":"黄","黑":"黑","白":"白","顏":"颜","臉":"脸","頭":"头","髮":"发","眼":"眼","耳":"耳","鼻":"鼻","嘴":"嘴","手":"手","腳":"脚","身體":"体","體":"体","臉":"脸","歡":"欢","應":"应","該":"该","讓":"让","給":"给","對":"对","從":"从","到":"到","將":"将","會":"会","能":"能","夠":"够","願":"愿","總":"总","經":"经","濟":"济","歷":"历","史":"史","文":"文","化":"化","藝":"艺","術":"术","戲":"戏","劇":"剧","影":"影","視":"视","網":"网","絡":"络","線":"线","節":"节","慶":"庆","禮":"礼","儀":"仪","傳":"传","統":"统","習":"习","慣":"惯","環":"环","境":"境","護":"护","發":"发","達":"达","展":"展","現":"现","實":"实","際":"际","關":"关","係":"系","聯":"联","絡":"络","議":"议","論":"论","談":"谈","講":"讲","課":"课","題":"题","試":"试","驗":"验","練":"练","複":"复","預":"预","備":"备","準":"准","確":"确","認":"认","識":"识","記":"记","憶":"忆","忘":"忘","想":"想","覺":"觉","得":"得","認":"认","為":"为","覺":"觉","歡":"欢","討":"讨","厭":"厌","擔":"担","心":"心","煩":"烦","惱":"恼","緊":"紧","張":"张","輕":"轻","鬆":"松","認":"认","真":"真","努":"努","力":"力","堅":"坚","持":"持","繼":"继","續":"续","結":"结","束":"束","開":"开","始":"始","準":"准","備":"备","計":"计","劃":"划","決":"决","定":"定","選":"选","擇":"择","變":"变","化":"化","改":"改","進":"进","提":"提","高":"高","降":"降","低":"低","增":"增","加":"加","減":"减","少":"少","擴":"扩","大":"大","縮":"缩","小":"小"};
+function normHanzi(s){return hanziOnly(s).split("").map(ch=>TRAD2SIMP[ch]||ch).join("");}
+/* char -> pinyin readings with tone numbers, e.g. {"妈":"ma1"} (generated from word data) */
+const CHAR_PY={"一":"yi1 yi4 yi2","七":"qi1","丈":"zhang4","三":"san1","上":"shang4 shang5","下":"xia4","不":"bu4 bu5","与":"yü4","世":"shi4","业":"ye4","丛":"cong2","严":"yan2","丧":"sang4","个":"ge4 ge5","中":"zhong1","丰":"feng1","临":"lin2","为":"wei4 wei2","主":"zhu3","丽":"li4","举":"jü3","么":"me5","义":"yi4","乎":"hu1","乐":"le4 yüe4","乒":"ping1","乓":"pang1","乘":"cheng2","九":"jiu3","也":"ye3","习":"xi2","书":"shu1","买":"mai3","乱":"luan4","了":"le5 liao3","争":"zheng1","事":"shi5 shi4","二":"er4","于":"yü2","亏":"kui1","云":"yün2","互":"hu4","五":"wu3","些":"xie1","交":"jiao1","产":"chan3","京":"jing1","亮":"liang5","人":"ren2","什":"shen2","今":"jin1","介":"jie4","从":"cong2","他":"ta1","付":"fu4","代":"dai4","以":"yi3","们":"men5","仰":"yang3","件":"jian4","价":"jia4","任":"ren4","企":"qi3","休":"xiu1","优":"you1","伙":"huo3","会":"hui4 kuai4","伞":"san3","传":"chuan2","伤":"shang1","伦":"lun2","估":"gu1","伴":"ban4","但":"dan4","位":"wei4","住":"zhu4","体":"ti3","何":"he2","作":"zuo4","你":"ni3","使":"shi3","供":"gong1","便":"pian2 bian4","促":"cu4","俗":"su2","保":"bao3","信":"xin4","倒":"dao3","候":"hou5 hou4","借":"jie4","假":"jia4 jia3","偏":"pian1","做":"zuo4","停":"ting2","健":"jian4","偶":"ou3","偿":"chang2","傲":"ao4","像":"xiang4","僵":"jiang1","儿":"ar3 er2","允":"yün3","元":"yüan2","充":"chong1","先":"xian1","克":"ke4","免":"mian3","全":"qüan2","八":"ba1","公":"gong1","六":"liu4","关":"guan1","兴":"xing4","其":"qi2","具":"jü4","典":"dian3","养":"yang3","内":"nei4","再":"zai4","冒":"mao4","写":"xie3","军":"jün1","冠":"guan4","冬":"dong1","冰":"bing1","冲":"chong1","决":"jüe2","况":"kuang4","冷":"leng3","冻":"dong4","净":"jing4","准":"zhun3","凉":"liang2","减":"jian3","几":"ji3 ji1","出":"chu1","分":"fen1 fen5 fen4","划":"hua4","刚":"gang1","创":"chuang4","判":"pan4","利":"li4","别":"bie2","刮":"gua1","到":"dao4","制":"zhi4","刷":"shua1","刺":"ci4","刻":"ke4","前":"qian2","力":"li4","办":"ban4","功":"gong1","加":"jia1","务":"wu4 wu5","劣":"lie4","动":"dong4","助":"zhu4","努":"nu3","励":"li4","势":"shi4","勇":"yong3","包":"bao1","化":"hua4","北":"bei3","匙":"shi5","区":"qü1","医":"yi1","十":"shi2","千":"qian1","午":"wu3","华":"hua2","协":"xie2","单":"dan1","卖":"mai4","博":"bo2","卡":"ka3","卧":"wo4","卫":"wei4","印":"yin4","危":"wei1","即":"ji2","厅":"ting1","历":"li4","压":"ya1","厌":"yan4","厕":"ce4","原":"yüan2","厦":"sha4","厨":"chu2","去":"qü4","参":"can1","叉":"cha1","及":"ji2","友":"you5 you3","反":"fan3","发":"fa5 fa1","叔":"shu1 shu5","取":"qü3","受":"shou4","变":"bian4","口":"kou3","只":"zhi3","叫":"jiao4","可":"ke3","台":"tai2","史":"shi3","右":"you4","号":"hao4","司":"si1","吁":"yü4","吃":"chi1","合":"he2","同":"tong2 tong5","名":"ming2","后":"hou4","向":"xiang4","吗":"ma5","否":"fou3","吨":"dun1","听":"ting1 ting5","启":"qi3","吵":"chao3","吸":"xi1","告":"gao4","员":"yüan2","呢":"ne5","周":"zhou1","味":"wei4","呼":"hu1","和":"he2 huo5","咖":"ka1","咳":"ke2","品":"pin3","哈":"ha1","响":"xiang3","哥":"ge1 ge5","哪":"n5 na3","哭":"ku1","哲":"zhe2","唱":"chang4","商":"shang1","啡":"fei1","啤":"pi2","善":"shan4","喊":"han3","喜":"xi3","喝":"he1","嗽":"sou5","嘴":"zui3","器":"qi4","四":"si4","回":"hui2","因":"yin1","园":"yüan2","困":"kun4","围":"wei2","固":"gu4","国":"guo2","图":"tu2","在":"zai4","地":"di4 de5","场":"chang3","址":"zhi3","坐":"zuo4","坚":"jian1","垄":"long3","型":"xing2","城":"cheng2","培":"pei2","基":"ji1","堆":"dui1","堵":"du3","境":"jing4","墙":"qiang2","增":"zeng1","士":"shi5 shi4","声":"sheng1","壶":"hu2","备":"bei4","复":"fu4","夏":"xia4","外":"wai4","多":"duo1","大":"da4","天":"tian1","太":"tai4","夫":"fu5","失":"shi1","头":"tou2","奇":"qi2","奉":"feng4","奋":"fen4","契":"qi4","奖":"jiang3","女":"nü3","奶":"nai3 nai5","她":"ta1","好":"hao3 hao4","如":"ru2","妆":"zhuang1","妈":"ma1 ma5","妒":"du4","妥":"tuo3","妹":"mei4 mei5","妻":"qi1","始":"shi3","姐":"jie3 jie5","姓":"xing4","姨":"yi2","婚":"hun1","媒":"mei2","嫉":"ji2","子":"zi5","字":"zi4 zi5","存":"cun2","季":"ji4","孤":"gu1","学":"xüe2 xue2","孩":"hai2","安":"an1","完":"wan2","定":"ding4","宜":"yi5","实":"shi2","审":"shen3","客":"ke4","室":"shi4","害":"hai4","家":"jia1","容":"rong2","寂":"ji4","寄":"ji4","富":"fu4","寞":"mo4","察":"cha2","对":"dui4","导":"dao3","射":"she4","尊":"zun1","小":"xiao3","少":"shao3 shao5","尔":"er3","尝":"chang2","尤":"you2","就":"jiu4","尽":"jin3","局":"jü2","居":"jü1","展":"zhan3","山":"shan1","岁":"sui4","岛":"dao3","崇":"chong2","工":"gong1","左":"zuo3","差":"chai1 cha4","己":"ji3","已":"yi3","巴":"ba5","巾":"jin1","币":"bi4","市":"shi4","布":"bu4","帅":"shuai4","师":"shi1","希":"xi1","席":"xi2","帮":"bang1","常":"chang2","帽":"mao4","干":"gan1","平":"ping2","年":"nian2","并":"bing4","幸":"xing4","幻":"huan4","广":"guang3","床":"chuang2","应":"ying1 ying4","店":"dian4","度":"du4","康":"kang1","廓":"kuo4","建":"jian4","开":"kai1","弃":"qi4","式":"shi4","引":"yin3","弟":"di4 di5","张":"zhang1","弹":"tan2","归":"gui1","当":"dang1","录":"lu4","影":"ying3","彼":"bi3","待":"dai4","很":"hen3","律":"lü4","得":"de5 de2","德":"de2","心":"xin1 xin5","必":"bi4","忆":"yi4","志":"zhi4","忘":"wang4","忙":"mang2","忧":"you1","快":"kuai4 kuai5","念":"nian4","忽":"hu1","怀":"huai2","态":"tai4","怅":"chang4","怎":"zen3","怕":"pa4","急":"ji2","性":"xing4","怨":"yüan4","怪":"guai4","总":"zong3","恐":"kong3","恢":"hui1","恨":"hen4","恩":"en1","息":"xi1 xi5","恶":"e4","恼":"nao3","悉":"xi1","悟":"wu4","悲":"bei1","情":"qing2","惆":"chou2","惜":"xi1","惠":"hui4","惯":"guan4","想":"xiang3","意":"yi4","感":"gan3","愿":"yüan4","慌":"huang1","慎":"shen4","慕":"mu4","慢":"man4","慧":"hui4","慰":"wei4","憧":"chong1","憬":"jing3","憾":"han4","懂":"dong3","戏":"xi4","成":"cheng2","我":"wo3","或":"huo4","战":"zhan4","戴":"dai4","户":"hu5 hu4","房":"fang2","所":"suo3","手":"shou3","才":"cai2","打":"da3","扫":"sao3","扬":"yang2","扰":"rao3","扶":"fu2","批":"pi1","找":"zhao3","承":"cheng2","技":"ji4","抑":"yi4","投":"tou2","抖":"dou3","抗":"kang4","折":"zhe2","护":"hu4","报":"bao4","抱":"bao4","抵":"di3","抽":"chou1","担":"dan1","拉":"la1","拒":"jü4","拔":"ba2","招":"zhao1","拜":"bai4","择":"ze2","括":"kuo4","拿":"na2","持":"chi2","按":"an4","挑":"tiao3","挥":"hui1","挫":"cuo4","振":"zhen4","换":"huan4","据":"jü4","授":"shou4","排":"pai2","探":"tan4","接":"jie1","推":"tui1","措":"cuo4","提":"ti2","播":"bo1","支":"zhi1","收":"shou1","改":"gai3","放":"fang4","政":"zheng4","故":"gu4","效":"xiao4","教":"jiao1 jiao4","敢":"gan3","散":"san4","敬":"jing4","数":"shu4","整":"zheng3","文":"wen2","斗":"dou4","料":"liao4","断":"duan4","新":"xin1","方":"fang1 fang5","施":"shi1","旁":"pang2","旅":"lü3","无":"wu2","日":"ri4","旧":"jiu4","早":"zao3","时":"shi2","明":"ming2 ming5","易":"yi4","星":"xing1 xing5","映":"ying4","春":"chun1","昨":"zuo2","是":"shi4 shi5","显":"xian3","晚":"wan3","晨":"chen2","普":"pu3","景":"jing3","晴":"qing2","智":"zhi4","暖":"nuan3","暗":"an4","更":"geng4","替":"ti4","最":"zui4","月":"yüe4","有":"you3","朋":"peng2","服":"fu5 fu2","望":"wang4","期":"qi1","末":"mo4","本":"ben3","术":"shu4","朵":"duo5","机":"ji1","杂":"za2","权":"qüan2","李":"li5","材":"cai2","杜":"du4","束":"shu4","条":"tiao2","来":"lai2","杯":"bei1","松":"song1","板":"ban3","构":"gou4","析":"xi1","林":"lin2","果":"guo3","架":"jia4","柜":"gui4","查":"cha2","柴":"chai2","标":"biao1","树":"shu4","校":"xiao4","样":"yang4","核":"he2","根":"gen1","格":"ge2","案":"an4","桌":"zhuo1","档":"dang4","桥":"qiao2","梦":"meng4","梯":"ti1","检":"jian3","森":"sen1","椅":"yi3","楚":"chu5","楼":"lou2","概":"gai4","模":"mo2","橙":"cheng2","欠":"qian5","次":"ci4","欢":"huan5 huan1","欣":"xin1","款":"kuan3","歉":"qian4","歌":"ge1","止":"zhi3","正":"zheng4","此":"ci3","步":"bu4","歧":"qi2","殊":"shu1","残":"can2","毅":"yi4","每":"mei3","比":"bi3","毕":"bi4","毛":"mao2","气":"qi4","水":"shui3","求":"qiu2","汇":"hui4","汉":"han4","池":"chi2","汤":"tang1","汽":"qi4","沉":"chen2","沟":"gou1","没":"mei2","沮":"jü3","河":"he2","治":"zhi4","法":"fa3","注":"zhu4","泳":"yong3","洗":"xi3","洞":"dong4","洪":"hong2","活":"huo2","流":"liu2","测":"ce4","济":"ji4","浪":"lang4","浴":"yü4","海":"hai3","涂":"tu5","消":"xiao1","涉":"she4","淀":"dian4","淡":"dan4","深":"shen1","清":"qing1","渐":"jian4","港":"gang3","渴":"ke3","游":"you2","湖":"hu2","湿":"shi1","源":"yüan2","滑":"hua2","滞":"zhi4","满":"man3","滤":"lü4","漂":"piao4","演":"yan3","潜":"qian2","潮":"chao2","澡":"zao3","激":"ji1","火":"huo3","灭":"mie4","灯":"deng1","炒":"chao3","点":"dian3","炼":"lian4","烦":"fan2 fan5","烧":"shao1","热":"re4","焦":"jiao1","然":"ran2","照":"zhao4","熊":"xiong2","熏":"xün1","熟":"shu2","爬":"pa2","爱":"ai4","爷":"ye2 ye5","爸":"ba4 ba5","片":"pian4","版":"ban3","牌":"pai2","牙":"ya2","牛":"niu2","物":"wu4","特":"te4","状":"zhuang4","狂":"kuang2","狗":"gou3","独":"du2","猫":"mao1","献":"xian4","猴":"hou2","率":"lü4","环":"huan2","现":"xian4","班":"ban1","球":"qiu2","理":"li3","琴":"qin2","瓜":"gua1","瓦":"wa3","甚":"shen4","甜":"tian2","生":"sheng5 sheng1","用":"yong4","由":"you2","申":"shen1","电":"dian4","男":"nan2","画":"hua4","界":"jie4","畏":"wei4","留":"liu2","略":"lüe4","疑":"yi2","疗":"liao2","疯":"feng1","疼":"teng2","疾":"ji2","病":"bing4","症":"zheng4","痕":"hen2","瘦":"shou4","登":"deng1","白":"bai2 bai5","百":"bai3","皂":"zao4","的":"de5","盐":"yan2","监":"jian1","目":"mu4","直":"zhi2","相":"xiang4 xiang1","盼":"pan4","盾":"dun4","看":"kan4","真":"zhen1","眼":"yan3","着":"zhao2 zhuo2","睛":"jing5","睡":"shui4","督":"du1","矛":"mao2","知":"zhi1","矩":"jü5","短":"duan3","矮":"ai3","研":"yan2","破":"po4","础":"chu3","硕":"shuo4","硬":"ying4","确":"qüe4","碗":"wan3","示":"shi4","礼":"li3","社":"she4","祝":"zhu4","票":"piao4","禁":"jin4","福":"fu2","离":"li2","秀":"xiu4","私":"si1","秋":"qiu1","种":"zhong3","租":"zu1","积":"ji1","移":"yi2","程":"cheng2","税":"shui4","穴":"xüe2","究":"jiu1 jiu5","空":"kong1","穿":"chuan1","突":"tu1","窗":"chuang1","立":"li4","站":"zhan4","竞":"jing4","童":"tong2","笑":"xiao4","符":"fu2","第":"di4","等":"deng3","答":"da2","策":"ce4","筷":"kuai4","筹":"chou2","签":"qian1","简":"jian3","算":"suan4","管":"guan3","箱":"xiang1","篮":"lan2","籍":"ji2","米":"mi3","类":"lei4","糊":"hu2","糖":"tang2","系":"xi5 xi4","索":"suo3","紧":"jin3","累":"lei4 lei3","繁":"fan2","红":"hong2","约":"yüe1","级":"ji2","纯":"chun2","纳":"na4","纵":"zong4","纸":"zhi3","线":"xian4","练":"lian4","细":"xi4","终":"zhong1","绍":"shao4","经":"jing1","结":"jie2","给":"gei3","络":"luo4","绝":"jüe2","统":"tong3","继":"ji4","绩":"ji4","绪":"xü4","续":"xü4","维":"wei2","缓":"huan3","编":"bian1","缘":"yüan2","缚":"fu4","网":"wang3","罕":"han3","罚":"fa2","美":"mei3","羞":"xiu1","羡":"xian4","羽":"yü3","翅":"chi4","翻":"fan1","老":"lao3","考":"kao3","者":"zhe3","耐":"nai4","耳":"er3","聊":"liao2","职":"zhi2","联":"lian2","聘":"pin4","聪":"cong1","肉":"rou4","肚":"du4","肥":"fei2","肯":"ken3","育":"yü4","胀":"zhang4","背":"bei4","胖":"pang4","胞":"bao1","能":"neng2","脆":"cui4","脉":"mai4","脏":"zang1","脑":"nao3","脚":"jiao3","脱":"tuo1","腐":"fu5 fu3","腿":"tui3","膀":"bang3","膨":"peng2","自":"zi4","至":"zhi4","致":"zhi4","舆":"yü2","舒":"shu1","舞":"wu3","航":"hang2","船":"chuan2","色":"se4","艺":"yi4","节":"jie2","花":"hua1","苹":"ping2","范":"fan4","茶":"cha2","草":"cao3","荣":"rong2","药":"yao4","莓":"mei2","菜":"cai4","萄":"tao2","营":"ying2","萧":"xiao1","落":"luo4","著":"zhu4","葡":"pu2","蒂":"di4","蔑":"mie4","蔬":"shu1","蕉":"jiao1","虑":"lü4","虚":"xü1","虽":"sui1","蛋":"dan4","行":"hang2 xing2","衔":"xian2","街":"jie1","衣":"yi1","补":"bu3","表":"biao3","衫":"shan1","衬":"chen4","衰":"shuai1","袜":"wa4","裂":"lie4","装":"zhuang1","裙":"qün2","裤":"ku4","西":"xi1","要":"yao4 yao1","见":"jian4","观":"guan1","规":"gui1","视":"shi4","觉":"jiao4 jüe2","解":"jie3","誓":"shi4","计":"ji4","认":"ren4","讨":"tao3","议":"yi4","记":"ji4","讲":"jiang3","许":"xü3","论":"lun4","设":"she4","访":"fang3","证":"zheng4","评":"ping2","识":"shi5 shi2","诉":"su5","词":"ci2","译":"yi4","试":"shi4","诚":"cheng2","话":"hua4","诞":"dan4","该":"gai1","详":"xiang2","语":"yü3","说":"shuo1","请":"qing3","读":"du2","课":"ke4","谁":"shei2 shui2","调":"tiao2 diao4","谅":"liang4","谈":"tan2","谐":"xie2","谢":"xie4 xie5","谦":"qian1","谨":"jin3","豆":"dou4","象":"xiang4","豪":"hao2","貌":"mao4","负":"fu4","财":"cai2","责":"ze2","败":"bai4","账":"zhang4","货":"huo4","质":"zhi4","贩":"fan4","购":"gou4","贵":"gui4","贷":"dai4","贸":"mao4","费":"fei4","贺":"he4","资":"zi1","赏":"shang3","赛":"sai4","走":"zou3","赶":"gan3","起":"qi3","超":"chao1","趋":"qü1","趣":"qü4","足":"zu2","跃":"yüe4","跑":"pao3","距":"jü4","路":"lu4","跳":"tiao4","践":"jian4","踢":"ti1","蹲":"dun1","身":"shen1","车":"che1","轨":"gui3","转":"zhuan3","轮":"lun2","软":"ruan3","轻":"qing1","较":"jiao4","辅":"fu3","辑":"ji2 ji5","辞":"ci2","辣":"la4","辩":"bian4","边":"bian1","达":"da2","过":"guo4","迎":"ying2","运":"yün4","近":"jin4","返":"fan3","还":"hai2","这":"zhe4","进":"jin4","远":"yüan3","迟":"chi2","述":"shu4","迹":"ji4","退":"tui4","送":"song4","适":"shi4","选":"xüan3","逐":"zhu2","通":"tong1","造":"zao4","逻":"luo2","遇":"yü4","遍":"bian4","遏":"e4","道":"dao4 dao5","遗":"yi2","避":"bi4","邀":"yao1","那":"na4","邮":"you2","邻":"lin2","郁":"yü4","部":"bu4","都":"dou1","酒":"jiu3","酷":"ku4","酸":"suan1","醒":"xing3","采":"cai3","释":"shi4","里":"li3","重":"zhong4 chong2","量":"liang4","钓":"diao4","钟":"zhong1","钢":"gang1","钥":"yao4","钱":"qian2","铁":"tie3","银":"yin2","锅":"guo1","错":"cuo4","键":"jian4","锻":"duan4","镜":"jing4","长":"chang2","门":"men2","问":"wen4","间":"jian1","闹":"nao4","闻":"wen2","阐":"chan3","阔":"kuo4","队":"dui4","防":"fang2","阳":"yang2","阴":"yin1","阿":"a1","附":"fu4","际":"ji4","陋":"lou4","降":"jiang4","限":"xian4","院":"yüan4","除":"chu2","险":"xian3","陶":"tao2","隐":"yin3","障":"zhang4","难":"nan2 nan5","雕":"diao1","雨":"yü3","雪":"xüe3 xue3","零":"ling2","需":"xü1","震":"zhen4","霉":"mei2","静":"jing4","非":"fei1","面":"mian4","革":"ge2","鞋":"xie2","韧":"ren4","音":"yin1","顺":"shun4","须":"xü1","顾":"gu4","顿":"dun4","预":"yü4","领":"ling3","频":"pin2","题":"ti2","颜":"yan2","额":"e2","风":"feng1","飞":"fei1","餐":"can1","饭":"fan4","饱":"bao3","饺":"jiao3","饿":"e4","馆":"guan3","香":"xiang1","马":"ma3","骄":"jiao1","验":"yan4","骑":"qi2","骤":"zhou4","高":"gao1","鱼":"yü2","鲜":"xian1","鸟":"niao3","鸡":"ji1","麻":"ma2","黑":"hei1","默":"mo4","鼓":"gu3","鼻":"bi2","齐":"qi2","它":"ta1","吧":"ba5","啊":"a5","哦":"o5","嗯":"en2 en4","食":"shi2","吻":"wen3","骂":"ma4","又":"you4","油":"you2","乡":"xiang1","庭":"ting2","块":"kuai4","血":"xue4 xie3","县":"xian4","闲":"xian2","咸":"xian2"};
+const PY_INITIALS=["zh","ch","sh","b","p","m","f","d","t","n","l","g","k","h","j","q","x","r","z","c","s","y","w"];
+function pyParts(py){
+  const tone=parseInt(py.slice(-1),10)||5, syl=py.replace(/[0-9]/g,"");
+  let ini="";for(const i of PY_INITIALS){if(syl.startsWith(i)){ini=i;break;}}
+  return{syl,tone,ini,fin:syl.slice(ini.length)};
+}
+function charScore(a,b){
+  if(a===b)return 1;
+  const pa=CHAR_PY[a],pb=CHAR_PY[b];
+  if(!pa||!pb)return 0;
+  let best=0;
+  for(const ra of pa.split(" "))for(const rb of pb.split(" ")){
+    const A=pyParts(ra),B=pyParts(rb);let v=0;
+    if(A.syl===B.syl&&A.tone===B.tone)v=0.92;       /* homophone: pronunciation correct */
+    else if(A.syl===B.syl)v=0.62;                    /* only tone differs */
+    else if(A.fin&&A.fin===B.fin)v=0.35;             /* same final */
+    else if(A.ini&&A.ini===B.ini)v=0.25;             /* same initial */
+    if(v>best)best=v;
+  }
+  return best;
+}
+function scoreText(target,heard){
+  const T=normHanzi(target),H=normHanzi(heard),marks=new Array(T.length).fill(0);
+  if(!T.length||!H.length)return{score:0,marks};
+  const m=T.length,n=H.length;
+  const dp=Array.from({length:m+1},()=>new Array(n+1).fill(0));
+  const choice=Array.from({length:m+1},()=>new Array(n+1).fill(""));
+  for(let i=1;i<=m;i++)choice[i][0]="up";
+  for(let j=1;j<=n;j++)choice[0][j]="left";
+  for(let i=1;i<=m;i++)for(let j=1;j<=n;j++){
+    const diag=dp[i-1][j-1]+charScore(T[i-1],H[j-1]),up=dp[i-1][j],left=dp[i][j-1];
+    if(diag>=up&&diag>=left){dp[i][j]=diag;choice[i][j]="diag";}
+    else if(up>=left){dp[i][j]=up;choice[i][j]="up";}
+    else{dp[i][j]=left;choice[i][j]="left";}
+  }
+  let i=m,j=n;
+  while(i>0||j>0){
+    const c=choice[i][j];
+    if(i>0&&j>0&&c==="diag"){marks[i-1]=charScore(T[i-1],H[j-1]);i--;j--;}
+    else if(i>0&&(j===0||c==="up"))i--;
+    else if(j>0)j--;
+    else break;
+  }
+  return{score:Math.max(0,Math.min(100,Math.round(100*dp[m][n]/Math.max(m,n)))),marks};
+}
+function bestOfCandidates(target,cands){
+  let best={score:-1,marks:[],heard:""};
+  (cands&&cands.length?cands:[""]).forEach(c=>{const r=scoreText(target,c);if(r.score>best.score)best={score:r.score,marks:r.marks,heard:c};});
+  return best;
+}
+function highlightedTarget(target,marks){
+  let hi=0;
+  return Array.from(String(target)).map(ch=>{
+    if(!/[\u4e00-\u9fff]/.test(ch))return esc(ch);
+    const v=marks[hi++]||0;
+    return '<span class="'+(v>=0.9?"good":v>=0.55?"partial":"bad")+'">'+esc(ch)+"</span>";
+  }).join("");
+}
+function sttErrorText(code){
+  const ko={1:"네트워크 오류예요. 인터넷 연결을 확인해 주세요.",2:"네트워크 오류예요. 인터넷 연결을 확인해 주세요.",3:"마이크 녹음에 문제가 있어요.",4:"음성 서버 오류예요. 잠시 뒤 다시 해 보세요.",5:"인식기 내부 오류예요. 다시 눌러 주세요.",6:"말소리가 들리지 않았어요. 조금 더 크게 말해 보세요.",7:"알아듣지 못했어요. 또박또박 다시 말해 보세요.",8:"인식기가 사용 중이에요. 잠시 뒤 다시 해 보세요.",9:"마이크 권한이 필요해요.",11:"중국어 음성 데이터가 없어요. 기기 음성 설정에서 중국어를 추가해 주세요.",12:"중국어 음성 데이터가 없어요. 기기 음성 설정에서 중국어를 추가해 주세요.",13:"중국어 음성 데이터가 없어요. 기기 음성 설정에서 중국어를 추가해 주세요."};
+  const en={1:"Network error. Check your connection.",2:"Network error. Check your connection.",3:"Microphone recording problem.",4:"Speech server error. Try again shortly.",5:"Recognizer error. Tap again.",6:"No speech heard. Speak a little louder.",7:"Could not recognize. Speak clearly and try again.",8:"Recognizer busy. Try again shortly.",9:"Microphone permission needed.",11:"Chinese voice data missing. Add Chinese in device speech settings.",12:"Chinese voice data missing. Add Chinese in device speech settings.",13:"Chinese voice data missing. Add Chinese in device speech settings."};
+  const map=(typeof lang!=="undefined"&&lang==="en")?en:ko;
+  return map[code]||t("errStt");
+}
+</script>
+<script>
+"use strict";
+/* Mouth profiles, camera analysis, blue target vs red mine diagrams. */
+function rangeScore(v,range){
+  if(v>=range[0]&&v<=range[1])return 100;
+  const span=Math.max(range[1]-range[0],1e-6),d=v<range[0]?range[0]-v:v-range[1];
+  return Math.max(0,Math.round(100-160*(d/span)));
+}
+function mouthSampleScore(m,p){return(!m||!p)?0:Math.round((rangeScore(m.open,p.open)+rangeScore(m.width,p.width)+rangeScore(m.aspect,p.aspect))/3);}
+function mouthFeedback(m,p){
+  if(!m||!p)return "얼굴이 보이게 카메라를 맞춰 주세요.";
+  const dev=[],rel=(v,r)=>v<r[0]?(r[0]-v)/Math.max(r[1]-r[0],1e-6):v>r[1]?(v-r[1])/Math.max(r[1]-r[0],1e-6):0;
+  if(m.open<p.open[0])dev.push([rel(m.open,p.open),"입을 조금 더 크게 벌려요"]);
+  if(m.open>p.open[1])dev.push([rel(m.open,p.open),"입을 조금 덜 벌려요"]);
+  if(m.width<p.width[0])dev.push([rel(m.width,p.width),"입꼬리를 옆으로 더 당겨요"]);
+  if(m.width>p.width[1])dev.push([rel(m.width,p.width),"입술을 더 둥글게 오므려요"]);
+  if(m.aspect<p.aspect[0])dev.push([rel(m.aspect,p.aspect),"입을 옆으로 더 넓게 펴요"]);
+  if(m.aspect>p.aspect[1])dev.push([rel(m.aspect,p.aspect),"입술을 앞으로 둥글게 내밀어요"]);
+  if(!dev.length)return "좋아요! 목표 입모양 범위 안에 있어요.";
+  dev.sort((a,b)=>b[0]-a[0]);return dev[0][1];
+}
+const MP_VERSION="0.10.14";
+let mouth={stream:null,landmarker:null,raf:0,video:null,profile:null,samples:[],collecting:false,last:null,running:false,root:null};
+let mouthZoom=localStorage.getItem("cpc_mouth_zoom")==="1";
+let mouthVideo={recorder:null,chunks:[],url:null};
+const LIP_OUTER=[61,185,40,39,37,0,267,269,270,409,291,375,321,405,314,17,84,181,91,146,61];
+function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y);}
+function metricsFromLandmarks(lm){
+  const faceW=dist(lm[234],lm[454]),faceH=dist(lm[10],lm[152]);
+  if(!faceW||!faceH)return null;
+  return{open:dist(lm[13],lm[14])/faceH,width:dist(lm[61],lm[291])/faceW,
+    aspect:dist(lm[61],lm[291])/Math.max(dist(lm[0],lm[17]),1e-6),lm};
+}
+async function loadLandmarker(){
+  if(mouth.landmarker)return mouth.landmarker;
+  const vision=await import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@"+MP_VERSION+"/vision_bundle.mjs");
+  const fileset=await vision.FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@"+MP_VERSION+"/wasm");
+  mouth.landmarker=await vision.FaceLandmarker.createFromOptions(fileset,{
+    baseOptions:{modelAssetPath:"https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task"},
+    runningMode:"VIDEO",numFaces:1,outputFaceBlendshapes:false,outputFacialTransformationMatrixes:false});
+  return mouth.landmarker;
+}
+function clamp01(v){return Math.max(0,Math.min(1,v));}
+function tonguePath(tx,ty,place,jawY){
+  let cx=70+tx*65,cy=82+ty*58,tipX=64,tipY=jawY-16;
+  if(place==="dental"){tipX=46;tipY=96;cx=98;cy=118;}
+  else if(place==="alveolar"){tipX=58;tipY=84;cx=100;cy=112;}
+  else if(place==="palatal"){tipX=88;tipY=78;cx=110;cy=106;}
+  else if(place==="retroflex"){tipX=82;tipY=72;cx=112;cy=104;}
+  else if(place==="velar"){cx=138;cy=80;tipX=70;tipY=jawY-14;}
+  else if(place==="bilabial"||place==="labiodental"){cx=105;cy=122;}
+  return "M158,168 Q"+cx+","+cy+" "+tipX+","+tipY;
+}
+function sideDiagramSVG(p,m){
+  const openMid=p?(p.open[0]+p.open[1])/2:.05,aspectMid=p?(p.aspect[0]+p.aspect[1])/2:3;
+  const jawBlue=126+openMid*300,lipBlueX=aspectMid<2?26:aspectMid<3?32:38;
+  let red="";
+  if(m&&p){
+    const jawRed=126+m.open*300,lipRedX=m.aspect<2?26:m.aspect<3?32:38;
+    const tyEst=clamp01(p.ty+(m.open-openMid)*2),txEst=clamp01(p.tx+(((p.width[0]+p.width[1])/2)-m.width)*.8);
+    red='<path d="'+tonguePath(txEst,tyEst,p.place,jawRed)+'" fill="none" stroke="#f04452" stroke-width="5" stroke-linecap="round" stroke-dasharray="7 6"/>'
+      +'<text x="112" y="194" font-size="11" fill="#f04452" font-weight="700">혀 추정</text>'
+      +'<path d="M'+lipRedX+',100 Q44,112 '+(lipRedX+4)+','+(jawRed-14)+' Q70,'+(jawRed+16)+' 150,'+(jawRed+22)+'" fill="none" stroke="#f04452" stroke-width="5" stroke-linecap="round"/>'
+      +'<circle cx="'+lipRedX+'" cy="100" r="5" fill="#f04452"/>';
+  }
+  return '<svg viewBox="0 0 200 200" style="width:100%;display:block" role="img" aria-label="입 구조 그림">'
+   +'<path d="M40,58 Q95,38 150,58 Q172,70 170,120 L168,178" fill="none" stroke="#c9d1d9" stroke-width="4" stroke-linecap="round"/>'
+   +'<path d="M52,86 Q100,66 148,84" fill="none" stroke="#c9d1d9" stroke-width="4" stroke-linecap="round"/>'
+   +'<rect x="44" y="84" width="12" height="20" rx="3" fill="#eef1f4" stroke="#c9d1d9"/>'
+   +'<rect x="46" y="'+(jawBlue-24)+'" width="11" height="18" rx="3" fill="#eef1f4" stroke="#c9d1d9"/>'
+   +(p?'<path d="'+tonguePath(p.tx,p.ty,p.place,jawBlue)+'" fill="none" stroke="#3182f6" stroke-width="6" stroke-linecap="round"/>':'')
+   +'<path d="M'+lipBlueX+',100 Q44,112 '+(lipBlueX+4)+','+(jawBlue-14)+' Q70,'+(jawBlue+16)+' 150,'+(jawBlue+22)+'" fill="none" stroke="#3182f6" stroke-width="5" stroke-linecap="round"/>'
+   +'<circle cx="'+lipBlueX+'" cy="100" r="5" fill="#3182f6"/>'+red+'</svg>';
+}
+function lipShapePath(cx,cy,w,h){
+  const x1=cx-w/2,x2=cx+w/2;
+  return "M"+x1+","+cy+" Q"+(cx-w*.22)+","+(cy-h*.85)+" "+cx+","+(cy-h*.42)
+   +" Q"+(cx+w*.22)+","+(cy-h*.85)+" "+x2+","+cy+" Q"+(cx+w*.25)+","+(cy+h*.95)+" "+cx+","+(cy+h*.8)
+   +" Q"+(cx-w*.25)+","+(cy+h*.95)+" "+x1+","+cy+" Z";
+}
+function frontLipsSVG(p,m){
+  const widthMid=p?(p.width[0]+p.width[1])/2:.42,aspectMid=p?(p.aspect[0]+p.aspect[1])/2:3;
+  const bw=widthMid*320,bh=Math.max(14,bw/aspectMid);let red="";
+  if(m&&m.lm){
+    const lm=m.lm,faceW=dist(lm[234],lm[454])||1,cx=(lm[61].x+lm[291].x)/2,cy=(lm[0].y+lm[17].y)/2,scale=320/faceW;
+    const pts=LIP_OUTER.map(i=>[100+(lm[i].x-cx)*scale,100+(lm[i].y-cy)*scale]);
+    red='<path d="M'+pts.map(q=>q[0].toFixed(1)+","+q[1].toFixed(1)).join(" L")+' Z" fill="rgba(240,68,82,.14)" stroke="#f04452" stroke-width="5" stroke-linejoin="round"/>';
+  }else if(m){
+    const rw=m.width*320,rh=Math.max(12,rw/Math.max(m.aspect,.5));
+    red='<path d="'+lipShapePath(100,100,rw,rh)+'" fill="rgba(240,68,82,.14)" stroke="#f04452" stroke-width="5"/>';
+  }else red='<text x="100" y="180" font-size="12" fill="#f04452" text-anchor="middle" font-weight="700">카메라를 켜면 내 입술이 빨강으로 겹쳐요</text>';
+  return '<svg viewBox="0 0 200 200" style="width:100%;display:block" role="img" aria-label="입술 그림">'
+   +'<path d="'+lipShapePath(100,100,bw,bh)+'" fill="rgba(49,130,246,.12)" stroke="#3182f6" stroke-width="5" stroke-linejoin="round"/>'+red+'</svg>';
+}
+function drawDiagrams(root){
+  if(!root)return;
+  const side=root.querySelector("[data-diagram-side]"),front=root.querySelector("[data-diagram-front]");
+  if(side)side.innerHTML=sideDiagramSVG(mouth.profile,mouth.last);
+  if(front)front.innerHTML=frontLipsSVG(mouth.profile,mouth.last);
+}
+function gaugeHTML(label,val,range,fmt){
+  const ok=val!=null&&val>=range[0]&&val<=range[1];
+  const pct=val==null?0:Math.max(2,Math.min(100,100*val/(range[1]*1.6)));
+  const lo=100*range[0]/(range[1]*1.6),hi=100*range[1]/(range[1]*1.6);
+  return '<div style="margin-top:8px"><div style="display:flex;justify-content:space-between;font-size:13px"><span>'+label+'</span><b style="color:'+(ok?"#03b26c":"#f59e0b")+'">'+(val==null?"—":fmt(val))+(ok?" ✓":"")+'</b></div>'
+   +'<div style="position:relative;height:10px;background:#e5e8eb;border-radius:999px;margin-top:4px"><div style="position:absolute;left:'+lo+'%;width:'+(hi-lo)+'%;top:0;bottom:0;background:#b9e6cd;border-radius:999px"></div><div style="position:absolute;left:0;width:'+pct+'%;top:0;bottom:0;background:'+(ok?"#03b26c":"#3182f6")+';border-radius:999px"></div></div></div>';
+}
+function renderGauges(root){
+  const g=root&&root.querySelector("[data-mouth-gauges]");if(!g||!mouth.profile)return;
+  const m=mouth.last,p=mouth.profile;
+  g.innerHTML=gaugeHTML("입 벌림",m?m.open:null,p.open,v=>v.toFixed(3))
+   +gaugeHTML("입 너비 (입꼬리)",m?m.width:null,p.width,v=>v.toFixed(2))
+   +gaugeHTML("둥글기 비율 (너비/높이)",m?m.aspect:null,p.aspect,v=>v.toFixed(1));
+}
+function mouthPanelHTML(id){
+  return '<div class="card" id="'+id+'"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">'
+   +'<h2 style="margin:0">👄 입모양 그림</h2><div style="font-size:12.5px;font-weight:700"><span style="color:#3182f6">● 파랑 = 정통 발음</span> &nbsp;<span style="color:#f04452">● 빨강 = 내 발음</span></div></div>'
+   +'<div class="muted" style="margin-top:4px">목표: <b data-mouth-target></b> · 빨간 모양을 파란 모양에 겹치도록 움직여 보세요.</div>'
+   +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">'
+   +'<div style="background:#f9fafb;border:1px solid #f2f4f6;border-radius:16px;padding:8px"><div style="font-weight:800;font-size:13px;text-align:center">입 구조 (옆모습)</div><div data-diagram-side></div></div>'
+   +'<div style="background:#f9fafb;border:1px solid #f2f4f6;border-radius:16px;padding:8px"><div style="font-weight:800;font-size:13px;text-align:center">입술 (정면)</div><div data-diagram-front></div></div></div>'
+   +'<div style="position:relative;margin-top:10px;border-radius:16px;overflow:hidden;background:#111;aspect-ratio:16/9;max-height:240px">'
+   +'<video data-mouth-video playsinline muted style="width:100%;height:100%;object-fit:cover;transform:scaleX(-1)"></video>'
+   +'<canvas data-mouth-canvas style="position:absolute;inset:0;width:100%;height:100%"></canvas>'
+   +'<div data-mouth-status style="position:absolute;left:10px;right:10px;bottom:10px;background:rgba(0,0,0,.55);color:#fff;border-radius:10px;padding:7px 10px;font-size:12.5px">카메라를 켜면 내 입술·턱 벌림이 빨간 윤곽에 실시간으로 반영돼요.</div></div>'
+   +'<div data-mouth-gauges style="margin-top:6px"></div>'
+   +'<div data-mouth-playback-box class="hidden" style="margin-top:10px"><div style="font-weight:800;font-size:13px;margin-bottom:6px">🎬 내 입 영상 (방금 발음)</div>'
+   +'<video data-mouth-playback controls playsinline style="width:100%;border-radius:14px;background:#111;transform:scaleX(-1)"></video>'
+   +'<div class="small">입 영상은 이 기기 안에서만 재생돼요. 서버로 보내지 않고, 앱을 닫으면 사라져요.</div></div>'
+   +'<div class="btnrow"><button class="btn" data-mouth-zoom></button><button class="btn primary" data-mouth-toggle>📷 입모양 카메라 켜기</button></div>'
+   +'<div class="small" style="margin-top:8px">혀는 입안에 있어 카메라로 직접 못 재요. 파란 실선이 정통 혀 위치, 빨간 점선은 턱 벌림·입술 측정으로 추정한 내 혀 위치예요. 영상은 기기 안에서만 분석하고 저장·전송하지 않아요.</div></div>';
+}
+function applyMouthZoom(root){
+  const video=root.querySelector("[data-mouth-video]"),canvas=root.querySelector("[data-mouth-canvas]"),btn=root.querySelector("[data-mouth-zoom]");
+  if(video){video.style.transform=mouthZoom?"scaleX(-1) scale(2.4)":"scaleX(-1)";video.style.transformOrigin="50% 68%";}
+  if(canvas)canvas.style.display=mouthZoom?"none":"";
+  if(btn)btn.textContent=mouthZoom?"🔍 입 확대 끄기 (전체 얼굴)":"🔍 입 부분만 확대해서 보기";
+}
+function drawOverlay(root){
+  const canvas=root.querySelector("[data-mouth-canvas]"),video=root.querySelector("[data-mouth-video]");
+  if(!canvas||!video||!video.videoWidth)return;
+  const w=canvas.clientWidth,h=canvas.clientHeight;
+  if(canvas.width!==w*2){canvas.width=w*2;canvas.height=h*2;}
+  const ctx=canvas.getContext("2d");ctx.clearRect(0,0,canvas.width,canvas.height);
+  const m=mouth.last;if(!m)return;
+  const vw=video.videoWidth,vh=video.videoHeight,scale=Math.max(w/vw,h/vh),dw=vw*scale,dh=vh*scale,ox=(w-dw)/2,oy=(h-dh)/2;
+  const px=pt=>[(ox+pt.x*dw)*2,(oy+pt.y*dh)*2];
+  ctx.save();ctx.translate(canvas.width,0);ctx.scale(-1,1);
+  const lm=m.lm,c61=px(lm[61]),c291=px(lm[291]),top=px(lm[0]),bot=px(lm[17]);
+  const cx=(c61[0]+c291[0])/2,cy=(top[1]+bot[1])/2,mw=Math.abs(c291[0]-c61[0]),p=mouth.profile;
+  if(p){
+    const targetAspect=(p.aspect[0]+p.aspect[1])/2;
+    ctx.strokeStyle="rgba(49,130,246,.95)";ctx.lineWidth=4;ctx.setLineDash([12,8]);
+    ctx.beginPath();ctx.ellipse(cx,cy,mw/2,Math.max(10,(mw/targetAspect)/2),0,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+  }
+  ctx.strokeStyle="#f04452";ctx.lineWidth=4;ctx.beginPath();
+  LIP_OUTER.forEach((idx,i)=>{const q=px(lm[idx]);if(i===0)ctx.moveTo(q[0],q[1]);else ctx.lineTo(q[0],q[1]);});
+  ctx.stroke();ctx.restore();
+}
+async function startMouth(root,profile){
+  const status=root.querySelector("[data-mouth-status]"),btn=root.querySelector("[data-mouth-toggle]");
+  mouth.profile=profile;mouth.root=root;
+  const setStatus=s=>{if(status)status.textContent=s;};
+  try{
+    setStatus("카메라와 입모양 분석 모델을 불러오는 중… (처음 한 번은 인터넷 필요)");
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error("no-camera-api");
+    mouth.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false});
+    const video=root.querySelector("[data-mouth-video]");video.srcObject=mouth.stream;await video.play();mouth.video=video;
+    await loadLandmarker();mouth.running=true;
+    if(btn)btn.textContent="📷 카메라 끄기";
+    let lastT=-1,frame=0;
+    const loop=()=>{
+      if(!mouth.running)return;
+      if(video.readyState>=2&&video.currentTime!==lastT){
+        lastT=video.currentTime;frame++;
+        try{
+          const res=mouth.landmarker.detectForVideo(video,performance.now());
+          if(res&&res.faceLandmarks&&res.faceLandmarks.length){
+            mouth.last=metricsFromLandmarks(res.faceLandmarks[0]);
+            if(mouth.collecting&&mouth.last)mouth.samples.push(mouth.last);
+            if(frame%6===0)setStatus(mouthFeedback(mouth.last,mouth.profile));
+          }else{mouth.last=null;if(frame%6===0)setStatus("얼굴이 보이게 카메라를 맞춰 주세요.");}
+        }catch(e){}
+        drawOverlay(root);
+        if(frame%2===0){drawDiagrams(root);renderGauges(root);}
+      }
+      mouth.raf=requestAnimationFrame(loop);
+    };loop();
+  }catch(e){
+    mouth.running=false;
+    setStatus("입모양 분석을 켤 수 없어요 (카메라 권한 거부 또는 모델 로드 실패/오프라인). 파란 목표 그림을 보며 듣기·녹음·음성인식 평가로 계속할 수 있어요.");
+    if(btn)btn.textContent="📷 입모양 카메라 다시 켜기";
+    stopMouthStream();drawDiagrams(root);
+  }
+}
+function stopMouthStream(){mouth.running=false;if(mouth.raf)cancelAnimationFrame(mouth.raf);if(mouth.stream){mouth.stream.getTracks().forEach(tr=>tr.stop());mouth.stream=null;}}
+function stopMouth(){stopMouthStream();mouth.last=null;mouth.samples=[];mouth.collecting=false;}
+function bindMouthPanel(root,profile){
+  if(!root)return;
+  mouth.profile=profile;mouth.root=root;
+  const target=root.querySelector("[data-mouth-target]");if(target)target.textContent=profile?profile.note:"";
+  renderGauges(root);drawDiagrams(root);applyMouthZoom(root);
+  const btn=root.querySelector("[data-mouth-toggle]");
+  if(btn)btn.onclick=()=>{
+    if(mouth.running){stopMouth();btn.textContent="📷 입모양 카메라 켜기";const st=root.querySelector("[data-mouth-status]");if(st)st.textContent="카메라를 껐어요.";renderGauges(root);drawDiagrams(root);}
+    else startMouth(root,profile);
+  };
+  const z=root.querySelector("[data-mouth-zoom]");
+  if(z)z.onclick=()=>{mouthZoom=!mouthZoom;localStorage.setItem("cpc_mouth_zoom",mouthZoom?"1":"0");applyMouthZoom(root);};
+  if(mouthVideo.url){
+    const box=root.querySelector("[data-mouth-playback-box]"),v=root.querySelector("[data-mouth-playback]");
+    if(box&&v){box.classList.remove("hidden");v.src=mouthVideo.url;}
+  }
+}
+function startMouthVideoRecording(){
+  mouthVideo.chunks=[];
+  if(!mouth.running||!mouth.stream||typeof MediaRecorder==="undefined")return;
+  try{
+    const vs=mouth.stream.getVideoTracks();if(!vs.length)return;
+    const stream=new MediaStream([vs[0].clone()]);
+    mouthVideo.recorder=new MediaRecorder(stream);
+    mouthVideo.recorder.ondataavailable=e=>{if(e.data&&e.data.size)mouthVideo.chunks.push(e.data);};
+    mouthVideo.recorder.onstop=()=>{
+      stream.getTracks().forEach(tr=>tr.stop());
+      if(mouthVideo.chunks.length){
+        if(mouthVideo.url)URL.revokeObjectURL(mouthVideo.url);
+        mouthVideo.url=URL.createObjectURL(new Blob(mouthVideo.chunks,{type:mouthVideo.recorder.mimeType||"video/webm"}));
+        if(mouth.root){
+          const box=mouth.root.querySelector("[data-mouth-playback-box]"),v=mouth.root.querySelector("[data-mouth-playback]");
+          if(box&&v){box.classList.remove("hidden");v.src=mouthVideo.url;}
+        }
+      }
+    };
+    mouthVideo.recorder.start();
+  }catch(e){mouthVideo.recorder=null;}
+}
+function stopMouthVideoRecording(){try{if(mouthVideo.recorder&&mouthVideo.recorder.state!=="inactive")mouthVideo.recorder.stop();}catch(e){}}
+function mouthCollectStart(){mouth.samples=[];mouth.collecting=!!mouth.running;startMouthVideoRecording();}
+function mouthCollectStop(){
+  mouth.collecting=false;stopMouthVideoRecording();
+  if(!mouth.samples.length||!mouth.profile)return null;
+  const scores=mouth.samples.map(m=>mouthSampleScore(m,mouth.profile)).sort((a,b)=>b-a);
+  const top=scores.slice(0,Math.max(1,Math.ceil(scores.length*.4)));
+  return Math.round(top.reduce((a,b)=>a+b,0)/top.length);
+}
+function profileForPinyin(py){
+  const s=String(py||"").toLowerCase();
+  if(/^(zh|ch|sh|r)/.test(s))return PROFILES.retroflex;
+  if(/^(j|q|x)/.test(s))return PROFILES.palatal;
+  if(/^(z|c|s)/.test(s))return PROFILES.dental;
+  if(/^[bpm]/.test(s))return PROFILES.closed;
+  if(/^f/.test(s))return PROFILES.labiodental;
+  if(/^[gkh]/.test(s))return PROFILES.velar;
+  if(/[üǖǘǚǜ]/.test(s))return PROFILES.roundUE;
+  if(/u/.test(s))return PROFILES.roundU;
+  if(/i/.test(s))return PROFILES.spreadI;
+  if(/o/.test(s))return PROFILES.roundO;
+  if(/a/.test(s))return PROFILES.openA;
+  return PROFILES.flatE;
+}
+</script>
+<script>
+"use strict";
+/* Practice component: listen -> auto repeat, STT score, mouth score, record-only. */
+let sttHandler=null;
+window.__sttCb=function(status,payloadJson){
+  let payload={};try{payload=JSON.parse(payloadJson||"{}");}catch(e){}
+  if(sttHandler)sttHandler(status,payload);
+};
+function sttAvailable(){return !!((window.AndroidSTT&&AndroidSTT.start)||window.webkitSpeechRecognition||window.SpeechRecognition);}
+const activeFollowStops=new Set();
+function stopActiveFollow(){Array.from(activeFollowStops).forEach(fn=>{try{fn();}catch(e){}});activeFollowStops.clear();}
+function followHTML(){
+  return '<div class="btnrow"><button class="btn" data-f="listen">'+t("listen")+'</button><button class="btn" data-f="slow">'+t("slow")+'</button></div>'
+   +'<div class="btnrow"><button class="btn primary" data-f="follow">'+t("listenRepeat")+'</button><button class="btn" data-f="record">'+t("recordOnly")+'</button></div>'
+   +'<div data-f="status" class="muted" style="margin-top:8px"></div><div data-f="result"></div><div data-f="audio"></div>'
+   +'<div class="small" style="margin-top:8px">'+t("evalNote")+'</div>';
+}
+function bindFollow(root,opts){
+  const q=s=>root.querySelector('[data-f="'+s+'"]');
+  const status=q("status"),result=q("result"),audioBox=q("audio"),followBtn=q("follow"),recordBtn=q("record");
+  let recorder=null,chunks=[],audioUrl=null,recStream=null,webRec=null,lastRecError="";
+  let phase="idle",flowToken=0,attempt=0,timers=[];
+  const target=()=>opts.getTarget?opts.getTarget():opts.target;
+  function later(fn,ms){const id=setTimeout(fn,ms);timers.push(id);return id;}
+  function clearTimers(){timers.forEach(clearTimeout);timers=[];}
+  function setPhase(next){phase=next;followBtn.textContent=phase==="idle"?t("listenRepeat"):t("stop");}
+  q("listen").onclick=()=>{if(phase==="idle")speak(target(),0.92);};
+  q("slow").onclick=()=>{if(phase==="idle")speak(target(),0.62);};
+  function showAudio(){
+    if(!audioUrl){audioBox.innerHTML="";return;}
+    audioBox.innerHTML='<audio controls src="'+audioUrl+'"></audio><div class="btnrow"><button class="btn" data-f="mine">'+t("playMine")+'</button><button class="btn" data-f="alt">'+t("alternate")+'</button></div>';
+    audioBox.querySelector('[data-f="mine"]').onclick=()=>{const a=audioBox.querySelector("audio");if(a)a.play();};
+    audioBox.querySelector('[data-f="alt"]').onclick=()=>{
+      speak(target(),0.85);
+      const a=audioBox.querySelector("audio");
+      setTimeout(()=>{if(a){a.currentTime=0;a.play();}},estimateSpeechMs(target(),0.85));
+    };
+  }
+  async function startRecording(){
+    chunks=[];lastRecError="";
+    try{
+      recStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+      let mime="";
+      for(const m of ["audio/mp4","audio/webm;codecs=opus","audio/webm","audio/ogg;codecs=opus"]){
+        if(window.MediaRecorder&&MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(m)){mime=m;break;}
+      }
+      recorder=mime?new MediaRecorder(recStream,{mimeType:mime}):new MediaRecorder(recStream);
+      recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
+      recorder.onstop=()=>{
+        if(recStream){recStream.getTracks().forEach(tr=>tr.stop());recStream=null;}
+        if(chunks.length){
+          if(audioUrl)URL.revokeObjectURL(audioUrl);
+          audioUrl=URL.createObjectURL(new Blob(chunks,{type:recorder.mimeType||"audio/webm"}));
+          showAudio();
+        }
+      };
+      recorder.start(250);
+    }catch(e){recorder=null;lastRecError=(e&&e.name)?e.name:String(e);}
+  }
+  function stopRecording(){try{if(recorder&&recorder.state!=="inactive")recorder.stop();}catch(e){}}
+  function stopStt(cancel){
+    if(window.AndroidSTT){try{if(cancel&&AndroidSTT.cancel)AndroidSTT.cancel();else if(AndroidSTT.stop)AndroidSTT.stop();}catch(e){}}
+    if(webRec){try{webRec.abort?webRec.abort():webRec.stop();}catch(e){}webRec=null;}
+  }
+  function retryableError(code){return [1,2,3,5,6,7,8].indexOf(code)>=0;}
+  function showScores(soundScore,mouthScore,heard,marks){
+    let html="";
+    if(soundScore!=null){
+      html+='<div style="margin-top:10px"><div class="target">'+highlightedTarget(target(),marks)+'</div>'
+       +'<div class="muted">'+t("recognized")+': <b>'+esc(heard||"—")+'</b></div>'
+       +'<div style="display:flex;gap:18px;align-items:flex-end;margin-top:6px;flex-wrap:wrap">'
+       +'<div><div class="small">소리 점수 (음성인식)</div><div class="score">'+soundScore+'</div></div>';
+      if(mouthScore!=null)html+='<div><div class="small">입모양 점수 (카메라)</div><div class="score" style="color:#03b26c">'+mouthScore+'</div></div>'
+       +'<div><div class="small">합산</div><div class="score" style="color:#191f28">'+Math.round((soundScore+mouthScore)/2)+'</div></div>';
+      html+="</div>";
+      if(soundScore<50)html+='<div class="muted">'+t("noResult")+'</div>';
+      html+="</div>";
+    }else if(mouthScore!=null){
+      html='<div style="margin-top:10px"><div class="small">입모양 점수 (카메라)</div><div class="score" style="color:#03b26c">'+mouthScore+'</div></div>';
+    }
+    result.innerHTML=html;
+  }
+  function finish(token,cands,errCode){
+    if(token!==flowToken||phase==="idle")return;
+    if(errCode!=null&&(!cands||!cands.length)&&attempt===0&&retryableError(errCode)){
+      attempt=1;setPhase("retry-wait");
+      status.innerHTML='<span class="rec-dot"></span>'+t("retrySay");
+      stopStt(true);later(()=>beginListening(token,true),700);return;
+    }
+    clearTimers();setPhase("idle");stopRecording();activeFollowStops.delete(stopFlow);
+    const mouthScore=mouthCollectStop();
+    if(errCode!=null&&(!cands||!cands.length)){
+      status.textContent=errCode===-1?t("errPerm"):sttErrorText(errCode);
+      if(mouthScore!=null)showScores(null,mouthScore,"",[]);
+      if(opts.onFlowComplete)opts.onFlowComplete(false,errCode);
+      return;
+    }
+    const best=bestOfCandidates(target(),cands||[]);
+    status.textContent="";showScores(best.score,mouthScore,best.heard,best.marks);
+    const total=mouthScore!=null?Math.round((best.score+mouthScore)/2):best.score;
+    const tags=(opts.tags||[]).concat(tonesFromPinyin(opts.pinyin||""));
+    recordScore(opts.kind||"practice",opts.id||target(),tags,total);
+    if(opts.onScored)opts.onScored(total,best.score,mouthScore);
+    if(opts.onFlowComplete)opts.onFlowComplete(true,null,total);
+  }
+  function beginListening(token,isRetry){
+    if(token!==flowToken||phase==="idle")return;
+    setPhase("listening");
+    if(!isRetry)mouthCollectStart();
+    status.innerHTML='<span class="rec-dot"></span>'+(isRetry?t("retrySay"):t("sayNow"));
+    if(window.AndroidSTT&&AndroidSTT.start){
+      sttHandler=(st,payload)=>{
+        if(token!==flowToken)return;
+        if(st==="partial"&&payload.results&&payload.results.length)
+          status.innerHTML='<span class="rec-dot"></span>'+esc(payload.results[0]);
+        else if(st==="result")finish(token,payload.results||[],null);
+        else if(st==="error")finish(token,[],payload.code!=null?payload.code:0);
+      };
+      try{AndroidSTT.start("zh-CN",target());}
+      catch(e){try{AndroidSTT.start("zh-CN");}catch(e2){finish(token,[],0);return;}}
+      later(()=>{if(token===flowToken&&phase==="listening")finish(token,[],6);},20000);
+    }else if(window.webkitSpeechRecognition||window.SpeechRecognition){
+      const SR=window.webkitSpeechRecognition||window.SpeechRecognition;
+      webRec=new SR();webRec.lang="zh-CN";webRec.interimResults=true;webRec.maxAlternatives=5;
+      let finalCands=[],ended=false;
+      webRec.onresult=e=>{
+        if(token!==flowToken)return;
+        for(let i=e.resultIndex;i<e.results.length;i++){
+          if(e.results[i].isFinal){finalCands=[];for(let j=0;j<e.results[i].length;j++)finalCands.push(e.results[i][j].transcript);}
+          else if(e.results[i][0])status.innerHTML='<span class="rec-dot"></span>'+esc(e.results[i][0].transcript);
+        }
+      };
+      webRec.onerror=e=>{if(token!==flowToken||ended)return;ended=true;finish(token,[],e.error==="not-allowed"||e.error==="service-not-allowed"?-1:7);};
+      webRec.onend=()=>{if(token!==flowToken||ended)return;ended=true;finish(token,finalCands,finalCands.length?null:7);};
+      try{webRec.start();}catch(e){finish(token,[],7);}
+      later(()=>{if(token===flowToken&&phase==="listening")finish(token,[],6);},20000);
+    }else{
+      clearTimers();setPhase("idle");mouthCollectStop();stopRecording();
+      status.textContent=t("sttNone");
+      if(opts.onFlowComplete)opts.onFlowComplete(false,-2);
+    }
+  }
+  function startFlow(){
+    if(phase!=="idle"){stopFlow();return;}
+    const token=++flowToken;attempt=0;result.innerHTML="";
+    if(opts.getProfile)mouth.profile=opts.getProfile();
+    setPhase("speaking");status.textContent=t("modelPlaying");
+    let advanced=false;
+    const advance=()=>{
+      if(advanced||token!==flowToken||phase!=="speaking")return;
+      advanced=true;clearTimers();later(()=>beginListening(token,false),180);
+    };
+    const rate=opts.rate||0.92;
+    speak(target(),rate,advance);
+    later(advance,estimateSpeechMs(target(),rate));
+  }
+  function stopFlow(){
+    if(phase==="idle")return;
+    flowToken++;clearTimers();setPhase("idle");activeFollowStops.delete(stopFlow);
+    stopSpeak();stopStt(true);stopRecording();mouthCollectStop();status.textContent=t("stopped");
+  }
+  recordBtn.onclick=async()=>{
+    if(phase!=="idle")return;
+    if(recorder&&recorder.state==="recording"){stopRecording();recordBtn.textContent=t("recordOnly");status.textContent=t("selfCheck");return;}
+    await startRecording();
+    if(recorder){recordBtn.textContent=t("stop");status.innerHTML='<span class="rec-dot"></span>'+t("listening");}
+    else status.textContent=t("errPerm")+(lastRecError?" ("+lastRecError+")":"");
+  };
+  followBtn.onclick=startFlow;
+  activeFollowStops.add(stopFlow);
+  return{startAuto:startFlow,stop:stopFlow};
+}
+</script>
+<script>
+"use strict";
+/* Views */
+let currentTab="pron";
+let selectedSound={type:"initial",index:14}; // zh
+let selectedTone=0;
+let wordLevel=localStorage.getItem("cpc_word_level")||"1";
+let wordIndex=0,wordSearch="";
+let sentenceIndex=0;
+let continuous=localStorage.getItem("cpc_continuous")==="1";
+let trendDays=14,trendGroup="all",suppressCameraResume=false;
+function bestScore(kind,id){
+  const r=loadRecords(),v=(r.best||{})[kind+":"+id];
+  return v==null?null:v;
+}
+function bestBadge(kind,id){
+  const v=bestScore(kind,id);
+  return v==null?'<span class="badge">'+t("notTried")+'</span>':'<span class="badge best">'+t("best")+' '+v+'</span>';
+}
+function renderChrome(){
+  $("#appTitle").textContent=t("title");
+  $("#appSub").textContent=t("sub");
+  $("#unofficialBadge").textContent=t("unofficial");
+  const g=goalState();
+  $("#goalMini").textContent="🎯 "+t("goal")+" "+g.todayCount+"/"+g.goal+" · 🔥 "+g.streak+t("days");
+  document.querySelectorAll("#langSeg button").forEach(b=>b.classList.toggle("on",b.dataset.lang===lang));
+  const tabs=[["pron","🗣️",t("tabPron")],["words","📚",t("tabWords")],["sentences","💬",t("tabSent")],["records","📈",t("tabRecords")]];
+  $("#tabs").innerHTML=tabs.map(x=>'<button data-tab="'+x[0]+'" class="'+(currentTab===x[0]?"on":"")+'"><span class="ic">'+x[1]+'</span>'+x[2]+'</button>').join("");
+  document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{currentTab=b.dataset.tab;render();window.scrollTo(0,0);});
+}
+function render(){
+  stopActiveFollow();stopMouth();renderChrome();
+  if(currentTab==="pron")renderPron();
+  else if(currentTab==="words")renderWords();
+  else if(currentTab==="sentences")renderSentences();
+  else renderRecords();
+}
+function L(ko,en){ return (typeof lang!=="undefined"&&lang==="en")?en:ko; }
+function soundAll(){
+  const out=[];
+  INITIALS.forEach((x,i)=>out.push({type:"initial",index:i,x:x}));
+  FINALS.forEach((x,i)=>out.push({type:"final",index:i,x:x}));
+  return out;
+}
+function soundFlipHTML(){
+  const all=soundAll(), n=all.length;
+  const k=all.findIndex(o=>o.type===selectedSound.type&&o.index===selectedSound.index);
+  if(n<2||k<0) return "";
+  return '<div class="pgx" style="display:block"><div class="pgx-bar">'
+   +'<button data-sflip="-1"'+(k<=0?' disabled':'')+'>◀ '+L("이전","Prev")+'</button>'
+   +'<span class="pgx-idx">'+(k+1)+' / '+n+'</span>'
+   +'<button data-sflip="1"'+(k>=n-1?' disabled':'')+'>'+L("다음","Next")+' ▶</button>'
+   +'<button class="pgx-tog" onclick="document.querySelector(&quot;[data-sound]&quot;).scrollIntoView({block:&quot;start&quot;})">📋 '+L("목차","Contents")+'</button>'
+   +'</div></div>';
+}
+function soundData(){
+  return selectedSound.type==="initial"?INITIALS[selectedSound.index]:FINALS[selectedSound.index];
+}
+function soundProfile(){return PROFILES[soundData()[5]];}
+function renderPron(){
+  const d=soundData(),profile=soundProfile(),tone=TONES[selectedTone];
+  let html='<div class="notice">'+t("unofficialNote")+'</div>';
+  html+='<div class="card"><h2>'+t("initials")+' 21</h2><div class="grid">'
+   +INITIALS.map((x,i)=>'<button class="symbtn '+(selectedSound.type==="initial"&&selectedSound.index===i?"on":"")+'" data-sound="initial:'+i+'"><div class="sym">'+x[0]+'</div><div class="nm">'+x[1]+' '+x[2]+'</div></button>').join("")
+   +'</div><h3>'+t("finals")+' 24</h3><div class="grid">'
+   +FINALS.map((x,i)=>'<button class="symbtn '+(selectedSound.type==="final"&&selectedSound.index===i?"on":"")+'" data-sound="final:'+i+'"><div class="sym">'+x[0]+'</div><div class="nm">'+x[1]+' '+x[2]+'</div></button>').join("")
+   +'</div></div>';
+  html+='<div class="card" id="soundDetail">'+soundFlipHTML()+ '<div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start"><div><div class="big">'+esc(d[1])+'</div><div class="pinyin">'+esc(d[2])+'</div><div class="muted">'+esc(d[3])+'</div></div><span class="badge" style="font-size:16px;padding:6px 12px">'+esc(d[0])+'</span></div>'
+   +'<div class="example"><b>입·혀 위치</b><div class="muted" style="margin-top:4px">'+esc(d[4])+'</div></div>'
+   +'<div id="soundPractice" style="margin-top:12px">'+followHTML()+'</div></div>';
+  html+=mouthPanelHTML("mouthPanel");
+  html+='<div class="card"><h2>'+t("tones")+'</h2><div class="muted">'+t("toneDesc")+'</div><div class="toneGrid" style="margin-top:12px">'
+   +TONES.map((x,i)=>'<button class="toneBtn '+(i===selectedTone?"on":"")+'" data-tone="'+i+'"><div class="han">'+x.han+'</div><div class="py">'+x.py+' · '+x.name+'</div><svg viewBox="0 0 120 80" style="width:100%;height:54px"><path d="'+x.curve+'" fill="none" stroke="#3182f6" stroke-width="5" stroke-linecap="round"/></svg><div class="small">'+x.mean+'<br>'+x.desc+'</div></button>').join("")
+   +'</div><div class="example"><span class="target">'+tone.han+'</span> <span class="pinyin">'+tone.py+'</span> <span class="muted">'+tone.name+' · '+tone.mean+'</span></div>'
+   +'<div id="tonePractice" style="margin-top:12px">'+followHTML()+'</div>'
+   +'<h3>성조 변화</h3>'+TONE_RULES.map(x=>'<div class="example"><b>'+x[0]+'</b> <span class="zh">'+x[1]+'</span><div class="pinyin" style="font-size:16px">'+x[2]+'</div><div class="muted">'+x[3]+'</div></div>').join("")
+   +'</div>';
+  html+='<div class="card"><h2>'+t("difficult")+'</h2>'
+   +CONTRASTS.map((x,i)=>'<div class="example"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><div><b>'+x[0]+'</b> <span class="zh">'+x[1]+'</span><div class="pinyin" style="font-size:16px">'+x[2]+'</div><div class="muted">'+x[3]+'</div></div><button class="btn" data-contrast="'+i+'">'+t("listen")+'</button></div></div>').join("")
+   +'</div>';
+  $("#view").innerHTML=html;
+  document.querySelectorAll("[data-sound]").forEach(b=>b.onclick=()=>{
+    const p=b.dataset.sound.split(":");selectedSound={type:p[0],index:+p[1]};renderPron();
+    const el=$("#soundDetail");if(el)el.scrollIntoView({behavior:"smooth",block:"start"});
+  });
+  document.querySelectorAll("[data-sflip]").forEach(b=>b.onclick=()=>{
+    const all=soundAll(); let k=all.findIndex(o=>o.type===selectedSound.type&&o.index===selectedSound.index);
+    if(k<0) k=0;
+    const j=Math.max(0,Math.min(all.length-1,k+Number(b.dataset.sflip)));
+    if(j===k) return;
+    selectedSound={type:all[j].type,index:all[j].index};renderPron();
+    const el=$("#soundDetail"); if(el) el.scrollIntoView({block:"start"});
+  });
+  document.querySelectorAll("[data-tone]").forEach(b=>b.onclick=()=>{selectedTone=+b.dataset.tone;renderPron();});
+  document.querySelectorAll("[data-contrast]").forEach(b=>b.onclick=()=>speak(CONTRASTS[+b.dataset.contrast][4],0.8));
+  bindFollow($("#soundPractice"),{target:d[1],pinyin:d[2],kind:"pron:sound",id:d[0]+":"+d[1],tags:["sound:"+d[0]],getProfile:()=>profile});
+  bindFollow($("#tonePractice"),{target:tone.han,pinyin:tone.py,kind:"pron:tone",id:tone.han+":"+tone.name,tags:["tone"+(selectedTone+1)],getProfile:()=>PROFILES.openA});
+  bindMouthPanel($("#mouthPanel"),profile);
+}
+function currentWords(){return WORDS[wordLevel]||[];}
+function wordCardHTML(w){
+  const profile=profileForPinyin(w[1]);
+  return '<div class="card" id="wordCard"><div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start"><div><div class="big">'+esc(w[0])+'</div><div class="pinyin">'+esc(w[1])+'</div><div class="muted">'+esc(w[2])+'</div></div>'+bestBadge("word:"+wordLevel,w[0])+'</div>'
+   +'<div class="example"><div class="small">'+t("example")+'</div><div class="zh">'+esc(w[3])+'</div><div class="muted">'+esc(w[4])+'</div><div class="btnrow"><button class="btn" id="exampleListen">'+t("listen")+' '+t("example")+'</button></div></div>'
+   +'<div id="wordPractice" style="margin-top:12px">'+followHTML()+'</div></div>';
+}
+function renderWords(autoStart){
+  const camWas=mouth.running&&!suppressCameraResume;
+  stopActiveFollow();if(camWas)stopMouthStream();
+  const words=currentWords();
+  if(!words.length) return;
+  const q=wordSearch.trim().toLowerCase();
+  const list=words.map((x,i)=>({x,i})).filter(o=>!q||o.x.join(" ").toLowerCase().includes(q));
+  let html=goalCardHTML(true);
+  html+='<div class="card"><h2>HSK '+wordLevel+'급 '+t("level")+'</h2><div class="chips">'
+   +[1,2,3,4,5,6].map(n=>'<button class="chip '+(String(n)===wordLevel?"on":"")+'" data-level="'+n+'">HSK '+n+'급</button>').join("")
+   +'</div><div class="muted">'+L("수준별 단어 ","Words: ")+words.length+t("items")+'</div>'
+   +'<label class="switch" style="margin-top:10px"><input type="checkbox" id="continuousToggle" '+(continuous?"checked":"")+'> '+t("continuous")+' <span class="small">'+t("continuousDesc")+'</span></label>'
+   +'<input class="search" id="wordSearch" style="margin-top:10px" placeholder="'+t("search")+'" value="'+esc(wordSearch)+'"></div>';
+  html+='<div id="pgx-word"></div>'+mouthPanelHTML("mouthPanel");
+  $("#view").innerHTML=html;
+  bindGoalCard(()=>renderWords(false));
+  PGX.mount("#pgx-word","cpc-words",{
+    count:list.length, unit:L("개",""),
+    indexTitle:"📚 HSK "+wordLevel+"급 "+L("목차","contents"),
+    title:i=>esc(list[i].x[0])+' <span style="opacity:.55">'+esc(list[i].x[1])+'</span>',
+    sub:i=>esc(list[i].x[2]),
+    item:i=>wordCardHTML(list[i].x),
+    after:host=>bindWordPage(host,list),
+    onNav:i=>{wordIndex=list[i]?list[i].i:0;},
+    empty:L("찾는 단어가 없어요.","No match.")
+  });
+  document.querySelectorAll("[data-level]").forEach(b=>b.onclick=()=>{
+    wordLevel=b.dataset.level;localStorage.setItem("cpc_word_level",wordLevel);wordIndex=0;wordSearch="";
+    PGX.state("cpc-words").i=0;PGX.mode("cpc-words","index");renderWords(false);window.scrollTo(0,0);
+  });
+  const ct=$("#continuousToggle");
+  if(ct) ct.onchange=e=>{continuous=e.target.checked;localStorage.setItem("cpc_continuous",continuous?"1":"0");};
+  const search=$("#wordSearch");
+  if(search){
+    search.oninput=()=>{
+      wordSearch=search.value;const pos=search.selectionStart;
+      suppressCameraResume=true;renderWords(false);suppressCameraResume=false;
+      const s2=$("#wordSearch"); if(s2){s2.focus();s2.setSelectionRange(pos,pos);}
+    };
+  }
+  if(autoStart){ /* 자동 시작은 장 보기에서 처리 */ }
+}
+function bindWordPage(host,list){
+  const st=PGX.state("cpc-words");
+  const i=Math.min(st.i,list.length-1), o=list[i];
+  if(!o) return;
+  const w=o.x; wordIndex=o.i;
+  const profile=profileForPinyin(w[1]);
+  if(activeFollow){activeFollow.stop();activeFollow=null;}
+  const ex=host.querySelector("#exampleListen"); if(ex) ex.onclick=()=>speak(w[3],0.88);
+  const box=host.querySelector("#wordPractice"); if(!box) return;
+  bindFollow(box,{target:w[0],pinyin:w[1],kind:"word:"+wordLevel,id:w[0],tags:["hsk"+wordLevel],getProfile:()=>profile,
+    onFlowComplete:(ok)=>{
+      if(ok&&continuous){
+        setTimeout(()=>{ if(PGX.state("cpc-words").i<list.length-1) PGX.go("cpc-words",1); },900);
+      }
+    }});
+  bindMouthPanel($("#mouthPanel"),profile);
+}
+function sentenceCardHTML(i,list){
+  const s=list[i];
+  return '<div class="card" id="sentenceCard"><div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start"><div><div class="target">'+esc(s[0])+'</div><div class="pinyin" style="font-size:18px;margin-top:6px">'+esc(s[1])+'</div><div class="muted" style="margin-top:6px">'+esc(s[2])+'</div></div>'+bestBadge("sentence",String(i))+'</div>'
+   +'<div id="sentencePractice" style="margin-top:12px">'+followHTML()+'</div></div>';
+}
+function renderSentences(autoStart){
+  stopActiveFollow();stopMouth();
+  let html=goalCardHTML(true);
+  html+='<div class="card"><h2>'+t("tabSent")+'</h2><div class="muted">'+SENTENCES.length+t("items")+'</div>'
+   +'<label class="switch" style="margin-top:10px"><input type="checkbox" id="continuousToggle" '+(continuous?"checked":"")+'> '+t("continuous")+' <span class="small">'+t("continuousDesc")+'</span></label></div>';
+  html+='<div id="pgx-sent"></div>';
+  $("#view").innerHTML=html;
+  bindGoalCard(()=>renderSentences(false));
+  PGX.mount("#pgx-sent","cpc-sent",{
+    count:SENTENCES.length, unit:L("개",""),
+    indexTitle:"💬 "+t("tabSent")+" "+L("목차","contents"),
+    title:i=>esc(SENTENCES[i][0]),
+    sub:i=>esc(SENTENCES[i][1]),
+    item:i=>sentenceCardHTML(i,SENTENCES),
+    after:host=>bindSentencePage(host),
+    onNav:i=>{sentenceIndex=i;}
+  });
+  const ct=$("#continuousToggle");
+  if(ct) ct.onchange=e=>{continuous=e.target.checked;localStorage.setItem("cpc_continuous",continuous?"1":"0");};
+}
+function bindSentencePage(host){
+  const st=PGX.state("cpc-sent");
+  const i=Math.min(st.i,SENTENCES.length-1), s=SENTENCES[i];
+  sentenceIndex=i;
+  if(activeFollow){activeFollow.stop();activeFollow=null;}
+  const box=host.querySelector("#sentencePractice"); if(!box) return;
+  bindFollow(box,{target:s[0],pinyin:s[1],kind:"sentence",id:String(i),tags:[],getProfile:()=>profileForPinyin(s[1]),
+    onFlowComplete:(ok)=>{
+      if(ok&&continuous)setTimeout(()=>{ if(PGX.state("cpc-sent").i<SENTENCES.length-1) PGX.go("cpc-sent",1); },900);
+    }});
+}
+function trendSeries(days,group){
+  const r=loadRecords(),daily=r.daily||{},out=[];
+  for(let i=days-1;i>=0;i--){
+    const d=addDays(new Date(),-i),key=dateKey(d),day=daily[key];
+    let count=0,total=0,best=0;
+    if(day){
+      if(group==="all"){count=day.count||0;total=day.total||0;best=day.best||0;}
+      else{const g=(day.groups||{})[group]||{};count=g.count||0;total=g.total||0;best=g.best||0;}
+    }
+    out.push({date:d,key,count,total,best,avg:count?total/count:null});
+  }
+  return out;
+}
+function trendGraphHTML(){
+  const data=trendSeries(trendDays,trendGroup),has=data.some(x=>x.count>0);
+  const groups=[["all",t("all")],["pronunciation",t("tabPron")],["words",t("tabWords")],["sentences",t("tabSent")],
+    ["hsk1","HSK 1"],["hsk2","HSK 2"],["hsk3","HSK 3"],["hsk4","HSK 4"],["hsk5","HSK 5"],["hsk6","HSK 6"]];
+  let html='<div class="card"><h2>📈 '+t("trend")+'</h2><div class="chips">'
+   +[14,30].map(n=>'<button class="chip '+(trendDays===n?"on":"")+'" data-trend-days="'+n+'">'+t("recent")+' '+n+t("days")+'</button>').join("")
+   +'</div><div class="chips">'+groups.map(g=>'<button class="chip '+(trendGroup===g[0]?"on":"")+'" data-trend-group="'+g[0]+'">'+g[1]+'</button>').join("")+'</div>';
+  if(!has)return html+'<div class="muted">'+t("noRecords")+'</div></div>';
+  const W=640,H=270,L=42,R=18,T=18,B=38,plotW=W-L-R,plotH=H-T-B;
+  const maxCount=Math.max(1,...data.map(x=>x.count));
+  const x=i=>L+(data.length===1?plotW/2:plotW*i/(data.length-1));
+  const yScore=v=>T+plotH*(1-v/100),barW=Math.max(5,Math.min(22,plotW/data.length*.58));
+  let svg='<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;display:block" role="img" aria-label="날짜별 평균 점수와 연습 개수 그래프">';
+  [0,25,50,75,100].forEach(v=>{
+    const y=yScore(v);
+    svg+='<line x1="'+L+'" y1="'+y+'" x2="'+(W-R)+'" y2="'+y+'" stroke="#e5e8eb"/><text x="'+(L-7)+'" y="'+(y+4)+'" text-anchor="end" font-size="11" fill="#8b95a1">'+v+'</text>';
+  });
+  data.forEach((d,i)=>{
+    if(d.count>0){
+      const bh=plotH*d.count/maxCount;
+      svg+='<rect x="'+(x(i)-barW/2).toFixed(1)+'" y="'+(T+plotH-bh).toFixed(1)+'" width="'+barW.toFixed(1)+'" height="'+bh.toFixed(1)+'" rx="3" fill="#cfe4ff"><title>'+d.key+' · '+d.count+t("items")+' · '+t("avg")+' '+Math.round(d.avg)+' · '+t("best")+' '+d.best+'</title></rect>';
+    }
+  });
+  const points=data.map((d,i)=>d.avg==null?null:[x(i),yScore(d.avg),d]).filter(Boolean);
+  if(points.length>1)svg+='<polyline fill="none" stroke="#3182f6" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="'+points.map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join(" ")+'"/>';
+  points.forEach(p=>{svg+='<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="4" fill="#3182f6"><title>'+p[2].key+' · '+t("avg")+' '+Math.round(p[2].avg)+' · '+p[2].count+t("items")+'</title></circle>';});
+  const labelEvery=Math.max(1,Math.ceil(data.length/7));
+  data.forEach((d,i)=>{
+    if(i%labelEvery===0||i===data.length-1)
+      svg+='<text x="'+x(i).toFixed(1)+'" y="'+(H-12)+'" text-anchor="middle" font-size="11" fill="#8b95a1">'+(d.date.getMonth()+1)+"/"+d.date.getDate()+'</text>';
+  });
+  svg+="</svg>";
+  const totalCount=data.reduce((a,d)=>a+d.count,0),totalScore=data.reduce((a,d)=>a+d.total,0);
+  const avg=totalCount?Math.round(totalScore/totalCount):0;
+  html+=svg+'<div class="small" style="display:flex;gap:16px;flex-wrap:wrap"><span><span style="color:#3182f6">━</span> 일별 평균 점수</span><span><span style="color:#9fc7ff">■</span> 일별 연습 개수</span><span>'+t("periodTotal")+' '+totalCount+t("items")+' · '+t("avg")+' '+avg+'</span></div></div>';
+  return html;
+}
+function bindTrendGraph(){
+  document.querySelectorAll("[data-trend-days]").forEach(b=>b.onclick=()=>{trendDays=+b.dataset.trendDays;renderRecords();});
+  document.querySelectorAll("[data-trend-group]").forEach(b=>b.onclick=()=>{trendGroup=b.dataset.trendGroup;renderRecords();});
+}
+function tagLabel(tag){
+  if(tag==="tone5")return "경성";
+  if(tag.startsWith("tone"))return tag.replace("tone","")+"성";
+  if(tag.startsWith("sound:"))return tag.slice(6);
+  if(tag.startsWith("hsk"))return "HSK "+tag.slice(3)+"급";
+  return tag;
+}
+function renderRecords(){
+  stopActiveFollow();stopMouth();
+  const r=loadRecords();
+  let html=goalCardHTML(false)+trendGraphHTML();
+  if(!r.count){
+    html+='<div class="card"><h2>'+t("records")+'</h2><div class="muted">'+t("noRecords")+'</div></div>';
+    $("#view").innerHTML=html;bindGoalCard(renderRecords);bindTrendGraph();return;
+  }
+  const avg=Math.round(r.total/r.count);
+  const weak=Object.keys(r.byTag||{}).map(s=>({s,avg:Math.round(r.byTag[s].total/r.byTag[s].count),n:r.byTag[s].count}))
+    .sort((a,b)=>a.avg-b.avg).slice(0,12);
+  const progress=[1,2,3,4,5,6].map(n=>{
+    const items=WORDS[String(n)]||[];
+    const tried=items.filter(w=>bestScore("word:"+n,w[0])!=null).length;
+    return{n,tried,total:items.length};
+  });
+  html+='<div class="card"><h2>'+t("records")+'</h2>'
+   +'<div class="kv"><span>'+t("practiceCount")+'</span><b>'+r.count+'</b></div>'
+   +'<div class="kv"><span>'+t("avgScore")+'</span><b>'+avg+'</b></div></div>'
+   +'<div class="card"><h2>'+t("weak")+'</h2>'
+   +(weak.length?weak.map(w=>'<div class="kv"><span style="font-weight:800;color:#3182f6">'+esc(tagLabel(w.s))+'</span><span>'+w.avg+'점 · '+w.n+'회</span></div>').join(""):'<div class="muted">'+t("noRecords")+'</div>')
+   +'</div><div class="card"><h2>'+t("progress")+'</h2>'
+   +progress.map(p=>'<div style="margin-top:10px"><div style="display:flex;justify-content:space-between;font-size:14px"><span>HSK '+p.n+'급</span><b>'+p.tried+' / '+p.total+'</b></div><div class="progress" style="margin-top:5px"><i style="width:'+(p.total?Math.round(100*p.tried/p.total):0)+'%"></i></div></div>').join("")
+   +'</div><button class="btn danger" id="resetBtn" style="width:100%">'+t("reset")+'</button>';
+  $("#view").innerHTML=html;
+  bindGoalCard(renderRecords);bindTrendGraph();
+  $("#resetBtn").onclick=()=>{if(confirm(t("resetConfirm"))){localStorage.removeItem("cpc_records");renderChrome();renderRecords();}};
+}
+document.querySelectorAll("#langSeg button").forEach(b=>b.onclick=()=>{
+  lang=b.dataset.lang;localStorage.setItem("cpc_lang",lang);render();
+});
+render();
+</script>
+</body>
+</html>

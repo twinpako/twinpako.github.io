@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="화제어 검색기">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#838fe6">
+<link rel="apple-touch-icon" sizes="512x512" href="icon-512.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>화제어 검색기</title>
+<style>
+:root{--blue:#3182f6;--red:#f04452;--green:#12b886;--ink:#191f28;--sub:#6b7684;--bg:#f2f4f6;--card:#fff;--line:#e5e8eb}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,"Noto Sans KR",sans-serif;background:var(--bg);color:var(--ink);padding-bottom:84px}
+header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.96);padding:18px 20px 12px;border-bottom:1px solid var(--line)}
+h1{margin:0;font-size:26px;letter-spacing:-.5px}
+.sub{color:var(--sub);font-size:13px;margin-top:4px;line-height:1.5}
+.lang{position:absolute;right:16px;top:18px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;font-weight:700;color:var(--blue)}
+main{max-width:760px;margin:0 auto;padding:16px}
+.view{display:none}.view.on{display:block}
+.card{background:var(--card);border-radius:20px;padding:18px;margin:0 0 12px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.topic{cursor:pointer}.topic:active{transform:scale(.995)}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.word{font-size:21px;font-weight:800;letter-spacing:-.4px}
+.badge{font-size:12px;font-weight:800;border-radius:999px;padding:4px 9px}
+.pos{background:#e6fcf5;color:#087f5b}.neg{background:#fff0f0;color:#c92a2a}.mine{background:#e8f3ff;color:var(--blue)}
+.cat{font-size:12px;color:var(--sub);background:var(--bg);border-radius:999px;padding:4px 9px}
+.one{color:#333d4b;line-height:1.55;margin-top:8px}
+.detail{display:none;margin-top:14px;border-top:1px solid var(--line);padding-top:12px;line-height:1.65;font-size:15px}
+.topic.open .detail{display:block}
+.detail h3{font-size:14px;margin:14px 0 4px;color:var(--blue)}
+.chip{display:inline-block;background:var(--bg);border-radius:999px;padding:6px 11px;margin:3px 3px 3px 0;font-size:13px;font-weight:600;cursor:pointer;border:0}
+.src{display:block;color:var(--blue);text-decoration:none;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px;line-height:1.45}
+.src small{color:var(--sub)}
+.searchbar{display:flex;gap:8px;margin-bottom:12px}
+input,select,textarea{width:100%;border:1px solid var(--line);border-radius:14px;padding:13px 14px;font-size:16px;background:#fff;font-family:inherit}
+button.primary{background:var(--blue);color:#fff;border:0;border-radius:14px;padding:0 18px;font-weight:800;font-size:15px;white-space:nowrap;cursor:pointer}
+button.ghost{background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 14px;font-weight:700;cursor:pointer}
+.seg{display:flex;gap:8px;margin-bottom:12px}
+.seg button{flex:1;border:0;border-radius:999px;padding:10px;font-weight:800;background:#fff;color:var(--sub);cursor:pointer}
+.seg button.on{background:var(--ink);color:#fff}
+#cloud{position:relative;height:560px;background:#fff;border-radius:20px;overflow:hidden}
+.cloudw{position:absolute;font-weight:900;cursor:pointer;white-space:nowrap;transform-origin:center;line-height:1}
+.ranknum{font-size:22px;font-weight:900;color:var(--blue);width:34px}
+.score{margin-left:auto;font-weight:800}
+.meter{height:8px;background:var(--bg);border-radius:99px;overflow:hidden;margin-top:10px}
+.meter i{display:block;height:100%}
+#chainWrap{background:#fff;border-radius:20px;padding:8px}
+.node{cursor:pointer}
+.empty{color:var(--sub);text-align:center;padding:34px 12px;line-height:1.6}
+.form label{display:block;font-size:13px;font-weight:800;margin:12px 0 6px}
+.del{color:var(--red);background:none;border:0;font-weight:800;cursor:pointer;padding:6px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:1px solid var(--line);display:flex;padding:8px 4px calc(8px + env(safe-area-inset-bottom))}
+nav button{flex:1;background:none;border:0;font-size:12px;font-weight:700;color:var(--sub);padding:6px 0;cursor:pointer}
+nav button.on{color:var(--blue)}
+nav .ic{display:block;font-size:20px;margin-bottom:2px}
+.note{font-size:12px;color:var(--sub);line-height:1.6;margin:8px 2px}
+</style>
+<style id="pgx-css">
+.pgx-root,.pgx{font-size:13px;color:var(--ink,var(--pgx-ink,#191919))}
+.pgx{min-width:0;max-width:100%;overflow-x:clip}
+.pgx{--pgx-line:var(--line,#e4e4e6);--pgx-ink:var(--ink,#191919);--pgx-sub:var(--sub,var(--ink2,#8a8a8e));--pgx-acc:var(--accent,var(--blue,#3182f6));--pgx-bg:var(--card,var(--bg2,#fff));--pgx-sunk:var(--sunk,var(--chip,var(--line2,#f5f6f8)))}
+.pgx-bar{display:flex;align-items:center;justify-content:center;gap:4px;height:30px;margin:3px 0 5px;font-size:11px;line-height:1;white-space:nowrap}
+.pgx-bar button{display:inline-flex;align-items:center;justify-content:center;height:25px;min-width:25px;padding:0 7px;border:1px solid var(--pgx-line);border-radius:7px;background:var(--pgx-bg);color:var(--pgx-ink);font-size:11px;font-weight:600;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pgx-bar button:active{transform:scale(.96)}
+.pgx-bar button[disabled]{opacity:.3}
+.pgx-bar .pgx-idx{color:var(--pgx-acc);border-color:transparent;background:transparent;padding:0 3px;font-weight:800;letter-spacing:.01em;font-variant-numeric:tabular-nums}
+.pgx-bar .pgx-tog{color:var(--pgx-sub);background:transparent;font-weight:600}
+.pgx-ihead{display:flex;align-items:baseline;gap:7px;font-size:12px;font-weight:800;padding:2px 2px 5px;color:var(--pgx-ink)}
+.pgx-ihead span{font-weight:500;font-size:10.5px;color:var(--pgx-sub)}
+.pgx-grp{font-size:10.5px;font-weight:800;letter-spacing:.05em;color:var(--pgx-acc);padding:9px 2px 3px;border-top:1px solid var(--pgx-line);margin-top:5px}
+.pgx-grp:first-child{border-top:0;margin-top:0;padding-top:2px}
+.pgx-row{display:flex;align-items:center;gap:7px;width:100%;text-align:left;padding:8px 6px;border:0;border-bottom:1px solid var(--pgx-line);background:transparent;color:var(--pgx-ink);font:inherit;font-size:12.5px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pgx-row:active{background:var(--pgx-sunk)}
+.pgx-row.on{background:var(--pgx-sunk)}
+.pgx-no{flex:none;min-width:20px;font-size:10px;font-variant-numeric:tabular-nums;color:var(--pgx-sub);font-weight:700;text-align:right}
+.pgx-t{flex:1;min-width:0;font-weight:600;line-height:1.32;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pgx-s{flex:none;font-size:10px;color:var(--pgx-sub);font-weight:600;max-width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pgx-ar{flex:none;color:var(--pgx-sub);font-size:12px}
+.pgx-empty{padding:26px 12px;text-align:center;color:var(--pgx-sub);font-size:12.5px}
+@media(min-width:600px){.pgx-rows{display:grid;grid-template-columns:1fr 1fr;column-gap:16px}.pgx-grp{grid-column:1/-1}}
+</style>
+<script>
+/*PGX1 — 목차 + 한 장씩 보기 공통 부품: 화면마다 "목차(index) → 한 장(card) / 전체 보기(all)" */
+var PGX=(function(){
+  "use strict";
+  var SPECS={},HOSTS={},ST={};
+  function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+  function state(k){ if(!ST[k]) ST[k]={i:0,mode:"index"}; return ST[k]; }
+  function cnt(k){ var s=SPECS[k]; return s?Math.max(0,s.count|0):0; }
+
+  function bar(k){
+    var s=state(k),n=cnt(k),atEnd=s.i>=n-1,atStart=s.i<=0;
+    return '<div class="pgx-bar">'
+      +'<button data-pgx="prev" title="이전 장" aria-label="이전"'+(atStart?' disabled':'')+'>◀ 이전</button>'
+      +'<button class="pgx-idx" data-pgx="index" title="목차 보기" aria-label="목차">'+Math.min(s.i+1,n)+' / '+n+'</button>'
+      +'<button data-pgx="next" title="다음 장" aria-label="다음"'+(atEnd?' disabled':'')+'>다음 ▶</button>'
+      +'<button class="pgx-tog" data-pgx="index" title="목차">📋 목차</button>'
+      +'<button class="pgx-tog" data-pgx="all">'+(s.mode==="all"?"한 장씩":"전체 보기")+'</button>'
+      +'</div>';
+  }
+  function indexHTML(k){
+    var sp=SPECS[k],s=state(k),n=cnt(k),out=[],last=null,i,g;
+    out.push('<div class="pgx-ihead">'+(sp.indexTitle||("전체 "+n+(sp.unit||"장")))+'<span>누르면 한 장씩 볼 수 있어요</span></div><div class="pgx-rows">');
+    for(i=0;i<n;i++){
+      g=sp.group?sp.group(i):null;
+      if(g&&g!==last){ out.push('<div class="pgx-grp">'+esc(g)+'</div>'); last=g; }
+      out.push('<button class="pgx-row'+(s.opened===i?" on":"")+'" data-pgx="open" data-i="'+i+'">'
+        +'<span class="pgx-no">'+(i+1)+'</span>'
+        +'<span class="pgx-t">'+(sp.title?sp.title(i):("항목 "+(i+1)))+'</span>'
+        +((sp.sub&&sp.sub(i))?'<span class="pgx-s">'+sp.sub(i)+'</span>':'')
+        +'<span class="pgx-ar">›</span></button>');
+    }
+    out.push('</div>');
+    return out.join('');
+  }
+  function allHTML(k){
+    var sp=SPECS[k],n=cnt(k),out=[],i;
+    if(sp.all) return sp.all();
+    for(i=0;i<n;i++) out.push(sp.item(i));
+    return out.join("");
+  }
+  function render(k){
+    var sp=SPECS[k],host=HOSTS[k],s=state(k),n=cnt(k);
+    if(!sp||!host) return;
+    if(n<=0){ host.innerHTML='<div class="pgx"><div class="pgx-empty">'+(sp.empty||"항목이 없습니다")+'</div></div>'; if(sp.after){try{sp.after(host);}catch(e){}} return; }
+    if(s.i>n-1) s.i=n-1; if(s.i<0) s.i=0;
+    if(s.mode==="index") host.innerHTML='<div class="pgx pgx-index">'+indexHTML(k)+'</div>';
+    else if(s.mode==="all") host.innerHTML='<div class="pgx">'+bar(k)+'<div class="pgx-body pgx-allbody">'+allHTML(k)+'</div></div>';
+    else host.innerHTML='<div class="pgx">'+bar(k)+'<div class="pgx-body" data-pgx-swipe>'+sp.item(s.i)+'</div>'+bar(k)+'</div>';
+    host.setAttribute("data-pgx-host",k);
+    if(sp.after){ try{ sp.after(host); }catch(e){ if(window.console) console.warn("pgx after:",e&&e.message); } }
+  }
+  function toTop(k){
+    var host=HOSTS[k]; if(!host) return;
+    try{
+      var r=host.getBoundingClientRect();
+      if(r.top<0||r.top>window.innerHeight*0.5) window.scrollBy(0,r.top-6);
+    }catch(e){}
+  }
+  function go(k,d){ var s=state(k); if(s.mode!=="card") s.mode="card"; s.opened=s.i; s.i=Math.max(0,Math.min(cnt(k)-1,s.i+d)); SPECS[k].onNav&&SPECS[k].onNav(s.i); render(k); toTop(k); }
+  function open(k,i){ var s=state(k); s.mode="card"; s.i=i; s.opened=i; SPECS[k].onNav&&SPECS[k].onNav(i); render(k); toTop(k); }
+  function mode(k,m){ var s=state(k); s.mode=m; SPECS[k].onChange&&SPECS[k].onChange(m); render(k); toTop(k); }
+
+  document.addEventListener("click",function(e){
+    var el=e.target.closest?e.target.closest("[data-pgx]"):null; if(!el) return;
+    var host=el.closest("[data-pgx-host]"); if(!host) return;
+    var k=host.getAttribute("data-pgx-host"), a=el.getAttribute("data-pgx");
+    if(a==="prev"){ go(k,-1); e.preventDefault(); }
+    else if(a==="next"){ go(k,1); e.preventDefault(); }
+    else if(a==="index"){ mode(k,"index"); e.preventDefault(); }
+    else if(a==="all"){ mode(k,state(k).mode==="all"?"card":"all"); e.preventDefault(); }
+    else if(a==="open"){ var ii=parseInt(el.getAttribute("data-i"),10)||0; if(SPECS[k].onOpen){ state(k).opened=ii; SPECS[k].onOpen(ii); render(k); } else open(k,ii); e.preventDefault(); }
+  },false);
+  document.addEventListener("keydown",function(e){
+    if(e.key!=="ArrowLeft"&&e.key!=="ArrowRight") return;
+    var k=null,i; for(i in ST){ if(ST[i].mode==="card"){ k=i; break; } }
+    if(!k) return; go(k,e.key==="ArrowLeft"?-1:1); e.preventDefault();
+  },false);
+  (function(){
+    var sx=0,sy=0,st=0,tgt=null;
+    document.addEventListener("touchstart",function(e){
+      if(!e.touches||e.touches.length!==1) return;
+      tgt=e.target.closest?e.target.closest("[data-pgx-swipe]"):null; if(!tgt) return;
+      sx=e.touches[0].clientX; sy=e.touches[0].clientY; st=Date.now();
+    },{passive:true});
+    document.addEventListener("touchend",function(e){
+      if(!tgt||!e.changedTouches||!e.changedTouches.length) return;
+      var dx=e.changedTouches[0].clientX-sx, dy=e.changedTouches[0].clientY-sy, dt=Date.now()-st;
+      var host=tgt.closest("[data-pgx-host]");
+      if(dt<800&&Math.abs(dx)>56&&Math.abs(dx)>Math.abs(dy)*1.6&&host){
+        go(host.getAttribute("data-pgx-host"),dx<0?1:-1);
+      }
+      tgt=null;
+    },{passive:true});
+  })();
+
+  return {
+    mount:function(host,key,spec){
+      var el=(typeof host==="string")?document.querySelector(host):host;
+      if(!el) return null;
+      HOSTS[key]=el; SPECS[key]=spec||{count:0};
+      var s=state(key);
+      if(spec.reset){ s.i=0; s.mode=spec.mode||"index"; s.opened=null; }
+      else if(spec.mode&&!s._init){ s.mode=spec.mode; }
+      s._init=1;
+      if(s.i>Math.max(0,(spec.count|0)-1)) s.i=Math.max(0,(spec.count|0)-1);
+      render(key);
+      return el;
+    },
+    state:function(k){ return state(k); },
+    go:go, open:open, mode:function(k,m){ mode(k,m); }, refresh:function(k){ render(k); },
+    esc:esc
+  };
+})();
+</script>
+</head>
+<body>
+<header>
+  <h1 id="t-title">화제어 검색기</h1>
+  <div class="sub" id="t-subtitle"></div>
+  <div class="row" style="margin-top:8px"><button class="ghost" id="refreshBtn" style="padding:8px 14px;border-radius:999px" onclick="refreshDaily(true)"></button><span class="note" id="refreshStatus" style="margin:0"></span></div>
+  <button class="lang" id="langBtn" onclick="toggleLang()">EN</button>
+</header>
+<main>
+  <section class="view on" id="view-list">
+    <div class="searchbar"><input id="wordSearch" placeholder=""><button class="primary" onclick="doWordSearch()" id="t-search1"></button></div>
+    <div class="seg" id="sentSeg">
+      <button data-f="all" class="on" onclick="setFilter('all')"></button>
+      <button data-f="긍정" onclick="setFilter('긍정')"></button>
+      <button data-f="부정" onclick="setFilter('부정')"></button>
+      <button data-f="mine" onclick="setFilter('mine')"></button>
+    </div>
+    <div id="topicList"></div>
+    <div class="card form">
+      <div class="word" style="font-size:18px" id="t-addTitle"></div>
+      <label id="t-addWord"></label><input id="addWord" maxlength="40">
+      <label id="t-addSent"></label>
+      <select id="addSent"><option value="긍정"></option><option value="부정"></option></select>
+      <label id="t-addCat"></label><input id="addCat" maxlength="20">
+      <label id="t-addNote"></label><textarea id="addNote" rows="3" maxlength="500"></textarea>
+      <p><button class="primary" style="padding:13px 20px" onclick="addTopic()" id="t-addBtn"></button></p>
+      <div class="note" id="t-addNote2"></div>
+    </div>
+  </section>
+
+  <section class="view" id="view-cloud">
+    <div class="note" id="t-cloudNote"></div>
+    <div id="cloud"></div>
+  </section>
+
+  <section class="view" id="view-rank">
+    <div class="seg" id="rankSeg">
+      <button data-r="긍정" class="on" onclick="setRank('긍정')"></button>
+      <button data-r="부정" onclick="setRank('부정')"></button>
+    </div>
+    <div id="rankList"></div>
+  </section>
+
+  <section class="view" id="view-articles">
+    <div class="searchbar"><input id="artSearch" placeholder=""><button class="primary" onclick="doArticleSearch()" id="t-search2"></button></div>
+    <div class="note" id="t-artNote"></div>
+    <div id="artResults"></div>
+    <div id="artGroups"></div>
+  </section>
+
+  <section class="view" id="view-chain">
+    <div class="note" id="t-chainNote"></div>
+    <div id="chainWrap"></div>
+    <div id="chainDetail" style="margin-top:12px"></div>
+  </section>
+</main>
+<nav id="tabbar"></nav>
+
+<script>
+"use strict";
+const COLLECTED_DATE = "2026-12-13";
+const TOPICS = [
+{id:11,word:"야르",sentiment:"긍정",score:85,category:"문화",oneLiner:"기분 좋고 신날 때 터뜨리는 짧고 경쾌한 감탄사",
+meaning:"기분이 좋거나 신이 날 때 내는 감탄사로 쓰인다. 뒤에 '-하다'를 붙이거나 앞에 말을 덧붙여 흥을 더 강하게 표현하기도 한다. 처음 어디서 시작됐는지는 단정하기 어려워, 쓰임의 확산에 주목하는 편이 정확하다.",
+whyNow:"연말을 맞아 한 해의 유행어를 돌아보는 정리 글에서 올해 특히 자주 쓰인 말로 꼽혔다.",
+related:["개야르","야르렁~","아자스","거제야호"],
+sources:[{name:"hkdigitallab.com",date:"2026-12-10",title:"2026 유행어 총정리: 딸깍·야르·밤티·거제야호 뜻과 유래",url:"https://hkdigitallab.com/2026/12/10/2026-%ec%9c%a0%ed%96%89%ec%96%b4-%ec%b4%9d%ec%a0%95%eb%a6%ac/"},{name:"pocketkorean.com",date:"",title:"밤티, 아자스, 야르: Korean meme slang of 2026",url:"https://pocketkorean.com/en/words/bamti-ajaseu-yareu-2026-meme-slang/"}]},
+{id:12,word:"거제야호",sentiment:"긍정",score:88,category:"사회",oneLiner:"지역 이름을 넣어 반갑고 신나게 외치는 인사형 유행어",
+meaning:"걸그룹 리센느의 미나미가 영상에서 외친 인사에서 널리 알려졌다. 이후 거제 자리에 다른 지역이나 사람의 이름을 넣어 외치는 방식이 퍼졌고, 반가움과 흥을 함께 전하는 인사로 기능한다.",
+whyNow:"한 해의 유행을 돌아보는 글들에서 빠지지 않고 언급될 만큼 따라 하기 놀이가 이어졌다.",
+related:["야르","아자스","영크크"],
+sources:[{name:"hkdigitallab.com",date:"2026-12-10",title:"2026 유행어 총정리: 딸깍·야르·밤티·거제야호 뜻과 유래",url:"https://hkdigitallab.com/2026/12/10/2026-%ec%9c%a0%ed%96%89%ec%96%b4-%ec%b4%9d%ec%a0%95%eb%a6%ac/"},{name:"news.knue.ac.kr",date:"",title:"한 해의 유행으로 돌아보는 2026년",url:"https://news.knue.ac.kr/news/articleView.html?idxno=13731"}]},
+{id:13,word:"삼전닉스",sentiment:"긍정",score:60,category:"경제",oneLiner:"삼성전자와 SK하이닉스를 한데 묶어 부르는 투자 시장의 별칭",
+meaning:"삼성전자와 SK하이닉스 이름의 일부를 이어 붙여 짧게 만든 표현이다. 반도체 업종 전반에 대한 기대를 한 번에 드러내는 별칭으로 쓰이고 있다.",
+whyNow:"반도체주에 대한 투자 관심이 커지면서 연말 검색어 발표에서도 주요어로 소개됐다.",
+related:["삼성전자","SK하이닉스","코스피","반도체 열풍"],
+sources:[{name:"hankyung.com",date:"",title:"투자 땐 삼전닉스…먹을 땐 두쫀쿠, 물을 땐 제미나이",url:"https://www.hankyung.com/article/2026120999641"}]},
+{id:14,word:"딸깍",sentiment:"긍정",score:55,category:"기술",oneLiner:"클릭 한 번으로 일을 쉽게 끝냈다는 가벼운 만족의 표현",
+meaning:"큰 수고를 들이지 않고 클릭 한 번으로 일을 쉽게 해내는 상황을 가리킨다. 일이 순식간에 해결됐을 때의 후련함과 만족감을 짧게 표현하는 데 쓰인다.",
+whyNow:"올해 사회관계망 언급량을 집계한 결과에서 가장 많이 쓰인 유행어로 소개됐다.",
+related:["클릭 한 번","쉬운 해결","가벼운 성취감"],
+sources:[{name:"hkdigitallab.com",date:"2026-12-10",title:"2026 유행어 총정리: 딸깍·야르·밤티·거제야호 뜻과 유래",url:"https://hkdigitallab.com/2026/12/10/2026-%ec%9c%a0%ed%96%89%ec%96%b4-%ec%b4%9d%ec%a0%95%eb%a6%ac/"}]},
+{id:15,word:"오살힘",sentiment:"긍정",score:82,category:"생활",oneLiner:"오늘을 버티게 해 주는 작은 기쁨과 에너지를 뜻하는 줄임말",
+meaning:"'오늘 살아갈 힘'을 줄인 말이다. 좋아하는 대상의 사진이나 맛있는 음식, 반려동물처럼 하루를 견디게 하는 작은 에너지를 가리킨다.",
+whyNow:"올해 사회관계망을 달군 유행어를 모은 목록에 오르며 일상 속 응원의 말로 소개됐다.",
+related:["이 맛에 살죠","원영적 사고","럭키비키","동결건조"],
+sources:[{name:"cafe.daangn.com",date:"",title:"올해 SNS를 강타했던 유행어 총정리.zip",url:"https://cafe.daangn.com/gong-gamgong-ga/posts/올해-SNS를-강타했던-유행어-총정리zip-dYL3m0mP"}]},
+{id:16,word:"쉬었음 청년",sentiment:"부정",score:-58,category:"사회",oneLiner:"일과 일상 궤도에서 벗어나 쉬는 청년을 가리키는 자조 섞인 말",
+meaning:"말 그대로 쉬고 있는 상태의 청년을 가리키는 표현으로 읽힌다. 특정 통계나 제도의 명칭으로 단정하기보다, 일상의 속도에 올라타지 못한 처지를 짧게 압축한 말로 이해하는 편이 조심스럽다.",
+whyNow:"연말 유행어 정리에 청년의 현실을 담은 사회 신조어로 함께 거론됐다.",
+related:["전업자녀","캥","회사에 와졌어"],
+sources:[{name:"hkdigitallab.com",date:"2026-12-10",title:"2026 유행어 총정리: 딸깍·야르·밤티·거제야호 뜻과 유래",url:"https://hkdigitallab.com/2026/12/10/2026-%ec%9c%a0%ed%96%89%ec%96%b4-%ec%b4%9d%ec%a0%95%eb%a6%ac/"}]},
+{id:17,word:"밤티",sentiment:"부정",score:-72,category:"문화",oneLiner:"보기 좋지 않거나 촌스럽고 완성도가 떨어진다는 혹평",
+meaning:"마음에 들지 않는 외형이나 분위기를 낮춰 부를 때 쓰인다. 아주 만족스럽고 보기 좋을 때 쓰는 말과 맞서는 짝으로 소개되며, 좋고 나쁨을 단번에 가르는 용법이 분명하다.",
+whyNow:"연말 유행어 정리에서 외모와 완성도를 재는 말로 다시 거론됐다.",
+related:["장원영","영크크","늙크크"],
+sources:[{name:"hkdigitallab.com",date:"2026-12-10",title:"2026 유행어 총정리: 딸깍·야르·밤티·거제야호 뜻과 유래",url:"https://hkdigitallab.com/2026/12/10/2026-%ec%9c%a0%ed%96%89%ec%96%b4-%ec%b4%9d%ec%a0%95%eb%a6%ac/"},{name:"cafe.daangn.com",date:"",title:"올해 SNS를 강타했던 유행어 총정리.zip",url:"https://cafe.daangn.com/gong-gamgong-ga/posts/올해-SNS를-강타했던-유행어-총정리zip-dYL3m0mP"}]},
+{id:18,word:"회사에 와졌어",sentiment:"부정",score:-46,category:"생활",oneLiner:"오기 싫은 회사에 어쩔 수 없이 도착했다는 자조 섞인 말",
+meaning:"내가 왔다고 말하지 않고, 마치 누군가에게 이끌려 도착한 것처럼 표현한다. 그 어색한 수동태가 출근을 향한 마지못함을 웃음으로 바꾼다. 학교나 면접처럼 가기 부담스러운 장소에도 같은 틀을 적용하는 응용이 이어졌다.",
+whyNow:"최근 온라인에서 다시 거론되며 출근의 피로를 수동태 한마디로 바꾸는 점이 공감을 산다.",
+related:["학교 와졌어","면접에 와졌어","쉬었음 청년"],
+sources:[{name:"meme-radar-6eq.pages.dev",date:"",title:"신조어 | 밈레이더",url:"https://meme-radar-6eq.pages.dev/slang"}]},
+{id:19,word:"리플리 증후군",sentiment:"부정",score:-84,category:"정치",oneLiner:"실력보다 학력과 이미지를 꾸미는 정치 풍토를 비판하는 말",
+meaning:"겉으로 보이는 모습에 치우쳐 자신을 꾸미는 태도를 비판할 때 쓰인다. 실제 진단을 가리킨다기보다, 정치적 비판을 강하게 압축한 꼬리표로 이해하는 편이 정확하다.",
+whyNow:"정치권의 학력 문제와 이미지 정치를 비판하는 발언에서 다시 거론됐다.",
+related:["학력 세탁","이미지 정치","겉멋"],
+sources:[{name:"mk.co.kr",date:"",title:"홍준표 “정치권에 ‘리플리 증후군’ 많아” - 매일경제",url:"https://www.mk.co.kr/news/politics/12227776"}]},
+{id:20,word:"부라는 게 숨긴다고 숨겨지는 것도 아니고",sentiment:"부정",score:-42,category:"경제",oneLiner:"숨기지 못한다는 핑계로 재력과 권력을 은근히 과시하는 농담",
+meaning:"부유함이나 힘을 감추려 해도 드러날 수밖에 없다는 투로 시작하지만, 실제 쓰임에서는 보여주고 싶은 것을 슬쩍 내미는 장치에 가깝다. 재력이나 권력을 과시하듯 자랑할 때 쓰는 농담이다.",
+whyNow:"올해 SNS 유행어를 모은 목록에 이름을 올리며 다시 정리됐다.",
+related:["재력 과시","권력 과시","은근한 자랑"],
+sources:[{name:"cafe.daangn.com",date:"",title:"올해 SNS를 강타했던 유행어 총정리.zip",url:"https://cafe.daangn.com/gong-gamgong-ga/posts/올해-SNS를-강타했던-유행어-총정리zip-dYL3m0mP"}]}
+];
+
+const STR = {
+ko:{title:"화제어 검색기",subtitle:"긍정 어감 5개 · 부정 어감 5개, 매일 자동 갱신",search:"검색",wordPh:"단어 검색 (예: 밤티)",artPh:"기사 검색 (예: 딸깍)",
+all:"전체",pos:"긍정",neg:"부정",mine:"내 화제",meaning:"뜻·유래",why:"왜 지금 화제인가",related:"관련 표현",sources:"출처 기사",
+addTitle:"내 화제 직접 넣기",addWord:"말·표현",addSent:"어감",addCat:"분야 (선택)",addNote:"설명 (선택)",addBtn:"화제 추가",addNote2:"직접 넣은 화제는 이 기기에만 저장되고 언제든 지울 수 있어요.",
+cloudNote:"많이 나오는 단어는 크게, 방향 없이 흩뿌려 놓았어요. 단어를 누르면 뜻을 볼 수 있어요.",
+artNote:"기사는 제목·매체·날짜·링크만 보여줘요. 본문은 원문에서 확인하세요.",
+chainNote:"단어를 누르면 그 단어가 중심이 되어 사슬이 이어져요.",
+tabs:["목록","도배지","랭킹","기사","사슬"],empty:"해당하는 화제가 없어요.",del:"삭제",searching:"기사를 찾는 중…",noArt:"기사를 찾지 못했어요. 인터넷 연결을 확인하거나 아래에서 직접 검색해 보세요.",openSearch:"구글 뉴스에서 직접 검색",needWord:"말·표현을 입력해 주세요.",added:"화제를 추가했어요.",refresh:"새로고침",refreshing:"오늘 화제를 가져오는 중…",updated:"오늘 화제",builtin:"내장 화제",refreshFail:"갱신에 실패해 이전 화제를 보여줘요. 인터넷 연결을 확인해 주세요.",partial:"일부만 찾았어요"},
+en:{title:"Trend Words",subtitle:"5 positive · 5 negative topics, updated daily",search:"Search",wordPh:"Search a word",artPh:"Search articles",
+all:"All",pos:"Positive",neg:"Negative",mine:"Mine",meaning:"Meaning",why:"Why now",related:"Related",sources:"Sources",
+addTitle:"Add your own topic",addWord:"Word / phrase",addSent:"Tone",addCat:"Category (optional)",addNote:"Note (optional)",addBtn:"Add topic",addNote2:"Your topics are stored only on this device and can be deleted anytime.",
+cloudNote:"Frequent words are bigger, scattered with no direction. Tap a word to see its meaning.",
+artNote:"Only title, outlet, date and link are shown. Read the full article at the source.",
+chainNote:"Tap a word and it becomes the center of the chain.",
+tabs:["List","Cloud","Ranking","Articles","Chain"],empty:"No topics found.",del:"Delete",searching:"Searching articles…",noArt:"No articles found. Check your connection or search directly below.",openSearch:"Search on Google News",needWord:"Please enter a word or phrase.",added:"Topic added.",refresh:"Refresh",refreshing:"Fetching today's topics…",updated:"Today's topics",builtin:"Built-in topics",refreshFail:"Update failed; showing previous topics. Check your connection.",partial:"Only some topics found"}
+};
+let lang = localStorage.getItem("hwaje_lang") || ((navigator.language||"ko").startsWith("ko") ? "ko" : "en");
+let filter = "all", rankSent = "긍정", chainCenter = "야르", openId = null;
+
+function t(){ return STR[lang]; }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function userTopics(){ try{ return JSON.parse(localStorage.getItem("hwaje_user_topics")||"[]"); }catch(e){ return []; } }
+function saveUserTopics(a){ localStorage.setItem("hwaje_user_topics", JSON.stringify(a)); }
+function allTopics(){ return dailyTopics().concat(userTopics()); }
+function findTopic(word){ return allTopics().find(x=>x.word===word); }
+
+function topicCard(x, showRank, plain){
+  const mine = !!x.mine;
+  const badge = x.sentiment==="긍정" ? '<span class="badge pos">'+t().pos+'</span>' : '<span class="badge neg">'+t().neg+'</span>';
+  const rel = (x.related||[]).map(r=>'<button class="chip" onclick="event.stopPropagation();goChain(\''+esc(r).replace(/'/g,"\\'")+'\')">'+esc(r)+'</button>').join("");
+  const src = (x.sources||[]).map(s=>'<a class="src" href="'+esc(s.url)+'" target="_blank" rel="noopener">'+esc(s.title)+'<br><small>'+esc(s.name)+(s.date?" · "+esc(s.date):"")+'</small></a>').join("");
+  return '<div class="card topic'+((plain||openId===x.id)?" open":"")+'"'+(plain?"":' onclick="toggleTopic('+x.id+')"')+'>'
+    + '<div class="row">'+(showRank?'<span class="ranknum">'+showRank+'</span>':"")
+    + '<span class="word">'+esc(x.word)+'</span>'+badge
+    + (x.category?'<span class="cat">'+esc(x.category)+'</span>':"")
+    + (mine?'<span class="badge mine">'+t().mine+'</span><button class="del" onclick="event.stopPropagation();deleteTopic('+x.id+')">'+t().del+'</button>':"")
+    + '<span class="score" style="color:'+(x.score>=0?"#087f5b":"#c92a2a")+'">'+(x.score>0?"+":"")+x.score+'</span></div>'
+    + '<div class="one">'+esc(x.oneLiner||"")+'</div>'
+    + '<div class="detail">'
+    + (x.meaning?'<h3>'+t().meaning+'</h3><div>'+esc(x.meaning)+'</div>':"")
+    + (x.whyNow?'<h3>'+t().why+'</h3><div>'+esc(x.whyNow)+'</div>':"")
+    + (rel?'<h3>'+t().related+'</h3><div>'+rel+'</div>':"")
+    + (src?'<h3>'+t().sources+'</h3>'+src:"")
+    + '</div></div>';
+}
+function toggleTopic(id){ openId = openId===id ? null : id; renderList(); renderRank(); }
+function deleteTopic(id){ saveUserTopics(userTopics().filter(x=>x.id!==id)); renderAll(); }
+
+function mountTopics(hostSel, key, list, opts){
+  const host = document.querySelector(hostSel);
+  if(!host) return;
+  PGX.mount(host, key, {
+    count: list.length, unit:"개",
+    indexTitle: (opts&&opts.title) || "🗂️ 화제어 목차",
+    title: i => esc(list[i].word),
+    sub: i => (opts&&opts.rank ? (i+1)+"위" : esc(list[i].category||"")) + " · " + (list[i].score>0?"+":"") + list[i].score,
+    item: i => topicCard(list[i], (opts&&opts.rank)?i+1:0, true),
+    empty: t().empty
+  });
+}
+function renderList(){
+  let list = allTopics();
+  if(filter==="긍정"||filter==="부정") list = list.filter(x=>x.sentiment===filter);
+  if(filter==="mine") list = list.filter(x=>x.mine);
+  mountTopics("#topicList", "hwaje-list", list, {title:"🗂️ 화제어 목차"});
+}
+function setFilter(f){ filter=f; document.querySelectorAll("#sentSeg button").forEach(b=>b.classList.toggle("on",b.dataset.f===f)); renderList(); }
+function setRank(s){ rankSent=s; document.querySelectorAll("#rankSeg button").forEach(b=>b.classList.toggle("on",b.dataset.r===s)); renderRank(); }
+function renderRank(){
+  const list = allTopics().filter(x=>x.sentiment===rankSent).sort((a,b)=>Math.abs(b.score)-Math.abs(a.score));
+  mountTopics("#rankList", "hwaje-rank", list, {title:"📊 "+rankSent+" 순위 목차", rank:true});
+}
+
+/* deterministic scatter */
+function seeded(str){ let h=2166136261; for(let i=0;i<str.length;i++){ h^=str.charCodeAt(i); h=Math.imul(h,16777619);} return function(){ h=Math.imul(h^h>>>15,2246822519); h^=h>>>13; return (h>>>0)/4294967295; }; }
+function renderCloud(){
+  const freq = {};
+  allTopics().forEach(x=>{
+    freq[x.word]=(freq[x.word]||0)+3;
+    (x.related||[]).forEach(r=>{ freq[r]=(freq[r]||0)+1; });
+  });
+  const words = Object.keys(freq).sort((a,b)=>freq[b]-freq[a]).slice(0,42);
+  const max = Math.max.apply(null, words.map(w=>freq[w]));
+  const colors = ["#3182f6","#f04452","#12b886","#7048e8","#f08c00","#191f28","#1098ad"];
+  document.getElementById("cloud").innerHTML = words.map((w,i)=>{
+    const rnd = seeded(w+i);
+    const size = 15 + (freq[w]/max)*34;
+    const left = 2 + rnd()*72, top = 2 + rnd()*88, rot = Math.round((rnd()-0.5)*56);
+    const topic = findTopic(w);
+    const color = topic ? (topic.sentiment==="긍정" ? "#087f5b" : "#c92a2a") : colors[i%colors.length];
+    return '<span class="cloudw" style="left:'+left+'%;top:'+top+'%;font-size:'+size+'px;color:'+color+';transform:rotate('+rot+'deg)" onclick="cloudTap(\''+esc(w).replace(/'/g,"\\'")+'\')">'+esc(w)+'</span>';
+  }).join("");
+}
+function cloudTap(w){
+  const x = findTopic(w);
+  if(x){ openId=x.id; filter="all"; setFilter("all"); showView("list"); renderList(); window.scrollTo(0,0); }
+  else goChain(w);
+}
+
+/* chain */
+function chainNeighbors(center){
+  const out = new Set();
+  const c = findTopic(center);
+  if(c) (c.related||[]).forEach(r=>out.add(r));
+  allTopics().forEach(x=>{ if((x.related||[]).includes(center)) out.add(x.word); });
+  return Array.from(out).slice(0,10);
+}
+function renderChain(){
+  const nb = chainNeighbors(chainCenter);
+  const W=680,H=460,cx=W/2,cy=H/2;
+  let svg = '<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img">';
+  nb.forEach((w,i)=>{
+    const a = (Math.PI*2*i)/Math.max(1,nb.length) - Math.PI/2;
+    const x = cx + Math.cos(a)*235, y = cy + Math.sin(a)*165;
+    svg += '<line x1="'+cx+'" y1="'+cy+'" x2="'+x+'" y2="'+y+'" stroke="#ced4da" stroke-width="2"/>';
+  });
+  nb.forEach((w,i)=>{
+    const a = (Math.PI*2*i)/Math.max(1,nb.length) - Math.PI/2;
+    const x = cx + Math.cos(a)*235, y = cy + Math.sin(a)*165;
+    const topic = findTopic(w);
+    const fill = topic ? (topic.sentiment==="긍정" ? "#e6fcf5" : "#fff0f0") : "#f2f4f6";
+    const stroke = topic ? (topic.sentiment==="긍정" ? "#12b886" : "#f04452") : "#adb5bd";
+    svg += '<g class="node" onclick="goChain(\''+esc(w).replace(/'/g,"\\'")+'\')"><rect x="'+(x-62)+'" y="'+(y-21)+'" width="124" height="42" rx="21" fill="'+fill+'" stroke="'+stroke+'" stroke-width="2"/>'
+      + '<text x="'+x+'" y="'+(y+6)+'" text-anchor="middle" font-size="16" font-weight="700" fill="#191f28">'+esc(w.length>9?w.slice(0,9)+"…":w)+'</text></g>';
+  });
+  svg += '<g><rect x="'+(cx-86)+'" y="'+(cy-28)+'" width="172" height="56" rx="28" fill="#3182f6"/>'
+    + '<text x="'+cx+'" y="'+(cy+7)+'" text-anchor="middle" font-size="19" font-weight="900" fill="#fff">'+esc(chainCenter.length>11?chainCenter.slice(0,11)+"…":chainCenter)+'</text></g></svg>';
+  document.getElementById("chainWrap").innerHTML = svg;
+  const c = findTopic(chainCenter);
+  document.getElementById("chainDetail").innerHTML = c ? topicCard(c)
+    : '<div class="card"><div class="word">'+esc(chainCenter)+'</div><div class="one">'+t().empty+'</div><p><button class="ghost" onclick="searchArticlesFor(\''+esc(chainCenter).replace(/'/g,"\\'")+'\')">'+t().search+'</button></p></div>';
+}
+function goChain(w){ chainCenter=w; showView("chain"); renderChain(); window.scrollTo(0,0); }
+
+
+/* 매일 자동 갱신: 뉴스 제목에서 화제 키워드 추출 + 어감 분류 (순수 함수) */
+var POS_WORDS=["상승","반등","급등","호재","성장","성공","우승","1위","돌파","회복","확대","개선","인기","축하","수상","흑자","증가","최고","신기록","완판","흥행","대박","감동","선행","기부","구조","합격","선정","출시","개최","선두","호평","열풍","매진","적중","승리","역전승","완승","연승","최대","최초","혁신","혜택","완화","해제","정상화","합의","타결","계약","수주","실적","호실적","깜짝","밝다","훈훈","미담","봉사","나눔","행복","즐거","축제","공연","컴백","신곡","개봉","시청률","조회수","구독자","팔로워","인스타","유튜브","챌린지","밈","유행","신조어","별똥별","우주쇼","눈꽃","첫눈","벚꽃","단풍","휴가","여행","맛집","레시피","건강","다이어트","운동","달리기","마라톤"];
+var NEG_WORDS=["하락","급락","폭락","위기","논란","사망","사고","화재","구속","수사","혐의","적자","감소","우려","충격","비난","사과","사퇴","파업","결렬","취소","연기","실패","패배","탈락","감염","확산","폭우","폭설","지진","실종","체포","기소","유죄","벌금","해고","폐업","파산","징역","내란","탄핵","특검","압수수색","영장","선고","폭행","살인","범죄","사기","횡령","뇌물","비리","갑질","학폭","따돌림","자살","추락","붕괴","폭발","누출","오염","미세먼지","폭염","한파","대설","피해","부상","중상","위독","응급","바이러스","독감","코로나","인상","인하","대출","빚","부채","실업","해고","구조조정","적자","손실","하한가","매도","폭락","붕괴","전쟁","공습","미사일","핵","위협","제재","관세","갈등","대립","반발","항의","시위","집회","최저","하락세","둔화","침체","불황","위기감","불안","공포","혐오","차별","성추행","성폭행","마약","음주","뺑소니","도주","검거","송치","구형","실형","집행유예","무죄","기각","각하","부결","무산","중단","폐지","금지","단속","과태료","범칙금"];
+var STOP_WORDS={"오늘":1,"내일":1,"어제":1,"이번":1,"지난":1,"관련":1,"대해":1,"통해":1,"위한":1,"위해":1,"있는":1,"있다":1,"한다":1,"했다":1,"된다":1,"됐다":1,"것으로":1,"것이다":1,"밝혔다":1,"전했다":1,"말했다":1,"보도":1,"뉴스":1,"기자":1,"속보":1,"단독":1,"종합":1,"사진":1,"영상":1,"인터뷰":1,"현장":1,"모습":1,"이유":1,"방법":1,"경우":1,"정도":1,"이상":1,"이하":1,"이후":1,"이전":1,"현재":1,"최근":1,"올해":1,"내년":1,"작년":1,"하반기":1,"상반기":1,"분기":1,"월":1,"일":1,"년":1,"시":1,"분":1,"명":1,"개":1,"원":1,"달러":1,"퍼센트":1,"정부":1,"대통령":1,"국회":1,"의원":1,"장관":1,"대표":1,"회장":1,"사장":1,"시장":1,"지사":1,"후보":1,"국민":1,"시민":1,"주민":1,"사람":1,"남성":1,"여성":1,"어린이":1,"학생":1,"청년":1,"노인":1,"국내":1,"해외":1,"전국":1,"지역":1,"사회":1,"경제":1,"정치":1,"문화":1,"생활":1,"세계":1,"한국":1,"미국":1,"중국":1,"일본":1,"서울":1,"부산":1,"대구":1,"인천":1,"광주":1,"대전":1,"울산":1,"경기":1,"강원":1,"충북":1,"충남":1,"전북":1,"전남":1,"경북":1,"경남":1,"제주":1,"세종":1,"기업":1,"회사":1,"업계":1,"시장":1,"투자":1,"주식":1,"증시":1,"코스피":1,"코스닥":1,"프로그램":1,"방송":1,"출연":1,"공개":1,"발표":1,"계획":1,"예정":1,"추진":1,"검토":1,"논의":1,"회의":1,"행사":1,"개최":1,"진행":1,"시작":1,"종료":1,"마무리":1,"결과":1,"내용":1,"상황":1,"문제":1,"방안":1,"대책":1,"지원":1,"사업":1,"정책":1,"제도":1,"법안":1,"개정":1,"시행":1,"적용":1,"대상":1,"기준":1,"규모":1,"수준":1,"비율":1,"증가":1,"감소":1,"상승":1,"하락":1,"전망":1,"예상":1,"분석":1,"조사":1,"연구":1,"보고서":1,"자료":1,"통계":1,"기록":1,"역대":1,"최대":1,"최소":1,"최고":1,"최저":1,"첫":1,"새":1,"또":1,"더":1,"잘":1,"못":1,"안":1,"못한":1,"같은":1,"다른":1,"많은":1,"적은":1,"큰":1,"작은":1,"새로운":1,"중요한":1,"필요한":1,"가능한":1,"어려운":1,"쉬운":1,"빠른":1,"느린":1,"높은":1,"낮은":1,"강한":1,"약한":1,"만에":1,"이어":1,"시대":1,"연속":1,"개발":1,"사상":1,"다음":1,"속도":1,"가격":1,"가운데":1,"통해":1,"대해":1,"위한":1,"따른":1,"관련":1,"이번엔":1,"이번에":1,"오늘은":1,"내일은":1,"올해는":1,"최근에":1,"결국":1,"결국엔":1,"한편":1,"또한":1,"그리고":1,"하지만":1,"그러나":1,"그래서":1,"때문":1,"때문에":1,"위해선":1,"통해서":1,"대해서":1,"관련해":1,"관련된":1,"대한":1,"통한":1,"위한":1,"따른":1,"있는":1,"없는":1,"되는":1,"같은":1,"다른":1,"많은":1,"적은":1,"모든":1,"각종":1,"다양한":1,"여러":1,"일부":1,"대부분":1,"전반":1,"전반적":1,"본격":1,"본격적":1,"적극":1,"적극적":1,"대대적":1,"전면":1,"전면적":1,"부분":1,"부분적":1,"일시":1,"일시적":1,"장기":1,"단기":1,"중장기":1,"향후":1,"앞으로":1,"당분간":1,"조만간":1,"곧":1,"이미":1,"아직":1,"벌써":1,"다시":1,"또다시":1,"계속":1,"계속해서":1,"점점":1,"점차":1,"갈수록":1,"더욱":1,"훨씬":1,"상당히":1,"매우":1,"아주":1,"너무":1,"정말":1,"진짜":1,"사실":1,"실제로":1,"특히":1,"무엇보다":1,"무엇":1,"어떤":1,"어떻게":1,"왜":1,"어디":1,"언제":1,"누구":1,"무슨":1,"어느":1,"이런":1,"저런":1,"그런":1,"이렇게":1,"저렇게":1,"그렇게":1,"이것":1,"저것":1,"그것":1,"여기":1,"저기":1,"거기":1,"이곳":1,"그곳":1,"저곳":1,"이번주":1,"다음주":1,"지난주":1,"이번달":1,"다음달":1,"지난달":1,"올해말":1,"연말":1,"연초":1,"월말":1,"월초":1,"주말":1,"평일":1,"오전":1,"오후":1,"저녁":1,"아침":1,"밤":1,"새벽":1,"낮":1,"하루":1,"이틀":1,"사흘":1,"일주일":1,"한달":1,"두달":1,"석달":1,"넉달":1,"반년":1,"일년":1,"수년":1,"수십년":1,"수백":1,"수천":1,"수만":1,"수십만":1,"수백만":1,"수천만":1,"수억":1,"수십억":1,"수백억":1,"수천억":1,"수조":1,"수십조":1,"전체":1,"카드":1,"한컷":1,"멀티미디어":1,"브리핑":1,"보도자료":1,"우려":1,"위기":1,"논란":1,"충격":1,"불안":1,"공포":1,"인기":1,"화제":1,"주목":1,"기대":1,"전망":1,"속보":1,"단독":1,"종합":1,"현장":1,"모습":1,"이유":1,"방법":1,"경우":1,"정도":1,"이상":1,"이하":1,"이후":1,"이전":1,"현재":1,"최근":1,"올해":1,"내년":1,"작년":1};
+var PARTICLES=["으로부터","에게서","에서는","에서도","으로는","로써","으로써","에게","에서","으로","부터","까지","보다","처럼","만큼","조차","마저","밖에","마다","대로","은","는","이","가","을","를","에","의","로","와","과","도","만","께","한테","들","랑","이나","나","든지","라도","이라","며","면서","고","며는"];
+function stripParticle(w){
+  for(var i=0;i<PARTICLES.length;i++){
+    var p=PARTICLES[i];
+    if(w.length>p.length+1 && w.slice(-p.length)===p) return w.slice(0,-p.length);
+  }
+  return w;
+}
+function cleanTitle(title,source){
+  var s=String(title||"");
+  if(source && s.slice(-source.length-3)===" - "+source) s=s.slice(0,-source.length-3);
+  s=s.replace(/\s*-\s*[^-]{2,20}$/,"");
+  s=s.replace(/^\[[^\]]*\]\s*/,"").replace(/^\[[^\]]*\]\s*/,"");
+  return s.trim();
+}
+function tokenize(title){
+  var s=cleanTitle(title);
+  s=s.replace(/["'‘’“”`]/g," ");
+  var raw=s.split(/[^가-힣a-zA-Z0-9]+/).filter(Boolean);
+  var toks=[];
+  raw.forEach(function(w){
+    if(/^[0-9]+$/.test(w)) return;
+    if(/^[a-zA-Z]+$/.test(w)){ if(w.length>=2) toks.push(w.toUpperCase()); return; }
+    w=stripParticle(w);
+    if(w.length<2) return;
+    if(/[0-9]/.test(w)) return;
+    if(/(했다|한다|됐다|된다|이다|있다|없다|하며|하고|하면|해서|해야|되는|있는|없는|같은|대한|통한|위한|따른|밝혔다|전했다|말했다|보였다|나섰다|열렸다|올랐다|내렸다|떨어졌다|늘었다|줄었다|커졌다|작아졌다|높아졌다|낮아졌다|강해졌다|약해졌다|많아졌다|적어졌다|길어졌다|짧아졌다|넓어졌다|좁아졌다|두꺼워졌다|얇아졌다|무거워졌다|가벼워졌다|빠르게|느리게|크게|작게|높게|낮게|강하게|약하게|많게|적게|길게|짧게|넓게|좁게)$/.test(w)) return;
+    if(STOP_WORDS[w]) return;
+    toks.push(w);
+  });
+  return toks;
+}
+function sentimentOfTitle(title){
+  var s=String(title||""),score=0;
+  POS_WORDS.forEach(function(w){ if(s.indexOf(w)>=0) score++; });
+  NEG_WORDS.forEach(function(w){ if(s.indexOf(w)>=0) score--; });
+  return score;
+}
+/* items: [{title,link,date,source,section}] -> {pos:[topic],neg:[topic],total:n} */
+function buildDailyTopics(items,dateStr){
+  var seen={},uniq=[];
+  (items||[]).forEach(function(a){
+    if(!a||!a.title) return;
+    var key=cleanTitle(a.title,a.source);
+    if(seen[key]) return; seen[key]=1;
+    uniq.push({title:a.title,link:a.link||"",date:a.date||"",source:a.source||"",section:a.section||"",clean:key,toks:tokenize(a.title),sent:sentimentOfTitle(a.title)});
+  });
+  var cand={};
+  function addCand(word,idx,isPhrase){
+    if(!word||word.length<2) return;
+    if(!cand[word]) cand[word]={word:word,docs:{},df:0,phrase:!!isPhrase};
+    if(!cand[word].docs[idx]){ cand[word].docs[idx]=1; cand[word].df++; }
+  }
+  uniq.forEach(function(a,idx){
+    var inTitle={};
+    a.toks.forEach(function(w){ if(!inTitle[w]){ inTitle[w]=1; addCand(w,idx,false); } });
+    for(var i=0;i+1<a.toks.length;i++){
+      var ph=a.toks[i]+" "+a.toks[i+1];
+      if(ph.length<=14 && !inTitle[ph]){ inTitle[ph]=1; addCand(ph,idx,true); }
+    }
+  });
+  var list=Object.keys(cand).map(function(k){return cand[k];}).filter(function(c){return c.df>=2;});
+  list.forEach(function(c){
+    var sent=0,arts=[],srcCount={},posDocs=0,negDocs=0;
+    Object.keys(c.docs).forEach(function(i){
+      sent+=uniq[i].sent; arts.push(uniq[i]);
+      if(uniq[i].sent>0)posDocs++; if(uniq[i].sent<0)negDocs++;
+      var src=uniq[i].source||""; srcCount[src]=(srcCount[src]||0)+1;
+    });
+    c.sentSum=sent; c.arts=arts; c.posDocs=posDocs; c.negDocs=negDocs;
+    c.dfEff=Object.keys(srcCount).reduce(function(s,k){return s+Math.min(2,srcCount[k]);},0);
+    if(POS_WORDS.indexOf(c.word)>=0) c.sentSum+=2;
+    if(NEG_WORDS.indexOf(c.word)>=0) c.sentSum-=2;
+    c.rank=Math.min(c.dfEff,8)*10+Math.abs(c.sentSum)+(c.phrase?14:0)+(c.word.length>=3?4:0)-(c.word.length===2?7:0);
+  });
+  function pick(sign){
+    var pool=list.filter(function(c){return sign>0?(c.posDocs>=2&&c.posDocs>c.negDocs&&c.sentSum>=2):(c.negDocs>=2&&c.negDocs>c.posDocs&&c.sentSum<=-2);})
+      .sort(function(a,b){return b.rank-a.rank;});
+    var chosen=[];
+    pool.forEach(function(c){
+      if(chosen.length>=5) return;
+      var overlap=chosen.some(function(x){
+        if(x.word.indexOf(c.word)>=0||c.word.indexOf(x.word)>=0) return true;
+        if(x.word.split(" ").some(function(w){return c.word.split(" ").indexOf(w)>=0;})) return true;
+        var shared=Object.keys(c.docs).filter(function(i){return x.docs[i];}).length;
+        return shared>=Math.min(Object.keys(c.docs).length,Object.keys(x.docs).length)*0.5;
+      });
+      if(!overlap) chosen.push(c);
+    });
+    return chosen;
+  }
+  function toTopic(c,sign,i){
+    var related={};
+    c.arts.forEach(function(a){ a.toks.forEach(function(w){
+      if(c.word.split(" ").indexOf(w)<0 && !STOP_WORDS[w]) related[w]=(related[w]||0)+1;
+    });});
+    var rel=Object.keys(related).sort(function(a,b){return related[b]-related[a];}).slice(0,4);
+    var base=45+Math.min(45,c.df*6)+Math.min(10,Math.abs(c.sentSum)*2)-i*2;
+    var score=sign>0?Math.round(base):-Math.round(base);
+    var sources=c.arts.slice(0,3).map(function(a){
+      var d=""; try{ if(a.date) d=new Date(a.date).toISOString().slice(0,10); }catch(e){}
+      return {name:a.source||"뉴스",date:d,title:cleanTitle(a.title,a.source),url:a.link};
+    });
+    return {id:1000+(sign>0?i:100+i),word:c.word,sentiment:sign>0?"긍정":"부정",score:score,
+      category:c.arts[0]&&c.arts[0].section?c.arts[0].section:"뉴스",
+      oneLiner:"오늘 주요 뉴스 "+c.df+"건에서 언급된 화제",
+      meaning:"오늘("+dateStr+") 주요 뉴스 제목 "+c.df+"건에 등장한 말이에요. 아래 출처 기사에서 맥락을 확인할 수 있어요.",
+      whyNow:"오늘 뉴스에서 반복해서 등장해 화제로 뽑혔어요.",
+      related:rel,sources:sources,daily:true};
+  }
+  return {pos:pick(1).map(function(c,i){return toTopic(c,1,i);}),
+          neg:pick(-1).map(function(c,i){return toTopic(c,-1,i);}),
+          total:uniq.length};
+}
+
+/* 매일 자동 갱신 */
+var FEEDS=[
+ {url:"https://news.google.com/rss?hl=ko&gl=KR&ceid=KR:ko",section:"주요"},
+ {url:"https://news.google.com/rss/headlines/section/topic/NATION?hl=ko&gl=KR&ceid=KR:ko",section:"사회"},
+ {url:"https://news.google.com/rss/headlines/section/topic/BUSINESS?hl=ko&gl=KR&ceid=KR:ko",section:"경제"},
+ {url:"https://news.google.com/rss/headlines/section/topic/TECHNOLOGY?hl=ko&gl=KR&ceid=KR:ko",section:"기술"},
+ {url:"https://news.google.com/rss/headlines/section/topic/ENTERTAINMENT?hl=ko&gl=KR&ceid=KR:ko",section:"문화"},
+ {url:"https://news.google.com/rss/headlines/section/topic/SPORTS?hl=ko&gl=KR&ceid=KR:ko",section:"스포츠"}
+];
+var PROXIES=["https://api.allorigins.win/raw?url=","https://corsproxy.io/?url=","https://api.codetabs.com/v1/proxy?quest="];
+function todayStr(d){ d=d||new Date(); var m=("0"+(d.getMonth()+1)).slice(-2),day=("0"+d.getDate()).slice(-2); return d.getFullYear()+"-"+m+"-"+day; }
+function loadDailyCache(){ try{ return JSON.parse(localStorage.getItem("hwaje_daily")||"null"); }catch(e){ return null; } }
+var dailyCache=loadDailyCache();
+function dailyTopics(){ return (dailyCache&&dailyCache.topics&&dailyCache.topics.length)?dailyCache.topics:TOPICS; }
+function updateStatus(msg){
+  var el=document.getElementById("refreshStatus"); if(!el) return;
+  if(msg){ el.textContent=msg; return; }
+  if(dailyCache&&dailyCache.date){
+    var partial=(dailyCache.posCount<5||dailyCache.negCount<5)?" · "+t().partial+" (긍정 "+dailyCache.posCount+"·부정 "+dailyCache.negCount+")":"";
+    el.textContent=t().updated+" · "+dailyCache.date+" 갱신"+partial;
+  }else{
+    el.textContent=t().builtin+" · "+COLLECTED_DATE+" 수집";
+  }
+}
+
+var __rssSeq=0, __rssPending={};
+window.__rssCallback=function(id,text){
+  var p=__rssPending[id]; if(!p) return; delete __rssPending[id]; p(text||"");
+};
+function fetchViaNative(url){
+  return new Promise(function(resolve){
+    if(!(window.AndroidRss&&window.AndroidRss.fetch)){ resolve(""); return; }
+    var id="rss"+(++__rssSeq);
+    var timer=setTimeout(function(){ delete __rssPending[id]; resolve(""); },20000);
+    __rssPending[id]=function(text){ clearTimeout(timer); resolve(text); };
+    try{ window.AndroidRss.fetch(url,id); }
+    catch(e){ clearTimeout(timer); delete __rssPending[id]; resolve(""); }
+  });
+}
+async function fetchText(url){
+  var native=await fetchViaNative(url);
+  if(native&&native.indexOf("<item")>=0) return native;
+  /* https 페이지는 뉴스 RSS 를 직접 읽을 수 없어(CORS) 프록시만 쓴다 */
+  var urls=PROXIES.map(function(p){return p+encodeURIComponent(url);});
+  for(var i=0;i<urls.length;i++){
+    try{
+      var ctrl=new AbortController(); var timer=setTimeout(function(){ctrl.abort();},12000);
+      var res=await fetch(urls[i],{signal:ctrl.signal}); clearTimeout(timer);
+      if(!res.ok) continue;
+      var text=await res.text();
+      if(text&&text.indexOf("<item")>=0) return text;
+    }catch(e){ /* 다음 경로 시도 */ }
+  }
+  return "";
+}
+function parseRssItems(text,section){
+  var doc=new DOMParser().parseFromString(text,"text/xml");
+  return Array.from(doc.querySelectorAll("item")).map(function(it){
+    return {title:(it.querySelector("title")||{}).textContent||"",
+      link:(it.querySelector("link")||{}).textContent||"",
+      date:(it.querySelector("pubDate")||{}).textContent||"",
+      source:(it.querySelector("source")||{}).textContent||"",
+      section:section||""};
+  }).filter(function(a){return a.title&&a.link;});
+}
+async function fetchFeed(feed){
+  var text=await fetchText(feed.url);
+  return text?parseRssItems(text,feed.section):[];
+}
+var refreshing=false;
+async function refreshDaily(force){
+  if(refreshing) return;
+  var today=todayStr();
+  if(!force&&dailyCache&&dailyCache.date===today){ updateStatus(); return; }
+  refreshing=true; updateStatus(t().refreshing);
+  var btn=document.getElementById("refreshBtn"); if(btn) btn.disabled=true;
+  try{
+    var all=[];
+    for(var i=0;i<FEEDS.length;i++){
+      var items=await fetchFeed(FEEDS[i]);
+      all=all.concat(items);
+    }
+    if(all.length<30) throw new Error("not enough items: "+all.length);
+    var built=buildDailyTopics(all,today);
+    var topics=built.pos.concat(built.neg);
+    if(topics.length<4) throw new Error("not enough topics: "+topics.length);
+    dailyCache={date:today,topics:topics,posCount:built.pos.length,negCount:built.neg.length};
+    localStorage.setItem("hwaje_daily",JSON.stringify(dailyCache));
+    if(!findTopic(chainCenter)&&topics.length) chainCenter=topics[0].word;
+    openId=null; renderAll(); updateStatus();
+  }catch(e){
+    updateStatus(t().refreshFail);
+  }finally{
+    refreshing=false; if(btn) btn.disabled=false;
+  }
+}
+
+/* articles */
+function renderArticleGroups(){
+  document.getElementById("artGroups").innerHTML = dailyTopics().map(x=>{
+    const src=(x.sources||[]).map(s=>'<a class="src" href="'+esc(s.url)+'" target="_blank" rel="noopener">'+esc(s.title)+'<br><small>'+esc(s.name)+(s.date?" · "+esc(s.date):"")+'</small></a>').join("");
+    return src ? '<div class="card"><div class="word" style="font-size:18px">'+esc(x.word)+'</div>'+src+'</div>' : "";
+  }).join("");
+}
+async function fetchArticles(q){
+  const rss = "https://news.google.com/rss/search?q="+encodeURIComponent(q)+"&hl=ko&gl=KR&ceid=KR:ko";
+  const text = await fetchText(rss);
+  return text ? parseRssItems(text,"").slice(0,15) : [];
+}
+async function searchArticlesFor(q){
+  showView("articles");
+  document.getElementById("artSearch").value = q;
+  const box = document.getElementById("artResults");
+  box.innerHTML = '<div class="card empty">'+t().searching+'</div>';
+  const items = await fetchArticles(q);
+  if(!items.length){
+    box.innerHTML = '<div class="card empty">'+t().noArt+'<p><a class="src" href="https://news.google.com/search?q='+encodeURIComponent(q)+'&hl=ko&gl=KR" target="_blank" rel="noopener">'+t().openSearch+'</a></p></div>';
+    return;
+  }
+  box.innerHTML = '<div class="card"><div class="word" style="font-size:18px">'+esc(q)+'</div>'
+    + items.map(a=>'<a class="src" href="'+esc(a.link)+'" target="_blank" rel="noopener">'+esc(a.title)+'<br><small>'+esc(a.source)+(a.date?" · "+esc(new Date(a.date).toLocaleDateString("ko-KR")):"")+'</small></a>').join("")
+    + '</div>';
+}
+function doArticleSearch(){
+  const q = document.getElementById("artSearch").value.trim();
+  if(q) searchArticlesFor(q);
+}
+function doWordSearch(){
+  const q = document.getElementById("wordSearch").value.trim();
+  if(!q) return;
+  const hit = allTopics().find(x=>x.word.includes(q)||(x.oneLiner||"").includes(q)||(x.category||"").includes(q));
+  if(hit){ openId=hit.id; filter="all"; setFilter("all"); renderList(); window.scrollTo(0,0); }
+  else searchArticlesFor(q);
+}
+function addTopic(){
+  const word = document.getElementById("addWord").value.trim();
+  if(!word){ alert(t().needWord); return; }
+  const sent = document.getElementById("addSent").value;
+  const note = document.getElementById("addNote").value.trim();
+  const arr = userTopics();
+  arr.unshift({id:Date.now(),word:word,sentiment:sent,score:sent==="긍정"?50:-50,
+    category:document.getElementById("addCat").value.trim(),oneLiner:note,meaning:note,whyNow:"",related:[],sources:[],mine:true});
+  saveUserTopics(arr);
+  document.getElementById("addWord").value=""; document.getElementById("addCat").value=""; document.getElementById("addNote").value="";
+  filter="mine"; setFilter("mine"); renderAll(); alert(t().added);
+}
+
+/* views / i18n */
+const VIEWS=["list","cloud","rank","articles","chain"];
+const ICONS=["☰","✦","🏆","📰","⛓"];
+function showView(v){
+  VIEWS.forEach(x=>document.getElementById("view-"+x).classList.toggle("on",x===v));
+  document.querySelectorAll("#tabbar button").forEach((b,i)=>b.classList.toggle("on",VIEWS[i]===v));
+  if(v==="cloud") renderCloud();
+  if(v==="chain") renderChain();
+}
+function applyLang(){
+  const s=t();
+  document.documentElement.lang=lang;
+  document.getElementById("t-title").textContent=s.title;
+  document.getElementById("t-subtitle").textContent=s.subtitle;
+  document.getElementById("refreshBtn").textContent="↻ "+s.refresh;
+  updateStatus();
+  document.getElementById("langBtn").textContent=lang==="ko"?"EN":"한국어";
+  document.getElementById("wordSearch").placeholder=s.wordPh;
+  document.getElementById("artSearch").placeholder=s.artPh;
+  document.getElementById("t-search1").textContent=s.search;
+  document.getElementById("t-search2").textContent=s.search;
+  const seg=document.querySelectorAll("#sentSeg button");
+  seg[0].textContent=s.all; seg[1].textContent=s.pos; seg[2].textContent=s.neg; seg[3].textContent=s.mine;
+  const rseg=document.querySelectorAll("#rankSeg button");
+  rseg[0].textContent=s.pos; rseg[1].textContent=s.neg;
+  const opts=document.querySelectorAll("#addSent option");
+  opts[0].textContent=s.pos; opts[1].textContent=s.neg;
+  document.getElementById("t-addTitle").textContent=s.addTitle;
+  document.getElementById("t-addWord").textContent=s.addWord;
+  document.getElementById("t-addSent").textContent=s.addSent;
+  document.getElementById("t-addCat").textContent=s.addCat;
+  document.getElementById("t-addNote").textContent=s.addNote;
+  document.getElementById("t-addBtn").textContent=s.addBtn;
+  document.getElementById("t-addNote2").textContent=s.addNote2;
+  document.getElementById("t-cloudNote").textContent=s.cloudNote;
+  document.getElementById("t-artNote").textContent=s.artNote;
+  document.getElementById("t-chainNote").textContent=s.chainNote;
+  document.getElementById("tabbar").innerHTML=VIEWS.map((v,i)=>'<button onclick="showView(\''+v+'\')"><span class="ic">'+ICONS[i]+'</span>'+s.tabs[i]+'</button>').join("");
+  document.querySelector("#tabbar button").classList.add("on");
+}
+function toggleLang(){ lang=lang==="ko"?"en":"ko"; localStorage.setItem("hwaje_lang",lang); applyLang(); renderAll(); showView("list"); }
+function renderAll(){ renderList(); renderRank(); renderCloud(); renderArticleGroups(); renderChain(); }
+if(!findTopic(chainCenter)&&dailyTopics().length) chainCenter=dailyTopics()[0].word;
+applyLang(); renderAll(); refreshDaily(false);
+document.getElementById("wordSearch").addEventListener("keydown",e=>{if(e.key==="Enter")doWordSearch();});
+document.getElementById("artSearch").addEventListener("keydown",e=>{if(e.key==="Enter")doArticleSearch();});
+</script>
+</body>
+</html>

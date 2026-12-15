@@ -1,0 +1,296 @@
+/* ==========================================================================
+   악보 서재 1.2.0 — 악보 보며 재생 · 편곡 · 합주 화면 스타일
+   (서재·뷰어의 기존 스타일은 index.html 안에 그대로 있고, 여기에는
+    새로 더한 화면만 담았습니다.)
+   ========================================================================== */
+
+/* ---------- 공통 조각 ---------- */
+.pane{min-height:100vh;min-height:100dvh;padding:0 0 90px;background:var(--paper)}
+.ar-wrap{max-width:980px;margin:0 auto;padding:0 14px}
+.ar-head{padding:calc(16px + env(safe-area-inset-top)) 4px 4px}
+.ar-head h1{font-size:24px;letter-spacing:-.02em}
+.ar-head p{margin:5px 0 0;font-size:12.5px;color:var(--muted);line-height:1.5}
+.ar-card{
+  background:var(--card);border:1px solid var(--line);border-radius:18px;
+  padding:13px 13px 14px;margin-top:12px;box-shadow:var(--shadow)
+}
+.ar-cardhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.ar-cardhead b{font-size:14.5px;letter-spacing:-.01em}
+.ar-cardhead .grow{flex:1}
+.ar-badge{
+  font-size:11px;padding:3px 9px;border-radius:999px;background:var(--deep-soft);
+  color:var(--deep);font-weight:700;letter-spacing:-.01em
+}
+.ar-badge.warn{background:var(--brass-soft);color:var(--brass)}
+.ar-hint{font-size:11.5px;color:var(--muted)}
+.ar-msg{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.5;min-height:0}
+.ar-msg.err{color:#b4423a}
+.ar-srcrow{display:flex;gap:7px;flex-wrap:wrap}
+.ar-srcrow .btn,.ar-srcrow .filebtn{flex:0 1 auto}
+.filebtn{
+  display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 14px;border-radius:11px;
+  border:1px dashed var(--line-2);background:var(--card-2);font-size:12.5px;color:var(--ink-2);
+  font-weight:600;cursor:pointer
+}
+.filebtn:active{background:var(--brass-soft)}
+.ar-srcinfo{margin-top:10px;padding:10px 11px;border-radius:12px;background:var(--card-2);font-size:12.5px;line-height:1.55}
+.ar-srcinfo b{font-size:13.5px}
+.ar-srcinfo .row{display:flex;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:11.5px;margin-top:3px}
+
+/* 악기 고르기 */
+.ar-inst{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px}
+.ar-instrument{
+  display:flex;align-items:center;gap:9px;padding:10px 11px;border-radius:13px;
+  border:1px solid var(--line);background:var(--card-2);text-align:left
+}
+.ar-instrument.on{border-color:var(--deep);background:var(--deep-soft)}
+.ar-instrument .ic{
+  width:30px;height:30px;flex:0 0 auto;border-radius:9px;display:grid;place-items:center;
+  background:var(--card);border:1px solid var(--line);font-size:15px
+}
+.ar-instrument.on .ic{background:var(--deep);color:#fff;border-color:var(--deep)}
+.ar-instrument .nm{flex:1;min-width:0}
+.ar-instrument .nm b{display:block;font-size:13px;letter-spacing:-.01em}
+.ar-instrument .nm span{display:block;font-size:10.5px;color:var(--muted);margin-top:1px}
+.ar-actions{display:flex;gap:8px;margin-top:11px;flex-wrap:wrap}
+
+/* 파트 칩 + 합주 믹서 */
+.ar-partchips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.ar-partchip{
+  font-size:11.5px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);
+  background:var(--card-2);color:var(--ink-2)
+}
+.ar-partchip.on{background:var(--deep);border-color:var(--deep);color:#f6f1e6}
+.ar-mixer{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.ar-mixrow{
+  display:flex;flex-direction:column;gap:7px;
+  padding:9px 10px;border-radius:12px;background:var(--card-2);border:1px solid var(--line)
+}
+.ar-mixrow .top{display:flex;align-items:center;gap:6px}
+.ar-mixrow .nm{flex:1;min-width:0;font-size:12.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ar-mixrow .nm span{display:block;font-weight:400;font-size:10.5px;color:var(--muted)}
+.ar-mixrow .ctl{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.ar-mixrow .row2{display:flex;align-items:center;gap:6px}
+.ar-mixrow input[type=range]{flex:1;min-width:70px;accent-color:var(--brass);height:20px;background:transparent;-webkit-appearance:none;appearance:none}
+.ar-mixrow input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:rgba(27,25,22,.18)}
+.ar-mixrow input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;margin-top:-5.5px;border-radius:50%;background:var(--brass);box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.ar-mixrow input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:rgba(27,25,22,.18)}
+.ar-mixrow input[type=range]::-moz-range-thumb{width:15px;height:15px;border:0;border-radius:50%;background:var(--brass)}
+.ar-mixrow select{
+  height:28px;border-radius:8px;border:1px solid var(--line);background:var(--card);
+  font-size:11px;padding:0 4px;max-width:110px
+}
+.tiny{
+  min-width:26px;height:26px;padding:0 7px;border-radius:8px;border:1px solid var(--line);
+  background:var(--card);font-size:11px;font-weight:700;color:var(--muted)
+}
+.tiny.on{background:#b4423a;border-color:#b4423a;color:#fff}
+.tiny.solo.on{background:var(--brass);border-color:var(--brass);color:#fff}
+.tiny.oct{min-width:46px}
+.tiny.tr{min-width:40px}
+
+/* 악보 그리기 */
+.ar-score,.sv-body{
+  background:#fbf8f1;border:1px solid var(--line);border-radius:14px;
+  overflow:auto;-webkit-overflow-scrolling:touch
+}
+.ar-score{height:52vh;min-height:220px}
+@media (prefers-color-scheme: dark){
+  .ar-score,.sv-body{background:#f7f3ea}
+}
+.score-sys{padding:2px 4px 0}
+.score-sys+.score-sys{border-top:1px dashed rgba(60,45,25,.14)}
+.score-svg{display:block;width:100%;height:auto;color:#2a2620}
+.score-svg .staff{stroke:#3a352d;stroke-width:.7;opacity:.85}
+.score-svg .bar{stroke:#3a352d;stroke-width:.9}
+.score-svg .bar-accent{stroke:#3a352d;stroke-width:1.4}
+.score-svg .ledger{stroke:#3a352d;stroke-width:.8}
+.score-svg .nh{fill:#211d18;stroke:none}
+.score-svg .nh.hollow{fill:#fbf8f1;stroke:#211d18;stroke-width:1.1}
+.score-svg .stem{stroke:#211d18;stroke-width:1.15}
+.score-svg .flag{stroke:#211d18;stroke-width:1.15;fill:none}
+.score-svg .dot{fill:#211d18}
+.score-svg .rest{fill:#3a352d;stroke:#3a352d;stroke-width:1.1;fill-opacity:.9;stroke-linecap:round}
+.score-svg .clef{stroke:#26221c;stroke-width:1.25;fill:none}
+.score-svg .acc{font-size:9px;fill:#26221c;font-family:Georgia,serif}
+.score-svg .tsig{font-size:11px;font-weight:700;fill:#26221c;font-family:Georgia,serif}
+.score-svg .mnum{font-size:8.5px;fill:#8a8071;font-family:Pretendard,sans-serif}
+.score-svg .chord{font-size:9.5px;font-weight:700;fill:#a2701f;font-family:Pretendard,sans-serif}
+.score-svg .pname{font-size:9px;font-weight:700;fill:#4a453c;font-family:Pretendard,sans-serif}
+.score-svg .pname2{font-size:8px;fill:#8a8071;font-family:Pretendard,sans-serif}
+.score-svg .tabnum{font-size:8px;fill:#211d18;font-family:Pretendard,sans-serif}
+.score-svg .tabbg{fill:#fbf8f1}
+.score-svg .tablab{font-size:7px;fill:#8a8071;font-family:monospace}
+.score-svg .tabclef{font-size:7px;font-weight:700;fill:#4a453c;font-family:monospace}
+.score-svg .xhead{font-size:10px;fill:#211d18;font-family:Pretendard,sans-serif}
+.score-svg .bar-end{stroke-width:1.7}
+.score-svg .brace{stroke:#3a352d;stroke-width:1.1}
+.score-svg .beam{stroke:#211d18;stroke-width:2.6;stroke-linecap:butt}
+.score-svg .dotfill{fill:#26221c}
+.score-svg .acc.big{font-size:11px}
+.score-svg .staff.tab{stroke-width:.55;opacity:.6}
+.score-svg .mhl{fill:transparent}
+.score-svg .mhl.on{fill:rgba(214,158,58,.22)}
+.score-svg .playline{stroke:#d33a20;stroke-width:1.9;opacity:.9}
+.score-svg .playmark{fill:#d33a20;stroke:none}
+
+/* 재생 막대(공통) */
+.tp{
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  padding:9px 10px;border-radius:14px;background:var(--card-2);border:1px solid var(--line);margin-top:10px
+}
+.tp-play{
+  width:42px;height:42px;flex:0 0 auto;border-radius:50%;display:grid;place-items:center;
+  background:var(--deep);color:#f6f1e6;font-size:15px
+}
+.tp-play.on{background:var(--brass)}
+.tp-stop{
+  width:34px;height:34px;flex:0 0 auto;border-radius:10px;display:grid;place-items:center;
+  border:1px solid var(--line);background:var(--card);font-size:12px;color:var(--ink-2)
+}
+.tp-pos{display:flex;flex-direction:column;line-height:1.25;min-width:78px}
+.tp-pos b{font-size:12.5px;font-variant-numeric:tabular-nums}
+.tp-pos span{font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.tp-btn{
+  height:30px;padding:0 10px;border-radius:9px;border:1px solid var(--line);background:var(--card);
+  font-size:11.5px;font-weight:600;color:var(--ink-2)
+}
+.tp-btn.on{background:var(--brass-soft);border-color:var(--brass);color:var(--brass)}
+.tp-stepper{display:flex;align-items:center;gap:2px;border:1px solid var(--line);border-radius:9px;background:var(--card);height:30px}
+.tp-stepper button{width:26px;height:28px;font-size:13px;color:var(--ink-2)}
+.tp-stepper b{min-width:22px;text-align:center;font-size:11.5px}
+.tp-rate{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);flex:1 1 120px;min-width:110px}
+@media (max-width:430px){
+  .tp{gap:6px;padding:7px 8px}
+  .tp-rate span:first-child{display:none}
+  .tp-rate{flex:1 1 80px;min-width:70px}
+  .tp-pos{min-width:64px}
+  .tp-btn{padding:0 8px}
+}
+.tp-rate input{flex:1;accent-color:var(--brass)}
+.tp-rate span{font-variant-numeric:tabular-nums;min-width:34px;text-align:right}
+
+/* 예비박 · A-B 반복 줄 */
+.tp-prac{display:flex;align-items:center;gap:6px;flex:1 1 100%;flex-wrap:wrap;padding-top:2px;border-top:1px dashed var(--line);margin-top:2px}
+.tp-prac .tp-loop{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.tp-prac .lb{font-size:10.5px;color:var(--muted);font-weight:600}
+.tp-prac .tp-loopinfo{font-size:10.5px;color:var(--muted);font-weight:700}
+.tp-prac .tp-btn{height:27px;padding:0 9px;font-size:11px}
+.tp-bar .tp-btn.on,.tp-prac .tp-btn.on{background:var(--brass-soft);border-color:var(--brass);color:var(--brass)}
+.vp-bar .tp-prac{border-color:rgba(255,255,255,.16)}
+.vp-bar .tp-prac .lb,.vp-bar .tp-prac .tp-loopinfo{color:rgba(255,255,255,.72)}
+.vp-bar .tp-prac .tp-btn{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.16);color:#f2ece0}
+.vp-bar .tp-prac .tp-btn.on{background:rgba(217,169,92,.28);border-color:var(--brass-2);color:#f7e6c4}
+
+/* ---------- 악보 화면(기호 악보) ---------- */
+#scoreView{background:var(--paper);color:var(--ink);overflow:hidden}
+.sv-head{
+  display:flex;align-items:center;gap:9px;padding:calc(10px + env(safe-area-inset-top)) 12px 6px;
+  background:var(--paper);border-bottom:1px solid var(--line)
+}
+.sv-head .title{flex:1;min-width:0;text-align:center}
+.sv-head .title b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sv-head .title span{display:block;font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sv-chips{display:flex;gap:6px;overflow-x:auto;padding:7px 12px 2px;scrollbar-width:none}
+.sv-chips::-webkit-scrollbar{display:none}
+.sv-chip{
+  flex:0 0 auto;font-size:11.5px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);
+  background:var(--card);color:var(--ink-2);white-space:nowrap
+}
+.sv-chip.on{background:var(--deep);border-color:var(--deep);color:#f6f1e6}
+.sv-body{
+  margin:6px 8px 0;border-radius:12px;
+  flex:1 1 auto;min-height:0;
+  padding:2px 2px 24px
+}
+.sv-transport{flex:0 0 auto;padding:6px 8px calc(8px + env(safe-area-inset-bottom))}
+.sv-transport .tp{margin-top:0}
+
+/* ---------- 사진·PDF 뷰어 위 재생 막대 ---------- */
+/* 재생 막대와 안내줄을 한 덩어리로 아래에 답니다(막대가 두 줄로 늘어나도 겹치지 않게) */
+.vp-stack{
+  position:absolute;left:10px;right:10px;
+  bottom:calc(var(--vbot-h,96px) + 8px);
+  z-index:7;display:flex;flex-direction:column;gap:6px
+}
+.vp-bar{
+  display:flex;align-items:center;gap:7px;flex-wrap:wrap;
+  padding:7px 10px;border-radius:14px;background:rgba(24,22,18,.78);backdrop-filter:blur(10px);
+  border:1px solid rgba(255,255,255,.12);color:#f2ece0
+}
+.vp-bar .tp-play{width:36px;height:36px;font-size:13px}
+.vp-bar .tp-stop{width:30px;height:30px;background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.16);color:#f2ece0}
+.vp-bar .tp-pos b{font-size:12px;color:#fff}
+.vp-bar .tp-pos span{font-size:10px;color:rgba(255,255,255,.65)}
+.vp-bar .tp-btn{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.16);color:#f2ece0;height:28px;font-size:11px}
+.vp-bar .tp-btn.on{background:rgba(217,169,92,.28);border-color:var(--brass-2);color:#f7e6c4}
+.vp-bar .tp-rate{color:rgba(255,255,255,.7)}
+.vp-bar .tp-stepper{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.16)}
+.vp-bar .tp-stepper button,.vp-bar .tp-stepper b{color:#f2ece0}
+.vp-foot{display:flex;align-items:center;gap:8px;padding:6px 12px;color:rgba(255,255,255,.7);font-size:10.5px;
+  background:rgba(24,22,18,.6);border-radius:10px;backdrop-filter:blur(6px)}
+.vp-foot span{flex:1;min-width:0;line-height:1.35}
+.vp-foot .tp-btn{flex:0 0 auto;background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.18);color:#f2ece0;height:26px;font-size:10.5px}
+
+@media (min-width:760px){
+  .ar-score{height:58vh}
+}
+/* 가로 화면: 머리·칩·재생 막대를 압축해 악보 영역을 최대한 확보합니다.
+   악보 영역은 flex로 남은 공간만 차지하므로 도구 막대가 악보를 덮지 않습니다. */
+@media (orientation:landscape) and (max-height:560px){
+  .sv-head{padding-top:calc(4px + env(safe-area-inset-top));padding-bottom:3px}
+  .sv-head .title b{font-size:13.5px}
+  .sv-head .title span{display:none}
+  .sv-chips{padding:4px 12px 0}
+  .sv-body{margin-top:4px;padding-bottom:10px}
+  .sv-transport{padding:4px 8px calc(4px + env(safe-area-inset-bottom))}
+  .sv-transport .tp{padding:5px 8px;gap:6px}
+  .ar-score{height:44vh;min-height:160px}
+}
+
+/* ==========================================================================
+   1.3.0 — 자동 분석 배지 · 12악기 프리셋 · 메트로놈만 모드
+   ========================================================================== */
+
+/* 서재 카드의 분석 상태 배지 */
+.an-badge{
+  display:inline-block;margin-top:5px;font-size:10px;font-weight:700;letter-spacing:-.01em;
+  padding:2px 8px;border-radius:999px;background:var(--card-2);
+  border:1px solid var(--line);color:var(--muted);white-space:nowrap
+}
+.an-badge.done{background:var(--deep-soft);border-color:var(--deep);color:var(--deep)}
+.an-badge.run{background:var(--brass-soft);border-color:var(--brass);color:var(--brass)}
+.an-badge.fail{background:#f6e6e4;border-color:#dcb6b1;color:#b4423a}
+
+/* 앙상블 프리셋 */
+.ar-presets{display:flex;gap:6px;flex-wrap:wrap;margin-top:11px}
+.ar-preset{
+  display:flex;flex-direction:column;align-items:flex-start;gap:1px;line-height:1.25;
+  font-size:11.5px;font-weight:700;padding:6px 11px;border-radius:11px;
+  border:1px solid var(--line);background:var(--card-2);color:var(--ink-2)
+}
+.ar-preset span{font-size:9.5px;font-weight:600;color:var(--muted)}
+.ar-preset.on{background:var(--deep);border-color:var(--deep);color:#f6f1e6}
+.ar-preset.on span{color:rgba(246,241,230,.78)}
+
+/* 메트로놈만 모드 */
+.ar-modbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:11px}
+.ar-mo{
+  height:32px;padding:0 13px;border-radius:10px;border:1px solid var(--line);
+  background:var(--card);font-size:12px;font-weight:700;color:var(--ink-2);white-space:nowrap
+}
+.ar-mo.on{background:var(--brass);border-color:var(--brass);color:#1b1916}
+.ar-modbar span{font-size:11px;color:var(--muted);flex:1 1 150px;line-height:1.45}
+.ar-mixrow.silent{opacity:.5}
+.ar-mixrow.silent .nm span::after{content:' · 무음';color:#b4423a;font-weight:700}
+.tp-mo{white-space:nowrap}
+.tp-mo.on{background:var(--brass);border-color:var(--brass);color:#1b1916}
+.score-svg .grand-brace{stroke:#3a352d;stroke-width:1.5;fill:none;stroke-linecap:round}
+.score-svg .chordlab{font-size:8px;font-weight:700;fill:#a2701f;font-family:Pretendard,sans-serif}
+.score-svg .chordname{font-size:10px;font-weight:800;fill:#a2701f;font-family:Pretendard,sans-serif}
+.score-svg .chorddiag line{stroke:#6b6254;stroke-width:.65}
+.score-svg .chorddiag line.nut{stroke:#3a352d;stroke-width:2}
+.score-svg .chorddiag circle{fill:#211d18}
+.score-svg .chordmark{font-size:6.5px;fill:#6b6254;font-family:Pretendard,sans-serif}
+.score-svg .chordbase{font-size:6.5px;fill:#6b6254;font-family:Pretendard,sans-serif}
+.score-svg .strum{font-size:9px;font-weight:700;fill:#a2701f;font-family:Pretendard,sans-serif}

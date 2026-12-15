@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="요리백과">
+<meta name="format-detection" content="telephone=no">
+<link rel="apple-touch-icon" sizes="512x512" href="icon-512.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2e7d4f">
+<title>요리백과 — 완전 초보를 위한 집밥 50가지</title>
+<style>
+:root{
+  --bg:#fff8ec; --surface:#ffffff; --surface2:#fdf1dc; --text:#2b2118; --muted:#6f6154;
+  --accent:#2e7d4f; --accent-dark:#1f5c39; --accent-soft:#e3f2e7; --orange:#e07a2f;
+  --orange-soft:#fdeeda; --red:#c0392b; --red-soft:#fdecea; --amber:#9a6a00; --amber-soft:#fff3cd;
+  --border:#ead9bd; --radius:16px; --shadow:0 2px 10px rgba(90,60,20,.10);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic","Apple SD Gothic Neo",sans-serif;
+  font-size:17px;line-height:1.6;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px 48px}
+header.top{position:sticky;top:0;z-index:20;background:rgba(255,248,236,.97);border-bottom:1px solid var(--border)}
+.top-inner{max-width:1080px;margin:0 auto;padding:12px 16px 10px}
+h1.logo{margin:0;font-size:28px;letter-spacing:-.5px}
+h1.logo .leaf{color:var(--accent)}
+.tagline{margin:2px 0 10px;color:var(--muted);font-size:15px}
+nav.tabs{display:flex;gap:8px;flex-wrap:wrap}
+nav.tabs button{min-height:48px;padding:10px 18px;border:2px solid var(--border);border-radius:999px;
+  background:var(--surface);font-weight:700;font-size:16px}
+nav.tabs button[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.hero{background:linear-gradient(135deg,var(--accent-soft),var(--orange-soft));border:1px solid var(--border);
+  border-radius:var(--radius);padding:20px;margin:18px 0 14px}
+.hero h2{margin:0 0 6px;font-size:24px}
+.hero p{margin:0;color:#4d4033}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:18px;margin:14px 0}
+label.field{display:block;font-weight:700;margin:0 0 6px}
+input[type="search"],input[type="text"],input[type="date"],select,textarea{
+  width:100%;min-height:52px;padding:12px 14px;border:2px solid var(--border);border-radius:12px;background:#fff}
+textarea{min-height:64px;resize:vertical}
+.filters{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:720px){.filters{grid-template-columns:2fr 1fr 1fr}}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px}
+.chips button{min-height:48px;padding:9px 16px;border-radius:999px;border:2px solid var(--border);
+  background:var(--surface);font-weight:700}
+.chips button[aria-pressed="true"]{background:var(--orange);border-color:var(--orange);color:#fff}
+.row-between{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.count{color:var(--muted);font-weight:700;margin:10px 2px}
+.toggle-fav{min-height:48px;padding:9px 16px;border-radius:999px;border:2px solid var(--border);
+  background:var(--surface);font-weight:700}
+.toggle-fav[aria-pressed="true"]{background:#f7c948;border-color:#d9a400}
+.grid{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:640px){.grid{grid-template-columns:1fr 1fr}}
+@media(min-width:980px){.grid{grid-template-columns:1fr 1fr 1fr}}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:18px;display:flex;flex-direction:column;gap:8px}
+.card h3{margin:0;font-size:21px}
+.card .oneline{margin:0;color:#4d4033;flex:1}
+.badges{display:flex;gap:6px;flex-wrap:wrap}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:14px;font-weight:700;
+  background:var(--accent-soft);color:var(--accent-dark)}
+.badge.cat{background:var(--orange-soft);color:#8a4a12}
+.badge.time{background:#eef1f4;color:#37424e}
+.card-actions{display:flex;gap:8px;margin-top:6px}
+.btn{min-height:52px;padding:12px 20px;border-radius:12px;border:2px solid var(--accent);
+  background:var(--accent);color:#fff;font-weight:800;font-size:16px;text-decoration:none;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.secondary{background:var(--surface);color:var(--accent-dark)}
+.btn.danger{background:var(--surface);border-color:var(--red);color:var(--red)}
+.btn.grow{flex:1}
+.fav-btn{min-width:52px;min-height:52px;border-radius:12px;border:2px solid var(--border);
+  background:var(--surface);font-size:24px;line-height:1;color:#b9a888}
+.fav-btn[aria-pressed="true"]{color:#d9a400;border-color:#d9a400;background:#fff8dd}
+.empty{text-align:center;color:var(--muted);padding:36px 16px;background:var(--surface);
+  border:1px dashed var(--border);border-radius:var(--radius)}
+.detail-head h2{font-size:32px;margin:8px 0 4px}
+.detail-head .oneline{font-size:18px;color:#4d4033;margin:0 0 12px}
+h3.sec{font-size:22px;margin:26px 0 10px;padding-bottom:6px;border-bottom:3px solid var(--accent-soft)}
+ul.plain{margin:0;padding-left:22px}
+ul.plain li{margin:6px 0}
+table.ing{width:100%;border-collapse:collapse}
+table.ing th,table.ing td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+table.ing th{background:var(--surface2)}
+.ing-note{color:var(--muted);font-size:15px}
+.nutri{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(min-width:640px){.nutri{grid-template-columns:repeat(5,1fr)}}
+.nutri div{background:var(--surface2);border-radius:12px;padding:12px;text-align:center}
+.nutri b{display:block;font-size:22px}
+.nutri span{color:var(--muted);font-size:14px;font-weight:700}
+.note{color:#4d4033}
+ol.steps{list-style:none;margin:0;padding:0;counter-reset:step}
+ol.steps li{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:16px 16px 14px 68px;position:relative;margin:12px 0;box-shadow:var(--shadow)}
+ol.steps li::before{counter-increment:step;content:counter(step);position:absolute;left:16px;top:16px;
+  width:38px;height:38px;border-radius:50%;background:var(--accent);color:#fff;font-weight:800;
+  display:flex;align-items:center;justify-content:center;font-size:19px}
+ol.steps h4{margin:2px 0 6px;font-size:19px}
+ol.steps p{margin:0 0 10px}
+.step-meta{display:flex;gap:6px;flex-wrap:wrap}
+.step-meta .badge.fire{background:var(--red-soft);color:var(--red)}
+.step-meta .badge.clock{background:var(--amber-soft);color:var(--amber)}
+.look{margin-top:10px;background:var(--accent-soft);border-radius:10px;padding:10px 12px}
+.callout{border-radius:var(--radius);padding:16px 18px;margin:12px 0}
+.callout.fail{background:var(--red-soft);border:1px solid #f2c4bd}
+.callout.keep{background:var(--accent-soft);border:1px solid #bfe0cc}
+.callout h4{margin:0 0 8px;font-size:18px}
+.callout ul{margin:0;padding-left:22px}
+.callout p{margin:0}
+.video-box{background:#2b2118;color:#fff;border-radius:var(--radius);padding:20px;margin:14px 0}
+.video-box h4{margin:0 0 6px;font-size:19px}
+.video-box p{margin:0 0 14px;color:#e8dcc8}
+.video-box .btn{background:var(--orange);border-color:var(--orange)}
+.meal-day{display:flex;gap:14px;align-items:center;background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;margin:12px 0}
+.meal-date{min-width:76px;text-align:center;background:var(--accent-soft);border-radius:12px;padding:10px 6px}
+.meal-date b{display:block;font-size:20px;color:var(--accent-dark)}
+.meal-date span{font-size:14px;color:var(--muted);font-weight:700}
+.meal-main{flex:1;min-width:0}
+.meal-main h3{margin:0 0 2px;font-size:20px}
+.meal-main p{margin:0;color:var(--muted);font-size:15px}
+.form-grid{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:720px){.form-grid{grid-template-columns:1fr 1fr}.form-grid .full{grid-column:1/-1}}
+.form-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.pantry-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:16px;margin:12px 0}
+.pantry-item h3{margin:0 0 4px;font-size:20px}
+.pantry-meta{color:#4d4033;margin:2px 0}
+.dday{display:inline-block;padding:4px 12px;border-radius:999px;font-weight:800;font-size:15px}
+.dday.ok{background:var(--accent-soft);color:var(--accent-dark)}
+.dday.soon{background:var(--amber-soft);color:var(--amber)}
+.dday.over{background:var(--red-soft);color:var(--red)}
+.dday.none{background:#eef1f4;color:#37424e}
+footer{color:var(--muted);font-size:14px;text-align:center;padding:24px 8px 8px}
+.about h3{margin:18px 0 6px;font-size:19px}
+.about h3:first-child{margin-top:0}
+.about p,.about li{color:#4d4033}
+.about ul{margin:6px 0;padding-left:22px}
+[hidden]{display:none!important}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+<style id="pgx-css">
+.pgx-root,.pgx{font-size:13px;color:var(--ink,var(--pgx-ink,#191919))}
+.pgx{min-width:0;max-width:100%;overflow-x:clip}
+.pgx{--pgx-line:var(--line,#e4e4e6);--pgx-ink:var(--ink,#191919);--pgx-sub:var(--sub,var(--ink2,#8a8a8e));--pgx-acc:var(--accent,var(--blue,#3182f6));--pgx-bg:var(--card,var(--bg2,#fff));--pgx-sunk:var(--sunk,var(--chip,var(--line2,#f5f6f8)))}
+.pgx-bar{display:flex;align-items:center;justify-content:center;gap:4px;height:30px;margin:3px 0 5px;font-size:11px;line-height:1;white-space:nowrap}
+.pgx-bar button{display:inline-flex;align-items:center;justify-content:center;height:25px;min-width:25px;padding:0 7px;border:1px solid var(--pgx-line);border-radius:7px;background:var(--pgx-bg);color:var(--pgx-ink);font-size:11px;font-weight:600;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pgx-bar button:active{transform:scale(.96)}
+.pgx-bar button[disabled]{opacity:.3}
+.pgx-bar .pgx-idx{color:var(--pgx-acc);border-color:transparent;background:transparent;padding:0 3px;font-weight:800;letter-spacing:.01em;font-variant-numeric:tabular-nums}
+.pgx-bar .pgx-tog{color:var(--pgx-sub);background:transparent;font-weight:600}
+.pgx-ihead{display:flex;align-items:baseline;gap:7px;font-size:12px;font-weight:800;padding:2px 2px 5px;color:var(--pgx-ink)}
+.pgx-ihead span{font-weight:500;font-size:10.5px;color:var(--pgx-sub)}
+.pgx-grp{font-size:10.5px;font-weight:800;letter-spacing:.05em;color:var(--pgx-acc);padding:9px 2px 3px;border-top:1px solid var(--pgx-line);margin-top:5px}
+.pgx-grp:first-child{border-top:0;margin-top:0;padding-top:2px}
+.pgx-row{display:flex;align-items:center;gap:7px;width:100%;text-align:left;padding:8px 6px;border:0;border-bottom:1px solid var(--pgx-line);background:transparent;color:var(--pgx-ink);font:inherit;font-size:12.5px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pgx-row:active{background:var(--pgx-sunk)}
+.pgx-row.on{background:var(--pgx-sunk)}
+.pgx-no{flex:none;min-width:20px;font-size:10px;font-variant-numeric:tabular-nums;color:var(--pgx-sub);font-weight:700;text-align:right}
+.pgx-t{flex:1;min-width:0;font-weight:600;line-height:1.32;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pgx-s{flex:none;font-size:10px;color:var(--pgx-sub);font-weight:600;max-width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pgx-ar{flex:none;color:var(--pgx-sub);font-size:12px}
+.pgx-empty{padding:26px 12px;text-align:center;color:var(--pgx-sub);font-size:12.5px}
+@media(min-width:600px){.pgx-rows{display:grid;grid-template-columns:1fr 1fr;column-gap:16px}.pgx-grp{grid-column:1/-1}}
+</style>
+<script>
+/*PGX1 — 목차 + 한 장씩 보기 공통 부품: 화면마다 "목차(index) → 한 장(card) / 전체 보기(all)" */
+var PGX=(function(){
+  "use strict";
+  var SPECS={},HOSTS={},ST={};
+  function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+  function state(k){ if(!ST[k]) ST[k]={i:0,mode:"index"}; return ST[k]; }
+  function cnt(k){ var s=SPECS[k]; return s?Math.max(0,s.count|0):0; }
+
+  function bar(k){
+    var s=state(k),n=cnt(k),atEnd=s.i>=n-1,atStart=s.i<=0;
+    return '<div class="pgx-bar">'
+      +'<button data-pgx="prev" title="이전 장" aria-label="이전"'+(atStart?' disabled':'')+'>◀ 이전</button>'
+      +'<button class="pgx-idx" data-pgx="index" title="목차 보기" aria-label="목차">'+Math.min(s.i+1,n)+' / '+n+'</button>'
+      +'<button data-pgx="next" title="다음 장" aria-label="다음"'+(atEnd?' disabled':'')+'>다음 ▶</button>'
+      +'<button class="pgx-tog" data-pgx="index" title="목차">📋 목차</button>'
+      +'<button class="pgx-tog" data-pgx="all">'+(s.mode==="all"?"한 장씩":"전체 보기")+'</button>'
+      +'</div>';
+  }
+  function indexHTML(k){
+    var sp=SPECS[k],s=state(k),n=cnt(k),out=[],last=null,i,g;
+    out.push('<div class="pgx-ihead">'+(sp.indexTitle||("전체 "+n+(sp.unit||"장")))+'<span>누르면 한 장씩 볼 수 있어요</span></div><div class="pgx-rows">');
+    for(i=0;i<n;i++){
+      g=sp.group?sp.group(i):null;
+      if(g&&g!==last){ out.push('<div class="pgx-grp">'+esc(g)+'</div>'); last=g; }
+      out.push('<button class="pgx-row'+(s.opened===i?" on":"")+'" data-pgx="open" data-i="'+i+'">'
+        +'<span class="pgx-no">'+(i+1)+'</span>'
+        +'<span class="pgx-t">'+(sp.title?sp.title(i):("항목 "+(i+1)))+'</span>'
+        +((sp.sub&&sp.sub(i))?'<span class="pgx-s">'+sp.sub(i)+'</span>':'')
+        +'<span class="pgx-ar">›</span></button>');
+    }
+    out.push('</div>');
+    return out.join('');
+  }
+  function allHTML(k){
+    var sp=SPECS[k],n=cnt(k),out=[],i;
+    if(sp.all) return sp.all();
+    for(i=0;i<n;i++) out.push(sp.item(i));
+    return out.join("");
+  }
+  function render(k){
+    var sp=SPECS[k],host=HOSTS[k],s=state(k),n=cnt(k);
+    if(!sp||!host) return;
+    if(n<=0){ host.innerHTML='<div class="pgx"><div class="pgx-empty">'+(sp.empty||"항목이 없습니다")+'</div></div>'; if(sp.after){try{sp.after(host);}catch(e){}} return; }
+    if(s.i>n-1) s.i=n-1; if(s.i<0) s.i=0;
+    if(s.mode==="index") host.innerHTML='<div class="pgx pgx-index">'+indexHTML(k)+'</div>';
+    else if(s.mode==="all") host.innerHTML='<div class="pgx">'+bar(k)+'<div class="pgx-body pgx-allbody">'+allHTML(k)+'</div></div>';
+    else host.innerHTML='<div class="pgx">'+bar(k)+'<div class="pgx-body" data-pgx-swipe>'+sp.item(s.i)+'</div>'+bar(k)+'</div>';
+    host.setAttribute("data-pgx-host",k);
+    if(sp.after){ try{ sp.after(host); }catch(e){ if(window.console) console.warn("pgx after:",e&&e.message); } }
+  }
+  function toTop(k){
+    var host=HOSTS[k]; if(!host) return;
+    try{
+      var r=host.getBoundingClientRect();
+      if(r.top<0||r.top>window.innerHeight*0.5) window.scrollBy(0,r.top-6);
+    }catch(e){}
+  }
+  function go(k,d){ var s=state(k); if(s.mode!=="card") s.mode="card"; s.opened=s.i; s.i=Math.max(0,Math.min(cnt(k)-1,s.i+d)); SPECS[k].onNav&&SPECS[k].onNav(s.i); render(k); toTop(k); }
+  function open(k,i){ var s=state(k); s.mode="card"; s.i=i; s.opened=i; SPECS[k].onNav&&SPECS[k].onNav(i); render(k); toTop(k); }
+  function mode(k,m){ var s=state(k); s.mode=m; SPECS[k].onChange&&SPECS[k].onChange(m); render(k); toTop(k); }
+
+  document.addEventListener("click",function(e){
+    var el=e.target.closest?e.target.closest("[data-pgx]"):null; if(!el) return;
+    var host=el.closest("[data-pgx-host]"); if(!host) return;
+    var k=host.getAttribute("data-pgx-host"), a=el.getAttribute("data-pgx");
+    if(a==="prev"){ go(k,-1); e.preventDefault(); }
+    else if(a==="next"){ go(k,1); e.preventDefault(); }
+    else if(a==="index"){ mode(k,"index"); e.preventDefault(); }
+    else if(a==="all"){ mode(k,state(k).mode==="all"?"card":"all"); e.preventDefault(); }
+    else if(a==="open"){ var ii=parseInt(el.getAttribute("data-i"),10)||0; if(SPECS[k].onOpen){ state(k).opened=ii; SPECS[k].onOpen(ii); render(k); } else open(k,ii); e.preventDefault(); }
+  },false);
+  document.addEventListener("keydown",function(e){
+    if(e.key!=="ArrowLeft"&&e.key!=="ArrowRight") return;
+    var k=null,i; for(i in ST){ if(ST[i].mode==="card"){ k=i; break; } }
+    if(!k) return; go(k,e.key==="ArrowLeft"?-1:1); e.preventDefault();
+  },false);
+  (function(){
+    var sx=0,sy=0,st=0,tgt=null;
+    document.addEventListener("touchstart",function(e){
+      if(!e.touches||e.touches.length!==1) return;
+      tgt=e.target.closest?e.target.closest("[data-pgx-swipe]"):null; if(!tgt) return;
+      sx=e.touches[0].clientX; sy=e.touches[0].clientY; st=Date.now();
+    },{passive:true});
+    document.addEventListener("touchend",function(e){
+      if(!tgt||!e.changedTouches||!e.changedTouches.length) return;
+      var dx=e.changedTouches[0].clientX-sx, dy=e.changedTouches[0].clientY-sy, dt=Date.now()-st;
+      var host=tgt.closest("[data-pgx-host]");
+      if(dt<800&&Math.abs(dx)>56&&Math.abs(dx)>Math.abs(dy)*1.6&&host){
+        go(host.getAttribute("data-pgx-host"),dx<0?1:-1);
+      }
+      tgt=null;
+    },{passive:true});
+  })();
+
+  return {
+    mount:function(host,key,spec){
+      var el=(typeof host==="string")?document.querySelector(host):host;
+      if(!el) return null;
+      HOSTS[key]=el; SPECS[key]=spec||{count:0};
+      var s=state(key);
+      if(spec.reset){ s.i=0; s.mode=spec.mode||"index"; s.opened=null; }
+      else if(spec.mode&&!s._init){ s.mode=spec.mode; }
+      s._init=1;
+      if(s.i>Math.max(0,(spec.count|0)-1)) s.i=Math.max(0,(spec.count|0)-1);
+      render(key);
+      return el;
+    },
+    state:function(k){ return state(k); },
+    go:go, open:open, mode:function(k,m){ mode(k,m); }, refresh:function(k){ render(k); },
+    esc:esc
+  };
+})();
+</script>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <h1 class="logo"><span class="leaf" aria-hidden="true">❦</span> 요리백과</h1>
+    <p class="tagline">완전 초보를 위한 집밥 50가지 · 불 세기와 시간, 눈으로 확인하는 법까지</p>
+    <nav class="tabs" aria-label="주요 메뉴">
+      <button type="button" data-nav="list" aria-selected="true">레시피</button>
+      <button type="button" data-nav="meal" aria-selected="false">1주일 저녁 식단</button>
+      <button type="button" data-nav="pantry" aria-selected="false">재료 보관</button>
+      <button type="button" data-nav="about" aria-selected="false">개인정보·안내</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- 레시피 목록 -->
+  <section id="view-list" aria-label="레시피 목록">
+    <div class="hero">
+      <h2>오늘은 뭘 해 먹을까요?</h2>
+      <p>요리를 처음 해도 괜찮아요. 쉬운 말로, 한 단계씩 적어 뒀어요. 재료 이름으로 검색해도 돼요. (예: 김치, 계란, 두부)</p>
+    </div>
+    <div class="panel">
+      <div class="filters">
+        <div>
+          <label class="field" for="search">검색</label>
+          <input type="search" id="search" placeholder="음식 이름이나 재료로 찾기" autocomplete="off">
+        </div>
+        <div>
+          <label class="field" for="difficulty">난이도</label>
+          <select id="difficulty">
+            <option value="">전체</option>
+            <option value="아주 쉬움">아주 쉬움</option>
+            <option value="쉬움">쉬움</option>
+            <option value="보통">보통</option>
+          </select>
+        </div>
+        <div>
+          <label class="field" for="maxtime">걸리는 시간</label>
+          <select id="maxtime">
+            <option value="">전체</option>
+            <option value="15">15분 이내</option>
+            <option value="20">20분 이내</option>
+            <option value="30">30분 이내</option>
+          </select>
+        </div>
+      </div>
+      <div class="chips" id="categories" role="group" aria-label="종류 고르기"></div>
+      <div class="row-between">
+        <p class="count" id="count" role="status"></p>
+        <span style="display:flex;gap:6px;flex-wrap:wrap">
+          <button type="button" class="toggle-fav" id="view-all" aria-pressed="false">전체 보기</button>
+          <button type="button" class="toggle-fav" id="fav-only" aria-pressed="false">★ 즐겨찾기만 보기</button>
+        </span>
+      </div>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="no-result" hidden>
+      <p><strong>찾는 레시피가 없어요.</strong></p>
+      <p>검색어를 짧게 바꾸거나, 종류를 ‘전체’로 돌려 보세요.</p>
+    </div>
+  </section>
+
+  <!-- 상세 -->
+  <section id="view-detail" aria-label="레시피 자세히 보기" hidden>
+    <p style="margin:18px 0 0"><button type="button" class="btn secondary" id="back-btn">← 목록으로 돌아가기</button></p>
+    <div id="detail"></div>
+  </section>
+
+  <!-- 1주일 식단 -->
+  <section id="view-meal" aria-label="1주일 저녁 식단" hidden>
+    <div class="hero">
+      <h2>1주일 저녁 식단</h2>
+      <p>2026년 12월 7일(월)부터 13일(일)까지, 저녁 메뉴 7가지예요. ‘자세히 보기’를 누르면 만드는 법으로 바로 가요.</p>
+    </div>
+    <div id="meal-list"></div>
+  </section>
+
+  <!-- 재료 보관 -->
+  <section id="view-pantry" aria-label="재료 보관과 소비기한 관리" hidden>
+    <div class="hero">
+      <h2>재료 보관 · 소비기한</h2>
+      <p>사 둔 재료를 적어 두면, 소비기한이 며칠 남았는지 알려 줘요. 적은 내용은 이 기기에만 저장돼요.</p>
+    </div>
+    <form class="panel" id="pantry-form">
+      <h3 style="margin-top:0" id="pantry-form-title">재료 추가하기</h3>
+      <input type="hidden" id="p-id">
+      <div class="form-grid">
+        <div>
+          <label class="field" for="p-name">재료 이름 *</label>
+          <input type="text" id="p-name" placeholder="예: 두부" required maxlength="60">
+        </div>
+        <div>
+          <label class="field" for="p-qty">수량</label>
+          <input type="text" id="p-qty" placeholder="예: 1모, 2개, 반 봉지" maxlength="60">
+        </div>
+        <div>
+          <label class="field" for="p-storage">보관하는 곳</label>
+          <select id="p-storage">
+            <option value="냉장">냉장</option>
+            <option value="냉동">냉동</option>
+            <option value="실온">실온</option>
+          </select>
+        </div>
+        <div>
+          <label class="field" for="p-expiry">소비기한</label>
+          <input type="date" id="p-expiry">
+        </div>
+        <div class="full">
+          <label class="field" for="p-memo">보관 메모 (보관 팁)</label>
+          <textarea id="p-memo" placeholder="예: 물에 담가 냉장, 하루에 한 번 물 갈기" maxlength="300"></textarea>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn grow" id="p-submit">추가하기</button>
+        <button type="button" class="btn secondary" id="p-cancel" hidden>수정 취소</button>
+      </div>
+      <p class="note" style="margin-bottom:0">쉬운 보관 기준: 두부·우유·고기·생선은 냉장해서 빨리 먹고, 오래 둘 고기와 떡·밥은 1회분씩 나눠 냉동하면 좋아요. 감자·양파는 서늘하고 어두운 곳에 실온 보관하세요.</p>
+    </form>
+    <p class="count" id="pantry-count" role="status"></p>
+    <div id="pantry-list"></div>
+    <div class="empty" id="pantry-empty" hidden>
+      <p><strong>아직 적어 둔 재료가 없어요.</strong></p>
+      <p>장 보고 온 재료를 위 칸에 하나씩 추가해 보세요.</p>
+    </div>
+  </section>
+
+  <!-- 개인정보·저작권 안내 -->
+  <!-- TODO(공개 개인정보처리방침 URL): 아직 공개 URL이 없어 링크를 넣지 않았다.
+       URL이 확정되면 바로 아래 #view-about 섹션 안, "공개 개인정보처리방침" 문단에
+       실제 링크(<a href="실제 URL">)를 추가할 것. 가짜/예시 URL 금지.
+       generate_html.py가 유튜브 외 외부 URL을 검사하므로, 링크 추가 시 그 검사도 함께 갱신할 것. -->
+  <section id="view-about" aria-label="개인정보와 저작권 안내" hidden>
+    <div class="hero">
+      <h2>개인정보·저작권 안내</h2>
+      <p>요리백과가 어떤 정보를 다루는지, 영상과 영양 정보는 어떻게 봐야 하는지 정리했어요.</p>
+    </div>
+    <div class="panel about">
+      <h3>개인정보를 수집·전송하지 않아요</h3>
+      <ul>
+        <li>로그인·회원가입이 없고, 광고나 이용 분석(애널리틱스) 도구도 들어 있지 않아요.</li>
+        <li>앱이 개인정보를 수집하거나 서버로 전송하지 않아요. 레시피는 앱 안에 들어 있어 인터넷 없이 볼 수 있어요.</li>
+        <li>즐겨찾기와 재료 보관 목록은 이 기기 안(앱 저장 공간)에만 저장돼요. 앱을 삭제하거나 앱 데이터를 지우면 함께 사라져요.</li>
+      </ul>
+      <h3>영상은 외부 링크예요</h3>
+      <ul>
+        <li>앱 안에 영상 파일이 들어 있지 않아요. ‘유튜브 영상 열기’를 누르면 외부 유튜브로 이동해요.</li>
+        <li>이동한 뒤에는 유튜브 등 해당 서비스의 정책이 적용돼요.</li>
+        <li>영상과 그 밖의 외부 콘텐츠에 대한 권리는 각 권리자에게 있어요. 레시피 화면에 영상 제목과 채널을 함께 적어 뒀어요.</li>
+      </ul>
+      <h3>영양·소비기한은 참고값이에요</h3>
+      <ul>
+        <li>영양 정보는 재료의 양과 조리법에 따라 달라지는 대략적인 참고값이에요. 의료·영양 상담을 대신하지 않아요.</li>
+        <li>알레르기나 질환이 있으면 재료와 양을 먼저 확인하고, 필요하면 전문가와 상담하세요.</li>
+        <li>재료 보관·소비기한 안내도 일반적인 기준이에요. 실제 제품 표시와 재료 상태를 먼저 확인하세요.</li>
+      </ul>
+      <h3>공개 개인정보처리방침</h3>
+      <p>공개 개인정보처리방침 주소가 정해지면 이 화면에 링크를 추가할 예정이에요. 그전까지는 위 내용이 앱 안에서의 안내예요.</p>
+    </div>
+  </section>
+
+  <footer>
+    <p>요리백과 1.0.1 · 레시피는 앱 안에 들어 있어 인터넷 없이 볼 수 있어요.<br>
+    영상은 외부 유튜브 링크예요. 누르면 유튜브로 이동해요.<br>
+    로그인·광고·분석이 없고, 즐겨찾기와 재료 목록은 이 기기에만 저장돼요.<br>
+    자세한 내용은 위 ‘개인정보·안내’ 탭에서 볼 수 있어요.</p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+const RECIPES = [{"slug":"tuna-kimchi-jjigae","title":"참치 김치찌개","category":"찌개·국","difficulty":"아주 쉬움","minutes":20,"servings":2,"oneline":"고기를 썰 필요 없어요. 참치캔 하나랑 신김치만 있으면 되는, 실패가 거의 없는 찌개예요.","tools":["냄비 1개","국자","가위 (김치 자를 때)"],"ingredients":[{"name":"신김치","amount":"2컵 (밥그릇으로 듬뿍 1그릇, 약 200g)","note":"너무 신 김치가 더 맛있어요. 가위로 냄비 위에서 바로 잘라도 돼요"},{"name":"참치캔","amount":"1캔 (100~150g)","note":"기름까지 같이 넣어야 맛이 나요. 버리지 마세요"},{"name":"두부","amount":"반 모 (150g)","note":"없어도 돼요. 넣으면 더 든든해요"},{"name":"대파","amount":"반 대","note":"없으면 생략 가능"},{"name":"물","amount":"2컵 반 (500ml, 머그컵 2컵 반)","note":""},{"name":"고춧가루","amount":"1큰술","note":"밥숟가락 가득 1번. 맵게 싫으면 반만"},{"name":"다진 마늘","amount":"반 큰술","note":"냉동 다진 마늘 써도 똑같아요"},{"name":"설탕","amount":"반 작은술","note":"티스푼 반. 김치가 너무 실 때만 넣어요"}],"nutrition":{"kcal":280,"protein":18,"carb":14,"fat":17,"sodium":1450,"note":"1인분 기준 대략적인 값이에요. 참치와 두부 덕분에 단백질이 든든하고, 김치 때문에 짠 편이라 국물은 조금만 드세요."},"steps":[{"title":"김치를 냄비에 넣어요","body":"냄비에 김치 2컵과 참치캔 기름을 먼저 넣어요. 참치 살은 아직 넣지 마세요, 나중에 넣어야 부서지지 않아요.","fire":"불 끈 상태","time":"1분","look":"김치가 냄비 바닥에 깔리면 돼요"},{"title":"김치를 볶아요","body":"불을 켜고 김치를 3분간 뒤적이며 볶아요. 이 과정을 해야 신맛이 부드러워져요.","fire":"중간 불","time":"3분","look":"김치 색이 조금 진해지고 김이 나면 돼요"},{"title":"물을 붓고 끓여요","body":"물 500ml, 고춧가루 1큰술, 다진 마늘 반 큰술을 넣어요. 뚜껑은 열어도 되고 닫아도 돼요.","fire":"센 불","time":"5분","look":"국물이 보글보글 크게 끓어오르면 다음 단계로 가요"},{"title":"참치와 두부를 넣어요","body":"참치 살과 한입 크기로 자른 두부, 송송 썬 대파를 넣어요. 참치는 젓지 말고 국자를 살살 밀듯이만 움직여요.","fire":"중간 불","time":"7분","look":"두부가 국물 색을 먹어 노르스름해지면 다 된 거예요"},{"title":"맛을 보고 마쳐요","body":"국물 한 숟가락을 맛봐요. 너무 시면 설탕 반 작은술, 싱거우면 소금 한 꼬집씩만 더해요.","fire":"불 끄기","time":"1분","look":"밥이랑 같이 먹고 싶은 맛이면 완성"}],"failPoints":["참치를 처음부터 넣고 세게 저으면 다 부서져요. 꼭 마지막에 넣고 살살 다뤄주세요.","김치를 안 볶고 바로 물을 부으면 신맛이 날카로워요. 3분 볶는 걸 건너뛰지 마세요.","물을 너무 많이 넣으면 밍밍해요. 처음엔 적게 넣고, 모자라면 나중에 더하는 게 안전해요."],"keepTip":"냉장고에 넣으면 2~3일은 괜찮아요. 다시 데울 땐 센 불로 한 번 팔팔 끓여서 드세요.","videoUrl":"https://www.youtube.com/watch?v=DnQ09ZZCjCs","videoTitle":"백종원 김치찌개 — 요리비책 원본 레시피","videoChannel":"백종원 PAIK JONG WON"},{"slug":"doenjang-jjigae","title":"된장찌개","category":"찌개·국","difficulty":"아주 쉬움","minutes":20,"servings":2,"oneline":"냉장고에 있는 채소 아무거나 넣어도 되는 찌개예요. 된장만 잘 풀면 반은 성공이에요.","tools":["냄비 1개","국자","도마와 칼"],"ingredients":[{"name":"된장","amount":"2큰술 듬뿍","note":"밥숟가락으로 산처럼 쌓이게 2번"},{"name":"감자","amount":"1개","note":"한입 크기로 썰어요. 너무 작으면 다 풀어져요"},{"name":"애호박","amount":"1/3개","note":"없으면 양파만 더 넣어도 돼요"},{"name":"양파","amount":"반 개","note":""},{"name":"두부","amount":"반 모 (150g)","note":""},{"name":"물","amount":"2컵 반 (500ml)","note":"쌀뜨물이 있으면 더 구수해요. 없어도 괜찮아요"},{"name":"다진 마늘","amount":"반 큰술","note":""},{"name":"고춧가루","amount":"반 큰술","note":"칼칼하게 먹고 싶을 때만. 빼도 맛있어요"}],"nutrition":{"kcal":210,"protein":11,"carb":22,"fat":9,"sodium":1280,"note":"1인분 기준 대략적인 값이에요. 채소와 두부가 많아 가볍고, 된장 때문에 나트륨은 있는 편이에요."},"steps":[{"title":"채소를 썰어요","body":"감자, 애호박, 양파를 한입 크기(엄지손톱 2개 정도)로 썰어요. 두부는 나중에 썰어도 돼요.","fire":"불 끈 상태","time":"5분","look":"크기가 비슷비슷하면 골고루 익어요"},{"title":"물에 된장을 풀어요","body":"냄비에 물 500ml를 붓고 된장 2큰술을 체에 걸러 풀거나, 숟가락으로 냄비 벽에 문질러 풀어요. 덩어리가 없어야 해요.","fire":"불 끈 상태","time":"2분","look":"물 색이 탁한 갈색으로 골고루 변하면 돼요"},{"title":"감자부터 끓여요","body":"감자와 양파를 먼저 넣고 끓여요. 감자가 제일 늦게 익어서 먼저 넣는 거예요.","fire":"센 불 → 중간 불","time":"7분","look":"감자를 젓가락으로 찔러 쑥 들어가면 다음 단계"},{"title":"나머지를 넣어요","body":"애호박, 두부, 다진 마늘, 고춧가루를 넣어요.","fire":"중간 불","time":"5분","look":"애호박 색이 선명한 초록에서 살짝 어두워지면 다 익은 거예요"},{"title":"맛을 봐요","body":"싱거우면 된장 반 큰술, 짜면 물을 반 컵 더 넣어요. 한 번에 많이 넣지 말고 조금씩요.","fire":"불 끄기","time":"1분","look":"구수하고 간이 맞으면 완성"}],"failPoints":["된장 덩어리를 그냥 넣으면 한쪽만 짜고 한쪽은 싱거워요. 꼭 풀어서 넣으세요.","처음부터 끝까지 센 불로만 끓이면 국물이 다 졸아 짜져요. 끓어오르면 중간 불로 줄이세요.","두부를 처음부터 넣으면 다 부서져요. 두부는 늘 마지막 쪽에 넣으세요."],"keepTip":"냉장 보관 2~3일. 데울수록 채소가 물러지니 먹을 만큼만 덜어 데우세요.","videoUrl":"https://www.youtube.com/watch?v=q7jPrVsTvSo","videoTitle":"류수영 평생 된장찌개 (편스토랑)","videoChannel":"KBS Entertain"},{"slug":"kimchi-bokkeumbap","title":"김치볶음밥","category":"밥","difficulty":"아주 쉬움","minutes":15,"servings":1,"oneline":"찬밥 처리 1등 메뉴예요. 팬 하나로 끝나고 설거지도 적어요.","tools":["프라이팬 1개","주걱","가위"],"ingredients":[{"name":"밥","amount":"1공기 (200g)","note":"찬밥이 더 잘 볶아져요. 즉석밥은 데우지 말고 바로 쓰세요"},{"name":"신김치","amount":"반 컵 (잘게 자른 것)","note":"가위로 잘게 자르면 도마가 안 더러워져요"},{"name":"스팸 또는 참치","amount":"스팸 1/3캔 또는 참치 반 캔","note":"없으면 생략 가능. 계란만 얹어도 맛있어요"},{"name":"계란","amount":"1개","note":"위에 얹는 프라이용"},{"name":"식용유","amount":"2큰술","note":""},{"name":"간장","amount":"1큰술","note":"팬 가장자리에 둘러 넣으면 향이 좋아요"},{"name":"설탕","amount":"반 작은술","note":"김치 신맛을 잡아줘요"},{"name":"참기름","amount":"1작은술","note":"맨 마지막, 불 끄고 넣어요"}],"nutrition":{"kcal":620,"protein":18,"carb":78,"fat":26,"sodium":1320,"note":"1인분 기준 대략적인 값이에요. 밥 요리라 든든한 대신 열량이 있는 편이에요. 스팸 대신 참치를 쓰면 기름이 줄어요."},"steps":[{"title":"김치와 스팸을 볶아요","body":"팬에 기름 2큰술을 두르고 잘게 자른 김치와 스팸을 넣어요. 김치 국물 2큰술도 같이 넣으면 색이 예뻐요.","fire":"중간 불","time":"3분","look":"김치 숨이 죽고 팬에서 지글지글 소리가 나면 돼요"},{"title":"밥을 넣고 펴요","body":"밥을 넣고 주걱으로 덩어리를 눌러 풀어요. 세게 휘젓지 말고, 펴고 뒤집기를 반복하세요.","fire":"중간 불","time":"3분","look":"밥알 하나하나에 붉은 색이 돌면 돼요"},{"title":"간을 해요","body":"팬 가장자리 빈 곳에 간장 1큰술을 부어 살짝 끓인 뒤 전체를 섞어요. 설탕 반 작은술도 이때 넣어요.","fire":"중간 불","time":"2분","look":"간장이 지글 끓는 소리가 나면 바로 섞어요. 오래 두면 타요"},{"title":"마무리해요","body":"불을 끄고 참기름 1작은술을 둘러 섞어요. 다른 팬이나 같은 팬 한쪽에서 계란프라이를 만들어 얹어요.","fire":"불 끄기","time":"2분","look":"참기름 냄새가 고소하게 나면 완성"}],"failPoints":["갓 지은 뜨거운 밥을 쓰면 질척해져요. 찬밥이나 즉석밥을 그대로 쓰세요.","김치를 덜 볶고 밥을 넣으면 신맛만 강해요. 김치부터 충분히 볶으세요.","참기름을 처음부터 넣으면 향이 다 날아가요. 꼭 불 끄고 마지막에요."],"keepTip":"볶음밥은 남은 걸 냉동하면 좋아요. 1인분씩 랩에 싸서 냉동하면 2주 보관되고, 전자레인지 3분이면 다시 먹을 수 있어요.","videoUrl":"https://www.youtube.com/watch?v=ICeEHwFIsEg","videoTitle":"김치볶음밥 황금레시피 — 식당 맛 내는 비결","videoChannel":"The Next You Global"},{"slug":"jeyuk-bokkeum","title":"제육볶음","category":"볶음","difficulty":"쉬움","minutes":25,"servings":2,"oneline":"밥도둑 대표 메뉴예요. 양념을 먼저 섞어두는 것만 기억하면 어렵지 않아요.","tools":["프라이팬 1개 (큰 것)","볼 1개 (양념 섞기)","집게 또는 주걱"],"ingredients":[{"name":"돼지고기 앞다리살","amount":"300g (불고기용 얇은 것)","note":"마트에서 '제육용'이나 '불고기용'으로 사면 썰 필요가 없어요"},{"name":"양파","amount":"1개","note":"굵게 채 썰어요. 가늘면 다 숨이 죽어요"},{"name":"대파","amount":"1대","note":"길게 어슷 썰어요"},{"name":"고추장","amount":"2큰술","note":""},{"name":"고춧가루","amount":"1큰술","note":""},{"name":"간장","amount":"2큰술","note":""},{"name":"설탕","amount":"1큰술","note":""},{"name":"다진 마늘","amount":"1큰술","note":""}],"nutrition":{"kcal":480,"protein":32,"carb":20,"fat":30,"sodium":980,"note":"1인분 기준 대략적인 값이에요. 단백질이 풍부한 대신 양념에 당과 나트륨이 있어요. 쌈 채소랑 같이 먹으면 균형이 좋아요."},"steps":[{"title":"양념을 섞어요","body":"볼에 고추장 2, 고춧가루 1, 간장 2, 설탕 1, 다진 마늘 1큰술을 넣고 숟가락으로 잘 섞어요. (숫자는 큰술 기준)","fire":"불 끈 상태","time":"2분","look":"덩어리 없이 한 가지 색이 되면 돼요"},{"title":"고기에 양념을 무쳐요","body":"고기를 볼에 넣고 손이나 집게로 양념이 골고루 묻게 뒤집어요. 바로 볶아도 되고, 10분 두면 더 맛있어요.","fire":"불 끈 상태","time":"3분","look":"고기 전체가 붉게 물들면 돼요"},{"title":"고기를 볶아요","body":"팬을 먼저 달군 뒤 고기를 펼쳐 넣어요. 처음 1분은 건드리지 마세요. 그래야 물이 덜 나와요.","fire":"센 불","time":"5분","look":"고기 색이 분홍에서 갈색으로 다 변하면 돼요"},{"title":"채소를 넣어요","body":"양파와 대파를 넣고 함께 볶아요.","fire":"센 불","time":"4분","look":"양파가 투명해지기 시작하면 다 된 거예요. 너무 오래 볶으면 물이 흥건해져요"}],"failPoints":["고기를 팬에 넣자마자 계속 뒤적이면 물이 나와 삶은 고기처럼 돼요. 처음 1분은 기다리세요.","양념한 고기는 잘 타요. 센 불이되, 타는 냄새가 나면 바로 중간 불로 줄이고 한 번 뒤집으세요.","채소를 처음부터 넣으면 물이 많이 나와 싱거워져요. 고기가 거의 익은 뒤에 넣으세요."],"keepTip":"양념에 재운 생고기는 냉동하면 2주 보관돼요. 먹기 전날 냉장실로 옮겨 녹이면 바로 볶을 수 있어요.","videoUrl":"https://www.youtube.com/watch?v=xgYAgpqQNSg","videoTitle":"정호영 제육볶음 — 2억 매출 비법 양념","videoChannel":"정호영의 요리 오늘"},{"slug":"gyeran-jjim","title":"계란찜","category":"찜","difficulty":"아주 쉬움","minutes":15,"servings":2,"oneline":"매운 음식을 먹을 때 옆에 두면 최고예요. 전자레인지로도 만들 수 있게 같이 적었어요.","tools":["뚝배기 또는 전자레인지용 그릇","볼","숟가락"],"ingredients":[{"name":"계란","amount":"4개","note":""},{"name":"물","amount":"반 컵 (100ml)","note":"계란 양의 절반 정도가 부드러운 비율이에요"},{"name":"소금","amount":"반 작은술","note":"새우젓이 있으면 소금 대신 1큰술 넣으면 더 맛있어요"},{"name":"대파","amount":"조금 (2큰술 분량)","note":"없으면 생략 가능"},{"name":"참기름","amount":"반 작은술","note":"마지막에 향만 내는 용도"}],"nutrition":{"kcal":160,"protein":12,"carb":2,"fat":11,"sodium":420,"note":"1인분 기준 대략적인 값이에요. 열량은 낮고 단백질이 좋아서 반찬으로 부담이 없어요."},"steps":[{"title":"계란물을 만들어요","body":"볼에 계란 4개를 깨고 소금 반 작은술과 물 반 컵을 넣어 젓가락으로 골고루 풀어요. 거품은 많이 내지 마세요.","fire":"불 끈 상태","time":"2분","look":"노른자와 흰자가 섞여 한 가지 노란색이 되면 돼요"},{"title":"뚝배기에 끓여요 (전자레인지는 아래 팁)","body":"뚝배기에 계란물을 붓고 불에 올려요. 바닥이 눌지 않게 숟가락으로 바닥을 긁듯이 계속 저어요.","fire":"중간보다 약한 불","time":"5분","look":"계란이 몽글몽글 덩어리지기 시작하면 다음 단계"},{"title":"뚜껑을 덮고 기다려요","body":"대파를 넣고 뚜껑(또는 작은 그릇)을 덮은 뒤 그대로 기다려요. 전자레인지 방법: 랩을 씌워 젓가락으로 구멍 2개 내고 700W 3분, 한 번 꺼내 저은 뒤 2분 더 돌리면 같은 결과가 나와요.","fire":"가장 약한 불","time":"3분","look":"윗면까지 단단히 익고 부풀어 오르면 완성. 참기름 반 작은술을 둘러요"}],"failPoints":["센 불로 하면 바닥만 타고 속은 비려요. 처음부터 끝까지 약한 쪽 불을 쓰세요.","젓지 않고 가만두면 바닥이 눌어붙어요. 몽글해질 때까지는 계속 저어주세요.","물이 너무 많으면 질척하고, 너무 적으면 퍽퍽해요. 물은 계란 양의 절반이 기준이에요."],"keepTip":"계란찜은 식으면 맛이 떨어져요. 남은 건 냉장 1일까지만 두고, 데울 땐 전자레인지 1분만 돌리세요.","videoUrl":"https://www.youtube.com/watch?v=_H64Kz7Mgz4","videoTitle":"백종원 뚝배기 계란찜 오피셜 레시피","videoChannel":"백종원 PAIK JONG WON"},{"slug":"gyeran-mari","title":"계란말이","category":"반찬","difficulty":"보통","minutes":15,"servings":2,"oneline":"도시락 반찬의 대표예요. 마는 것만 천천히 하면 모양은 금방 늘어요. 처음엔 조금 찢어져도 맛은 똑같아요.","tools":["프라이팬 (사각이면 더 쉽고, 동그란 팬도 가능)","뒤집개","볼"],"ingredients":[{"name":"계란","amount":"4개","note":""},{"name":"당근","amount":"조금 (2큰술, 아주 잘게)","note":"크면 말 때 찢어져요. 최대한 잘게 다지세요"},{"name":"대파","amount":"조금 (2큰술, 잘게)","note":""},{"name":"소금","amount":"2꼬집","note":"손가락으로 집은 양 2번"},{"name":"식용유","amount":"1작은술","note":"키친타월에 묻혀 팬에 바르면 더 쉬워요"}],"nutrition":{"kcal":190,"protein":13,"carb":3,"fat":14,"sodium":380,"note":"1인분 기준 대략적인 값이에요."},"steps":[{"title":"계란물을 만들어요","body":"계란 4개에 소금 2꼬집, 잘게 다진 당근과 대파를 넣고 풀어요.","fire":"불 끈 상태","time":"3분","look":"채소가 골고루 섞이면 돼요"},{"title":"첫 장을 부쳐요","body":"팬에 기름을 얇게 바르고 계란물의 1/3만 부어요. 팬을 기울여 얇게 펴요.","fire":"가장 약한 불","time":"2분","look":"윗면이 완전히 마르지 않고 살짝 촉촉할 때 말아야 잘 붙어요"},{"title":"돌돌 말아요","body":"뒤집개로 끝부터 돌돌 말아요. 다 말지 말고 2/3만 만 뒤 팬 위쪽으로 밀어 올려요.","fire":"가장 약한 불","time":"2분","look":"말린 부분이 풀어지지 않으면 잘 된 거예요"},{"title":"반복해서 완성해요","body":"빈 곳에 기름을 살짝 바르고 계란물을 또 1/3 붓고, 앞의 말이와 붙게 한 뒤 다시 말아요. 한 번 더 반복하고, 한 김 식힌 뒤 썰어요.","fire":"가장 약한 불","time":"4분","look":"썰었을 때 단면에 층이 보이면 성공"}],"failPoints":["불이 세면 금방 타서 색이 거뭇해져요. 무조건 가장 약한 불이에요.","계란이 다 익은 뒤에 말면 층이 떨어져요. 윗면이 촉촉할 때 마세요.","뜨거울 때 바로 썰면 모양이 뭉개져요. 2분 식힌 뒤 썰면 단면이 깔끔해요."],"keepTip":"냉장 2일까지 괜찮아요. 도시락에 넣을 땐 완전히 식힌 뒤 넣으세요.","videoUrl":"https://www.youtube.com/watch?v=NiZ61SKeRXM","videoTitle":"계란말이 황금레시피 — 찢어지지 않게 마는 법","videoChannel":"NextYou Global"},{"slug":"kongnamul-guk","title":"콩나물국","category":"찌개·국","difficulty":"아주 쉬움","minutes":15,"servings":2,"oneline":"속이 답답할 때, 해장하고 싶을 때 제일 먼저 떠오르는 맑은 국이에요.","tools":["냄비 1개","국자"],"ingredients":[{"name":"콩나물","amount":"1봉지 (300g)","note":"뿌리를 다듬지 않아도 돼요. 물에 2번만 흔들어 씻으세요"},{"name":"물","amount":"5컵 (1L)","note":""},{"name":"다진 마늘","amount":"반 큰술","note":""},{"name":"국간장","amount":"1큰술","note":"없으면 소금으로만 간해도 돼요"},{"name":"소금","amount":"반 큰술 (맛보며 조절)","note":""},{"name":"대파","amount":"반 대","note":"없으면 생략 가능"}],"nutrition":{"kcal":55,"protein":5,"carb":7,"fat":1,"sodium":720,"note":"1인분 기준 대략적인 값이에요. 열량이 아주 낮고 시원해서 아침국으로 좋아요."},"steps":[{"title":"물을 끓여요","body":"냄비에 물 1L를 붓고 끓여요. 찬물에 콩나물을 넣지 않는 게 비린내를 줄이는 방법이에요.","fire":"센 불","time":"5분","look":"물이 팔팔 끓으면 다음 단계"},{"title":"콩나물을 넣어요","body":"씻은 콩나물, 국간장 1큰술, 다진 마늘 반 큰술을 넣어요. 뚜껑은 처음부터 끝까지 닫든지 열든지 하나로만 하세요.","fire":"센 불","time":"5분","look":"끓어오른 뒤 5분을 재면 돼요. 중간에 뚜껑을 열었다 닫았다 하면 비린내가 나요"},{"title":"간을 맞추고 마쳐요","body":"소금으로 간을 맞추고 대파를 넣어 한 번만 더 끓여요.","fire":"중간 불","time":"2분","look":"콩나물을 하나 먹어봐서 아삭하면 딱 익은 거예요"}],"failPoints":["뚜껑을 중간에 열었다 닫았다 하면 비린내가 나요. 처음에 정한 대로 끝까지 가세요.","너무 오래 끓이면 콩나물이 질겨지고 국물에서 풋내가 나요. 끓어오른 뒤 5분이면 충분해요.","간을 처음부터 세게 하면 줄일 방법이 없어요. 소금은 조금씩 넣고 맛을 보세요."],"keepTip":"국물과 콩나물을 따로 보관하면 아삭함이 오래가요. 냉장 2일까지 두세요.","videoUrl":"https://www.youtube.com/watch?v=we7slvFfZgg","videoTitle":"시원하고 깔끔한 콩나물국 끓이는 법","videoChannel":"김대석 셰프TV"},{"slug":"miyeok-guk","title":"소고기 미역국","category":"찌개·국","difficulty":"쉬움","minutes":30,"servings":2,"oneline":"생일 아니어도 자주 끓여 먹는 국이에요. 미역 불리는 시간만 미리 챙기면 나머지는 쉬워요.","tools":["냄비 1개","볼 (미역 불리기)","국자"],"ingredients":[{"name":"마른 미역","amount":"한 줌 (15g, 종이컵 반 컵)","note":"불리면 5배로 늘어요. 많이 넣지 마세요"},{"name":"소고기 국거리","amount":"150g","note":"양지나 국거리용으로 사면 돼요"},{"name":"물","amount":"5컵 (1L)","note":""},{"name":"참기름","amount":"1큰술","note":""},{"name":"국간장","amount":"2큰술","note":""},{"name":"다진 마늘","amount":"반 큰술","note":""}],"nutrition":{"kcal":190,"protein":16,"carb":6,"fat":11,"sodium":860,"note":"1인분 기준 대략적인 값이에요. 미역에는 칼슘과 요오드가 많고, 소고기 덕분에 단백질도 챙길 수 있어요."},"steps":[{"title":"미역을 불려요","body":"마른 미역을 찬물에 10분 담가요. 불린 뒤 물에 2번 헹구고 가위로 한입 크기로 잘라요.","fire":"불 끈 상태","time":"10분","look":"미역이 부드럽게 펼쳐지면 다 불린 거예요"},{"title":"고기와 미역을 볶아요","body":"냄비에 참기름 1큰술, 소고기, 미역을 넣고 볶아요.","fire":"중간 불","time":"3분","look":"고기 겉면 색이 다 변하면 돼요"},{"title":"물을 붓고 끓여요","body":"물 1L와 국간장 2큰술, 다진 마늘 반 큰술을 넣어요. 떠오르는 거품은 숟가락으로 걷어내면 국물이 맑아져요.","fire":"센 불 → 중간 불","time":"15분","look":"미역이 국물에 푹 잠겨 부드러워지면 완성"}],"failPoints":["마른 미역을 많이 넣으면 냄비가 넘칠 만큼 불어나요. 한 줌이면 2인분에 충분해요.","미역을 너무 오래 불리면 미끈거림이 심해져요. 10분이면 충분해요.","참기름에 너무 오래 볶으면 고기가 질겨져요. 겉만 익으면 바로 물을 부으세요."],"keepTip":"냉장 3일까지 괜찮고, 끓일수록 맛이 깊어져요. 냉동도 가능해요 (2주).","videoUrl":"https://www.youtube.com/watch?v=H-P8s-t5V4c","videoTitle":"생일 미역국 간단 레시피 — 육수 내는 법까지","videoChannel":"오늘의 요리"},{"slug":"gamja-jorim","title":"감자조림","category":"반찬","difficulty":"쉬움","minutes":20,"servings":2,"oneline":"만들어두면 2~3일 먹는 밑반찬이에요. 단짠 양념이라 밥이랑 잘 어울려요.","tools":["냄비 또는 깊은 팬","주걱"],"ingredients":[{"name":"감자","amount":"3개 (중간 크기)","note":"깍둑썰기 — 주사위 모양으로 큼직하게"},{"name":"양파","amount":"반 개","note":"없으면 생략 가능"},{"name":"간장","amount":"3큰술","note":""},{"name":"설탕","amount":"1큰술","note":"물엿이 있으면 1큰술 더 넣으면 윤기가 나요"},{"name":"물","amount":"1컵 (200ml)","note":""},{"name":"식용유","amount":"1큰술","note":""},{"name":"참기름·깨","amount":"각 반 작은술","note":"마지막에만"}],"nutrition":{"kcal":220,"protein":4,"carb":38,"fat":6,"sodium":780,"note":"1인분 기준 대략적인 값이에요. 감자는 비타민C와 칼륨이 많아요."},"steps":[{"title":"감자를 물에 담가요","body":"깍둑 썬 감자를 찬물에 10분 담가요. 겉의 전분(끈적한 성분)이 빠져서 조릴 때 덜 부서져요. 물은 버리고 감자만 건져요.","fire":"불 끈 상태","time":"10분","look":"물이 뿌옇게 변해 있으면 전분이 빠진 거예요"},{"title":"감자를 먼저 볶아요","body":"냄비에 기름 1큰술을 두르고 감자를 볶아요.","fire":"중간 불","time":"4분","look":"감자 겉이 살짝 투명해지면 돼요"},{"title":"양념을 넣고 졸여요","body":"물 1컵, 간장 3큰술, 설탕 1큰술, 양파를 넣고 뚜껑을 덮어요. 중간에 한 번만 살살 뒤집어요.","fire":"중간보다 약한 불","time":"10분","look":"젓가락이 감자에 쑥 들어가고 국물이 반으로 줄면 완성. 불 끄고 참기름과 깨를 넣어요"}],"failPoints":["감자를 세게 자주 뒤적이면 다 부서져요. 졸이는 동안은 한 번만 뒤집으세요.","센 불로 졸이면 겉만 타고 속은 설익어요. 약한 쪽 불에서 천천히 졸이세요.","감자를 너무 작게 썰면 다 풀어져요. 엄지손톱보다 크게 썰으세요."],"keepTip":"밀폐용기에 담아 냉장 3일까지. 차갑게 먹어도 맛있어요.","videoUrl":"https://www.youtube.com/watch?v=GZ5ST5XbiIo","videoTitle":"Gamja Jorim — Korean Braised Potatoes","videoChannel":"Korean Bapsang"},{"slug":"eomuk-bokkeum","title":"어묵볶음","category":"반찬","difficulty":"아주 쉬움","minutes":12,"servings":2,"oneline":"10분이면 되는 국민 반찬이에요. 매운맛 없는 간장 버전이라 누구나 먹기 좋아요.","tools":["프라이팬 1개","주걱"],"ingredients":[{"name":"사각 어묵","amount":"4장","note":"길게 채 썰어요. 뜨거운 물에 한 번 헹구면 기름기가 빠져 담백해요"},{"name":"양파","amount":"반 개","note":""},{"name":"간장","amount":"2큰술","note":""},{"name":"설탕","amount":"1큰술","note":"물엿으로 바꿔도 돼요"},{"name":"다진 마늘","amount":"반 큰술","note":""},{"name":"참기름·깨","amount":"각 반 작은술","note":""}],"nutrition":{"kcal":180,"protein":9,"carb":18,"fat":8,"sodium":920,"note":"1인분 기준 대략적인 값이에요. 어묵은 생선 살로 만들어 단백질이 있지만, 짠 편이라 양념을 세게 하지 마세요."},"steps":[{"title":"어묵을 헹궈요","body":"썬 어묵에 뜨거운 물을 부어 10초 헹구고 물을 빼요. 이 한 번으로 맛이 훨씬 깔끔해져요.","fire":"불 끈 상태","time":"2분","look":"어묵 겉 기름기가 씻겨 나가면 돼요"},{"title":"양파부터 볶아요","body":"팬에 기름을 조금 두르고 양파를 먼저 볶아요.","fire":"중간 불","time":"2분","look":"양파가 투명해지면 다음 단계"},{"title":"어묵과 양념을 넣어요","body":"어묵, 간장 2, 설탕 1, 다진 마늘 반 큰술을 넣고 볶아요.","fire":"중간 불","time":"4분","look":"어묵 색이 노릇하게 변하면 완성. 불 끄고 참기름과 깨를 넣어요"}],"failPoints":["어묵을 너무 오래 볶으면 질겨져요. 양념이 배면 바로 불을 끄세요.","간장을 처음부터 많이 넣으면 짜요. 어묵 자체가 짜니 간장은 2큰술부터 시작하세요.","센 불에서 오래 두면 설탕이 타서 쓴맛이 나요. 중간 불을 지키세요."],"keepTip":"냉장 3~4일 보관돼요. 도시락 반찬으로 차게 넣어도 맛있어요.","videoUrl":"https://www.youtube.com/watch?v=P3V2gQmOKU8","videoTitle":"국민반찬 매운 어묵볶음 (간장으로 바꿔도 같은 방법)","videoChannel":"오늘의 끼니"},{"slug":"tteokbokki","title":"떡볶이","category":"면·분식","difficulty":"쉬움","minutes":20,"servings":2,"oneline":"분식집 그 맛을 집에서 내는 방법이에요. 대파를 많이 넣는 게 비법이에요.","tools":["넓은 냄비 또는 깊은 팬","국자"],"ingredients":[{"name":"떡볶이 떡","amount":"2컵 (300g)","note":"냉동 떡은 물에 10분 담가 풀어주세요"},{"name":"사각 어묵","amount":"2장","note":"삼각형으로 자르면 분식집 모양이 나요"},{"name":"대파","amount":"1대 듬뿍","note":"길게 썰어 많이 넣을수록 맛있어요"},{"name":"물","amount":"2컵 (400ml)","note":""},{"name":"고추장","amount":"2큰술","note":""},{"name":"고춧가루","amount":"1큰술","note":""},{"name":"간장","amount":"1큰술","note":""},{"name":"설탕","amount":"2큰술","note":"떡볶이는 생각보다 설탕이 많이 들어가요"}],"nutrition":{"kcal":520,"protein":11,"carb":92,"fat":11,"sodium":1180,"note":"1인분 기준 대략적인 값이에요. 떡이 주재료라 탄수화물이 많아요. 한 끼로 든든한 대신 자주 먹기엔 열량이 높아요."},"steps":[{"title":"양념 물을 끓여요","body":"냄비에 물 400ml, 고추장 2, 고춧가루 1, 간장 1, 설탕 2큰술과 대파를 넣고 끓여요. 떡보다 양념을 먼저 끓이는 게 이 레시피의 순서예요.","fire":"센 불","time":"5분","look":"양념이 풀려 국물이 붉고 보글보글 끓으면 돼요"},{"title":"떡을 넣어요","body":"떡을 넣어요. 붙은 떡은 손으로 떼어 넣으세요. 바닥에 눌지 않게 가끔 저어요.","fire":"중간 불","time":"7분","look":"떡을 젓가락으로 눌러 말랑하면 익은 거예요"},{"title":"어묵을 넣고 졸여요","body":"어묵을 넣고 국물이 걸쭉해질 때까지 졸여요.","fire":"중간 불","time":"5분","look":"국자를 들어 올렸을 때 국물이 천천히 떨어지면 완성"}],"failPoints":["떡을 찬물부터 넣고 오래 끓이면 떡이 다 불어 터져요. 양념 물이 끓은 뒤에 넣으세요.","저어주지 않으면 떡이 바닥에 눌어붙어요. 1~2분에 한 번은 저어주세요.","처음부터 국물을 많이 잡으면 싱거워요. 졸이면 짜지니 물은 2컵부터 시작하세요."],"keepTip":"떡볶이는 남은 걸 데우면 떡이 불어요. 가능하면 먹을 만큼만 만들고, 남으면 냉장 1일 안에 드세요.","videoUrl":"https://www.youtube.com/watch?v=t4Es8mwdYlE","videoTitle":"백종원 분식집 떡볶이 — 시장 떡볶이 황금비율","videoChannel":"백종원 PAIK JONG WON"},{"slug":"bibim-guksu","title":"비빔국수","category":"면·분식","difficulty":"쉬움","minutes":15,"servings":1,"oneline":"더운 날, 입맛 없을 때 최고예요. 면 삶는 것만 잘하면 나머지는 비비기만 하면 돼요.","tools":["냄비 1개 (면 삶기)","체","볼"],"ingredients":[{"name":"소면","amount":"1인분 (100g, 500원 동전 크기 한 줌)","note":"손으로 쥐었을 때 동전 크기가 1인분이에요"},{"name":"고추장","amount":"2큰술","note":""},{"name":"설탕","amount":"1큰술","note":""},{"name":"식초","amount":"1큰술","note":"새콤한 맛 담당. 없으면 레몬즙도 돼요"},{"name":"간장","amount":"반 큰술","note":""},{"name":"참기름","amount":"1큰술","note":""},{"name":"깨","amount":"1큰술","note":"손으로 비벼 으깨 넣으면 고소해요"},{"name":"오이·삶은 계란","amount":"조금","note":"고명용, 없으면 생략 가능"}],"nutrition":{"kcal":480,"protein":11,"carb":82,"fat":12,"sodium":890,"note":"1인분 기준 대략적인 값이에요. 삶은 계란을 얹으면 단백질이 보충돼요."},"steps":[{"title":"양념장을 만들어요","body":"볼에 고추장 2, 설탕 1, 식초 1, 간장 반 큰술을 넣고 섞어요. 면 삶는 동안 두면 설탕이 녹아 더 맛있어져요.","fire":"불 끈 상태","time":"2분","look":"설탕 알갱이가 안 보이면 돼요"},{"title":"면을 삶아요","body":"물이 팔팔 끓으면 소면을 부채처럼 펼쳐 넣어요. 끓어오를 때마다 찬물 반 컵을 부어 가라앉히기를 3번 반복해요.","fire":"센 불","time":"4분","look":"면을 하나 건져 먹어봐서 쫄깃하고 속에 하얀 심이 없으면 다 익은 거예요"},{"title":"찬물에 헹궈요","body":"면을 체에 받쳐 찬물에 손으로 비비듯 헹궈요. 이 과정을 해야 면이 쫄깃해지고 전분(끈적임)이 빠져요. 물기를 꽉 짜요.","fire":"불 끈 상태","time":"2분","look":"헹구는 물이 맑아지면 돼요"},{"title":"비벼요","body":"양념장 볼에 면을 넣고 참기름 1큰술, 깨를 넣어 골고루 비벼요. 오이와 삶은 계란을 얹으면 완성.","fire":"불 끈 상태","time":"2분","look":"면 전체에 양념 색이 골고루 돌면 완성"}],"failPoints":["면을 너무 오래 삶으면 다 불어 끊어져요. 4분 전후로, 하나 먹어보며 확인하세요.","헹군 면의 물기를 안 짜면 양념이 밍밍해져요. 체에서 한 번 꽉 눌러 짜세요.","양념을 한 번에 다 넣으면 짤 수 있어요. 2/3만 넣고 비빈 뒤 맛을 보고 더하세요."],"keepTip":"양념장은 냉장고에서 1주일 보관돼요. 면은 먹을 때마다 새로 삶으세요.","videoUrl":"https://www.youtube.com/watch?v=iWWQBoS3SL4","videoTitle":"백종원 고추장 비빔국수 — 새로운 장르의 비빔국수","videoChannel":"백종원 PAIK JONG WON"},{"slug":"sundubu-jjigae","title":"순두부찌개","category":"찌개·국","difficulty":"쉬움","minutes":15,"servings":2,"oneline":"부드러운 순두부가 몽글몽글 떠다니는 얼큰한 찌개예요. 고추기름만 잘 내면 식당 맛이 나요.","tools":["뚝배기 또는 냄비 1개","국자"],"ingredients":[{"name":"순두부","amount":"1봉 (350g)","note":"봉지째 반으로 잘라 짜 넣으면 모양이 안 망가져요"},{"name":"돼지고기 다진 것","amount":"반 컵 (60g)","note":"없으면 참치나 스팸으로 바꿔도 돼요"},{"name":"양파","amount":"1/4개 (잘게 다져서)","note":""},{"name":"대파","amount":"반 대 (송송 썰어서)","note":""},{"name":"물","amount":"1컵 반 (300ml)","note":"순두부에서 물이 나오니 처음엔 적게 넣어요"},{"name":"고춧가루","amount":"2큰술","note":""},{"name":"참기름","amount":"2큰술","note":"고추기름 내는 용도"},{"name":"국간장","amount":"1큰술","note":""},{"name":"다진 마늘","amount":"반 큰술","note":""},{"name":"계란","amount":"1개","note":"마지막에 넣어요. 없어도 돼요"}],"nutrition":{"kcal":260,"protein":16,"carb":10,"fat":17,"sodium":980,"note":"1인분 기준 대략적인 값이에요. 순두부는 열량이 낮고 단백질이 좋아요."},"steps":[{"title":"파와 고기를 볶아요","body":"냄비에 참기름 2큰술, 대파, 양파, 다진 고기를 넣고 볶아요.","fire":"중간 불","time":"3분","look":"고기 색이 다 변하고 기름이 맑게 나오면 돼요"},{"title":"고추기름을 내요","body":"불을 끄고 고춧가루 2큰술을 넣어 섞은 뒤, 다시 불을 켜서 살짝만 볶아요. 불을 끄고 넣어야 안 타요.","fire":"불 끄기 → 약한 불","time":"1분","look":"기름이 붉게 물들면 성공"},{"title":"물을 붓고 순두부를 넣어요","body":"물 300ml, 국간장 1큰술, 다진 마늘을 넣고 끓으면 순두부를 큼직하게 잘라 넣어요. 세게 젓지 마세요.","fire":"센 불","time":"5분","look":"순두부가 몽글몽글 떠오르면 돼요"},{"title":"계란을 넣고 마쳐요","body":"계란 1개를 깨 넣고 1분만 더 끓여요. 맛을 보고 싱거우면 소금으로 맞춰요.","fire":"중간 불","time":"2분","look":"계란 흰자가 익으면 완성"}],"failPoints":["고춧가루를 센 불에서 볶으면 바로 타서 쓴맛이 나요. 꼭 불을 끄고 넣으세요.","순두부를 세게 저으면 다 풀어져 죽처럼 돼요. 국자로 살살 밀어주세요.","물을 많이 넣으면 밍밍해요. 순두부에서 물이 나오니 300ml부터 시작하세요."],"keepTip":"냉장 2일까지. 순두부는 식을수록 물이 생기니 먹을 만큼만 덜어 데우세요.","videoUrl":"https://www.youtube.com/watch?v=fCL0xAtbSDM","videoTitle":"5분 만에 가능한 저세상 기본요리 '순두부찌개' 레시피","videoChannel":"백종원 PAIK JONG WON"},{"slug":"gyeran-guk","title":"계란국","category":"찌개·국","difficulty":"아주 쉬움","minutes":10,"servings":2,"oneline":"아침에 후루룩 끓여 먹는 가장 쉬운 국이에요. 계란 푸는 요령 하나만 알면 돼요.","tools":["냄비 1개","볼","국자"],"ingredients":[{"name":"계란","amount":"3개","note":""},{"name":"물","amount":"3컵 (600ml)","note":"멸치육수가 있으면 더 맛있지만 물로도 충분해요"},{"name":"양파","amount":"1/4개 (채 썰어서)","note":"없으면 생략 가능"},{"name":"대파","amount":"반 대","note":""},{"name":"국간장","amount":"1큰술","note":""},{"name":"소금","amount":"반 작은술 (맛보며 조절)","note":""},{"name":"참기름","amount":"반 작은술","note":"계란 풀 때 넣으면 비린내가 줄어요"}],"nutrition":{"kcal":110,"protein":9,"carb":4,"fat":7,"sodium":640,"note":"1인분 기준 대략적인 값이에요. 가볍고 부드러워서 아침국으로 좋아요."},"steps":[{"title":"계란물을 풀어요","body":"볼에 계란 3개, 소금 한 꼬집, 참기름 반 작은술을 넣고 풀어둬요.","fire":"불 끈 상태","time":"2분","look":"한 가지 노란색이 되면 돼요"},{"title":"물을 끓이고 간을 해요","body":"냄비에 물 600ml와 양파를 넣고 끓여요. 끓으면 국간장 1큰술과 소금으로 간을 먼저 맞춰요.","fire":"센 불","time":"4분","look":"간을 봤을 때 딱 맞으면 돼요. 계란을 넣은 뒤엔 간 맞추기가 어려워요"},{"title":"계란물을 둘러 넣어요","body":"불을 줄이고 계란물을 젓가락으로 실처럼 가늘게 빙 둘러 부어요. 바로 젓지 말고 10초 기다려요.","fire":"중간보다 약한 불","time":"2분","look":"계란이 몽글몽글 꽃처럼 떠오르면 성공. 대파를 넣고 불을 꺼요"}],"failPoints":["계란물을 한 번에 확 부으면 큰 덩어리가 돼요. 젓가락에 대고 가늘게 흘려 넣으세요.","계란을 넣자마자 저으면 국물이 탁해져요. 떠오를 때까지 기다리세요.","너무 세게 끓이면 계란이 질겨져요. 계란 넣을 땐 불을 줄이세요."],"keepTip":"계란국은 만든 직후가 제일 맛있어요. 남으면 냉장 1일, 데울 땐 끓기 직전까지만 데우세요.","videoUrl":"https://www.youtube.com/watch?v=Z2M_LwVJIhA","videoTitle":"계란국 비린내 없이, 이렇게 끓이면 한 그릇 뚝딱","videoChannel":"야미마미"},{"slug":"sogogi-muguk","title":"소고기무국","category":"찌개·국","difficulty":"쉬움","minutes":30,"servings":2,"oneline":"맑고 시원한 국물의 대표 국이에요. 무가 투명해질 때까지 끓이는 게 포인트예요.","tools":["냄비 1개","국자","도마와 칼"],"ingredients":[{"name":"소고기 국거리","amount":"150g","note":"양지나 국거리용으로 사면 돼요"},{"name":"무","amount":"1/4개 (300g, 나박나박 썰어서)","note":"나박썰기 = 얇은 네모 모양으로 썰기"},{"name":"물","amount":"5컵 (1L)","note":"두 번 나눠 넣어요"},{"name":"국간장","amount":"2큰술","note":""},{"name":"다진 마늘","amount":"1큰술","note":""},{"name":"대파","amount":"1대","note":""},{"name":"소금·후추","amount":"조금씩","note":"마지막 간 맞추기용"}],"nutrition":{"kcal":170,"protein":17,"carb":9,"fat":7,"sodium":780,"note":"1인분 기준 대략적인 값이에요. 무의 단맛이 우러나 시원하고, 열량은 낮은 편이에요."},"steps":[{"title":"무를 먼저 끓여요","body":"냄비에 물 절반(500ml)과 무를 넣고 끓여요. 무 맛이 먼저 우러나야 국물이 시원해요.","fire":"센 불","time":"7분","look":"무 가장자리가 살짝 투명해지면 돼요"},{"title":"고기와 나머지 물을 넣어요","body":"소고기, 남은 물 500ml, 국간장 2큰술을 넣어요. 떠오르는 거품은 걷어내면 국물이 맑아져요.","fire":"센 불 → 중간 불","time":"15분","look":"무가 완전히 투명해지고 고기가 부드러우면 돼요"},{"title":"마늘과 대파를 넣어요","body":"다진 마늘 1큰술과 대파를 넣고 3분 더 끓여요. 소금과 후추로 마지막 간을 맞춰요.","fire":"중간 불","time":"3분","look":"맑은 국물에 무가 투명하면 완성"}],"failPoints":["무가 덜 익으면 아린 맛이 나요. 투명해질 때까지 충분히 끓이세요.","거품을 안 걷으면 국물이 탁하고 잡내가 나요. 끓기 시작할 때 한 번만 걷어도 달라요.","고기를 오래 센 불로 끓이면 질겨져요. 끓어오르면 중간 불로 줄이세요."],"keepTip":"냉장 3일까지 괜찮고, 다음 날이 더 맛있어요. 냉동도 가능해요 (2주).","videoUrl":"https://www.youtube.com/watch?v=ZMdYi7wG6JA","videoTitle":"절대 소고기 볶지 마세요 — 시원하고 맛있는 소고기무국","videoChannel":"요리왕비룡"},{"slug":"eomuk-tang","title":"어묵탕","category":"찌개·국","difficulty":"아주 쉬움","minutes":15,"servings":2,"oneline":"포장마차에서 먹던 그 국물이에요. 어묵 꼬치만 있으면 집에서도 똑같이 돼요.","tools":["냄비 1개","꼬치 (없으면 생략)","국자"],"ingredients":[{"name":"어묵","amount":"4~5장 (꼬치 어묵이면 6개)","note":"뜨거운 물에 한 번 헹구면 국물이 깔끔해요"},{"name":"무","amount":"조금 (100g, 나박 썰어서)","note":"국물 맛의 핵심이에요. 꼭 넣으세요"},{"name":"물","amount":"5컵 (1L)","note":""},{"name":"국간장","amount":"2큰술","note":""},{"name":"다진 마늘","amount":"반 큰술","note":""},{"name":"대파","amount":"1대","note":"길게 썰어 넣어요"},{"name":"청양고추","amount":"1개","note":"칼칼하게 먹고 싶을 때만"}],"nutrition":{"kcal":130,"protein":9,"carb":14,"fat":4,"sodium":1150,"note":"1인분 기준 대략적인 값이에요. 국물이 짠 편이라 건더기 위주로 드세요."},"steps":[{"title":"국물을 먼저 끓여요","body":"냄비에 물 1L, 무, 국간장 2큰술, 다진 마늘을 넣고 끓여요.","fire":"센 불","time":"8분","look":"무가 투명해지면 국물 맛이 다 난 거예요"},{"title":"어묵을 넣어요","body":"헹군 어묵과 대파를 넣어요. 어묵은 오래 끓이면 불어서 맛이 빠져요, 짧게만 끓이세요.","fire":"중간 불","time":"4분","look":"어묵이 통통해지면 완성. 청양고추는 이때 넣어요"}],"failPoints":["어묵을 처음부터 넣고 오래 끓이면 다 불어 맛이 없어요. 국물을 먼저 끓이고 어묵은 마지막에요.","무를 빼면 포장마차 맛이 안 나요. 조금이라도 꼭 넣으세요.","간장은 어묵이 짠 걸 감안해 2큰술부터 시작하세요."],"keepTip":"국물과 어묵을 따로 보관하면 어묵이 안 불어요. 냉장 2일까지 두세요.","videoUrl":"https://www.youtube.com/watch?v=ios_X-7cTsQ","videoTitle":"길거리 어묵탕 비밀레시피! 집에서도 오뎅탕 제대로 만들어 보세요","videoChannel":"오늘식탁"},{"slug":"bugeo-guk","title":"북엇국","category":"찌개·국","difficulty":"쉬움","minutes":20,"servings":2,"oneline":"속 풀리는 해장국의 대표예요. 북어채를 참기름에 볶는 게 뽀얀 국물의 비법이에요.","tools":["냄비 1개","국자"],"ingredients":[{"name":"북어채 (황태채)","amount":"1컵 (30g)","note":"물에 5분 불려 꼭 짜서 써요"},{"name":"무","amount":"조금 (100g)","note":"없으면 생략 가능"},{"name":"두부","amount":"반 모","note":"없으면 생략 가능"},{"name":"계란","amount":"1개","note":"풀어서 마지막에 둘러요"},{"name":"물","amount":"4컵 (800ml)","note":""},{"name":"참기름","amount":"1큰술","note":""},{"name":"국간장","amount":"1큰술","note":""},{"name":"다진 마늘","amount":"반 큰술","note":""}],"nutrition":{"kcal":150,"protein":15,"carb":6,"fat":7,"sodium":720,"note":"1인분 기준 대략적인 값이에요. 북어는 단백질이 많고 지방이 적어요."},"steps":[{"title":"북어채를 볶아요","body":"불린 북어채를 냄비에 참기름 1큰술과 함께 볶아요. 이 과정이 뽀얀 국물을 만들어요.","fire":"중간 불","time":"3분","look":"북어채가 기름에 반질반질해지면 돼요"},{"title":"물을 붓고 끓여요","body":"물 800ml, 무, 국간장 1큰술, 다진 마늘을 넣고 끓여요.","fire":"센 불","time":"10분","look":"국물이 뽀얗게 변하면 잘 된 거예요"},{"title":"두부와 계란을 넣어요","body":"두부를 넣고, 마지막에 풀어둔 계란을 빙 둘러 부어요. 바로 젓지 말고 10초 기다리세요.","fire":"중간 불","time":"3분","look":"계란이 몽글하게 떠오르면 완성"}],"failPoints":["북어채를 안 볶고 바로 끓이면 국물이 맑고 비려요. 참기름에 볶는 과정을 건너뛰지 마세요.","북어채를 너무 오래 불리면 맛이 다 빠져요. 5분이면 충분해요.","계란을 넣고 바로 저으면 국물이 탁해져요."],"keepTip":"냉장 2일까지. 데울 땐 끓기 직전까지만 데우세요.","videoUrl":"https://www.youtube.com/watch?v=OpL2Msgwtic","videoTitle":"북엇국 사골 국물보다 더 뽀얗고 시원하게 끓이는 방법!","videoChannel":"바다한끼"},{"slug":"sigeumchi-doenjang-guk","title":"시금치된장국","category":"찌개·국","difficulty":"아주 쉬움","minutes":15,"servings":2,"oneline":"된장찌개보다 가볍고 빠른 국 버전이에요. 시금치는 맨 마지막에 넣는 게 전부예요.","tools":["냄비 1개","국자"],"ingredients":[{"name":"시금치","amount":"1단 (200g)","note":"뿌리 쪽 흙만 잘 씻어주세요"},{"name":"된장","amount":"1큰술 반","note":""},{"name":"물","amount":"4컵 (800ml)","note":""},{"name":"두부","amount":"반 모","note":"없으면 생략 가능"},{"name":"다진 마늘","amount":"반 큰술","note":""},{"name":"대파","amount":"반 대","note":"없으면 생략 가능"}],"nutrition":{"kcal":95,"protein":8,"carb":9,"fat":3,"sodium":810,"note":"1인분 기준 대략적인 값이에요. 시금치에는 철분과 엽산이 많아요."},"steps":[{"title":"된장을 풀어 끓여요","body":"냄비에 물 800ml를 붓고 된장을 풀어요. 두부와 다진 마늘을 넣고 끓여요.","fire":"센 불","time":"7분","look":"된장이 다 풀려 국물 색이 골고루 갈색이면 돼요"},{"title":"시금치를 마지막에 넣어요","body":"시금치와 대파를 넣고 2분만 더 끓여요. 시금치는 오래 끓이면 색이 누래져요.","fire":"중간 불","time":"2분","look":"시금치 색이 선명한 초록일 때 불을 끄는 게 정답"}],"failPoints":["시금치를 처음부터 넣으면 누렇게 변하고 질겨져요. 꼭 마지막 2분에만 끓이세요.","된장 덩어리가 남으면 간이 들쭉날쭉해요. 체에 걸러 풀면 쉬워요.","시금치 뿌리 쪽 흙을 안 씻으면 흙 맛이 나요. 물에 담가 흔들어 씻으세요."],"keepTip":"시금치가 물러지니 당일 먹는 게 좋아요. 남으면 냉장 1일까지만 두세요.","videoUrl":"https://www.youtube.com/watch?v=rwr7uQSEKSs","videoTitle":"[시금치된장국] 감탄을 자아내는 국물! 4:1로 맞춰서 만드시면 됩니다","videoChannel":"이 남자의 cook"},{"slug":"budae-jjigae","title":"부대찌개","category":"찌개·국","difficulty":"쉬움","minutes":25,"servings":2,"oneline":"햄과 소시지가 듬뿍 들어간 찌개예요. 재료를 줄 세워 담고 끓이기만 하면 돼요.","tools":["넓은 냄비 1개","국자"],"ingredients":[{"name":"스팸","amount":"반 캔 (100g)","note":"얇게 썰어요"},{"name":"비엔나소시지","amount":"1컵 (100g)","note":"칼집을 내면 모양이 예뻐요"},{"name":"신김치","amount":"1컵","note":""},{"name":"두부","amount":"반 모","note":""},{"name":"라면사리","amount":"1개","note":"마지막에 넣어요"},{"name":"물","amount":"3컵 (600ml)","note":""},{"name":"고추장·고춧가루","amount":"각 1큰술","note":""},{"name":"간장·설탕","amount":"각 1큰술","note":""},{"name":"다진 마늘","amount":"1큰술","note":""}],"nutrition":{"kcal":560,"protein":24,"carb":38,"fat":34,"sodium":1680,"note":"1인분 기준 대략적인 값이에요. 햄과 라면 때문에 열량과 나트륨이 높은 편이라 가끔 먹는 별미로 좋아요."},"steps":[{"title":"양념을 섞어요","body":"고추장, 고춧가루, 간장, 설탕, 다진 마늘을 작은 그릇에 섞어둬요.","fire":"불 끈 상태","time":"2분","look":"덩어리 없이 섞이면 돼요"},{"title":"재료를 담아요","body":"냄비 바닥에 김치를 깔고, 스팸·소시지·두부를 줄 세워 담아요. 가운데 양념을 올리고 물을 부어요.","fire":"불 끈 상태","time":"3분","look":"재료가 물에 반쯤 잠기면 돼요"},{"title":"끓여요","body":"끓기 시작하면 양념을 풀며 10분 끓여요.","fire":"센 불","time":"10분","look":"국물이 붉게 우러나면 돼요"},{"title":"라면사리를 넣어요","body":"라면사리를 넣고 4분 더 끓여요. 면이 익으면 바로 먹어요.","fire":"센 불","time":"4분","look":"면이 투명해지면 완성. 오래 두면 다 불어요"}],"failPoints":["라면사리를 처음부터 넣으면 다 불어 죽이 돼요. 꼭 마지막 4분에 넣으세요.","물을 많이 넣으면 햄 맛이 빠져 밍밍해요. 재료가 반쯤 잠길 정도가 기준이에요.","양념을 안 풀고 두면 한쪽만 짜요. 끓기 시작하면 잘 풀어주세요."],"keepTip":"라면사리 넣기 전까지는 냉장 2일 보관돼요. 먹을 때 사리를 새로 넣으세요.","videoUrl":"https://www.youtube.com/watch?v=-MvfUUPB5-Y","videoTitle":"더 이상의 부대찌개는 없습니다! 이걸로 끝내겠습니다","videoChannel":"백종원 PAIK JONG WON"},{"slug":"mandu-guk","title":"만두국","category":"찌개·국","difficulty":"아주 쉬움","minutes":15,"servings":2,"oneline":"냉동만두로 만드는 든든한 국이에요. 만두가 터지지 않게 끓이는 요령만 알면 끝이에요.","tools":["냄비 1개","국자"],"ingredients":[{"name":"냉동만두","amount":"8~10개","note":"해동하지 말고 냉동 상태로 넣어요"},{"name":"물","amount":"4컵 (800ml)","note":"멸치육수면 더 맛있어요"},{"name":"계란","amount":"1개","note":"풀어서 마지막에 둘러요"},{"name":"대파","amount":"반 대","note":""},{"name":"국간장","amount":"1큰술","note":""},{"name":"다진 마늘","amount":"반 큰술","note":""},{"name":"참기름·김가루","amount":"조금","note":"마지막 고명용"}],"nutrition":{"kcal":340,"protein":14,"carb":42,"fat":12,"sodium":890,"note":"1인분 기준 대략적인 값이에요. 만두 종류에 따라 달라져요."},"steps":[{"title":"국물을 끓여 간을 해요","body":"냄비에 물 800ml, 국간장 1큰술, 다진 마늘을 넣고 팔팔 끓여요. 만두를 넣기 전에 간을 맞춰야 해요.","fire":"센 불","time":"5분","look":"국물 간이 딱 맞으면 돼요"},{"title":"만두를 넣어요","body":"냉동만두를 넣고 국자로 바닥을 한 번만 살살 저어 붙지 않게 해요. 그 뒤로는 젓지 마세요.","fire":"센 불","time":"6분","look":"만두가 물 위로 떠오르면 익은 거예요"},{"title":"계란을 둘러요","body":"풀어둔 계란을 빙 둘러 붓고 대파를 넣어요. 1분 뒤 불을 끄고 참기름과 김가루를 올려요.","fire":"중간 불","time":"2분","look":"계란이 몽글하게 익으면 완성"}],"failPoints":["만두를 자주 저으면 피가 터져요. 넣은 직후 한 번만 살살 저으세요.","만두를 해동해서 넣으면 더 잘 터져요. 냉동 상태 그대로 넣으세요.","떡국떡을 같이 넣을 땐 떡을 먼저 넣고 2분 뒤 만두를 넣어야 둘 다 안 불어요."],"keepTip":"만두국은 남은 걸 데우면 만두가 불어요. 먹을 만큼만 끓이세요.","videoUrl":"https://www.youtube.com/watch?v=FZEBKjqzVdI","videoTitle":"Dumpling soup (Mandu-guk: 만두국)","videoChannel":"Maangchi"},{"slug":"chamchi-mayo-deopbap","title":"참치마요덮밥","category":"밥","difficulty":"아주 쉬움","minutes":10,"servings":1,"oneline":"자취생 덮밥 1등이에요. 불 쓰는 건 계란 스크램블뿐, 나머지는 섞어서 얹기만 하면 돼요.","tools":["프라이팬 1개","볼"],"ingredients":[{"name":"밥","amount":"1공기","note":""},{"name":"참치캔","amount":"1캔 (100g)","note":"기름을 꽉 짜서 빼요. 덮밥은 기름 빼는 게 김치찌개와 반대예요"},{"name":"마요네즈","amount":"2큰술","note":""},{"name":"계란","amount":"2개","note":"스크램블용"},{"name":"양파","amount":"1/4개 (채 썰어서)","note":"간장에 졸이면 단짠 소스가 돼요"},{"name":"간장","amount":"2큰술","note":""},{"name":"설탕","amount":"1큰술","note":""},{"name":"김가루","amount":"조금","note":"없으면 생략 가능"}],"nutrition":{"kcal":640,"protein":30,"carb":62,"fat":29,"sodium":1050,"note":"1인분 기준 대략적인 값이에요. 단백질은 든든하지만 마요네즈 때문에 지방이 있는 편이에요."},"steps":[{"title":"참치마요를 섞어요","body":"기름 뺀 참치에 마요네즈 2큰술을 넣고 섞어요. 매콤하게 먹고 싶으면 청양고추 반 개를 다져 넣어요.","fire":"불 끈 상태","time":"2분","look":"참치가 촉촉하게 뭉치면 돼요"},{"title":"양파를 간장에 졸여요","body":"팬에 간장 2, 설탕 1큰술, 물 3큰술, 채 썬 양파를 넣고 졸여요.","fire":"중간 불","time":"3분","look":"양파가 투명해지고 국물이 자작해지면 돼요"},{"title":"스크램블을 만들어요","body":"다른 팬이나 같은 팬을 닦아 계란 2개를 풀어 젓가락으로 저으며 익혀요. 반쯤 익었을 때 불을 꺼야 촉촉해요.","fire":"중간보다 약한 불","time":"2분","look":"몽글몽글하고 살짝 촉촉할 때 불 끄기"},{"title":"밥 위에 올려요","body":"밥 위에 스크램블, 졸인 양파, 참치마요 순서로 올리고 김가루를 뿌려요.","fire":"불 끈 상태","time":"1분","look":"세 가지가 층층이 보이면 완성"}],"failPoints":["참치 기름을 안 빼면 느끼하고 밥이 질척해져요. 체에 받쳐 꽉 짜세요.","스크램블을 다 익히면 퍽퍽해요. 반쯤 익었을 때 불을 끄면 여열로 딱 익어요.","양파 소스를 너무 졸이면 짜져요. 국물이 자작하게 남았을 때 불을 끄세요."],"keepTip":"참치마요는 밀폐용기에 담아 냉장 2일까지 둬도 돼요. 밥만 새로 데워 얹으면 됩니다.","videoUrl":"https://www.youtube.com/watch?v=xbR0UQitMXI","videoTitle":"급이 다른 참치마요 덮밥","videoChannel":"자취요리신 simple cooking"},{"slug":"ganjang-gyeran-bap","title":"간장계란밥","category":"밥","difficulty":"아주 쉬움","minutes":5,"servings":1,"oneline":"반찬이 하나도 없을 때 먹는 밥이에요. 반숙 계란프라이가 핵심이에요.","tools":["프라이팬 1개","밥그릇"],"ingredients":[{"name":"밥","amount":"1공기 (따뜻한 것)","note":"찬밥이면 전자레인지로 데워요"},{"name":"계란","amount":"2개","note":""},{"name":"간장","amount":"1큰술","note":""},{"name":"참기름","amount":"1큰술","note":""},{"name":"버터","amount":"조금 (10g)","note":"없으면 참기름만으로 충분해요"},{"name":"깨·김가루","amount":"조금","note":"없으면 생략 가능"}],"nutrition":{"kcal":480,"protein":15,"carb":58,"fat":20,"sodium":720,"note":"1인분 기준 대략적인 값이에요. 간단한 만큼 영양은 밥과 계란 위주예요. 김치나 나물을 곁들이면 균형이 좋아요."},"steps":[{"title":"계란프라이를 해요","body":"팬에 기름을 두르고 계란 2개를 깨 넣어요. 흰자만 익히고 노른자는 반숙으로 남기는 게 맛있어요.","fire":"중간보다 약한 불","time":"3분","look":"흰자가 다 하얘지고 노른자가 출렁이면 딱 좋아요"},{"title":"밥에 올려 비벼요","body":"따뜻한 밥에 프라이를 올리고 간장 1, 참기름 1큰술, 버터를 넣어요. 노른자를 터뜨려 비벼요.","fire":"불 끈 상태","time":"1분","look":"밥알마다 노른자가 묻으면 완성"}],"failPoints":["간장을 한 번에 다 넣으면 짜요. 반만 넣고 비빈 뒤 맛을 보고 더하세요.","찬밥에 그대로 하면 뭉쳐요. 밥은 꼭 따뜻하게 데우세요.","노른자를 다 익히면 비빌 소스가 없어져요. 반숙이 핵심이에요."],"keepTip":"남길 음식이 아니에요. 먹을 만큼만 바로 만들어 드세요.","videoUrl":"https://www.youtube.com/watch?v=iZQjRZekNDc","videoTitle":"계란찜, 간장반숙계란밥 뚝딱 맛있게 만들어볼게요","videoChannel":"요리왕비룡"},{"slug":"curry-rice","title":"카레라이스","category":"밥","difficulty":"쉬움","minutes":30,"servings":2,"oneline":"냄비 하나로 끓이는 주말 메뉴예요. 양파를 오래 볶을수록 달고 맛있어져요.","tools":["냄비 1개","주걱"],"ingredients":[{"name":"카레 가루 또는 고형 카레","amount":"가루 4큰술 (60g) 또는 고형 2조각","note":"포장 뒷면 물 양을 먼저 확인하세요"},{"name":"돼지고기 카레용","amount":"150g","note":"닭고기나 소고기로 바꿔도 돼요"},{"name":"감자","amount":"1개","note":"한입 크기로 썰어요"},{"name":"양파","amount":"1개","note":"많이 넣을수록 달아요"},{"name":"당근","amount":"1/3개","note":"없으면 생략 가능"},{"name":"물","amount":"3컵 (600ml)","note":"카레 제품 권장량을 따르세요"},{"name":"식용유","amount":"2큰술","note":""},{"name":"밥","amount":"2공기","note":""}],"nutrition":{"kcal":580,"protein":20,"carb":78,"fat":20,"sodium":1150,"note":"1인분(밥 포함) 기준 대략적인 값이에요. 카레 가루에 나트륨이 많아 국물은 적당히 드세요."},"steps":[{"title":"재료를 볶아요","body":"냄비에 기름 2큰술을 두르고 고기와 양파를 볶아요. 양파는 오래 볶을수록 달아져요.","fire":"중간 불","time":"6분","look":"양파가 투명하고 노릇해지면 돼요"},{"title":"물을 붓고 끓여요","body":"물 600ml, 감자, 당근을 넣고 끓여요.","fire":"센 불 → 중간 불","time":"12분","look":"감자에 젓가락이 쑥 들어가면 돼요"},{"title":"카레를 풀어요","body":"불을 끄고 카레 가루를 넣어 잘 풀어요. 불을 켠 채 넣으면 덩어리가 져요.","fire":"불 끄기","time":"2분","look":"덩어리 없이 골고루 풀리면 돼요"},{"title":"한 번 더 끓여요","body":"약한 불로 다시 켜서 3분 저으며 끓여요. 밥 위에 부어 먹어요.","fire":"약한 불","time":"3분","look":"숟가락으로 떴을 때 천천히 흘러내리면 딱 좋은 농도"}],"failPoints":["카레 가루를 끓는 물에 바로 넣으면 덩어리가 져요. 꼭 불을 끄고 풀거나, 찬물에 개어 넣으세요.","감자가 익기 전에 카레를 넣으면 감자가 영원히 안 익어요. 순서를 지키세요.","계속 젓지 않으면 바닥이 눌어요. 카레를 넣은 뒤엔 자주 저어주세요."],"keepTip":"냉장 3일, 냉동 2주까지 돼요. 다음 날 카레가 더 맛있고, 우동 면을 넣으면 카레우동이 돼요.","videoUrl":"https://www.youtube.com/watch?v=QZOWDJcHyIs","videoTitle":"Korean style Curry Rice (Ka-re rice: 카레라이스)","videoChannel":"Maangchi"},{"slug":"bibimbap","title":"간단 비빔밥","category":"밥","difficulty":"쉬움","minutes":25,"servings":2,"oneline":"나물 몇 가지만 만들면 되는 비빔밥이에요. 시판 나물을 사서 얹어도 똑같이 맛있어요.","tools":["프라이팬 1개","냄비 1개","큰 그릇"],"ingredients":[{"name":"밥","amount":"2공기","note":""},{"name":"시금치","amount":"반 단 (100g)","note":"데쳐서 참기름·소금으로 무쳐요"},{"name":"콩나물","amount":"반 봉지 (150g)","note":"삶아서 무치거나, 시판 콩나물무침을 사도 돼요"},{"name":"당근","amount":"반 개","note":"채 썰어 볶아요"},{"name":"소고기 다진 것","amount":"100g","note":"간장 1, 설탕 반 큰술로 볶아요. 참치로 바꿔도 돼요"},{"name":"계란","amount":"2개","note":"프라이용"},{"name":"고추장","amount":"2큰술","note":"참기름 1큰술과 섞어 비빔장으로"},{"name":"참기름","amount":"2큰술","note":""}],"nutrition":{"kcal":590,"protein":24,"carb":72,"fat":22,"sodium":980,"note":"1인분 기준 대략적인 값이에요. 채소가 많아 균형이 좋은 한 그릇이에요."},"steps":[{"title":"나물을 준비해요","body":"시금치는 끓는 물에 30초 데쳐 찬물에 헹궈 짜고, 소금·참기름으로 무쳐요. 콩나물은 5분 삶아 같은 방법으로 무쳐요. 당근은 채 썰어 팬에 소금 조금 넣고 볶아요.","fire":"센 불","time":"10분","look":"각 나물 색이 선명하면 돼요. 하나씩 따로 담아두세요"},{"title":"고기를 볶아요","body":"팬에 다진 고기, 간장 1큰술, 설탕 반 큰술을 넣고 볶아요.","fire":"중간 불","time":"4분","look":"고기 색이 다 변하고 국물이 졸면 돼요"},{"title":"담아서 비벼요","body":"큰 그릇에 밥을 담고 나물과 고기를 색깔별로 올리고 계란프라이를 가운데 얹어요. 고추장과 참기름을 넣고 골고루 비벼요.","fire":"불 끈 상태","time":"3분","look":"밥알마다 고추장 색이 돌면 완성"}],"failPoints":["나물 물기를 안 짜면 밥이 질척해져요. 손으로 꽉 짜서 무치세요.","시금치를 오래 데치면 누렇게 돼요. 30초면 충분해요.","고추장을 한 번에 다 넣으면 짜고 매워요. 반만 넣고 비빈 뒤 더하세요."],"keepTip":"나물은 각각 냉장 3일까지 보관돼요. 밥만 새로 해서 얹으면 또 한 끼가 됩니다.","videoUrl":"https://www.youtube.com/watch?v=6QQ67F8y2b8","videoTitle":"Bibimbap (비빔밥) & Dolsot-bibimbap (돌솥비빔밥)","videoChannel":"Maangchi"},{"slug":"omurice","title":"오므라이스","category":"밥","difficulty":"보통","minutes":20,"servings":1,"oneline":"케첩 볶음밥을 계란으로 감싸는 요리예요. 계란이 조금 찢어져도 케첩으로 가리면 돼요.","tools":["프라이팬 1개","접시"],"ingredients":[{"name":"밥","amount":"1공기","note":"찬밥이 잘 볶아져요"},{"name":"계란","amount":"2개","note":""},{"name":"양파","amount":"1/4개 (잘게 다져서)","note":""},{"name":"당근·햄","amount":"조금씩","note":"햄은 스팸이나 비엔나소시지로 대체 가능"},{"name":"케첩","amount":"3큰술","note":"볶음밥용 2큰술 + 위에 뿌릴 1큰술"},{"name":"식용유·버터","amount":"각 1큰술","note":"버터가 없으면 기름만으로"}],"nutrition":{"kcal":610,"protein":19,"carb":74,"fat":26,"sodium":890,"note":"1인분 기준 대략적인 값이에요. 케첩에 당이 있어 가끔 먹는 별미로 좋아요."},"steps":[{"title":"케첩밥을 볶아요","body":"팬에 기름을 두르고 양파, 당근, 햄을 볶다가 밥과 케첩 2큰술을 넣고 볶아요. 완성한 밥은 접시에 밥공기로 찍어 모양을 내어 담아요.","fire":"중간 불","time":"5분","look":"밥알마다 케첩 색이 돌면 돼요"},{"title":"계란을 부쳐요","body":"팬을 닦고 버터를 녹인 뒤 풀어둔 계란을 부어요. 젓가락으로 살살 저어 반쯤 익혀요.","fire":"중간보다 약한 불","time":"2분","look":"윗면이 살짝 촉촉할 때가 올릴 타이밍"},{"title":"밥 위에 덮어요","body":"계란을 밥 위에 팬을 기울여 미끄러지듯 올리고, 케첩 1큰술을 뿌려요. 찢어진 곳은 케첩으로 가리면 감쪽같아요.","fire":"불 끄기","time":"1분","look":"계란이 밥을 감싸면 완성"}],"failPoints":["계란을 다 익히면 밥에 안 붙고 갈라져요. 윗면이 촉촉할 때 올리세요.","밥을 세게 볶으면 부서져요. 펴고 뒤집기를 반복하세요.","팬이 너무 뜨거우면 계란이 바로 타요. 버터가 녹을 정도의 온도가 좋아요."],"keepTip":"남길 음식이 아니에요. 먹을 만큼만 바로 만드세요.","videoUrl":"https://www.youtube.com/watch?v=Ut-A0fih2io","videoTitle":"Omurice (Omelette Rice: 오므라이스)","videoChannel":"Maangchi"},{"slug":"spam-bokkeumbap","title":"스팸 계란볶음밥","category":"밥","difficulty":"아주 쉬움","minutes":12,"servings":1,"oneline":"김치볶음밥과 번갈아 먹는 볶음밥 양대 산맥이에요. 굴소스 한 숟가락이 비법이에요.","tools":["프라이팬 1개","주걱"],"ingredients":[{"name":"밥","amount":"1공기","note":"찬밥이 좋아요"},{"name":"스팸","amount":"1/3캔 (잘게 썰어서)","note":"깍둑썰기로 작게 썰수록 잘 섞여요"},{"name":"계란","amount":"2개","note":""},{"name":"대파","amount":"반 대","note":"파기름용"},{"name":"굴소스","amount":"1큰술","note":"없으면 간장 1큰술 + 설탕 반 작은술"},{"name":"식용유","amount":"2큰술","note":""}],"nutrition":{"kcal":660,"protein":21,"carb":66,"fat":34,"sodium":1240,"note":"1인분 기준 대략적인 값이에요. 스팸이 짜서 간은 굴소스만으로 충분해요."},"steps":[{"title":"파기름을 내고 스팸을 볶아요","body":"팬에 기름 2큰술과 대파를 넣고 볶다가 스팸을 넣어 노릇하게 볶아요.","fire":"중간 불","time":"4분","look":"스팸 겉이 노릇해지면 돼요"},{"title":"계란을 스크램블해요","body":"재료를 한쪽으로 밀고 빈 곳에 풀어둔 계란을 부어 젓가락으로 저으며 반쯤 익혀요.","fire":"중간 불","time":"2분","look":"몽글몽글해지면 다음 단계"},{"title":"밥을 넣고 볶아요","body":"밥을 넣고 주걱으로 덩어리를 풀며 볶아요. 굴소스 1큰술을 넣고 섞어요.","fire":"중간 불","time":"3분","look":"밥알이 고슬고슬 떨어지면 완성"}],"failPoints":["밥 덩어리를 안 풀면 간이 한쪽에만 배요. 주걱 세워서 눌러 풀어주세요.","스팸이 이미 짜니 소금은 넣지 마세요.","계란을 너무 익히면 퍽퍽해요. 반쯤 익었을 때 밥을 넣으세요."],"keepTip":"1인분씩 랩에 싸서 냉동하면 2주 보관돼요. 전자레인지 3분이면 다시 먹을 수 있어요.","videoUrl":"https://www.youtube.com/watch?v=GPC2Fjbb5Ug","videoTitle":"초단간 스팸계란볶음밥 맛있고 쉽게 만드는 방법","videoChannel":"황금이"},{"slug":"chamchi-jumeokbap","title":"참치주먹밥","category":"밥","difficulty":"아주 쉬움","minutes":10,"servings":1,"oneline":"불을 아예 안 쓰는 요리예요. 밥에 참치마요를 숨겨 동그랗게 뭉치면 끝이에요.","tools":["볼","위생장갑 또는 랩"],"ingredients":[{"name":"밥","amount":"1공기 반","note":"따뜻한 밥이어야 잘 뭉쳐져요"},{"name":"참치캔","amount":"1캔 (기름 뺀 것)","note":""},{"name":"마요네즈","amount":"2큰술","note":""},{"name":"참기름","amount":"1큰술","note":""},{"name":"소금","amount":"2꼬집","note":""},{"name":"김","amount":"2장 (부숴서 김가루로)","note":"조미김 봉지를 부숴 써도 돼요"}],"nutrition":{"kcal":520,"protein":24,"carb":68,"fat":16,"sodium":680,"note":"1인분(주먹밥 3개) 기준 대략적인 값이에요."},"steps":[{"title":"참치마요를 만들어요","body":"기름 뺀 참치와 마요네즈를 섞어요.","fire":"불 끈 상태","time":"2분","look":"촉촉하게 뭉치면 돼요"},{"title":"밥에 간을 해요","body":"따뜻한 밥에 참기름 1큰술, 소금 2꼬집, 부순 김 절반을 넣고 섞어요.","fire":"불 끈 상태","time":"2분","look":"밥알에 윤기가 돌면 돼요"},{"title":"뭉쳐요","body":"손바닥(장갑 낀 손)에 밥을 펴고 가운데 참치마요를 넣은 뒤 감싸서 동그랗게 뭉쳐요. 남은 김가루에 굴려요.","fire":"불 끈 상태","time":"4분","look":"꾹 눌렀을 때 모양이 유지되면 완성"}],"failPoints":["찬밥은 안 뭉쳐지고 다 부서져요. 밥은 꼭 따뜻하게 쓰세요.","참치 기름을 안 빼면 밥이 미끄러워 안 뭉쳐져요.","손에 물이나 참기름을 살짝 바르면 밥이 안 달라붙어요."],"keepTip":"랩에 하나씩 싸서 냉장하면 다음 날 도시락으로 좋아요. 먹기 전 전자레인지 30초만 데우세요.","videoUrl":"https://www.youtube.com/watch?v=--gxhi_AUa8","videoTitle":"참치주먹밥 만들기, 간단하게 만들어 봄나들이 도시락싸기!","videoChannel":"유튜브 요리 채널"},{"slug":"sosiji-yachae-bokkeum","title":"소시지야채볶음","category":"볶음","difficulty":"아주 쉬움","minutes":12,"servings":2,"oneline":"쏘야라고 부르는 반찬이에요. 케첩 소스라 아이도 어른도 다 좋아해요.","tools":["프라이팬 1개","주걱"],"ingredients":[{"name":"비엔나소시지","amount":"1봉지 (200g)","note":"칼집을 내면 벌어져서 양념이 잘 배요"},{"name":"양파","amount":"반 개","note":"한입 크기로 썰어요"},{"name":"파프리카 또는 피망","amount":"반 개","note":"없으면 당근으로 대체 가능"},{"name":"케첩","amount":"3큰술","note":""},{"name":"간장","amount":"1큰술","note":""},{"name":"설탕","amount":"1큰술","note":""},{"name":"다진 마늘","amount":"반 큰술","note":""}],"nutrition":{"kcal":330,"protein":11,"carb":20,"fat":23,"sodium":980,"note":"1인분 기준 대략적인 값이에요. 소시지 반찬이라 나트륨은 있는 편이에요."},"steps":[{"title":"소시지를 볶아요","body":"팬에 기름을 조금 두르고 칼집 낸 소시지를 볶아요.","fire":"중간 불","time":"3분","look":"칼집이 벌어지고 노릇해지면 돼요"},{"title":"채소를 넣어요","body":"양파와 파프리카를 넣고 볶아요.","fire":"중간 불","time":"3분","look":"양파가 투명해지면 돼요"},{"title":"소스를 넣어요","body":"케첩 3, 간장 1, 설탕 1큰술과 다진 마늘을 넣고 섞으며 볶아요.","fire":"중간 불","time":"2분","look":"소스가 재료에 골고루 묻으면 완성"}],"failPoints":["소시지를 너무 오래 볶으면 껍질이 질겨져요. 노릇해지면 채소를 넣으세요.","케첩 소스는 잘 타요. 소스를 넣은 뒤엔 계속 저어주세요.","채소에서 물이 나오면 소스가 묽어져요. 센 불로 빠르게 볶는 게 좋아요."],"keepTip":"냉장 3일까지 괜찮아요. 도시락 반찬으로 차게 넣어도 맛있어요.","videoUrl":"https://www.youtube.com/watch?v=Uj7XPA_2qOk","videoTitle":"술안주로 최고인 매콤달콤 소세지야채볶음","videoChannel":"유튜브 요리 채널"},{"slug":"dakgalbi","title":"닭갈비","category":"볶음","difficulty":"쉬움","minutes":25,"servings":2,"oneline":"넓은 팬에 볶아 먹는 매콤한 닭 요리예요. 양배추를 듬뿍 넣으면 양이 확 늘어요.","tools":["넓은 프라이팬 1개","집게","볼"],"ingredients":[{"name":"닭다리살","amount":"400g","note":"마트에서 닭갈비용으로 손질된 걸 사면 칼질이 줄어요"},{"name":"양배추","amount":"1/4통 (200g)","note":"큼직하게 썰어요. 작으면 다 숨이 죽어요"},{"name":"떡볶이 떡","amount":"1컵","note":"없으면 생략 가능"},{"name":"고추장","amount":"3큰술","note":""},{"name":"고춧가루","amount":"2큰술","note":""},{"name":"간장","amount":"3큰술","note":""},{"name":"설탕","amount":"2큰술","note":""},{"name":"다진 마늘","amount":"1큰술","note":""}],"nutrition":{"kcal":520,"protein":36,"carb":34,"fat":26,"sodium":1250,"note":"1인분 기준 대략적인 값이에요. 닭다리살이라 단백질이 든든해요."},"steps":[{"title":"닭에 양념을 재워요","body":"볼에 양념 재료(고추장 3, 고춧가루 2, 간장 3, 설탕 2, 다진 마늘 1큰술)를 섞고 닭을 버무려 10분 둬요. 시간이 없으면 바로 볶아도 돼요.","fire":"불 끈 상태","time":"10분","look":"닭 전체에 양념이 묻으면 돼요"},{"title":"닭부터 볶아요","body":"팬에 기름을 두르고 닭을 먼저 볶아요. 물 반 컵을 넣으면 타지 않고 잘 익어요.","fire":"센 불","time":"7분","look":"닭 속까지 색이 변하면 돼요. 하나 잘라 속이 분홍이 아닌지 확인하세요"},{"title":"채소와 떡을 넣어요","body":"양배추와 떡을 넣고 볶아요.","fire":"센 불","time":"6분","look":"양배추 숨이 반쯤 죽고 떡이 말랑하면 완성"}],"failPoints":["양배추를 처음부터 넣으면 물이 흥건해져요. 닭이 익은 뒤에 넣으세요.","닭 속이 분홍이면 덜 익은 거예요. 제일 두꺼운 조각을 잘라 확인하세요.","양념이 잘 타니 물 반 컵을 넣고, 타는 냄새가 나면 불을 줄이세요."],"keepTip":"남은 닭갈비에 밥과 김가루를 넣고 볶으면 볶음밥이 돼요. 생닭 양념 재운 것은 냉동 2주 가능해요.","videoUrl":"https://www.youtube.com/watch?v=HI8DlDs1gko","videoTitle":"닭갈비, 제육, 떡볶이 이 양념으로 다 됩니다. 종이컵 하나면 끝!","videoChannel":"백종원 PAIK JONG WON"},{"slug":"dubu-kimchi","title":"두부김치","category":"볶음","difficulty":"쉬움","minutes":15,"servings":2,"oneline":"데친 두부에 볶은 김치를 얹는 요리예요. 두부를 물에 데우는 게 비법 아닌 비법이에요.","tools":["프라이팬 1개","냄비 1개 (두부 데치기)"],"ingredients":[{"name":"두부","amount":"1모 (300g)","note":"도톰하게 썰어요"},{"name":"신김치","amount":"2컵","note":""},{"name":"돼지고기","amount":"100g (얇은 것)","note":"없으면 참치나 스팸으로 대체 가능"},{"name":"설탕","amount":"반 큰술","note":"김치 신맛 잡기용"},{"name":"참기름","amount":"1큰술","note":""},{"name":"식용유","amount":"1큰술","note":""}],"nutrition":{"kcal":290,"protein":19,"carb":10,"fat":19,"sodium":860,"note":"1인분 기준 대략적인 값이에요. 두부 덕분에 단백질이 좋아요."},"steps":[{"title":"두부를 데쳐요","body":"냄비에 물을 끓여 썬 두부를 넣고 2분 데친 뒤 건져요. 따뜻하고 탱탱해져요.","fire":"센 불","time":"3분","look":"두부 겉이 매끈해지면 건져요"},{"title":"김치를 볶아요","body":"팬에 기름을 두르고 돼지고기를 볶다가 김치와 설탕 반 큰술을 넣고 볶아요.","fire":"중간 불","time":"6분","look":"김치 숨이 죽고 고기가 익으면 돼요"},{"title":"담아요","body":"접시 가운데 두부를 빙 둘러 담고 가운데 볶은 김치를 올려요. 참기름을 둘러요.","fire":"불 끈 상태","time":"1분","look":"두부가 따뜻할 때 바로 먹는 게 제일 맛있어요"}],"failPoints":["두부를 찬 상태로 내면 김치와 따로 놀아요. 꼭 데쳐서 따뜻하게 내세요.","김치를 덜 볶으면 신맛이 날카로워요. 설탕을 넣고 충분히 볶으세요.","데친 두부를 세게 건지면 부서져요. 국자로 살살 건지세요."],"keepTip":"볶은 김치는 냉장 3일까지 둬도 돼요. 두부는 먹을 때마다 새로 데치세요.","videoUrl":"https://www.youtube.com/watch?v=yDAzLQfssz4","videoTitle":"[어남선생 레시피] 당장 레시피 두부김치 끝판왕 (편스토랑)","videoChannel":"어남선생 류수영 · 편스토랑"},{"slug":"gamjache-bokkeum","title":"감자채볶음","category":"볶음","difficulty":"쉬움","minutes":15,"servings":2,"oneline":"가늘게 채 썬 감자를 아삭하게 볶는 반찬이에요. 물에 담가 전분을 빼는 게 핵심이에요.","tools":["프라이팬 1개","채칼 또는 칼","볼"],"ingredients":[{"name":"감자","amount":"2개","note":"성냥개비 굵기로 채 썰어요. 채칼을 쓰면 쉬워요"},{"name":"양파","amount":"반 개","note":"채 썰어요"},{"name":"당근","amount":"조금","note":"색내기용, 없어도 돼요"},{"name":"소금","amount":"반 작은술","note":""},{"name":"식용유","amount":"2큰술","note":""},{"name":"깨·후추","amount":"조금","note":""}],"nutrition":{"kcal":190,"protein":3,"carb":28,"fat":7,"sodium":320,"note":"1인분 기준 대략적인 값이에요. 간이 세지 않아 다른 반찬과 곁들이기 좋아요."},"steps":[{"title":"감자를 물에 담가요","body":"채 썬 감자를 찬물에 5분 담갔다 건져요. 겉의 전분(끈적한 성분)이 빠져야 볶을 때 서로 안 붙어요.","fire":"불 끈 상태","time":"5분","look":"물이 뿌옇게 변하면 전분이 빠진 거예요"},{"title":"볶아요","body":"팬에 기름 2큰술을 두르고 감자, 양파, 당근을 넣고 소금으로 간하며 볶아요. 너무 자주 젓지 마세요.","fire":"중간 불","time":"6분","look":"감자가 투명해지기 시작하면 돼요. 아삭한 게 좋아요"}],"failPoints":["전분을 안 빼면 감자끼리 달라붙어 떡이 돼요. 물에 담그는 과정을 건너뛰지 마세요.","너무 오래 볶으면 다 부서져요. 투명해지면 바로 불을 끄세요.","물기가 남은 채 볶으면 기름이 튀어요. 체에 받쳐 물기를 빼고 넣으세요."],"keepTip":"냉장 2~3일. 데우면 아삭함이 줄어서 차게 먹어도 괜찮아요.","videoUrl":"https://www.youtube.com/watch?v=woGB1IPW5-4","videoTitle":"기사식당 대박집 감자채볶음","videoChannel":"유튜브 요리 채널"},{"slug":"ojingeo-bokkeum","title":"오징어볶음","category":"볶음","difficulty":"보통","minutes":20,"servings":2,"oneline":"매콤달콤한 밥도둑이에요. 오징어는 짧게 볶아야 질기지 않아요.","tools":["프라이팬 1개 (큰 것)","볼","도마와 칼"],"ingredients":[{"name":"오징어","amount":"1마리","note":"마트에서 손질된 오징어를 사면 껍질 벗기기가 없어요. 한입 크기로 썰어요"},{"name":"양파","amount":"1개","note":""},{"name":"대파","amount":"1대","note":""},{"name":"고추장","amount":"2큰술","note":""},{"name":"고춧가루","amount":"1큰술","note":""},{"name":"간장","amount":"2큰술","note":""},{"name":"설탕","amount":"1큰술","note":""},{"name":"다진 마늘","amount":"1큰술","note":""}],"nutrition":{"kcal":240,"protein":22,"carb":22,"fat":6,"sodium":1050,"note":"1인분 기준 대략적인 값이에요. 오징어는 단백질이 많고 지방이 적어요."},"steps":[{"title":"양념을 섞어요","body":"고추장, 고춧가루, 간장, 설탕, 다진 마늘을 섞어둬요.","fire":"불 끈 상태","time":"2분","look":"덩어리 없이 섞이면 돼요"},{"title":"채소를 먼저 볶아요","body":"팬에 기름을 두르고 양파와 대파를 먼저 볶아요.","fire":"센 불","time":"3분","look":"양파가 투명해지면 돼요"},{"title":"오징어와 양념을 넣어요","body":"오징어와 양념을 넣고 빠르게 볶아요. 오징어는 오래 볶으면 고무처럼 질겨져요.","fire":"센 불","time":"3분","look":"오징어가 하얗게 오그라들면 다 익은 거예요. 바로 불을 끄세요"}],"failPoints":["오징어를 오래 볶으면 질겨지고 물이 나와요. 센 불에 3분이면 충분해요.","채소를 나중에 넣으면 오징어가 익는 동안 채소가 설익어요. 채소부터 볶으세요.","물기를 안 빼고 넣으면 양념이 묽어져요. 오징어는 키친타월로 물기를 닦고 넣으세요."],"keepTip":"오징어볶음은 데우면 질겨져요. 먹을 만큼만 만들고, 남으면 냉장 1일 안에 드세요.","videoUrl":"https://www.youtube.com/watch?v=yRj2DJVQ0GQ","videoTitle":"물나오지 않고 질기지 않는 오징어볶음은 이렇게 만듭니다","videoChannel":"딸을위한레시피"},{"slug":"neutari-bokkeum","title":"느타리버섯볶음","category":"볶음","difficulty":"아주 쉬움","minutes":10,"servings":2,"oneline":"버섯을 손으로 찢어 볶기만 하는 반찬이에요. 쫄깃해서 고기 없는 날 고기 같은 반찬이에요.","tools":["프라이팬 1개","주걱"],"ingredients":[{"name":"느타리버섯","amount":"1팩 (200g)","note":"씻지 말고 손으로 결대로 찢어요. 물에 씻으면 물러져요"},{"name":"대파","amount":"반 대","note":""},{"name":"간장","amount":"1큰술","note":""},{"name":"다진 마늘","amount":"반 큰술","note":""},{"name":"참기름·깨","amount":"각 반 작은술","note":""},{"name":"식용유","amount":"1큰술","note":""}],"nutrition":{"kcal":80,"protein":5,"carb":8,"fat":4,"sodium":380,"note":"1인분 기준 대략적인 값이에요. 열량이 아주 낮아요."},"steps":[{"title":"버섯을 볶아요","body":"팬에 기름 1큰술과 대파, 다진 마늘을 넣고 향을 낸 뒤 찢은 버섯을 넣어요.","fire":"중간 불","time":"4분","look":"버섯에서 물이 나왔다가 다시 졸면 돼요"},{"title":"간을 해요","body":"간장 1큰술을 넣고 볶다가 불을 끄고 참기름과 깨를 넣어요.","fire":"중간 불","time":"2분","look":"버섯이 노릇해지면 완성"}],"failPoints":["버섯을 물에 씻으면 물을 먹어 물러져요. 더러운 부분만 털어내고 찢으세요.","처음 나온 물을 버리면 맛도 버려요. 졸아들 때까지 볶으세요.","너무 가늘게 찢으면 숨이 다 죽어요. 엄지손가락 굵기로 찢으세요."],"keepTip":"냉장 3일까지. 비빔밥 나물로도 쓸 수 있어요.","videoUrl":"https://www.youtube.com/watch?v=B2LyHHRJUSw","videoTitle":"Stir-fried oyster mushrooms (느타리버섯볶음)","videoChannel":"Maangchi"},{"slug":"sukju-bokkeum","title":"새우 숙주볶음","category":"볶음","difficulty":"쉬움","minutes":12,"servings":2,"oneline":"아삭한 숙주와 새우를 센 불에 확 볶는 요리예요. 숙주는 1분이면 다 익어요.","tools":["프라이팬 1개 (큰 것)","주걱"],"ingredients":[{"name":"숙주","amount":"1봉지 (300g)","note":"씻어서 물기를 빼둬요"},{"name":"냉동 새우","amount":"10마리","note":"찬물에 10분 담그면 해동돼요. 없으면 계란 2개로 대체 가능"},{"name":"계란","amount":"2개","note":"스크램블해서 마지막에 섞어요"},{"name":"굴소스","amount":"1큰술","note":"없으면 간장 1큰술"},{"name":"간장","amount":"1큰술","note":""},{"name":"다진 마늘","amount":"반 큰술","note":""},{"name":"참기름","amount":"1작은술","note":""}],"nutrition":{"kcal":210,"protein":18,"carb":9,"fat":11,"sodium":760,"note":"1인분 기준 대략적인 값이에요. 가볍고 단백질이 좋아요."},"steps":[{"title":"계란을 먼저 볶아 덜어둬요","body":"팬에 기름을 두르고 풀어둔 계란을 스크램블해서 접시에 덜어둬요.","fire":"중간 불","time":"2분","look":"반쯤 익어 몽글하면 덜어내요"},{"title":"새우를 볶아요","body":"팬에 기름과 다진 마늘을 넣고 해동한 새우를 볶아요.","fire":"센 불","time":"2분","look":"새우가 분홍색으로 변하면 돼요"},{"title":"숙주를 넣고 빠르게 볶아요","body":"숙주, 굴소스 1, 간장 1큰술을 넣고 센 불에 빠르게 볶아요. 계란을 다시 넣고 참기름을 둘러요.","fire":"센 불","time":"2분","look":"숙주 숨이 살짝 죽었을 때 불을 꺼야 아삭해요"}],"failPoints":["숙주를 오래 볶으면 물이 흥건하고 질겨져요. 센 불에 2분이 한계예요.","냉동 새우를 해동 없이 넣으면 물이 많이 나와요. 꼭 해동하고 물기를 닦으세요.","숙주를 팬에 다 안 들어가면 나눠 볶으세요. 꽉 차면 찜처럼 돼요."],"keepTip":"숙주는 식으면 물이 생겨요. 먹을 만큼만 바로 볶아 드세요.","videoUrl":"https://www.youtube.com/watch?v=Aq2MYclbTmo","videoTitle":"숙주 새우를 이 소스에 볶아서 드세요 (잔반이 나올 수가 없어요)","videoChannel":"옹알옹알쿡"},{"slug":"sigeumchi-namul","title":"시금치나물","category":"반찬","difficulty":"아주 쉬움","minutes":10,"servings":2,"oneline":"데쳐서 무치기만 하는 기본 나물이에요. 데치는 시간 30초가 전부예요.","tools":["냄비 1개","체","볼"],"ingredients":[{"name":"시금치","amount":"1단 (250g)","note":"뿌리의 분홍 부분은 영양이 많으니 살려서 씻어요"},{"name":"국간장","amount":"1큰술","note":"소금 반 작은술로 바꿔도 돼요"},{"name":"다진 마늘","amount":"반 작은술","note":""},{"name":"참기름","amount":"1큰술","note":""},{"name":"깨","amount":"1작은술","note":""}],"nutrition":{"kcal":70,"protein":5,"carb":5,"fat":4,"sodium":420,"note":"1인분 기준 대략적인 값이에요. 철분과 엽산이 많은 반찬이에요."},"steps":[{"title":"시금치를 데쳐요","body":"끓는 물에 소금 한 꼬집을 넣고 시금치를 뿌리 쪽부터 넣어 30초만 데쳐요.","fire":"센 불","time":"1분","look":"색이 선명한 초록으로 변하면 바로 건져요"},{"title":"찬물에 헹궈 짜요","body":"찬물에 헹궈 열을 식히고, 두 손으로 꼭 짜요.","fire":"불 끈 상태","time":"2분","look":"물기를 짜야 양념이 안 묽어져요"},{"title":"무쳐요","body":"볼에 시금치, 국간장 1큰술, 다진 마늘, 참기름, 깨를 넣고 조물조물 무쳐요.","fire":"불 끈 상태","time":"2분","look":"골고루 윤기가 돌면 완성"}],"failPoints":["오래 데치면 누렇게 변하고 물러져요. 30초를 넘기지 마세요.","물기를 안 짜면 양념이 밍밍해져요. 꼭 짜세요.","뿌리 쪽 흙을 안 씻으면 흙 맛이 나요. 물에 담가 흔들어 씻으세요."],"keepTip":"냉장 2일까지. 비빔밥을 만들 때 그대로 쓸 수 있어요.","videoUrl":"https://www.youtube.com/watch?v=d_8NdVODe80","videoTitle":"매일 먹어도 좋은 집밥 반찬, 나물반찬 4가지 한번에 만들기","videoChannel":"유튜브 요리 채널"},{"slug":"kongnamul-muchim","title":"콩나물무침","category":"반찬","difficulty":"아주 쉬움","minutes":12,"servings":2,"oneline":"아삭한 기본 반찬이에요. 삶을 때 뚜껑 규칙만 지키면 비린내가 안 나요.","tools":["냄비 1개","체","볼"],"ingredients":[{"name":"콩나물","amount":"1봉지 (300g)","note":""},{"name":"소금","amount":"반 작은술","note":""},{"name":"다진 마늘","amount":"반 작은술","note":""},{"name":"참기름","amount":"1큰술","note":""},{"name":"깨","amount":"1작은술","note":""},{"name":"대파","amount":"조금","note":"없으면 생략 가능"}],"nutrition":{"kcal":65,"protein":5,"carb":6,"fat":3,"sodium":350,"note":"1인분 기준 대략적인 값이에요. 열량이 낮고 아삭해서 자주 먹는 반찬으로 좋아요."},"steps":[{"title":"콩나물을 삶아요","body":"냄비에 콩나물과 물 1컵, 소금 한 꼬집을 넣고 뚜껑을 닫은 채 끓여요. 중간에 열지 마세요.","fire":"센 불","time":"5분","look":"끓어오른 뒤 3분이면 돼요. 하나 먹어봐서 아삭하면 성공"},{"title":"물기를 빼요","body":"체에 받쳐 물기를 빼고 한 김 식혀요.","fire":"불 끈 상태","time":"2분","look":"김이 빠지면 양념이 잘 배요"},{"title":"무쳐요","body":"소금, 다진 마늘, 참기름, 깨, 대파를 넣고 살살 무쳐요. 세게 주무르면 물이 나와요.","fire":"불 끈 상태","time":"2분","look":"골고루 섞이면 완성"}],"failPoints":["삶는 중간에 뚜껑을 열면 비린내가 나요. 처음부터 끝까지 닫아두세요.","너무 오래 삶으면 질겨져요. 끓어오른 뒤 3분이 기준이에요.","뜨거울 때 무치면 숨이 다 죽어요. 한 김 식힌 뒤 무치세요."],"keepTip":"냉장 2~3일. 국밥이나 비빔밥에 올려도 좋아요.","videoUrl":"https://www.youtube.com/watch?v=ftWI9NhRwWY","videoTitle":"콩나물무침 & 콩나물냉국 — 간단한 밑반찬과 시원하게 즐기는 냉국","videoChannel":"이종임"},{"slug":"musaengchae","title":"무생채","category":"반찬","difficulty":"아주 쉬움","minutes":15,"servings":2,"oneline":"불을 아예 안 쓰는 반찬이에요. 무를 절였다 무치기만 하면 돼요.","tools":["볼","칼 또는 채칼"],"ingredients":[{"name":"무","amount":"1/3개 (300g, 가늘게 채 썰어서)","note":""},{"name":"소금","amount":"반 큰술","note":"절이는 용도"},{"name":"고춧가루","amount":"2큰술","note":""},{"name":"설탕","amount":"1큰술","note":""},{"name":"식초","amount":"1큰술","note":"새콤한 맛 담당"},{"name":"다진 마늘","amount":"반 큰술","note":""},{"name":"깨","amount":"1작은술","note":""}],"nutrition":{"kcal":60,"protein":2,"carb":12,"fat":1,"sodium":480,"note":"1인분 기준 대략적인 값이에요. 가볍고 새콤해서 고기 요리와 잘 어울려요."},"steps":[{"title":"무를 절여요","body":"채 썬 무에 소금 반 큰술을 넣고 섞어 10분 둬요. 그 뒤 손으로 물기를 꼭 짜요.","fire":"불 끈 상태","time":"10분","look":"무가 휘어질 만큼 부드러워지면 다 절여진 거예요"},{"title":"무쳐요","body":"고춧가루를 먼저 넣고 섞어 색을 입힌 뒤, 설탕, 식초, 다진 마늘, 깨를 넣고 무쳐요.","fire":"불 끈 상태","time":"3분","look":"무 전체에 붉은 색이 골고루 돌면 완성"}],"failPoints":["절인 무의 물기를 안 짜면 양념이 묽어져요. 꼭 짜세요.","고춧가루를 나중에 넣으면 색이 얼룩져요. 양념 중 제일 먼저 넣으세요.","바로 먹는 것보다 30분 두면 맛이 배어 더 맛있어요."],"keepTip":"냉장 4~5일까지 가요. 비빔밥에 넣어도 맛있어요.","videoUrl":"https://www.youtube.com/watch?v=S2EvtWdrN_k","videoTitle":"White radish salad (Musaengchae: 무생채)","videoChannel":"Maangchi"},{"slug":"oi-muchim","title":"오이무침","category":"반찬","difficulty":"아주 쉬움","minutes":10,"servings":2,"oneline":"아삭하고 새콤매콤한 여름 반찬이에요. 먹기 직전에 무쳐야 아삭해요.","tools":["볼","칼"],"ingredients":[{"name":"오이","amount":"2개","note":"어슷썰기 — 비스듬히 썰기. 너무 얇지 않게요"},{"name":"양파","amount":"1/4개","note":"없으면 생략 가능"},{"name":"고춧가루","amount":"1큰술","note":""},{"name":"간장","amount":"1큰술","note":""},{"name":"식초","amount":"1큰술","note":""},{"name":"설탕","amount":"1큰술","note":""},{"name":"다진 마늘·참기름·깨","amount":"각 반 큰술 안팎","note":""}],"nutrition":{"kcal":55,"protein":2,"carb":9,"fat":2,"sodium":420,"note":"1인분 기준 대략적인 값이에요. 열량이 아주 낮아요."},"steps":[{"title":"오이를 절여요","body":"썬 오이에 소금 반 작은술을 넣고 10분 절인 뒤 물기를 살짝 짜요.","fire":"불 끈 상태","time":"10분","look":"오이가 살짝 휘면 돼요"},{"title":"무쳐요","body":"양파와 양념 재료를 다 넣고 살살 무쳐요.","fire":"불 끈 상태","time":"2분","look":"오이에 양념이 골고루 묻으면 완성. 바로 먹어요"}],"failPoints":["미리 무쳐두면 물이 생겨 아삭함이 사라져요. 먹기 직전에 무치세요.","너무 얇게 썰면 금방 물러져요. 동전 두께보다 조금 두껍게 썰으세요.","물기를 너무 꽉 짜면 오이가 질겨져요. 살짝만 짜세요."],"keepTip":"냉장 2일까지. 물이 생긴 건 버리고 먹으세요.","videoUrl":"https://www.youtube.com/watch?v=zau-F0L_hrY","videoTitle":"Spicy cucumber side dish (Oi-muchim: 오이무침)","videoChannel":"Maangchi"},{"slug":"myeolchi-bokkeum","title":"멸치볶음","category":"반찬","difficulty":"쉬움","minutes":12,"servings":2,"oneline":"도시락 반찬의 단골이에요. 멸치를 먼저 마른 팬에 볶는 게 비린내 없애는 비법이에요.","tools":["프라이팬 1개","주걱"],"ingredients":[{"name":"잔멸치","amount":"1컵 (60g)","note":"볶음용 작은 멸치예요. 큰 멸치와 헷갈리지 마세요"},{"name":"간장","amount":"1큰술","note":""},{"name":"설탕","amount":"1큰술","note":"물엿이면 윤기가 더 나요"},{"name":"맛술","amount":"1큰술","note":"없으면 물 1큰술"},{"name":"식용유","amount":"1큰술","note":""},{"name":"깨","amount":"1작은술","note":""},{"name":"견과류","amount":"조금","note":"땅콩이나 아몬드가 있으면 같이 볶으면 고소해요"}],"nutrition":{"kcal":150,"protein":12,"carb":10,"fat":7,"sodium":720,"note":"1인분 기준 대략적인 값이에요. 멸치는 칼슘이 많아요. 조금씩 먹는 반찬이라 양은 적당해요."},"steps":[{"title":"멸치를 마른 팬에 볶아요","body":"기름 없는 팬에 멸치를 넣고 볶아요. 비린내와 수분이 날아가요.","fire":"중간 불","time":"2분","look":"멸치가 바삭해지고 고소한 냄새가 나면 접시에 덜어둬요"},{"title":"양념을 끓여요","body":"팬에 기름 1큰술, 간장 1, 설탕 1, 맛술 1큰술을 넣고 끓여요.","fire":"중간 불","time":"1분","look":"거품이 보글보글 나면 돼요"},{"title":"멸치를 넣고 볶아요","body":"덜어둔 멸치(와 견과류)를 넣고 양념이 묻을 때까지만 볶아요. 불 끄고 깨를 넣어요.","fire":"중간 불","time":"2분","look":"멸치에 윤기가 돌면 완성. 식으면 바삭해져요"}],"failPoints":["양념을 넣고 오래 볶으면 설탕이 타서 딱딱해져요. 양념이 묻으면 바로 불을 끄세요.","마른 팬 볶기를 건너뛰면 비린내가 남아요.","식기 전에 용기에 담으면 눅눅해져요. 완전히 식힌 뒤 담으세요."],"keepTip":"밀폐용기에 담아 냉장 2주까지 가요. 오래 먹는 반찬이에요.","videoUrl":"https://www.youtube.com/watch?v=kf0VGepGi6c","videoTitle":"반찬가게보다 5배 맛있는 멸치볶음","videoChannel":"김대석 셰프TV"},{"slug":"jinmichae-bokkeum","title":"진미채볶음","category":"반찬","difficulty":"쉬움","minutes":12,"servings":2,"oneline":"쫄깃한 밥도둑 반찬이에요. 마요네즈를 조금 넣으면 부드러워지는 게 비법이에요.","tools":["프라이팬 1개","가위","주걱"],"ingredients":[{"name":"진미채 (오징어채)","amount":"1컵 (80g)","note":"가위로 먹기 좋게 잘라요. 물에 살짝 헹구면 부드러워요"},{"name":"고추장","amount":"1큰술","note":""},{"name":"고춧가루","amount":"1큰술","note":""},{"name":"간장","amount":"1큰술","note":""},{"name":"설탕","amount":"1큰술","note":"물엿으로 바꿔도 돼요"},{"name":"마요네즈","amount":"1큰술","note":"부드럽게 만드는 비법 재료"},{"name":"참기름·깨","amount":"각 반 큰술","note":""}],"nutrition":{"kcal":210,"protein":14,"carb":24,"fat":6,"sodium":890,"note":"1인분 기준 대략적인 값이에요. 오징어라 단백질이 있지만 양념에 당이 있어요."},"steps":[{"title":"양념을 끓여요","body":"팬에 고추장, 고춧가루, 간장, 설탕, 물 2큰술을 넣고 끓여요.","fire":"중간 불","time":"2분","look":"보글보글 끓으면 불을 줄여요"},{"title":"진미채를 넣고 볶아요","body":"진미채를 넣고 양념이 골고루 묻을 때까지 볶아요.","fire":"약한 불","time":"3분","look":"진미채가 양념 색으로 물들면 돼요"},{"title":"마요네즈를 넣어요","body":"불을 끄고 마요네즈 1큰술, 참기름, 깨를 넣어 섞어요.","fire":"불 끄기","time":"1분","look":"윤기가 나고 부드러워 보이면 완성"}],"failPoints":["센 불에서 오래 볶으면 진미채가 딱딱해져요. 약한 불에서 짧게 볶으세요.","마요네즈를 불 켠 채 넣으면 기름이 분리돼요. 꼭 불 끄고 넣으세요.","진미채가 너무 마른 상태면 양념이 안 배요. 물에 살짝 헹궈 쓰세요."],"keepTip":"냉장 1주일까지 가요. 차게 먹어도 쫄깃해요.","videoUrl":"https://www.youtube.com/watch?v=xecKUiZBCtM","videoTitle":"우리집 밥도둑! 진미채볶음!!","videoChannel":"백종원 PAIK JONG WON"},{"slug":"dubu-jorim","title":"두부조림","category":"반찬","difficulty":"쉬움","minutes":18,"servings":2,"oneline":"두부를 노릇하게 구워 양념에 졸이는 밥도둑이에요. 굽는 한 번이 맛을 다르게 해요.","tools":["프라이팬 1개","뒤집개"],"ingredients":[{"name":"두부","amount":"1모 (300g)","note":"단단한 부침용 두부가 잘 안 부서져요. 1cm 두께로 썰어요"},{"name":"간장","amount":"3큰술","note":""},{"name":"고춧가루","amount":"1큰술","note":""},{"name":"설탕","amount":"반 큰술","note":""},{"name":"물","amount":"반 컵 (100ml)","note":""},{"name":"다진 마늘","amount":"반 큰술","note":""},{"name":"대파","amount":"반 대","note":""},{"name":"참기름","amount":"1작은술","note":""}],"nutrition":{"kcal":200,"protein":14,"carb":9,"fat":12,"sodium":940,"note":"1인분 기준 대략적인 값이에요. 두부 단백질이 든든한 반찬이에요."},"steps":[{"title":"두부를 구워요","body":"키친타월로 두부 물기를 닦고, 기름 두른 팬에 노릇하게 구워요. 한 번만 뒤집어요.","fire":"중간 불","time":"6분","look":"양면이 노릇해지면 돼요"},{"title":"양념을 붓고 졸여요","body":"간장 3, 고춧가루 1, 설탕 반 큰술, 물 반 컵, 다진 마늘, 대파를 섞어 붓고 졸여요. 양념을 숟가락으로 두부 위에 끼얹어주면 골고루 배요.","fire":"중간보다 약한 불","time":"7분","look":"양념이 반으로 줄고 두부에 색이 배면 완성. 참기름을 둘러요"}],"failPoints":["두부 물기를 안 닦으면 기름이 튀고 잘 안 구워져요.","굽는 동안 자주 뒤집으면 부서져요. 노릇해질 때까지 기다렸다 한 번만 뒤집으세요.","센 불로 졸이면 양념만 타요. 약한 불에서 천천히 졸이세요."],"keepTip":"냉장 3일까지. 양념 국물과 같이 보관하면 맛이 유지돼요.","videoUrl":"https://www.youtube.com/watch?v=Eino3yP-Wk0","videoTitle":"얼큰하고 매콤하게~ 밥도둑 두부조림!","videoChannel":"백종원 PAIK JONG WON"},{"slug":"gyeran-jangjorim","title":"계란장조림","category":"반찬","difficulty":"쉬움","minutes":25,"servings":2,"oneline":"삶은 계란을 간장에 졸인 저장 반찬이에요. 만들어두면 며칠 든든해요.","tools":["냄비 1개","볼"],"ingredients":[{"name":"계란","amount":"6개","note":""},{"name":"간장","amount":"반 컵 (100ml)","note":""},{"name":"물","amount":"1컵 (200ml)","note":""},{"name":"설탕","amount":"2큰술","note":""},{"name":"마늘","amount":"3쪽 (통으로)","note":"없으면 생략 가능"},{"name":"꽈리고추","amount":"한 줌","note":"없으면 생략 가능. 넣으면 향이 좋아요"}],"nutrition":{"kcal":190,"protein":13,"carb":8,"fat":11,"sodium":980,"note":"1인분(계란 3개) 기준 대략적인 값이에요. 간장 국물은 먹지 않으면 나트륨은 훨씬 줄어요."},"steps":[{"title":"계란을 삶아요","body":"냄비에 계란이 잠길 만큼 물을 붓고 끓기 시작하면 8분 더 삶아요. 찬물에 담갔다 껍질을 까요.","fire":"센 불","time":"10분","look":"찬물에 담그면 껍질이 잘 까져요"},{"title":"간장에 졸여요","body":"냄비에 간장, 물, 설탕, 마늘을 넣고 끓으면 깐 계란을 넣어요. 가끔 굴려가며 졸여요.","fire":"중간 불","time":"10분","look":"계란 전체가 갈색으로 물들면 돼요. 꽈리고추는 마지막 3분에 넣어요"},{"title":"식혀서 보관해요","body":"국물째 용기에 담아 식혀요. 국물에 담겨 있을수록 맛이 배요.","fire":"불 끄기","time":"5분","look":"다음 날이 제일 맛있어요"}],"failPoints":["계란을 너무 오래 삶으면 노른자 둘레가 초록색이 돼요. 끓은 뒤 8분이 기준이에요.","한쪽만 졸이면 색이 얼룩져요. 가끔 굴려주세요.","국물이 다 졸 때까지 끓이면 짜져요. 국물이 1/3 남았을 때 불을 끄세요."],"keepTip":"국물째 냉장하면 4~5일까지 가요. 반으로 잘라 버터밥에 올려도 맛있어요.","videoUrl":"https://www.youtube.com/watch?v=enY35-R6Gq4","videoTitle":"Korean Braised Eggs — So Easy, Anyone Can Make It!","videoChannel":"Chung's K Food"},{"slug":"ganjang-jjimdak","title":"간장찜닭","category":"찜","difficulty":"보통","minutes":35,"servings":2,"oneline":"안동찜닭의 간장 버전이에요. 당면을 마지막에 넣는 순서만 지키면 돼요.","tools":["넓은 냄비 1개","볼 (당면 불리기)","집게"],"ingredients":[{"name":"닭볶음탕용 닭","amount":"1팩 (600g)","note":"마트에서 토막 낸 걸 사면 손질이 없어요"},{"name":"감자","amount":"2개","note":"큼직하게 썰어요"},{"name":"양파","amount":"1개","note":""},{"name":"당근","amount":"반 개","note":"없으면 생략 가능"},{"name":"당면","amount":"1컵 (불린 것)","note":"미지근한 물에 20분 불려요"},{"name":"간장","amount":"반 컵 (100ml)","note":""},{"name":"설탕","amount":"3큰술","note":""},{"name":"다진 마늘","amount":"1큰술","note":""},{"name":"물","amount":"2컵 (400ml)","note":""}],"nutrition":{"kcal":620,"protein":38,"carb":52,"fat":28,"sodium":1420,"note":"1인분 기준 대략적인 값이에요. 닭 껍질을 빼면 지방이 줄어요."},"steps":[{"title":"닭을 데쳐요","body":"끓는 물에 닭을 넣고 3분 데친 뒤 물을 버리고 닭을 헹궈요. 잡내와 거품이 빠져 국물이 깔끔해져요.","fire":"센 불","time":"5분","look":"겉이 하얗게 익으면 돼요"},{"title":"양념에 끓여요","body":"냄비에 닭, 물 400ml, 간장, 설탕, 다진 마늘, 감자, 당근을 넣고 끓여요.","fire":"센 불 → 중간 불","time":"18분","look":"감자에 젓가락이 쑥 들어가면 돼요"},{"title":"당면을 넣어요","body":"양파와 불린 당면을 넣고 5분 더 끓여요. 당면은 국물을 다 먹으니 마지막에 넣어야 해요.","fire":"중간 불","time":"5분","look":"당면이 투명해지면 완성"}],"failPoints":["당면을 처음부터 넣으면 국물을 다 흡수해 다 불어요. 꼭 마지막 5분에 넣으세요.","닭 데치기를 건너뛰면 잡내가 나요. 3분만 투자하세요.","감자를 작게 썰면 다 풀어져요. 큼직하게 썰으세요."],"keepTip":"냉장 2일까지. 당면은 데울 때 불으니, 남길 것 같으면 당면은 먹을 만큼만 넣으세요.","videoUrl":"https://www.youtube.com/watch?v=2ubpCmeCe0o","videoTitle":"식당 사장님도 몰래 보는 간장 찜닭 레시피!","videoChannel":"끼니해결사"},{"slug":"kimchi-jjim","title":"돼지고기 김치찜","category":"찜","difficulty":"쉬움","minutes":40,"servings":2,"oneline":"신김치와 돼지고기를 푹 찐 요리예요. 오래 끓이기만 하면 되니 손은 제일 적게 가요.","tools":["냄비 1개 (뚜껑 있는 것)","가위"],"ingredients":[{"name":"신김치","amount":"반 포기 (400g)","note":"포기째 길게 쓰는 게 찜 모양이 나요"},{"name":"돼지고기 앞다리살","amount":"300g (덩어리로)","note":"수육용이나 찜용 덩어리 고기가 좋아요"},{"name":"물","amount":"2컵 (400ml)","note":"김치 국물 반 컵을 섞으면 더 맛있어요"},{"name":"설탕","amount":"1큰술","note":"신맛 잡기용"},{"name":"된장","amount":"반 큰술","note":"잡내 잡는 비법. 안 넣어도 돼요"},{"name":"대파","amount":"1대","note":""}],"nutrition":{"kcal":380,"protein":28,"carb":12,"fat":24,"sodium":1350,"note":"1인분 기준 대략적인 값이에요. 김치 때문에 나트륨은 높은 편이에요."},"steps":[{"title":"냄비에 쌓아요","body":"냄비 바닥에 김치 절반을 깔고, 그 위에 돼지고기 덩어리를 올리고, 남은 김치로 덮어요.","fire":"불 끈 상태","time":"3분","look":"고기가 김치에 감싸지면 돼요"},{"title":"물을 붓고 끓여요","body":"물 400ml, 김치 국물 반 컵, 설탕 1큰술, 된장을 넣고 뚜껑을 덮어요.","fire":"센 불 → 약한 불","time":"35분","look":"끓어오르면 약한 불로 줄이고 푹 찌는 게 핵심. 중간에 물이 너무 줄면 반 컵 더 넣어요"},{"title":"잘라서 내요","body":"고기를 꺼내 한입 크기로 자르고 김치와 함께 담아요. 대파를 올려요.","fire":"불 끄기","time":"3분","look":"고기가 젓가락으로 찢어질 만큼 부드러우면 성공"}],"failPoints":["센 불로 계속 끓이면 물이 다 말라 타요. 끓어오르면 꼭 약한 불로 줄이세요.","고기를 얇게 썰어 넣으면 퍽퍽해져요. 덩어리로 찌고 나중에 자르세요.","덜 신 김치로 하면 맛이 심심해요. 신김치가 없을 땐 식초 반 큰술을 넣으면 비슷해져요."],"keepTip":"냉장 3일까지, 다음 날 데워 먹으면 더 맛있어요.","videoUrl":"https://www.youtube.com/watch?v=AwaElLBQ-bo","videoTitle":"김치찜 할 때 돼지고기 그냥 넣지 마세요! 이것 하나로 전문점 맛이 납니다","videoChannel":"밥차남"},{"slug":"dubu-jjim","title":"두부찜","category":"찜","difficulty":"쉬움","minutes":20,"servings":2,"oneline":"두부와 콩나물을 김치와 함께 찐 담백한 요리예요. 기름이 거의 없어 가벼워요.","tools":["냄비 1개 (뚜껑 있는 것)","국자"],"ingredients":[{"name":"두부","amount":"1모 (300g)","note":"도톰하게 썰어요"},{"name":"콩나물","amount":"반 봉지 (150g)","note":""},{"name":"신김치","amount":"1컵","note":"묵은지면 더 맛있어요"},{"name":"물","amount":"1컵 (200ml)","note":""},{"name":"국간장","amount":"1큰술","note":""},{"name":"고춧가루","amount":"1큰술","note":""},{"name":"참기름","amount":"1큰술","note":""},{"name":"대파","amount":"반 대","note":""}],"nutrition":{"kcal":180,"protein":13,"carb":10,"fat":10,"sodium":780,"note":"1인분 기준 대략적인 값이에요. 가볍고 단백질이 좋아 다이어트 중에도 괜찮아요."},"steps":[{"title":"냄비에 쌓아요","body":"냄비 바닥에 콩나물을 깔고, 그 위에 두부를 올리고, 김치를 덮어요.","fire":"불 끈 상태","time":"3분","look":"콩나물이 바닥에 깔려야 두부가 안 눌어요"},{"title":"양념 물을 붓고 쪄요","body":"물 200ml에 국간장, 고춧가루를 섞어 붓고 뚜껑을 덮어 쪄요.","fire":"중간 불","time":"12분","look":"콩나물이 투명해지고 김치가 부드러워지면 돼요"},{"title":"마무리해요","body":"대파와 참기름을 올리고 1분 더 쪄요.","fire":"약한 불","time":"2분","look":"참기름 향이 나면 완성"}],"failPoints":["물을 많이 넣으면 찜이 아니라 국이 돼요. 1컵이면 충분해요, 콩나물에서 물이 나와요.","두부를 맨 아래 깔면 눌어붙어요. 콩나물을 바닥에 까는 순서를 지키세요.","뚜껑을 자주 열면 찜 열기가 빠져요. 중간 확인은 한 번만 하세요."],"keepTip":"냉장 2일까지. 데울 땐 물을 2큰술 더하고 약한 불로 데우세요.","videoUrl":"https://www.youtube.com/watch?v=nBAx6GPFsaU","videoTitle":"묵은지 콩나물 두부찜 — 건강한 두부찜 요리","videoChannel":"유튜브 요리 채널"},{"slug":"janchi-guksu","title":"잔치국수","category":"면·분식","difficulty":"쉬움","minutes":20,"servings":2,"oneline":"멸치 국물에 소면을 말아 먹는 국수예요. 국물만 잘 우려내면 반은 성공이에요.","tools":["냄비 2개 (국물용·면 삶기용)","체"],"ingredients":[{"name":"소면","amount":"2인분 (200g)","note":"500원 동전 크기 한 줌이 1인분"},{"name":"국물용 멸치","amount":"한 줌 (15마리)","note":"머리와 내장을 빼면 쓴맛이 없어요"},{"name":"다시마","amount":"1장 (손바닥 크기)","note":""},{"name":"물","amount":"6컵 (1.2L)","note":""},{"name":"국간장","amount":"2큰술","note":""},{"name":"애호박·당근","amount":"조금씩","note":"채 썰어 볶아 고명으로"},{"name":"계란","amount":"1개","note":"지단(얇게 부쳐 채 썬 것)용. 귀찮으면 삶은 계란 반쪽도 돼요"},{"name":"김가루","amount":"조금","note":""}],"nutrition":{"kcal":420,"protein":15,"carb":74,"fat":6,"sodium":1250,"note":"1인분 기준 대략적인 값이에요. 국물을 다 마시면 나트륨이 높아요."},"steps":[{"title":"국물을 우려요","body":"냄비에 물 1.2L, 멸치, 다시마를 넣고 끓여요. 다시마는 끓기 시작하면 바로 건지고, 멸치는 10분 뒤 건져요. 국간장과 소금으로 간을 해요.","fire":"센 불","time":"12분","look":"국물이 맑고 구수하면 돼요. 다시마를 오래 끓이면 끈적해져요"},{"title":"면을 삶아요","body":"다른 냄비에 물을 끓여 소면을 넣고, 끓어오를 때마다 찬물 반 컵을 부어 가라앉히기를 3번 반복해요. 찬물에 비벼 헹궈요.","fire":"센 불","time":"4분","look":"면을 먹어봐서 쫄깃하면 돼요"},{"title":"말아서 내요","body":"그릇에 면을 담고 뜨거운 국물을 부어요. 볶은 애호박·당근, 지단, 김가루를 올려요.","fire":"불 끈 상태","time":"2분","look":"국물이 뜨거울 때 바로 먹어야 면이 안 불어요"}],"failPoints":["면을 국물에서 삶으면 국물이 탁해지고 면이 불어요. 면은 꼭 따로 삶으세요.","다시마를 오래 끓이면 미끈거리는 맛이 나요. 끓기 시작하면 건지세요.","헹군 면을 국물에 넣고 다시 끓이면 다 불어요. 뜨거운 국물을 붓기만 하세요."],"keepTip":"국물은 냉장 3일, 냉동 2주까지 돼요. 면은 먹을 때마다 새로 삶으세요.","videoUrl":"https://www.youtube.com/watch?v=pjsnJXj6eo4","videoTitle":"[잔치국수] 국물 진심 미쳤습니다!","videoChannel":"정호영 셰프"},{"slug":"jjolmyeon","title":"쫄면","category":"면·분식","difficulty":"쉬움","minutes":15,"servings":1,"oneline":"쫄깃한 면발이 매력인 분식집 메뉴예요. 콩나물과 양배추를 듬뿍 넣는 게 분식집 스타일이에요.","tools":["냄비 1개","체","볼"],"ingredients":[{"name":"쫄면 면","amount":"1인분 (180g)","note":"붙어 있는 면은 손으로 한 가닥씩 떼어 넣어요"},{"name":"콩나물","amount":"1컵","note":"데쳐서 아삭하게"},{"name":"양배추","amount":"1컵 (채 썬 것)","note":""},{"name":"고추장","amount":"2큰술","note":""},{"name":"식초","amount":"2큰술","note":"쫄면은 비빔국수보다 식초가 더 들어가요"},{"name":"설탕","amount":"1큰술 반","note":""},{"name":"참기름·깨","amount":"각 1큰술","note":""},{"name":"삶은 계란","amount":"반 개","note":"고명용, 없어도 돼요"}],"nutrition":{"kcal":510,"protein":13,"carb":92,"fat":10,"sodium":980,"note":"1인분 기준 대략적인 값이에요. 면 요리라 탄수화물이 많아요."},"steps":[{"title":"양념장을 만들어요","body":"고추장, 식초, 설탕, 참기름, 깨를 섞어둬요. 면 삶는 동안 두면 설탕이 녹아요.","fire":"불 끈 상태","time":"2분","look":"설탕 알갱이가 안 보이면 돼요"},{"title":"면을 삶아요","body":"끓는 물에 쫄면을 넣고 젓가락으로 풀어가며 삶아요. 비빔국수 면보다 오래 삶아요.","fire":"센 불","time":"5분","look":"면을 하나 건져 씹어봐서 딱딱한 심이 없으면 돼요"},{"title":"헹궈서 비벼요","body":"찬물에 비벼 헹궈 물기를 빼고, 양념장과 콩나물·양배추를 넣고 비벼요.","fire":"불 끈 상태","time":"3분","look":"면에 양념이 골고루 묻으면 완성"}],"failPoints":["면을 덜 삶으면 딱딱하고, 너무 삶으면 쫄깃함이 사라져요. 하나 먹어보며 확인하세요.","면끼리 붙은 채 삶으면 속이 안 익어요. 넣기 전에 떼어 넣고 삶으면서도 풀어주세요.","물기를 안 빼면 양념이 묽어져요. 체에서 꾹 눌러 짜세요."],"keepTip":"양념장은 냉장 1주일 보관돼요. 면은 먹을 때 삶으세요.","videoUrl":"https://www.youtube.com/watch?v=vIctJQVZ3bk","videoTitle":"Spicy Chewy Noodles (Jjolmyeon: 쫄면)","videoChannel":"Maangchi"},{"slug":"rabokki","title":"라볶이","category":"면·분식","difficulty":"아주 쉬움","minutes":12,"servings":1,"oneline":"떡볶이에 라면사리를 넣은 분식 메뉴예요. 라면 스프를 반만 넣는 게 비법이에요.","tools":["냄비 또는 깊은 팬 1개","국자"],"ingredients":[{"name":"떡볶이 떡","amount":"1컵 (150g)","note":""},{"name":"라면사리","amount":"1개 (스프 포함)","note":"스프는 반만 써요"},{"name":"어묵","amount":"1장","note":"없으면 생략 가능"},{"name":"대파","amount":"반 대","note":""},{"name":"물","amount":"2컵 (400ml)","note":""},{"name":"고추장","amount":"1큰술","note":""},{"name":"설탕","amount":"1큰술","note":""},{"name":"간장","amount":"1큰술","note":""}],"nutrition":{"kcal":580,"protein":12,"carb":95,"fat":16,"sodium":1540,"note":"1인분 기준 대략적인 값이에요. 분식 메뉴라 열량과 나트륨이 높은 편이에요."},"steps":[{"title":"떡을 먼저 끓여요","body":"물 400ml에 고추장, 설탕, 간장, 대파를 넣고 끓인 뒤 떡과 어묵을 넣어요.","fire":"센 불","time":"5분","look":"떡이 말랑해지면 돼요"},{"title":"라면을 넣어요","body":"라면사리와 스프 반 봉지를 넣고 4분 끓여요. 면을 자주 들어 올려 풀어주면 쫄깃해요.","fire":"센 불","time":"4분","look":"면이 투명해지고 국물이 걸쭉해지면 완성"}],"failPoints":["라면을 처음부터 넣으면 다 불어버려요. 떡이 익은 뒤에 넣으세요.","스프를 다 넣으면 너무 짜요. 반만 넣고 맛을 보세요.","국물이 졸면 짜지니, 너무 졸면 물을 반 컵 더 넣으세요."],"keepTip":"남기면 면이 다 불어요. 먹을 만큼만 만드세요.","videoUrl":"https://www.youtube.com/watch?v=5qOMY-_tQO8","videoTitle":"[만개편한끼] 라면만 있으면 만드는 초간단 라볶이","videoChannel":"만개의레시피"},{"slug":"tomato-spaghetti","title":"토마토 스파게티","category":"면·분식","difficulty":"쉬움","minutes":20,"servings":1,"oneline":"시판 토마토소스를 쓰면 실패가 없는 파스타예요. 면 삶는 물에 소금을 넣는 게 전부예요.","tools":["냄비 1개","프라이팬 1개","집게"],"ingredients":[{"name":"스파게티 면","amount":"1인분 (100g, 500원 동전 굵기 한 묶음)","note":""},{"name":"시판 토마토소스","amount":"1컵 (200g)","note":"병이나 파우치로 파는 소스예요"},{"name":"양파","amount":"반 개","note":""},{"name":"베이컨 또는 소시지","amount":"2줄","note":"없으면 생략 가능"},{"name":"다진 마늘","amount":"1큰술","note":""},{"name":"올리브유 (또는 식용유)","amount":"2큰술","note":""},{"name":"소금","amount":"1큰술 (면 삶는 물용)","note":"면 물에 넣는 소금이에요"},{"name":"치즈 가루","amount":"조금","note":"없으면 생략 가능"}],"nutrition":{"kcal":560,"protein":17,"carb":82,"fat":18,"sodium":920,"note":"1인분 기준 대략적인 값이에요. 소스 제품에 따라 나트륨이 달라져요."},"steps":[{"title":"면을 삶아요","body":"냄비에 물 1L와 소금 1큰술을 넣고 끓으면 면을 넣어 포장에 적힌 시간보다 1분 짧게 삶아요. 면 삶은 물 반 컵은 버리지 말고 둬요.","fire":"센 불","time":"8분","look":"면을 하나 끊어봐서 가운데 하얀 심이 살짝 보이면 딱 좋아요"},{"title":"소스를 데워요","body":"면 삶는 동안 팬에 올리브유와 다진 마늘, 양파, 베이컨을 볶다가 토마토소스를 부어요.","fire":"중간 불","time":"5분","look":"소스가 보글보글 끓으면 돼요"},{"title":"면과 합쳐요","body":"삶은 면을 팬에 넣고 면수 반 컵을 부어 1분 섞으며 볶아요. 치즈 가루를 뿌려요.","fire":"중간 불","time":"2분","look":"면에 소스가 윤기 나게 묻으면 완성"}],"failPoints":["면 삶는 물에 소금을 안 넣으면 면이 밍밍해요. 꼭 넣으세요.","면을 찬물에 헹구면 소스가 안 묻어요. 파스타 면은 절대 헹구지 마세요.","면을 너무 오래 삶으면 다 불어요. 포장 시간보다 1분 짧게가 기준이에요."],"keepTip":"소스는 남은 걸 냉장 3일까지 둬도 돼요. 면은 먹을 때마다 새로 삶으세요.","videoUrl":"https://www.youtube.com/watch?v=h9KUoNoIeOI","videoTitle":"토마토 스파게티 만들기 — 아빠요리교실","videoChannel":"김광오TV"},{"slug":"gatsuo-udon","title":"가쓰오 우동","category":"면·분식","difficulty":"아주 쉬움","minutes":12,"servings":1,"oneline":"시판 우동 세트를 쓰면 10분이면 돼요. 국물 비율만 알면 소스 없이도 만들 수 있어요.","tools":["냄비 1개","국자"],"ingredients":[{"name":"우동 면","amount":"1인분 (생면 또는 냉동면)","note":"가쓰오 우동 세트(면+소스)를 사면 제일 쉬워요"},{"name":"물","amount":"2컵 반 (500ml)","note":""},{"name":"쯔유 또는 우동 소스","amount":"3큰술","note":"세트 소스를 써도 돼요. 없으면 간장 2큰술 + 설탕 반 작은술"},{"name":"어묵","amount":"1장","note":"없으면 생략 가능"},{"name":"대파","amount":"반 대","note":""},{"name":"가쓰오부시","amount":"한 줌","note":"마지막에 올리면 향이 확 살아요. 없어도 돼요"},{"name":"계란","amount":"1개","note":"선택. 풀어 넣거나 삶아서 반으로"}],"nutrition":{"kcal":380,"protein":13,"carb":68,"fat":5,"sodium":1380,"note":"1인분 기준 대략적인 값이에요. 국물이 짠 편이라 다 마시지는 마세요."},"steps":[{"title":"국물을 끓여요","body":"냄비에 물 500ml와 쯔유 3큰술을 넣고 끓여요. 어묵을 넣어 같이 끓여요.","fire":"센 불","time":"4분","look":"국물 맛을 봐서 짭짤하고 구수하면 돼요"},{"title":"면을 넣어요","body":"우동 면을 넣고 포장에 적힌 시간만큼 끓여요. 냉동면은 3분 정도가 기준이에요.","fire":"센 불","time":"3분","look":"면을 씹어봐서 쫄깃하면 돼요"},{"title":"고명을 올려요","body":"그릇에 담고 대파와 가쓰오부시를 올려요.","fire":"불 끄기","time":"1분","look":"가쓰오부시가 국물 열에 살랑거리면 완성"}],"failPoints":["면을 오래 끓이면 다 풀어져요. 포장 시간을 지키세요.","국물 간을 면 넣기 전에 맞추세요. 면에서 물이 나와 살짝 싱거워지는 정도예요.","냉동면을 해동해서 넣으면 식감이 떨어져요. 냉동 상태로 바로 넣으세요."],"keepTip":"먹을 만큼만 끓이세요. 남은 우동은 면이 불어 맛이 없어요.","videoUrl":"https://www.youtube.com/watch?v=5njqUPk8kzo","videoTitle":"우동 만들기 — 추울땐 뜨끈한 우동 한그릇!","videoChannel":"유튜브 요리 채널"}];
+const MEAL_PLAN = [
+  {date:"2026-12-07", day:"월요일", slug:"kimchi-bokkeumbap"},
+  {date:"2026-12-08", day:"화요일", slug:"doenjang-jjigae"},
+  {date:"2026-12-09", day:"수요일", slug:"ganjang-gyeran-bap"},
+  {date:"2026-12-10", day:"목요일", slug:"jeyuk-bokkeum"},
+  {date:"2026-12-11", day:"금요일", slug:"tteokbokki"},
+  {date:"2026-12-12", day:"토요일", slug:"chamchi-mayo-deopbap"},
+  {date:"2026-12-13", day:"일요일", slug:"miyeok-guk"}
+];
+const $ = (s) => document.querySelector(s);
+const bySlug = {};
+RECIPES.forEach(r => { bySlug[r.slug] = r; });
+
+function esc(s){
+  return String(s == null ? "" : s)
+    .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+}
+function load(key, fallback){
+  try { const v = JSON.parse(localStorage.getItem(key)); return v == null ? fallback : v; }
+  catch(e){ return fallback; }
+}
+function save(key, value){
+  try { localStorage.setItem(key, JSON.stringify(value)); } catch(e){}
+}
+
+let favorites = load("yoribaekgwa_favorites", []);
+if (!Array.isArray(favorites)) favorites = [];
+let pantry = load("yoribaekgwa_pantry", []);
+if (!Array.isArray(pantry)) pantry = [];
+let activeCategory = "";
+let favOnly = false;
+
+function isFav(slug){ return favorites.indexOf(slug) >= 0; }
+function toggleFav(slug){
+  if (isFav(slug)) favorites = favorites.filter(s => s !== slug);
+  else favorites.push(slug);
+  save("yoribaekgwa_favorites", favorites);
+  renderList();
+  if (!$("#view-detail").hidden) renderDetail(slug, true);
+}
+
+/* ---------- 화면 전환 ---------- */
+const VIEWS = ["list","meal","pantry","about","detail"];
+function show(view){
+  VIEWS.forEach(v => { $("#view-" + v).hidden = (v !== view); });
+  document.querySelectorAll("nav.tabs button").forEach(b => {
+    b.setAttribute("aria-selected", b.dataset.nav === view ? "true" : "false");
+  });
+}
+document.querySelectorAll("nav.tabs button").forEach(b => {
+  b.addEventListener("click", () => {
+    const v = b.dataset.nav;
+    if (location.hash !== "#" + v) location.hash = v; else { show(v); window.scrollTo(0,0); }
+  });
+});
+function route(){
+  const h = decodeURIComponent(location.hash.replace(/^#/, ""));
+  if (h.indexOf("recipe/") === 0) {
+    const slug = h.slice(7);
+    if (bySlug[slug]) { renderDetail(slug); show("detail"); window.scrollTo(0,0); return; }
+  }
+  if (h === "meal") { renderMeal(); show("meal"); }
+  else if (h === "pantry") { renderPantry(); show("pantry"); }
+  else if (h === "about") { show("about"); }
+  else { show("list"); }
+  window.scrollTo(0,0);
+}
+window.addEventListener("hashchange", route);
+$("#back-btn").addEventListener("click", () => {
+  if (history.length > 1) history.back(); else location.hash = "list";
+});
+function openRecipe(slug){ location.hash = "recipe/" + slug; }
+
+/* ---------- 목록 ---------- */
+function renderCategories(){
+  const cats = ["전체"];
+  RECIPES.forEach(r => { if (cats.indexOf(r.category) < 0) cats.push(r.category); });
+  $("#categories").innerHTML = cats.map(c => {
+    const val = c === "전체" ? "" : c;
+    const pressed = activeCategory === val ? "true" : "false";
+    return '<button type="button" data-cat="' + esc(val) + '" aria-pressed="' + pressed + '">' + esc(c) + "</button>";
+  }).join("");
+  document.querySelectorAll("#categories button").forEach(b => {
+    b.addEventListener("click", () => { activeCategory = b.dataset.cat; renderCategories(); renderList(); });
+  });
+}
+function badges(r){
+  return '<div class="badges">' +
+    '<span class="badge cat">' + esc(r.category) + "</span>" +
+    '<span class="badge">' + esc(r.difficulty) + "</span>" +
+    '<span class="badge time">약 ' + esc(r.minutes) + "분</span>" +
+    '<span class="badge time">' + esc(r.servings) + "인분</span></div>";
+}
+function favButton(r){
+  const on = isFav(r.slug);
+  return '<button type="button" class="fav-btn" data-fav="' + esc(r.slug) + '" aria-pressed="' + on +
+    '" aria-label="' + esc(r.title) + (on ? " 즐겨찾기 빼기" : " 즐겨찾기 넣기") + '">' + (on ? "★" : "☆") + "</button>";
+}
+function bindFavButtons(root){
+  root.querySelectorAll("[data-fav]").forEach(b => {
+    b.addEventListener("click", () => toggleFav(b.dataset.fav));
+  });
+  root.querySelectorAll("[data-open]").forEach(b => {
+    b.addEventListener("click", () => openRecipe(b.dataset.open));
+  });
+}
+let CUR = [];          /* 지금 목록에 보이는 레시피 — 한 장씩 넘길 때 쓴다 */
+let listAll = false;   /* 전체 보기(카드 모두 펼치기) */
+function cardHTML(r){
+  return '<article class="card">' + badges(r) +
+    "<h3>" + esc(r.title) + "</h3>" +
+    '<p class="oneline">' + esc(r.oneline) + "</p>" +
+    '<div class="card-actions">' +
+      '<button type="button" class="btn grow" data-open="' + esc(r.slug) + '">자세히 보기</button>' +
+      favButton(r) +
+    "</div></article>";
+}
+function renderList(){
+  const q = $("#search").value.trim().toLowerCase();
+  const diff = $("#difficulty").value;
+  const max = $("#maxtime").value ? Number($("#maxtime").value) : 0;
+  const list = RECIPES.filter(r => {
+    if (activeCategory && r.category !== activeCategory) return false;
+    if (diff && r.difficulty !== diff) return false;
+    if (max && r.minutes > max) return false;
+    if (favOnly && !isFav(r.slug)) return false;
+    if (q) {
+      const hay = (r.title + " " + r.oneline + " " + r.category + " " +
+        r.ingredients.map(i => i.name).join(" ")).toLowerCase();
+      if (hay.indexOf(q) < 0) return false;
+    }
+    return true;
+  });
+  CUR = list;
+  $("#count").textContent = "레시피 " + list.length + "가지" + (favOnly ? " (즐겨찾기)" : "");
+  $("#no-result").hidden = list.length > 0;
+  const grid = $("#grid");
+  if (listAll) {
+    grid.innerHTML = list.map(cardHTML).join("");
+    bindFavButtons(grid);
+    return;
+  }
+  PGX.mount(grid, "yori-list", {
+    count: list.length, unit:"개", indexTitle:"🍳 레시피 목차",
+    title: i => esc(list[i].title),
+    sub:   i => esc(list[i].category + " · " + list[i].minutes + "분"),
+    item:  i => cardHTML(list[i]),
+    onOpen: i => openRecipe(list[i].slug),
+    after: host => bindFavButtons(host),
+    empty: "찾는 레시피가 없어요. 검색어를 짧게 바꾸거나 종류를 ‘전체’로 돌려 보세요."
+  });
+}
+function flipRecipe(step){
+  const slug = (location.hash || "").replace(/^#recipe\//, "");
+  let i = CUR.findIndex(r => r.slug === slug);
+  if (i < 0) i = 0;
+  const j = Math.max(0, Math.min(CUR.length - 1, i + step));
+  if (j === i && CUR.length) return;
+  if (!CUR.length) return;
+  location.hash = "recipe/" + CUR[j].slug;
+}
+function detailFlipHTML(slug){
+  const i = CUR.findIndex(r => r.slug === slug);
+  if (CUR.length < 2 || i < 0) return "";
+  return '<div class="pgx" style="margin:14px 0 0"><div class="pgx-bar">'
+    + '<button data-yflip="-1"' + (i <= 0 ? " disabled" : "") + '>◀ 이전</button>'
+    + '<span class="pgx-idx">' + (i + 1) + " / " + CUR.length + '</span>'
+    + '<button data-yflip="1"' + (i >= CUR.length - 1 ? " disabled" : "") + '>다음 ▶</button>'
+    + '<button class="pgx-tog" id="yoriList">📋 목차</button>'
+    + '</div></div>';
+}
+["search","difficulty","maxtime"].forEach(id => {
+  $("#" + id).addEventListener("input", renderList);
+  $("#" + id).addEventListener("change", renderList);
+});
+$("#fav-only").addEventListener("click", () => {
+  favOnly = !favOnly;
+  $("#fav-only").setAttribute("aria-pressed", favOnly ? "true" : "false");
+  renderList();
+});
+const va = $("#view-all");
+if (va) va.addEventListener("click", () => {
+  listAll = !listAll;
+  va.textContent = listAll ? "한 장씩 보기" : "전체 보기";
+  if (location.hash !== "#list") location.hash = "list";
+  renderList();
+  window.scrollTo(0, 0);
+});
+window.addEventListener("hashchange", () => {
+  const v = document.getElementById("view-all");
+  if (v) v.textContent = listAll ? "한 장씩 보기" : "전체 보기";
+});
+
+/* ---------- 상세 ---------- */
+function renderDetail(slug, keepScroll){
+  const r = bySlug[slug];
+  if (!r) return;
+  const y = window.scrollY;
+  const ingRows = r.ingredients.map(i =>
+    "<tr><td><strong>" + esc(i.name) + "</strong>" +
+    (i.note ? '<div class="ing-note">' + esc(i.note) + "</div>" : "") +
+    "</td><td>" + esc(i.amount) + "</td></tr>"
+  ).join("");
+  const n = r.nutrition;
+  const steps = r.steps.map(s =>
+    "<li><h4>" + esc(s.title) + "</h4><p>" + esc(s.body) + "</p>" +
+    '<div class="step-meta">' +
+      '<span class="badge fire">불: ' + esc(s.fire) + "</span>" +
+      '<span class="badge clock">시간: ' + esc(s.time) + "</span>" +
+    "</div>" +
+    '<div class="look"><strong>눈으로 확인:</strong> ' + esc(s.look) + "</div></li>"
+  ).join("");
+  $("#detail").innerHTML =
+    detailFlipHTML(slug) +
+    '<div class="detail-head">' + badges(r) +
+    "<h2>" + esc(r.title) + "</h2>" +
+    '<p class="oneline">' + esc(r.oneline) + "</p>" +
+    '<div class="card-actions" style="max-width:420px">' +
+      '<button type="button" class="btn secondary grow" data-fav="' + esc(r.slug) + '" aria-pressed="' + isFav(r.slug) + '">' +
+        (isFav(r.slug) ? "★ 즐겨찾기 됨" : "☆ 즐겨찾기 넣기") + "</button>" +
+    "</div></div>" +
+
+    '<h3 class="sec">준비할 도구</h3><ul class="plain">' +
+      r.tools.map(t => "<li>" + esc(t) + "</li>").join("") + "</ul>" +
+
+    '<h3 class="sec">재료 (' + esc(r.servings) + '인분 기준)</h3>' +
+    '<table class="ing"><thead><tr><th scope="col">재료</th><th scope="col">양</th></tr></thead>' +
+    "<tbody>" + ingRows + "</tbody></table>" +
+
+    '<h3 class="sec">영양 정보 (대략)</h3><div class="nutri">' +
+      "<div><b>" + esc(n.kcal) + "</b><span>열량 kcal</span></div>" +
+      "<div><b>" + esc(n.protein) + "g</b><span>단백질</span></div>" +
+      "<div><b>" + esc(n.carb) + "g</b><span>탄수화물</span></div>" +
+      "<div><b>" + esc(n.fat) + "g</b><span>지방</span></div>" +
+      "<div><b>" + esc(n.sodium) + "mg</b><span>나트륨</span></div>" +
+    '</div><p class="note">' + esc(n.note) + "</p>" +
+
+    '<h3 class="sec">만드는 법</h3><ol class="steps">' + steps + "</ol>" +
+
+    '<div class="callout fail"><h4>자주 하는 실수, 이것만 조심해요</h4><ul>' +
+      r.failPoints.map(f => "<li>" + esc(f) + "</li>").join("") + "</ul></div>" +
+
+    '<div class="callout keep"><h4>남은 음식 보관법</h4><p>' + esc(r.keepTip) + "</p></div>" +
+
+    '<div class="video-box"><h4>영상으로 보기</h4>' +
+    "<p>" + esc(r.videoTitle) + " · " + esc(r.videoChannel) +
+    "<br>누르면 외부 유튜브로 이동해요.</p>" +
+    '<a class="btn" href="' + esc(r.videoUrl) + '" target="_blank" rel="noopener noreferrer">유튜브 영상 열기</a></div>';
+  bindFavButtons($("#detail"));
+  document.querySelectorAll("#detail [data-yflip]").forEach(b => {
+    b.addEventListener("click", () => flipRecipe(Number(b.dataset.yflip)));
+  });
+  const yl = $("#yoriList"); if (yl) yl.addEventListener("click", () => { location.hash = "list"; });
+  if (keepScroll) window.scrollTo(0, y);
+}
+
+/* ---------- 1주일 식단 ---------- */
+function renderMeal(){
+  $("#meal-list").innerHTML = MEAL_PLAN.map(m => {
+    const r = bySlug[m.slug];
+    if (!r) return "";
+    const parts = m.date.split("-");
+    return '<article class="meal-day">' +
+      '<div class="meal-date"><b>' + esc(m.day.slice(0,1)) + "</b><span>" +
+        Number(parts[1]) + "월 " + Number(parts[2]) + "일</span></div>" +
+      '<div class="meal-main"><h3>' + esc(m.day) + " 저녁 · " + esc(r.title) + "</h3>" +
+      "<p>" + esc(r.oneline) + "</p>" + badges(r) + "</div>" +
+      '<button type="button" class="btn" data-open="' + esc(r.slug) + '">자세히 보기</button>' +
+      "</article>";
+  }).join("");
+  bindFavButtons($("#meal-list"));
+}
+
+/* ---------- 재료 보관 ---------- */
+function ddayInfo(expiry){
+  if (!expiry) return {cls:"none", text:"소비기한 없음", days:null};
+  const p = expiry.split("-").map(Number);
+  if (p.length !== 3 || p.some(isNaN)) return {cls:"none", text:"소비기한 없음", days:null};
+  const target = new Date(p[0], p[1]-1, p[2]);
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const days = Math.round((target - today) / 86400000);
+  if (days < 0) return {cls:"over", text:"소비기한 지남 · " + Math.abs(days) + "일 지남", days:days};
+  if (days === 0) return {cls:"soon", text:"오늘까지예요 · D-day", days:days};
+  if (days <= 3) return {cls:"soon", text:"임박 · D-" + days, days:days};
+  return {cls:"ok", text:"D-" + days, days:days};
+}
+function renderPantry(){
+  const sorted = pantry.slice().sort((a,b) => {
+    const da = ddayInfo(a.expiry).days, db = ddayInfo(b.expiry).days;
+    if (da === null && db === null) return 0;
+    if (da === null) return 1;
+    if (db === null) return -1;
+    return da - db;
+  });
+  const urgent = sorted.filter(i => {
+    const d = ddayInfo(i.expiry).days;
+    return d !== null && d <= 3;
+  }).length;
+  $("#pantry-count").textContent = pantry.length === 0 ? "" :
+    "재료 " + pantry.length + "가지" + (urgent ? " · 먼저 먹어야 할 재료 " + urgent + "가지" : "");
+  $("#pantry-empty").hidden = pantry.length > 0;
+  $("#pantry-list").innerHTML = sorted.map(i => {
+    const d = ddayInfo(i.expiry);
+    return '<article class="pantry-item">' +
+      '<div class="row-between"><h3>' + esc(i.name) + '</h3>' +
+      '<span class="dday ' + d.cls + '">' + esc(d.text) + "</span></div>" +
+      '<p class="pantry-meta">' + esc(i.storage || "냉장") +
+        (i.qty ? " · " + esc(i.qty) : "") +
+        (i.expiry ? " · 소비기한 " + esc(i.expiry) : "") + "</p>" +
+      (i.memo ? '<p class="pantry-meta">보관 메모: ' + esc(i.memo) + "</p>" : "") +
+      '<div class="card-actions">' +
+        '<button type="button" class="btn secondary grow" data-edit="' + esc(i.id) + '">수정</button>' +
+        '<button type="button" class="btn danger grow" data-del="' + esc(i.id) + '">삭제</button>' +
+      "</div></article>";
+  }).join("");
+  $("#pantry-list").querySelectorAll("[data-edit]").forEach(b => {
+    b.addEventListener("click", () => startEdit(b.dataset.edit));
+  });
+  $("#pantry-list").querySelectorAll("[data-del]").forEach(b => {
+    b.addEventListener("click", () => {
+      const item = pantry.find(i => String(i.id) === String(b.dataset.del));
+      if (item && !confirm("‘" + item.name + "’을(를) 목록에서 지울까요?")) return;
+      pantry = pantry.filter(i => String(i.id) !== String(b.dataset.del));
+      save("yoribaekgwa_pantry", pantry);
+      resetPantryForm();
+      renderPantry();
+    });
+  });
+}
+function resetPantryForm(){
+  $("#pantry-form").reset();
+  $("#p-id").value = "";
+  $("#p-storage").value = "냉장";
+  $("#pantry-form-title").textContent = "재료 추가하기";
+  $("#p-submit").textContent = "추가하기";
+  $("#p-cancel").hidden = true;
+}
+function startEdit(id){
+  const i = pantry.find(x => String(x.id) === String(id));
+  if (!i) return;
+  $("#p-id").value = i.id;
+  $("#p-name").value = i.name || "";
+  $("#p-qty").value = i.qty || "";
+  $("#p-storage").value = i.storage || "냉장";
+  $("#p-expiry").value = i.expiry || "";
+  $("#p-memo").value = i.memo || "";
+  $("#pantry-form-title").textContent = "재료 수정하기";
+  $("#p-submit").textContent = "수정 저장하기";
+  $("#p-cancel").hidden = false;
+  $("#pantry-form").scrollIntoView({behavior:"smooth", block:"start"});
+  $("#p-name").focus();
+}
+$("#p-cancel").addEventListener("click", resetPantryForm);
+$("#pantry-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const name = $("#p-name").value.trim();
+  if (!name) { alert("재료 이름을 적어 주세요."); $("#p-name").focus(); return; }
+  const data = {
+    name: name,
+    qty: $("#p-qty").value.trim(),
+    storage: $("#p-storage").value,
+    expiry: $("#p-expiry").value,
+    memo: $("#p-memo").value.trim()
+  };
+  const id = $("#p-id").value;
+  if (id) {
+    pantry = pantry.map(i => String(i.id) === String(id) ? Object.assign({}, i, data) : i);
+  } else {
+    data.id = Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+    pantry.push(data);
+  }
+  save("yoribaekgwa_pantry", pantry);
+  resetPantryForm();
+  renderPantry();
+});
+
+/* ---------- 시작 ---------- */
+renderCategories();
+renderList();
+renderMeal();
+renderPantry();
+route();
+</script>
+</body>
+</html>

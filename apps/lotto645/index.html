@@ -1,0 +1,1575 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="로또 6/45">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#403935">
+<link rel="apple-touch-icon" sizes="512x512" href="icon-512.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>로또 6/45</title>
+<style>
+  :root{
+    color-scheme: light dark;
+    --paper:#FBF5E7;
+    --paper2:#F4EBD8;
+    --card:#FFFDF7;
+    --ink:#191A1E;
+    --muted:#6E6A61;
+    --line:#E4D9C4;
+    --line2:#D6C8AE;
+    --mark:#DE2E68;
+    --mark-ink:#FFF6FA;
+    --gold:#B98A16;
+    --shadow:0 1px 0 rgba(0,0,0,.04), 0 8px 22px -14px rgba(60,40,0,.45);
+    --y:#FBC400; --b:#69C8F2; --r:#FF7272; --gray:#B4B4B4; --green:#B0D840;
+    --sun:#FFF7DC;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --paper:#131418;
+      --paper2:#181A20;
+      --card:#1D1F26;
+      --ink:#F3EEE3;
+      --muted:#9C988E;
+      --line:#2C2F39;
+      --line2:#3A3E4A;
+      --mark:#FF5E93;
+      --mark-ink:#24000D;
+      --gold:#E3C268;
+      --shadow:0 1px 0 rgba(0,0,0,.3), 0 10px 26px -16px rgba(0,0,0,.9);
+      --sun:#221E12;
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",system-ui,sans-serif;
+    font-size:16px;
+    line-height:1.5;
+    -webkit-text-size-adjust:100%;
+    padding-bottom:calc(118px + env(safe-area-inset-bottom));
+    background-image:radial-gradient(120% 60% at 50% -10%, var(--sun), transparent 70%);
+    background-repeat:no-repeat;
+  }
+  .wrap{max-width:560px;margin:0 auto;padding:14px 14px 0}
+  @media (min-width:720px){
+    .wrap{max-width:720px;padding:20px 20px 0}
+  }
+
+  /* ---------- header : 종이 로또 용지 ---------- */
+  .head{
+    position:relative;
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:18px 18px 4px 4px;
+    box-shadow:var(--shadow);
+    padding:16px 16px 14px;
+    overflow:hidden;
+  }
+  .head::after{
+    content:"";
+    position:absolute;left:0;right:0;bottom:-1px;height:6px;
+    background:radial-gradient(circle at 3px 0, transparent 3px, var(--card) 3.5px) repeat-x;
+    background-size:8px 7px;
+  }
+  .brand{
+    display:flex;align-items:center;gap:6px;
+    font-family:"Barlow Condensed","Pretendard",sans-serif;
+    font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--gold);font-weight:700;
+  }
+  .brand .em{font-size:15px;letter-spacing:0}
+  h1{
+    margin:4px 0 2px;
+    font-family:"Black Han Sans","Pretendard",sans-serif;
+    font-size:31px;line-height:1.1;letter-spacing:-.01em;font-weight:400;
+  }
+  .meta{margin:0;color:var(--muted);font-size:12.5px}
+  .nextline{
+    display:flex;flex-wrap:wrap;align-items:center;gap:8px;
+    margin-top:12px;padding-top:12px;border-top:1px dashed var(--line2);
+    font-size:13px;color:var(--muted);
+  }
+  .nextline b{color:var(--ink);font-size:13.5px}
+  .pill{
+    display:inline-flex;align-items:center;gap:4px;
+    padding:3px 9px;border-radius:999px;
+    background:var(--paper2);border:1px solid var(--line);
+    font-size:11.5px;font-weight:700;color:var(--ink);
+  }
+
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:16px;
+    box-shadow:var(--shadow);
+    padding:14px;
+    margin-top:12px;
+  }
+  .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 10px}
+  .sec-head h2{
+    margin:0;font-size:15px;font-weight:800;letter-spacing:-.01em;font-family:"Pretendard",sans-serif;
+  }
+  .hint{font-size:11.5px;color:var(--muted)}
+  .note{margin:10px 0 0;font-size:12px;line-height:1.55;color:var(--muted)}
+
+  /* ---------- 고른 번호 ---------- */
+  .pick-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+  .pick-head .label{font-size:13px;font-weight:700;color:var(--muted)}
+  .count{
+    font-family:"Barlow Condensed","Pretendard",sans-serif;
+    font-size:14px;font-weight:700;letter-spacing:.06em;color:var(--muted);
+  }
+  .count.full{color:var(--mark)}
+  .slots{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+  .copyline{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    margin-top:10px;padding:8px 11px;
+    border:1px dashed var(--line2);border-radius:10px;background:var(--paper2);
+    -webkit-user-select:text;user-select:text;
+  }
+  .cl-nums{
+    font-family:"Barlow Condensed","Pretendard",sans-serif;
+    font-size:17px;font-weight:700;letter-spacing:.13em;color:var(--ink);
+    -webkit-user-select:text;user-select:text;white-space:nowrap;
+  }
+  .cl-hint{font-size:10.5px;color:var(--muted);white-space:nowrap}
+  .slot{
+    position:relative;aspect-ratio:1/1;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    border:1.5px dashed var(--line2);
+    font-family:"Barlow Condensed","Pretendard",sans-serif;
+    font-size:22px;font-weight:700;color:transparent;
+    transition:transform .16s ease, background .16s ease;
+  }
+  .slot.filled{
+    border:none;color:#231a00;
+    box-shadow:inset 0 -3px 0 rgba(0,0,0,.14), inset 0 3px 6px rgba(255,255,255,.5), 0 1px 0 rgba(0,0,0,.08);
+  }
+  .slot.c-y{background:radial-gradient(circle at 32% 26%, #fff4bd, var(--y) 62%);color:#3B2A00}
+  .slot.c-b{background:radial-gradient(circle at 32% 26%, #d9f2ff, var(--b) 62%);color:#0C3A4E}
+  .slot.c-r{background:radial-gradient(circle at 32% 26%, #ffd2d2, var(--r) 62%);color:#4A0B0B}
+  .slot.c-gray{background:radial-gradient(circle at 32% 26%, #eee, var(--gray) 62%);color:#22252A}
+  .slot.c-green{background:radial-gradient(circle at 32% 26%, #f0ffc4, var(--green) 62%);color:#25330A}
+  .slot.filled{animation:drop .28s cubic-bezier(.2,1.4,.5,1) both}
+  @keyframes drop{from{transform:scale(.55);opacity:0}to{transform:scale(1);opacity:1}}
+
+  .pick-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+  .btn{
+    appearance:none;border:1px solid var(--line2);background:var(--card);color:var(--ink);
+    font-family:inherit;font-size:13.5px;font-weight:700;
+    padding:11px 12px;border-radius:12px;cursor:pointer;
+    min-height:44px;line-height:1.2;
+    transition:transform .08s ease, background .15s ease;
+  }
+  .btn:active{transform:scale(.97)}
+  .btn.primary{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .btn.ghost{background:var(--paper2)}
+  .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+
+  /* ---------- 번호판 (실제 마킹용지 색 구역) ---------- */
+  .band{
+    border:1px solid var(--line);
+    border-left:4px solid var(--bc);
+    border-radius:12px;
+    padding:8px 8px 9px;
+    margin-bottom:8px;
+    background:linear-gradient(90deg, rgba(128,128,128,.05) 0%, transparent 60%);
+  }
+  .band[data-c="y"]{background:linear-gradient(90deg, rgba(251,196,0,.16), transparent 62%)}
+  .band[data-c="b"]{background:linear-gradient(90deg, rgba(105,200,242,.16), transparent 62%)}
+  .band[data-c="r"]{background:linear-gradient(90deg, rgba(255,114,114,.15), transparent 62%)}
+  .band[data-c="gray"]{background:linear-gradient(90deg, rgba(150,150,150,.15), transparent 62%)}
+  .band[data-c="green"]{background:linear-gradient(90deg, rgba(176,216,64,.18), transparent 62%)}
+  @media (prefers-color-scheme: dark){
+    .band[data-c="y"]{background:linear-gradient(90deg, rgba(251,196,0,.10), transparent 62%)}
+    .band[data-c="b"]{background:linear-gradient(90deg, rgba(105,200,242,.10), transparent 62%)}
+    .band[data-c="r"]{background:linear-gradient(90deg, rgba(255,114,114,.10), transparent 62%)}
+    .band[data-c="gray"]{background:linear-gradient(90deg, rgba(160,160,160,.10), transparent 62%)}
+    .band[data-c="green"]{background:linear-gradient(90deg, rgba(176,216,64,.11), transparent 62%)}
+    .toast{background:#F3EEE3;color:#15161A}
+  }
+  .band-label{
+    font-family:"Barlow Condensed","Pretendard",sans-serif;
+    font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--muted);
+    margin:0 0 6px 2px;text-transform:uppercase;
+  }
+  .band-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+  @media (min-width:720px){ .band-grid{grid-template-columns:repeat(10,1fr)} }
+  .num{
+    appearance:none;border:none;background:transparent;padding:0;
+    font-family:"Barlow Condensed","Pretendard",sans-serif;
+    font-size:19px;font-weight:700;color:var(--ink);
+    aspect-ratio:1/1;border-radius:50%;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:inset 0 0 0 1.5px var(--line2);
+    background:var(--card);
+    transition:transform .1s ease, box-shadow .12s ease;
+    min-height:38px;
+  }
+  .num:active{transform:scale(.94)}
+  .num.on{
+    color:#231a00;box-shadow:inset 0 -3px 0 rgba(0,0,0,.15), inset 0 2px 5px rgba(255,255,255,.55);
+  }
+  .num.on.c-y{background:radial-gradient(circle at 32% 26%, #fff4bd, var(--y) 62%);color:#3B2A00}
+  .num.on.c-b{background:radial-gradient(circle at 32% 26%, #d9f2ff, var(--b) 62%);color:#0C3A4E}
+  .num.on.c-r{background:radial-gradient(circle at 32% 26%, #ffd2d2, var(--r) 62%);color:#4A0B0B}
+  .num.on.c-gray{background:radial-gradient(circle at 32% 26%, #eee, var(--gray) 62%);color:#22252A}
+  .num.on.c-green{background:radial-gradient(circle at 32% 26%, #f0ffc4, var(--green) 62%);color:#25330A}
+  .num.on{animation:pop .22s ease}
+  @keyframes pop{0%{transform:scale(.8)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+
+  /* ---------- 추천 ---------- */
+  .reco-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  @media (min-width:720px){ .reco-grid{grid-template-columns:repeat(4,1fr)} }
+  .reco-btn{
+    appearance:none;text-align:left;font-family:inherit;cursor:pointer;
+    border:1px solid var(--line2);background:var(--paper2);color:var(--ink);
+    border-radius:12px;padding:10px 11px;min-height:64px;
+    transition:transform .08s ease, border-color .15s;
+  }
+  .reco-btn:active{transform:scale(.97)}
+  .reco-btn b{display:block;font-size:13.5px;font-weight:800;letter-spacing:-.01em}
+  .reco-btn span{display:block;margin-top:2px;font-size:11.5px;color:var(--muted);line-height:1.35}
+  .reco-btn.picked{border-color:var(--mark);background:var(--card);box-shadow:0 0 0 3px color-mix(in srgb, var(--mark) 14%, transparent)}
+  #recoNote:empty{display:none}
+
+  /* ---------- 구매 ---------- */
+  .buy{border-color:var(--line2);border-color:color-mix(in srgb, var(--mark) 35%, var(--line))}
+  .btn-buy{
+    display:flex;align-items:center;justify-content:center;gap:6px;
+    width:100%;min-height:52px;padding:12px 14px;
+    border-radius:14px;border:none;cursor:pointer;
+    background:linear-gradient(180deg, color-mix(in srgb, var(--mark) 92%, #fff), var(--mark));
+    color:var(--mark-ink);
+    font-family:inherit;font-size:15.5px;font-weight:800;letter-spacing:-.01em;
+    text-decoration:none;text-align:center;
+    box-shadow:0 1px 0 rgba(0,0,0,.12), 0 10px 20px -14px var(--mark);
+  }
+  .btn-buy:active{transform:scale(.985)}
+  .apk-only{display:none}
+  html.apk .apk-only{display:flex}
+  html.apk .prompt-buy{display:none}
+  /* 설치형 앱에는 피클의 주간 자동구매 루틴 카드가 해당되지 않아 감춘다 */
+  html.apk .routine{display:none}
+
+  /* ---------- 루틴 배너 ---------- */
+  .routine{
+    background:linear-gradient(135deg, var(--paper2), var(--card));
+    border-color:var(--line2);
+  }
+  .routine-top{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:800}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--mark);flex:none}
+  .routine p{margin:6px 0 0;font-size:12px;color:var(--muted);line-height:1.55}
+  .routine b{color:var(--ink)}
+
+  /* ---------- 당첨번호 확인 ---------- */
+  .roundbar{display:flex;align-items:center;gap:8px;margin:0 0 12px}
+  .rbtn{
+    appearance:none;width:40px;height:40px;flex:none;border-radius:12px;
+    border:1px solid var(--line2);background:var(--paper2);color:var(--ink);
+    font-family:inherit;font-size:13px;cursor:pointer;
+  }
+  .rbtn:active{transform:scale(.94)}
+  .rbtn:disabled{opacity:.32}
+  .roundmid{flex:1;text-align:center;line-height:1.25;min-width:0}
+  .roundmid b{display:block;font-size:16.5px;font-weight:800;letter-spacing:-.01em}
+  .roundmid span{font-size:11.5px;color:var(--muted)}
+  .winnums{display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;padding:4px 0 6px}
+  .wball{
+    width:39px;height:39px;border-radius:50%;flex:none;
+    display:flex;align-items:center;justify-content:center;
+    font-family:"Barlow Condensed","Pretendard",sans-serif;
+    font-size:19px;font-weight:700;
+    box-shadow:inset 0 -3px 0 rgba(0,0,0,.14), inset 0 2px 5px rgba(255,255,255,.5);
+  }
+  .wball.c-y{background:radial-gradient(circle at 32% 26%, #fff4bd, var(--y) 62%);color:#3B2A00}
+  .wball.c-b{background:radial-gradient(circle at 32% 26%, #d9f2ff, var(--b) 62%);color:#0C3A4E}
+  .wball.c-r{background:radial-gradient(circle at 32% 26%, #ffd2d2, var(--r) 62%);color:#4A0B0B}
+  .wball.c-gray{background:radial-gradient(circle at 32% 26%, #eee, var(--gray) 62%);color:#22252A}
+  .wball.c-green{background:radial-gradient(circle at 32% 26%, #f0ffc4, var(--green) 62%);color:#25330A}
+  .wball.sm{width:31px;height:31px;font-size:15.5px}
+  .wball.hit{box-shadow:inset 0 -3px 0 rgba(0,0,0,.14), 0 0 0 3px var(--mark), 0 0 12px -2px var(--mark)}
+  .plus{font-weight:800;color:var(--muted);font-size:15px;margin:0 1px}
+  .winmeta{text-align:center;font-size:12px;color:var(--muted);margin:0 0 2px;line-height:1.5}
+  .cmp-head{
+    display:flex;align-items:baseline;justify-content:space-between;gap:8px;
+    margin:14px 0 2px;padding-top:12px;border-top:1px dashed var(--line2);
+  }
+  .cmp-head b{font-size:13.5px;font-weight:800}
+  .crow{padding:9px 0;border-bottom:1px dashed var(--line)}
+  .crow:last-child{border-bottom:none;padding-bottom:2px}
+  .chead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+  .chead .when{font-size:11px;color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .badge{font-size:11px;font-weight:800;padding:3px 8px;border-radius:7px;white-space:nowrap;letter-spacing:-.01em}
+  .b1{background:#F6C544;color:#3A2A00}
+  .b2{background:#D7DCE3;color:#20242B}
+  .b3{background:#E6C49B;color:#3A2A0B}
+  .b4{background:#BFE0F5;color:#123247}
+  .b5{background:#D9ECA8;color:#243300}
+  .b0{background:var(--paper2);color:var(--muted);border:1px solid var(--line)}
+  .crow .mini span.hit{box-shadow:inset 0 -2px 0 rgba(0,0,0,.13), 0 0 0 2px var(--mark)}
+  .crow .mini span.hitb{box-shadow:inset 0 -2px 0 rgba(0,0,0,.13), 0 0 0 2px var(--gold)}
+  .manual{margin-top:12px;border-top:1px dashed var(--line2);padding-top:10px}
+  .manual summary{
+    font-size:12.5px;font-weight:700;color:var(--muted);cursor:pointer;
+    list-style:none;display:flex;align-items:center;gap:4px;min-height:28px;
+  }
+  .manual summary::-webkit-details-marker{display:none}
+  .manual summary::before{content:"✎ ";font-size:12px}
+  .manual[open] summary{color:var(--ink)}
+  .mrow{display:flex;gap:5px;flex-wrap:wrap;margin-top:9px;align-items:center}
+  .mrow2{display:flex;gap:8px;margin-top:8px;align-items:center}
+  .mi{
+    width:39px;height:39px;text-align:center;border-radius:10px;
+    border:1px solid var(--line2);background:var(--paper2);color:var(--ink);
+    font-family:"Barlow Condensed","Pretendard",sans-serif;
+    font-size:17px;font-weight:700;padding:0;
+    -webkit-appearance:none;appearance:none;
+  }
+  .mi.bn{border-color:var(--gold)}
+  .mi:focus{outline:2px solid var(--mark);outline-offset:1px}
+  .src{font-size:10.5px;font-weight:700;color:var(--muted)}
+  .src.live{color:#2E9E63}
+
+  /* ---------- 기록 ---------- */
+  .set{
+    display:flex;align-items:center;gap:10px;
+    padding:10px 0;border-bottom:1px dashed var(--line);
+  }
+  .set:last-child{border-bottom:none;padding-bottom:2px}
+  .set-main{min-width:0;flex:1}
+  .set-top{display:flex;align-items:center;gap:6px;margin-bottom:5px}
+  .mode{
+    font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:6px;
+    background:var(--paper2);border:1px solid var(--line);color:var(--muted);white-space:nowrap;
+  }
+  .when{font-size:11px;color:var(--muted);font-family:"Barlow Condensed","Pretendard",sans-serif;letter-spacing:.04em}
+  .mini{display:flex;gap:4px;flex-wrap:nowrap}
+  .mini span{
+    width:26px;height:26px;border-radius:50%;flex:none;
+    display:flex;align-items:center;justify-content:center;
+    font-family:"Barlow Condensed","Pretendard",sans-serif;
+    font-size:13px;font-weight:700;
+    box-shadow:inset 0 -2px 0 rgba(0,0,0,.13);
+  }
+  .mini span.c-y{background:var(--y);color:#3B2A00}
+  .mini span.c-b{background:var(--b);color:#0C3A4E}
+  .mini span.c-r{background:var(--r);color:#4A0B0B}
+  .mini span.c-gray{background:var(--gray);color:#22252A}
+  .mini span.c-green{background:var(--green);color:#25330A}
+  .del{
+    appearance:none;border:1px solid var(--line);background:transparent;color:var(--muted);
+    width:32px;height:32px;border-radius:50%;font-size:15px;line-height:1;cursor:pointer;flex:none;
+  }
+  .del:active{transform:scale(.92)}
+  .empty{font-size:12.5px;color:var(--muted);padding:6px 0 2px;line-height:1.6}
+
+  /* ---------- 통계 ---------- */
+  .as-btn{
+    display:flex;align-items:baseline;justify-content:space-between;width:100%;
+    background:none;border:none;padding:0;margin:0 0 2px;cursor:pointer;
+    font-family:inherit;color:inherit;text-align:left;
+  }
+  .tabs{display:flex;gap:6px;margin:10px 0 10px}
+  .tab{
+    appearance:none;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;
+    padding:7px 11px;border-radius:999px;min-height:34px;
+    border:1px solid var(--line2);background:transparent;color:var(--muted);
+  }
+  .tab.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .chips{display:grid;grid-template-columns:repeat(9,1fr);gap:4px}
+  .chip{
+    appearance:none;position:relative;border:none;cursor:pointer;
+    aspect-ratio:1/1;border-radius:9px;padding:0;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    font-family:"Barlow Condensed","Pretendard",sans-serif;
+    line-height:1.05;
+  }
+  .chip b{font-size:14px;font-weight:700;color:var(--ink)}
+  .chip i{font-size:9.5px;font-style:normal;color:var(--muted);font-weight:600}
+  .chip.on{box-shadow:inset 0 0 0 2px var(--mark)}
+  .stat-line{font-size:12px;color:var(--muted);margin:10px 0 0;line-height:1.6}
+  .stat-line b{color:var(--ink)}
+  .tagrow{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+  .tag{
+    font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:7px;
+    background:var(--paper2);border:1px solid var(--line);color:var(--ink);
+  }
+  .tag em{font-style:normal;color:var(--muted);font-weight:600;margin-left:2px}
+
+  /* ---------- 비공식·연령 안내 ---------- */
+  .notice{
+    margin:0 0 12px;padding:11px 13px 12px;
+    background:linear-gradient(180deg, var(--sun), var(--card) 65%);
+    border:1px solid var(--line2);border-left:4px solid var(--mark);
+    border-radius:12px;box-shadow:var(--shadow);
+  }
+  .ntags{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 7px}
+  .ntag{
+    font-size:10.5px;font-weight:800;letter-spacing:-.01em;
+    padding:3px 8px;border-radius:6px;
+    background:var(--ink);color:var(--paper);
+  }
+  .ntag.age{background:var(--mark);color:var(--mark-ink)}
+  .notice p{margin:0;font-size:12px;line-height:1.55;color:var(--ink)}
+  .notice p + p{margin-top:5px;font-size:11.5px;color:var(--muted)}
+  .notice b{font-weight:800}
+
+  footer{
+    margin:16px 4px 8px;font-size:11px;line-height:1.6;color:var(--muted);text-align:center;
+  }
+  footer p{margin:0 0 7px}
+  footer .fnotice{
+    padding:10px 12px;text-align:left;
+    background:var(--paper2);border:1px solid var(--line);border-radius:10px;
+    font-size:11px;line-height:1.65;color:var(--ink);
+  }
+  footer .fnotice b{display:block;margin-bottom:2px;color:var(--mark);font-weight:800}
+  footer .fmeta{font-size:10.5px;letter-spacing:.01em}
+
+  /* ---------- 하단 고정 트레이 ---------- */
+  .tray{
+    position:fixed;left:0;right:0;bottom:0;z-index:20;
+    padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+    background:var(--card);
+    background:color-mix(in srgb, var(--card) 92%, transparent);
+    border-top:1px solid var(--line);
+    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    display:flex;align-items:center;gap:10px;
+  }
+  .tray-inner{max-width:720px;margin:0 auto;width:100%;display:flex;align-items:center;gap:10px}
+  .tray .slots{grid-template-columns:repeat(6,28px);gap:4px;flex:none}
+  .tray .slot{font-size:13px;border-width:1px}
+  .tray .btn-buy{flex:1;min-height:46px;font-size:14px;padding:8px 10px;border-radius:12px}
+  .tray-meta{display:none}
+
+  .toast{
+    position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));
+    transform:translate(-50%,10px);
+    background:var(--ink);color:var(--paper);
+    padding:10px 15px;border-radius:999px;font-size:13px;font-weight:700;
+    opacity:0;pointer-events:none;transition:opacity .2s, transform .2s;
+    z-index:30;max-width:86vw;text-align:center;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <section class="notice" id="unofficialNotice" aria-label="비공식 유틸리티 및 이용 연령 안내">
+    <div class="ntags">
+      <span class="ntag">비공식 유틸리티</span>
+      <span class="ntag age">만 19세 이상</span>
+    </div>
+    <p><b>본 앱은 동행복권의 공식 앱이 아니며</b>, 당첨번호 조회 및 번호 생성을 돕는 비공식 개인 유틸리티입니다.</p>
+    <p>만 19세 이상 성인 이용 권장 · 번호 추천은 통계 참고용이며 당첨을 보장하지 않습니다. 실제 복권 구매 및 당첨금 수령은 공식 판매처 또는 동행복권을 이용해 주세요.</p>
+  </section>
+
+  <header class="head">
+    <div class="brand"><span class="em">🎱</span> 비공식 유틸리티 · LOTTO 6/45</div>
+    <h1>로또 6/45</h1>
+    <p class="meta">1~1253회 통계 · 2026-12-05 기준</p>
+    <div class="nextline">
+      <span class="pill" id="nextPill">다음 추첨 …</span>
+      <span id="timeLeft"></span>
+    </div>
+  </header>
+
+  <section class="card pick">
+    <div class="pick-head">
+      <span class="label">내 번호 <span id="modeBadge" class="mode" style="margin-left:4px">수동</span></span>
+      <span class="count" id="pickCount">0 / 6</span>
+    </div>
+    <div class="slots" id="slots"></div>
+    <div class="copyline" id="copyLine">
+      <span class="cl-nums" id="clNums">— — — — — —</span>
+      <span class="cl-hint">길게 눌러 복사</span>
+    </div>
+    <div class="pick-actions">
+      <button class="btn ghost" id="saveBtn" type="button">💾 이 조합 저장</button>
+      <button class="btn ghost" id="copyBtn" type="button">📋 번호 복사</button>
+    </div>
+    <p class="note" id="pickNote">번호판을 눌러 고르거나, 아래 자동·추천을 눌러 보세요.</p>
+  </section>
+
+  <section class="card sheet">
+    <div class="sec-head">
+      <h2>번호판</h2>
+      <span class="hint">탭해서 최대 6개</span>
+    </div>
+    <div id="bands"></div>
+    <div class="row3">
+      <button class="btn primary" id="autoBtn" type="button">🎲 자동</button>
+      <button class="btn" id="semiBtn" type="button">⚡ 반자동</button>
+      <button class="btn ghost" id="clearBtn" type="button">↺ 비우기</button>
+    </div>
+  </section>
+
+  <section class="card reco">
+    <div class="sec-head">
+      <h2>추천 번호</h2>
+      <span class="hint">1~1253회 통계</span>
+    </div>
+    <div class="reco-grid">
+      <button class="reco-btn" data-reco="top" type="button"><b>최다 출현</b><span>34·13·27 등 상위 번호</span></button>
+      <button class="reco-btn" data-reco="hot" type="button"><b>최근 1년 핫</b><span>최근 52회 자주 나온 번호</span></button>
+      <button class="reco-btn" data-reco="cold" type="button"><b>오래 안 나온</b><span>17·30·3 등 쉬는 번호</span></button>
+      <button class="reco-btn" data-reco="bal" type="button"><b>통계 균형</b><span>홀짝·고저·합계 맞춤</span></button>
+    </div>
+    <p class="note" id="recoNote"></p>
+  </section>
+
+  <section class="card buy">
+    <div class="sec-head">
+      <h2>한 장 구매</h2>
+      <span class="hint">1게임 1,000원</span>
+    </div>
+    <a class="btn-buy prompt-buy" id="buyLink"
+       href="prompt:로또 6/45 앱에서 고른 번호로 1장 구매해 줘"
+       onclick="return tapBuy()">🛒 이 번호로 1장 구매 요청 (1,000원)</a>
+    <button class="btn-buy apk-only" id="buyApk" type="button">🌐 동행복권 공식 사이트에서 구매</button>
+    <div class="row2">
+      <button class="btn ghost" id="copyBtn2" type="button">📋 번호 복사</button>
+      <a class="btn ghost" href="https://m.dhlottery.co.kr/" rel="noopener" style="text-decoration:none;display:flex;align-items:center;justify-content:center">🌐 동행복권</a>
+    </div>
+    <p class="note">구매와 결제는 이 앱에서 하지 않아요. 동행복권 로그인과 예치금이 있는 공식 사이트에서 직접 구매합니다. 버튼을 누르면 고른 번호를 복사해 두고, 설치형 앱은 동행복권 사이트를 엽니다.</p>
+  </section>
+
+  <section class="card win" id="winCard">
+    <div class="sec-head">
+      <h2>당첨번호 확인</h2>
+      <span class="src" id="winSrc">내장</span>
+    </div>
+    <div class="roundbar">
+      <button class="rbtn" id="prevRound" type="button" aria-label="이전 회차">◀</button>
+      <div class="roundmid">
+        <b id="winRound">1253회</b>
+        <span id="winDate">2026-12-05 추첨</span>
+      </div>
+      <button class="rbtn" id="nextRound" type="button" aria-label="다음 회차">▶</button>
+    </div>
+    <div class="winnums" id="winNums"></div>
+    <p class="winmeta" id="winMeta"></p>
+
+    <div class="cmp-head">
+      <b>내 번호 대조</b>
+      <span class="hint" id="cmpHint">이 회차 기준 · 1~5등</span>
+    </div>
+    <div id="cmpList"></div>
+
+    <div class="row2">
+      <a class="btn ghost" id="winOpen" href="https://m.dhlottery.co.kr/gameResult.do?method=byWin"
+         rel="noopener" style="text-decoration:none;display:flex;align-items:center;justify-content:center">🌐 동행복권 결과</a>
+      <button class="btn ghost" id="winRefresh" type="button">🔄 새로고침</button>
+    </div>
+
+    <details class="manual">
+      <summary>당첨번호 직접 입력</summary>
+      <div class="mrow">
+        <input class="mi" id="m1" type="text" inputmode="numeric" maxlength="2" aria-label="당첨번호 1">
+        <input class="mi" id="m2" type="text" inputmode="numeric" maxlength="2" aria-label="당첨번호 2">
+        <input class="mi" id="m3" type="text" inputmode="numeric" maxlength="2" aria-label="당첨번호 3">
+        <input class="mi" id="m4" type="text" inputmode="numeric" maxlength="2" aria-label="당첨번호 4">
+        <input class="mi" id="m5" type="text" inputmode="numeric" maxlength="2" aria-label="당첨번호 5">
+        <input class="mi" id="m6" type="text" inputmode="numeric" maxlength="2" aria-label="당첨번호 6">
+      </div>
+      <div class="mrow2">
+        <span class="plus">+</span>
+        <input class="mi bn" id="m7" type="text" inputmode="numeric" maxlength="2" aria-label="보너스 번호">
+        <button class="btn primary" id="mApply" type="button" style="min-height:40px;padding:0 16px">대조</button>
+      </div>
+      <p class="note">새 회차가 아직 앱에 들어오지 않았을 때 직접 넣어 확인할 수 있어요.</p>
+    </details>
+  </section>
+
+  <section class="card routine">
+    <div class="routine-top"><span class="dot"></span><b>매주 금요일 18:00 자동 구매 예정</b></div>
+    <p>동행복권 로그인과 예치금 충전이 되어 있어야 해요. 다음 구매 시각 <b id="nextFri">…</b></p>
+  </section>
+
+  <section class="card history">
+    <div class="sec-head">
+      <h2>내가 고른 번호</h2>
+      <span class="hint" id="histCount">0세트</span>
+    </div>
+    <div id="histList"></div>
+  </section>
+
+  <section class="card stats">
+    <button class="as-btn" id="statsToggle" type="button" aria-expanded="false">
+      <h2>📊 번호별 통계</h2>
+      <span class="hint" id="statsHint">펼치기</span>
+    </button>
+    <div id="statsBody" hidden>
+      <div class="tabs">
+        <button class="tab on" data-stat="all" type="button">전체 누적</button>
+        <button class="tab" data-stat="r52" type="button">최근 52회</button>
+      </div>
+      <div class="chips" id="chips"></div>
+      <p class="stat-line" id="statLine"></p>
+      <div class="tagrow" id="tagRow"></div>
+    </div>
+  </section>
+
+  <footer>
+    <p class="fnotice"><b>비공식 앱 안내</b>
+    본 앱은 동행복권의 공식 앱이 아니며, 당첨번호 조회 및 번호 생성을 돕는 비공식 개인 유틸리티입니다.
+    만 19세 이상 성인 이용을 권장합니다. 번호 추천은 통계 참고용이며 당첨을 보장하지 않습니다.
+    실제 복권 구매 및 당첨금 수령은 공식 판매처 또는 동행복권을 이용해 주세요.</p>
+    <p>통계: 동행복권 공개 회차 결과 1~1253회(2026-12-05 기준)를 집계한 값.<br>
+    로또는 매 회차 독립 시행이라 통계는 당첨을 보장하지 않아요. 재미로만 참고하세요.</p>
+    <p class="fmeta">로또 6/45 <span id="appVer">1.0.2</span> · 비공식 개인 유틸리티 · 문의 happywish@gmail.com</p>
+  </footer>
+</main>
+
+<div class="tray">
+  <div class="tray-inner">
+    <div class="slots" id="traySlots"></div>
+    <a class="btn-buy prompt-buy" id="trayBuy"
+       href="prompt:로또 6/45 앱에서 고른 번호로 1장 구매해 줘"
+       onclick="return tapBuy()">🛒 1장 구매 요청</a>
+    <button class="btn-buy apk-only" id="trayApk" type="button">🌐 공식 사이트에서 구매</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ===== 내장 통계 : 동행복권 1~1253회 (2026-12-05) ===== */
+  var CUM=[172,158,172,164,155,167,171,159,138,163,169,181,184,174,170,174,171,183,173,173,168,148,152,169,155,166,184,161,157,158,171,148,176,188,164,166,174,175,168,175,152,161,167,167,177];
+  var R52=[8,7,5,6,5,6,4,6,6,6,6,5,10,5,8,10,5,12,8,7,5,8,8,7,7,4,11,11,6,5,10,7,5,7,6,6,5,11,5,5,7,10,5,9,7];
+  var GAP=[3,4,23,8,3,0,12,6,1,11,4,0,9,2,18,0,27,2,1,0,6,6,1,7,4,9,3,1,2,25,11,0,1,4,4,5,16,5,18,2,0,5,10,1,2];
+  var LAST_ROUND=1253, LAST_DATE="2026-12-05";
+
+  var CUM_MAX=188, CUM_MIN=138, CUM_AVG=167.1;
+  var R52_MAX=12, R52_MIN=4, R52_AVG=6.0;
+
+  var BALL={y:[251,196,0], b:[105,200,242], r:[255,114,114], gray:[180,180,180], green:[176,216,64]};
+  function colorOf(n){
+    if(n<=10) return "y";
+    if(n<=20) return "b";
+    if(n<=30) return "r";
+    if(n<=40) return "gray";
+    return "green";
+  }
+  function pad2(n){ return n<10 ? "0"+n : ""+n; }
+
+  /* ===== 저장 ===== */
+  var K_PICK="lotto.picked", K_MODE="lotto.pickedMode", K_HIST="lotto.history";
+  function kSet(id){ return "lotto.set."+id; }
+  function readJSON(k, fb){
+    try{
+      var raw=localStorage.getItem(k);
+      if(raw===null||raw===undefined||raw==="") return fb;
+      var v=JSON.parse(raw);
+      return (v===null||v===undefined) ? fb : v;
+    }catch(e){ return fb; }
+  }
+  function writeJSON(k, v){
+    try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){}
+  }
+  function readPicked(){
+    var v=readJSON(K_PICK, []);
+    if(!Array.isArray(v)) return [];
+    var out=[];
+    for(var i=0;i<v.length;i++){
+      var n=parseInt(v[i],10);
+      if(n>=1&&n<=45&&out.indexOf(n)<0) out.push(n);
+    }
+    return out.slice(0,6).sort(function(a,b){return a-b;});
+  }
+
+  var picked=readPicked();
+  var modeLabel=(function(){
+    var m=localStorage.getItem(K_MODE);
+    return m ? m : (picked.length===6 ? "이전 선택" : "수동");
+  })();
+  var recoKey=null;
+
+  function savePicked(){
+    writeJSON(K_PICK, picked.slice());
+    try{ localStorage.setItem(K_MODE, modeLabel); }catch(e){}
+  }
+
+  /* ===== 기록 ===== */
+  function historyIds(){
+    var v=readJSON(K_HIST, []);
+    return Array.isArray(v) ? v.slice() : [];
+  }
+  function allSets(){
+    var ids=historyIds(), out=[];
+    for(var i=0;i<ids.length;i++){
+      var item=ids[i];
+      if(item && typeof item==="object" && item.numbers){ out.push(item); continue; }
+      var s=readJSON(kSet(item), null);
+      if(s && s.numbers) out.push(s);
+    }
+    return out;
+  }
+  function saveSet(entry){
+    writeJSON(kSet(entry.id), entry);
+    var ids=historyIds();
+    var list=[];
+    for(var i=0;i<ids.length;i++){
+      if(ids[i]!==entry.id) list.push(ids[i]);
+    }
+    list.unshift(entry.id);
+    writeJSON(K_HIST, list);
+  }
+  function deleteSet(id){
+    try{ localStorage.removeItem(kSet(id)); }catch(e){}
+    var ids=historyIds(), keep=[];
+    for(var i=0;i<ids.length;i++){ if(ids[i]!==id) keep.push(ids[i]); }
+    writeJSON(K_HIST, keep);
+  }
+
+  /* ===== DOM ===== */
+  var $=function(id){ return document.getElementById(id); };
+  var slotsEl=$("slots"), traySlotsEl=$("traySlots"), gridWrap=$("bands");
+  var pickCount=$("pickCount"), pickNote=$("pickNote"), modeBadge=$("modeBadge");
+  var histList=$("histList"), histCount=$("histCount");
+  var chipEls={};
+  var numEls={};
+
+  /* ===== 번호판 ===== */
+  var BANDS=[
+    {c:"y",  label:"A · 1–10",  from:1,  to:10},
+    {c:"b",  label:"B · 11–20", from:11, to:20},
+    {c:"r",  label:"C · 21–30", from:21, to:30},
+    {c:"gray",label:"D · 31–40",from:31, to:40},
+    {c:"green",label:"E · 41–45",from:41, to:45}
+  ];
+  function buildBands(){
+    var html="";
+    for(var i=0;i<BANDS.length;i++){
+      var b=BANDS[i];
+      html+='<div class="band" data-c="'+b.c+'" style="--bc:var(--'+b.c+')">';
+      html+='<div class="band-label">'+b.label+'</div><div class="band-grid">';
+      for(var n=b.from;n<=b.to;n++){
+        html+='<button class="num c-'+b.c+'" type="button" data-n="'+n+'" aria-label="'+n+'번">'+n+'</button>';
+      }
+      html+='</div></div>';
+    }
+    gridWrap.innerHTML=html;
+    var btns=gridWrap.querySelectorAll(".num");
+    for(var k=0;k<btns.length;k++){
+      numEls[btns[k].getAttribute("data-n")]=btns[k];
+      btns[k].addEventListener("click", onNumClick);
+    }
+  }
+
+  /* ===== 그리기 ===== */
+  function renderSlots(el, small){
+    var html="";
+    for(var i=0;i<6;i++){
+      var n=picked[i];
+      if(n) html+='<span class="slot filled c-'+colorOf(n)+'">'+n+'</span>';
+      else html+='<span class="slot"></span>';
+    }
+    el.innerHTML=html;
+  }
+  function render(){
+    renderSlots(slotsEl);
+    renderSlots(traySlotsEl);
+    pickCount.textContent=picked.length+" / 6";
+    pickCount.className="count"+(picked.length===6?" full":"");
+    modeBadge.textContent=modeLabel;
+    var cl=$("clNums");
+    if(cl){
+      cl.textContent = picked.length ? picked.map(function(n){return pad2(n);}).join(" ") : "— — — — — —";
+    }
+    for(var n=1;n<=45;n++){
+      var el=numEls[n];
+      if(el){
+        var on=picked.indexOf(n)>=0;
+        if(on && !el.classList.contains("on")) el.classList.add("on");
+        else if(!on) el.classList.remove("on");
+      }
+      var c=chipEls[n];
+      if(c){
+        if(picked.indexOf(n)>=0) c.classList.add("on"); else c.classList.remove("on");
+      }
+    }
+    var rc=document.querySelectorAll(".reco-btn");
+    for(var i=0;i<rc.length;i++){
+      if(rc[i].getAttribute("data-reco")===recoKey) rc[i].classList.add("picked");
+      else rc[i].classList.remove("picked");
+    }
+    renderCompare();
+    renderWin();
+  }
+
+  /* ===== 알림 ===== */
+  var toastEl=$("toast"), toastTimer=null;
+  function toast(msg){
+    toastEl.textContent=msg;
+    toastEl.classList.add("show");
+    if(toastTimer) clearTimeout(toastTimer);
+    toastTimer=setTimeout(function(){ toastEl.classList.remove("show"); }, 1900);
+  }
+
+  /* ===== 선택 ===== */
+  function onNumClick(e){
+    var n=parseInt(e.currentTarget.getAttribute("data-n"),10);
+    toggleNum(n);
+  }
+  function toggleNum(n){
+    var i=picked.indexOf(n);
+    if(i>=0){
+      picked.splice(i,1);
+    }else{
+      if(picked.length>=6){ toast("6개까지 고를 수 있어요. 하나를 빼고 다시 눌러 주세요."); return; }
+      picked.push(n);
+      picked.sort(function(a,b){return a-b;});
+    }
+    modeLabel="수동";
+    recoKey=null;
+    pickNote.textContent = picked.length===6
+      ? "6개를 다 골랐어요. 저장하거나 구매 요청을 눌러 보세요."
+      : "번호판을 눌러 고르거나, 아래 자동·추천을 눌러 보세요.";
+    savePicked();
+    render();
+  }
+
+  /* ===== 난수 유틸 ===== */
+  function randInt(a,b){ return a+Math.floor(Math.random()*(b-a+1)); }
+  function sample(from,to,k){
+    var pool=[];
+    for(var n=from;n<=to;n++) pool.push(n);
+    for(var i=pool.length-1;i>0;i--){
+      var j=Math.floor(Math.random()*(i+1));
+      var t=pool[i]; pool[i]=pool[j]; pool[j]=t;
+    }
+    return pool.slice(0,k).sort(function(a,b){return a-b;});
+  }
+  function pickWeighted(items,k){
+    var pool=items.slice(), out=[];
+    while(out.length<k && pool.length){
+      var total=0, i;
+      for(i=0;i<pool.length;i++) total+=pool[i].w;
+      var r=Math.random()*total, idx=pool.length-1;
+      for(i=0;i<pool.length;i++){ r-=pool[i].w; if(r<=0){ idx=i; break; } }
+      out.push(pool[idx].n);
+      pool.splice(idx,1);
+    }
+    return out;
+  }
+  function uniqSort(arr){
+    var seen={}, out=[];
+    for(var i=0;i<arr.length;i++){
+      var n=arr[i];
+      if(!seen[n]){ seen[n]=1; out.push(n); }
+    }
+    return out.sort(function(a,b){return a-b;});
+  }
+  function fillRest(list){
+    var out=uniqSort(list);
+    var guard=0;
+    while(out.length<6 && guard<200){
+      var n=randInt(1,45);
+      if(out.indexOf(n)<0) out.push(n);
+      guard++;
+    }
+    return out.slice(0,6).sort(function(a,b){return a-b;});
+  }
+  function sumOf(a){ var s=0; for(var i=0;i<a.length;i++) s+=a[i]; return s; }
+  function oddCount(a){ var c=0; for(var i=0;i<a.length;i++) if(a[i]%2) c++; return c; }
+  function lowCount(a){ var c=0; for(var i=0;i<a.length;i++) if(a[i]<=22) c++; return c; }
+  function consCount(a){ var c=0; for(var i=1;i<a.length;i++) if(a[i]-a[i-1]===1) c++; return c; }
+
+  /* ===== 추천 4종 ===== */
+  function poolByWeights(getVal, power, bias){
+    var arr=[], min=1e9;
+    for(var n=1;n<=45;n++){ var v=getVal(n); if(v<min) min=v; arr.push(v); }
+    var out=[];
+    for(var i=0;i<45;i++){
+      var v=arr[i];
+      out.push({n:i+1, w:Math.pow(v-min+bias, power)});
+    }
+    return out;
+  }
+  var CUMPOOL=poolByWeights(function(n){return CUM[n-1];}, 2.6, 6);
+  var R52POOL=poolByWeights(function(n){return R52[n-1];}, 2.2, 3);
+  var GAPPOOL=poolByWeights(function(n){return GAP[n-1];}, 2.0, 2);
+
+  function topBy(getVal, k){
+    var arr=[];
+    for(var n=1;n<=45;n++) arr.push({n:n, v:getVal(n)});
+    arr.sort(function(a,b){ return b.v-a.v || a.n-b.n; });
+    return arr.slice(0,k).map(function(x){ return x.n; });
+  }
+  function without(pool, list){
+    var out=[];
+    for(var i=0;i<pool.length;i++){
+      if(list.indexOf(pool[i].n)<0) out.push(pool[i]);
+    }
+    return out;
+  }
+
+  var TOP_CUM=topBy(function(n){return CUM[n-1];}, 10);
+  var TOP_R52=topBy(function(n){return R52[n-1];}, 8);
+  var TOP_GAP=topBy(function(n){return GAP[n-1]>=15?GAP[n-1]:0;}, 6);
+
+  function reco(kind){
+    var seeds=[], rest=[], out=[], desc="";
+    if(kind==="top"){
+      var cand=[];
+      for(var i=0;i<TOP_CUM.length;i++) cand.push({n:TOP_CUM[i], w:Math.pow(10-(i*0.6),1.4)});
+      seeds=pickWeighted(cand, 3);
+      rest=pickWeighted(without(CUMPOOL, seeds), 3);
+      out=fillRest(seeds.concat(rest));
+      desc="최다 출현 상위 " + countIn(out, TOP_CUM) + "개 포함";
+    }else if(kind==="hot"){
+      var cand2=[];
+      for(var j=0;j<TOP_R52.length;j++) cand2.push({n:TOP_R52[j], w:Math.pow(8-(j*0.5),1.3)});
+      seeds=pickWeighted(cand2, 3);
+      rest=pickWeighted(without(R52POOL, seeds), 3);
+      out=fillRest(seeds.concat(rest));
+      desc="최근 52회 인기 " + countIn(out, TOP_R52) + "개 포함";
+    }else if(kind==="cold"){
+      var cand3=[];
+      for(var k=0;k<TOP_GAP.length;k++) cand3.push({n:TOP_GAP[k], w:Math.pow(6-(k*0.6),1.3)});
+      seeds=pickWeighted(cand3, 3);
+      var few=[];
+      for(var m=0;m<10;m++) few.push({n:TOP_CUM[m], w:1});
+      var mid=pickWeighted(without(CUMPOOL, seeds), 2);
+      out=fillRest(seeds.concat(mid));
+      desc="오래 쉰 번호 " + countIn(out, TOP_GAP) + "개 + 상위 번호 " + countIn(out, TOP_CUM.slice(0,10)) + "개";
+    }else{
+      out=balanced();
+      desc="홀짝·고저·합계 균형";
+    }
+    return {numbers:out, desc:desc};
+  }
+  function countIn(arr, ref){
+    var c=0;
+    for(var i=0;i<arr.length;i++) if(ref.indexOf(arr[i])>=0) c++;
+    return c;
+  }
+  function balanced(){
+    for(var t=0;t<900;t++){
+      var s=sample(1,45,6);
+      var odd=oddCount(s), low=lowCount(s), sum=sumOf(s), cons=consCount(s);
+      var bands={}, bc=0;
+      for(var i=0;i<6;i++){ var c=colorOf(s[i]); if(!bands[c]){ bands[c]=1; bc++; } }
+      if(odd>=2&&odd<=4 && low>=2&&low<=4 && sum>=100&&sum<=175 && cons<=1 && bc>=3){
+        if(cons===0 || Math.random()<0.5) return s;
+      }
+    }
+    return sample(1,45,6);
+  }
+  function shapeText(){
+    var s=sumOf(picked);
+    return "홀"+oddCount(picked)+" : 짝"+(6-oddCount(picked))+" · 22이하 "+lowCount(picked)+" · 합계 "+s;
+  }
+
+  function nudgeParity(list){
+    var out=list.slice();
+    var odd=oddCount(out);
+    if(odd!==0 && odd!==6) return out;
+    var want = odd===0 ? 1 : 0;
+    var pool=[];
+    for(var n=1;n<=45;n++) if(out.indexOf(n)<0 && (n%2)===want) pool.push(n);
+    if(!pool.length) return out;
+    var pick=pool[randInt(0,pool.length-1)];
+    out[out.length-1]=pick;
+    return uniqSort(out);
+  }
+
+  var RECO_LABEL={top:"최다 출현", hot:"최근 1년 핫", cold:"오래 안 나온", bal:"통계 균형"};
+  function applyReco(kind){
+    var r=reco(kind);
+    picked=nudgeParity(r.numbers.slice(0,6));
+    modeLabel="추천 · "+RECO_LABEL[kind];
+    recoKey=kind;
+    pickNote.textContent="추천 번호를 골랐어요. 같은 버튼을 한 번 더 누르면 새로 뽑아요.";
+    savePicked();
+    render();
+    $("recoNote").textContent=shapeText()+" · "+r.desc;
+    toast(RECO_LABEL[kind]+" 번호 6개");
+  }
+
+  /* ===== 자동 / 반자동 / 비우기 ===== */
+  function doAuto(){
+    picked=sample(1,45,6);
+    modeLabel="자동";
+    recoKey=null;
+    $("recoNote").textContent="";
+    pickNote.textContent="무작위로 6개를 뽑았어요.";
+    savePicked();
+    render();
+    toast("자동 번호 6개");
+  }
+  function doSemi(){
+    if(picked.length===0){ toast("먼저 번호를 하나 이상 골라 주세요."); return; }
+    if(picked.length>=6){ toast("이미 6개를 다 골랐어요."); return; }
+    var need=6-picked.length;
+    var add=sample(1,45,45), k=0;
+    for(var i=0;i<add.length&&k<need;i++){
+      if(picked.indexOf(add[i])<0){ picked.push(add[i]); k++; }
+    }
+    picked.sort(function(a,b){return a-b;});
+    modeLabel="반자동("+ (6-need) +"수동)";
+    recoKey=null;
+    $("recoNote").textContent="";
+    pickNote.textContent="고른 번호는 그대로 두고 "+need+"개를 자동으로 채웠어요.";
+    savePicked();
+    render();
+    toast("나머지 "+need+"개를 채웠어요");
+  }
+  function doClear(){
+    picked=[];
+    modeLabel="수동";
+    recoKey=null;
+    $("recoNote").textContent="";
+    pickNote.textContent="번호판을 눌러 고르거나, 아래 자동·추천을 눌러 보세요.";
+    savePicked();
+    render();
+  }
+
+  /* ===== 저장 / 복사 / 구매 ===== */
+  function stamp(d){
+    if(!(d instanceof Date) || isNaN(d.getTime())) return "";
+    var p=function(x){ return x<10?"0"+x:""+x; };
+    return (d.getMonth()+1)+"/"+d.getDate()+" "+p(d.getHours())+":"+p(d.getMinutes());
+  }
+  function doSave(){
+    if(picked.length!==6){ toast("6개를 다 고른 뒤 저장할 수 있어요."); return; }
+    var now=new Date();
+    var entry={ id:"s"+now.getTime(), at:now.toISOString(), mode:modeLabel, numbers:picked.slice() };
+    saveSet(entry);
+    renderHistory();
+    toast("저장했어요 · "+stamp(now));
+  }
+  function renderHistory(){
+    var sets=allSets();
+    histCount.textContent=sets.length+"세트";
+    if(!sets.length){
+      histList.innerHTML='<p class="empty">아직 저장한 번호가 없어요. 6개를 고르고 <b>이 조합 저장</b>을 눌러 보세요.<br>저장한 조합은 이 기기와 피클 앱에 그대로 남습니다.</p>';
+      return;
+    }
+    var html="";
+    for(var i=0;i<sets.length;i++){
+      var s=sets[i];
+      var d=new Date(s.at);
+      var nums="";
+      for(var j=0;j<s.numbers.length;j++){
+        var n=s.numbers[j];
+        nums+='<span class="c-'+colorOf(n)+'">'+n+'</span>';
+      }
+      html+='<div class="set" data-id="'+s.id+'">'
+        + '<div class="set-main"><div class="set-top"><span class="mode">'+(s.mode||"수동")+'</span><span class="when">'+stamp(d)+'</span></div>'
+        + '<div class="mini">'+nums+'</div></div>'
+        + '<button class="del" type="button" data-del="'+s.id+'" aria-label="삭제">✕</button>'
+        + '</div>';
+    }
+    histList.innerHTML=html;
+    var dels=histList.querySelectorAll("[data-del]");
+    for(var k=0;k<dels.length;k++){
+      dels[k].addEventListener("click", function(e){
+        var id=e.currentTarget.getAttribute("data-del");
+        deleteSet(id);
+        renderHistory();
+        toast("삭제했어요");
+      });
+    }
+    renderCompare();
+  }
+  function numbersText(){
+    return picked.map(function(n){ return pad2(n); }).join(" ");
+  }
+  function legacyCopy(txt){
+    try{
+      var ta=document.createElement("textarea");
+      ta.value=txt;
+      ta.setAttribute("readonly","");
+      ta.style.position="fixed"; ta.style.left="-9999px"; ta.style.opacity="0";
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, txt.length);
+      var ok=document.execCommand("copy");
+      document.body.removeChild(ta);
+      return !!ok;
+    }catch(e){ return false; }
+  }
+  function copyNumbers(silent){
+    if(picked.length!==6){
+      if(!silent) toast("6개를 다 고른 뒤 복사할 수 있어요.");
+      return false;
+    }
+    var txt="로또 6/45 · "+picked.join(" ")+" ("+ (modeLabel||"수동") +")";
+    var okMsg="번호를 복사했어요";
+    var failMsg="복사가 막혔어요. 번호를 길게 눌러 복사해 주세요.";
+
+    try{
+      if(window.AndroidUI && typeof window.AndroidUI.copy==="function"){
+        window.AndroidUI.copy(txt);
+        if(!silent) toast(okMsg);
+        return true;
+      }
+    }catch(e){}
+
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      try{
+        navigator.clipboard.writeText(txt).then(function(){
+          if(!silent) toast(okMsg);
+        }).catch(function(){
+          var ok=legacyCopy(txt);
+          if(!silent) toast(ok?okMsg:failMsg);
+        });
+        return true;
+      }catch(e){}
+    }
+    var ok=legacyCopy(txt);
+    if(!silent) toast(ok?okMsg:failMsg);
+    return ok;
+  }
+  var IS_APK=(function(){
+    try{ return !!(window.AndroidUI && typeof window.AndroidUI.open==="function"); }catch(e){ return false; }
+  })();
+  if(IS_APK){
+    document.documentElement.classList.add("apk");
+    try{
+      var v=(window.AndroidUI && typeof window.AndroidUI.version==="function")?window.AndroidUI.version():"";
+      if(v){ var el=document.getElementById("appVer"); if(el) el.textContent=v; }
+    }catch(e){}
+  }
+
+  function openDhlottery(){
+    if(IS_APK){
+      if(picked.length===6) copyNumbers(true);
+      else toast("6개를 다 고르면 번호를 복사해 두고 열게요.");
+      try{ window.AndroidUI.open("https://m.dhlottery.co.kr/"); }catch(e){}
+      return;
+    }
+    toast("아래 동행복권 링크를 눌러 주세요.");
+  }
+  function tapBuy(){
+    if(picked.length!==6){
+      toast("6개를 다 고른 뒤 구매 요청을 보낼 수 있어요.");
+      return true;
+    }
+    copyNumbers(true);
+    return true;
+  }
+  window.tapBuy=tapBuy;
+  window.openDhlottery=openDhlottery;
+
+  /* ===== 당첨번호 확인 · 내 번호 대조 ===== */
+  var WIN_DATA=[{"round":1242,"date":"2026-09-19","numbers":[2,4,10,16,31,41],"bonus":9,"p1":3281029250,"w1":9,"p2":47322538,"w2":104,"p3":1535105,"w3":3206},{"round":1243,"date":"2026-09-26","numbers":[9,18,24,38,43,44],"bonus":35,"p1":2592525282,"w1":12,"p2":45087397,"w2":115,"p3":1443902,"w3":3591},{"round":1244,"date":"2026-10-03","numbers":[1,13,18,26,34,38],"bonus":25,"p1":1604686625,"w1":18,"p2":60175749,"w2":80,"p3":1290287,"w3":3731},{"round":1245,"date":"2026-10-10","numbers":[4,5,25,28,32,42],"bonus":12,"p1":3006515775,"w1":10,"p2":55064392,"w2":91,"p3":1615365,"w3":3102},{"round":1246,"date":"2026-10-17","numbers":[16,22,23,24,27,28],"bonus":6,"p1":1881025430,"w1":16,"p2":78376060,"w2":64,"p3":1497334,"w3":3350},{"round":1247,"date":"2026-10-24","numbers":[8,14,21,22,42,45],"bonus":24,"p1":3637439250,"w1":8,"p2":65539446,"w2":74,"p3":1625853,"w3":2983},{"round":1248,"date":"2026-10-31","numbers":[16,18,27,36,38,42],"bonus":22,"p1":1933658450,"w1":15,"p2":53122485,"w2":91,"p3":1480597,"w3":3265},{"round":1249,"date":"2026-11-07","numbers":[2,11,16,25,34,35],"bonus":14,"p1":2025045509,"w1":14,"p2":50807594,"w2":93,"p3":1331016,"w3":3550},{"round":1250,"date":"2026-11-14","numbers":[1,5,18,23,27,28],"bonus":8,"p1":3103164459,"w1":9,"p2":46547467,"w2":100,"p3":1491906,"w3":3120},{"round":1251,"date":"2026-11-21","numbers":[14,18,19,29,40,45],"bonus":1,"p1":2068843286,"w1":14,"p2":50284386,"w2":96,"p3":1693196,"w3":2851},{"round":1252,"date":"2026-11-28","numbers":[9,19,23,28,33,44],"bonus":43,"p1":1759099758,"w1":16,"p2":55844437,"w2":84,"p3":1266451,"w3":3704},{"round":1253,"date":"2026-12-05","numbers":[6,12,16,20,32,41],"bonus":18,"p1":1681434985,"w1":16,"p2":50380075,"w2":89,"p3":1180265,"w3":3799}];
+  var RANK_NAME={1:"1등",2:"2등",3:"3등",4:"4등",5:"5등",0:"낙첨"};
+  var RANK_CLS={1:"b1",2:"b2",3:"b3",4:"b4",5:"b5",0:"b0"};
+
+  var winCache={}, latestKnown=0;
+  for(var wi=0; wi<WIN_DATA.length; wi++){
+    winCache[WIN_DATA[wi].round]=WIN_DATA[wi];
+    if(WIN_DATA[wi].round>latestKnown) latestKnown=WIN_DATA[wi].round;
+  }
+  var win=WIN_DATA[WIN_DATA.length-1];
+  var winSource="내장";
+  var lastWinFetch=0;
+  var roundCursor=win.round;
+
+  function wonText(v){
+    if(!v || v<=0) return "";
+    if(v>=100000000) return (v/100000000).toFixed(2).replace(/\.?0+$/,"")+"억원";
+    if(v>=10000) return Math.round(v/10000).toLocaleString("ko-KR")+"만원";
+    return v.toLocaleString("ko-KR")+"원";
+  }
+  function rankOf(nums, w){
+    if(!nums || nums.length!==6 || !w || !w.numbers || w.numbers.length!==6) return null;
+    var hits=0, i;
+    for(i=0;i<6;i++){ if(w.numbers.indexOf(nums[i])>=0) hits++; }
+    var bonus = w.bonus ? nums.indexOf(w.bonus)>=0 : false;
+    var rank = hits===6 ? 1 : (hits===5 && bonus) ? 2 : (hits===5) ? 3 : (hits===4) ? 4 : (hits===3) ? 5 : 0;
+    return {hits:hits, bonus:bonus, rank:rank};
+  }
+  function prizeOf(r){
+    if(!r || !r.rank) return "";
+    if(r.rank===1) return wonText(win.p1);
+    if(r.rank===2) return wonText(win.p2);
+    if(r.rank===3) return wonText(win.p3);
+    if(r.rank===4) return "50,000원";
+    return "5,000원";
+  }
+  function ballsHtml(nums, w, small){
+    var html="", i, n, cls;
+    for(i=0;i<nums.length;i++){
+      n=nums[i];
+      cls="mini-b c-"+colorOf(n);
+      if(w && w.numbers && w.numbers.indexOf(n)>=0) cls+=" hit";
+      else if(w && w.bonus && n===w.bonus) cls+=" hitb";
+      html+='<span class="'+cls+'">'+n+'</span>';
+    }
+    return html;
+  }
+  function renderWin(){
+    $("winRound").textContent = win.round ? win.round+"회" : "직접 입력";
+    $("winDate").textContent = win.date ? win.date+" 추첨" : "내가 넣은 번호";
+    var html="", i, n;
+    for(i=0;i<6;i++){
+      n=win.numbers[i];
+      html+='<span class="wball c-'+colorOf(n)+(picked.indexOf(n)>=0?' hit':'')+'">'+n+'</span>';
+    }
+    html+='<span class="plus">+</span>';
+    html+='<span class="wball sm c-'+colorOf(win.bonus)+(picked.indexOf(win.bonus)>=0?' hit':'')+'">'+win.bonus+'</span>';
+    $("winNums").innerHTML=html;
+
+    var m=[];
+    if(win.w1) m.push("1등 "+win.w1+"명 · "+wonText(win.p1));
+    else if(win.p1) m.push("1등 "+wonText(win.p1));
+    if(win.w2) m.push("2등 "+wonText(win.p2));
+    if(win.w3) m.push("3등 "+wonText(win.p3));
+    $("winMeta").textContent = m.length ? m.join("  ·  ") : (win.round ? "당첨금 정보 없음" : "직접 입력한 번호로 대조합니다");
+
+    var src=$("winSrc");
+    src.textContent=winSource;
+    src.className="src"+(winSource==="실시간"?" live":"");
+
+    $("prevRound").disabled = win.round ? win.round<=1 : false;
+    $("nextRound").disabled = win.round ? win.round>=latestKnown : true;
+    if(win.round) roundCursor=win.round;
+  }
+  function renderCompare(){
+    var rows=[], sets=allSets(), i, html="";
+    if(picked.length===6) rows.push({label:"지금 고른 번호", nums:picked});
+    for(i=0;i<sets.length;i++){
+      var d=new Date(sets[i].at);
+      rows.push({label:stamp(d)+" · "+(sets[i].mode||"수동"), nums:sets[i].numbers});
+    }
+    if(!rows.length){
+      $("cmpList").innerHTML='<p class="empty">번호를 6개 고르거나 저장하면, 이 회차 당첨번호와 바로 대조해 드려요.</p>';
+      return;
+    }
+    for(i=0;i<rows.length;i++){
+      var r=rankOf(rows[i].nums, win);
+      if(!r) continue;
+      var prize=prizeOf(r);
+      var badge=RANK_NAME[r.rank]+(prize?" · "+prize:"");
+      html+='<div class="crow">'
+        + '<div class="chead"><span class="when">'+rows[i].label+'</span>'
+        + '<span class="badge '+RANK_CLS[r.rank]+'">'+badge+'</span></div>'
+        + '<div class="mini">'+ballsHtml(rows[i].nums, win)+'</div>'
+        + '</div>';
+    }
+    $("cmpList").innerHTML=html;
+  }
+  var HAS_BACKEND=false; /* GitHub Pages 는 정적 호스팅이라 api/ 서버가 없다 */
+  function fetchJSON(url){
+    if(!HAS_BACKEND && url.indexOf("api/")===0) return Promise.resolve(null);
+    return fetch(url, {cache:"no-store"}).then(function(r){ return r.ok ? r.json() : null; });
+  }
+  function applyWinObject(j, src){
+    if(!j || !j.numbers || j.numbers.length!==6) return false;
+    winCache[j.round]=j;
+    if(j.round>latestKnown) latestKnown=j.round;
+    if(!win.round || j.round>=win.round){ win=j; winSource=src; }
+    renderWin(); renderCompare();
+    return true;
+  }
+  function fetchLatest(quiet){
+    var now=Date.now();
+    if(quiet && now-lastWinFetch<5*60*1000) return;
+    lastWinFetch=now;
+    if(IS_APK){
+      askRound(latestKnown+1, function(j){
+        if(j && j.numbers){
+          applyWinObject(j, "실시간");
+          if(!quiet) toast("최신 "+j.round+"회 결과를 불러왔어요");
+        }else if(!quiet){
+          toast("새 회차가 아직 없어요. "+latestKnown+"회 기준으로 보여 드려요.");
+        }
+      });
+      return;
+    }
+    fetchJSON("api/lotto?drwNo=latest").then(function(j){
+      if(j && j.numbers){
+        var src = j.source==="official" ? "실시간" : "서버";
+        applyWinObject(j, src);
+        if(!quiet) toast("최신 "+j.round+"회 결과를 불러왔어요");
+      }else if(!quiet){
+        toast("새 결과를 못 받았어요. 내장 자료로 보여 드려요.");
+      }
+    }).catch(function(){
+      if(!quiet) toast("새 결과를 못 받았어요. 내장 자료로 보여 드려요.");
+    });
+  }
+  function loadRound(no){
+    if(no<1) return;
+    roundCursor=no;
+    if(winCache[no]){
+      win=winCache[no];
+      winSource = winCache[no].source==="official" ? "조회" : "내장";
+      renderWin(); renderCompare();
+      return;
+    }
+    askRound(no, function(j){
+      if(no!==roundCursor) return;
+      if(j && j.numbers){
+        winCache[j.round]=j;
+        win=j; winSource="조회";
+        if(j.round>latestKnown) latestKnown=j.round;
+        renderWin(); renderCompare();
+      }else{
+        roundCursor = win.round || latestKnown;
+        toast("이 회차는 앱에 없어요. 동행복권에서 확인해 주세요.");
+      }
+    });
+  }
+
+  /* APK는 앱 다리로, 미니앱은 백엔드로 같은 모양의 결과를 받는다. */
+  var lottoPending={};
+  function b64ToUtf8(b64){
+    var bin=atob(b64), bytes=new Uint8Array(bin.length), i;
+    for(i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+    try{ return new TextDecoder("utf-8").decode(bytes); }
+    catch(e){ return decodeURIComponent(escape(bin)); }
+  }
+  window.__lottoApi=function(no, ok, b64){
+    var cb=lottoPending[String(no)];
+    if(!cb) return;
+    delete lottoPending[String(no)];
+    if(!ok){ cb(null); return; }
+    try{
+      var j=JSON.parse(b64ToUtf8(b64));
+      var list=(j && j.data && j.data.list) || [];
+      if(!list.length){ cb(null); return; }
+      var it=list[0];
+      var d=String(it.ltRflYmd||"");
+      cb({
+        round: parseInt(it.ltEpsd,10),
+        date: d.length===8 ? d.slice(0,4)+"-"+d.slice(4,6)+"-"+d.slice(6,8) : "",
+        numbers: [1,2,3,4,5,6].map(function(k){ return parseInt(it["tm"+k+"WnNo"],10); }),
+        bonus: parseInt(it.bnsWnNo,10),
+        p1: parseInt(it.rnk1WnAmt,10)||0, w1: parseInt(it.rnk1WnNope,10)||0,
+        p2: parseInt(it.rnk2WnAmt,10)||0, w2: parseInt(it.rnk2WnNope,10)||0,
+        p3: parseInt(it.rnk3WnAmt,10)||0, w3: parseInt(it.rnk3WnNope,10)||0,
+        source: "official"
+      });
+    }catch(e){ cb(null); }
+  };
+  function askRound(no, cb){
+    if(IS_APK && window.AndroidUI && typeof window.AndroidUI.lotto==="function"){
+      lottoPending[String(no)]=cb;
+      try{ window.AndroidUI.lotto(String(no)); }
+      catch(e){ delete lottoPending[String(no)]; cb(null); }
+      return;
+    }
+    fetchJSON("api/lotto?drwNo="+no).then(function(j){
+      cb(j && j.numbers ? j : null);
+    }).catch(function(){ cb(null); });
+  }
+
+  try{
+    if(window.initialData && window.initialData.latest){
+      var initWin=window.initialData.latest;
+      winCache[initWin.round]=initWin;
+      if(initWin.round>=win.round){
+        win=initWin;
+        winSource = window.initialData.source==="official" ? "실시간" : "서버";
+      }
+      if(initWin.round>latestKnown) latestKnown=initWin.round;
+    }
+  }catch(e){}
+
+  $("prevRound").addEventListener("click", function(){
+    if(!win.round){ loadRound(latestKnown); return; }
+    loadRound(roundCursor-1);
+  });
+  $("nextRound").addEventListener("click", function(){
+    if(!win.round) return;
+    if(roundCursor>=latestKnown){ toast("최신 회차예요"); return; }
+    loadRound(roundCursor+1);
+  });
+  $("winRefresh").addEventListener("click", function(){ fetchLatest(false); });
+  $("winOpen").addEventListener("click", function(e){
+    if(IS_APK){
+      e.preventDefault();
+      try{ window.AndroidUI.open("https://m.dhlottery.co.kr/gameResult.do?method=byWin"); }catch(err){}
+    }
+  });
+  $("mApply").addEventListener("click", function(){
+    var a=[], i, v;
+    for(i=1;i<=6;i++){
+      v=parseInt(($("m"+i).value||"").replace(/[^0-9]/g,""),10);
+      if(!(v>=1 && v<=45)){ toast("1~45 사이 번호 6개를 넣어 주세요."); return; }
+      a.push(v);
+    }
+    var b=parseInt(($("m7").value||"").replace(/[^0-9]/g,""),10);
+    if(!(b>=1 && b<=45)){ toast("보너스 번호를 넣어 주세요."); return; }
+    if(uniqSort(a).length!==6){ toast("번호가 겹쳐요. 서로 다른 6개를 넣어 주세요."); return; }
+    if(a.indexOf(b)>=0){ toast("보너스 번호가 당첨번호와 겹쳐요."); return; }
+    win={round:null, date:"", numbers:uniqSort(a), bonus:b, p1:0, w1:0, p2:0, w2:0, p3:0, w3:0};
+    winSource="직접 입력";
+    renderWin(); renderCompare();
+    toast("입력한 번호로 대조했어요");
+  });
+  document.addEventListener("visibilitychange", function(){
+    if(!document.hidden) fetchLatest(true);
+  });
+
+  /* ===== 통계 ===== */
+  var statMode="all";
+  function chipColor(n, t){
+    var c=BALL[colorOf(n)];
+    var a=(0.14+0.52*t).toFixed(3);
+    return "rgba("+c[0]+","+c[1]+","+c[2]+","+a+")";
+  }
+  function buildChips(){
+    var html="";
+    for(var n=1;n<=45;n++){
+      html+='<button class="chip" type="button" data-n="'+n+'" aria-label="'+n+'번 통계"><b>'+n+'</b><i></i></button>';
+    }
+    $("chips").innerHTML=html;
+    var els=$("chips").querySelectorAll(".chip");
+    for(var i=0;i<els.length;i++){
+      var n=parseInt(els[i].getAttribute("data-n"),10);
+      chipEls[n]=els[i];
+      els[i].addEventListener("click", function(e){
+        var num=parseInt(e.currentTarget.getAttribute("data-n"),10);
+        toggleNum(num);
+      });
+    }
+  }
+  function paintStats(){
+    var vals = statMode==="all" ? CUM : R52;
+    var mx = statMode==="all" ? CUM_MAX : R52_MAX;
+    var mn = statMode==="all" ? CUM_MIN : R52_MIN;
+    var avg = statMode==="all" ? CUM_AVG : R52_AVG;
+    for(var n=1;n<=45;n++){
+      var c=chipEls[n];
+      if(!c) continue;
+      var v=vals[n-1];
+      var t=(v-mn)/Math.max(1,(mx-mn));
+      c.style.backgroundColor=chipColor(n,t);
+      c.querySelector("i").textContent=v;
+    }
+    var line;
+    if(statMode==="all"){
+      line='1~1253회 누적 · 평균 <b>'+avg+'회</b> · 최다 <b>34번(188회)</b> · 최소 <b>9번(138회)</b>';
+    }else{
+      line='최근 52회(1202~1253회) · 회당 평균 <b>'+avg+'개</b> · 최다 <b>18번(12회)</b>';
+    }
+    $("statLine").innerHTML=line;
+    var tags;
+    if(statMode==="all"){
+      tags=[["최다", "34 · 13 · 27 · 18 · 12"],["최소","9 · 22 · 32 · 23 · 41"],["오래 쉰","17(27회째) · 30 · 3"]];
+    }else{
+      tags=[["핫","18 · 27 · 28 · 38 · 13"],["뜸","5 · 26 · 7 · 15 · 21"],["참고","최근 52회 기준"]];
+    }
+    var th="";
+    for(var i=0;i<tags.length;i++){
+      th+='<span class="tag">'+tags[i][0]+'<em>'+tags[i][1]+'</em></span>';
+    }
+    $("tagRow").innerHTML=th;
+  }
+
+  /* ===== 다음 추첨 / 금요일 루틴 ===== */
+  function nextDraw(){
+    var d=new Date(LAST_DATE+"T20:35:00+09:00");
+    var r=LAST_ROUND;
+    var guard=0;
+    while(d.getTime()<=Date.now() && guard<60){ d=new Date(d.getTime()+7*86400000); r++; guard++; }
+    return {round:r, date:d};
+  }
+  function drawLabel(){
+    var nd=nextDraw();
+    var wd=["일","월","화","수","목","금","토"][nd.date.getDay()];
+    return nd.round+"회 · "+(nd.date.getMonth()+1)+"/"+nd.date.getDate()+"("+wd+") 20:35";
+  }
+  function nextFriday(){
+    var now=new Date();
+    for(var i=0;i<10;i++){
+      var t=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i,18,0,0,0);
+      if(t.getDay()===5 && t.getTime()>now.getTime()) return t;
+    }
+    return null;
+  }
+  function friLabel(){
+    var t=nextFriday();
+    if(!t) return "매주 금요일 18:00";
+    var wd=["일","월","화","수","목","금","토"][t.getDay()];
+    var ms=t.getTime()-Date.now();
+    var days=Math.floor(ms/86400000);
+    var hours=Math.floor((ms%86400000)/3600000);
+    var left = days>0 ? (days+"일 "+hours+"시간 뒤") : (hours+"시간 뒤");
+    return (t.getMonth()+1)+"/"+t.getDate()+"("+wd+") 18:00 · "+left;
+  }
+
+  /* ===== 연결 ===== */
+  buildBands();
+  buildChips();
+  $("nextPill").textContent="다음 추첨 "+drawLabel();
+  $("nextFri").textContent=friLabel();
+  setInterval(function(){
+    $("nextPill").textContent="다음 추첨 "+drawLabel();
+    $("nextFri").textContent=friLabel();
+  }, 60000);
+
+  $("autoBtn").addEventListener("click", doAuto);
+  $("semiBtn").addEventListener("click", doSemi);
+  $("clearBtn").addEventListener("click", doClear);
+  $("saveBtn").addEventListener("click", doSave);
+  $("copyBtn").addEventListener("click", function(){ copyNumbers(false); });
+  $("copyBtn2").addEventListener("click", function(){ copyNumbers(false); });
+  $("buyApk").addEventListener("click", openDhlottery);
+  $("trayApk").addEventListener("click", openDhlottery);
+
+  var recoBtns=document.querySelectorAll(".reco-btn");
+  for(var i=0;i<recoBtns.length;i++){
+    recoBtns[i].addEventListener("click", function(e){
+      applyReco(e.currentTarget.getAttribute("data-reco"));
+      paintStats();
+    });
+  }
+
+  $("statsToggle").addEventListener("click", function(){
+    var body=$("statsBody");
+    var open=body.hasAttribute("hidden");
+    if(open){ body.removeAttribute("hidden"); } else { body.setAttribute("hidden",""); }
+    $("statsToggle").setAttribute("aria-expanded", open?"true":"false");
+    $("statsHint").textContent=open?"접기":"펼치기";
+    if(open) paintStats();
+  });
+  var tabs=document.querySelectorAll(".tab");
+  for(var t=0;t<tabs.length;t++){
+    tabs[t].addEventListener("click", function(e){
+      var m=e.currentTarget.getAttribute("data-stat");
+      statMode=m;
+      for(var q=0;q<tabs.length;q++){
+        if(tabs[q].getAttribute("data-stat")===m) tabs[q].classList.add("on");
+        else tabs[q].classList.remove("on");
+      }
+      paintStats();
+    });
+  }
+
+  renderWin();
+  render();
+  renderHistory();
+  paintStats();
+  renderCompare();
+  fetchLatest(true);
+  if(picked.length===6){
+    pickNote.textContent="지난번에 고른 6개를 그대로 불러왔어요. 저장하거나 구매 요청을 눌러 보세요.";
+  }
+
+  /* mini-app state로 읽을 수 있게 현재 값도 남겨 둠 */
+  window.__lotto={ get picked(){ return picked.slice(); }, stats:{CUM:CUM,R52:R52,GAP:GAP,round:LAST_ROUND} };
+})();
+</script>
+</body>
+</html>

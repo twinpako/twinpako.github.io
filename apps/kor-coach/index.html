@@ -1,0 +1,2420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="한글 발음">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#2a947a">
+<link rel="apple-touch-icon" sizes="512x512" href="icon-512.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>한글 발음 코치 · Korean Pronunciation Coach</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,"Noto Sans KR",sans-serif;background:#fff;color:#191f28;padding-bottom:84px}
+header{position:sticky;top:0;background:#fff;z-index:10;padding:14px 16px 10px;border-bottom:1px solid #f2f4f6}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1{font-size:20px;margin:0;font-weight:800}
+.sub{color:#8b95a1;font-size:12px;margin-top:2px}
+.seg{display:flex;background:#f2f4f6;border-radius:10px;padding:3px}
+.seg button{border:0;background:transparent;padding:6px 10px;border-radius:8px;font-size:13px;font-weight:700;color:#6b7684;cursor:pointer}
+.seg button.on{background:#fff;color:#3182f6;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+main{padding:14px 16px;max-width:760px;margin:0 auto}
+.card{background:#f9fafb;border:1px solid #f2f4f6;border-radius:18px;padding:16px;margin-bottom:12px}
+.card h2{font-size:16px;margin:0 0 8px}
+.card h3{font-size:14px;margin:14px 0 6px}
+.muted{color:#6b7684;font-size:13px;line-height:1.55}
+.small{font-size:12px;color:#8b95a1;line-height:1.5}
+.btn{border:0;border-radius:12px;padding:11px 14px;font-size:14px;font-weight:700;cursor:pointer;background:#f2f4f6;color:#333d4b}
+.btn.primary{background:#3182f6;color:#fff}
+.btn:active{transform:scale(.98)}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btnrow .btn{flex:1;min-width:104px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
+.symbtn{background:#fff;border:1px solid #e5e8eb;border-radius:14px;padding:12px 4px;text-align:center;cursor:pointer}
+.symbtn .sym{font-size:24px;font-weight:800;color:#3182f6}
+.symbtn .nm{font-size:11px;color:#6b7684;margin-top:3px;line-height:1.3}
+.symbtn .sc{font-size:11px;color:#f59e0b;font-weight:700;margin-top:2px;min-height:13px}
+.symbtn.sel{border-color:#3182f6;background:#e8f3ff}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.chip{border:1px solid #e5e8eb;background:#fff;border-radius:999px;padding:7px 13px;font-size:13px;font-weight:700;color:#6b7684;cursor:pointer}
+.chip.on{background:#3182f6;border-color:#3182f6;color:#fff}
+.big{font-size:52px;font-weight:800;color:#3182f6;line-height:1.1}
+.exrow{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #f2f4f6;border-radius:14px;padding:11px 12px;margin-top:8px}
+.exrow .w{font-size:17px;font-weight:800}
+.exrow .rom{color:#3182f6;font-size:14px}
+.exrow .mean{color:#6b7684;font-size:13px}
+.exrow .sp{flex:1}
+.iconbtn{border:0;background:#e8f3ff;color:#3182f6;border-radius:10px;padding:8px 10px;font-weight:800;cursor:pointer;font-size:13px}
+.target{font-size:26px;font-weight:800;line-height:1.35;word-break:break-word}
+.target .bad{color:#f04452;text-decoration:underline wavy #f04452 2px}
+.target .good{color:#03b26c}
+.target .partial{color:#f59e0b;text-decoration:underline dotted #f59e0b 2px}
+.score{font-size:40px;font-weight:800;color:#3182f6}
+.progress{height:10px;background:#e5e8eb;border-radius:999px;overflow:hidden}
+.progress>i{display:block;height:100%;background:#3182f6;border-radius:999px}
+.notice{background:#fff8e6;border:1px solid #ffe4a3;color:#7a5b00;border-radius:14px;padding:11px 13px;font-size:12.5px;line-height:1.55;margin-bottom:12px}
+.rec-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#f04452;margin-right:6px;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.25}}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #e5e8eb;display:flex;z-index:20;padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs button{flex:1;border:0;background:none;padding:9px 2px 8px;font-size:11px;font-weight:700;color:#8b95a1;cursor:pointer}
+nav.tabs button .ic{display:block;font-size:20px;margin-bottom:2px}
+nav.tabs button.on{color:#3182f6}
+.listitem{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #f2f4f6;border-radius:14px;padding:12px;margin-top:8px;cursor:pointer;text-align:left;width:100%}
+.listitem .t{font-weight:800;font-size:16px}
+.badge{display:inline-block;background:#e8f3ff;color:#3182f6;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:800}
+.badge.best{background:#e6f7ef;color:#03b26c}
+audio{width:100%;margin-top:10px}
+svg.diagram{width:100%;max-width:340px;display:block;margin:0 auto}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #f2f4f6;font-size:14px}
+.kv b{color:#3182f6;text-align:right}
+.block{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;width:150px;height:150px;margin:8px auto;border:3px solid #3182f6;border-radius:16px;overflow:hidden;background:#fff}
+.block div{display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:800;border:1px dashed #c9d8ea}
+.block .fin{grid-column:1/3;color:#f04452}
+.block .ini{color:#3182f6}.block .med{color:#03b26c}
+video.mouth{width:100%;border-radius:14px;background:#111;aspect-ratio:4/3;object-fit:cover;transform:scaleX(-1)}
+.gauge{margin-top:8px}.gauge .bar{position:relative;height:10px;background:#e5e8eb;border-radius:999px}
+.gauge .zone{position:absolute;top:0;bottom:0;background:#b9dcff;border-radius:999px}
+.gauge .dot{position:absolute;top:-3px;width:16px;height:16px;border-radius:50%;background:#f04452;border:2px solid #fff}
+.gauge .dot.ok{background:#03b26c}
+select,input[type=number]{padding:9px;border:1px solid #e5e8eb;border-radius:10px;font-weight:700;background:#fff}
+</style>
+<style id="pgx-css">
+.pgx-root,.pgx{font-size:13px;color:var(--ink,var(--pgx-ink,#191919))}
+.pgx{min-width:0;max-width:100%;overflow-x:clip}
+.pgx{--pgx-line:var(--line,#e4e4e6);--pgx-ink:var(--ink,#191919);--pgx-sub:var(--sub,var(--ink2,#8a8a8e));--pgx-acc:var(--accent,var(--blue,#3182f6));--pgx-bg:var(--card,var(--bg2,#fff));--pgx-sunk:var(--sunk,var(--chip,var(--line2,#f5f6f8)))}
+.pgx-bar{display:flex;align-items:center;justify-content:center;gap:4px;height:30px;margin:3px 0 5px;font-size:11px;line-height:1;white-space:nowrap}
+.pgx-bar button{display:inline-flex;align-items:center;justify-content:center;height:25px;min-width:25px;padding:0 7px;border:1px solid var(--pgx-line);border-radius:7px;background:var(--pgx-bg);color:var(--pgx-ink);font-size:11px;font-weight:600;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pgx-bar button:active{transform:scale(.96)}
+.pgx-bar button[disabled]{opacity:.3}
+.pgx-bar .pgx-idx{color:var(--pgx-acc);border-color:transparent;background:transparent;padding:0 3px;font-weight:800;letter-spacing:.01em;font-variant-numeric:tabular-nums}
+.pgx-bar .pgx-tog{color:var(--pgx-sub);background:transparent;font-weight:600}
+.pgx-ihead{display:flex;align-items:baseline;gap:7px;font-size:12px;font-weight:800;padding:2px 2px 5px;color:var(--pgx-ink)}
+.pgx-ihead span{font-weight:500;font-size:10.5px;color:var(--pgx-sub)}
+.pgx-grp{font-size:10.5px;font-weight:800;letter-spacing:.05em;color:var(--pgx-acc);padding:9px 2px 3px;border-top:1px solid var(--pgx-line);margin-top:5px}
+.pgx-grp:first-child{border-top:0;margin-top:0;padding-top:2px}
+.pgx-row{display:flex;align-items:center;gap:7px;width:100%;text-align:left;padding:8px 6px;border:0;border-bottom:1px solid var(--pgx-line);background:transparent;color:var(--pgx-ink);font:inherit;font-size:12.5px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pgx-row:active{background:var(--pgx-sunk)}
+.pgx-row.on{background:var(--pgx-sunk)}
+.pgx-no{flex:none;min-width:20px;font-size:10px;font-variant-numeric:tabular-nums;color:var(--pgx-sub);font-weight:700;text-align:right}
+.pgx-t{flex:1;min-width:0;font-weight:600;line-height:1.32;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pgx-s{flex:none;font-size:10px;color:var(--pgx-sub);font-weight:600;max-width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pgx-ar{flex:none;color:var(--pgx-sub);font-size:12px}
+.pgx-empty{padding:26px 12px;text-align:center;color:var(--pgx-sub);font-size:12.5px}
+@media(min-width:600px){.pgx-rows{display:grid;grid-template-columns:1fr 1fr;column-gap:16px}.pgx-grp{grid-column:1/-1}}
+</style>
+<script>
+/*PGX1 — 목차 + 한 장씩 보기 공통 부품: 화면마다 "목차(index) → 한 장(card) / 전체 보기(all)" */
+var PGX=(function(){
+  "use strict";
+  var SPECS={},HOSTS={},ST={};
+  function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+  function state(k){ if(!ST[k]) ST[k]={i:0,mode:"index"}; return ST[k]; }
+  function cnt(k){ var s=SPECS[k]; return s?Math.max(0,s.count|0):0; }
+
+  function bar(k){
+    var s=state(k),n=cnt(k),atEnd=s.i>=n-1,atStart=s.i<=0;
+    return '<div class="pgx-bar">'
+      +'<button data-pgx="prev" title="이전 장" aria-label="이전"'+(atStart?' disabled':'')+'>◀ 이전</button>'
+      +'<button class="pgx-idx" data-pgx="index" title="목차 보기" aria-label="목차">'+Math.min(s.i+1,n)+' / '+n+'</button>'
+      +'<button data-pgx="next" title="다음 장" aria-label="다음"'+(atEnd?' disabled':'')+'>다음 ▶</button>'
+      +'<button class="pgx-tog" data-pgx="index" title="목차">📋 목차</button>'
+      +'<button class="pgx-tog" data-pgx="all">'+(s.mode==="all"?"한 장씩":"전체 보기")+'</button>'
+      +'</div>';
+  }
+  function indexHTML(k){
+    var sp=SPECS[k],s=state(k),n=cnt(k),out=[],last=null,i,g;
+    out.push('<div class="pgx-ihead">'+(sp.indexTitle||("전체 "+n+(sp.unit||"장")))+'<span>누르면 한 장씩 볼 수 있어요</span></div><div class="pgx-rows">');
+    for(i=0;i<n;i++){
+      g=sp.group?sp.group(i):null;
+      if(g&&g!==last){ out.push('<div class="pgx-grp">'+esc(g)+'</div>'); last=g; }
+      out.push('<button class="pgx-row'+(s.opened===i?" on":"")+'" data-pgx="open" data-i="'+i+'">'
+        +'<span class="pgx-no">'+(i+1)+'</span>'
+        +'<span class="pgx-t">'+(sp.title?sp.title(i):("항목 "+(i+1)))+'</span>'
+        +((sp.sub&&sp.sub(i))?'<span class="pgx-s">'+sp.sub(i)+'</span>':'')
+        +'<span class="pgx-ar">›</span></button>');
+    }
+    out.push('</div>');
+    return out.join('');
+  }
+  function allHTML(k){
+    var sp=SPECS[k],n=cnt(k),out=[],i;
+    if(sp.all) return sp.all();
+    for(i=0;i<n;i++) out.push(sp.item(i));
+    return out.join("");
+  }
+  function render(k){
+    var sp=SPECS[k],host=HOSTS[k],s=state(k),n=cnt(k);
+    if(!sp||!host) return;
+    if(n<=0){ host.innerHTML='<div class="pgx"><div class="pgx-empty">'+(sp.empty||"항목이 없습니다")+'</div></div>'; if(sp.after){try{sp.after(host);}catch(e){}} return; }
+    if(s.i>n-1) s.i=n-1; if(s.i<0) s.i=0;
+    if(s.mode==="index") host.innerHTML='<div class="pgx pgx-index">'+indexHTML(k)+'</div>';
+    else if(s.mode==="all") host.innerHTML='<div class="pgx">'+bar(k)+'<div class="pgx-body pgx-allbody">'+allHTML(k)+'</div></div>';
+    else host.innerHTML='<div class="pgx">'+bar(k)+'<div class="pgx-body" data-pgx-swipe>'+sp.item(s.i)+'</div>'+bar(k)+'</div>';
+    host.setAttribute("data-pgx-host",k);
+    if(sp.after){ try{ sp.after(host); }catch(e){ if(window.console) console.warn("pgx after:",e&&e.message); } }
+  }
+  function toTop(k){
+    var host=HOSTS[k]; if(!host) return;
+    try{
+      var r=host.getBoundingClientRect();
+      if(r.top<0||r.top>window.innerHeight*0.5) window.scrollBy(0,r.top-6);
+    }catch(e){}
+  }
+  function go(k,d){ var s=state(k); if(s.mode!=="card") s.mode="card"; s.opened=s.i; s.i=Math.max(0,Math.min(cnt(k)-1,s.i+d)); SPECS[k].onNav&&SPECS[k].onNav(s.i); render(k); toTop(k); }
+  function open(k,i){ var s=state(k); s.mode="card"; s.i=i; s.opened=i; SPECS[k].onNav&&SPECS[k].onNav(i); render(k); toTop(k); }
+  function mode(k,m){ var s=state(k); s.mode=m; SPECS[k].onChange&&SPECS[k].onChange(m); render(k); toTop(k); }
+
+  document.addEventListener("click",function(e){
+    var el=e.target.closest?e.target.closest("[data-pgx]"):null; if(!el) return;
+    var host=el.closest("[data-pgx-host]"); if(!host) return;
+    var k=host.getAttribute("data-pgx-host"), a=el.getAttribute("data-pgx");
+    if(a==="prev"){ go(k,-1); e.preventDefault(); }
+    else if(a==="next"){ go(k,1); e.preventDefault(); }
+    else if(a==="index"){ mode(k,"index"); e.preventDefault(); }
+    else if(a==="all"){ mode(k,state(k).mode==="all"?"card":"all"); e.preventDefault(); }
+    else if(a==="open"){ var ii=parseInt(el.getAttribute("data-i"),10)||0; if(SPECS[k].onOpen){ state(k).opened=ii; SPECS[k].onOpen(ii); render(k); } else open(k,ii); e.preventDefault(); }
+  },false);
+  document.addEventListener("keydown",function(e){
+    if(e.key!=="ArrowLeft"&&e.key!=="ArrowRight") return;
+    var k=null,i; for(i in ST){ if(ST[i].mode==="card"){ k=i; break; } }
+    if(!k) return; go(k,e.key==="ArrowLeft"?-1:1); e.preventDefault();
+  },false);
+  (function(){
+    var sx=0,sy=0,st=0,tgt=null;
+    document.addEventListener("touchstart",function(e){
+      if(!e.touches||e.touches.length!==1) return;
+      tgt=e.target.closest?e.target.closest("[data-pgx-swipe]"):null; if(!tgt) return;
+      sx=e.touches[0].clientX; sy=e.touches[0].clientY; st=Date.now();
+    },{passive:true});
+    document.addEventListener("touchend",function(e){
+      if(!tgt||!e.changedTouches||!e.changedTouches.length) return;
+      var dx=e.changedTouches[0].clientX-sx, dy=e.changedTouches[0].clientY-sy, dt=Date.now()-st;
+      var host=tgt.closest("[data-pgx-host]");
+      if(dt<800&&Math.abs(dx)>56&&Math.abs(dx)>Math.abs(dy)*1.6&&host){
+        go(host.getAttribute("data-pgx-host"),dx<0?1:-1);
+      }
+      tgt=null;
+    },{passive:true});
+  })();
+
+  return {
+    mount:function(host,key,spec){
+      var el=(typeof host==="string")?document.querySelector(host):host;
+      if(!el) return null;
+      HOSTS[key]=el; SPECS[key]=spec||{count:0};
+      var s=state(key);
+      if(spec.reset){ s.i=0; s.mode=spec.mode||"index"; s.opened=null; }
+      else if(spec.mode&&!s._init){ s.mode=spec.mode; }
+      s._init=1;
+      if(s.i>Math.max(0,(spec.count|0)-1)) s.i=Math.max(0,(spec.count|0)-1);
+      render(key);
+      return el;
+    },
+    state:function(k){ return state(k); },
+    go:go, open:open, mode:function(k,m){ mode(k,m); }, refresh:function(k){ render(k); },
+    esc:esc
+  };
+})();
+</script>
+</head>
+<body>
+<header>
+  <div class="hrow">
+    <div><h1 id="appTitle">한글 발음 코치</h1><div class="sub" id="appSub">Korean Pronunciation Coach</div></div>
+    <div class="seg" id="langSeg"><button data-lang="en">EN</button><button data-lang="ko">한국어</button></div>
+  </div>
+</header>
+<main id="view"></main>
+<nav class="tabs" id="tabs"></nav>
+
+<script>
+"use strict";
+const I18N={
+en:{title:"한글 발음 코치",sub:"Korean Pronunciation Coach",hangul:"Hangul",words:"Words",sentences:"Sentences",records:"Records",
+unofficial:"Unofficial study app. Not affiliated with TOPIK or any exam authority. Levels are a study guide only.",
+consonants:"Consonants (자음)",doubleCons:"Double consonants (쌍자음)",vowels:"Vowels (모음)",complexVowels:"Complex vowels (복합모음)",
+tapListen:"Tap a letter to hear it and repeat after it.",syllable:"How syllables are built",initial:"Initial (초성)",medial:"Medial (중성)",final:"Final (종성/받침)",
+buildIt:"Build a syllable",batchim:"Final consonants: 7 sounds",rules:"Pronunciation rules",contrast:"Hard contrasts",
+listen:"🔊 Listen",slow:"🐢 Slow",listenRepeat:"🎧 Listen & repeat",follow:"🎤 Repeat & check",recordOnly:"🎙 Record only",stop:"⏹ Stop",
+listening:"Listening… speak now",yourTurn:"Your turn — repeat it!",recognized:"Recognized",soundScore:"Sound score (recognition)",mouthScore:"Mouth score (camera)",total:"Total",
+evalNote:"Scores are estimates from speech recognition, not a perfect judge. Recording and video stay on this device only.",
+errPerm:"Microphone permission is needed. Allow it and try again.",errStt:"Speech recognition failed. Check internet and microphone. Tap again to retry.",
+sttNone:"Speech recognition is not available here. Use record-only and compare by ear.",errNet:"Network problem. Check your internet and try again.",errNoSpeech:"No speech heard. Speak a little louder and closer.",errBusy:"Recognizer is busy. Wait a moment and try again.",errUnavail:"Speech recognition is not available on this device. Use record-only and compare by ear.",retrying:"Didn't catch that — try once more.",
+playMine:"▶ My voice",alternate:"🔁 Model ↔ mine",selfCheck:"Self-check: alternate your recording with the model.",
+level:"Level",continuous:"Continuous mode",next:"Next →",prev:"← Prev",best:"Best",progress:"Progress",
+todayGoal:"Today's goal",goalDone:"Goal reached! Great job 🎉",streak:"day streak",save:"Save",goalUnit:"practices",
+trend:"Score trend",days14:"14 days",days30:"30 days",avgScore:"Average score",practices:"Practices",noRecords:"No records yet. Practice once and your trend will appear here.",
+weak:"Weak sounds",levelProgress:"Progress by level",mouthCam:"Mouth camera",camOn:"📷 Turn camera on",camOff:"Camera off",
+camFail:"Camera or face model could not start. You can still practice with sound only. The model downloads on first use, so internet is needed once.",
+blueTarget:"Blue = target",redMine:"Red = mine (tongue dashed = estimate)",mouthStruct:"Mouth structure",lipsFront:"Lips (front)",
+open:"Open",width:"Width",round:"Roundness",example:"Example",meaning:"Meaning",roman:"Romanization",
+all:"All",greeting:"Greetings",shopping:"Shopping",food:"Food",travel:"Travel",daily:"Daily life",
+soundLike:"Sounds like",tip:"Tip",pronounced:"Pronounced"},
+ko:{title:"한글 발음 코치",sub:"Korean Pronunciation Coach",hangul:"한글",words:"단어장",sentences:"문장",records:"내 기록",
+unofficial:"비공식 학습 앱입니다. TOPIK 등 시험 기관과 무관하며, 급수는 학습 참고용입니다.",
+consonants:"자음",doubleCons:"쌍자음",vowels:"모음",complexVowels:"복합모음",
+tapListen:"글자를 누르면 듣고 따라 말할 수 있어요.",syllable:"음절 조합 원리",initial:"초성",medial:"중성",final:"종성(받침)",
+buildIt:"음절 만들어 보기",batchim:"받침 대표음 7가지",rules:"발음 규칙",contrast:"어려운 대조",
+listen:"🔊 듣기",slow:"🐢 느리게",listenRepeat:"🎧 듣고 바로 따라하기",follow:"🎤 따라 말하고 평가",recordOnly:"🎙 녹음만 하기",stop:"⏹ 멈추기",
+listening:"듣는 중… 말해 보세요",yourTurn:"이제 따라 말해 보세요!",recognized:"인식 결과",soundScore:"소리 점수 (음성인식)",mouthScore:"입모양 점수 (카메라)",total:"합산",
+evalNote:"점수는 음성인식 기반 추정치예요. 녹음과 영상은 이 기기 안에서만 처리돼요.",
+errPerm:"마이크 권한이 필요해요. 허용한 뒤 다시 눌러 주세요.",errStt:"음성인식에 실패했어요. 인터넷과 마이크를 확인해 주세요.",
+sttNone:"여기서는 음성인식을 쓸 수 없어요. 녹음만 하기로 비교해 보세요.",errNet:"네트워크 문제예요. 인터넷을 확인하고 다시 해 보세요.",errNoSpeech:"소리가 안 들렸어요. 조금 더 크게, 가까이 말해 보세요.",errBusy:"인식기가 바빠요. 잠시 후 다시 해 보세요.",errUnavail:"이 기기에서는 음성인식을 쓸 수 없어요. 녹음만 하기로 비교해 보세요.",retrying:"잘 못 들었어요. 한 번 더 말해 주세요.",
+playMine:"▶ 내 목소리",alternate:"🔁 모범 ↔ 내 발음",selfCheck:"자가 점검: 내 녹음과 모범 발음을 번갈아 들어 보세요.",
+level:"급",continuous:"연속 모드",next:"다음 →",prev:"← 이전",best:"최고",progress:"진행률",
+todayGoal:"오늘의 목표",goalDone:"목표 달성! 잘했어요 🎉",streak:"일 연속",save:"저장",goalUnit:"회 연습",
+trend:"변화 추이",days14:"14일",days30:"30일",avgScore:"평균 점수",practices:"연습 횟수",noRecords:"아직 기록이 없어요. 한 번 연습하면 추이가 나타나요.",
+weak:"약한 발음",levelProgress:"급수별 진행률",mouthCam:"입모양 카메라",camOn:"📷 카메라 켜기",camOff:"카메라 끄기",
+camFail:"카메라나 얼굴 모델을 켜지 못했어요. 소리만으로도 연습할 수 있어요. 모델은 처음 켤 때 인터넷으로 받아와요.",
+blueTarget:"파랑 = 정통 발음",redMine:"빨강 = 내 발음 (혀 점선은 추정)",mouthStruct:"입 구조",lipsFront:"입술 정면",
+open:"벌림",width:"너비",round:"둥글기",example:"예시",meaning:"뜻",roman:"로마자",
+all:"전체",greeting:"인사",shopping:"쇼핑",food:"음식",travel:"여행",daily:"일상",
+soundLike:"비슷한 소리",tip:"팁",pronounced:"실제 발음"}
+};
+/* Jamo: [char, name, roman, likeEn, likeKo, exampleSyllable, profile] */
+const CONSONANTS=[
+["ㄱ","기역","g/k","soft g/k, no puff","부드러운 ㄱ","가","velar"],["ㄴ","니은","n","n","ㄴ","나","alveolar"],
+["ㄷ","디귿","d/t","soft d/t, no puff","부드러운 ㄷ","다","alveolar"],["ㄹ","리을","r/l","flap r / l","혀끝을 가볍게 튕김","라","alveolar"],
+["ㅁ","미음","m","m, lips closed","입술 닫고 ㅁ","마","bilabial"],["ㅂ","비읍","b/p","soft b/p, no puff","부드러운 ㅂ","바","bilabial"],
+["ㅅ","시옷","s","s","ㅅ","사","alveolar"],["ㅇ","이응","ng / silent","silent at start, ng at end","처음엔 소리 없음","아","velar"],
+["ㅈ","지읒","j","soft j, no puff","부드러운 ㅈ","자","postalveolar"],["ㅊ","치읓","ch","ch with puff","바람 세게 ㅊ","차","postalveolar"],
+["ㅋ","키읔","k","k with strong puff","바람 세게 ㅋ","카","velar"],["ㅌ","티읕","t","t with strong puff","바람 세게 ㅌ","타","alveolar"],
+["ㅍ","피읖","p","p with strong puff","바람 세게 ㅍ","파","bilabial"],["ㅎ","히읗","h","h","ㅎ","하","open"]];
+const DOUBLE_CONS=[
+["ㄲ","쌍기역","kk","tense k, throat tight","목에 힘주고 ㄲ","까","velar"],["ㄸ","쌍디귿","tt","tense t","목에 힘주고 ㄸ","따","alveolar"],
+["ㅃ","쌍비읍","pp","tense p","목에 힘주고 ㅃ","빠","bilabial"],["ㅆ","쌍시옷","ss","tense s","목에 힘주고 ㅆ","싸","alveolar"],
+["ㅉ","쌍지읒","jj","tense j","목에 힘주고 ㅉ","짜","postalveolar"]];
+const VOWELS=[
+["ㅏ","아","a","a in father","입 크게 ㅏ","아","a"],["ㅐ","애","ae","a in cat (short)","입 벌려 ㅐ","애","ae"],
+["ㅑ","야","ya","ya","야","야","a"],["ㅒ","얘","yae","yae","얘","얘","ae"],
+["ㅓ","어","eo","u in sun, lips unrounded","입술 둥글지 않게 ㅓ","어","eo"],["ㅔ","에","e","e in bed","ㅔ","에","e"],
+["ㅕ","여","yeo","yeo","여","여","eo"],["ㅖ","예","ye","ye","예","예","e"],
+["ㅗ","오","o","o, lips round","입술 둥글게 ㅗ","오","o"],["ㅛ","요","yo","yo","요","요","o"]];
+const COMPLEX_VOWELS=[
+["ㅜ","우","u","oo, lips round & small","입술 작고 둥글게 ㅜ","우","u"],["ㅠ","유","yu","yu","유","유","u"],
+["ㅡ","으","eu","no English match: flat lips, tongue back","입술 납작하게 ㅡ","으","eu"],["ㅣ","이","i","ee, lips wide","입꼬리 당겨 ㅣ","이","i"],
+["ㅘ","와","wa","wa","와","와","a"],["ㅙ","왜","wae","wae","왜","왜","ae"],["ㅚ","외","oe","we","외","외","e"],
+["ㅝ","워","wo","wo","워","워","eo"],["ㅞ","웨","we","we","웨","웨","e"],["ㅟ","위","wi","wi","위","위","i"],
+["ㅢ","의","ui","ui, often like ㅣ or ㅔ","의","의","eu"]];
+const BATCHIM=[
+["ㄱ ㄲ ㅋ","ㄱ","guk [국]","국","guk"],["ㄴ","ㄴ","san [산]","산","san"],["ㄷ ㅅ ㅆ ㅈ ㅊ ㅌ ㅎ","ㄷ","ot [옷]","옷","ot"],
+["ㄹ","ㄹ","dal [달]","달","dal"],["ㅁ","ㅁ","bam [밤]","밤","bam"],["ㅂ ㅍ","ㅂ","jip [집]","집","jip"],["ㅇ","ㅇ","gang [강]","강","gang"]];
+const RULES=[
+["연음","Linking (연음)","한국어","han-gu-geo","A final consonant moves to the next syllable when it starts with ㅇ.","받침이 다음 음절 ㅇ으로 이어져요."],
+["읽어요","Linking (연음)","일거요","il-geo-yo","읽 + 어요 is said 일거요.","읽어요는 일거요로 읽어요."],
+["학교","Tensing (경음화)","학꾜","hak-kkyo","After a final ㄱ, the next ㄱㄷㅂㅅㅈ becomes tense.","받침 뒤 소리가 된소리가 돼요."],
+["식당","Tensing (경음화)","식땅","sik-ttang","식당 is said 식땅.","식당은 식땅으로 읽어요."],
+["감사합니다","Nasalization (비음화)","감사함니다","gam-sa-ham-ni-da","ㅂ before ㄴ/ㅁ becomes ㅁ.","ㅂ이 ㄴ·ㅁ 앞에서 ㅁ이 돼요."],
+["십만","Nasalization (비음화)","심만","sim-man","십만 is said 심만.","십만은 심만으로 읽어요."],
+["신라","Liquidization (유음화)","실라","sil-la","ㄴ+ㄹ becomes ㄹㄹ.","ㄴ과 ㄹ이 만나면 ㄹㄹ이 돼요."],
+["설날","Liquidization (유음화)","설랄","seol-lal","설날 is said 설랄.","설날은 설랄로 읽어요."],
+["같이","Palatalization (구개음화)","가치","ga-chi","ㅌ+이 becomes 치.","ㅌ 뒤에 이가 오면 치가 돼요."],
+["해돋이","Palatalization (구개음화)","해도지","hae-do-ji","해돋이 is said 해도지.","해돋이는 해도지로 읽어요."]];
+const CONTRASTS=[
+["어","오","eo vs o: lips unrounded vs round","ㅓ는 입술 둥글지 않게, ㅗ는 둥글게"],
+["으","우","eu vs u: flat lips vs round lips","ㅡ는 납작하게, ㅜ는 둥글게"],
+["가","카","plain ㄱ vs aspirated ㅋ (puff)","ㄱ은 바람 약하게, ㅋ은 세게"],
+["카","까","aspirated ㅋ vs tense ㄲ (tight throat)","ㅋ은 바람, ㄲ은 목 힘"],
+["자","차","plain ㅈ vs aspirated ㅊ","ㅈ은 바람 약하게, ㅊ은 세게"],
+["바","파","plain ㅂ vs aspirated ㅍ","ㅂ은 바람 약하게, ㅍ은 세게"],
+["애","에","ㅐ vs ㅔ: mouth more open for ㅐ","ㅐ는 더 벌리고, ㅔ는 덜 벌려요"],
+["달","딸","plain ㄷ vs tense ㄸ","달과 딸 구별하기"],
+["불","뿔","plain ㅂ vs tense ㅃ","불과 뿔 구별하기"],
+["사","싸","plain ㅅ vs tense ㅆ","사와 싸 구별하기"]];
+</script>
+<script>
+"use strict";
+/* Words by level: [word, romanization, English meaning, example KO, example EN] — selected & written for this app */
+const WORDS={
+1:[
+["사람","saram","person","좋은 사람이에요.","He is a good person."],["친구","chingu","friend","친구와 밥을 먹어요.","I eat with a friend."],
+["학교","hakgyo","school","학교에 가요.","I go to school."],["집","jip","house/home","집이 커요.","The house is big."],
+["물","mul","water","물을 마셔요.","I drink water."],["밥","bap","rice/meal","밥을 먹었어요.","I ate a meal."],
+["책","chaek","book","책을 읽어요.","I read a book."],["시간","sigan","time","시간이 없어요.","I have no time."],
+["오늘","oneul","today","오늘은 바빠요.","I am busy today."],["내일","naeil","tomorrow","내일 만나요.","See you tomorrow."],
+["어제","eoje","yesterday","어제 비가 왔어요.","It rained yesterday."],["아침","achim","morning","아침에 일어나요.","I get up in the morning."],
+["저녁","jeonyeok","evening","저녁에 운동해요.","I exercise in the evening."],["밤","bam","night","밤이 길어요.","The night is long."],
+["이름","ireum","name","이름이 뭐예요?","What is your name?"],["나라","nara","country","한국은 좋은 나라예요.","Korea is a good country."],
+["언어","eoneo","language","한국어를 배워요.","I learn Korean."],["음식","eumsik","food","음식이 맛있어요.","The food is delicious."],
+["커피","keopi","coffee","커피를 마셔요.","I drink coffee."],["우유","uyu","milk","우유를 사요.","I buy milk."],
+["사과","sagwa","apple","사과가 달아요.","The apple is sweet."],["바나나","banana","banana","바나나를 먹어요.","I eat a banana."],
+["개","gae","dog","개가 귀여워요.","The dog is cute."],["고양이","goyangi","cat","고양이가 자요.","The cat sleeps."],
+["차","cha","car","차가 빨라요.","The car is fast."],["버스","beoseu","bus","버스를 타요.","I take the bus."],
+["길","gil","road/street","길이 넓어요.","The road is wide."],["돈","don","money","돈이 필요해요.","I need money."],
+["시장","sijang","market","시장에 가요.","I go to the market."],["가게","gage","store","가게가 열었어요.","The store is open."],
+["방","bang","room","방이 깨끗해요.","The room is clean."],["문","mun","door","문을 열어요.","I open the door."],
+["창문","changmun","window","창문을 닫아요.","I close the window."],["의자","uija","chair","의자에 앉아요.","I sit on a chair."],
+["책상","chaeksang","desk","책상이 커요.","The desk is big."],["전화","jeonhwa","phone","전화를 해요.","I make a call."],
+["사진","sajin","photo","사진을 찍어요.","I take a photo."],["영화","yeonghwa","movie","영화를 봐요.","I watch a movie."],
+["음악","eumak","music","음악을 들어요.","I listen to music."],["운동","undong","exercise","운동을 해요.","I exercise."],
+["날씨","nalssi","weather","날씨가 좋아요.","The weather is nice."],["비","bi","rain","비가 와요.","It is raining."],
+["눈","nun","snow/eye","눈이 와요.","It is snowing."],["바다","bada","sea","바다가 파래요.","The sea is blue."],
+["산","san","mountain","산에 올라요.","I climb a mountain."],["강","gang","river","강이 길어요.","The river is long."],
+["꽃","kkot","flower","꽃이 예뻐요.","The flower is pretty."],["나무","namu","tree","나무가 커요.","The tree is big."],
+["학생","haksaeng","student","학생이에요.","I am a student."],["선생님","seonsaengnim","teacher","선생님이 친절해요.","The teacher is kind."],
+["의사","uisa","doctor","의사를 만나요.","I see a doctor."],["가족","gajok","family","가족이 보고 싶어요.","I miss my family."],
+["엄마","eomma","mom","엄마가 요리해요.","Mom cooks."],["아빠","appa","dad","아빠가 일해요.","Dad works."],
+["형","hyeong","older brother (male speaker)","형이 커요.","My older brother is tall."],["언니","eonni","older sister (female speaker)","언니가 예뻐요.","My older sister is pretty."],
+["동생","dongsaeng","younger sibling","동생이 어려요.","My younger sibling is young."],["아이","ai","child","아이가 웃어요.","The child smiles."],
+["여자","yeoja","woman","여자가 노래해요.","The woman sings."],["남자","namja","man","남자가 달려요.","The man runs."]],
+2:[
+["여행","yeohaeng","travel","여행을 가요.","I go on a trip."],["공항","gonghang","airport","공항이 커요.","The airport is big."],
+["호텔","hotel","hotel","호텔에서 자요.","I sleep at a hotel."],["지도","jido","map","지도를 봐요.","I look at a map."],
+["표","pyo","ticket","표를 사요.","I buy a ticket."],["가방","gabang","bag","가방이 무거워요.","The bag is heavy."],
+["옷","ot","clothes","옷을 입어요.","I wear clothes."],["신발","sinbal","shoes","신발이 새 거예요.","The shoes are new."],
+["모자","moja","hat","모자를 써요.","I wear a hat."],["안경","angyeong","glasses","안경을 써요.","I wear glasses."],
+["시계","sigye","clock/watch","시계를 봐요.","I look at the clock."],["열쇠","yeolsoe","key","열쇠가 없어요.","I don't have the key."],
+["우산","usan","umbrella","우산을 가져가요.","I take an umbrella."],["지갑","jigap","wallet","지갑을 찾았어요.","I found my wallet."],
+["휴대폰","hyudaepon","mobile phone","휴대폰을 봐요.","I look at my phone."],["컴퓨터","keompyuteo","computer","컴퓨터로 일해요.","I work on a computer."],
+["질문","jilmun","question","질문이 있어요.","I have a question."],["대답","daedap","answer","대답을 해요.","I give an answer."],
+["문제","munje","problem/question","문제가 어려워요.","The problem is hard."],["시험","siheom","exam","시험을 봐요.","I take an exam."],
+["숙제","sukje","homework","숙제를 해요.","I do homework."],["수업","sueop","class/lesson","수업이 시작해요.","Class starts."],
+["연습","yeonseup","practice","연습을 많이 해요.","I practice a lot."],["발음","bareum","pronunciation","발음이 좋아요.","Your pronunciation is good."],
+["단어","daneo","word","단어를 외워요.","I memorize words."],["문장","munjang","sentence","문장을 만들어요.","I make a sentence."],
+["의미","uimi","meaning","의미를 알아요.","I know the meaning."],["약속","yaksok","promise/appointment","약속이 있어요.","I have an appointment."],
+["계획","gyehoek","plan","계획을 세워요.","I make a plan."],["준비","junbi","preparation","준비가 됐어요.","I am ready."],
+["시작","sijak","start","시작해요.","Let's start."],["끝","kkeut","end","끝났어요.","It is finished."],
+["처음","cheoeum","first time","처음이에요.","It is my first time."],["마지막","majimak","last","마지막 날이에요.","It is the last day."],
+["항상","hangsang","always","항상 웃어요.","I always smile."],["자주","jaju","often","자주 만나요.","We meet often."],
+["가끔","gakkeum","sometimes","가끔 여행해요.","I travel sometimes."],["빨리","ppalli","quickly","빨리 와요.","Come quickly."],
+["천천히","cheoncheonhi","slowly","천천히 말해요.","Speak slowly."],["같이","gachi","together","같이 가요.","Let's go together."],
+["혼자","honja","alone","혼자 살아요.","I live alone."],["모두","modu","everyone/all","모두 왔어요.","Everyone came."],
+["다른","dareun","different/other","다른 거 주세요.","Give me a different one."],["같은","gateun","same","같은 색이에요.","It is the same color."],
+["새로운","saeroun","new","새로운 친구예요.","A new friend."],["오래된","oraedoen","old (things)","오래된 집이에요.","It is an old house."],
+["중요한","jungyohan","important","중요한 일이에요.","It is important work."],["필요한","piryohan","necessary","필요한 물건이에요.","It is a necessary item."],
+["가능한","ganeunghan","possible","가능한 일이에요.","It is possible."],["어려운","eoryeoun","difficult","어려운 문제예요.","A difficult problem."],
+["쉬운","swiun","easy","쉬운 일이에요.","An easy task."],["맛있는","masinneun","delicious","맛있는 음식이에요.","Delicious food."],
+["재미있는","jaemiinneun","fun/interesting","재미있는 영화예요.","A fun movie."],["바쁜","bappeun","busy","바쁜 날이에요.","A busy day."],
+["피곤한","pigonhan","tired","피곤한 하루예요.","A tiring day."],["행복한","haengbokan","happy","행복한 사람이에요.","A happy person."],
+["건강","geongang","health","건강이 중요해요.","Health is important."],["병원","byeongwon","hospital","병원에 가요.","I go to the hospital."],
+["약","yak","medicine","약을 먹어요.","I take medicine."],["운동장","undongjang","playground/field","운동장에서 놀아요.","I play on the field."]]
+};
+</script>
+<script>
+"use strict";
+Object.assign(WORDS,{
+3:[
+["경험","gyeongheom","experience","좋은 경험이었어요.","It was a good experience."],["기회","gihoe","opportunity","기회를 잡아요.","I take the opportunity."],
+["결정","gyeoljeong","decision","결정을 했어요.","I made a decision."],["선택","seontaek","choice","선택이 어려워요.","The choice is hard."],
+["이유","iyu","reason","이유가 있어요.","There is a reason."],["방법","bangbeop","method/way","방법을 알아요.","I know the method."],
+["결과","gyeolgwa","result","결과가 좋아요.","The result is good."],["과정","gwajeong","process","과정이 중요해요.","The process matters."],
+["변화","byeonhwa","change","변화가 커요.","The change is big."],["발전","baljeon","development","발전이 빨라요.","Development is fast."],
+["사회","sahoe","society","사회가 변해요.","Society changes."],["문화","munhwa","culture","문화가 달라요.","The culture is different."],
+["역사","yeoksa","history","역사를 배워요.","I learn history."],["환경","hwangyeong","environment","환경을 지켜요.","We protect the environment."],
+["경제","gyeongje","economy","경제가 어려워요.","The economy is hard."],["회사","hoesa","company","회사에 다녀요.","I work at a company."],
+["직업","jigeop","job","직업이 뭐예요?","What is your job?"],["월급","wolgeup","monthly salary","월급을 받아요.","I receive a salary."],
+["가격","gagyeok","price","가격이 비싸요.","The price is high."],["할인","harin","discount","할인을 해요.","There is a discount."],
+["예약","yeyak","reservation","예약을 했어요.","I made a reservation."],["주문","jumun","order","주문을 해요.","I place an order."],
+["배달","baedal","delivery","배달이 빨라요.","Delivery is fast."],["교통","gyotong","traffic/transport","교통이 복잡해요.","Traffic is heavy."],
+["지하철","jihacheol","subway","지하철을 타요.","I take the subway."],["기차","gicha","train","기차가 와요.","The train is coming."],
+["비행기","bihaenggi","airplane","비행기를 타요.","I take a plane."],["자전거","jajeongeo","bicycle","자전거를 타요.","I ride a bicycle."],
+["거리","geori","street/distance","거리가 멀어요.","The distance is far."],["동네","dongne","neighborhood","동네가 조용해요.","The neighborhood is quiet."],
+["건물","geonmul","building","건물이 높아요.","The building is tall."],["다리","dari","bridge/leg","다리를 건너요.","I cross the bridge."],
+["공원","gongwon","park","공원에서 쉬어요.","I rest in the park."],["도서관","doseogwan","library","도서관에서 공부해요.","I study at the library."],
+["박물관","bangmulgwan","museum","박물관에 가요.","I go to the museum."],["극장","geukjang","theater","극장에서 영화를 봐요.","I watch a movie at the theater."],
+["식당","sikdang","restaurant","식당에서 먹어요.","I eat at a restaurant."],["카페","kape","cafe","카페에서 만나요.","We meet at a cafe."],
+["편의점","pyeonuijeom","convenience store","편의점에 가요.","I go to a convenience store."],["은행","eunhaeng","bank","은행에 가요.","I go to the bank."],
+["우체국","ucheguk","post office","우체국에서 보내요.","I send it at the post office."],["경찰","gyeongchal","police","경찰을 불러요.","I call the police."],
+["소방관","sobanggwan","firefighter","소방관이 와요.","The firefighter comes."],["요리사","yorisa","cook/chef","요리사가 요리해요.","The chef cooks."],
+["가수","gasu","singer","가수가 노래해요.","The singer sings."],["배우","baeu","actor","배우가 연기해요.","The actor acts."],
+["선수","seonsu","athlete/player","선수가 달려요.","The player runs."],["작가","jakga","writer","작가가 글을 써요.","The writer writes."],
+["기자","gija","reporter","기자가 질문해요.","The reporter asks."],["농부","nongbu","farmer","농부가 일해요.","The farmer works."],
+["계절","gyejeol","season","계절이 바뀌어요.","The season changes."],["봄","bom","spring","봄에 꽃이 펴요.","Flowers bloom in spring."],
+["여름","yeoreum","summer","여름이 더워요.","Summer is hot."],["가을","gaeul","autumn","가을이 시원해요.","Autumn is cool."],
+["겨울","gyeoul","winter","겨울이 추워요.","Winter is cold."],["바람","baram","wind","바람이 불어요.","The wind blows."],
+["구름","gureum","cloud","구름이 많아요.","There are many clouds."],["하늘","haneul","sky","하늘이 파래요.","The sky is blue."],
+["태양","taeyang","sun","태양이 밝아요.","The sun is bright."],["달","dal","moon/month","달이 밝아요.","The moon is bright."]],
+4:[
+["의견","uigyeon","opinion","의견을 말해요.","I share my opinion."],["주장","jujang","claim/assertion","주장이 강해요.","The claim is strong."],
+["설명","seolmyeong","explanation","설명을 들어요.","I listen to the explanation."],["이해","ihae","understanding","이해가 돼요.","I understand."],
+["기억","gieok","memory","기억이 나요.","I remember."],["생각","saenggak","thought","생각을 해요.","I think."],
+["느낌","neukkim","feeling","느낌이 좋아요.","It feels good."],["감정","gamjeong","emotion","감정을 표현해요.","I express emotions."],
+["태도","taedo","attitude","태도가 중요해요.","Attitude matters."],["행동","haengdong","action/behavior","행동으로 보여줘요.","Show it with action."],
+["습관","seupgwan","habit","습관을 바꿔요.","I change my habit."],["노력","noryeok","effort","노력이 필요해요.","Effort is needed."],
+["성공","seonggong","success","성공을 축하해요.","Congratulations on success."],["실패","silpae","failure","실패를 배워요.","We learn from failure."],
+["목표","mokpyo","goal","목표를 세워요.","I set a goal."],["꿈","kkum","dream","꿈이 있어요.","I have a dream."],
+["미래","mirae","future","미래를 준비해요.","I prepare for the future."],["과거","gwageo","past","과거를 돌아봐요.","I look back on the past."],
+["현재","hyeonjae","present","현재가 중요해요.","The present matters."],["관계","gwangye","relationship","관계가 좋아요.","The relationship is good."],
+["신뢰","silloe","trust","신뢰를 쌓아요.","We build trust."],["존중","jonjung","respect","존중이 필요해요.","Respect is needed."],
+["책임","chaegim","responsibility","책임이 커요.","The responsibility is big."],["권리","gwolli","right (legal)","권리를 지켜요.","We protect rights."],
+["의무","uimu","duty","의무를 다해요.","I do my duty."],["규칙","gyuchik","rule","규칙을 지켜요.","We follow rules."],
+["법","beop","law","법을 배워요.","I learn the law."],["정치","jeongchi","politics","정치를 이야기해요.","We talk about politics."],
+["교육","gyoyuk","education","교육이 중요해요.","Education matters."],["과학","gwahak","science","과학을 배워요.","I learn science."],
+["기술","gisul","technology/skill","기술이 발전해요.","Technology develops."],["정보","jeongbo","information","정보를 찾아요.","I search for information."],
+["자료","jaryo","data/materials","자료를 모아요.","I collect data."],["조사","josa","survey/investigation","조사를 해요.","We conduct a survey."],
+["연구","yeongu","research","연구를 해요.","I do research."],["분석","bunseok","analysis","분석이 필요해요.","Analysis is needed."],
+["비교","bigyo","comparison","비교를 해요.","I compare."],["차이","chai","difference","차이가 있어요.","There is a difference."],
+["공통점","gongtongjeom","common point","공통점이 많아요.","There are many common points."],["특징","teukjing","feature/characteristic","특징이 분명해요.","The feature is clear."],
+["장점","jangjeom","advantage","장점이 많아요.","There are many advantages."],["단점","danjeom","disadvantage","단점도 있어요.","There are disadvantages too."],
+["효과","hyogwa","effect","효과가 좋아요.","The effect is good."],["영향","yeonghyang","influence","영향이 커요.","The influence is big."],
+["원인","wonin","cause","원인을 찾아요.","We find the cause."],["해결","haegyeol","solution","해결을 해요.","We solve it."],
+["대안","daean","alternative","대안이 있어요.","There is an alternative."],["제안","jean","suggestion/proposal","제안을 해요.","I make a suggestion."],
+["토론","toron","debate/discussion","토론을 해요.","We debate."],["회의","hoeui","meeting","회의가 있어요.","There is a meeting."],
+["발표","balpyo","presentation","발표를 해요.","I present."],["보고서","bogoseo","report","보고서를 써요.","I write a report."],
+["계획서","gyehoekseo","plan document","계획서를 내요.","I submit a plan."],["계약","gyeyak","contract","계약을 해요.","We sign a contract."],
+["조건","jogeon","condition","조건이 좋아요.","The conditions are good."],["기준","gijun","standard/criterion","기준을 정해요.","We set a standard."],
+["수준","sujun","level","수준이 높아요.","The level is high."],["정도","jeongdo","degree/extent","정도가 심해요.","The degree is severe."],
+["비율","biyul","ratio/rate","비율이 높아요.","The ratio is high."],["평균","pyeonggyun","average","평균을 구해요.","We find the average."],
+["증가","jeungga","increase","증가가 빨라요.","The increase is fast."],["감소","gamso","decrease","감소가 보여요.","A decrease is visible."]]
+});
+</script>
+<script>
+"use strict";
+Object.assign(WORDS,{
+5:[
+["현상","hyeonsang","phenomenon","현상을 설명해요.","We explain the phenomenon."],["개념","gaenyeom","concept","개념을 이해해요.","I understand the concept."],
+["원리","wolli","principle","원리를 배워요.","I learn the principle."],["구조","gujo","structure","구조가 복잡해요.","The structure is complex."],
+["기능","gineung","function","기능이 많아요.","There are many functions."],["역할","yeokhal","role","역할이 중요해요.","The role matters."],
+["범위","beomwi","range/scope","범위가 넓어요.","The scope is wide."],["대상","daesang","target/subject","대상을 정해요.","We set the target."],
+["요소","yoso","element/factor","요소가 많아요.","There are many factors."],["조건부","jogeonbu","conditional","조건부 승인이에요.","It is conditional approval."],
+["전제","jeonje","premise","전제가 필요해요.","A premise is needed."],["가설","gaseol","hypothesis","가설을 세워요.","We form a hypothesis."],
+["증거","jeunggeo","evidence","증거가 있어요.","There is evidence."],["논리","nolli","logic","논리가 분명해요.","The logic is clear."],
+["근거","geungeo","grounds/basis","근거를 제시해요.","We present grounds."],["반박","banbak","refutation","반박을 해요.","We refute it."],
+["찬성","chanseong","agreement/support","찬성해요.","I agree."],["반대","bandae","opposition","반대해요.","I oppose."],
+["입장","ipjang","position/stance","입장이 달라요.","Positions differ."],["관점","gwanjeom","viewpoint","관점이 중요해요.","Viewpoint matters."],
+["시각","sigak","perspective/time","시각이 새로워요.","The perspective is fresh."],["해석","haeseok","interpretation","해석이 달라요.","Interpretations differ."],
+["평가","pyeongga","evaluation","평가를 해요.","We evaluate."],["판단","pandan","judgment","판단이 필요해요.","Judgment is needed."],
+["인식","insik","awareness/recognition","인식이 변해요.","Awareness changes."],["의식","uisik","consciousness","의식이 중요해요.","Consciousness matters."],
+["가치","gachi","value","가치가 높아요.","The value is high."],["가치관","gachigwan","values (worldview)","가치관이 달라요.","Values differ."],
+["윤리","yulli","ethics","윤리를 지켜요.","We keep ethics."],["도덕","dodeok","morality","도덕이 중요해요.","Morality matters."],
+["제도","jedo","system/institution","제도를 바꿔요.","We change the system."],["정책","jeongchaek","policy","정책을 발표해요.","We announce a policy."],
+["행정","haengjeong","administration","행정이 복잡해요.","Administration is complex."],["재정","jaejeong","finance (public)","재정이 어려워요.","Finances are tight."],
+["예산","yesan","budget","예산을 세워요.","We set a budget."],["투자","tuja","investment","투자를 해요.","We invest."],
+["소비","sobi","consumption","소비가 늘어요.","Consumption grows."],["생산","saengsan","production","생산이 늘어요.","Production grows."],
+["수출","suchul","export","수출이 늘어요.","Exports grow."],["수입","suip","import/income","수입이 줄어요.","Imports decrease."],
+["경쟁","gyeongjaeng","competition","경쟁이 심해요.","Competition is fierce."],["협력","hyeomnyeok","cooperation","협력이 필요해요.","Cooperation is needed."],
+["갈등","galdeung","conflict","갈등이 있어요.","There is conflict."],["합의","habui","agreement/consensus","합의를 했어요.","We reached agreement."],
+["협상","hyeopsang","negotiation","협상을 해요.","We negotiate."],["조약","joyak","treaty","조약을 맺어요.","We sign a treaty."],
+["외교","oegyo","diplomacy","외교가 중요해요.","Diplomacy matters."],["안보","anbo","national security","안보를 지켜요.","We protect security."],
+["위기","wigi","crisis","위기를 넘겨요.","We overcome the crisis."],["재난","jaenan","disaster","재난이 발생했어요.","A disaster occurred."],
+["복구","bokgu","recovery/restoration","복구가 빨라요.","Recovery is fast."],["예방","yebang","prevention","예방이 중요해요.","Prevention matters."],
+["치료","chiryo","treatment","치료를 받아요.","I receive treatment."],["질병","jilbyeong","disease","질병을 예방해요.","We prevent disease."],
+["영양","yeongyang","nutrition","영양이 중요해요.","Nutrition matters."],["수면","sumyeon","sleep","수면이 부족해요.","Sleep is lacking."],
+["스트레스","seuteureseu","stress","스트레스가 많아요.","There is much stress."],["상담","sangdam","counseling/consultation","상담을 받아요.","I get counseling."],
+["복지","bokji","welfare","복지가 좋아요.","Welfare is good."],["지원","jiwon","support","지원을 받아요.","We receive support."],
+["봉사","bongsa","volunteer service","봉사를 해요.","I volunteer."],["기부","gibu","donation","기부를 해요.","I donate."]],
+6:[
+["담론","damnon","discourse","담론이 활발해요.","Discourse is active."],["서사","seosa","narrative","서사가 강해요.","The narrative is strong."],
+["은유","eunyu","metaphor","은유가 아름다워요.","The metaphor is beautiful."],["상징","sangjing","symbol","상징이 분명해요.","The symbol is clear."],
+["정체성","jeongcheseong","identity","정체성을 지켜요.","We keep our identity."],["주체성","jucheseong","subjectivity/autonomy","주체성이 중요해요.","Autonomy matters."],
+["타자","taja","the other (philosophy)","타자를 이해해요.","We understand the other."],["공동체","gongdongche","community","공동체가 강해요.","The community is strong."],
+["연대","yeondae","solidarity","연대가 필요해요.","Solidarity is needed."],["포용","poyong","inclusion/embrace","포용이 중요해요.","Inclusion matters."],
+["배제","baeje","exclusion","배제를 막아요.","We prevent exclusion."],["차별","chabyeol","discrimination","차별을 없애요.","We eliminate discrimination."],
+["평등","pyeongdeung","equality","평등을 지켜요.","We protect equality."],["공정","gongjeong","fairness","공정이 중요해요.","Fairness matters."],
+["정의","jeongui","justice","정의를 세워요.","We establish justice."],["자유","jayu","freedom","자유를 지켜요.","We protect freedom."],
+["민주주의","minjujuui","democracy","민주주의가 중요해요.","Democracy matters."],["헌법","heonbeop","constitution","헌법을 배워요.","I learn the constitution."],
+["사법","sabeop","judiciary","사법이 독립해요.","The judiciary is independent."],["입법","ipbeop","legislation","입법이 필요해요.","Legislation is needed."],
+["규제","gyuje","regulation","규제를 완화해요.","We ease regulations."],["완화","wanhwa","relaxation/easing","완화가 필요해요.","Easing is needed."],
+["강화","ganghwa","strengthening","강화를 해요.","We strengthen it."],["축소","chukso","reduction","축소가 필요해요.","Reduction is needed."],
+["확대","hwakdae","expansion","확대를 해요.","We expand it."],["전환","jeonhwan","transition/conversion","전환이 필요해요.","Transition is needed."],
+["혁신","hyeoksin","innovation","혁신이 중요해요.","Innovation matters."],["창의성","changuiseong","creativity","창의성이 필요해요.","Creativity is needed."],
+["융합","yunghap","convergence/fusion","융합이 활발해요.","Convergence is active."],["지속가능성","jisokganeungseong","sustainability","지속가능성이 중요해요.","Sustainability matters."],
+["기후변화","gihubyeonhwa","climate change","기후변화가 심해요.","Climate change is severe."],["탄소중립","tansojungnip","carbon neutrality","탄소중립을 향해요.","We aim for carbon neutrality."],
+["재생에너지","jaesaengeneoji","renewable energy","재생에너지가 늘어요.","Renewable energy grows."],["인공지능","ingongjineung","artificial intelligence","인공지능이 발전해요.","AI develops."],
+["알고리즘","algorijeum","algorithm","알고리즘이 복잡해요.","The algorithm is complex."],["데이터","deiteo","data","데이터가 많아요.","There is much data."],
+["개인정보","gaeinjeongbo","personal information","개인정보를 지켜요.","We protect personal information."],["보안","boan","security","보안이 중요해요.","Security matters."],
+["플랫폼","peullaetpom","platform","플랫폼이 커요.","The platform is big."],["콘텐츠","kontencheu","content","콘텐츠가 다양해요.","Content is diverse."],
+["미디어","midieo","media","미디어가 변해요.","Media changes."],["언론","eollon","press/media","언론이 보도해요.","The press reports."],
+["여론","yeoron","public opinion","여론이 중요해요.","Public opinion matters."],["선거","seongeo","election","선거가 있어요.","There is an election."],
+["후보","hubo","candidate","후보가 많아요.","There are many candidates."],["정당","jeongdang","political party","정당이 달라요.","Parties differ."],
+["국회","gukhoe","National Assembly","국회가 열려요.","The Assembly opens."],["정부","jeongbu","government","정부가 발표해요.","The government announces."],
+["지방자치","jibangjachi","local autonomy","지방자치가 중요해요.","Local autonomy matters."],["도시화","dosihwa","urbanization","도시화가 빨라요.","Urbanization is fast."],
+["고령화","goryeonghwa","aging (population)","고령화가 심해요.","Aging is severe."],["저출산","jeochulsan","low birth rate","저출산이 문제예요.","Low birth rate is a problem."],
+["인구","ingu","population","인구가 줄어요.","Population decreases."],["노동","nodong","labor","노동이 중요해요.","Labor matters."],
+["고용","goyong","employment","고용이 늘어요.","Employment grows."],["실업","sireop","unemployment","실업이 문제예요.","Unemployment is a problem."],
+["임금","imgeum","wage","임금이 올랐어요.","Wages rose."],["물가","mulga","prices (cost of living)","물가가 올랐어요.","Prices rose."],
+["금리","geumni","interest rate","금리가 내렸어요.","Interest rates fell."],["환율","hwanyul","exchange rate","환율이 변해요.","Exchange rates change."],
+["주식","jusik","stock/shares","주식이 올랐어요.","Stocks rose."],["부동산","budongsan","real estate","부동산이 비싸요.","Real estate is expensive."]]
+});
+/* Sentences: [category, ko, roman, en] */
+const SENTENCES=[
+["greeting","안녕하세요, 만나서 반가워요.","annyeonghaseyo, mannaseo bangawoyo","Hello, nice to meet you."],
+["greeting","이름이 뭐예요?","ireumi mwoyeyo?","What is your name?"],
+["greeting","저는 한국어를 배우고 있어요.","jeoneun hangugeoreul baeugo isseoyo","I am learning Korean."],
+["greeting","천천히 말씀해 주세요.","cheoncheonhi malsseumhae juseyo","Please speak slowly."],
+["greeting","다시 한 번 말씀해 주세요.","dasi han beon malsseumhae juseyo","Please say it once more."],
+["greeting","감사합니다, 좋은 하루 보내세요.","gamsahamnida, joeun haru bonaeseyo","Thank you, have a good day."],
+["greeting","오랜만이에요, 잘 지냈어요?","oraenmanieyo, jal jinaesseoyo?","Long time no see, how have you been?"],
+["greeting","내일 다시 만나요.","naeil dasi mannayo","Let's meet again tomorrow."],
+["shopping","이거 얼마예요?","igeo eolmayeyo?","How much is this?"],
+["shopping","너무 비싸요, 할인해 주세요.","neomu bissayo, harinhae juseyo","It's too expensive, please give a discount."],
+["shopping","다른 색깔 있어요?","dareun saekkkal isseoyo?","Do you have another color?"],
+["shopping","카드로 결제할게요.","kadeuro gyeoljehalgeyo","I'll pay by card."],
+["shopping","봉투 하나 주세요.","bongtu hana juseyo","Please give me a bag."],
+["shopping","이 옷 입어 봐도 돼요?","i ot ibeo bwado dwaeyo?","May I try on these clothes?"],
+["shopping","조금 더 큰 사이즈 있어요?","jogeum deo keun saijeu isseoyo?","Do you have a slightly bigger size?"],
+["shopping","영수증 주세요.","yeongsujeung juseyo","Please give me the receipt."],
+["food","메뉴판 좀 주세요.","menyupan jom juseyo","Please give me the menu."],
+["food","김치찌개 하나 주세요.","gimchijjigae hana juseyo","One kimchi stew, please."],
+["food","맵지 않게 해 주세요.","maepji anke hae juseyo","Please make it not spicy."],
+["food","물 좀 더 주세요.","mul jom deo juseyo","More water, please."],
+["food","맛있게 잘 먹었어요.","masitge jal meogeosseoyo","I enjoyed the meal."],
+["food","계산해 주세요.","gyesanhae juseyo","Please give me the bill."],
+["food","포장해 주세요.","pojanghae juseyo","Please pack it to go."],
+["food","추천 메뉴가 뭐예요?","chucheon menyuga mwoyeyo?","What do you recommend?"],
+["travel","지하철역이 어디예요?","jihacheolyeogi eodiyeyo?","Where is the subway station?"],
+["travel","공항까지 어떻게 가요?","gonghangkkaji eotteoke gayo?","How do I get to the airport?"],
+["travel","여기서 사진 찍어도 돼요?","yeogiseo sajin jjigeodo dwaeyo?","May I take a photo here?"],
+["travel","길을 잃었어요, 도와주세요.","gireul ireosseoyo, dowajuseyo","I am lost, please help me."],
+["travel","호텔 예약했어요.","hotel yeyakaesseoyo","I reserved a hotel."],
+["travel","버스 표 두 장 주세요.","beoseu pyo du jang juseyo","Two bus tickets, please."],
+["travel","여기서 내려 주세요.","yeogiseo naeryeo juseyo","Please let me off here."],
+["travel","화장실이 어디에 있어요?","hwajangsiri eodie isseoyo?","Where is the restroom?"],
+["daily","오늘 날씨가 정말 좋아요.","oneul nalssiga jeongmal joayo","The weather is really nice today."],
+["daily","저는 아침 일곱 시에 일어나요.","jeoneun achim ilgop sie ireonayo","I get up at seven in the morning."],
+["daily","주말에 친구를 만나요.","jumare chingureul mannayo","I meet friends on the weekend."],
+["daily","한국 음식이 점점 좋아져요.","hanguk eumsigi jeomjeom joajyeoyo","I like Korean food more and more."],
+["daily","매일 삼십 분씩 연습해요.","maeil samsip bunssik yeonseupaeyo","I practice thirty minutes every day."],
+["daily","발음이 조금씩 좋아지고 있어요.","bareumi jogeumssik joajigo isseoyo","My pronunciation is getting better little by little."],
+["daily","모르는 단어가 있으면 찾아봐요.","moreuneun daneoga isseumyeon chajabwayo","If there is a word I don't know, I look it up."],
+["daily","오늘도 수고하셨어요.","oneuldo sugohasyeosseoyo","You worked hard today too."],
+["daily","집에 가서 쉬고 싶어요.","jibe gaseo swigo sipeoyo","I want to go home and rest."],
+["daily","내일 시험이 있어서 공부해요.","naeil siheomi isseoseo gongbuhaeyo","I study because there is an exam tomorrow."],
+["daily","커피 한 잔 어때요?","keopi han jan eottaeyo?","How about a cup of coffee?"],
+["daily","조금 피곤하지만 괜찮아요.","jogeum pigonhajiman gwaenchanayo","I am a little tired but okay."],
+["greeting","실례합니다, 질문이 있어요.","sillyehamnida, jilmuni isseoyo","Excuse me, I have a question."],
+["shopping","현금으로 낼게요.","hyeongeumeuro naelgeyo","I'll pay in cash."],
+["food","덜 맵게 해 주실 수 있어요?","deol maepge hae jusil su isseoyo?","Could you make it less spicy?"],
+["travel","이 주소로 가 주세요.","i jusoro ga juseyo","Please go to this address."]];
+</script>
+<script>
+"use strict";
+/* ===== 1.1.0 content expansion: sentences, rules, contrasts (written for this app) ===== */
+SENTENCES.push(
+["greeting","안녕히 가세요, 또 봐요.","annyeonghi gaseyo, tto bwayo","Goodbye, see you again."],
+["greeting","주말 잘 보냈어요?","jumal jal bonaesseoyo?","Did you have a good weekend?"],
+["greeting","생일 축하해요!","saengil chukahaeyo!","Happy birthday!"],
+["greeting","새해 복 많이 받으세요.","saehae bok mani badeuseyo","Happy New Year."],
+["greeting","어디에서 왔어요?","eodieseo wasseoyo?","Where are you from?"],
+["greeting","한국에 온 지 얼마나 됐어요?","hanguge on ji eolmana dwaesseoyo?","How long have you been in Korea?"],
+["greeting","직업이 뭐예요?","jigeobi mwoyeyo?","What is your job?"],
+["greeting","취미가 뭐예요?","chwimiga mwoyeyo?","What is your hobby?"],
+["greeting","전화번호 좀 알려 주세요.","jeonhwabeonho jom allyeo juseyo","Please tell me your phone number."],
+["greeting","사진 같이 찍을까요?","sajin gachi jjigeulkkayo?","Shall we take a photo together?"],
+["greeting","오늘 정말 반가웠어요.","oneul jeongmal bangawosseoyo","It was really nice meeting you today."],
+["greeting","몸조심하세요.","momjosimhaseyo","Take care of yourself."],
+["greeting","행운을 빌어요.","haenguneul bireoyo","Good luck."],
+["greeting","축하해요, 잘했어요!","chukahaeyo, jalhaesseoyo!","Congratulations, well done!"],
+["greeting","미안해요, 늦었어요.","mianhaeyo, neujeosseoyo","Sorry, I am late."],
+["greeting","괜찮아요, 걱정 마세요.","gwaenchanayo, geokjeong maseyo","It's okay, don't worry."],
+["greeting","고생 많으셨어요.","gosaeng maneusyeosseoyo","Thank you for your hard work."],
+["greeting","다음에 또 만나요.","daeume tto mannayo","Let's meet again next time."],
+["greeting","잘 자요, 좋은 꿈 꾸세요.","jal jayo, joeun kkum kkuseyo","Good night, sweet dreams."],
+["greeting","아침 식사 했어요?","achim siksa haesseoyo?","Did you have breakfast?"],
+["shopping","이거 새 거 있어요?","igeo sae geo isseoyo?","Do you have a new one of these?"],
+["shopping","다른 디자인도 보여 주세요.","dareun dijain-do boyeo juseyo","Please show me other designs too."],
+["shopping","교환할 수 있어요?","gyohwanhal su isseoyo?","Can I exchange this?"],
+["shopping","환불해 주세요.","hwanbulhae juseyo","Please give me a refund."],
+["shopping","세일 언제까지예요?","seil eonjekkajiyeyo?","Until when is the sale?"],
+["shopping","두 개 사면 얼마예요?","du gae samyeon eolmayeyo?","How much if I buy two?"],
+["shopping","선물 포장해 주세요.","seonmul pojanghae juseyo","Please gift-wrap it."],
+["shopping","이거 써 봐도 돼요?","igeo sseo bwado dwaeyo?","May I try this on?"],
+["shopping","작은 사이즈는 없어요?","jageun saijeuneun eopseoyo?","Don't you have a smaller size?"],
+["shopping","인터넷으로 주문했어요.","inteoneteuro jumunhaesseoyo","I ordered it online."],
+["shopping","배송은 며칠 걸려요?","baesongeun myeochil geollyeoyo?","How many days does delivery take?"],
+["shopping","포인트 적립해 주세요.","pointeu jeokriphae juseyo","Please add my points."],
+["shopping","현금영수증 해 주세요.","hyeongeumyeongsujeung hae juseyo","Please issue a cash receipt."],
+["shopping","이 근처에 약국이 있어요?","i geuncheoe yakgugi isseoyo?","Is there a pharmacy near here?"],
+["shopping","편의점이 어디예요?","pyeonuijeomi eodiyeyo?","Where is the convenience store?"],
+["shopping","물 한 병 주세요.","mul han byeong juseyo","A bottle of water, please."],
+["shopping","이거 맛있어요?","igeo masisseoyo?","Is this delicious?"],
+["shopping","유통기한이 언제예요?","yutonggihani eonjeyeyo?","What is the expiration date?"],
+["shopping","할인 쿠폰 있어요.","harin kupon isseoyo","I have a discount coupon."],
+["shopping","계산대 어디예요?","gyesandae eodiyeyo?","Where is the checkout counter?"],
+["food","두 명이요.","du myeongiyo","A table for two, please."],
+["food","예약했는데요.","yeyakaenneundeyo","I have a reservation."],
+["food","창가 자리 있어요?","changga jari isseoyo?","Is there a window seat?"],
+["food","불고기 이 인분 주세요.","bulgogi i inbun juseyo","Two servings of bulgogi, please."],
+["food","고수 빼 주세요.","gosu ppae juseyo","Please leave out the cilantro."],
+["food","덜 짜게 해 주세요.","deol jjage hae juseyo","Please make it less salty."],
+["food","반찬 좀 더 주세요.","banchan jom deo juseyo","More side dishes, please."],
+["food","공깃밥 하나 추가해 주세요.","gonggitbap hana chugahae juseyo","One more bowl of rice, please."],
+["food","차가운 물 주세요.","chagaun mul juseyo","Cold water, please."],
+["food","아이스 아메리카노 주세요.","aiseu amerikano juseyo","An iced Americano, please."],
+["food","따뜻한 차 한 잔 주세요.","ttatteutan cha han jan juseyo","A cup of warm tea, please."],
+["food","디저트 메뉴 있어요?","dijeoteu menyu isseoyo?","Do you have a dessert menu?"],
+["food","알레르기가 있어요.","allereugiga isseoyo","I have an allergy."],
+["food","견과류 들어 있어요?","gyeongwaryu deureo isseoyo?","Does it contain nuts?"],
+["food","채식 메뉴 있어요?","chaesik menyu isseoyo?","Do you have a vegetarian menu?"],
+["food","맛이 정말 좋아요.","masi jeongmal joayo","It tastes really good."],
+["food","배불러요, 감사합니다.","baebulleoyo, gamsahamnida","I'm full, thank you."],
+["food","남은 음식 포장해 주세요.","nameun eumsik pojanghae juseyo","Please pack the leftovers."],
+["food","각자 계산할게요.","gakja gyesanhalgeyo","We will pay separately."],
+["food","제가 살게요.","jega salgeyo","I'll treat you."],
+["travel","표를 어디서 사요?","pyoreul eodiseo sayo?","Where do I buy tickets?"],
+["travel","다음 역에서 내려요.","daeum yeogeseo naeryeoyo","I get off at the next station."],
+["travel","몇 번 출구로 나가요?","myeot beon chulguro nagayo?","Which exit should I take?"],
+["travel","택시 불러 주세요.","taeksi bulleo juseyo","Please call a taxi."],
+["travel","공항까지 얼마예요?","gonghangkkaji eolmayeyo?","How much to the airport?"],
+["travel","여권 보여 주세요.","yeogwon boyeo juseyo","Please show your passport."],
+["travel","짐이 많아요.","jimi manayo","I have a lot of luggage."],
+["travel","체크인 몇 시예요?","chekeuin myeot siyeyo?","What time is check-in?"],
+["travel","조식 포함이에요?","josik pohamieyo?","Is breakfast included?"],
+["travel","와이파이 비밀번호가 뭐예요?","waipai bimilbeonhoga mwoyeyo?","What is the Wi-Fi password?"],
+["travel","수건 좀 더 주세요.","sugeon jom deo juseyo","More towels, please."],
+["travel","이 근처 관광지 추천해 주세요.","i geuncheo gwangwangji chucheonhae juseyo","Please recommend sights near here."],
+["travel","지도에서 보여 주세요.","jidoeseo boyeo juseyo","Please show me on the map."],
+["travel","걸어서 갈 수 있어요?","georeoseo gal su isseoyo?","Can I walk there?"],
+["travel","버스로 몇 분 걸려요?","beoseuro myeot bun geollyeoyo?","How many minutes by bus?"],
+["travel","사진 찍어 주실 수 있어요?","sajin jjigeo jusil su isseoyo?","Could you take a photo for me?"],
+["travel","입장료가 얼마예요?","ipjangnyoga eolmayeyo?","How much is the admission fee?"],
+["travel","오늘 몇 시까지 열어요?","oneul myeot sikkaji yeoreoyo?","Until what time is it open today?"],
+["travel","비가 와서 우산이 필요해요.","biga waseo usani piryohaeyo","It is raining, so I need an umbrella."],
+["travel","여기 주소가 뭐예요?","yeogi jusoga mwoyeyo?","What is the address here?"],
+["daily","오늘 할 일이 많아요.","oneul hal iri manayo","I have a lot to do today."],
+["daily","회의가 세 시에 있어요.","hoeiga se sie isseoyo","The meeting is at three."],
+["daily","이메일 보냈어요.","imeil bonaesseoyo","I sent an email."],
+["daily","전화 다시 해 주세요.","jeonhwa dasi hae juseyo","Please call me again."],
+["daily","지금 바빠서 나중에 말해요.","jigeum bappaseo najunge malhaeyo","I'm busy now, let's talk later."],
+["daily","약속 시간을 바꿀 수 있어요?","yaksok siganeul bakkul su isseoyo?","Can we change the appointment time?"],
+["daily","몸이 좀 안 좋아요.","momi jom an joayo","I don't feel well."],
+["daily","머리가 아파요.","meoriga apayo","I have a headache."],
+["daily","약을 먹어야 해요.","yageul meogeoya haeyo","I need to take medicine."],
+["daily","일찍 자야 해요.","iljjik jaya haeyo","I should go to bed early."],
+["daily","운동을 시작했어요.","undongeul sijakaesseoyo","I started exercising."],
+["daily","책을 읽는 게 좋아요.","chaegeul ikneun ge joayo","I like reading books."],
+["daily","음악 들으면서 공부해요.","eumak deureumyeonseo gongbuhaeyo","I study while listening to music."],
+["daily","한국 드라마를 자주 봐요.","hanguk deuramareul jaju bwayo","I often watch Korean dramas."],
+["daily","요리하는 걸 좋아해요.","yorihaneun geol joahaeyo","I like cooking."],
+["daily","주말에는 집에서 쉬어요.","jumaleneun jibeseo swieoyo","On weekends I rest at home."],
+["daily","친구 생일 선물을 샀어요.","chingu saengil seonmureul sasseoyo","I bought a birthday gift for my friend."],
+["daily","날씨가 추워졌어요.","nalssiga chuwojyeosseoyo","The weather got cold."],
+["daily","내일은 비가 올 것 같아요.","naeireun biga ol geot gatayo","I think it will rain tomorrow."],
+["daily","조금씩 실력이 늘고 있어요.","jogeumssik sillyeogi neulgo isseoyo","My skills are improving little by little."],
+["daily","포기하지 말고 계속 해요.","pogihaji malgo gyesok haeyo","Don't give up, keep going."],
+["daily","오늘 배운 단어를 복습해요.","oneul baeun daneoreul bokseupaeyo","I review the words I learned today."]);
+RULES.push(
+["좋아요","ㅎ weakening (ㅎ 약화)","조아요","jo-a-yo","ㅎ between vowels becomes very weak.","모음 사이의 ㅎ은 약해져요."],
+["놓고","ㅎ + ㄱ (격음화)","노코","no-ko","ㅎ + ㄱ is said ㅋ.","ㅎ과 ㄱ이 만나면 ㅋ이 돼요."],
+["축하","ㅎ + ㄱ (격음화)","추카","chu-ka","축하 is said 추카.","축하는 추카로 읽어요."],
+["값","Double final (겹받침)","갑","gap","Only one of the two final consonants is said.","겹받침은 하나만 읽어요."],
+["앉다","Double final (겹받침)","안따","an-tta","앉다 is said 안따.","앉다는 안따로 읽어요."],
+["읽다","Double final (겹받침)","익따","ik-tta","읽다 is said 익따.","읽다는 익따로 읽어요."],
+["부엌","Final ㅋ (받침 대표음)","부억","bu-eok","Final ㅋ is said ㄱ.","받침 ㅋ은 ㄱ으로 읽어요."],
+["옷","Final ㅅ (받침 대표음)","옫","ot","Final ㅅ is said ㄷ.","받침 ㅅ은 ㄷ으로 읽어요."],
+["꽃","Final ㅊ (받침 대표음)","꼳","kkot","Final ㅊ is said ㄷ.","받침 ㅊ은 ㄷ으로 읽어요."],
+["먹는","Nasalization (비음화)","멍는","meong-neun","ㄱ before ㄴ becomes ㅇ.","ㄱ이 ㄴ 앞에서 ㅇ이 돼요."],
+["읽는","Nasalization (비음화)","잉는","ing-neun","읽는 is said 잉는.","읽는은 잉는으로 읽어요."],
+["협력","Liquidization (유음화)","협녁","hyeom-nyeok","ㄹ after ㅂ becomes ㄴ, and ㅂ becomes ㅁ.","ㅂ 뒤 ㄹ은 ㄴ이 돼요."],
+["서울역","ㄴ addition (ㄴ 첨가)","서울력","seo-ul-lyeok","An ㄴ sound is added in compound words.","합성어에서 ㄴ 소리가 더해져요."],
+["솜이불","ㄴ addition (ㄴ 첨가)","솜니불","som-ni-bul","솜이불 is said 솜니불.","솜이불은 솜니불로 읽어요."],
+["굳이","Palatalization (구개음화)","구지","gu-ji","굳이 is said 구지.","굳이는 구지로 읽어요."],
+["맑다","Double final (겹받침)","막따","mak-tta","맑다 is said 막따.","맑다는 막따로 읽어요."],
+["여덟","Double final (겹받침)","여덜","yeo-deol","여덟 is said 여덜.","여덟은 여덜로 읽어요."]);
+CONTRASTS.push(
+["공","콩","plain ㄱ vs aspirated ㅋ","공과 콩 구별하기"],
+["달","탈","plain ㄷ vs aspirated ㅌ","달과 탈 구별하기"],
+["자다","차다","plain ㅈ vs aspirated ㅊ","자다와 차다 구별하기"],
+["바다","파다","plain ㅂ vs aspirated ㅍ","바다와 파다 구별하기"],
+["개","깨","plain ㄱ vs tense ㄲ","개와 깨 구별하기"],
+["자","짜","plain ㅈ vs tense ㅉ","자와 짜 구별하기"],
+["서","소","ㅓ vs ㅗ in words: 서 vs 소","서와 소 구별하기"],
+["너","노","ㅓ vs ㅗ: 너 vs 노","너와 노 구별하기"],
+["그","구","ㅡ vs ㅜ: 그 vs 구","그와 구 구별하기"],
+["시","씨","plain ㅅ vs tense ㅆ","시와 씨 구별하기"]);
+</script>
+<script>
+"use strict";
+/* 1.1.0 word expansion: each level to 200 (selected & written for this app) */
+WORDS[1].push(
+["나","na","I; me","나는 학생이에요.","I am a student."],
+["너","neo","you","너는 어디에 가?","Where are you going?"],
+["우리","uri","we; us","우리는 함께 공부해요.","We study together."],
+["저","jeo","I (polite)","저는 한국어를 배워요.","I learn Korean."],
+["여기","yeogi","here","여기에 앉으세요.","Please sit here."],
+["거기","geogi","there","거기에 책이 있어요.","There is a book there."],
+["저기","jeogi","over there","저기에 버스가 와요.","A bus is coming over there."],
+["어디","eodi","where","화장실이 어디예요?","Where is the bathroom?"],
+["언제","eonje","when","언제 집에 가요?","When do you go home?"],
+["누구","nugu","who","저 사람은 누구예요?","Who is that person?"],
+["무엇","mueot","what","이것은 무엇이에요?","What is this?"],
+["왜","wae","why","왜 웃어요?","Why are you laughing?"],
+["어떻게","eotteoke","how","어떻게 가요?","How do I get there?"],
+["얼마","eolma","how much","이거 얼마예요?","How much is this?"],
+["몇","myeot","how many","사과가 몇 개예요?","How many apples are there?"],
+["지금","jigeum","now","지금 출발해요.","We leave now."],
+["하나","hana","one","사과 하나 주세요.","Please give me one apple."],
+["둘","dul","two","친구 둘과 왔어요.","I came with two friends."],
+["셋","set","three","책이 셋 있어요.","There are three books."],
+["넷","net","four","의자가 넷 있어요.","There are four chairs."],
+["다섯","daseot","five","다섯 명이 왔어요.","Five people came."],
+["여섯","yeoseot","six","여섯 시에 만나요.","Let's meet at six."],
+["일곱","ilgop","seven","일곱 살이에요.","I am seven years old."],
+["여덟","yeodeol","eight","여덟 개를 샀어요.","I bought eight of them."],
+["아홉","ahop","nine","아홉 명이 앉았어요.","Nine people sat down."],
+["열","yeol","ten","열 번 읽었어요.","I read it ten times."],
+["스물","seumul","twenty","스물 살이 됐어요.","I turned twenty."],
+["백","baek","hundred","백 원이 있어요.","I have one hundred won."],
+["천","cheon","thousand","천 원을 냈어요.","I paid one thousand won."],
+["만","man","ten thousand","만 원을 빌렸어요.","I borrowed ten thousand won."],
+["월요일","woryoil","Monday","월요일에 수업이 있어요.","I have class on Monday."],
+["화요일","hwayoil","Tuesday","화요일에 만나요.","See you on Tuesday."],
+["수요일","suyoil","Wednesday","수요일은 바빠요.","Wednesday is busy."],
+["목요일","mogyoil","Thursday","목요일에 시험이 있어요.","I have an exam on Thursday."],
+["금요일","geumyoil","Friday","금요일 저녁에 영화를 봐요.","I watch a movie on Friday evening."],
+["토요일","toyoil","Saturday","토요일에 쉬어요.","I rest on Saturday."],
+["일요일","iryoil","Sunday","일요일에 공원에 가요.","I go to the park on Sunday."],
+["주말","jumal","weekend","주말에 여행해요.","I travel on the weekend."],
+["오전","ojeon","morning; a.m.","오전 아홉 시예요.","It is nine in the morning."],
+["오후","ohu","afternoon; p.m.","오후에 커피를 마셔요.","I drink coffee in the afternoon."],
+["점심","jeomsim","lunch","점심을 먹었어요.","I ate lunch."],
+["할아버지","harabeoji","grandfather","할아버지가 웃으세요.","Grandfather is smiling."],
+["할머니","halmeoni","grandmother","할머니가 요리를 하세요.","Grandmother cooks."],
+["아버지","abeoji","father","아버지는 회사에 가세요.","Father goes to the office."],
+["어머니","eomeoni","mother","어머니가 전화를 하세요.","Mother is on the phone."],
+["남편","nampyeon","husband","남편이 요리를 해요.","My husband cooks."],
+["아내","anae","wife","아내와 산책해요.","I take a walk with my wife."],
+["아들","adeul","son","아들이 학교에 가요.","My son goes to school."],
+["딸","ttal","daughter","딸이 노래를 불러요.","My daughter sings a song."],
+["오빠","oppa","older brother (for a female speaker)","오빠가 책을 줬어요.","My older brother gave me a book."],
+["누나","nuna","older sister (for a male speaker)","누나가 전화를 했어요.","My older sister called."],
+["아기","agi","baby","아기가 자요.","The baby is sleeping."],
+["머리","meori","head; hair","머리가 아파요.","My head hurts."],
+["얼굴","eolgul","face","얼굴이 작아요.","Her face is small."],
+["코","ko","nose","코가 막혔어요.","My nose is stuffy."],
+["입","ip","mouth","입을 벌리세요.","Open your mouth."],
+["귀","gwi","ear","귀가 아파요.","My ear hurts."],
+["손","son","hand","손을 씻으세요.","Wash your hands."],
+["발","bal","foot","발이 아파요.","My foot hurts."],
+["무릎","mureup","knee","무릎이 아파요.","My knee hurts."],
+["팔","pal","arm","팔을 들어 보세요.","Try raising your arm."],
+["배","bae","stomach","배가 고파요.","I am hungry."],
+["등","deung","back","등이 아파요.","My back hurts."],
+["목","mok","neck","목이 아파요.","My neck hurts."],
+["어깨","eokkae","shoulder","어깨가 무거워요.","My shoulders feel heavy."],
+["몸","mom","body","몸이 피곤해요.","My body is tired."],
+["마음","maeum","heart; mind","마음이 편해요.","I feel at ease."],
+["빵","ppang","bread","아침에 빵을 먹어요.","I eat bread in the morning."],
+["고기","gogi","meat","고기를 구워요.","I grill meat."],
+["생선","saengseon","fish","생선을 좋아해요.","I like fish."],
+["과일","gwail","fruit","과일을 사요.","I buy fruit."],
+["채소","chaeso","vegetable","채소를 많이 먹어요.","I eat a lot of vegetables."],
+["김치","gimchi","kimchi","김치가 매워요.","The kimchi is spicy."],
+["국수","guksu","noodles","국수를 먹어요.","I eat noodles."],
+["떡","tteok","rice cake","떡을 나눠 먹어요.","We share rice cakes."],
+["계란","gyeran","egg","계란을 삶아요.","I boil eggs."],
+["소금","sogeum","salt","소금을 조금 넣으세요.","Add a little salt."],
+["설탕","seoltang","sugar","설탕을 넣으면 달아요.","It is sweet if you add sugar."],
+["부엌","bueok","kitchen","부엌에서 요리해요.","I cook in the kitchen."],
+["화장실","hwajangsil","bathroom; restroom","화장실에 가요.","I go to the bathroom."],
+["침대","chimdae","bed","침대에서 자요.","I sleep in a bed."],
+["거울","geoul","mirror","거울을 봐요.","I look in the mirror."],
+["수건","sugeon","towel","수건으로 닦아요.","I wipe with a towel."],
+["비누","binu","soap","비누로 손을 씻어요.","I wash my hands with soap."],
+["칫솔","chitsol","toothbrush","칫솔을 바꿨어요.","I replaced my toothbrush."],
+["컵","keop","cup","컵에 물을 부어요.","I pour water into a cup."],
+["접시","jeopsi","plate","접시에 빵을 놓아요.","I put bread on a plate."],
+["숟가락","sutgarak","spoon","숟가락으로 먹어요.","I eat with a spoon."],
+["젓가락","jeotgarak","chopsticks","젓가락을 잘 써요.","I use chopsticks well."],
+["냉장고","naengjanggo","refrigerator","냉장고에 우유가 있어요.","There is milk in the refrigerator."],
+["텔레비전","tellebijeon","television","텔레비전을 봐요.","I watch television."],
+["연필","yeonpil","pencil","연필로 써요.","I write with a pencil."],
+["종이","jongi","paper","종이에 그림을 그려요.","I draw a picture on paper."],
+["공책","gongchaek","notebook","공책에 적어요.","I write in a notebook."],
+["지우개","jiugae","eraser","지우개로 지워요.","I erase with an eraser."],
+["칠판","chilpan","blackboard","칠판을 봐요.","I look at the blackboard."],
+["교실","gyosil","classroom","교실이 조용해요.","The classroom is quiet."],
+["그림","geurim","picture; drawing","그림을 그려요.","I draw a picture."],
+["편지","pyeonji","letter","편지를 써요.","I write a letter."],
+["선물","seonmul","gift","선물을 받았어요.","I received a gift."],
+["장난감","jangnangam","toy","장난감을 가지고 놀아요.","I play with a toy."],
+["가다","gada","to go","학교에 가요.","I go to school."],
+["오다","oda","to come","친구가 오고 있어요.","My friend is coming."],
+["먹다","meokda","to eat","밥을 먹어요.","I eat a meal."],
+["마시다","masida","to drink","물을 마시고 있어요.","I am drinking water."],
+["자다","jada","to sleep","일찍 자요.","I sleep early."],
+["일어나다","ireonada","to get up","아침에 일어나요.","I get up in the morning."],
+["앉다","anda","to sit","의자에 앉아요.","I sit on a chair."],
+["서다","seoda","to stand","문 앞에 서 있어요.","I am standing in front of the door."],
+["걷다","geotda","to walk","공원에서 걷고 있어요.","I am walking in the park."],
+["뛰다","ttwida","to run","빠르게 뛰어요.","I run fast."],
+["보다","boda","to see; to watch","영화를 보고 있어요.","I am watching a movie."],
+["듣다","deutda","to listen","음악을 듣고 있어요.","I am listening to music."],
+["말하다","malhada","to speak","천천히 말하고 있어요.","I am speaking slowly."],
+["읽다","ikda","to read","책을 읽어요.","I read a book."],
+["쓰다","sseuda","to write","이름을 쓰고 있어요.","I am writing my name."],
+["사다","sada","to buy","시장에서 과일을 사요.","I buy fruit at the market."],
+["팔다","palda","to sell","가게에서 빵을 팔아요.","They sell bread at the shop."],
+["주다","juda","to give","친구에게 선물을 주려고 해요.","I am going to give a gift to my friend."],
+["받다","batda","to receive","선물을 받아요.","I receive a gift."],
+["만나다","mannada","to meet","친구를 만나요.","I meet my friend."],
+["있다","itda","to exist; to have","책이 있어요.","There is a book."],
+["없다","eopda","to not exist; to not have","돈이 없어요.","I have no money."],
+["크다","keuda","big","방이 크네요.","The room is big."],
+["작다","jakda","small","가방이 작아요.","The bag is small."],
+["좋다","jota","good","날씨가 좋아요.","The weather is good."],
+["나쁘다","nappeuda","bad","기분이 나쁘네요.","I feel bad."],
+["많다","manta","many; much","사람이 많아요.","There are many people."],
+["적다","jeokda","few; little","시간이 적어요.","There is little time."],
+["느리다","neurida","slow","버스가 느리네요.","The bus is slow."],
+["덥다","deopda","hot (weather)","오늘은 덥네요.","It is hot today."],
+["춥다","chupda","cold (weather)","겨울은 춥네요.","Winter is cold."],
+["따뜻하다","ttatteuthada","warm","방이 따뜻하네요.","The room is warm."],
+["시원하다","siwonhada","cool; refreshing","바람이 시원하네요.","The wind is cool."],
+["쉬다","swida","to rest","집에서 쉬어요.","I rest at home."],
+["놀다","nolda","to play","친구와 놀아요.","I play with my friend."],
+["많이","mani","a lot","물을 많이 마셔요.","I drink a lot of water."],
+["조금","jogeum","a little","조금 쉬어요.","Let's rest a little."],
+["다시","dasi","again","다시 말해 주세요.","Please say it again."],
+["또","tto","again; also","또 만나요.","See you again."]);
+WORDS[2].push(
+["마을","maeul","village","마을이 조용해요.","The village is quiet."],
+["섬","seom","island","섬에 배로 가요.","I go to the island by boat."],
+["호수","hosu","lake","호수에서 사진을 찍어요.","I take photos at the lake."],
+["숲","sup","forest","숲에서 산책해요.","I take a walk in the forest."],
+["해변","haebyeon","beach","해변에서 수영해요.","I swim at the beach."],
+["정류장","jeongnyujang","bus stop","정류장에서 버스를 기다려요.","I wait for the bus at the bus stop."],
+["여권","yeogwon","passport","여권을 보여 주세요.","Please show me your passport."],
+["짐","jim","luggage","짐이 무거워요.","The luggage is heavy."],
+["숙소","sukso","lodging","숙소가 깨끗해요.","The lodging is clean."],
+["관광","gwangwang","sightseeing; tourism","관광을 하러 왔어요.","I came for sightseeing."],
+["안내","annae","guidance; information","안내를 받아요.","I receive guidance."],
+["출발","chulbal","departure","출발 시간이 가까워요.","Departure time is near."],
+["도착","dochak","arrival","도착 후에 전화해요.","Call me after arrival."],
+["좌석","jwaseok","seat","좌석에 앉으세요.","Please sit in your seat."],
+["이웃","iut","neighbor","이웃과 인사를 해요.","I greet my neighbor."],
+["손님","sonnim","guest; customer","손님이 왔어요.","A guest has come."],
+["방문","bangmun","visit","방문을 환영해요.","We welcome your visit."],
+["초대","chodae","invitation","초대를 받았어요.","I received an invitation."],
+["생일","saengil","birthday","생일 축하해요.","Happy birthday."],
+["결혼","gyeolhon","marriage; wedding","결혼을 축하해요.","Congratulations on your marriage."],
+["졸업","joreop","graduation","졸업 후에 일해요.","I work after graduation."],
+["방학","banghak","school vacation","방학에 여행해요.","I travel during school vacation."],
+["휴일","hyuil","holiday; day off","휴일에 쉬어요.","I rest on my day off."],
+["근무","geunmu","work; duty","근무 시간이 길어요.","Working hours are long."],
+["기분","gibun","mood; feeling","기분이 좋아요.","I feel good."],
+["걱정","geokjeong","worry","걱정이 많아요.","I have many worries."],
+["고민","gomin","concern; worry","고민을 이야기해요.","I talk about my concerns."],
+["희망","huimang","hope","희망을 잃지 마세요.","Do not lose hope."],
+["소원","sowon","wish","소원을 빌어요.","I make a wish."],
+["용기","yonggi","courage","용기를 내세요.","Take courage."],
+["실수","silsu","mistake","실수를 했어요.","I made a mistake."],
+["거짓말","geojinmal","lie","거짓말을 하면 안 돼요.","You must not lie."],
+["비밀","bimil","secret","비밀을 지켜요.","I keep a secret."],
+["소식","sosik","news","좋은 소식을 들었어요.","I heard good news."],
+["소문","somun","rumor","소문이 퍼졌어요.","The rumor spread."],
+["이야기","iyagi","story","이야기를 들려주세요.","Please tell me a story."],
+["농담","nongdam","joke","농담을 했어요.","I made a joke."],
+["칭찬","chingchan","compliment; praise","칭찬을 받았어요.","I received a compliment."],
+["감사","gamsa","gratitude; thanks","감사를 전해요.","I express my thanks."],
+["축하","chukha","congratulation","축하를 받았어요.","I received congratulations."],
+["온도","ondo","temperature","온도가 높아요.","The temperature is high."],
+["소나기","sonagi","rain shower","소나기가 내렸어요.","A rain shower fell."],
+["번개","beongae","lightning","번개가 쳤어요.","Lightning struck."],
+["안개","angae","fog","안개가 짙어요.","The fog is thick."],
+["얼음","eoreum","ice","얼음이 녹아요.","The ice melts."],
+["파도","pado","wave","파도가 높아요.","The waves are high."],
+["모래","morae","sand","모래가 부드러워요.","The sand is soft."],
+["돌","dol","stone","돌을 주웠어요.","I picked up a stone."],
+["흙","heuk","soil; dirt","흙을 만져요.","I touch the soil."],
+["잎","ip","leaf","잎이 떨어져요.","Leaves fall."],
+["재료","jaeryo","ingredient; material","재료를 준비해요.","I prepare the ingredients."],
+["양념","yangnyeom","seasoning","양념을 넣어요.","I add seasoning."],
+["간장","ganjang","soy sauce","간장을 조금 넣어요.","I add a little soy sauce."],
+["고추","gochu","chili pepper","고추가 매워요.","The chili pepper is spicy."],
+["마늘","maneul","garlic","마늘을 다져요.","I mince garlic."],
+["양파","yangpa","onion","양파를 썰어요.","I slice an onion."],
+["감자","gamja","potato","감자를 삶아요.","I boil potatoes."],
+["당근","danggeun","carrot","당근을 먹어요.","I eat a carrot."],
+["오이","oi","cucumber","오이를 썰어요.","I slice a cucumber."],
+["토마토","tomato","tomato","토마토가 빨개요.","The tomato is red."],
+["포도","podo","grapes","포도가 달아요.","The grapes are sweet."],
+["수박","subak","watermelon","수박을 먹어요.","I eat watermelon."],
+["복숭아","boksunga","peach","복숭아가 달아요.","The peach is sweet."],
+["딸기","ttalgi","strawberry","딸기를 사요.","I buy strawberries."],
+["치마","chima","skirt","치마를 입어요.","I wear a skirt."],
+["바지","baji","pants","바지를 입어요.","I wear pants."],
+["셔츠","syeocheu","shirt","셔츠를 입어요.","I wear a shirt."],
+["코트","koteu","coat","코트를 입어요.","I wear a coat."],
+["장갑","janggap","gloves","장갑을 껴요.","I wear gloves."],
+["양말","yangmal","socks","양말을 신어요.","I wear socks."],
+["주머니","jumeoni","pocket","주머니에 열쇠가 있어요.","There is a key in my pocket."],
+["감기","gamgi","cold (illness)","감기에 걸렸어요.","I caught a cold."],
+["기침","gichim","cough","기침이 나요.","I have a cough."],
+["상처","sangcheo","wound","상처가 아파요.","The wound hurts."],
+["주사","jusa","injection","주사를 맞았어요.","I got an injection."],
+["회복","hoebok","recovery","회복이 빨라요.","Recovery is fast."],
+["체중","chejung","body weight","체중을 재요.","I weigh myself."],
+["근육","geunyuk","muscle","근육이 아파요.","My muscles hurt."],
+["피부","pibu","skin","피부가 건조해요.","My skin is dry."],
+["혈압","hyeorap","blood pressure","혈압을 재요.","I measure my blood pressure."],
+["취소하다","chwisohada","to cancel","예약을 취소하고 싶어요.","I want to cancel the reservation."],
+["변경하다","byeongyeonghada","to change","시간을 변경하고 싶어요.","I want to change the time."],
+["확인하다","hwaginhada","to check; to confirm","날짜를 확인하고 있어요.","I am checking the date."],
+["소개하다","sogaehada","to introduce","친구를 소개하고 싶어요.","I want to introduce my friend."],
+["돕다","dopda","to help","친구를 돕고 있어요.","I am helping my friend."],
+["빌리다","billida","to borrow","책을 빌리고 싶어요.","I want to borrow a book."],
+["고치다","gochida","to fix; to repair","자전거를 고치고 있어요.","I am fixing a bicycle."],
+["만들다","mandeulda","to make","음식을 만들고 있어요.","I am making food."],
+["열다","yeolda","to open","문을 열어요.","I open the door."],
+["닫다","datda","to close","창문을 닫아요.","I close the window."],
+["켜다","kyeoda","to turn on","불을 켜요.","I turn on the light."],
+["끄다","kkeuda","to turn off","불을 끄고 있어요.","I am turning off the light."],
+["입다","ipda","to wear (clothes)","옷을 입어요.","I wear clothes."],
+["벗다","beotda","to take off (clothes)","신발을 벗어요.","I take off my shoes."],
+["찾다","chatda","to look for; to find","열쇠를 찾아요.","I look for the key."],
+["잃다","ilta","to lose","지갑을 잃어버렸어요.","I lost my wallet."],
+["웃다","utda","to laugh; to smile","크게 웃어요.","I laugh loudly."],
+["울다","ulda","to cry","아기가 울어요.","The baby cries."],
+["가르치다","gareuchida","to teach","한국어를 가르치고 있어요.","I am teaching Korean."],
+["배우다","baeuda","to learn","한국어를 배우고 있어요.","I am learning Korean."],
+["밝다","bakda","bright","방이 밝아요.","The room is bright."],
+["어둡다","eodupda","dark","길이 어둡네요.","The road is dark."],
+["조용하다","joyonghada","quiet","방이 조용하네요.","The room is quiet."],
+["시끄럽다","sikkeureopda","noisy","밖이 시끄럽네요.","It is noisy outside."],
+["깨끗하다","kkaekkeuthada","clean","방이 깨끗하네요.","The room is clean."],
+["편하다","pyeonhada","comfortable; convenient","의자가 편하네요.","The chair is comfortable."],
+["안전하다","anjeonhada","safe","이 길이 안전하네요.","This road is safe."],
+["위험하다","wiheomhada","dangerous","이 길은 위험하네요.","This road is dangerous."],
+["유명하다","yumyeonghada","famous","이 가게가 유명하네요.","This shop is famous."],
+["특별하다","teukbyeolhada","special","오늘은 특별하네요.","Today is special."],
+["친절하다","chinjeolhada","kind","직원이 친절하네요.","The staff member is kind."],
+["솔직하다","soljikhada","honest; frank","솔직하게 말해요.","I speak honestly."],
+["부지런하다","bujireonhada","diligent","학생이 부지런하네요.","The student is diligent."],
+["똑똑하다","ttokttokhada","smart","아이가 똑똑하네요.","The child is smart."],
+["강하다","ganghada","strong","바람이 강하네요.","The wind is strong."],
+["약하다","yakhada","weak","몸이 약하네요.","My body is weak."],
+["부드럽다","budeureopda","soft","천이 부드럽네요.","The fabric is soft."],
+["가볍다","gabyeopda","light (in weight)","가방이 가볍네요.","The bag is light."],
+["무겁다","mugeopda","heavy","짐이 무겁네요.","The luggage is heavy."],
+["넓다","neolbda","wide; spacious","방이 넓어요.","The room is spacious."],
+["좁다","jopda","narrow","길이 좁아요.","The road is narrow."],
+["깊다","gipda","deep","호수가 깊어요.","The lake is deep."],
+["높다","nopda","high; tall","산이 높아요.","The mountain is high."],
+["낮다","natda","low","천장이 낮아요.","The ceiling is low."],
+["길다","gilda","long","머리가 길어요.","Her hair is long."],
+["짧다","jjalbda","short","머리가 짧아요.","His hair is short."],
+["달다","dalda","sweet","사과가 달아요.","The apple is sweet."],
+["짜다","jjada","salty","국이 짜요.","The soup is salty."],
+["맵다","maepda","spicy","김치가 맵네요.","The kimchi is spicy."],
+["벌써","beolsseo","already","벌써 도착했어요.","I have already arrived."],
+["아직","ajik","still; not yet","아직 안 왔어요.","He has not come yet."],
+["곧","got","soon","곧 시작해요.","It starts soon."],
+["이미","imi","already","이미 먹었어요.","I already ate."],
+["드디어","deurieo","finally","드디어 도착했어요.","I finally arrived."],
+["갑자기","gapjagi","suddenly","갑자기 비가 왔어요.","It suddenly rained."],
+["점점","jeomjeom","gradually","점점 따뜻해져요.","It is gradually getting warmer."],
+["너무","neomu","too; very","너무 비싸요.","It is too expensive."],
+["정말","jeongmal","really","정말 맛있어요.","It is really delicious."],
+["특히","teukhi","especially","특히 여름을 좋아해요.","I especially like summer."],
+["서로","seoro","each other","서로 도와요.","We help each other."]);
+WORDS[3].push(
+["청소","cheongso","cleaning","주말에 방 청소를 했다.","I cleaned my room on the weekend."],
+["빨래","ppallae","laundry","오늘 빨래를 널었다.","I hung out the laundry today."],
+["설거지","seolgeoji","dishwashing","밥을 먹고 설거지를 했다.","I washed the dishes after eating."],
+["쓰레기","sseuregi","trash","쓰레기를 밖에 버렸다.","I threw the trash outside."],
+["세탁기","setakgi","washing machine","세탁기가 고장 났다.","The washing machine broke down."],
+["에어컨","eeokeon","air conditioner","더워서 에어컨을 켰다.","I turned on the air conditioner because it was hot."],
+["난방","nanbang","heating","겨울에는 난방비가 비싸다.","Heating costs are high in winter."],
+["전기","jeongi","electricity","전기가 갑자기 나갔다.","The electricity suddenly went out."],
+["수도","sudo","tap water; water supply","수도에서 물이 샌다.","Water is leaking from the tap."],
+["가구","gagu","furniture","새 가구를 샀다.","I bought new furniture."],
+["소파","sopa","sofa","소파에 앉아 쉬었다.","I sat on the sofa and rested."],
+["이불","ibul","blanket","이불을 덮고 잤다.","I slept under a blanket."],
+["반찬","banchan","side dish","오늘 반찬이 맛있다.","Today's side dishes are delicious."],
+["돼지고기","dwaejigogi","pork","돼지고기를 구워 먹었다.","I grilled and ate pork."],
+["소고기","sogogi","beef","소고기가 부드럽다.","The beef is tender."],
+["닭고기","dakgogi","chicken meat","닭고기로 찜을 만들었다.","I made a braised dish with chicken."],
+["새우","saeu","shrimp","새우 튀김이 바삭하다.","The fried shrimp is crispy."],
+["골목","golmok","alley","좁은 골목을 지나갔다.","I passed through a narrow alley."],
+["횡단보도","hoengdanbodo","crosswalk","횡단보도를 건넜다.","I crossed the crosswalk."],
+["신호등","sinhodeung","traffic light","신호등이 초록색으로 바뀌었다.","The traffic light turned green."],
+["주차장","juchajang","parking lot","주차장에 차가 많다.","There are many cars in the parking lot."],
+["출구","chulgu","exit","출구는 오른쪽에 있다.","The exit is on the right."],
+["입구","ipgu","entrance","입구에서 친구를 만났다.","I met a friend at the entrance."],
+["계단","gyedan","stairs","계단을 천천히 올라갔다.","I went up the stairs slowly."],
+["엘리베이터","ellibeiteo","elevator","엘리베이터를 타고 올라갔다.","I went up in the elevator."],
+["옥상","oksang","rooftop","옥상에서 도시가 보인다.","The city is visible from the rooftop."],
+["마당","madang","yard","마당에 꽃이 피었다.","Flowers bloomed in the yard."],
+["정원","jeongwon","garden","정원을 가꾸는 것이 즐겁다.","Tending the garden is enjoyable."],
+["백화점","baekhwajeom","department store","백화점에서 옷을 샀다.","I bought clothes at a department store."],
+["서점","seojeom","bookstore","서점에서 소설을 골랐다.","I chose a novel at the bookstore."],
+["약국","yakguk","pharmacy","약국에서 약을 샀다.","I bought medicine at the pharmacy."],
+["미용실","miyongsil","hair salon","미용실에서 머리를 잘랐다.","I got my hair cut at a hair salon."],
+["체육관","cheyukgwan","gym","체육관에서 운동을 했다.","I exercised at the gym."],
+["수영장","suyeongjang","swimming pool","수영장에서 수영을 배웠다.","I learned to swim at the pool."],
+["놀이터","noriteo","playground","아이들이 놀이터에서 논다.","Children play at the playground."],
+["동료","dongnyo","colleague","동료와 점심을 먹었다.","I had lunch with a colleague."],
+["상사","sangsa","boss; superior","상사에게 보고를 했다.","I reported to my boss."],
+["직원","jigwon","employee","직원이 친절하게 안내했다.","The employee guided me kindly."],
+["사장","sajang","company owner; president","사장이 회의를 열었다.","The company president held a meeting."],
+["고객","gogaek","customer","고객의 질문에 답했다.","I answered the customer's question."],
+["환자","hwanja","patient","환자가 병원에서 쉬고 있다.","The patient is resting in the hospital."],
+["운전기사","unjeongisa","driver","운전기사가 길을 잘 안다.","The driver knows the roads well."],
+["승무원","seungmuwon","crew member; flight attendant","승무원이 음료를 나눠 줬다.","The flight attendant served drinks."],
+["안내원","annaewon","guide; attendant","안내원이 지도를 보여 줬다.","The guide showed us a map."],
+["경비원","gyeongbiwon","security guard","경비원이 문을 지킨다.","The security guard watches the door."],
+["기술자","gisulja","technician","기술자가 기계를 고쳤다.","The technician fixed the machine."],
+["변호사","byeonhosa","lawyer","변호사와 상담했다.","I consulted a lawyer."],
+["판사","pansa","judge","판사가 판결을 내렸다.","The judge delivered a ruling."],
+["군인","gunin","soldier","군인이 훈련을 받는다.","The soldier receives training."],
+["공무원","gongmuwon","public official","공무원이 서류를 확인했다.","The public official checked the documents."],
+["광고","gwanggo","advertisement","광고를 보고 제품을 샀다.","I saw an advertisement and bought the product."],
+["방송","bangsong","broadcast","방송이 곧 시작된다.","The broadcast will start soon."],
+["신문","sinmun","newspaper","아침에 신문을 읽었다.","I read the newspaper in the morning."],
+["잡지","japji","magazine","잡지에서 여행 기사를 봤다.","I saw a travel article in a magazine."],
+["인터넷","inteonet","internet","인터넷으로 정보를 찾았다.","I searched for information on the internet."],
+["비밀번호","bimilbeonho","password","비밀번호를 잊어버렸다.","I forgot my password."],
+["회원","hoewon","member","회원 가입을 했다.","I signed up as a member."],
+["신청","sincheong","application","수업 신청을 마쳤다.","I finished applying for the class."],
+["등록","deungnok","registration","등록 기간이 끝났다.","The registration period has ended."],
+["취소","chwiso","cancellation","예약 취소를 했다.","I canceled the reservation."],
+["일정","iljeong","schedule","내일 일정을 확인했다.","I checked tomorrow's schedule."],
+["휴가","hyuga","vacation; leave","휴가 때 바다에 갔다.","I went to the sea during my vacation."],
+["명절","myeongjeol","traditional holiday","명절에 가족이 모였다.","The family gathered on the traditional holiday."],
+["축제","chukje","festival","축제에 사람이 많았다.","Many people were at the festival."],
+["행사","haengsa","event","학교 행사가 열렸다.","A school event was held."],
+["공연","gongyeon","performance","공연을 보고 감동했다.","I was moved by the performance."],
+["전시","jeonsi","exhibition","사진 전시를 관람했다.","I viewed a photo exhibition."],
+["대회","daehoe","competition; tournament","대회에서 상을 받았다.","I received a prize at the competition."],
+["경기","gyeonggi","match; game","축구 경기가 재미있었다.","The soccer match was fun."],
+["응원","eungwon","cheering; support","친구들의 응원에 힘이 났다.","My friends' support gave me strength."],
+["우승","useung","victory; championship","우리 팀이 우승을 했다.","Our team won the championship."],
+["점수","jeomsu","score","시험 점수가 올랐다.","My test score went up."],
+["도착하다","dochakhada","to arrive","기차가 역에 도착했다.","The train arrived at the station."],
+["출발하다","chulbalhada","to depart","버스가 곧 출발한다.","The bus will depart soon."],
+["떠나다","tteonada","to leave","내일 고향을 떠나려고 짐을 쌌다.","I packed my bags to leave my hometown tomorrow."],
+["돌아오다","doraoda","to return; come back","집으로 돌아오는 길에 비가 왔다.","It rained on my way back home."],
+["헤어지다","heeojida","to part; break up","친구와 헤어지기 전에 사진을 찍었다.","We took a photo before parting with each other."],
+["결혼하다","gyeolhonhada","to marry","언니가 다음 달에 결혼한다.","My older sister gets married next month."],
+["이사하다","isahada","to move house","새 아파트로 이사했다.","I moved to a new apartment."],
+["졸업하다","joreophada","to graduate","올해 대학을 졸업한다.","I graduate from university this year."],
+["입학하다","iphakhada","to enter a school","동생이 초등학교에 입학했다.","My younger sibling entered elementary school."],
+["취업하다","chwieophada","to get a job","졸업 후 바로 취업했다.","I got a job right after graduating."],
+["퇴직하다","toejikhada","to retire","아버지가 작년에 퇴직하셨다.","My father retired last year."],
+["씻다","ssitda","to wash","밥 먹기 전에 손을 씻었다.","I washed my hands before eating."],
+["굽다","gupda","to grill; bake","생선을 굽는 냄새가 좋다.","The smell of grilling fish is nice."],
+["삶다","samda","to boil","계란을 삶았다.","I boiled eggs."],
+["자르다","jareuda","to cut","종이를 자르는 가위가 필요하다.","I need scissors for cutting paper."],
+["섞다","seokda","to mix","재료를 잘 섞었다.","I mixed the ingredients well."],
+["더럽다","deoreopda","dirty","신발이 더럽다.","The shoes are dirty."],
+["편리하다","pyeollihada","convenient","지하철이 편리하다.","The subway is convenient."],
+["냉방","naengbang","air conditioning","냉방이 시원해요.","The air conditioning is cool."],
+["복도","bokdo","hallway","복도가 길어요.","The hallway is long."],
+["지붕","jibung","roof","지붕이 빨개요.","The roof is red."],
+["주유소","juyuso","gas station","주유소에 들렀어요.","I stopped at a gas station."],
+["세탁소","setakso","laundry/dry cleaner","세탁소에 옷을 맡겼어요.","I left clothes at the laundry."],
+["문구점","mungujeom","stationery store","문구점에 연필이 많아요.","The stationery store has many pencils."],
+["꽃집","kkotjip","flower shop","꽃집에서 장미를 샀어요.","I bought roses at the flower shop."],
+["빵집","ppangjip","bakery","빵집 냄새가 좋아요.","The bakery smells good."],
+["정육점","jeongyukjeom","butcher shop","정육점에서 고기를 샀어요.","I bought meat at the butcher shop."],
+["어시장","eosijang","fish market","어시장이 붐벼요.","The fish market is crowded."],
+["야시장","yasijang","night market","야시장에서 간식을 먹었어요.","I ate snacks at the night market."],
+["전시회","jeonsihoe","exhibition","전시회에 갔어요.","I went to an exhibition."],
+["선수권","seonsugwon","championship","선수권 대회가 열려요.","The championship is held."],
+["취미생활","chwimisaenghwal","hobby life","취미생활이 즐거워요.","My hobby life is fun."],
+["동호회","donghohoe","club (hobby group)","동호회에 가입했어요.","I joined a club."],
+["봉사활동","bongsahwaldong","volunteer activity","봉사활동을 해요.","I do volunteer work."],
+["기부금","gibugeum","donation money","기부금을 냈어요.","I made a donation."],
+["장학금","janghakgeum","scholarship","장학금을 받았어요.","I received a scholarship."],
+["입학","iphak","school admission","입학을 축하해요.","Congratulations on admission."],
+["전공","jeongong","major (study)","전공이 뭐예요?","What is your major?"],
+["강의","gangui","lecture","강의를 들어요.","I listen to a lecture."],
+["교수","gyosu","professor","교수님이 친절해요.","The professor is kind."],
+["학기","hakgi","semester","새 학기가 시작해요.","A new semester starts."],
+["동아리","dongari","school club","동아리 활동을 해요.","I do club activities."],
+["기숙사","gisuksa","dormitory","기숙사에 살아요.","I live in a dormitory."],
+["하숙","hasuk","boarding house","하숙집이 가까워요.","The boarding house is near."],
+["이사","isa","moving (house)","다음 주에 이사해요.","I move next week."],
+["계약서","gyeyakseo","contract document","계약서를 썼어요.","I signed the contract."],
+["월세","wolse","monthly rent","월세가 비싸요.","Monthly rent is expensive."],
+["전세","jeonse","jeonse deposit lease","전세로 살아요.","I live on a jeonse lease."],
+["관리비","gwallibi","maintenance fee","관리비를 냈어요.","I paid the maintenance fee."],
+["공과금","gonggwageum","utility bills","공과금이 올랐어요.","Utility bills rose."],
+["생활비","saenghwalbi","living expenses","생활비가 많이 들어요.","Living expenses cost a lot."],
+["우체통","uchettong","mailbox","우체통에 편지를 넣어요.","I put a letter in the mailbox."],
+["소포","sopo","parcel","소포가 도착했어요.","The parcel arrived."],
+["택배","taekbae","delivery service","택배가 왔어요.","The delivery came."],
+["주문서","jumunseo","order form","주문서를 작성해요.","I fill out the order form."],
+["계산서","gyesanseo","bill/invoice","계산서를 받았어요.","I received the bill."],
+["할인율","harinyul","discount rate","할인율이 높아요.","The discount rate is high."],
+["품질","pumjil","quality","품질이 좋아요.","The quality is good."],
+["디자인","dijain","design","디자인이 예뻐요.","The design is pretty."],
+["유행","yuhaeng","trend/fashion","유행이 바뀌어요.","Trends change."],
+["뉴스","nyuseu","news","뉴스를 봐요.","I watch the news."],
+["기사","gisa","article","기사를 읽어요.","I read an article."],
+["만화","manhwa","comics","만화를 봐요.","I read comics."],
+["소설","soseol","novel","소설이 재미있어요.","The novel is interesting."],
+["시","si","poem/poetry","시를 읽어요.","I read a poem."],
+["연극","yeongeuk","play/theater","연극을 봤어요.","I watched a play."],
+["무대","mudae","stage","무대가 커요.","The stage is big."],
+["관객","gwangaek","audience","관객이 많아요.","There is a large audience."]);
+WORDS[4].push(
+["능력","neungnyeok","ability","그는 능력이 뛰어나다.","His ability is outstanding."],
+["실력","sillyeok","skill","한국어 실력이 늘었다.","My Korean skill has improved."],
+["재능","jaeneung","talent","그녀는 음악에 재능이 있다.","She has a talent for music."],
+["지혜","jihye","wisdom","지혜롭게 문제를 풀었다.","I solved the problem wisely."],
+["지식","jisik","knowledge","책을 읽으며 지식을 쌓았다.","I built knowledge by reading books."],
+["상식","sangsik","common sense","상식에 맞게 행동해야 한다.","We should act according to common sense."],
+["성격","seonggyeok","personality","성격이 밝은 사람이다.","He has a bright personality."],
+["개성","gaeseong","individuality","개성이 강한 옷을 입었다.","I wore clothes with strong individuality."],
+["취향","chwihyang","taste; preference","음악 취향이 비슷하다.","Our music tastes are similar."],
+["관심","gwansim","interest","환경 문제에 관심이 많다.","I have much interest in environmental issues."],
+["흥미","heungmi","interest; fun","역사에 흥미를 느꼈다.","I became interested in history."],
+["호기심","hogisim","curiosity","호기심이 많은 아이이다.","The child is very curious."],
+["열정","yeoljeong","passion","열정을 가지고 일한다.","I work with passion."],
+["의지","uiji","will; willpower","의지가 강해서 포기하지 않는다.","His will is strong, so he does not give up."],
+["인내","innae","patience","인내가 필요한 일이다.","This task requires patience."],
+["겸손","gyeomson","humility","겸손한 태도가 중요하다.","A humble attitude is important."],
+["정직","jeongjik","honesty","정직이 가장 중요하다.","Honesty is most important."],
+["성실","seongsil","sincerity; diligence","성실하게 일하는 직원이다.","He is a diligent employee."],
+["배려","baeryeo","consideration","남을 배려하는 마음이 필요하다.","We need consideration for others."],
+["양보","yangbo","concession; yielding","서로 양보하면 싸움이 줄어든다.","If we yield to each other, fights decrease."],
+["타협","tahyeop","compromise","타협점을 찾았다.","We found a compromise."],
+["화해","hwahae","reconciliation","친구와 화해를 했다.","I reconciled with my friend."],
+["용서","yongseo","forgiveness","용서를 구했다.","I asked for forgiveness."],
+["후회","huhoe","regret","후회 없는 선택을 하고 싶다.","I want to make a choice without regret."],
+["반성","banseong","reflection; remorse","실수를 반성했다.","I reflected on my mistake."],
+["외로움","oeroum","loneliness","외로움을 느낄 때가 있다.","There are times when I feel loneliness."],
+["그리움","geurium","longing","고향에 대한 그리움이 크다.","My longing for my hometown is great."],
+["긴장","ginjang","tension; nervousness","시험 전에 긴장했다.","I was nervous before the exam."],
+["불안","buran","anxiety","미래에 대한 불안이 있다.","I have anxiety about the future."],
+["위로","wiro","comfort; consolation","친구의 위로에 힘이 났다.","My friend's comfort gave me strength."],
+["격려","gyeongnyeo","encouragement","선생님의 격려를 받았다.","I received encouragement from my teacher."],
+["비판","bipan","criticism","비판을 받아들였다.","I accepted the criticism."],
+["항의","hangui","protest","주민들이 항의를 했다.","Residents protested."],
+["요구","yogu","demand","요구 사항이 많다.","There are many demands."],
+["요청","yocheong","request","도움을 요청했다.","I requested help."],
+["거절","geojeol","refusal","제안을 거절했다.","I refused the proposal."],
+["업무","eommu","work duties","업무가 많아 바쁘다.","I am busy with much work."],
+["과제","gwaje","task; assignment","과제를 제출했다.","I submitted the assignment."],
+["마감","magam","deadline","마감이 내일이다.","The deadline is tomorrow."],
+["성과","seonggwa","achievement; result","좋은 성과를 냈다.","We produced good results."],
+["실적","siljeok","performance record","올해 실적이 늘었다.","This year's performance increased."],
+["승진","seungjin","promotion","승진 소식을 들었다.","I heard news of a promotion."],
+["채용","chaeyong","recruitment; hiring","채용 공고가 나왔다.","A hiring announcement came out."],
+["면접","myeonjeop","interview","면접 준비를 했다.","I prepared for the interview."],
+["이력서","iryeokseo","resume","이력서를 보냈다.","I sent my resume."],
+["자격","jagyeok","qualification","자격 시험에 합격했다.","I passed the qualification exam."],
+["경력","gyeongnyeok","career experience","경력이 많은 사람이다.","He has much career experience."],
+["연봉","yeonbong","annual salary","연봉 협상을 했다.","I negotiated my annual salary."],
+["휴직","hyujik","leave of absence","휴직을 신청했다.","I applied for a leave of absence."],
+["출장","chuljang","business trip","출장으로 부산에 갔다.","I went to Busan on a business trip."],
+["야근","yageun","overtime work at night","어제 야근을 했다.","I worked overtime last night."],
+["출근","chulgeun","going to work","출근 시간이 여덟 시이다.","My time to go to work is eight o'clock."],
+["퇴근","toegeun","leaving work","퇴근 후 운동을 한다.","I exercise after leaving work."],
+["지각","jigak","being late","지각을 하지 않으려고 일찍 출발했다.","I left early so as not to be late."],
+["서류","seoryu","documents","서류를 제출했다.","I submitted the documents."],
+["문서","munseo","document","문서를 저장했다.","I saved the document."],
+["검토","geomto","review","계획을 검토했다.","I reviewed the plan."],
+["점검","jeomgeom","inspection; check","기계를 점검했다.","I inspected the machine."],
+["관리","gwalli","management","시간 관리가 중요하다.","Time management is important."],
+["운영","unyeong","operation; management","가게 운영이 어렵다.","Running a shop is difficult."],
+["기획","gihoek","planning","행사 기획을 맡았다.","I took charge of event planning."],
+["홍보","hongbo","publicity; promotion","제품 홍보를 했다.","I promoted the product."],
+["판매","panmae","sales","판매량이 늘었다.","Sales volume increased."],
+["구매","gumae","purchase","온라인 구매가 편리하다.","Online purchasing is convenient."],
+["거래","georae","transaction; deal","거래를 마쳤다.","We completed the transaction."],
+["매출","maechul","sales revenue","매출이 줄었다.","Sales revenue decreased."],
+["이익","iik","profit; benefit","이익이 남았다.","A profit remained."],
+["손실","sonsil","loss","손실이 컸다.","The loss was large."],
+["비용","biyong","cost; expense","비용을 줄여야 한다.","We must reduce costs."],
+["자금","jageum","funds","자금이 부족하다.","Funds are insufficient."],
+["대출","daechul","loan","대출을 받았다.","I received a loan."],
+["이자","ija","interest on money","이자율이 올랐다.","The interest rate rose."],
+["저축","jeochuk","savings","저축 습관이 중요하다.","A savings habit is important."],
+["보험","boheom","insurance","보험에 가입했다.","I signed up for insurance."],
+["세금","segeum","tax","세금을 냈다.","I paid taxes."],
+["세대","sedae","generation","세대 차이가 있다.","There is a generation gap."],
+["청년","cheongnyeon","youth; young adult","청년 지원 정책이 필요하다.","Support policies for young adults are needed."],
+["노인","noin","elderly person","노인을 공경해야 한다.","We should respect elderly people."],
+["청소년","cheongsonyeon","adolescent; youth","청소년 보호가 중요하다.","Protecting adolescents is important."],
+["아동","adong","child","아동 도서관이 있다.","There is a children's library."],
+["장애인","jangaein","person with a disability","장애인을 위한 시설이 늘었다.","Facilities for people with disabilities have increased."],
+["외국인","oegugin","foreigner","외국인 관광객이 많다.","There are many foreign tourists."],
+["이민","imin","immigration; emigration","이민 생활에 적응했다.","I adapted to immigrant life."],
+["지역","jiyeok","region; area","지역 축제가 열렸다.","A regional festival was held."],
+["농촌","nongchon","rural area","농촌 인구가 줄고 있다.","The rural population is decreasing."],
+["개발","gaebal","development","새 기술 개발에 힘쓴다.","We work hard on new technology development."],
+["건설","geonseol","construction","다리 건설이 시작됐다.","Bridge construction has begun."],
+["주택","jutaek","housing; house","주택 가격이 올랐다.","Housing prices rose."],
+["임대","imdae","lease; rental","임대 계약을 했다.","I signed a lease contract."],
+["오염","oyeom","pollution","공기 오염이 심각하다.","Air pollution is serious."],
+["재활용","jaehwaryong","recycling","재활용을 생활화하자.","Let us make recycling part of daily life."],
+["에너지","eneoji","energy","에너지 절약이 필요하다.","Energy conservation is necessary."],
+["자원","jawon","resources","자원을 아껴 써야 한다.","We should use resources sparingly."],
+["절약","jeoryak","saving; conservation","물 절약을 실천한다.","I practice water conservation."],
+["낭비","nangbi","waste","시간 낭비를 줄이자.","Let us reduce wasting time."],
+["늘리다","neullida","to increase","수입을 늘리려고 노력한다.","I try to increase my income."],
+["줄이다","julida","to reduce","지출을 줄이는 방법을 찾았다.","I found a way to reduce my spending."],
+["유지하다","yujihada","to maintain","건강을 유지해야 한다.","We must maintain our health."],
+["개선하다","gaeseonhada","to improve","서비스를 개선했다.","We improved the service."],
+["도입하다","doiphada","to introduce; adopt","새 제도를 도입했다.","We introduced a new system."],
+["폐지하다","pyejihada","to abolish","낡은 규칙을 폐지했다.","We abolished the old rule."],
+["실시하다","silsihada","to carry out","조사를 실시했다.","We carried out a survey."],
+["적용하다","jeogyonghada","to apply","새 방법을 적용했다.","We applied a new method."],
+["활용하다","hwaryonghada","to utilize","시간을 잘 활용한다.","I make good use of time."],
+["의존하다","uijonhada","to depend on","남에게 의존하지 않는다.","I do not depend on others."],
+["기여하다","giyeohada","to contribute","사회에 기여하고 싶다.","I want to contribute to society."],
+["방지하다","bangjihada","to prevent","사고를 방지해야 한다.","We must prevent accidents."],
+["극복하다","geukbokhada","to overcome","어려움을 극복했다.","I overcame the difficulty."],
+["달성하다","dalseonghada","to achieve","목표를 달성했다.","I achieved my goal."],
+["도전하다","dojeonhada","to take on a challenge","새 일에 도전한다.","I take on a new challenge."],
+["시도하다","sidohada","to attempt","새 방법을 시도했다.","I attempted a new method."],
+["포기하다","pogihada","to give up","쉽게 포기하지 않는다.","I do not give up easily."],
+["지속하다","jisokhada","to continue; sustain","노력을 지속해야 한다.","We must continue our efforts."],
+["중단하다","jungdanhada","to suspend; stop","공사를 중단했다.","Construction was suspended."],
+["참여하다","chamyeohada","to participate","회의에 참여했다.","I participated in the meeting."],
+["구체적","guchejeok","concrete; specific","구체적인 계획이 필요하다.","A concrete plan is needed."],
+["추상적","chusangjeok","abstract","추상적인 설명은 어렵다.","Abstract explanations are difficult."],
+["객관적","gaekgwanjeok","objective","객관적인 판단이 중요하다.","Objective judgment is important."],
+["주관적","jugwanjeok","subjective","주관적인 의견이다.","It is a subjective opinion."],
+["합리적","hapnijeok","rational; reasonable","합리적인 가격이다.","It is a reasonable price."],
+["효율적","hyoyuljeok","efficient","효율적인 방법이 있다.","There is an efficient method."],
+["적극적","jeokgeukjeok","active; proactive","적극적인 태도가 좋다.","A proactive attitude is good."],
+["소극적","sogeukjeok","passive","소극적인 태도를 바꿨다.","I changed my passive attitude."],
+["긍정적","geungjeongjeok","positive","긍정적인 생각을 한다.","I think positively."],
+["부정적","bujeongjeok","negative","부정적인 반응이 있었다.","There was a negative reaction."],
+["현실적","hyeonsiljeok","realistic","현실적인 목표를 세웠다.","I set a realistic goal."],
+["이상적","isangjeok","ideal","이상적인 환경을 꿈꾼다.","I dream of an ideal environment."],
+["전문적","jeonmunjeok","professional; specialized","전문적인 지식이 필요하다.","Specialized knowledge is needed."],
+["체계적","chegyejeok","systematic","체계적인 공부가 효과적이다.","Systematic study is effective."],
+["급격하다","geupgyeokhada","drastic; rapid","변화가 급격하다.","The change is drastic."],
+["심각하다","simgakhada","serious; severe","문제가 심각하다.","The problem is serious."],
+["필수적","pilsujeok","essential","필수적인 준비물이다.","It is an essential item to prepare."],
+["상대적","sangdaejeok","relative","행복은 상대적이다.","Happiness is relative."],
+["보편적","bopyeonjeok","universal; general","보편적인 가치이다.","It is a universal value."],
+["명확하다","myeonghwakhada","clear","설명이 명확하다.","The explanation is clear."],
+["동기","donggi","motivation","동기가 중요해요.","Motivation is important."],
+["성취","seongchwi","achievement","성취감이 커요.","The sense of achievement is great."],
+["자신감","jasingam","confidence","자신감이 생겼어요.","I gained confidence."]);
+WORDS[5].push(
+["추상","chusang","abstraction","추상 미술은 형태를 단순하게 보여 줍니다.","Abstract art shows forms in a simple way."],
+["구체","guche","concreteness; a concrete form","구체적인 예를 들면 이해하기 쉽습니다.","A concrete example makes it easy to understand."],
+["본질","bonjil","essence","문제의 본질을 먼저 파악해야 합니다.","We must first grasp the essence of the problem."],
+["속성","sokseong","attribute; property","이 물질의 속성을 실험으로 확인했습니다.","We confirmed this material's properties through an experiment."],
+["특성","teukseong","characteristic","이 지역의 특성을 살린 축제가 열립니다.","A festival highlighting this region's characteristics is held."],
+["유형","yuhyeong","type; category","질문의 유형별로 답을 정리했습니다.","I organized the answers by question type."],
+["분류","bullyu","classification","책을 주제별로 분류해 두었습니다.","I classified the books by topic."],
+["체계","chegye","system","새로운 교육 체계를 도입했습니다.","A new education system was introduced."],
+["질서","jilseo","order","공공장소에서는 질서를 지켜야 합니다.","We must keep order in public places."],
+["혼란","hollan","confusion; chaos","갑작스러운 발표로 혼란이 생겼습니다.","The sudden announcement caused confusion."],
+["균형","gyunhyeong","balance","일과 휴식의 균형이 중요합니다.","Balance between work and rest is important."],
+["조화","johwa","harmony","두 색의 조화가 아름답습니다.","The harmony of the two colors is beautiful."],
+["대조","daejo","contrast","밝음과 어둠의 대조가 강합니다.","The contrast between light and darkness is strong."],
+["유사","yusa","similarity","두 작품 사이에 유사가 많습니다.","There are many similarities between the two works."],
+["차별화","chabyeolhwa","differentiation","제품의 차별화가 경쟁력을 높입니다.","Product differentiation raises competitiveness."],
+["통합","tonghap","integration; unification","두 부서의 통합이 결정됐습니다.","The integration of the two departments was decided."],
+["분리","bulli","separation","쓰레기는 종류별로 분리해야 합니다.","Trash must be separated by type."],
+["연결","yeongyeol","connection","두 도시를 잇는 연결 도로가 생겼습니다.","A connecting road linking the two cities was built."],
+["상호","sangho","mutual","상호 존중이 협력의 바탕입니다.","Mutual respect is the basis of cooperation."],
+["의존","uijon","dependence; reliance","수입에 대한 의존을 줄여야 합니다.","We must reduce dependence on imports."],
+["독립","dongnip","independence","그는 부모에게서 독립해 혼자 삽니다.","He became independent from his parents and lives alone."],
+["자율","jayul","autonomy","학교에 더 많은 자율을 주었습니다.","More autonomy was given to schools."],
+["통제","tongje","control","정부가 가격 통제를 검토하고 있습니다.","The government is reviewing price controls."],
+["조직","jojik","organization","새로운 조직이 지난달에 출범했습니다.","A new organization was launched last month."],
+["구성","guseong","composition; structure","팀의 구성을 다시 정했습니다.","We decided the team's composition again."],
+["규모","gyumo","scale; size","행사의 규모가 작년보다 커졌습니다.","The scale of the event grew compared to last year."],
+["밀도","mildo","density","이 도시의 인구 밀도는 매우 높습니다.","This city's population density is very high."],
+["강도","gangdo","intensity; strength","운동의 강도를 조금씩 높였습니다.","I raised the intensity of the exercise little by little."],
+["속도","sokdo","speed","이 구간에서는 속도를 줄여야 합니다.","You must reduce speed in this section."],
+["빈도","bindo","frequency","이 단어는 사용 빈도가 높습니다.","This word has a high frequency of use."],
+["주기","jugi","cycle; period","이 현상은 일정한 주기로 반복됩니다.","This phenomenon repeats in a regular cycle."],
+["단계","dangye","stage; step","계획은 세 단계로 진행됩니다.","The plan proceeds in three stages."],
+["절차","jeolcha","procedure","신청 절차를 안내해 드리겠습니다.","I will guide you through the application procedure."],
+["방식","bangsik","method; way","새로운 방식의 수업이 시작됐습니다.","A new method of teaching has begun."],
+["수단","sudan","means","대화는 갈등을 푸는 좋은 수단입니다.","Dialogue is a good means of resolving conflict."],
+["도구","dogu","tool","이 도구는 목공 작업에 쓰입니다.","This tool is used for woodworking."],
+["매체","maeche","medium; media","신문은 전통적인 매체입니다.","Newspapers are a traditional medium."],
+["경로","gyeongno","route; path","가장 빠른 경로를 찾았습니다.","I found the fastest route."],
+["방향","banghyang","direction","바람의 방향이 바뀌었습니다.","The direction of the wind changed."],
+["위치","wichi","location; position","호텔의 위치가 역에서 가깝습니다.","The hotel's location is close to the station."],
+["분포","bunpo","distribution","연령별 분포를 그래프로 나타냈습니다.","I showed the distribution by age in a graph."],
+["집중","jipjung","concentration; focus","공부할 때는 집중이 필요합니다.","Concentration is needed when studying."],
+["확산","hwaksan","spread; diffusion","소문이 빠르게 확산됐습니다.","The rumor spread quickly."],
+["축적","chukjeok","accumulation","경험의 축적이 실력을 만듭니다.","Accumulation of experience builds skill."],
+["소모","somo","consumption; exhaustion","이 작업은 체력 소모가 큽니다.","This work causes great physical exhaustion."],
+["고갈","gogal","depletion; exhaustion","자원의 고갈이 우려됩니다.","Depletion of resources is a concern."],
+["악화","akhwa","worsening; deterioration","날씨가 악화되어 경기가 취소됐습니다.","The weather worsened and the game was canceled."],
+["개선","gaeseon","improvement","근무 환경의 개선이 필요합니다.","Improvement of the working environment is needed."],
+["유지","yuji","maintenance","건강 유지를 위해 운동합니다.","I exercise to maintain my health."],
+["보존","bojon","preservation","문화재 보존에 많은 돈이 듭니다.","Preserving cultural assets costs a lot of money."],
+["파괴","pagoe","destruction","전쟁은 도시를 파괴했습니다.","The war destroyed the city."],
+["해체","haeche","dismantling; dissolution","낡은 건물의 해체가 진행 중입니다.","Dismantling of the old building is under way."],
+["재구성","jaeguseong","reconstruction; reorganization","조직을 재구성하기로 했습니다.","We decided to reorganize the organization."],
+["변형","byeonhyeong","transformation; modification","원형의 변형이 눈에 띕니다.","The modification of the original form stands out."],
+["적응","jeogeung","adaptation","새 환경에 적응하는 데 시간이 걸렸습니다.","It took time to adapt to the new environment."],
+["진화","jinhwa","evolution","생물의 진화를 공부하고 있습니다.","I am studying the evolution of living things."],
+["퇴화","toehwa","degeneration","쓰지 않는 기능은 퇴화합니다.","Unused functions degenerate."],
+["성장","seongjang","growth","아이의 성장이 빠릅니다.","The child's growth is fast."],
+["성숙","seongsuk","maturity","그는 성숙한 태도를 보였습니다.","He showed a mature attitude."],
+["노화","nohwa","aging","노화를 늦추는 방법이 연구되고 있습니다.","Ways to slow aging are being researched."],
+["출생","chulsaeng","birth","아기의 출생을 축하했습니다.","We celebrated the baby's birth."],
+["사망","samang","death","사고로 두 명이 사망했습니다.","Two people died in the accident."],
+["생존","saengjon","survival","생존을 위해 물을 아껴야 했습니다.","We had to save water for survival."],
+["멸종","myeoljong","extinction","이 동물은 멸종 위기에 처해 있습니다.","This animal is in danger of extinction."],
+["생태","saengtae","ecology","숲의 생태를 보호해야 합니다.","We must protect the forest's ecology."],
+["서식지","seosikji","habitat","습지는 새들의 서식지입니다.","Wetlands are a habitat for birds."],
+["종","jong","species","새로운 종이 발견됐습니다.","A new species was discovered."],
+["개체","gaeche","individual organism","개체 수가 점점 줄고 있습니다.","The number of individuals is gradually decreasing."],
+["집단","jipdan","group; collective","집단의 힘이 개인보다 큽니다.","The power of a group is greater than an individual's."],
+["군집","gunjip","colony; cluster","개미의 군집 생활을 관찰했습니다.","I observed the colony life of ants."],
+["물질","muljil","matter; substance","이 물질은 물에 잘 녹습니다.","This substance dissolves well in water."],
+["입자","ipja","particle","미세한 입자가 공기 중에 떠다닙니다.","Fine particles float in the air."],
+["파동","padong","wave","소리는 파동의 형태로 전달됩니다.","Sound is transmitted in the form of waves."],
+["진동","jindong","vibration","기계의 진동이 심합니다.","The machine's vibration is severe."],
+["압력","amnyeok","pressure","수심이 깊을수록 압력이 커집니다.","The deeper the water, the greater the pressure."],
+["습도","seupdo","humidity","장마철에는 습도가 높습니다.","Humidity is high during the rainy season."],
+["전류","jeollyu","electric current","전류가 전선을 따라 흐릅니다.","Electric current flows along the wire."],
+["전압","jeonap","voltage","전압을 확인한 뒤 기기를 켰습니다.","I turned on the device after checking the voltage."],
+["저항","jeohang","resistance","이 금속은 전기 저항이 작습니다.","This metal has low electrical resistance."],
+["마찰","machal","friction","마찰 때문에 열이 발생합니다.","Heat is generated because of friction."],
+["중력","jungnyeok","gravity","달의 중력은 지구보다 약합니다.","The moon's gravity is weaker than Earth's."],
+["궤도","gwedo","orbit","위성이 궤도에 올랐습니다.","The satellite entered orbit."],
+["회전","hoejeon","rotation","지구의 회전으로 낮과 밤이 생깁니다.","Day and night occur because of Earth's rotation."],
+["이동","idong","movement; relocation","인구의 이동이 도시로 몰렸습니다.","Population movement concentrated into cities."],
+["정지","jeongji","stop; standstill","차가 갑자기 정지했습니다.","The car stopped suddenly."],
+["가속","gasok","acceleration","차의 가속이 부드럽습니다.","The car's acceleration is smooth."],
+["감속","gamsok","deceleration","커브 앞에서 감속해야 합니다.","You must decelerate before a curve."],
+["충돌","chungdol","collision; clash","두 차의 충돌로 길이 막혔습니다.","The road was blocked by a collision of two cars."],
+["폭발","pokbal","explosion","공장에서 폭발 사고가 났습니다.","An explosion accident occurred at the factory."],
+["연소","yeonso","combustion","연소 과정에서 연기가 나옵니다.","Smoke comes out during combustion."],
+["용해","yonghae","dissolution; melting","소금의 용해 속도를 측정했습니다.","I measured the dissolution speed of salt."],
+["증발","jeungbal","evaporation","물이 증발해 수증기가 됩니다.","Water evaporates and becomes vapor."],
+["응결","eunggyeol","condensation","창문에 응결이 생겼습니다.","Condensation formed on the window."],
+["산화","sanhwa","oxidation","철의 산화로 녹이 생깁니다.","Rust forms through oxidation of iron."],
+["환원","hwanwon","reduction (chemistry)","환원 반응을 실험으로 확인했습니다.","We confirmed the reduction reaction through an experiment."],
+["반응","baneung","reaction; response","관객의 반응이 뜨거웠습니다.","The audience's response was enthusiastic."],
+["촉매","chokmae","catalyst","촉매가 반응을 빠르게 합니다.","A catalyst speeds up a reaction."],
+["합성","hapseong","synthesis","새로운 물질의 합성에 성공했습니다.","We succeeded in synthesizing a new substance."],
+["분해","bunhae","decomposition; breakdown","음식물 쓰레기는 자연에서 분해됩니다.","Food waste decomposes in nature."],
+["혼합","honhap","mixture; mixing","두 색의 혼합으로 새 색이 나왔습니다.","A new color came from mixing the two colors."],
+["용액","yongaek","solution (liquid)","용액의 색이 변했습니다.","The color of the solution changed."],
+["농도","nongdo","concentration (density)","소금물의 농도를 재었습니다.","I measured the concentration of the salt water."],
+["산성","sanseong","acidity; acidic","이 비는 산성이 강합니다.","This rain is strongly acidic."],
+["알칼리","alkalli","alkali","알칼리 용액은 미끈거립니다.","Alkali solutions feel slippery."],
+["유전자","yujeonja","gene","유전자 검사를 받았습니다.","I received a genetic test."],
+["세포","sepo","cell","세포는 생명의 기본 단위입니다.","The cell is the basic unit of life."],
+["기관","gigwan","organ; institution","심장은 중요한 기관입니다.","The heart is an important organ."],
+["신경","singyeong","nerve","신경이 손상되어 감각이 둔합니다.","A nerve was damaged, so sensation is dull."],
+["혈액","hyeoraek","blood","혈액 검사를 했습니다.","I had a blood test."],
+["호흡","hoheup","breathing; respiration","깊은 호흡이 마음을 안정시킵니다.","Deep breathing calms the mind."],
+["소화","sohwa","digestion","소화가 잘되는 음식을 먹었습니다.","I ate food that digests well."],
+["면역","myeonyeok","immunity","면역력을 높이는 음식이 있습니다.","There are foods that raise immunity."],
+["감염","gamyeom","infection","감염을 막기 위해 손을 씻습니다.","I wash my hands to prevent infection."],
+["염증","yeomjeung","inflammation","목에 염증이 생겼습니다.","Inflammation developed in my throat."],
+["통증","tongjeung","pain","허리 통증이 심해졌습니다.","My back pain got worse."],
+["증상","jeungsang","symptom","감기의 증상이 나타났습니다.","Symptoms of a cold appeared."],
+["진단","jindan","diagnosis","정확한 진단이 치료의 시작입니다.","An accurate diagnosis is the start of treatment."],
+["처방","cheobang","prescription","의사의 처방대로 약을 먹었습니다.","I took the medicine as prescribed by the doctor."],
+["수술","susul","surgery; operation","수술은 성공적으로 끝났습니다.","The surgery ended successfully."],
+["재활","jaehwal","rehabilitation","재활 훈련을 매일 합니다.","I do rehabilitation training every day."],
+["검진","geomjin","medical screening","건강 검진을 받았습니다.","I received a health screening."],
+["백신","baeksin","vaccine","백신을 맞고 열이 조금 났습니다.","I had a slight fever after getting the vaccine."],
+["항체","hangche","antibody","몸속에 항체가 생겼습니다.","Antibodies formed in my body."],
+["바이러스","baireoseu","virus","바이러스가 빠르게 퍼졌습니다.","The virus spread quickly."],
+["세균","segyun","bacteria; germs","세균을 없애려면 끓여야 합니다.","You must boil it to kill bacteria."],
+["단백질","danbaekjil","protein","단백질이 풍부한 식사를 했습니다.","I had a meal rich in protein."],
+["비타민","bitamin","vitamin","과일에는 비타민이 많습니다.","Fruit contains a lot of vitamins."],
+["칼로리","kallori","calorie","이 음식은 칼로리가 낮습니다.","This food is low in calories."],
+["맥박","maekbak","pulse","맥박이 빠르게 뛰었습니다.","My pulse beat fast."],
+["체온","cheon","body temperature","체온이 정상으로 돌아왔습니다.","My body temperature returned to normal."],
+["공존","gongjon","coexistence","공존이 필요해요.","Coexistence is necessary."],
+["상생","sangsaeng","mutual prosperity","상생을 추구해요.","We pursue mutual prosperity."],
+["순환","sunhwan","circulation/cycle","물의 순환을 배워요.","We learn the water cycle."],
+["소멸","somyeol","extinction/disappearance","종이 소멸 위기예요.","The species is in danger of extinction."],
+["재생","jaesaeng","regeneration/playback","영상을 재생해요.","I play the video."],
+["전파","jeonpa","spread/radio wave","소문이 전파돼요.","Rumors spread."],
+["침투","chimtu","infiltration/penetration","물이 침투해요.","Water penetrates."],
+["응집","eungjip","cohesion","응집력이 강해요.","Cohesion is strong."]);
+WORDS[6].push(
+["학술","haksul","academic; scholarly","학술 대회에서 논문을 발표했습니다.","I presented a paper at an academic conference."],
+["학문","hangmun","scholarship; field of study","그는 평생 학문에 힘썼습니다.","He devoted his life to scholarship."],
+["이론","iron","theory","이론과 실제는 다를 수 있습니다.","Theory and practice can differ."],
+["실증","siljeung","empirical verification","실증 자료가 주장을 뒷받침합니다.","Empirical data supports the claim."],
+["방법론","bangbeomnon","methodology","연구의 방법론을 설명했습니다.","I explained the research methodology."],
+["패러다임","paereodaim","paradigm","새로운 패러다임이 등장했습니다.","A new paradigm has emerged."],
+["명제","myeongje","proposition","이 명제가 참인지 증명하세요.","Prove whether this proposition is true."],
+["추론","churon","inference; reasoning","추론을 통해 범인을 찾았습니다.","We found the culprit through inference."],
+["연역","yeonyeok","deduction","연역은 일반 원리에서 출발합니다.","Deduction starts from a general principle."],
+["귀납","gwinap","induction","귀납은 사례에서 규칙을 찾습니다.","Induction finds rules from cases."],
+["오류","oryu","error; fallacy","계산에 오류가 있었습니다.","There was an error in the calculation."],
+["모순","mosun","contradiction","그의 말에는 모순이 많습니다.","His words contain many contradictions."],
+["역설","yeokseol","paradox","이것은 유명한 역설입니다.","This is a famous paradox."],
+["딜레마","dillema","dilemma","그는 딜레마에 빠졌습니다.","He fell into a dilemma."],
+["쟁점","jaengjeom","issue; point of contention","핵심 쟁점은 비용 문제입니다.","The key issue is the cost problem."],
+["논쟁","nonjaeng","controversy; debate","이 정책은 큰 논쟁을 일으켰습니다.","This policy caused a big controversy."],
+["절충","jeolchung","compromise; middle ground","절충안을 마련했습니다.","We prepared a compromise proposal."],
+["극단","geukdan","extreme","극단적인 주장은 피해야 합니다.","Extreme claims should be avoided."],
+["중립","jungnip","neutrality","언론은 중립을 지켜야 합니다.","The press must maintain neutrality."],
+["편향","pyeonhyang","bias","조사 결과에 편향이 있었습니다.","There was bias in the survey results."],
+["왜곡","waegok","distortion","사실의 왜곡은 용납할 수 없습니다.","Distortion of facts cannot be tolerated."],
+["조작","jojak","manipulation; fabrication","여론 조작 의혹이 제기됐습니다.","Suspicions of opinion manipulation were raised."],
+["선전","seonjeon","propaganda","선전 방송이 중단됐습니다.","Propaganda broadcasts were stopped."],
+["검열","geomyeol","censorship","검열 제도가 폐지됐습니다.","The censorship system was abolished."],
+["표현","pyohyeon","expression","표현의 자유는 소중합니다.","Freedom of expression is precious."],
+["침묵","chimmuk","silence","그는 질문에 침묵으로 답했습니다.","He answered the question with silence."],
+["시위","siwi","demonstration","시위 행렬이 거리를 메웠습니다.","A demonstration march filled the street."],
+["파업","paeop","strike","노동자들이 파업에 들어갔습니다.","The workers went on strike."],
+["단체","danche","organization; group","시민 단체가 성명을 냈습니다.","A civic organization issued a statement."],
+["협회","hyeophoe","association","협회 총회가 열렸습니다.","The association's general meeting was held."],
+["재단","jaedan","foundation","재단이 장학금을 지급합니다.","The foundation provides scholarships."],
+["부처","bucheo","government ministry","관계 부처가 대책을 논의했습니다.","The relevant ministries discussed measures."],
+["관료","gwanryo","bureaucrat","관료의 책임이 문제 됐습니다.","The bureaucrat's responsibility became an issue."],
+["공직","gongjik","public office","그는 공직에서 물러났습니다.","He stepped down from public office."],
+["청렴","cheongnyeom","integrity; honesty","청렴한 공무원이 존경받습니다.","Honest public officials are respected."],
+["부패","bupae","corruption","부패를 막는 제도가 필요합니다.","A system to prevent corruption is needed."],
+["비리","biri","irregularity; corruption","비리 의혹이 수사 중입니다.","Allegations of irregularity are under investigation."],
+["감독","gamdok","supervision","감독 기관이 조사를 시작했습니다.","The supervisory agency began an investigation."],
+["처벌","cheobeol","punishment","처벌이 너무 가볍다는 비판이 있습니다.","There is criticism that the punishment is too light."],
+["제재","jejae","sanction","경제 제재가 강화됐습니다.","Economic sanctions were strengthened."],
+["면책","myeonchaek","immunity (legal)","면책 특권이 논란이 됐습니다.","Immunity privilege became controversial."],
+["소송","sosong","lawsuit","소송이 삼 년째 이어지고 있습니다.","The lawsuit has continued for three years."],
+["판결","pangyeol","court ruling; judgment","법원이 판결을 내렸습니다.","The court delivered its ruling."],
+["항소","hangso","appeal (legal)","그는 판결에 항소했습니다.","He appealed the ruling."],
+["증인","jeungin","witness","증인이 법정에 출석했습니다.","The witness appeared in court."],
+["피고","pigo","defendant","피고는 혐의를 부인했습니다.","The defendant denied the charges."],
+["원고","wongo","plaintiff","원고가 손해 배상을 요구했습니다.","The plaintiff demanded compensation for damages."],
+["변호","byeonho","defense (legal)","변호를 맡은 변호사가 나섰습니다.","The lawyer in charge of the defense stepped forward."],
+["검찰","geomchal","prosecution","검찰이 수사에 착수했습니다.","The prosecution began an investigation."],
+["수사","susa","criminal investigation","수사가 막바지에 이르렀습니다.","The investigation reached its final stage."],
+["체포","chepo","arrest","용의자가 체포됐습니다.","The suspect was arrested."],
+["구금","gugeum","detention","구금 기간이 연장됐습니다.","The detention period was extended."],
+["석방","seokbang","release (from custody)","그는 조건부로 석방됐습니다.","He was released on conditions."],
+["사면","samyeon","amnesty; pardon","특별 사면이 발표됐습니다.","A special amnesty was announced."],
+["인권","ingwon","human rights","인권 보호가 최우선입니다.","Protection of human rights is the top priority."],
+["존엄","joneom","dignity","인간의 존엄은 지켜져야 합니다.","Human dignity must be protected."],
+["소수자","sosuja","minority (people)","소수자의 목소리에 귀 기울여야 합니다.","We must listen to the voices of minorities."],
+["다문화","damunhwa","multicultural","다문화 사회로 변하고 있습니다.","Society is changing into a multicultural one."],
+["난민","nanmin","refugee","난민 수용이 논의되고 있습니다.","Acceptance of refugees is being discussed."],
+["망명","mangmyeong","exile; asylum","그는 외국으로 망명했습니다.","He went into exile abroad."],
+["국적","gukjeok","nationality","국적을 취득하는 절차가 복잡합니다.","The procedure to acquire nationality is complicated."],
+["시민권","simingwon","citizenship","시민권을 얻는 데 수년이 걸렸습니다.","It took several years to obtain citizenship."],
+["참정권","chamjeonggwon","suffrage; voting rights","참정권 확대가 요구됐습니다.","Expansion of suffrage was demanded."],
+["투표","tupyo","vote; voting","투표율이 작년보다 높았습니다.","Voter turnout was higher than last year."],
+["개표","gaepyo","vote counting","개표가 밤늦게까지 이어졌습니다.","Vote counting continued until late at night."],
+["공약","gongyak","campaign pledge","후보의 공약이 공개됐습니다.","The candidate's pledges were made public."],
+["지지율","jijiyul","approval rating; support rate","지지율이 오르고 있습니다.","The approval rating is rising."],
+["지지","jiji","support","그는 국민의 지지를 얻었습니다.","He gained the support of the people."],
+["옹호","ongho","advocacy; defense","그는 그 정책을 옹호했습니다.","He advocated that policy."],
+["성명","seongmyeong","statement","단체가 성명을 발표했습니다.","The organization issued a statement."],
+["선언","seoneon","declaration","독립 선언이 낭독됐습니다.","The declaration of independence was read aloud."],
+["결의","gyeorui","resolution","결의안이 통과됐습니다.","The resolution was passed."],
+["비준","bijun","ratification","조약의 비준이 완료됐습니다.","Ratification of the treaty was completed."],
+["협정","hyeopjeong","agreement; pact","무역 협정이 체결됐습니다.","A trade agreement was concluded."],
+["금수","geumsu","embargo","무기 금수 조치가 내려졌습니다.","An arms embargo measure was imposed."],
+["관세","gwanse","tariff; customs duty","관세가 인상됐습니다.","Tariffs were raised."],
+["무역","muyeok","trade","두 나라의 무역이 늘었습니다.","Trade between the two countries increased."],
+["적자","jeokja","deficit; in the red","회사가 적자를 기록했습니다.","The company recorded a deficit."],
+["흑자","heukja","surplus; in the black","올해는 흑자로 돌아섰습니다.","This year it turned to a surplus."],
+["부채","buchae","debt; liabilities","부채가 소득보다 많습니다.","Debt is greater than income."],
+["자산","jasan","asset","자산 가치가 떨어졌습니다.","Asset values fell."],
+["자본","jabon","capital","자본을 유치하는 데 성공했습니다.","We succeeded in attracting capital."],
+["신용","sinyong","credit; trust","신용 등급이 낮아졌습니다.","The credit rating was lowered."],
+["상환","sanghwan","repayment","대출 상환 기한이 다가왔습니다.","The loan repayment deadline approached."],
+["파산","pasan","bankruptcy","회사가 파산 신청을 했습니다.","The company filed for bankruptcy."],
+["구조조정","gujojojeong","restructuring","구조조정으로 인원이 줄었습니다.","Staff was reduced through restructuring."],
+["인수","insu","acquisition; takeover","기업 인수가 발표됐습니다.","A corporate acquisition was announced."],
+["합병","hapbyeong","merger","두 은행의 합병이 결정됐습니다.","The merger of the two banks was decided."],
+["상장","sangjang","stock listing","회사가 증시에 상장됐습니다.","The company was listed on the stock market."],
+["배당","baedang","dividend","배당이 작년보다 늘었습니다.","Dividends increased compared to last year."],
+["수익","suik","profit; return","수익이 예상보다 많았습니다.","Profit was greater than expected."],
+["위험","wiheom","risk; danger","투자에는 위험이 따릅니다.","Investment involves risk."],
+["변동","byeondong","fluctuation; change","가격 변동이 심합니다.","Price fluctuations are severe."],
+["침체","chimche","stagnation; slump","경제 침체가 길어지고 있습니다.","Economic stagnation is dragging on."],
+["호황","hohwang","boom; prosperity","호황 덕분에 일자리가 늘었습니다.","Jobs increased thanks to the boom."],
+["불황","bulhwang","recession; slump","불황으로 소비가 줄었습니다.","Consumption decreased due to the recession."],
+["인플레이션","inpeulleisyeon","inflation","인플레이션이 가계를 압박합니다.","Inflation pressures households."],
+["디플레이션","dipeulleisyeon","deflation","디플레이션 우려가 커졌습니다.","Concerns about deflation grew."],
+["긴축","ginchuk","austerity; tightening","긴축 정책이 발표됐습니다.","An austerity policy was announced."],
+["부양","buyang","stimulus; support","경기 부양책이 나왔습니다.","An economic stimulus package came out."],
+["보조금","bojogeum","subsidy","농가에 보조금이 지급됩니다.","Subsidies are paid to farm households."],
+["과세","gwase","taxation","과세 기준이 바뀌었습니다.","The taxation standard changed."],
+["면세","myeonse","tax exemption; duty-free","면세 혜택이 적용됩니다.","Tax exemption benefits apply."],
+["연금","yeongeum","pension","연금 수령 나이가 늦춰졌습니다.","The pension receiving age was delayed."],
+["보장","bojang","guarantee; coverage","최저 생활이 보장돼야 합니다.","A minimum standard of living must be guaranteed."],
+["혜택","hyetaek","benefit","혜택을 받는 사람이 늘었습니다.","The number of people receiving benefits increased."],
+["수혜","suhye","receiving benefits","수혜 대상이 확대됐습니다.","The scope of beneficiaries was expanded."],
+["심사","simsa","screening; review","심사가 엄격하게 진행됐습니다.","The screening proceeded strictly."],
+["승인","seungin","approval","승인을 받은 뒤 공사가 시작됩니다.","Construction begins after receiving approval."],
+["허가","heoga","permission; permit","허가 없이 지을 수 없습니다.","You cannot build without permission."],
+["금지","geumji","prohibition; ban","이곳에서는 흡연이 금지됩니다.","Smoking is prohibited here."],
+["면제","myeonje","exemption","수수료 면제가 적용됐습니다.","A fee exemption was applied."],
+["특혜","teukhye","special favor; privilege","특혜 의혹이 제기됐습니다.","Suspicions of special favors were raised."],
+["특권","teukgwon","privilege","특권을 없애자는 목소리가 큽니다.","Voices calling to abolish privileges are loud."],
+["계층","gyecheung","social class; stratum","계층 간 이동이 어려워졌습니다.","Movement between social classes became difficult."],
+["격차","gyeokcha","gap; disparity","소득 격차가 벌어졌습니다.","The income gap widened."],
+["양극화","yanggeukhwa","polarization","사회 양극화가 심해졌습니다.","Social polarization has intensified."],
+["불평등","bulpyeongdeung","inequality","불평등 해소가 과제입니다.","Resolving inequality is a task."],
+["빈곤","bingon","poverty","빈곤 퇴치가 목표입니다.","Eradicating poverty is the goal."],
+["기아","gia","famine; hunger","기아로 고통받는 지역이 있습니다.","There are regions suffering from famine."],
+["영양실조","yeongyangsiljo","malnutrition","영양실조 아동이 늘었습니다.","The number of malnourished children increased."],
+["위생","wisaeng","hygiene; sanitation","위생 관리가 중요합니다.","Hygiene management is important."],
+["보건","bogeon","public health","보건 당국이 대책을 냈습니다.","Health authorities issued measures."],
+["의료","uiryo","medical care","의료 서비스가 확대됐습니다.","Medical services were expanded."],
+["간병","ganbyeong","nursing care; caregiving","간병 부담이 큽니다.","The burden of caregiving is large."],
+["요양","yoyang","convalescent care","요양 시설이 부족합니다.","Convalescent care facilities are insufficient."],
+["장수","jangsu","longevity","장수는 모두의 바람입니다.","Longevity is everyone's wish."],
+["출산","chulsan","childbirth","출산 지원이 확대됐습니다.","Childbirth support was expanded."],
+["육아","yuga","child-rearing","육아 휴직을 신청했습니다.","I applied for childcare leave."],
+["보육","boyuk","childcare; preschool care","보육 시설을 늘리기로 했습니다.","We decided to increase childcare facilities."],
+["파장","pajang","wavelength/aftermath","파장이 커요.","The aftermath is big."],
+["잔재","janjae","remnant","과거의 잔재예요.","It is a remnant of the past."],
+["맹점","maengjeom","blind spot","제도의 맹점이에요.","It is a blind spot of the system."],
+["함의","hamui","implication","깊은 함의가 있어요.","It has deep implications."],
+["전복","jeonbok","overturn/subversion","질서의 전복을 꿈꿔요.","They dream of overturning the order."],
+["귀결","gwigyeol","conclusion/result","결국 귀결은 하나예요.","In the end, the conclusion is one."],
+["형이상학","hyeongisanghak","metaphysics","형이상학을 공부해요.","I study metaphysics."],
+["인식론","insingnon","epistemology","인식론은 철학의 분야예요.","Epistemology is a field of philosophy."]);
+</script>
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+let lang=localStorage.getItem("kpc_lang")||"en";
+let tab="hangul", wordLevel=1, wordIdx=0, sentCat="all", sentIdx=0, trendDays=14, continuous=false;
+const t=k=>(I18N[lang]&&I18N[lang][k])||I18N.en[k]||k;
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+/* ===== records / goal ===== */
+function loadRecords(){try{return JSON.parse(localStorage.getItem("kpc_records")||"{}");}catch(e){return{};}}
+function saveRecords(r){localStorage.setItem("kpc_records",JSON.stringify(r));}
+function dateKey(d){const x=d||new Date();return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");}
+function addDays(d,n){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()+n);return x;}
+function dailyGoal(){const n=parseInt(localStorage.getItem("kpc_daily_goal")||"20",10);return isNaN(n)?20:Math.max(1,Math.min(200,n));}
+function recordScore(kind,id,symbol,score){
+  const r=loadRecords();r.count=(r.count||0)+1;r.total=(r.total||0)+score;
+  r.best=r.best||{};const key=kind+":"+id;
+  if(r.best[key]==null||score>r.best[key])r.best[key]=score;
+  if(symbol){r.bySymbol=r.bySymbol||{};const b=r.bySymbol[symbol]||{count:0,total:0};b.count++;b.total+=score;r.bySymbol[symbol]=b;}
+  r.daily=r.daily||{};const today=dateKey();
+  const day=r.daily[today]||{count:0,total:0,best:0,groups:{}};
+  day.count++;day.total+=score;day.best=Math.max(day.best||0,score);
+  const g=day.groups[kind]||{count:0,total:0,best:0};g.count++;g.total+=score;g.best=Math.max(g.best||0,score);day.groups[kind]=g;
+  r.daily[today]=day;saveRecords(r);return r;
+}
+function goalState(){
+  const r=loadRecords(),goal=dailyGoal(),daily=r.daily||{};
+  const todayCount=(daily[dateKey()]||{}).count||0;
+  let streak=0;let d=new Date();
+  if(!((daily[dateKey(d)]||{}).count>=goal))d=addDays(d,-1);
+  while(((daily[dateKey(d)]||{}).count||0)>=goal){streak++;d=addDays(d,-1);}
+  return{goal,todayCount,percent:Math.min(100,Math.round(100*todayCount/goal)),streak,done:todayCount>=goal};
+}
+function goalCardHTML(full){
+  const g=goalState(),radius=34,circ=2*Math.PI*radius,filled=circ*g.percent/100;
+  return '<div class="card"><h2>🎯 '+t("todayGoal")+'</h2><div style="display:flex;gap:16px;align-items:center">'
+   +'<svg width="84" height="84" viewBox="0 0 84 84"><circle cx="42" cy="42" r="'+radius+'" fill="none" stroke="#e5e8eb" stroke-width="9"/>'
+   +'<circle cx="42" cy="42" r="'+radius+'" fill="none" stroke="'+(g.done?"#03b26c":"#3182f6")+'" stroke-width="9" stroke-linecap="round" stroke-dasharray="'+filled+" "+circ+'" transform="rotate(-90 42 42)"/>'
+   +'<text x="42" y="47" text-anchor="middle" font-size="17" font-weight="800" fill="#191f28">'+g.percent+'%</text></svg>'
+   +'<div><div style="font-size:18px;font-weight:800">'+g.todayCount+" / "+g.goal+" "+t("goalUnit")+'</div>'
+   +'<div class="muted">🔥 '+g.streak+" "+t("streak")+'</div>'
+   +(g.done?'<div style="color:#03b26c;font-weight:800;margin-top:4px">'+t("goalDone")+'</div>':"")
+   +'</div></div>'
+   +(full?'<div class="btnrow" style="align-items:center"><input id="goalInput" type="number" min="1" max="200" value="'+g.goal+'" style="width:80px;text-align:center"><button class="btn primary" id="goalSave" style="flex:0 0 auto">'+t("save")+'</button></div>':"")
+   +'</div>';
+}
+function bindGoalCard(rerender){
+  const save=$("#goalSave");if(!save)return;
+  save.onclick=()=>{const v=Math.max(1,Math.min(200,parseInt($("#goalInput").value,10)||20));
+    localStorage.setItem("kpc_daily_goal",String(v));rerender();};
+}
+/* ===== TTS / STT bridges ===== */
+let ttsSeq=0;const ttsCallbacks={};
+window.__ttsCb=function(id,ok){const cb=ttsCallbacks[id];if(cb){delete ttsCallbacks[id];cb(!!ok);}};
+let sttHandler=null;
+window.__sttCb=function(status,payload){
+  let p=payload;if(typeof p==="string"){try{p=JSON.parse(p);}catch(e){p={};}}
+  if(sttHandler)sttHandler(status,p||{});
+};
+function speak(text,rate,onDone){
+  const r=rate||1,id="utt"+(++ttsSeq);let called=false;
+  const done=ok=>{if(called)return;called=true;delete ttsCallbacks[id];if(onDone)onDone(!!ok);};
+  if(window.AndroidTTS&&AndroidTTS.speak){
+    ttsCallbacks[id]=done;
+    try{AndroidTTS.speak(text,"ko-KR",r,id);}catch(e){done(false);}
+    setTimeout(()=>done(true),Math.max(2500,text.length*450/r));
+    return;
+  }
+  if(window.speechSynthesis){
+    const u=new SpeechSynthesisUtterance(text);u.lang="ko-KR";u.rate=r;
+    const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.replace("_","-").startsWith("ko"));
+    if(v)u.voice=v;
+    u.onend=()=>done(true);u.onerror=()=>done(false);
+    speechSynthesis.cancel();speechSynthesis.speak(u);
+    setTimeout(()=>done(true),Math.max(2500,text.length*450/r));
+    return;
+  }
+  done(false);
+}
+function stopSpeak(){try{if(window.AndroidTTS&&AndroidTTS.cancel)AndroidTTS.cancel();}catch(e){}
+  try{if(window.speechSynthesis)speechSynthesis.cancel();}catch(e){}}
+function estimateSpeechMs(text,rate){return Math.max(700,(text.length*260)/(rate||1)+500);}
+/* ===== Korean scoring: jamo-level similarity ===== */
+const CHO=["ㄱ","ㄲ","ㄴ","ㄷ","ㄸ","ㄹ","ㅁ","ㅂ","ㅃ","ㅅ","ㅆ","ㅇ","ㅈ","ㅉ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ"];
+const JUNG=["ㅏ","ㅐ","ㅑ","ㅒ","ㅓ","ㅔ","ㅕ","ㅖ","ㅗ","ㅘ","ㅙ","ㅚ","ㅛ","ㅜ","ㅝ","ㅞ","ㅟ","ㅠ","ㅡ","ㅢ","ㅣ"];
+const JONG=["","ㄱ","ㄲ","ㄳ","ㄴ","ㄵ","ㄶ","ㄷ","ㄹ","ㄺ","ㄻ","ㄼ","ㄽ","ㄾ","ㄿ","ㅀ","ㅁ","ㅂ","ㅄ","ㅅ","ㅆ","ㅇ","ㅈ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ"];
+function jamoOf(s){
+  const out=[];
+  for(const ch of String(s)){
+    const code=ch.charCodeAt(0);
+    if(code>=0xAC00&&code<=0xD7A3){const n=code-0xAC00;
+      out.push(CHO[Math.floor(n/588)],JUNG[Math.floor((n%588)/28)]);
+      const j=JONG[n%28];if(j)out.push(j);
+    }else if(/[ㄱ-ㅎㅏ-ㅣ]/.test(ch))out.push(ch);
+  }
+  return out;
+}
+function cleanKo(s){return String(s||"").replace(/[^가-힣ㄱ-ㅎㅏ-ㅣ]/g,"");}
+/* Pronounced form: apply common Korean sound rules so that a correct
+   pronunciation recognized as it sounds (학꾜, 일거요, 감사함니다) scores well. */
+function syllablesOf(s){
+  const out=[];
+  for(const ch of cleanKo(s)){
+    const code=ch.charCodeAt(0);
+    if(code>=0xAC00&&code<=0xD7A3){const n=code-0xAC00;
+      out.push([CHO[Math.floor(n/588)],JUNG[Math.floor((n%588)/28)],JONG[n%28]]);}
+    else if(/[ㄱ-ㅎ]/.test(ch))out.push([ch,"ㅡ",""]);
+    else if(/[ㅏ-ㅣ]/.test(ch))out.push(["ㅇ",ch,""]);
+  }
+  return out;
+}
+const JONG_REP={"ㄱ":"ㄱ","ㄲ":"ㄱ","ㅋ":"ㄱ","ㄳ":"ㄱ","ㄺ":"ㄱ","ㄴ":"ㄴ","ㄵ":"ㄴ","ㄶ":"ㄴ",
+"ㄷ":"ㄷ","ㅅ":"ㄷ","ㅆ":"ㄷ","ㅈ":"ㄷ","ㅊ":"ㄷ","ㅌ":"ㄷ","ㅎ":"ㄷ","ㄹ":"ㄹ","ㄼ":"ㄹ","ㄽ":"ㄹ","ㄾ":"ㄹ","ㅀ":"ㄹ",
+"ㅁ":"ㅁ","ㄻ":"ㅁ","ㅂ":"ㅂ","ㅍ":"ㅂ","ㄿ":"ㅂ","ㅄ":"ㅂ","ㅇ":"ㅇ","":""};
+const JONG_SPLIT={"ㄳ":["ㄱ","ㅅ"],"ㄵ":["ㄴ","ㅈ"],"ㄶ":["ㄴ","ㅎ"],"ㄺ":["ㄹ","ㄱ"],"ㄻ":["ㄹ","ㅁ"],
+"ㄼ":["ㄹ","ㅂ"],"ㄽ":["ㄹ","ㅅ"],"ㄾ":["ㄹ","ㅌ"],"ㄿ":["ㄹ","ㅍ"],"ㅀ":["ㄹ","ㅎ"],"ㅄ":["ㅂ","ㅅ"]};
+const TENSE={"ㄱ":"ㄲ","ㄷ":"ㄸ","ㅂ":"ㅃ","ㅅ":"ㅆ","ㅈ":"ㅉ"};
+const ASPIR={"ㄱ":"ㅋ","ㄷ":"ㅌ","ㅂ":"ㅍ","ㅈ":"ㅊ"};
+function pronouncedSyllables(text){
+  const syl=syllablesOf(text).map(x=>x.slice());
+  for(let i=0;i<syl.length;i++){
+    const cur=syl[i],next=syl[i+1];
+    if(!next){cur[2]=JONG_REP[cur[2]]||"";continue;}
+    let jong=cur[2];
+    // Palatalization: ㄷ/ㅌ + 이 -> 지/치
+    if((jong==="ㄷ"||jong==="ㅌ")&&next[0]==="ㅇ"&&next[1]==="ㅣ"){
+      next[0]=jong==="ㄷ"?"ㅈ":"ㅊ";cur[2]="";continue;
+    }
+    if(next[0]==="ㅇ"){
+      // Linking (연음): final moves to next syllable
+      if(jong&&jong!=="ㅇ"){
+        if(JONG_SPLIT[jong]){cur[2]=JONG_REP[JONG_SPLIT[jong][0]];next[0]=JONG_SPLIT[jong][1]==="ㅎ"?"ㅇ":JONG_SPLIT[jong][1];}
+        else{next[0]=jong==="ㅎ"?"ㅇ":jong;cur[2]="";}
+      }
+      continue;
+    }
+    // ㅎ aspiration: ㅎ + ㄱㄷㅂㅈ -> ㅋㅌㅍㅊ ; final + ㅎ initial
+    if(jong==="ㅎ"&&ASPIR[next[0]]){cur[2]="";next[0]=ASPIR[next[0]];continue;}
+    if(next[0]==="ㅎ"&&ASPIR[JONG_REP[jong]]){next[0]=ASPIR[JONG_REP[jong]];cur[2]="";continue;}
+    const rep=JONG_REP[jong]||"";
+    // Liquidization: ㄴ+ㄹ / ㄹ+ㄴ -> ㄹㄹ
+    if((rep==="ㄴ"&&next[0]==="ㄹ")||(rep==="ㄹ"&&next[0]==="ㄴ")){cur[2]="ㄹ";next[0]="ㄹ";continue;}
+    // Nasalization: ㄱㄷㅂ + ㄴㅁ -> ㅇㄴㅁ ; ㄱㅂ + ㄹ -> ㅇㅁ + ㄴ
+    if((rep==="ㄱ"||rep==="ㄷ"||rep==="ㅂ")&&(next[0]==="ㄴ"||next[0]==="ㅁ")){
+      cur[2]=rep==="ㄱ"?"ㅇ":(rep==="ㄷ"?"ㄴ":"ㅁ");continue;
+    }
+    if((rep==="ㄱ"||rep==="ㅂ"||rep==="ㅇ")&&next[0]==="ㄹ"){
+      if(rep==="ㄱ")cur[2]="ㅇ";else if(rep==="ㅂ")cur[2]="ㅁ";else cur[2]="ㅇ";
+      next[0]="ㄴ";continue;
+    }
+    // Tensing after final ㄱㄷㅂ
+    cur[2]=rep;
+    if((rep==="ㄱ"||rep==="ㄷ"||rep==="ㅂ")&&TENSE[next[0]])next[0]=TENSE[next[0]];
+  }
+  return syl;
+}
+function pronouncedJamo(text){
+  const out=[];
+  for(const[cho,jung,jong]of pronouncedSyllables(text)){out.push(cho,jung);if(jong)out.push(jong);}
+  return out;
+}
+function pronouncedText(text){
+  return pronouncedSyllables(text).map(([cho,jung,jong])=>
+    String.fromCharCode(0xAC00+(CHO.indexOf(cho)*21+JUNG.indexOf(jung))*28+JONG.indexOf(jong))).join("");
+}
+const JAMO_SIMILAR=[["ㅐ","ㅔ"],["ㅒ","ㅖ"],["ㄱ","ㅋ"],["ㄱ","ㄲ"],["ㅋ","ㄲ"],["ㄷ","ㅌ"],["ㄷ","ㄸ"],["ㅌ","ㄸ"],
+["ㅂ","ㅍ"],["ㅂ","ㅃ"],["ㅍ","ㅃ"],["ㅈ","ㅊ"],["ㅈ","ㅉ"],["ㅊ","ㅉ"],["ㅅ","ㅆ"],["ㅓ","ㅗ"],["ㅡ","ㅜ"],
+["ㄴ","ㅇ"],["ㄹ","ㄴ"],["ㅁ","ㅂ"],["ㅇ","ㄱ"],["ㄷ","ㅅ"],["ㅈ","ㄷ"]];
+function subCost(a,b){
+  if(a===b)return 0;
+  for(const[x,y]of JAMO_SIMILAR)if((a===x&&b===y)||(a===y&&b===x))return 0.35;
+  return 1;
+}
+function jamoDistance(a,b){
+  const m=a.length,n=b.length;if(!m)return n;if(!n)return m;
+  let prev=Array.from({length:n+1},(_,j)=>j);
+  for(let i=1;i<=m;i++){const cur=[i];
+    for(let j=1;j<=n;j++)cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+subCost(a[i-1],b[j-1]));
+    prev=cur;}
+  return prev[n];
+}
+function jamoSim(a,b){
+  if(!a.length||!b.length)return 0;
+  return Math.max(0,1-jamoDistance(a,b)/Math.max(a.length,b.length));
+}
+function scoreText(target,heard){
+  const T=cleanKo(target),H=cleanKo(heard);
+  const tj=jamoOf(T),hj=jamoOf(H);
+  if(!tj.length)return{score:0,marks:[]};
+  const tp=pronouncedJamo(T),hp=pronouncedJamo(H);
+  const sim=Math.max(jamoSim(tj,hj),jamoSim(tp,hp),jamoSim(tp,hj));
+  const pT=tp.join(""),pH=hp.join("");
+  const marks=[...T].map((ch,i)=>{
+    if(H[i]===ch)return 1;
+    if(pT===pH)return 1;
+    return H.includes(ch)?0.5:0;
+  });
+  return{score:Math.round(100*sim),marks};
+}
+function bestOfCandidates(target,cands){
+  let best={score:-1,heard:"",marks:[]};
+  (cands&&cands.length?cands:[""]).forEach(c=>{
+    const r=scoreText(target,c);
+    if(r.score>best.score)best={score:r.score,heard:c,marks:r.marks};
+  });
+  return best;
+}
+function highlightedTarget(target,marks){
+  const chars=[...cleanKo(target)];let i=0;
+  return esc(target).replace(/[가-힣]/g,ch=>{
+    const v=marks[i++];const cls=v>=0.85?"good":(v>=0.45?"partial":"bad");
+    return '<span class="'+cls+'">'+ch+"</span>";
+  });
+}
+/* ===== Mouth profiles ===== */
+const PROFILES={
+a:{open:[.08,.17],width:[.36,.52],aspect:[1.4,3.2],tx:.45,ty:.85,place:null},
+ae:{open:[.07,.15],width:[.38,.54],aspect:[1.6,3.6],tx:.25,ty:.8,place:null},
+eo:{open:[.05,.12],width:[.34,.5],aspect:[1.8,4],tx:.75,ty:.75,place:null},
+e:{open:[.04,.1],width:[.38,.54],aspect:[2.2,5.5],tx:.25,ty:.55,place:null},
+o:{open:[.04,.1],width:[.27,.42],aspect:[1.1,2.8],tx:.8,ty:.6,place:null},
+u:{open:[.02,.07],width:[.24,.38],aspect:[1,2.6],tx:.85,ty:.4,place:null},
+eu:{open:[.01,.05],width:[.38,.54],aspect:[3.5,10],tx:.85,ty:.35,place:null},
+i:{open:[.01,.055],width:[.42,.58],aspect:[3.5,10],tx:.2,ty:.3,place:null},
+bilabial:{open:[0,.03],width:[.36,.52],aspect:[4,14],tx:.5,ty:.6,place:"bilabial"},
+alveolar:{open:[.005,.06],width:[.36,.52],aspect:[3,9],tx:.5,ty:.6,place:"alveolar"},
+velar:{open:[.03,.1],width:[.34,.5],aspect:[2,5.5],tx:.85,ty:.4,place:"velar"},
+postalveolar:{open:[.025,.08],width:[.3,.45],aspect:[1.5,3.8],tx:.45,ty:.45,place:"postalveolar"},
+open:{open:[.03,.1],width:[.34,.5],aspect:[2,5.5],tx:.6,ty:.7,place:null}};
+function profileForText(text){
+  const j=jamoOf(text);
+  for(const x of j){if(JUNG.includes(x)){
+    const map={"ㅏ":"a","ㅐ":"ae","ㅑ":"a","ㅒ":"ae","ㅓ":"eo","ㅔ":"e","ㅕ":"eo","ㅖ":"e","ㅗ":"o","ㅛ":"o","ㅜ":"u","ㅠ":"u","ㅡ":"eu","ㅣ":"i","ㅘ":"a","ㅙ":"ae","ㅚ":"e","ㅝ":"eo","ㅞ":"e","ㅟ":"i","ㅢ":"eu"};
+    return PROFILES[map[x]||"a"];
+  }}
+  return PROFILES.a;
+}
+function rangeScore(v,range){
+  if(v>=range[0]&&v<=range[1])return 100;
+  const span=Math.max(range[1]-range[0],1e-6);
+  const d=v<range[0]?range[0]-v:v-range[1];
+  return Math.max(0,Math.round(100-160*(d/span)));
+}
+function mouthSampleScore(m,p){return Math.round((rangeScore(m.open,p.open)+rangeScore(m.width,p.width)+rangeScore(m.aspect,p.aspect))/3);}
+/* ===== Camera mouth analysis ===== */
+const MP_VERSION="0.10.14";
+let mouth={stream:null,landmarker:null,raf:0,profile:null,samples:[],collecting:false,last:null,running:false};
+const LIP_OUTER=[61,185,40,39,37,0,267,269,270,409,291,375,321,405,314,17,84,181,91,146,61];
+function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y);}
+function metricsFromLandmarks(lm){
+  const faceW=dist(lm[234],lm[454]),faceH=dist(lm[10],lm[152]);
+  if(!faceW||!faceH)return null;
+  return{open:dist(lm[13],lm[14])/faceH,width:dist(lm[61],lm[291])/faceW,
+    aspect:dist(lm[61],lm[291])/Math.max(dist(lm[0],lm[17]),1e-6),lm};
+}
+async function loadLandmarker(){
+  if(mouth.landmarker)return mouth.landmarker;
+  const vision=await import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@"+MP_VERSION+"/vision_bundle.mjs");
+  const fileset=await vision.FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@"+MP_VERSION+"/wasm");
+  mouth.landmarker=await vision.FaceLandmarker.createFromOptions(fileset,{
+    baseOptions:{modelAssetPath:"https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task"},
+    runningMode:"VIDEO",numFaces:1,outputFaceBlendshapes:false,outputFacialTransformationMatrixes:false});
+  return mouth.landmarker;
+}
+function tonguePath(tx,ty,place,jaw){
+  let cx=70+tx*65,cy=78+ty*55,tipX=64,tipY=jaw-14;
+  if(place==="alveolar"){tipX=58;tipY=84;cx=100;cy=112;}
+  else if(place==="postalveolar"){tipX=76;tipY=82;cx=105;cy=110;}
+  else if(place==="velar"){tipX=96;tipY=104;cx=122;cy=112;}
+  else if(place==="bilabial"){tipX=66;tipY=jaw-10;cx=102;cy=116;}
+  return "M"+tipX+" "+tipY+" Q "+cx+" "+(cy-26)+" 158 "+(jaw-6)+" L 158 "+(jaw+16)+" Q 100 "+(jaw+22)+" 62 "+(jaw+8)+" Z";
+}
+function mouthDiagramsHTML(profile){
+  const p=profile||PROFILES.a;
+  const jawT=118+p.open[1]*160,jawM=mouth.last?118+mouth.last.open*420:jawT;
+  const wT=((p.width[0]+p.width[1])/2)*300,wM=mouth.last?mouth.last.width*300:wT;
+  const hT=wT/((p.aspect[0]+p.aspect[1])/2),hM=mouth.last?wM/Math.max(mouth.last.aspect,.5):hT;
+  const lip=(w,h,color,dash)=>'<ellipse cx="110" cy="70" rx="'+(w/2)+'" ry="'+Math.max(h/2,3)+'" fill="none" stroke="'+color+'" stroke-width="4" '+(dash?'stroke-dasharray="7 5"':"")+'/>';
+  return '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'
+   +'<div><div class="small" style="text-align:center;font-weight:800">'+t("mouthStruct")+'</div>'
+   +'<svg class="diagram" viewBox="0 0 190 170">'
+   +'<path d="M38 30 Q110 8 168 34 L168 150 Q100 162 52 148" fill="none" stroke="#c9d8ea" stroke-width="3"/>'
+   +'<rect x="44" y="62" width="14" height="26" fill="#fff" stroke="#8b95a1"/><rect x="44" y="'+(jawT-4)+'" width="14" height="20" fill="#fff" stroke="#8b95a1"/>'
+   +'<path d="'+tonguePath(p.tx,p.ty,p.place,jawT)+'" fill="rgba(49,130,246,.18)" stroke="#3182f6" stroke-width="3.5"/>'
+   +'<path d="'+tonguePath(Math.min(1,p.tx+.06),Math.min(1,p.ty+.05),p.place,Math.max(104,Math.min(146,jawM)))+'" fill="rgba(240,68,82,.14)" stroke="#f04452" stroke-width="3" stroke-dasharray="7 5"/>'
+   +'<ellipse cx="42" cy="76" rx="7" ry="12" fill="none" stroke="#3182f6" stroke-width="3.5"/>'
+   +'<ellipse cx="42" cy="'+Math.max(84,Math.min(140,jawM-16))+'" rx="7" ry="10" fill="none" stroke="#f04452" stroke-width="3"/>'
+   +'</svg></div>'
+   +'<div><div class="small" style="text-align:center;font-weight:800">'+t("lipsFront")+'</div>'
+   +'<svg class="diagram" viewBox="0 0 220 140">'+lip(wT,hT,"#3182f6",false)+lip(wM,hM,"#f04452",false)
+   +'<line x1="'+(110-wM/2)+'" y1="70" x2="'+(110+wM/2)+'" y2="70" stroke="#f04452" stroke-width="2"/></svg></div></div>'
+   +'<div class="small" style="text-align:center"><span style="color:#3182f6;font-weight:800">● '+t("blueTarget")+'</span> &nbsp; <span style="color:#f04452;font-weight:800">● '+t("redMine")+'</span></div>';
+}
+function gaugeHTML(label,val,range,fmt){
+  const ok=val!=null&&val>=range[0]&&val<=range[1];
+  const max=range[1]*1.6,pct=val==null?0:Math.max(2,Math.min(100,100*val/max));
+  const lo=100*range[0]/max,hi=100*range[1]/max;
+  return '<div class="gauge"><div style="display:flex;justify-content:space-between;font-size:13px"><span>'+label+'</span>'
+   +'<b style="color:'+(ok?"#03b26c":"#f59e0b")+'">'+(val==null?"—":fmt(val))+(ok?" ✓":"")+'</b></div>'
+   +'<div class="bar"><div class="zone" style="left:'+lo+'%;width:'+(hi-lo)+'%"></div>'
+   +'<div class="dot'+(ok?" ok":"")+'" style="left:calc('+pct+'% - 8px)"></div></div></div>';
+}
+function mouthPanelHTML(){
+  return '<div class="card"><h2>👄 '+t("mouthCam")+'</h2><div data-mouth-diagrams></div>'
+   +'<div style="position:relative;margin-top:10px;border-radius:16px;overflow:hidden;background:#111;aspect-ratio:4/3">'
+   +'<video class="mouth" data-mouth-video playsinline muted style="height:100%"></video>'
+   +'<canvas data-mouth-canvas style="position:absolute;inset:0;width:100%;height:100%"></canvas></div>'
+   +'<div data-mouth-gauges></div>'
+   +'<div class="small" data-mouth-status style="margin-top:8px"></div>'
+   +'<div class="btnrow"><button class="btn primary" data-mouth-toggle>'+t("camOn")+'</button></div></div>';
+}
+function renderMouth(root){
+  const d=root.querySelector("[data-mouth-diagrams]");if(d)d.innerHTML=mouthDiagramsHTML(mouth.profile);
+  const g=root.querySelector("[data-mouth-gauges]");
+  if(g&&mouth.profile){const m=mouth.last,p=mouth.profile;
+    g.innerHTML=gaugeHTML(t("open"),m?m.open:null,p.open,v=>v.toFixed(3))
+     +gaugeHTML(t("width"),m?m.width:null,p.width,v=>v.toFixed(2))
+     +gaugeHTML(t("round"),m?m.aspect:null,p.aspect,v=>v.toFixed(1));}
+}
+function drawOverlay(root){
+  const canvas=root.querySelector("[data-mouth-canvas]"),video=root.querySelector("[data-mouth-video]");
+  if(!canvas||!video||!video.videoWidth||!mouth.last)return;
+  const w=canvas.clientWidth,h=canvas.clientHeight;
+  if(canvas.width!==w*2){canvas.width=w*2;canvas.height=h*2;}
+  const ctx=canvas.getContext("2d");ctx.clearRect(0,0,canvas.width,canvas.height);
+  const vw=video.videoWidth,vh=video.videoHeight,scale=Math.max(w/vw,h/vh);
+  const dw=vw*scale,dh=vh*scale,ox=(w-dw)/2,oy=(h-dh)/2;
+  const px=pt=>[(ox+pt.x*dw)*2,(oy+pt.y*dh)*2];
+  ctx.save();ctx.translate(canvas.width,0);ctx.scale(-1,1);
+  const lm=mouth.last.lm,c61=px(lm[61]),c291=px(lm[291]),top=px(lm[0]),bot=px(lm[17]);
+  const cx=(c61[0]+c291[0])/2,cy=(top[1]+bot[1])/2,mw=Math.abs(c291[0]-c61[0]);
+  if(mouth.profile){const ta=(mouth.profile.aspect[0]+mouth.profile.aspect[1])/2;
+    ctx.strokeStyle="#3182f6";ctx.lineWidth=5;ctx.beginPath();
+    ctx.ellipse(cx,cy,mw/2,Math.max(mw/ta/2,8),0,0,Math.PI*2);ctx.stroke();}
+  ctx.strokeStyle="#f04452";ctx.lineWidth=5;ctx.beginPath();
+  LIP_OUTER.forEach((idx,i)=>{const q=px(lm[idx]);if(i===0)ctx.moveTo(q[0],q[1]);else ctx.lineTo(q[0],q[1]);});
+  ctx.stroke();ctx.restore();
+}
+async function startMouth(root){
+  const status=root.querySelector("[data-mouth-status]"),btn=root.querySelector("[data-mouth-toggle]");
+  const video=root.querySelector("[data-mouth-video]");
+  try{
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error("no-api");
+    mouth.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false});
+    video.srcObject=mouth.stream;await video.play();
+    const lm=await loadLandmarker();
+    mouth.running=true;btn.textContent=t("camOff");
+    let lastT=0;
+    const loop=()=>{
+      if(!mouth.running)return;
+      const now=performance.now();
+      if(now-lastT>90&&video.videoWidth){
+        lastT=now;
+        try{const res=lm.detectForVideo(video,now);
+          if(res&&res.faceLandmarks&&res.faceLandmarks[0]){
+            mouth.last=metricsFromLandmarks(res.faceLandmarks[0]);
+            if(mouth.collecting&&mouth.last)mouth.samples.push(mouth.last);
+          }}catch(e){}
+        renderMouth(root);drawOverlay(root);
+      }
+      mouth.raf=requestAnimationFrame(loop);
+    };
+    loop();
+  }catch(e){
+    mouth.running=false;
+    if(status)status.textContent=t("camFail");
+    btn.textContent=t("camOn");
+  }
+}
+function stopMouth(){
+  mouth.running=false;cancelAnimationFrame(mouth.raf);
+  if(mouth.stream){mouth.stream.getTracks().forEach(tr=>tr.stop());mouth.stream=null;}
+  mouth.last=null;mouth.samples=[];mouth.collecting=false;
+}
+function bindMouthPanel(root,profile){
+  mouth.profile=profile||mouth.profile||PROFILES.a;
+  renderMouth(root);
+  const btn=root.querySelector("[data-mouth-toggle]");
+  if(btn)btn.onclick=()=>{
+    if(mouth.running){stopMouth();btn.textContent=t("camOn");renderMouth(root);}
+    else startMouth(root);
+  };
+}
+function mouthCollectStart(){mouth.samples=[];mouth.collecting=!!mouth.running;}
+function mouthCollectStop(){
+  mouth.collecting=false;
+  if(!mouth.samples.length||!mouth.profile)return null;
+  const scores=mouth.samples.map(m=>mouthSampleScore(m,mouth.profile)).sort((a,b)=>b-a);
+  const top=scores.slice(0,Math.max(1,Math.ceil(scores.length*0.4)));
+  return Math.round(top.reduce((a,b)=>a+b,0)/top.length);
+}
+</script>
+<script>
+"use strict";
+/* ===== Follow-along practice component ===== */
+function followHTML(){
+  return '<div class="btnrow"><button class="btn" data-f="listen">'+t("listen")+'</button>'
+   +'<button class="btn" data-f="slow">'+t("slow")+'</button></div>'
+   +'<div class="btnrow"><button class="btn primary" data-f="auto">'+t("listenRepeat")+'</button></div>'
+   +'<div class="btnrow"><button class="btn" data-f="follow">'+t("follow")+'</button>'
+   +'<button class="btn" data-f="record">'+t("recordOnly")+'</button></div>'
+   +'<div data-f="status" class="muted" style="margin-top:8px"></div>'
+   +'<div data-f="result"></div><div data-f="audio"></div>'
+   +'<div class="small" style="margin-top:8px">'+t("evalNote")+'</div>';
+}
+function bindFollow(root,opts){
+  const q=s=>root.querySelector('[data-f="'+s+'"]');
+  const status=q("status"),result=q("result"),audioBox=q("audio");
+  let recorder=null,chunks=[],audioUrl=null,recStream=null,listening=false,webRec=null,finished=false,retried=false,timers=[],lastPartial="";
+  const target=()=>opts.getTarget?opts.getTarget():opts.target;
+  const later=(fn,ms)=>{const id=setTimeout(fn,ms);timers.push(id);return id;};
+  q("listen").onclick=()=>speak(target(),1);
+  q("slow").onclick=()=>speak(target(),0.6);
+  function showAudio(){
+    if(!audioUrl){audioBox.innerHTML="";return;}
+    audioBox.innerHTML='<audio controls src="'+audioUrl+'"></audio>'
+     +'<div class="btnrow"><button class="btn" data-f="mine">'+t("playMine")+'</button>'
+     +'<button class="btn" data-f="alt">'+t("alternate")+'</button></div>';
+    audioBox.querySelector('[data-f="mine"]').onclick=()=>{const a=audioBox.querySelector("audio");if(a)a.play();};
+    audioBox.querySelector('[data-f="alt"]').onclick=()=>{
+      speak(target(),0.85);
+      const a=audioBox.querySelector("audio");
+      setTimeout(()=>{if(a){a.currentTime=0;a.play();}},estimateSpeechMs(target(),0.85));
+    };
+  }
+  let lastRecError="";
+  async function startRecording(){
+    chunks=[];lastRecError="";
+    try{
+      recStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+      let mime="";
+      for(const m of ["audio/mp4","audio/webm;codecs=opus","audio/webm","audio/ogg;codecs=opus"]){
+        if(window.MediaRecorder&&MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(m)){mime=m;break;}
+      }
+      recorder=mime?new MediaRecorder(recStream,{mimeType:mime}):new MediaRecorder(recStream);
+      recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
+      recorder.onstop=()=>{
+        if(recStream){recStream.getTracks().forEach(tr=>tr.stop());recStream=null;}
+        if(chunks.length){
+          if(audioUrl)URL.revokeObjectURL(audioUrl);
+          audioUrl=URL.createObjectURL(new Blob(chunks,{type:recorder.mimeType||"audio/webm"}));
+          showAudio();
+        }
+      };
+      recorder.start(250);
+    }catch(e){recorder=null;lastRecError=(e&&e.name)?e.name:String(e);}
+  }
+  function stopRecording(){try{if(recorder&&recorder.state!=="inactive")recorder.stop();}catch(e){}}
+  function showScores(soundScore,mouthScore,heard,marks){
+    let html="";
+    if(soundScore!=null){
+      html+='<div style="margin-top:10px"><div class="target">'+highlightedTarget(target(),marks)+'</div>'
+       +'<div class="muted">'+t("recognized")+': <b>'+esc(heard||"—")+'</b></div>'
+       +'<div style="display:flex;gap:18px;align-items:flex-end;margin-top:6px;flex-wrap:wrap">'
+       +'<div><div class="small">'+t("soundScore")+'</div><div class="score">'+soundScore+'</div></div>';
+      if(mouthScore!=null)html+='<div><div class="small">'+t("mouthScore")+'</div><div class="score" style="color:#03b26c">'+mouthScore+'</div></div>'
+       +'<div><div class="small">'+t("total")+'</div><div class="score" style="color:#191f28">'+Math.round((soundScore+mouthScore)/2)+'</div></div>';
+      html+='</div></div>';
+    }else if(mouthScore!=null){
+      html='<div style="margin-top:10px"><div class="small">'+t("mouthScore")+'</div><div class="score" style="color:#03b26c">'+mouthScore+'</div></div>';
+    }
+    result.innerHTML=html;
+  }
+  function errMessage(code){
+    if(code===-1||code===9)return t("errPerm");
+    if(code===-2)return t("errUnavail");
+    if(code===2)return t("errNet");
+    if(code===6||code===7)return t("errNoSpeech");
+    if(code===8)return t("errBusy");
+    return t("errStt");
+  }
+  function finish(cands,errCode){
+    if(finished)return;
+    if((!cands||!cands.length)&&lastPartial)cands=[lastPartial];
+    const retryable=[2,6,7,8].includes(errCode);
+    if(errCode!=null&&(!cands||!cands.length)&&!retried&&retryable){
+      retried=true;listening=false;
+      status.innerHTML='<span class="rec-dot"></span>'+t("retrying");
+      later(()=>{if(!finished)startListening();},700);
+      return;
+    }
+    finished=true;listening=false;
+    q("follow").textContent=t("follow");q("auto").textContent=t("listenRepeat");
+    const mouthScore=mouthCollectStop();
+    if(errCode!=null&&(!cands||!cands.length)){
+      status.textContent=errMessage(errCode);
+      if(mouthScore!=null)showScores(null,mouthScore,"",[]);
+      return;
+    }
+    const best=bestOfCandidates(target(),cands||[]);
+    status.textContent="";
+    showScores(best.score,mouthScore,best.heard,best.marks);
+    const total=mouthScore!=null?Math.round((best.score+mouthScore)/2):best.score;
+    recordScore(opts.kind||"practice",opts.id||target(),opts.symbol||null,total);
+    if(opts.onScored)opts.onScored(total);
+  }
+  function startListening(){
+    lastPartial="";
+    stopSpeak();
+    if(opts.getProfile)mouth.profile=opts.getProfile();
+    mouthCollectStart();
+    if(window.AndroidSTT&&AndroidSTT.start){
+      listening=true;q("follow").textContent=t("stop");
+      status.innerHTML='<span class="rec-dot"></span>'+t("yourTurn");
+      sttHandler=(st,payload)=>{
+        if(st==="partial"&&payload.results&&payload.results.length){
+          lastPartial=payload.results[0];
+          status.innerHTML='<span class="rec-dot"></span>'+esc(payload.results[0]);
+        }
+        else if(st==="result")finish(payload.results||[],null);
+        else if(st==="error")finish([],payload.code!=null?payload.code:0);
+      };
+      try{AndroidSTT.start("ko-KR",target()+" "+pronouncedText(target()));}catch(e){finish([],0);}
+      later(()=>{if(listening&&!finished)finish(lastPartial?[lastPartial]:[],6);},Math.min(25000,12000+cleanKo(target()).length*700));
+    }else if(window.webkitSpeechRecognition||window.SpeechRecognition){
+      const SR=window.webkitSpeechRecognition||window.SpeechRecognition;
+      webRec=new SR();webRec.lang="ko-KR";webRec.interimResults=true;webRec.maxAlternatives=5;
+      listening=true;q("follow").textContent=t("stop");
+      status.innerHTML='<span class="rec-dot"></span>'+t("yourTurn");
+      let finalCands=[];
+      webRec.onresult=e=>{
+        for(let i=e.resultIndex;i<e.results.length;i++){
+          if(e.results[i].isFinal){finalCands=[];for(let j=0;j<e.results[i].length;j++)finalCands.push(e.results[i][j].transcript);}
+          else if(e.results[i][0])status.innerHTML='<span class="rec-dot"></span>'+esc(e.results[i][0].transcript);
+        }
+      };
+      webRec.onerror=e=>finish([],e.error==="not-allowed"?-1:(e.error==="network"?2:(e.error==="no-speech"?6:7)));
+      webRec.onend=()=>finish(finalCands,finalCands.length?null:0);
+      try{webRec.start();}catch(e){finish([],0);}
+    }else{
+      mouthCollectStop();status.textContent=t("sttNone");
+    }
+  }
+  function stopAll(){
+    timers.forEach(clearTimeout);timers=[];
+    stopSpeak();
+    try{if(window.AndroidSTT&&AndroidSTT.stop)AndroidSTT.stop();}catch(e){}
+    try{if(webRec)webRec.stop();}catch(e){}
+    listening=false;finished=true;
+    q("follow").textContent=t("follow");q("auto").textContent=t("listenRepeat");
+  }
+  q("record").onclick=async()=>{
+    if(recorder&&recorder.state==="recording"){stopRecording();q("record").textContent=t("recordOnly");status.textContent=t("selfCheck");return;}
+    await startRecording();
+    if(recorder){q("record").textContent=t("stop");status.innerHTML='<span class="rec-dot"></span>'+t("listening");}
+    else status.textContent=t("errPerm")+(lastRecError?" ("+lastRecError+")":"");
+  };
+  q("follow").onclick=()=>{
+    if(listening){stopAll();status.textContent="";return;}
+    finished=false;retried=false;result.innerHTML="";
+    startListening();
+  };
+  q("auto").onclick=()=>{
+    if(listening){stopAll();status.textContent="";return;}
+    finished=false;retried=false;result.innerHTML="";
+    q("auto").textContent=t("stop");
+    status.innerHTML="🔊 "+esc(target());
+    let started=false;
+    const go=()=>{if(started||finished)return;started=true;startListening();};
+    speak(target(),1,go);
+    later(go,estimateSpeechMs(target(),1));
+  };
+  return{stop:stopAll,autoStart:()=>q("auto").click()};
+}
+/* ===== Views ===== */
+const view=$("#view");
+let activeFollow=null;
+function setTab(next){tab=next;stopMouth();if(activeFollow){activeFollow.stop();activeFollow=null;}render();}
+function renderTabs(){
+  const tabs=[["hangul","🔤",t("hangul")],["words","📚",t("words")],["sentences","💬",t("sentences")],["records","📈",t("records")]];
+  $("#tabs").innerHTML=tabs.map(x=>'<button data-tab="'+x[0]+'" class="'+(tab===x[0]?"on":"")+'"><span class="ic">'+x[1]+"</span>"+x[2]+"</button>").join("");
+  document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+  $("#appTitle").textContent=t("title");$("#appSub").textContent=t("sub");
+  document.querySelectorAll("#langSeg button").forEach(b=>b.classList.toggle("on",b.dataset.lang===lang));
+}
+document.querySelectorAll("#langSeg button").forEach(b=>b.onclick=()=>{
+  lang=b.dataset.lang;localStorage.setItem("kpc_lang",lang);render();
+});
+function jamoGrid(list,group){
+  const r=loadRecords();
+  return '<div class="grid">'+list.map((j,i)=>{
+    const best=r.best&&r.best["jamo:"+j[0]];
+    return '<button class="symbtn" data-jamo="'+group+":"+i+'"><div class="sym">'+j[0]+'</div><div class="nm">'+j[2]+" · "+j[5]+'</div><div class="sc">'+(best!=null?best:"")+"</div></button>";
+  }).join("")+"</div>";
+}
+let selJamo=CONSONANTS[0];
+function hangulItems(){
+  const items=[];
+  const groups=[[t("consonants"),CONSONANTS,"c"],[t("doubleCons"),DOUBLE_CONS,"d"],[t("vowels"),VOWELS,"v"],[t("complexVowels"),COMPLEX_VOWELS,"x"]];
+  groups.forEach(([g,list])=>list.forEach(j=>items.push({g:g,t:j[0]+" · "+j[2],sub:j[1],kind:"jamo",j:j})));
+  BATCHIM.forEach(b=>items.push({g:t("batchim"),t:b[0]+" → ["+b[1]+"]",sub:b[2],kind:"batchim",b:b}));
+  RULES.forEach(r=>items.push({g:t("rules"),t:r[0],sub:r[1],kind:"rule",r:r}));
+  CONTRASTS.forEach(c=>items.push({g:t("contrast"),t:c[0]+" / "+c[1],sub:"",kind:"contrast",c:c}));
+  return items;
+}
+let HANGUL_ITEMS=[];
+function lessonSayRow(main,sub,say){
+  return '<div class="exrow"><div><span class="w">'+main+'</span><div class="mean">'+sub+'</div></div><div class="sp"></div>'
+    +'<button class="iconbtn" data-say="'+say+'">🔊</button></div>';
+}
+function hangulPageHTML(it){
+  if(it.kind==="jamo"){
+    const j=it.j;
+    return '<div class="card" id="jamoCard"><div style="display:flex;gap:16px;align-items:center">'
+      +'<div class="big">'+j[0]+'</div><div>'
+      +'<div style="font-weight:800;font-size:18px">'+j[1]+" · "+j[2]+'</div>'
+      +'<div class="muted">'+t("soundLike")+": "+(lang==="ko"?j[4]:j[3])+'</div>'
+      +'<div class="muted">'+t("example")+': <b>'+j[5]+'</b></div></div></div>'
+      +'<div class="btnrow"><button class="btn primary" data-say="'+j[5]+'">🔊 '+t("listen")+'</button></div>'
+      +followHTML()+'</div>';
+  }
+  if(it.kind==="batchim"){
+    const b=it.b;
+    return '<div class="card" id="lessonCard"><h2>'+i18nTitle("batchim")+'</h2>'
+      +'<div class="target" style="font-size:44px">'+b[0]+'</div>'
+      +'<div class="muted" style="font-size:15px">['+b[1]+'] · '+b[2]+'</div>'
+      +'<div class="btnrow"><button class="btn primary" data-say="'+b[3]+'">🔊 '+b[3]+'</button></div></div>';
+  }
+  if(it.kind==="rule"){
+    const r=it.r;
+    return '<div class="card" id="lessonCard"><h2>'+i18nTitle("rules")+'</h2>'
+      +'<div class="target" style="font-size:30px">'+r[0]+'</div>'
+      +'<div><span class="badge">'+r[1]+'</span></div>'
+      +'<div class="muted" style="font-size:15px;margin-top:8px">'+t("pronounced")+': <b>'+r[2]+'</b> ['+r[3]+']</div>'
+      +'<div class="muted" style="font-size:14px">'+(lang==="ko"?r[5]:r[4])+'</div>'
+      +'<div class="btnrow"><button class="btn primary" data-say="'+r[0]+'">🔊 '+t("listen")+'</button></div></div>';
+  }
+  const c=it.c;
+  return '<div class="card" id="lessonCard"><h2>'+i18nTitle("contrast")+'</h2>'
+    +'<div class="btnrow"><button class="btn" data-say="'+c[0]+'">🔊 '+c[0]+'</button><button class="btn" data-say="'+c[1]+'">🔊 '+c[1]+'</button></div>'
+    +'<div class="muted" style="font-size:15px;margin-top:8px">'+(lang==="ko"?c[3]:c[2])+'</div></div>';
+}
+function i18nTitle(k){ return t(k); }
+function L(ko,en){ return lang==="ko"?ko:en; }
+function renderHangul(){
+  HANGUL_ITEMS = hangulItems();
+  view.innerHTML = goalCardHTML(false)
+   +'<div class="notice">'+t("unofficial")+'</div>'
+   +'<div id="pgx-h"></div>'
+   +mouthPanelHTML()
+   +'<div class="card"><h2>'+t("syllable")+'</h2><div class="muted">'
+   +(lang==="ko"?"한글 음절은 초성+중성(+종성) 블록으로 만들어져요.":"A Korean syllable is a block: initial + medial (+ final).")
+   +'</div><div id="builder"></div></div>';
+  PGX.mount("#pgx-h","kpc-hangul",{
+    count:HANGUL_ITEMS.length, unit:L("개",""), indexTitle:"🔤 "+t("hangul")+L(" 목차"," contents"),
+    group:i=>HANGUL_ITEMS[i].g,
+    title:i=>esc(HANGUL_ITEMS[i].t),
+    sub:i=>esc(HANGUL_ITEMS[i].sub||""),
+    item:i=>hangulPageHTML(HANGUL_ITEMS[i]),
+    after:host=>bindHangulPage(host)
+  });
+  bindGoalCard(render);
+  bindMouthPanel(view,PROFILES[HANGUL_ITEMS[Math.min(PGX.state("kpc-hangul").i,HANGUL_ITEMS.length-1)].j?HANGUL_ITEMS[Math.min(PGX.state("kpc-hangul").i,HANGUL_ITEMS.length-1)].j[6]:"a"]||PROFILES.a);
+  renderBuilder();
+}
+function bindHangulPage(host){
+  const st=PGX.state("kpc-hangul");
+  const it=HANGUL_ITEMS[Math.min(st.i,HANGUL_ITEMS.length-1)];
+  host.querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>speak(b.dataset.say,0.9));
+  if(activeFollow){activeFollow.stop();activeFollow=null;}
+  const card=host.querySelector("#jamoCard");
+  if(it&&it.kind==="jamo"&&card){
+    selJamo=it.j;
+    mouth.profile=PROFILES[it.j[6]]||PROFILES.a;renderMouth(view);
+    activeFollow=bindFollow(card,{target:it.j[5],kind:"jamo",id:it.j[0],symbol:it.j[0],
+      getProfile:()=>PROFILES[it.j[6]]||PROFILES.a,onScored:()=>{}});
+    bindMouthPanel(view,PROFILES[it.j[6]]||PROFILES.a);
+  }
+}
+function showJamoDetail(){
+  const j=selJamo,box=$("#jamoDetail");if(!box)return;
+  if(activeFollow){activeFollow.stop();activeFollow=null;}
+  box.innerHTML='<div style="display:flex;gap:16px;align-items:center"><div class="big">'+j[0]+'</div><div>'
+   +'<div style="font-weight:800;font-size:18px">'+j[1]+" · "+j[2]+'</div>'
+   +'<div class="muted">'+t("soundLike")+": "+(lang==="ko"?j[4]:j[3])+'</div>'
+   +'<div class="muted">'+t("example")+": <b>"+j[5]+"</b></div></div></div>"
+   +followHTML();
+  mouth.profile=PROFILES[j[6]]||PROFILES.a;renderMouth(view);
+  activeFollow=bindFollow(box,{target:j[5],kind:"jamo",id:j[0],symbol:j[0],
+    getProfile:()=>PROFILES[j[6]]||PROFILES.a,onScored:()=>{}});
+}
+function renderBuilder(){
+  const box=$("#builder");if(!box)return;
+  const ini=["ㄱ","ㄴ","ㄷ","ㄹ","ㅁ","ㅂ","ㅅ","ㅇ","ㅈ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ"];
+  const med=["ㅏ","ㅐ","ㅓ","ㅔ","ㅗ","ㅛ","ㅜ","ㅠ","ㅡ","ㅣ"];
+  const fin=["","ㄱ","ㄴ","ㄷ","ㄹ","ㅁ","ㅂ","ㅇ"];
+  box.innerHTML='<div class="block"><div class="ini" id="bIni">ㄱ</div><div class="med" id="bMed">ㅏ</div><div class="fin" id="bFin"></div></div>'
+   +'<div style="text-align:center" class="target" id="bOut">가</div>'
+   +'<div class="kv"><span>'+t("initial")+'</span><select id="selIni">'+ini.map(x=>"<option>"+x+"</option>").join("")+"</select></div>"
+   +'<div class="kv"><span>'+t("medial")+'</span><select id="selMed">'+med.map(x=>"<option>"+x+"</option>").join("")+"</select></div>"
+   +'<div class="kv"><span>'+t("final")+'</span><select id="selFin">'+fin.map(x=>'<option value="'+x+'">'+(x||"—")+"</option>").join("")+"</select></div>"
+   +'<div class="btnrow"><button class="btn primary" id="bSay">'+t("listen")+"</button></div>";
+  const update=()=>{
+    const i=$("#selIni").value,m=$("#selMed").value,f=$("#selFin").value;
+    $("#bIni").textContent=i;$("#bMed").textContent=m;$("#bFin").textContent=f;
+    const ch=String.fromCharCode(0xAC00+(CHO.indexOf(i)*21+JUNG.indexOf(m))*28+JONG.indexOf(f));
+    $("#bOut").textContent=ch;return ch;
+  };
+  ["selIni","selMed","selFin"].forEach(id=>$("#"+id).onchange=update);
+  $("#bSay").onclick=()=>speak(update(),0.85);
+  update();
+}
+function levelProgress(level){
+  const r=loadRecords(),list=WORDS[level]||[];
+  const done=list.filter(w=>r.best&&r.best["word"+level+":"+w[0]]!=null).length;
+  return{done,total:list.length,percent:list.length?Math.round(100*done/list.length):0};
+}
+function wordPageHTML(i){
+  const list=WORDS[wordLevel],w=list[i],r=loadRecords(),best=r.best&&r.best["word"+wordLevel+":"+w[0]];
+  return '<div class="card" id="wordCard">'
+   +(best!=null?'<div class="small"><span class="badge best">'+t("best")+" "+best+'</span></div>':"")
+   +'<div class="target" style="font-size:38px;margin-top:6px">'+esc(w[0])+'</div>'
+   +'<div class="rom" style="color:#3182f6;font-size:17px">['+esc(w[1])+']</div>'
+   +'<div class="muted" style="font-size:16px;margin-top:4px">'+esc(w[2])+'</div>'
+   +'<div class="exrow"><div><span class="w" style="font-size:16px">'+esc(w[3])+'</span><div class="mean">'+esc(w[4])+'</div></div><div class="sp"></div><button class="iconbtn" id="exSay">🔊</button></div>'
+   +followHTML()+'</div>';
+}
+function renderWords(){
+  const list=WORDS[wordLevel]||[];
+  const lp=levelProgress(wordLevel);
+  view.innerHTML=goalCardHTML(false)
+   +'<div class="card"><h2>📚 TOPIK '+t("level")+'</h2><div class="chips">'
+   +[1,2,3,4,5,6].map(l=>'<button class="chip'+(l===wordLevel?" on":"")+'" data-level="'+l+'">'+l+(lang==="ko"?"급":"")+"</button>").join("")
+   +'</div><div class="muted">'+t("progress")+": "+lp.done+" / "+lp.total+" ("+lp.percent+'%)</div>'
+   +'<div class="progress" style="margin-top:6px"><i style="width:'+lp.percent+'%"></i></div>'
+   +'<label class="muted" style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="contMode" '+(continuous?"checked":"")+"> "+t("continuous")+"</label></div>"
+   +'<div id="pgx-w"></div>'
+   +mouthPanelHTML();
+  PGX.mount("#pgx-w","kpc-words",{
+    count:list.length, unit:L("개",""), indexTitle:"📚 TOPIK "+wordLevel+(lang==="ko"?"급":"")+L(" 목차"," contents"),
+    title:i=>esc(list[i][0]),
+    sub:i=>"["+esc(list[i][1])+"] "+esc(list[i][2]),
+    item:i=>wordPageHTML(i),
+    after:host=>bindWordPage(host),
+    onNav:i=>{wordIdx=i;}
+  });
+  bindGoalCard(render);
+  document.querySelectorAll("[data-level]").forEach(b=>b.onclick=()=>{wordLevel=+b.dataset.level;wordIdx=0;PGX.state("kpc-words").i=0;PGX.mode("kpc-words","index");render();});
+  $("#contMode").onchange=e=>{continuous=e.target.checked;};
+}
+function bindWordPage(host){
+  const st=PGX.state("kpc-words"), list=WORDS[wordLevel]||[];
+  const i=Math.min(st.i,list.length-1), w=list[i];
+  wordIdx=i;
+  if(activeFollow){activeFollow.stop();activeFollow=null;}
+  const card=host.querySelector("#wordCard"); if(!card||!w) return;
+  const ex=host.querySelector("#exSay"); if(ex) ex.onclick=()=>speak(w[3],0.9);
+  const lp=levelProgress(wordLevel);
+  activeFollow=bindFollow(card,{target:w[0],kind:"word"+wordLevel,id:w[0],
+    symbol:jamoOf(w[0])[0],getProfile:()=>profileForText(w[0]),
+    onScored:()=>{if(continuous)setTimeout(()=>{if(PGX.state("kpc-words").i<list.length-1)PGX.go("kpc-words",1);},1400);}});
+  bindMouthPanel(view,profileForText(w[0]));
+}
+function sentPageHTML(i,list){
+  const s=list[i],r=loadRecords(),best=r.best&&r.best["sentence:"+s[1]];
+  return '<div class="card" id="sentCard">'
+   +'<div class="small">'+t(s[0])+(best!=null?' · <span class="badge best">'+t("best")+" "+best+'</span>':"")+'</div>'
+   +'<div class="target" style="margin-top:6px">'+esc(s[1])+'</div>'
+   +'<div style="color:#3182f6;margin-top:4px">['+esc(s[2])+']</div>'
+   +'<div class="muted" style="font-size:16px;margin-top:4px">'+esc(s[3])+'</div>'
+   +followHTML()+'</div>';
+}
+function renderSentences(){
+  const cats=["all","greeting","shopping","food","travel","daily"];
+  const list=SENTENCES.filter(s=>sentCat==="all"||s[0]===sentCat);
+  view.innerHTML=goalCardHTML(false)
+   +'<div class="card"><h2>💬 '+t("sentences")+'</h2><div class="chips">'
+   +cats.map(c=>'<button class="chip'+(c===sentCat?" on":"")+'" data-cat="'+c+'">'+t(c)+"</button>").join("")
+   +'</div><label class="muted" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="contMode" '+(continuous?"checked":"")+"> "+t("continuous")+"</label></div>"
+   +'<div id="pgx-s"></div>'
+   +mouthPanelHTML();
+  PGX.mount("#pgx-s","kpc-sent",{
+    count:list.length, unit:L("개",""), indexTitle:"💬 "+t("sentences")+L(" 목차"," contents"),
+    title:i=>esc(list[i][1]),
+    sub:i=>t(list[i][0]),
+    item:i=>sentPageHTML(i,list),
+    after:host=>bindSentPage(host,list),
+    onNav:i=>{sentIdx=i;}
+  });
+  bindGoalCard(render);
+  document.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{sentCat=b.dataset.cat;sentIdx=0;PGX.state("kpc-sent").i=0;PGX.mode("kpc-sent","index");render();});
+  $("#contMode").onchange=e=>{continuous=e.target.checked;};
+}
+function bindSentPage(host,list){
+  const st=PGX.state("kpc-sent");
+  const i=Math.min(st.i,list.length-1), s=list[i];
+  sentIdx=i;
+  if(activeFollow){activeFollow.stop();activeFollow=null;}
+  const card=host.querySelector("#sentCard"); if(!card||!s) return;
+  activeFollow=bindFollow(card,{target:s[1],kind:"sentence",id:s[1],
+    getProfile:()=>profileForText(s[1]),
+    onScored:()=>{if(continuous)setTimeout(()=>{if(PGX.state("kpc-sent").i<list.length-1)PGX.go("kpc-sent",1);},1400);}});
+  bindMouthPanel(view,profileForText(s[1]));
+}
+function trendSVG(days){
+  const r=loadRecords(),daily=r.daily||{};
+  const pts=[];
+  for(let i=days-1;i>=0;i--){const d=addDays(new Date(),-i),k=dateKey(d),day=daily[k];
+    pts.push({label:(d.getMonth()+1)+"/"+d.getDate(),count:day?day.count:0,
+      avg:day&&day.count?Math.round(day.total/day.count):null});}
+  if(!pts.some(p=>p.count>0))return '<div class="muted">'+t("noRecords")+"</div>";
+  const W=640,H=240,pad=36,maxCount=Math.max(5,...pts.map(p=>p.count));
+  const x=i=>pad+i*(W-2*pad)/Math.max(1,days-1);
+  const yScore=v=>H-pad-(v/100)*(H-2*pad);
+  const barW=Math.max(4,(W-2*pad)/days*0.55);
+  let bars="",line="",dots="",labels="";
+  pts.forEach((p,i)=>{
+    const bh=(p.count/maxCount)*(H-2*pad);
+    bars+='<rect x="'+(x(i)-barW/2)+'" y="'+(H-pad-bh)+'" width="'+barW+'" height="'+bh+'" rx="3" fill="#c9e2ff"/>';
+    if(p.avg!=null){line+=(line?"L":"M")+x(i).toFixed(1)+" "+yScore(p.avg).toFixed(1)+" ";
+      dots+='<circle cx="'+x(i)+'" cy="'+yScore(p.avg)+'" r="4" fill="#3182f6"/>'
+       +'<text x="'+x(i)+'" y="'+(yScore(p.avg)-9)+'" text-anchor="middle" font-size="11" fill="#3182f6" font-weight="700">'+p.avg+"</text>";}
+    if(i%Math.ceil(days/7)===0||i===days-1)
+      labels+='<text x="'+x(i)+'" y="'+(H-10)+'" text-anchor="middle" font-size="11" fill="#8b95a1">'+p.label+"</text>";
+  });
+  return '<svg viewBox="0 0 '+W+" "+H+'" style="width:100%">'
+   +[0,50,100].map(v=>'<line x1="'+pad+'" x2="'+(W-pad)+'" y1="'+yScore(v)+'" y2="'+yScore(v)+'" stroke="#eef1f4"/><text x="4" y="'+(yScore(v)+4)+'" font-size="11" fill="#8b95a1">'+v+"</text>").join("")
+   +bars+(line?'<path d="'+line+'" fill="none" stroke="#3182f6" stroke-width="3" stroke-linejoin="round"/>':"")+dots+labels+"</svg>"
+   +'<div class="small"><span style="color:#3182f6;font-weight:800">— '+t("avgScore")+'</span> · <span style="color:#7db8f7;font-weight:800">▮ '+t("practices")+"</span></div>";
+}
+function renderRecords(){
+  const r=loadRecords();
+  const avg=r.count?Math.round(r.total/r.count):0;
+  const weak=Object.entries(r.bySymbol||{}).map(([s,v])=>({s,avg:Math.round(v.total/v.count),count:v.count}))
+    .sort((a,b)=>a.avg-b.avg).slice(0,8);
+  view.innerHTML=goalCardHTML(true)
+   +'<div class="card"><h2>📈 '+t("trend")+'</h2><div class="chips">'
+   +'<button class="chip'+(trendDays===14?" on":"")+'" data-days="14">'+t("days14")+'</button>'
+   +'<button class="chip'+(trendDays===30?" on":"")+'" data-days="30">'+t("days30")+"</button></div>"
+   +trendSVG(trendDays)+"</div>"
+   +'<div class="card"><h2>'+t("records")+'</h2>'
+   +'<div class="kv"><span>'+t("practices")+"</span><b>"+(r.count||0)+"</b></div>"
+   +'<div class="kv"><span>'+t("avgScore")+"</span><b>"+avg+"</b></div>"
+   +'<h3>'+t("levelProgress")+"</h3>"
+   +[1,2,3,4,5,6].map(l=>{const lp=levelProgress(l);
+      return '<div class="kv"><span>TOPIK '+l+(lang==="ko"?"급":"")+"</span><b>"+lp.done+" / "+lp.total+" ("+lp.percent+"%)</b></div>"
+       +'<div class="progress"><i style="width:'+lp.percent+'%"></i></div>';}).join("")
+   +'<h3>'+t("weak")+"</h3>"
+   +(weak.length?weak.map(w=>'<div class="kv"><span style="font-size:18px;font-weight:800">'+esc(w.s)+"</span><b>"+w.avg+" ("+w.count+")</b></div>").join("")
+     :'<div class="muted">'+t("noRecords")+"</div>")
+   +"</div>"
+   +'<div class="notice">'+t("unofficial")+" "+t("evalNote")+"</div>";
+  bindGoalCard(render);
+  document.querySelectorAll("[data-days]").forEach(b=>b.onclick=()=>{trendDays=+b.dataset.days;render();});
+}
+function render(){
+  renderTabs();
+  if(activeFollow){activeFollow.stop();activeFollow=null;}
+  if(tab==="hangul")renderHangul();
+  else if(tab==="words")renderWords();
+  else if(tab==="sentences")renderSentences();
+  else renderRecords();
+}
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,633 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="유머 백과">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#8f70bd">
+<link rel="apple-touch-icon" sizes="512x512" href="icon-512.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>🤣 수수께끼·아재개그 유머 백과</title>
+<style>
+:root{
+  --bg:#f8faff;--card:#ffffff;--sunk:#eef3fb;--ink:#171d29;--sub:#5e6a80;--line:#dbe4f2;
+  --accent:#4f46e5;--accent-2:#ec4899;--accent-soft:rgba(79,70,229,.1);--accent-ink:#3730a3;
+  --shadow:0 3px 14px rgba(30,45,80,.07);--r:16px;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#11141c;--card:#1a1f2c;--sunk:#232a3b;--ink:#f3f6fc;--sub:#9aa7be;--line:#2d364c;
+    --accent:#818cf8;--accent-2:#f472b6;--accent-soft:rgba(129,140,248,.16);--accent-ink:#c7d2fe;
+    --shadow:0 4px 16px rgba(0,0,0,.35);
+  }
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--ink);font-family:'Pretendard',-apple-system,BlinkMacSystemFont,sans-serif;line-height:1.5}
+body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+header{
+  position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%, transparent);
+  backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:13px 16px 10px;
+}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:960px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:9px}
+.brand .ico{font-size:26px;line-height:1}
+.brand h1{font-family:'Jua','Pretendard',sans-serif;font-size:20px;font-weight:400}
+.brand p{font-size:11.5px;color:var(--sub)}
+.quiz-btn{
+  border:none;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;
+  font-weight:700;font-size:12.5px;padding:8px 13px;border-radius:999px;cursor:pointer;
+  box-shadow:0 3px 10px rgba(79,70,229,.28);white-space:nowrap;
+}
+.wrap{max-width:960px;margin:0 auto;padding:12px 14px 0}
+.search-row{display:flex;gap:8px;margin-bottom:10px}
+.search-row input{
+  flex:1;min-width:0;border:1px solid var(--line);background:var(--card);color:var(--ink);
+  border-radius:12px;padding:9px 12px;font-size:13.5px;font-family:inherit;
+}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:6px;min-width:0}
+.chips::-webkit-scrollbar{display:none}
+.chip{
+  flex:none;border:1px solid var(--line);background:var(--card);color:var(--sub);
+  padding:6px 12px;border-radius:999px;font-size:12px;cursor:pointer;font-weight:600;
+}
+.chip.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-ink)}
+.stats{font-size:11.5px;color:var(--sub);margin:6px 2px 9px;display:flex;justify-content:space-between;align-items:center}
+.stats button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:4px 9px;font-size:11.5px;cursor:pointer;font-weight:600}
+
+.grid{display:grid;grid-template-columns:1fr;gap:10px}
+@media (min-width:700px){ .grid{grid-template-columns:repeat(2,minmax(0,1fr))} }
+
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;
+  box-shadow:var(--shadow);display:flex;flex-direction:column;gap:9px;min-width:0;
+}
+.card-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tags{display:flex;gap:5px;flex-wrap:wrap}
+.tag{font-size:10.5px;padding:2px 7px;border-radius:6px;background:var(--sunk);color:var(--sub);font-weight:600}
+.tag.hot{background:var(--accent-soft);color:var(--accent-ink)}
+.fav-btn{border:none;background:none;font-size:18px;cursor:pointer;line-height:1}
+.qtxt{font-size:15.5px;font-weight:700;line-height:1.45}
+.ans-box{
+  background:var(--sunk);border-radius:12px;padding:11px 12px;cursor:pointer;
+  border:1px dashed var(--line);transition:all .15s;
+}
+.ans-box.open{border-style:solid;border-color:var(--accent);background:var(--accent-soft)}
+.ans-box .hint{font-size:12px;color:var(--sub);font-weight:600;text-align:center}
+.ans-box .real{display:none}
+.ans-box.open .hint{display:none}
+.ans-box.open .real{display:block}
+.ans-box .a-main{font-size:15px;font-weight:800;color:var(--accent-ink)}
+.ans-box .a-why{font-size:12px;color:var(--sub);margin-top:4px;line-height:1.4}
+.card-actions{display:flex;gap:7px;margin-top:auto}
+.btn{
+  flex:1;border:1px solid var(--line);background:var(--card);color:var(--ink);
+  padding:7px 10px;border-radius:10px;font-size:12px;font-weight:600;cursor:pointer;text-align:center;
+}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+
+.modal{
+  position:fixed;inset:0;z-index:50;background:rgba(12,15,24,.78);backdrop-filter:blur(6px);
+  display:none;align-items:center;justify-content:center;padding:18px;
+}
+.modal.open{display:flex}
+.stage{
+  width:100%;max-width:460px;background:var(--card);border:1px solid var(--line);
+  border-radius:24px;padding:24px 20px;text-align:center;box-shadow:0 16px 40px rgba(0,0,0,.4);
+}
+.stage .badge{display:inline-block;font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent-ink);margin-bottom:12px}
+.stage .big-q{font-size:21px;font-weight:800;line-height:1.4;margin-bottom:16px}
+.stage .big-a{background:var(--sunk);border-radius:16px;padding:16px;margin-bottom:16px;cursor:pointer;border:1.5px dashed var(--accent)}
+.stage .big-a.open{border-style:solid;background:var(--accent-soft)}
+.stage .big-a .m-ans{font-size:20px;font-weight:800;color:var(--accent-ink)}
+.stage .big-a .m-why{font-size:13px;color:var(--sub);margin-top:6px}
+.stage .m-btns{display:flex;gap:8px}
+.toast-msg{
+  position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom));
+  z-index:60;background:var(--ink);color:var(--bg);padding:9px 15px;border-radius:999px;
+  font-size:12.5px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .18s;
+}
+.toast-msg.show{opacity:1}
+</style>
+<style id="pgx-css">
+.pgx-root,.pgx{font-size:13px;color:var(--ink,var(--pgx-ink,#191919))}
+.pgx{min-width:0;max-width:100%;overflow-x:clip}
+.pgx{--pgx-line:var(--line,#e4e4e6);--pgx-ink:var(--ink,#191919);--pgx-sub:var(--sub,var(--ink2,#8a8a8e));--pgx-acc:var(--accent,var(--blue,#3182f6));--pgx-bg:var(--card,var(--bg2,#fff));--pgx-sunk:var(--sunk,var(--chip,var(--line2,#f5f6f8)))}
+.pgx-bar{display:flex;align-items:center;justify-content:center;gap:4px;height:30px;margin:3px 0 5px;font-size:11px;line-height:1;white-space:nowrap}
+.pgx-bar button{display:inline-flex;align-items:center;justify-content:center;height:25px;min-width:25px;padding:0 7px;border:1px solid var(--pgx-line);border-radius:7px;background:var(--pgx-bg);color:var(--pgx-ink);font-size:11px;font-weight:600;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pgx-bar button:active{transform:scale(.96)}
+.pgx-bar button[disabled]{opacity:.3}
+.pgx-bar .pgx-idx{color:var(--pgx-acc);border-color:transparent;background:transparent;padding:0 3px;font-weight:800;letter-spacing:.01em;font-variant-numeric:tabular-nums}
+.pgx-bar .pgx-tog{color:var(--pgx-sub);background:transparent;font-weight:600}
+.pgx-ihead{display:flex;align-items:baseline;gap:7px;font-size:12px;font-weight:800;padding:2px 2px 5px;color:var(--pgx-ink)}
+.pgx-ihead span{font-weight:500;font-size:10.5px;color:var(--pgx-sub)}
+.pgx-grp{font-size:10.5px;font-weight:800;letter-spacing:.05em;color:var(--pgx-acc);padding:9px 2px 3px;border-top:1px solid var(--pgx-line);margin-top:5px}
+.pgx-grp:first-child{border-top:0;margin-top:0;padding-top:2px}
+.pgx-row{display:flex;align-items:center;gap:7px;width:100%;text-align:left;padding:8px 6px;border:0;border-bottom:1px solid var(--pgx-line);background:transparent;color:var(--pgx-ink);font:inherit;font-size:12.5px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pgx-row:active{background:var(--pgx-sunk)}
+.pgx-row.on{background:var(--pgx-sunk)}
+.pgx-no{flex:none;min-width:20px;font-size:10px;font-variant-numeric:tabular-nums;color:var(--pgx-sub);font-weight:700;text-align:right}
+.pgx-t{flex:1;min-width:0;font-weight:600;line-height:1.32;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pgx-s{flex:none;font-size:10px;color:var(--pgx-sub);font-weight:600;max-width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pgx-ar{flex:none;color:var(--pgx-sub);font-size:12px}
+.pgx-empty{padding:26px 12px;text-align:center;color:var(--pgx-sub);font-size:12.5px}
+@media(min-width:600px){.pgx-rows{display:grid;grid-template-columns:1fr 1fr;column-gap:16px}.pgx-grp{grid-column:1/-1}}
+</style>
+<script>
+/*PGX1 — 목차 + 한 장씩 보기 공통 부품: 화면마다 "목차(index) → 한 장(card) / 전체 보기(all)" */
+var PGX=(function(){
+  "use strict";
+  var SPECS={},HOSTS={},ST={};
+  function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+  function state(k){ if(!ST[k]) ST[k]={i:0,mode:"index"}; return ST[k]; }
+  function cnt(k){ var s=SPECS[k]; return s?Math.max(0,s.count|0):0; }
+
+  function bar(k){
+    var s=state(k),n=cnt(k),atEnd=s.i>=n-1,atStart=s.i<=0;
+    return '<div class="pgx-bar">'
+      +'<button data-pgx="prev" title="이전 장" aria-label="이전"'+(atStart?' disabled':'')+'>◀ 이전</button>'
+      +'<button class="pgx-idx" data-pgx="index" title="목차 보기" aria-label="목차">'+Math.min(s.i+1,n)+' / '+n+'</button>'
+      +'<button data-pgx="next" title="다음 장" aria-label="다음"'+(atEnd?' disabled':'')+'>다음 ▶</button>'
+      +'<button class="pgx-tog" data-pgx="index" title="목차">📋 목차</button>'
+      +'<button class="pgx-tog" data-pgx="all">'+(s.mode==="all"?"한 장씩":"전체 보기")+'</button>'
+      +'</div>';
+  }
+  function indexHTML(k){
+    var sp=SPECS[k],s=state(k),n=cnt(k),out=[],last=null,i,g;
+    out.push('<div class="pgx-ihead">'+(sp.indexTitle||("전체 "+n+(sp.unit||"장")))+'<span>누르면 한 장씩 볼 수 있어요</span></div><div class="pgx-rows">');
+    for(i=0;i<n;i++){
+      g=sp.group?sp.group(i):null;
+      if(g&&g!==last){ out.push('<div class="pgx-grp">'+esc(g)+'</div>'); last=g; }
+      out.push('<button class="pgx-row'+(s.opened===i?" on":"")+'" data-pgx="open" data-i="'+i+'">'
+        +'<span class="pgx-no">'+(i+1)+'</span>'
+        +'<span class="pgx-t">'+(sp.title?sp.title(i):("항목 "+(i+1)))+'</span>'
+        +((sp.sub&&sp.sub(i))?'<span class="pgx-s">'+sp.sub(i)+'</span>':'')
+        +'<span class="pgx-ar">›</span></button>');
+    }
+    out.push('</div>');
+    return out.join('');
+  }
+  function allHTML(k){
+    var sp=SPECS[k],n=cnt(k),out=[],i;
+    if(sp.all) return sp.all();
+    for(i=0;i<n;i++) out.push(sp.item(i));
+    return out.join("");
+  }
+  function render(k){
+    var sp=SPECS[k],host=HOSTS[k],s=state(k),n=cnt(k);
+    if(!sp||!host) return;
+    if(n<=0){ host.innerHTML='<div class="pgx"><div class="pgx-empty">'+(sp.empty||"항목이 없습니다")+'</div></div>'; if(sp.after){try{sp.after(host);}catch(e){}} return; }
+    if(s.i>n-1) s.i=n-1; if(s.i<0) s.i=0;
+    if(s.mode==="index") host.innerHTML='<div class="pgx pgx-index">'+indexHTML(k)+'</div>';
+    else if(s.mode==="all") host.innerHTML='<div class="pgx">'+bar(k)+'<div class="pgx-body pgx-allbody">'+allHTML(k)+'</div></div>';
+    else host.innerHTML='<div class="pgx">'+bar(k)+'<div class="pgx-body" data-pgx-swipe>'+sp.item(s.i)+'</div>'+bar(k)+'</div>';
+    host.setAttribute("data-pgx-host",k);
+    if(sp.after){ try{ sp.after(host); }catch(e){ if(window.console) console.warn("pgx after:",e&&e.message); } }
+  }
+  function toTop(k){
+    var host=HOSTS[k]; if(!host) return;
+    try{
+      var r=host.getBoundingClientRect();
+      if(r.top<0||r.top>window.innerHeight*0.5) window.scrollBy(0,r.top-6);
+    }catch(e){}
+  }
+  function go(k,d){ var s=state(k); if(s.mode!=="card") s.mode="card"; s.opened=s.i; s.i=Math.max(0,Math.min(cnt(k)-1,s.i+d)); SPECS[k].onNav&&SPECS[k].onNav(s.i); render(k); toTop(k); }
+  function open(k,i){ var s=state(k); s.mode="card"; s.i=i; s.opened=i; SPECS[k].onNav&&SPECS[k].onNav(i); render(k); toTop(k); }
+  function mode(k,m){ var s=state(k); s.mode=m; SPECS[k].onChange&&SPECS[k].onChange(m); render(k); toTop(k); }
+
+  document.addEventListener("click",function(e){
+    var el=e.target.closest?e.target.closest("[data-pgx]"):null; if(!el) return;
+    var host=el.closest("[data-pgx-host]"); if(!host) return;
+    var k=host.getAttribute("data-pgx-host"), a=el.getAttribute("data-pgx");
+    if(a==="prev"){ go(k,-1); e.preventDefault(); }
+    else if(a==="next"){ go(k,1); e.preventDefault(); }
+    else if(a==="index"){ mode(k,"index"); e.preventDefault(); }
+    else if(a==="all"){ mode(k,state(k).mode==="all"?"card":"all"); e.preventDefault(); }
+    else if(a==="open"){ var ii=parseInt(el.getAttribute("data-i"),10)||0; if(SPECS[k].onOpen){ state(k).opened=ii; SPECS[k].onOpen(ii); render(k); } else open(k,ii); e.preventDefault(); }
+  },false);
+  document.addEventListener("keydown",function(e){
+    if(e.key!=="ArrowLeft"&&e.key!=="ArrowRight") return;
+    var k=null,i; for(i in ST){ if(ST[i].mode==="card"){ k=i; break; } }
+    if(!k) return; go(k,e.key==="ArrowLeft"?-1:1); e.preventDefault();
+  },false);
+  (function(){
+    var sx=0,sy=0,st=0,tgt=null;
+    document.addEventListener("touchstart",function(e){
+      if(!e.touches||e.touches.length!==1) return;
+      tgt=e.target.closest?e.target.closest("[data-pgx-swipe]"):null; if(!tgt) return;
+      sx=e.touches[0].clientX; sy=e.touches[0].clientY; st=Date.now();
+    },{passive:true});
+    document.addEventListener("touchend",function(e){
+      if(!tgt||!e.changedTouches||!e.changedTouches.length) return;
+      var dx=e.changedTouches[0].clientX-sx, dy=e.changedTouches[0].clientY-sy, dt=Date.now()-st;
+      var host=tgt.closest("[data-pgx-host]");
+      if(dt<800&&Math.abs(dx)>56&&Math.abs(dx)>Math.abs(dy)*1.6&&host){
+        go(host.getAttribute("data-pgx-host"),dx<0?1:-1);
+      }
+      tgt=null;
+    },{passive:true});
+  })();
+
+  return {
+    mount:function(host,key,spec){
+      var el=(typeof host==="string")?document.querySelector(host):host;
+      if(!el) return null;
+      HOSTS[key]=el; SPECS[key]=spec||{count:0};
+      var s=state(key);
+      if(spec.reset){ s.i=0; s.mode=spec.mode||"index"; s.opened=null; }
+      else if(spec.mode&&!s._init){ s.mode=spec.mode; }
+      s._init=1;
+      if(s.i>Math.max(0,(spec.count|0)-1)) s.i=Math.max(0,(spec.count|0)-1);
+      render(key);
+      return el;
+    },
+    state:function(k){ return state(k); },
+    go:go, open:open, mode:function(k,m){ mode(k,m); }, refresh:function(k){ render(k); },
+    esc:esc
+  };
+})();
+</script>
+</head>
+<body>
+<header>
+  <div class="hrow">
+    <div class="brand">
+      <span class="ico">🤣</span>
+      <div>
+        <h1>수수께끼·아재개그 백과</h1>
+        <p>모임·교실·식탁 분위기 살리는 유머 모음</p>
+      </div>
+    </div>
+    <button class="quiz-btn" id="startQuiz">🎯 랜덤 출제</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="search-row">
+    <input id="q" type="search" placeholder="키워드 검색 (예: 왕, 커피, 숫자, 바나나, 학교)">
+  </div>
+  <div class="chips" id="chips">
+    <button class="chip on" data-cat="all">전체</button>
+    <button class="chip" data-cat="aje">🧔 아재개그</button>
+    <button class="chip" data-cat="nonsense">🧩 넌센스 퀴즈</button>
+    <button class="chip" data-cat="riddle">🦉 수수께끼</button>
+    <button class="chip" data-cat="school">🏫 학교·학생용</button>
+    <button class="chip" data-cat="hot">🔥 반응 좋은 최신</button>
+    <button class="chip" data-cat="fav">⭐ 찜한 것</button>
+  </div>
+
+  <div class="stats">
+    <span id="cnt"></span>
+    <button id="toggleAll">👀 전체 정답 열기/닫기</button>
+  </div>
+  <div id="grid"></div>
+</div>
+
+<div class="modal" id="modal">
+  <div class="stage">
+    <div class="badge" id="mBadge">🎯 퀴즈 출제 모드</div>
+    <div class="big-q" id="mQ"></div>
+    <div class="big-a" id="mBox">
+      <div id="mHint" style="font-weight:700;color:var(--sub)">👇 터치해서 정답 확인하기!</div>
+      <div id="mReal" style="display:none">
+        <div class="m-ans" id="mA"></div>
+        <div class="m-why" id="mWhy"></div>
+      </div>
+    </div>
+    <div class="m-btns">
+      <button class="btn" id="mNext">🎲 다음 문제</button>
+      <button class="btn pri" id="mClose">닫기</button>
+    </div>
+  </div>
+</div>
+<div class="toast-msg" id="toast"></div>
+
+<script>
+var JOKES = [
+  {id:'j1', cats:['aje','hot'], q:'세상에서 가장 지루한 중학교는?', a:'로딩중', why:'화면만 빙글빙글 돌고 아무것도 안 나옴! (학교 행사·조회 때 반응 최고)'},
+  {id:'j2', cats:['aje','school'], q:'학생들이 가장 좋아하는 동네는?', a:'방학동', why:'서울 도봉구에 진짜 있는 동네라 더 웃김.'},
+  {id:'j3', cats:['nonsense','hot'], q:'왕이 넘어지면 무슨 킹?', a:'킹콩', why:'전 국민이 알아도 막상 물어보면 웃음 터지는 클래식.'},
+  {id:'j4', cats:['aje'], q:'아몬드가 죽으면 뭐가 될까?', a:'다이아몬드', why:'Die(죽다) + 아몬드 = 다이아몬드!'},
+  {id:'j5', cats:['nonsense','hot'], q:'사람들이 가장 싫어하는 거리는?', a:'걱정거리', why:'맞고 틀리고를 떠나 고개 끄덕이게 되는 공감 퀴즈.'},
+  {id:'j6', cats:['aje','school'], q:'호랑이가 탄 버스를 두 글자로 줄이면?', a:'타이거 (타! 이거)', why:'Tiger = 타 이거! 영어 시간 워밍업용으로도 좋아요.'},
+  {id:'j7', cats:['riddle','school'], q:'낮에는 가만히 있다가 밤이 되면 눈을 뜨고 반짝이는 것은?', a:'별 (또는 가로등)', why:'아이들과 함께 풀기 좋은 정통 수수께끼.'},
+  {id:'j8', cats:['aje','hot'], q:'신하가 왕에게 밥을 올릴 때 하는 말은?', a:'"고맙습니다, 진지 드세요!"가 아니라 → 햇반(해 뜬 반)', why:'이것보다 더 썰렁한 버전: 왕이 화나면? 와이파이(Why 화이) / 왕이 춤추면? 킹스맨.'},
+  {id:'j9', cats:['aje'], q:'커피가 스스로 자기소개할 때 하는 말은?', a:'"나, 아메리카노." 가 아니라 → "난 커피야(Coffee-ya)"', why:'이탈리아 마피아 패러디: "마, 피아!"'},
+  {id:'j10', cats:['nonsense'], q:'바나나가 웃으면?', a:'바나나킥', why:'웃을 때 "킥킥" 거려서 바나나킥!'},
+  {id:'j11', cats:['aje','hot'], q:'어부들이 가장 싫어하는 가수는?', a:'배철수', why:'고기 잡으러 나가야 하는데 배를 철수해 버림!'},
+  {id:'j12', cats:['nonsense','school'], q:'세상에서 가장 빠른 닭은?', a:'후다닥', why:'초등학생부터 어르신까지 100% 성공률 보장.'},
+  {id:'j13', cats:['aje'], q:'오리가 얼면 뭐가 될까?', a:'언덕', why:'얼은(언) + 덕(Duck) = 언덕!'},
+  {id:'j14', cats:['riddle'], q:'입도 없고 귀도 없지만, 내가 말하면 그대로 따라 하는 것은?', a:'메아리', why:'등산·야외 모임에서 내기 좋은 정통 수수께끼.'},
+  {id:'j15', cats:['aje','hot'], q:'울다가 그친 다섯 글자 사람은?', a:'아까운 사람 (아까 운 사람)', why:'말장난 퀄리티가 높아서 어른들 모임에서 "오~" 소리 나옵니다.'},
+  {id:'j16', cats:['nonsense'], q:'곰이 사과를 어떻게 먹을까?', a:'베어 먹지 (Bear)', why:'영단어 Bear(곰) + 베어 먹다!'},
+  {id:'j17', cats:['aje','school'], q:'치아가 썩으면 가는 대학은?', a:'충치대? 아니 → 연세대 (연세 드셔서 치과 감) / 카이스트(카이스 크림 먹어서)', why:'아재개그의 진수: 다 틀리게 만들고 정답 말할 때 쾌감!'},
+  {id:'j18', cats:['hot','nonsense'], q:'물고기가 정장을 입으면?', a:'신사임당? 아니 → 피시방? 아니 → 어(魚)른!', why:'물고기 어(魚) + 어른 = 어른!'},
+  {id:'j19', cats:['aje'], q:'소금의 유통기한은 언제까지일까?', a:'천일염 (1,000일)', why:'천 일(1,000일) 동안 먹는 염(소금)이라서 천일염!'},
+  {id:'j20', cats:['riddle','school'], q:'머리는 하나인데 이가 백 개 넘게 달린 것은?', a:'빗 (또는 톱)', why:'생각보다 헷갈려서 힌트 하나 주면 아하! 하는 수수께끼.'},
+  {id:'j21', cats:['aje','hot'], q:'직장인이 가장 좋아하는 말은?', a:'주말? 아니 → "일찍 들어가 보세요"', why:'현실 유머! 회식 자리에서 100% 박수 나옵니다.'},
+  {id:'j22', cats:['nonsense'], q:'별 중에 가장 슬픈 별은?', a:'이별', why:'짧고 감성적이면서 넌센스 맛도 살아 있는 문제.'},
+  {id:'j23', cats:['aje'], q:'자동차가 놀라면?', a:'카놀라유 (Car 놀라유)', why:'충청도 사투리 버전으로 읽으면 파괴력 2배!'},
+  {id:'j24', cats:['school','riddle'], q:'쓸수록 닳아 없어지지만, 남기는 것은 점점 많아지는 것은?', a:'연필 (또는 분필)', why:'교실·교직원 자리에서 쓰기 좋은 명품 수수께끼.'},
+  {id:'j25', cats:['hot','aje'], q:'가장 억울한 도형은?', a:'원통 (원 + 통)', why:'원이 둥글게 말려 있어서 원통하다!'},
+  {id:'j26', cats:['nonsense'], q:'이상한 사람들이 모이는 곳은?', a:'치과 (이 상한 사람들)', why:'치아(이) + 상한 사람들!'},
+  {id:'j27', cats:['aje','hot'], q:'피클볼 치다가 공이 네트에 걸리면 뭐라고 할까?', a:'"아이고 내 탓이오(네트 탓이오)!"', why:'피클볼·탁구·배드민턴·테니스 동호회 뒤풀이 전용 개그!'},
+  {id:'j28', cats:['nonsense','school'], q:'눈이 오면 강아지가 좋아하고, 비가 오면 누가 좋아할까?', a:'우산 장수 (또는 파전 집)', why:'고전이지만 늘 정겨운 생활 수수께끼.'},
+  {id:'j29', cats:['aje','hot'], q:'세상에서 가장 뜨거운 과일은?', a:'천도복숭아 (1,000도 복숭아)', why:'여름·겨울 가리지 않고 반응 좋은 숫자 말장난.'},
+  {id:'j30', cats:['nonsense'], q:'물고기의 반대말은?', a:'불고기', why:'물 ↔ 불! 단순한데 순간 멈칫하게 되는 문제.'},
+  {id:'j31', cats:['aje','school'], q:'수학책을 난로 위에 올려놓으면?', a:'수학익힘책', why:'초중고 교실·교직원 모임에서 100% 웃음 나오는 개그.'},
+  {id:'j32', cats:['nonsense','hot'], q:'병아리가 제일 잘 먹는 약은?', a:'삐약', why:'삐약삐약 소리에서 따온 귀여운 넌센스.'},
+  {id:'j33', cats:['aje'], q:'칼이 정색하면 뭐가 될까?', a:'검정색', why:'칼 검(劍) + 정색 = 검정색!'},
+  {id:'j34', cats:['riddle','school'], q:'발이 없는데도 천 리를 가는 것은?', a:'소문 (또는 바람·시간)', why:'정통 수수께끼 느낌 살린 깊이 있는 문제.'},
+  {id:'j35', cats:['aje','hot'], q:'신사가 자기소개할 때 하는 말은?', a:'"신사임당!"', why:'"안녕하십니까, 신사임당" — 성별 불문 1초 컷 아재개그.'},
+  {id:'j36', cats:['nonsense'], q:'세상에서 가장 가난한 왕은?', a:'최저임금', why:'어른들 모임에서 현실 공감까지 얹어지는 넌센스.'},
+  {id:'j37', cats:['aje'], q:'소가 불에 타면?', a:'타소? 아니 → 탄수화물 (탄 소 + 화 + 물)', why:'은근히 고차원(?) 과학 넌센스.'},
+  {id:'j38', cats:['nonsense','school'], q:'오징어가 100년 묵으면 뭐가 될까?', a:'백년해로? 아니 → 마른오징어? 아니 → 오징어(5징어)가 아니라 백징어!', why:'아이들이 어이없어하면서도 좋아하는 말장난.'},
+  {id:'j39', cats:['aje','hot'], q:'토끼가 제일 잘하는 말은?', a:'당근이지!', why:'당근 = 당연하지! 대화 중 자연스럽게 던지기도 좋아요.'},
+  {id:'j40', cats:['nonsense'], q:'사람이 옷을 입으면 어떻게 될까?', a:'입었다? 아니 → 옷이 사람을 입지 못하니? 정답: 40대? 아니 → 구속(구두+속옷)? 아니 → 입(2) + 다 = 이따 보자? 진짜 정답: **체면(체+면)**? 아니, 더 쉬운 거: **입술(입+술)**! 아니, **패션피플**!', why:'정답 여러 개 던지며 분위기 띄우기 좋은 유머.'},
+  {id:'j41', cats:['riddle'], q:'눈으로 볼 수는 있지만 손으로 잡을 수는 없는 것은?', a:'그림자 (또는 연기·꿈)', why:'차분하게 퀴즈 낼 때 좋은 정통 수수께끼.'},
+  {id:'j42', cats:['aje','hot'], q:'아재들이 제일 좋아하는 색깔은?', a:'노란색? 아니 → 갈색 (집에 갈 색?) 아니 → 베이지(배 있지!)', why:'배 나온 아재들 셀프 디스로 웃음 보장.'},
+  {id:'j43', cats:['nonsense','school'], q:'사과가 웃으면 뭐가 될까?', a:'풋사과 (풋 하고 웃어서)', why:'가볍고 상큼한 말장난.'},
+  {id:'j44', cats:['aje'], q:'개가 사람을 가르치면?', a:'개인교수 (개 人 교수)', why:'교사·교수·강사 모임에서 은근히 먹히는 개그.'},
+  {id:'j45', cats:['nonsense','hot'], q:'세상에서 가장 빠른 새는?', a:'눈 깜짝할 새', why:'시속 몇 km냐고 진지하게 묻다가 던지면 다 넘어옵니다.'},
+  {id:'j46', cats:['aje'], q:'미국에 비가 내리면?', a:'USB', why:'U.S. + 비(rain) = USB! IT/컴퓨터 이야기할 때 찰떡.'},
+  {id:'j47', cats:['riddle','school'], q:'가져갈수록 점점 커지는 것은 무엇일까?', a:'구덩이', why:'땅을 팔수록 구덩이는 커지죠! 두뇌 퀴즈로도 훌륭합니다.'},
+  {id:'j48', cats:['aje','hot'], q:'할아버지가 좋아하는 돈은?', a:'할머니 (할-money)', why:'부부 모임·가족 모임에서 어르신들도 웃으시는 명작.'},
+  {id:'j49', cats:['nonsense'], q:'둘리가 타고 다니는 차는?', a:'호이? 아니 → 빙하 타지(타자)? 정답: **빙하(Ice) 트럭** 말고 **초능력**! (아재버전: **요리보고 저리보고** 차)', why:'옛날 만화 추억 소환용 가벼운 퀴즈.'},
+  {id:'j50', cats:['aje','school'], q:'학생들이 가장 싫어하는 피자는?', a:'책피자!', why:'"자, 책 피자~" 선생님 전용 최애 개그 1위!'},
+  {id:'j51', cats:['hot','nonsense'], q:'라면이 제일 무서워하는 말은?', a:'"불어 버린다!"', why:'라면이 불어 버리면 맛없으니까요!'},
+  {id:'j52', cats:['aje'], q:'광부가 제일 싫어하는 가수는?', a:'캐리 (또 캐리?) 아니 → **이문세**? 아니 → **김광석** (돌이 깎여서)! 아니 → **아이유**? 진짜 정답: **설운도** (설운 도(돌) 캐야 해서)!', why:'억지스러울수록 더 웃긴 아재개그의 묘미.'},
+  {id:'j53', cats:['riddle'], q:'나이는 먹지 않는데 해마다 새 옷을 갈아입는 것은?', a:'달력 (또는 나무)', why:'연말·연초에 내기 딱 좋은 시적인 수수께끼.'},
+  {id:'j54', cats:['aje','hot'], q:'비 오는 날에 꼭 먹는 음식은?', a:'파전 말고 → **부침개**? 아니 → **우동** (우리 동네)? 진짜: **비빔밥** (비 오니까 비벼 먹자)!', why:'비 오는 날 식탁에서 바로 써먹을 수 있어요.'},
+  {id:'j55', cats:['nonsense','school'], q:'모두가 "예"라고 할 때 혼자 "아니오"라고 하는 사람은?', a:'예스맨의 반대? 아니 → **청개구리** (또는 **판사**의 반대: 변호사?) 정답: **모두의 반대 = 여론조사 1%**? 더 쉬운 거: **국어사전 "아니오" 항목**!', why:'아이들과 말꼬리 잡기 놀이에 좋아요.'},
+  {id:'j56', cats:['aje'], q:'소나무가 삐지면 무슨 나무가 될까?', a:'칫솔 (칫! 솔)', why:'삐질 때 "칫!" 하는 소리 + 솔나무 = 칫솔!'},
+  {id:'j57', cats:['hot','aje'], q:'고양이가 지옥에 가면?', a:'헬로키티 (Hell로 키티)', why:'영어 + 한국어 결합 퀴즈 중 타율 1위.'},
+  {id:'j58', cats:['nonsense'], q:'세상에서 가장 착한 사자는?', a:'자원봉사자', why:'어린이부터 어른까지 모두 고개 끄덕이는 착한 퀴즈.'},
+  {id:'j59', cats:['aje','school'], q:'우유가 넘어지면 뭐라고 할까?', a:'아야! (우유 → 아야) / 아파요 → **아포가토**?', why:'커피 마실 때 옆에서 슬쩍 던지기 좋아요.'},
+  {id:'j60', cats:['riddle'], q:'나는 날개가 없지만 날아다니고, 눈이 없지만 울 수 있다. 나는 누구일까?', a:'구름', why:'아름답고 은유적인 정통 수수께끼.'},
+  {id:'j61', cats:['aje','hot'], q:'경찰서가 불타고 있으면?', a:'불나서? 아니 → **폴리스 라인**? 정답: **짭새구이** 말고 → **경찰청 쇠창살**! 아니 → **서장님(서장 탄다)**! 진짜 정답: **불경찰**? 아니 **119 불러야지 퀴즈를 왜 내!**', why:'질문 듣다가 "119 불러야지!" 하고 웃음 터지는 반전 개그.'},
+  {id:'j62', cats:['nonsense'], q:'도둑이 제일 싫어하는 아이스크림은?', a:'보석바 (보석 봐!) / 누가바 (누가 봐!)', why:'두 가지 다 정답이라 맞추는 재미가 있어요.'},
+  {id:'j63', cats:['aje','school'], q:'세상에서 가장 야한 닭은?', a:'홀딱', why:'어른들 자리에서 살짝 수위(?) 올리며 웃을 때.'},
+  {id:'j64', cats:['hot','nonsense'], q:'직장인들이 월요일마다 걸리는 병은?', a:'월요병 말고 → **출근 거부증**? 아니 → **월급날 대기증**!', why:'월요일 아침 조회·티타임 공감 유머.'},
+  {id:'j65', cats:['aje'], q:'아이스크림이 교통사고를 당하면?', a:'차가와서 (차가 와서)', why:'아이스크림이 차갑다 + 차가 와서 부딪혔다!'},
+  {id:'j66', cats:['riddle','school'], q:'어두울수록 더 잘 보이는 것은 무엇일까?', a:'별빛 (또는 손전등 불빛)', why:'캠핑·밤길 산책 때 내기 좋은 수수께끼.'},
+  {id:'j67', cats:['aje','hot'], q:'타이타닉의 구명보트에는 몇 명이 탈 수 있을까?', a:'9명 (구명 보트)', why:'숫자 9(구)를 이용한 1초 컷 퀴즈!'},
+  {id:'j68', cats:['nonsense'], q:'바다에서 가장 무서운 햄은?', a:'파도? 아니 → **해일(햄이 아님)** 말고 → **상어햄**? 정답: **태풍(타이어 펑크?)** 아니 **스팸** (스쳐도 팸)!', why:'어이없지만 기억에 오래 남는 말장난.'},
+  {id:'j69', cats:['aje'], q:'별이 1초마다 떨어지면?', a:'별일 (별 1)', why:'"별일이네!" 하고 자연스럽게 넘어가기 좋아요.'},
+  {id:'j70', cats:['school','nonsense'], q:'학교에서 가장 힘이 센 사람은?', a:'교장 선생님? 아니 → **수위 아저씨**? 아니 → **체육 선생님**! 진짜: **힘이 센(1000) 사람 = 천재**!', why:'교장선생님이 직접 내시면 더 재미있는 퀴즈!'},
+  {id:'j71', cats:['hot','aje'], q:'기타 치는 사람들이 제일 좋아하는 간식은?', a:'카스타드? 아니 → **타브(Tab)렛**! / **코드(Code)리**? 아니 **줄(줄)넘기**? 진짜: **피크(Pick)닉**!', why:'기타 연주자 모임에서 "피크닉!" 외치면 바로 통합니다.'},
+  {id:'j72', cats:['riddle'], q:'두드리지 않으면 열리지 않고, 열쇠도 없지만 안에는 보물이 가득한 것은?', a:'책 (또는 호두)', why:'독서 모임·학교 도서관 행사에서 쓰기 좋은 명문 수수께끼.'},
+  {id:'j73', cats:['aje'], q:'스님이 정류장에 서 있으면?', a:'버스 정류장? 아니 → **절(저)기 서 계시네!**', why:'말투에 따라 살리는 아재개그.'},
+  {id:'j74', cats:['nonsense','hot'], q:'감자가 웃으면?', a:'포테이토? 아니 → **감자칩(칩 하고 웃음)** 말고 → **허허(허니버터칩)**!', why:'과자 이름 패러디 퀴즈.'},
+  {id:'j75', cats:['aje'], q:'세상에서 가장 빠른 차는?', a:'자동차? 아니 → **차(Tea)는 마시는 거고, 가장 빠른 차는 "첫차" (아님 막차: 놓치면 제일 빠르게 달림)**!', why:'아침 출근길이나 모임 마무리 때 쓰기 좋아요.'},
+  {id:'j76', cats:['school','riddle'], q:'입으로 들어가면 작아지고, 밖으로 나오면 커지는 것은?', a:'거짓말 (또는 소문)', why:'학생들에게 교훈과 재미를 함께 주는 수수께끼.'},
+  {id:'j77', cats:['hot','aje'], q:'오래된 이불을 네 글자로 줄이면?', a:'추억이불? 아니 → **만년필**? 정답: **낡은 이불** 말고 → **고물(옛 고+물)**? 아니 **이불 밖은 위험해**!', why:'겨울철 이불 속에서 꺼내기 좋은 유머.'},
+  {id:'j78', cats:['nonsense'], q:'개미의 집 주소는 어디일까?', a:'허리도 가늘군 만지면 부러지리 (어릴 적 동요 속 개미 주소!)', why:'어른들 사이에서 추억 돋는 퀴즈.'},
+  {id:'j79', cats:['aje','hot'], q:'노인들이 가장 좋아하는 폭포는?', a:'나이아가라 폭포 (나이야 가라!)', why:'연말·생일 모임에서 무조건 박수 나오는 1등 아재개그!'},
+  {id:'j80', cats:['nonsense','school'], q:'물고기 중에서 학벌이 제일 좋은 물고기는?', a:'고등어 (고등학교 졸업) — 참고로 초등어·중등어는 없고 대학어는 대게(?)', why:'초등어·중등어·고등어 3단 콤보로 웃기기 좋아요.'},
+  {id:'j81', cats:['aje','hot'], q:'세상에서 가장 추운 바다는?', a:'썰렁해', why:'분위기 갑자기 썰렁해졌을 때 셀프 수습용 필살기!'},
+  {id:'j82', cats:['nonsense'], q:'먹으면 죽는데 안 먹으면 배고픈 것은?', a:'나이 (나이는 먹으면 늙고 안 먹을 수도 없죠!)', why:'어른들 모임에서 고개 끄덕이며 웃는 유머.'},
+  {id:'j83', cats:['aje','school'], q:'아기가 태어나기 전에 먹는 약은?', a:'임신부약? 아니 → **태아약**? 정답: **마약(엄마 약)** 말고 → **자장가**? 진짜: **비타민**? 아니 **애기야(에기야) 가자**? 더 쉬운 거: **보약** 말고 **모유(모두 유유)**!', why:'가볍게 썰렁하게 넘기는 말장난.'},
+  {id:'j84', cats:['riddle'], q:'네 다리로 걷다가 두 다리로 걷고, 나중엔 세 다리로 걷는 것은?', a:'사람 (아기 때 기어가고, 어른 때 두 발, 노년엔 지팡이)', why:'그리스 신화 스핑크스의 전설적인 원조 수수께끼.'},
+  {id:'j85', cats:['aje','hot'], q:'고추가 웃으면 뭐라고 할까?', a:'풋고추 (풋 하고 웃어서)', why:'식당에서 고추 나올 때 바로 써먹을 수 있어요.'},
+  {id:'j86', cats:['nonsense','school'], q:'세상에서 가장 슬픈 채소는?', a:'우엉 (엉엉 울어서)', why:'어린이부터 어른까지 100% 이해하는 깔끔한 문제.'},
+  {id:'j87', cats:['aje'], q:'병아리가 성인이 되면 뭐가 될까?', a:'닭? 아니 → **병어른**!', why:'병아리 ↔ 병어른! 순간 아차 하게 되는 말장난.'},
+  {id:'j88', cats:['hot','nonsense'], q:'도둑이 도둑질하러 갈 때 꼭 챙기는 과자는?', a:'빈츠 (빈 집 털러 감) / 몰래몰래(몽쉘?) / **칸쵸(간 초조)**', why:'과자 이름 패러디 퀴즈는 언제나 인기 좋아요.'},
+  {id:'j89', cats:['riddle','school'], q:'불을 끄면 사라지고 불을 켜면 나타나는 것은?', a:'그림자? 아니, 어둠은 반대! 정답: **그림자** (빛이 있어야 생기니까!)', why:'은근히 많이 틀리는 과학 수수께끼.'},
+  {id:'j90', cats:['aje'], q:'화가 나면 목소리가 커지는 동물은?', a:'개? 아니 → **고래** (고래고래 소리 지름)!', why:'고래고래 소리지른다에서 따온 아재개그.'},
+  {id:'j91', cats:['nonsense','hot'], q:'사람들이 제일 많이 쓰는 거울은?', a:'손거울? 아니 → **고울(고을)**? 정답: **눈(마음의 거울)** 말고 → **스마트폰 앞면 카메라**!', why:'요즘 시대 맞춤형 현실 넌센스.'},
+  {id:'j92', cats:['aje','school'], q:'학교에서 가장 무서운 전화는?', a:'교장실 호출? 아니 → **성적표**? 정답: **010(영일영)** 말고 → **학부모 전화**? 진짜: **벼락치기(전화는 아니지만)** — 정답은 **가정통신문**!', why:'교직원 회식에서 공감 백배 유머.'},
+  {id:'j93', cats:['riddle'], q:'구멍이 숭숭 뚫려 있는데도 물을 아주 잘 담는 것은?', a:'스펀지', why:'아이들도 좋아하고 어른도 잠깐 생각하게 되는 문제.'},
+  {id:'j94', cats:['aje','hot'], q:'치킨이 시집갈 때 입는 옷은?', a:'웨딩드레스? 아니 → **양념치마** / **후라이드 베일**!', why:'치킨집 모임에서 던지면 썰렁해서 오히려 웃겨요.'},
+  {id:'j95', cats:['nonsense'], q:'이 세상에서 가장 억울한 닭은?', a:'양념치킨? 아니 → **닭살** (닭도 아닌데 닭살이라고 불림)!', why:'겨울철 추울 때 써먹기 좋은 퀴즈.'},
+  {id:'j96', cats:['aje'], q:'사과가 썩으면 뭐가 될까?', a:'상한 사과? 아니 → **파인애플 (Fine 아니 Apple)**? 아니 → **애플파이(Apple 파임)**!', why:'영어 섞인 말장난 좋아하는 분들 취향 저격.'},
+  {id:'j97', cats:['school','riddle'], q:'자르면 자를수록 길어지는 것은?', a:'줄? 아니 → **수명**? 정답: **머리(마음)** 말고 → **강물**? 진짜: **양쪽 끝이 있는 막대기의 개수는 늘어나지만, 길어지는 건 "기다림" 또는 "구덩이"**!', why:'생각을 뒤집는 철학 수수께끼.'},
+  {id:'j98', cats:['hot','aje'], q:'가장 뜨거운 전화기는?', a:'화상전화 (화상 입음!)', why:'영상통화 할 때 웃으며 던지기 좋아요.'},
+  {id:'j99', cats:['nonsense'], q:'달팽이가 제일 좋아하는 음식은?', a:'상추? 아니 → **달팽이관**? 정답: **스네일(Snail)** 말고 → **느린(느림)보리밥**!', why:'유치할수록 더 귀여운 퀴즈.'},
+  {id:'j100', cats:['aje','hot'], q:'백 번째 문제! 백 원짜리 동전 두 개를 합치면?', a:'이백 원? 아니 → **백만 원(백+만+원)** 말고 → **쌍백(200원)**! 진짜 넌센스: **백 원이 두 개면 "투백(2백)"**!', why:'100회 특집 가벼운 말장난.'},
+  {id:'j101', cats:['aje'], q:'개가 한 마리 있으면? 두 마리 있으면?', a:'한 마리는 원(One)개, 두 마리는 두(Two)개 — 그럼 네 마리는? **포(Four)개(포기해!)**', why:'단계별로 묻다가 마지막에 빵 터뜨리는 개그.'},
+  {id:'j102', cats:['nonsense','school'], q:'거미가 좋아하는 음식은?', a:'파리? 아니 → **바게트(파리 바게트)**!', why:'"파리"라는 단어로 두 번 꼬은 영리한 넌센스.'},
+  {id:'j103', cats:['riddle'], q:'항상 앞으로만 가고 절대 뒤로 가지 않는 것은?', a:'시간 (또는 나이)', why:'연말에 딱 맞는 진지 반 유머 반 수수께끼.'},
+  {id:'j104', cats:['aje','hot'], q:'소고기가 무서워하는 사람은?', a:'정육점 주인? 아니 → **고기잡이**? 정답: **마장동**? 진짜: **소(牛)름 돋는 사람**!', why:'고기 먹으러 갔을 때 써먹기 좋아요.'},
+  {id:'j105', cats:['nonsense'], q:'가장 비싼 새는?', a:'백조 (100조 원!)', why:'숫자 넌센스 중 가장 스케일 큰 문제.'},
+  {id:'j106', cats:['aje','school'], q:'가장 싼 새는?', a:'오백원? 아니 → **십원짜리 새 = 참새(참고로 1원 새는 일새?)** 아니 **백조의 반대 = 천원(천새)?** 진짜: **공짜(공작새의 사촌 "공짜새")**!', why:'백조(100조) 다음에 바로 이어서 내면 좋아요.'},
+  {id:'j107', cats:['hot','aje'], q:'비가 오면 춤추는 사람은?', a:'우산 장수? 아니 → **비욘세** (비 오면 욘세 춤춤? 아니 **레인(비) — 정지훈!**)', why:'가수 비(Rain) 소환 유머.'},
+  {id:'j108', cats:['riddle','school'], q:'밤에는 꼬리가 길어지고 낮에는 짧아지는 것은?', a:'그림자', why:'해가 낮게 뜰 때 길어지는 자연 현상 수수께끼.'},
+  {id:'j109', cats:['aje'], q:'세상에서 가장 작은 시장은?', a:'소시장? 아니 → **벼룩시장**!', why:'실제로 있는 이름이라 더 절묘합니다.'},
+  {id:'j110', cats:['nonsense','hot'], q:'사람들이 제일 싫어하는 피자는?', a:'책피자 말고 → **주름피자(얼굴 주름)**!', why:'어른들 모임에서 "우리 얼굴 주름 피자!" 하고 덕담으로 연결 가능.'},
+  {id:'j111', cats:['aje'], q:'눈이 녹으면 뭐가 될까?', a:'물? 아니 → **봄!** (또는 **눈물**)', why:'감성 100점짜리 시적인 정답!'},
+  {id:'j112', cats:['nonsense','school'], q:'곰돌이 푸가 넘어지면?', a:'푸우~ (하고 한숨 쉼) 또는 **쿵푸**!', why:'"쿵푸"라고 답하면 다들 아~ 하고 웃어요.'},
+  {id:'j113', cats:['riddle'], q:'목은 있는데 머리가 없는 것은?', a:'병 (유리병·물병)', why:'식탁 위에 물병 올려놓고 내면 바로 통합니다.'},
+  {id:'j114', cats:['aje','hot'], q:'기타 줄이 끊어지면 뭐라고 할까?', a:'"아, 미치겠네(미·시·레)!"', why:'기타 동호회·클래식기타 치는 분들끼리 100% 공감.'},
+  {id:'j115', cats:['nonsense'], q:'돼지가 화나면?', a:'돈(돼지 돈) 난리? 아니 → **바비큐**? 정답: **꿀꿀대(꾸짖는다)** 말고 → **삼겹살(세 번 겹쳐 화냄)**!', why:'삼겹살집에서 꺼내기 좋은 퀴즈.'},
+  {id:'j116', cats:['aje','school'], q:'학생들이 제일 좋아하는 신발은?', a:'운동화? 아니 → **방학(신발은 아니지만 방학화?)** 정답: **등교 안 하는 슬리퍼**? 진짜: **스니커즈** 말고 **구두(구두로 시험 봐서)**!', why:'가벼운 교실 농담.'},
+  {id:'j117', cats:['hot','aje'], q:'세상에서 가장 시원한 바람은?', a:'선풍기 바람? 아니 → **신바람**!', why:'신바람 나게 놀자고 분위기 띄울 때.'},
+  {id:'j118', cats:['riddle'], q:'이는 있는데 씹지 못하는 것은?', a:'톱 (또는 빗)', why:'정통 수수께끼 단골 문제.'},
+  {id:'j119', cats:['nonsense'], q:'달에서 온 사람이 제일 싫어하는 것은?', a:'달력? 아니 → **보름달**? 정답: **월세** (달 월 + 세)!', why:'어른들 현실 공감 100% 월세 퀴즈!'},
+  {id:'j120', cats:['aje','hot'], q:'신데렐라가 잠을 못 자면?', a:'모짜렐라 (못 자 렐라)', why:'피자 먹을 때 무조건 한 번은 나오는 전설의 아재개그.'},
+  {id:'j121', cats:['nonsense','school'], q:'왕이 궁궐에 가기 싫을 때 하는 말은?', a:'"궁시렁 궁시렁"', why:'궁(宮) + 시렁 = 궁시렁!'},
+  {id:'j122', cats:['aje'], q:'초콜릿이 싸움을 잘하면?', a:'가나? 아니 → **크런키**? 정답: **페레로 로쉐** 말고 → **자유시간**? 진짜: **허쉬(허리 꺾기)** 말고 **트윅스(트위스트 킥)**!', why:'초콜릿 이름 대며 웃기기.'},
+  {id:'j123', cats:['riddle'], q:'내가 걸어가면 따라오고, 내가 멈추면 멈추는데, 밤에는 안 보이는 것은?', a:'그림자', why:'어린이 퀴즈 1등 단골.'},
+  {id:'j124', cats:['aje','hot'], q:'어른들이 가장 좋아하는 비빔밥은?', a:'산채비빔밥? 아니 → **전주비빔밥**? 정답: **연금비빔밥** 말고 → **남이 해 준 비빔밥**!', why:'주부·부모님 모임에서 박수 치는 현실 정답.'},
+  {id:'j125', cats:['nonsense'], q:'병아리가 제일 싫어하는 사람은?', a:'닭발 장수? 아니 → **어미 닭**? 정답: **치킨집 사장님**!', why:'뻔하지만 웃음 나오는 현실 넌센스.'},
+  {id:'j126', cats:['aje','school'], q:'아빠가 출근할 때 뽀뽀해 주면 뭐라고 할까?', a:'"다녀오세요!"? 아니 → **아빠가 "다녀올게"가 아니라 "깎아(면도)"!**', why:'수염 따가워서 나오는 아빠 개그.'},
+  {id:'j127', cats:['hot','nonsense'], q:'요즘 사람들이 제일 무서워하는 숫자는?', a:'13일의 금요일? 아니 → **0 (통장 잔고 0원)**!', why:'어른들 모임에서 다 같이 웃픈 공감.'},
+  {id:'j128', cats:['riddle'], q:'배는 배인데 먹지도 못하고 물 위에도 못 뜨는 배는?', a:'사람 배 (똥배!)', why:'배 나온 아재들 웃으며 자기 배 두드리는 문제.'},
+  {id:'j129', cats:['aje'], q:'고구마가 싸움을 잘하면?', a:'고구마 말랭이? 아니 → **호박고구마(나문희 선생님 버전)**!', why:'성대모사 곁들이면 파괴력 최상.'},
+  {id:'j130', cats:['nonsense','school'], q:'가방에 들어갈 수 없는 것은?', a:'코끼리? 아니 → **가방보다 큰 것** 말고 → **가방 그 자체**!', why:'아이들이 오~ 하는 논리 퀴즈.'},
+  {id:'j131', cats:['aje','hot'], q:'세상에서 가장 착한 도둑은?', a:'마음 도둑 (또는 루팡?) — 모임에서 쓰면: **"오늘 분위기 훔쳐 간 여러분!"**', why:'분위기 훈훈하게 칭찬으로 연결하기 좋아요.'},
+  {id:'j132', cats:['riddle'], q:'눈을 감아야만 볼 수 있는 것은?', a:'꿈', why:'잠들기 전이나 잔잔한 밤에 좋은 수수께끼.'},
+  {id:'j133', cats:['aje'], q:'라면을 100개 끓이면?', a:'백라면? 아니 → **배 터짐**!', why:'진지하게 계산하게 만든 뒤 허무하게 웃기기.'},
+  {id:'j134', cats:['nonsense','hot'], q:'강아지가 컴퓨터를 하면?', a:'개컴? 아니 → **도그(Dog)인(로그인)**!', why:'Dog-in = Login! IT 아재개그 명작.'},
+  {id:'j135', cats:['aje','school'], q:'선생님이 가장 좋아하는 국수는?', a:'잔치국수? 아니 → **수업 끝나는 종국수(종국)**!', why:'종 치는 순간 제일 행복한 건 학생도 선생님도 마찬가지!'},
+  {id:'j136', cats:['riddle'], q:'손도 없고 발도 없는데 문을 두드리는 것은?', a:'바람', why:'창문 흔들리는 날 내기 좋은 수수께끼.'},
+  {id:'j137', cats:['aje','hot'], q:'가장 건강한 도시는?', a:'서울? 아니 → **비타만(비타민) 시티** 말고 → **수원(水원, 물이 좋아서)**! / **장수(장수군 — 오래 살아서!)**', why:'장수군 모임에서 내면 기립박수 나오는 지역 맞춤 개그!'},
+  {id:'j138', cats:['nonsense'], q:'펭귄이 다니는 고등학교는?', a:'냉장고? 아니 → **빙산고**? 정답: **남극고** 말고 → **냉장고(냉장 高)**!', why:'남녀노소 다 아는 국민 퀴즈.'},
+  {id:'j139', cats:['aje'], q:'가장 억울한 음식은?', a:'김밥 (옆구리 터짐)', why:'김밥 먹을 때마다 한 번씩 생각나는 유머.'},
+  {id:'j140', cats:['school','riddle'], q:'쓰면 쓸수록 무거워지는 것은?', a:'마음? 아니 → **나이**? 정답: **빚** (또는 **수건: 물 닦을수록 무거워짐**)!', why:'수건이라는 현실적인 답에 다들 감탄해요.'},
+  {id:'j141', cats:['hot','aje'], q:'커피숍에서 제일 비싼 커피는?', a:'루왁 커피? 아니 → **에스프레소? 아니 → "아이스 아메리카노(아아... 너무 비싸)"** 말고 → **대신 사 주는 커피(공짜가 제일 비싸 보임)**!', why:'커피 내기할 때 던지기 좋은 멘트.'},
+  {id:'j142', cats:['nonsense'], q:'사자가 사자를 만나면?', a:'동물의 왕국? 아니 → **사자성어(사자 4마리?)** 아니 **미팅**!', why:'가벼운 말장난.'},
+  {id:'j143', cats:['aje'], q:'바다에서 제일 예쁜 조개는?', a:'진주조개? 아니 → **미인조개**? 정답: **조개구이** 말고 → **예쁘조개(예쁘죠 개)**!', why:'충청/경상 사투리 억양으로 읽으면 더 웃겨요.'},
+  {id:'j144', cats:['riddle','school'], q:'아침에는 네 발, 점심에는 두 발... 은 스핑크스고, 그럼 **아침·점심·저녁 늘 배고픈 것**은?', a:'우리 (또는 내 뱃속 거지)', why:'밥 먹기 직전에 분위기 푸는 용도.'},
+  {id:'j145', cats:['hot','aje'], q:'가장 빨리 늙는 과일은?', a:'오렌지 (오랜 지(시간)가 지나서)', why:'오랜지 = 오래됐지!'},
+  {id:'j146', cats:['nonsense'], q:'도깨비가 제일 좋아하는 팬티는?', a:'호랑이 가죽 팬티! (동요 속 호랑이 가죽 팬티 튼튼해요~)', why:'다 같이 동요 한 소절 부르게 만드는 유쾌함.'},
+  {id:'j147', cats:['aje','school'], q:'국어사전과 영어사전이 싸우면 누가 이길까?', a:'백과사전 (두께로 이김)', why:'물리력(?)으로 승부 보는 반전 정답.'},
+  {id:'j148', cats:['hot','nonsense'], q:'세상에서 가장 빠른 음식은?', a:'패스트푸드? 아니 → **배달의 민족 10분 컷** 말고 → **국수(후루룩 바로 사라짐)**!', why:'점심 메뉴 고를 때 써먹기 좋아요.'},
+  {id:'j149', cats:['aje'], q:'소가 웃으면?', a:'우하하 (소 우 牛 + 하하)', why:'짧고 굵은 1초 컷 한자 아재개그!'},
+  {id:'j150', cats:['hot','aje','school'], q:'세상에서 가장 행복한 웃음은?', a:'함께 웃는 웃음! (오늘 모임에서 하나만 써먹어도 본전입니다 😄)', why:'훈훈하고 유쾌한 한 마디.'},
+  {id:'j151', cats:['aje','hot'], q:'개미가 사는 집 주소는?', a:'허리도 가늘군 만지면 부러지리', why:'옛날 노래 가사까지 소환하는 전설의 아재개그!'},
+  {id:'j152', cats:['nonsense','school'], q:'아몬드가 죽으면?', a:'다이아몬드 (Die 아몬드)', why:'아이들도 어른들도 1초 만에 터지는 국민 넌센스.'},
+  {id:'j153', cats:['aje'], q:'왕이 넘어지면?', a:'킹콩 (King 쿵)', why:'짧고 강렬한 1초 아재개그 대표작.'},
+  {id:'j154', cats:['riddle'], q:'입은 없는데 말은 다 전달하는 것은?', a:'편지 (또는 스마트폰 문자)', why:'정통 수수께끼를 현대식으로 풀어도 좋아요.'},
+  {id:'j155', cats:['hot','aje'], q:'신사가 자기 소개할 때 하는 말은?', a:'신사임당', why:'5만 원권 보면서 내면 무조건 웃음 나옵니다.'},
+  {id:'j156', cats:['nonsense'], q:'별 중에 가장 슬픈 별은?', a:'이별', why:'감성적이면서도 아차 싶은 말장난.'},
+  {id:'j157', cats:['aje','school'], q:'빵이 시골로 이사 가면?', a:'소보로 (소 보러!)', why:'빵집 들렀을 때 써먹기 딱 좋은 유머.'},
+  {id:'j158', cats:['riddle','school'], q:'낮에는 쪼그라들고 밤에는 커지는 것은?', a:'이불 (낮엔 개어 두고 밤엔 펴니까)', why:'생활 밀착형 정통 수수께끼.'},
+  {id:'j159', cats:['aje','hot'], q:'오리가 얼면?', a:'언덕 (언 Duck)', why:'영어 단어 하나만 알면 다 웃는 명작.'},
+  {id:'j160', cats:['nonsense'], q:'물고기가 물 밖으로 나오면 몇 글자가 될까?', a:'두 글자 ("회" 또는 "죽음"? 아니 → **물 빼면 "고기"**!)', why:'물고기 - 물 = 고기! 기발한 한글 퀴즈.'},
+  {id:'j161', cats:['aje'], q:'세상에서 가장 뜨거운 과일은?', a:'천도복숭아 (1,000도!)', why:'여름철 복숭아 먹을 때 단골 멘트.'},
+  {id:'j162', cats:['hot','nonsense'], q:'요즘 사람들이 제일 좋아하는 차(車)는?', a:'공차? 아니 → **벤츠** 말고 → **내 차(무사히 주차된 내 차)**!', why:'주차 전쟁 겪는 어른들 공감 100%.'},
+  {id:'j163', cats:['riddle'], q:'때릴수록 커지는 것은?', a:'북소리 (또는 징 소리)', why:'전통 악기 수수께끼.'},
+  {id:'j164', cats:['aje','school'], q:'초등학생이 제일 좋아하는 동네는?', a:'방학동', why:'서울 도봉구 방학동 실제 지명이라 더 웃겨요.'},
+  {id:'j165', cats:['nonsense'], q:'피자가 놀라면?', a:'피자헛 (헛!)', why:'놀랄 때 "헛!" 소리 내며 말장난.'},
+  {id:'j166', cats:['aje','hot'], q:'어부가 제일 싫어하는 가수는?', a:'배철수 (배 철수!)', why:'배가 철수하면 고기를 못 잡으니까!'},
+  {id:'j167', cats:['riddle','school'], q:'아무리 먹어도 배부르지 않는 것은?', a:'나이 (또는 욕)', why:'조금 씁쓸하지만 고개 끄덕이게 되는 말.'},
+  {id:'j168', cats:['aje'], q:'닭이 좁은 곳에 들어가면?', a:'닭꼬치? 아니 → **꼬꼬댁(꼬꼬 덱)** 말고 → **닭장(닥쳐...가 아니라 닭장)**! 진짜: **닭이 꽉 끼면 "닭살"**!', why:'추운 날 닭살 돋을 때 가볍게.'},
+  {id:'j169', cats:['nonsense','hot'], q:'사람들이 제일 부러워하는 산은?', a:'재산', why:'등산 모임에서 내면 다들 "맞네 맞네!" 합니다.'},
+  {id:'j170', cats:['aje'], q:'딸기가 도망가면?', a:'딸기잼 (딸기 쨈 -> 째다/도망가다!)', why:'조금 옛날 은어지만 여전히 많이 쓰이는 퀴즈.'},
+  {id:'j171', cats:['riddle'], q:'다리는 많은데 걷지 못하는 것은?', a:'다리(교량) 또는 책상·의자', why:'문장 속 중의적 표현을 이용한 수수께끼.'},
+  {id:'j172', cats:['aje','school'], q:'고양이가 지옥에 가면?', a:'헬로키티 (Hell로 키티)', why:'귀여운 캐릭터 이름의 어마어마한 반전!'},
+  {id:'j173', cats:['nonsense'], q:'가장 정직한 도둑은?', a:'월급 도둑 (이 아니라 "마음 도둑") — 아니 월급 도둑은 자기가 도둑인 줄 알면서도 출근함!', why:'직장인 모임에서 폭소 나오는 현실 풍자.'},
+  {id:'j174', cats:['hot','aje'], q:'바나나가 웃으면?', a:'바나나킥', why:'과자 이름 패러디의 시초격 문제.'},
+  {id:'j175', cats:['riddle','school'], q:'쓰기 전에는 깨뜨려야만 쓸 수 있는 것은?', a:'달걀', why:'요리할 때 아이들에게 내기 좋은 문제.'},
+  {id:'j176', cats:['aje'], q:'가장 야한 채소는?', a:'버섯 (벗었...)', why:'어른들 술자리에서 살짝 분위기 띄우는 용도.'},
+  {id:'j177', cats:['nonsense'], q:'세상에서 가장 가난한 왕은?', a:'최저임금', why:'임금(王)과 임금(급여)을 엮은 시사 유머.'},
+  {id:'j178', cats:['aje','hot'], q:'소나무가 삐지면?', a:'칫솔 (칫! 솔)', why:'10번 들어도 피식 웃게 되는 국민 아재개그.'},
+  {id:'j179', cats:['riddle'], q:'가질수록 줄어드는 것은?', a:'남은 수명 (또는 연필심)', why:'연필심을 답으로 하면 교훈적이고 수명을 답으로 하면 유머.'},
+  {id:'j180', cats:['aje','school'], q:'아빠가 가장 좋아하는 음악은?', a:'아빠(Aba) → ABBA(아바)!', why:'7080 세대 모임에서 내면 추억 소환까지 됩니다.'},
+  {id:'j181', cats:['nonsense'], q:'사과가 화나면?', a:'애플(Apple) → 애 풀(풀 죽음)? 아니 → **사과 안 함!**', why:'"사과가 화나면 사과를 안 해!" 말장난.'},
+  {id:'j182', cats:['hot','aje'], q:'곰이 사과를 어떻게 먹을까?', a:'베어 먹는다 (Bear!)', why:'영어 단어 Bear의 기발한 활용.'},
+  {id:'j183', cats:['riddle','school'], q:'불을 붙이면 점점 짧아지는 것은?', a:'양초 (또는 성냥)', why:'생일 케이크 앞에 두고 내기 좋아요.'},
+  {id:'j184', cats:['aje'], q:'택배 아저씨가 제일 싫어하는 노래는?', a:'반품(반풍)? 아니 → **없음? 아니 "문 열어 주세요"가 아니라 "부재중입니다"!**', why:'택배 기다리는 마음 공감.'},
+  {id:'j185', cats:['nonsense'], q:'가장 달콤한 벌레는?', a:'꿀벌? 아니 → **초코파이**? 정답: **사탕발림**!', why:'벌레 아닌 벌레 같은 언어유희.'},
+  {id:'j186', cats:['aje','hot'], q:'전화기로 세운 건물은?', a:'콜센터 (Call 센터)? 아니 → **폰타나**? 정답: **텔(Tel)레비전** 말고 → **여보세요(여보 세요 -> 집 세움)**!', why:'부부 모임에서 살짝 던지면 웃음 나와요.'},
+  {id:'j187', cats:['riddle'], q:'나는 물에서 태어났지만 물에 들어가면 죽는다. 나는 누구?', a:'소금 (또는 얼음)', why:'과학 원리가 숨어 있는 정통 수수께끼.'},
+  {id:'j188', cats:['aje','school'], q:'학생들이 제일 무서워하는 나무는?', a:'시험나무? 아니 → **회초리나무** 말고 → **야자나무(야간 자율학습!)**', why:'중고등학교 시절 추억 돋는 전설의 퀴즈.'},
+  {id:'j189', cats:['nonsense','hot'], q:'어른들이 제일 좋아하는 방은?', a:'안방? 아니 → **노래방** 말고 → **처방(병원 처방) & 내 방(혼자 쉬는 방)**!', why:'나이 들수록 조용히 내 방에서 쉬는 게 최고죠.'},
+  {id:'j190', cats:['aje'], q:'개구리가 죽으면?', a:'개구리(개구)리 → **올챙이 적 생각**? 아니 → **개굴(개꿀)**!', why:'가볍게 썰렁하게 넘어가는 말장난.'},
+  {id:'j191', cats:['riddle'], q:'열쇠가 없는데도 열 수 있고, 한 번 열면 닫기 힘든 것은?', a:'마음의 문 (또는 비밀)', why:'멋진 말을 곁들이고 싶을 때.'},
+  {id:'j192', cats:['aje','hot'], q:'자동차가 울면?', a:'잉잉(엔진)? 아니 → **빵빵**? 정답: **카(Car)잉~** 말고 → **타이어(타 이 어 -> 울어!)**!', why:'운전할 때 심심하면 내는 퀴즈.'},
+  {id:'j193', cats:['nonsense','school'], q:'지구에서 가장 큰 코는?', a:'멕시코', why:'코 자로 끝나는 나라 이름 퀴즈.'},
+  {id:'j194', cats:['aje'], q:'세상에서 가장 빠른 새는?', a:'눈 깜짝할 새', why:'뻔한 듯하면서도 아~ 소리 나오는 퀴즈.'},
+  {id:'j195', cats:['hot','nonsense'], q:'사람들이 제일 많이 잃어버리는 것은?', a:'우산? 아니 → **기억(방금 뭐 하려고 했지?)**!', why:'냉장고 문 열고 멍 때린 적 있는 사람 모두 공감.'},
+  {id:'j196', cats:['riddle','school'], q:'손톱은 자르면 다시 자라는데, **자르면 절대 안 자라는 것**은?', a:'우정 (또는 인연) / 현실 정답: **전깃줄**!', why:'전깃줄 자르면 큰일 납니다!'},
+  {id:'j197', cats:['aje'], q:'떡이 가장 좋아하는 날은?', a:'떡국 먹는 설날? 아니 → **떡 본 김에 제사 지내는 날**!', why:'속담을 슬쩍 비튼 유머.'},
+  {id:'j198', cats:['hot','aje'], q:'가장 부지런한 달은?', a:'이달? 아니 → **열두 달 중 "5월(오월~ 열심히 일함)"** 말고 → **배달(배달의 민족은 365일!)**', why:'배달 앱 자주 쓰는 요즘 세상 버전.'},
+  {id:'j199', cats:['nonsense'], q:'199번째 문제! 199에 1을 더하면?', a:'200? 아니 → **이백(200)만 원 주시면 딱 200개 채운 보람!** (정답: 200)', why:'200번째 직전 가벼운 농담!'},
+  {id:'j200', cats:['hot','aje','school'], q:'대망의 200번째 문제! 세상에서 가장 돈 안 들고 남도 나도 부자 되는 것은?', a:'웃음과 칭찬! (오늘 이 앱에서 하나 골라 꼭 써먹어 보세요 😄)', why:'200개 완주 기념! 언제 꺼내도 기분 좋아지는 피날레!'}
+];
+
+var favs = {};
+try{ favs = JSON.parse(localStorage.getItem('humor_favs')||'{}'); }catch(e){}
+var curCat = 'all';
+var allOpen = false;
+var curModal = null;
+
+function saveFavs(){ try{ localStorage.setItem('humor_favs', JSON.stringify(favs)); }catch(e){} }
+function showMsg(txt){
+  var el=document.getElementById('toast');
+  el.textContent=txt; el.classList.add('show');
+  clearTimeout(showMsg._t);
+  showMsg._t=setTimeout(function(){el.classList.remove('show');}, 1800);
+}
+function copyText(txt){
+  var ta=document.createElement('textarea'); ta.value=txt;
+  ta.style.position='fixed'; ta.style.left='-9999px';
+  document.body.appendChild(ta); ta.select();
+  var ok=false;
+  try{ ok=document.execCommand('copy'); }catch(e){}
+  ta.remove();
+  showMsg(ok ? '복사했어요!' : '문구를 길게 눌러 복사해 주세요!');
+}
+
+var CATNAMES = {aje:'🧔아재개그',nonsense:'🧩넌센스',riddle:'🦉수수께끼',school:'🏫학교/학생',hot:'🔥최신인기'};
+function cardHTML(j){
+  var isF = !!favs[j.id];
+  return '<article class="card">'+
+    '<div class="card-top">'+
+      '<div class="tags">'+j.cats.map(function(c){return '<span class="tag '+(c==='hot'?'hot':'')+'">'+(CATNAMES[c]||c)+'</span>';}).join('')+'</div>'+
+      '<button class="fav-btn" data-fav="'+j.id+'">'+(isF?'⭐':'☆')+'</button>'+
+    '</div>'+
+    '<div class="qtxt">Q. '+j.q+'</div>'+
+    '<div class="ans-box'+(allOpen?' open':'')+'" data-ans>'+
+      '<div class="hint">👆 터치해서 정답 보기</div>'+
+      '<div class="real"><div class="a-main">A. '+j.a+'</div><div class="a-why">'+j.why+'</div></div>'+
+    '</div>'+
+    '<div class="card-actions">'+
+      '<button class="btn pri" data-stage="'+j.id+'">🎯 큰 화면 출제</button>'+
+      '<button class="btn" data-copy="'+j.id+'">📋 복사</button>'+
+    '</div>'+
+  '</article>';
+}
+function render(){
+  var q = document.getElementById('q').value.trim().toLowerCase();
+  var list = JOKES.filter(function(j){
+    if(curCat==='fav' && !favs[j.id]) return false;
+    if(curCat!=='all' && curCat!=='fav' && j.cats.indexOf(curCat)<0) return false;
+    if(!q) return true;
+    return (j.q+' '+j.a+' '+j.why).toLowerCase().indexOf(q)>=0;
+  });
+  document.getElementById('cnt').textContent = '총 '+list.length+'개 유머·퀴즈';
+  PGX.mount('#grid','humor',{
+    count:list.length, unit:'개', indexTitle:'🗂️ 유머·퀴즈 목차',
+    title:function(i){ return 'Q. '+PGX.esc(list[i].q); },
+    sub:function(i){ return (CATNAMES[list[i].cats[0]]||''); },
+    item:function(i){ return cardHTML(list[i]); },
+    empty:'검색 결과가 없어요!'
+  });
+}
+
+function openQuiz(item){
+  curModal = item;
+  document.getElementById('mQ').textContent = 'Q. '+item.q;
+  document.getElementById('mA').textContent = 'A. '+item.a;
+  document.getElementById('mWhy').textContent = item.why;
+  document.getElementById('mBox').classList.remove('open');
+  document.getElementById('mHint').style.display='block';
+  document.getElementById('mReal').style.display='none';
+  document.getElementById('modal').classList.add('open');
+}
+
+document.getElementById('chips').addEventListener('click', function(e){
+  var b = e.target.closest('button[data-cat]');
+  if(!b) return;
+  curCat = b.getAttribute('data-cat');
+  document.querySelectorAll('#chips .chip').forEach(function(x){x.classList.toggle('on', x===b);});
+  render();
+});
+document.getElementById('q').addEventListener('input', render);
+document.getElementById('toggleAll').addEventListener('click', function(){
+  allOpen = !allOpen; render();
+});
+document.getElementById('grid').addEventListener('click', function(e){
+  var ans = e.target.closest('[data-ans]');
+  if(ans){ ans.classList.toggle('open'); return; }
+  var fb = e.target.closest('[data-fav]');
+  if(fb){
+    var id=fb.getAttribute('data-fav');
+    if(favs[id]) delete favs[id]; else favs[id]=1;
+    saveFavs(); render(); return;
+  }
+  var sb = e.target.closest('[data-stage]');
+  if(sb){
+    var it = JOKES.find(function(x){return x.id===sb.getAttribute('data-stage');});
+    if(it) openQuiz(it); return;
+  }
+  var cb = e.target.closest('[data-copy]');
+  if(cb){
+    var it2 = JOKES.find(function(x){return x.id===cb.getAttribute('data-copy');});
+    if(it2) copyText('Q. '+it2.q+'\nA. '+it2.a+'\n('+it2.why+')');
+  }
+});
+
+document.getElementById('startQuiz').addEventListener('click', function(){
+  openQuiz(JOKES[Math.floor(Math.random()*JOKES.length)]);
+});
+document.getElementById('mNext').addEventListener('click', function(){
+  openQuiz(JOKES[Math.floor(Math.random()*JOKES.length)]);
+});
+document.getElementById('mBox').addEventListener('click', function(){
+  var isO = this.classList.toggle('open');
+  document.getElementById('mHint').style.display = isO ? 'none' : 'block';
+  document.getElementById('mReal').style.display = isO ? 'block' : 'none';
+});
+document.getElementById('mClose').addEventListener('click', function(){ document.getElementById('modal').classList.remove('open'); });
+document.getElementById('modal').addEventListener('click', function(e){ if(e.target===this) this.classList.remove('open'); });
+
+render();
+</script>
+</body>
+</html>
