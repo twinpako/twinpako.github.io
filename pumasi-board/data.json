@@ -14,6 +14,26 @@
       "joinedAt": "2026-12-15",
       "note": "20명 정원 달성 후 동시 오픈",
       "app": null
+    },
+    {
+      "id": "test-1",
+      "nick": "테스트회원",
+      "role": "member",
+      "credit": 2,
+      "joinedAt": "2026-12-12",
+      "note": "테스트 항목 — 확인 후 삭제 예정",
+      "app": {
+        "name": "[테스트] 샘플 코치 앱",
+        "pkg": "com.twinpako.samplecoach",
+        "webTestUrl": "",
+        "storeUrl": "",
+        "startDate": "2026-12-12",
+        "days": 3,
+        "verifiers": [
+          "기타치는날",
+          "테니스러버"
+        ]
+      }
     }
   ]
 }
