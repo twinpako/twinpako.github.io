@@ -1,78 +1,100 @@
 <!--
   네이버 카페 대문(HTML 편집)에 그대로 붙여 넣는 코드입니다.
-  · 자바스크립트 없음 · 외부 CSS 없음 · 인라인 style 만 사용 (카페 편집기 차단 회피)
-  · 인터넷 주소는 카페에서 바로 열리는 실제 주소만 넣었습니다.
-  최종 수정 2026-12-15 · 카페: 소수정예 20인 플레이스토어 품앗이
+  - 이모지 0개: 4바이트 문자(이모지)는 카페 편집기에서 ? 로 깨지므로 [모집 중] 처럼 한글 대괄호로 표기
+  - 그라데이션 0개: 그라데이션은 카페가 지우므로 단색 background-color + table bgcolor 병행
+  - a 태그에 배경 금지: 카페가 a 태그의 배경/테두리를 지우므로 td bgcolor 안에 링크를 넣어 흰 글씨 유지
+  - 자바스크립트 0 / style 태그 0 / 외부 CSS 0 / 외부 이미지 0 / 인라인 style 만 사용
+  최종 수정 2026-12-15 | 카페: 소수정예 20인 플레이스토어 품앗이
 -->
 <div style="margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;color:#16181c;line-height:1.6;font-size:14px;">
   <div style="max-width:720px;margin:0 auto;">
 
-    <!-- 머리말 -->
-    <div style="background-color:#2f6f5e;background-image:linear-gradient(135deg,#2f6f5e 0%,#4fa88c 100%);border-radius:16px;padding:22px 20px;">
-      <div style="font-size:11px;letter-spacing:0.14em;font-weight:700;color:#d8efe6;">PLAY STORE TEST POOL &middot; 20</div>
-      <div style="font-size:23px;font-weight:800;color:#ffffff;margin-top:6px;letter-spacing:-0.02em;">소수정예 20인<br>플레이스토어 품앗이</div>
-      <div style="font-size:13px;color:#e6f5ef;margin-top:10px;">서로의 앱을 <b style="color:#ffffff;">12명이 14일 동안</b> 테스트해 주고,<br>모두 함께 구글 플레이 심사를 통과하는 카페입니다.</div>
-    </div>
+    <!-- 머리말 : 그라데이션 대신 table bgcolor 단색 -->
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:collapse;">
+      <tr>
+        <td bgcolor="#166534" align="left" valign="top" style="background-color:#166534;border-radius:16px;padding:22px 20px;">
+          <div style="font-size:11px;letter-spacing:0.14em;font-weight:700;color:#bbf7d0;">PLAY STORE TEST POOL | 20</div>
+          <div style="font-size:23px;font-weight:800;color:#ffffff;margin-top:6px;letter-spacing:-0.02em;">소수정예 20인<br>플레이스토어 품앗이</div>
+          <div style="font-size:13px;color:#dcfce7;margin-top:10px;">서로의 앱을 <b style="color:#ffffff;">12명이 14일 동안</b> 테스트해 주고,<br>모두 함께 구글 플레이 심사를 통과하는 카페입니다.</div>
+        </td>
+      </tr>
+    </table>
 
     <!-- 모집 안내 -->
-    <div style="margin-top:14px;border:1px solid #f0d9ae;background-color:#fff8ea;border-radius:14px;padding:14px 16px;">
-      <div style="font-size:15px;font-weight:800;color:#8a5300;">🟡 정원 20명 모집 중 &middot; 정원 달성 전 앱 등록 금지</div>
-      <div style="font-size:13px;color:#6b4a12;margin-top:6px;">20명이 모두 모이기 전에는 <b>카페지기를 포함해 누구도</b> 앱을 등록하지 않습니다.<br>정원이 차면 그날 전원이 <b>동시에</b> 앱을 등록하고 서로 테스트를 시작합니다.</div>
-    </div>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:collapse;margin-top:14px;">
+      <tr>
+        <td bgcolor="#fff8ea" align="left" valign="top" style="background-color:#fff8ea;border:1px solid #f0d9ae;border-radius:14px;padding:14px 16px;">
+          <div style="font-size:15px;font-weight:800;color:#8a5300;">[모집 중] 정원 20명 - 정원 달성 전 앱 등록 금지</div>
+          <div style="font-size:13px;color:#6b4a12;margin-top:6px;">20명이 모두 모이기 전에는 <b>카페지기를 포함해 누구도</b> 앱을 등록하지 않습니다.<br>정원이 차면 그날 전원이 <b>동시에</b> 앱을 등록하고 서로 테스트를 시작합니다.</div>
+        </td>
+      </tr>
+    </table>
 
     <!-- 규칙 -->
-    <div style="margin-top:14px;border:1px solid #e6e3dc;background-color:#ffffff;border-radius:14px;padding:16px 16px 8px 16px;">
-      <div style="font-size:14px;font-weight:800;margin-bottom:6px;">📋 운영 규칙 네 가지</div>
-
-      <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:collapse;">
-        <tr>
-          <td style="width:26px;vertical-align:top;padding:7px 0;"><div style="width:20px;height:20px;border-radius:50%;background-color:#2f6f5e;color:#ffffff;font-size:11px;font-weight:700;text-align:center;line-height:20px;">1</div></td>
-          <td style="vertical-align:top;padding:7px 0;font-size:13px;color:#33363b;"><b>크레딧은 1점에서 시작</b> — 다른 회원 앱에 테스트 <b>인증 댓글 +1점</b>, 내 앱 <b>등록 −1점</b></td>
-        </tr>
-        <tr>
-          <td style="width:26px;vertical-align:top;padding:7px 0;"><div style="width:20px;height:20px;border-radius:50%;background-color:#2f6f5e;color:#ffffff;font-size:11px;font-weight:700;text-align:center;line-height:20px;">2</div></td>
-          <td style="vertical-align:top;padding:7px 0;font-size:13px;color:#33363b;"><b>테스트 조건</b> — 테스터 <b>12명 이상</b> &middot; <b>14일 연속</b> 유지(중간에 빠지면 처음부터 다시)</td>
-        </tr>
-        <tr>
-          <td style="width:26px;vertical-align:top;padding:7px 0;"><div style="width:20px;height:20px;border-radius:50%;background-color:#b3261e;color:#ffffff;font-size:11px;font-weight:700;text-align:center;line-height:20px;">3</div></td>
-          <td style="vertical-align:top;padding:7px 0;font-size:13px;color:#33363b;"><b>거짓&middot;중복 인증 댓글</b>이 확인되면 <b style="color:#b3261e;">경고 없이 즉시 퇴출</b>됩니다</td>
-        </tr>
-        <tr>
-          <td style="width:26px;vertical-align:top;padding:7px 0;"><div style="width:20px;height:20px;border-radius:50%;background-color:#5b6069;color:#ffffff;font-size:11px;font-weight:700;text-align:center;line-height:20px;">4</div></td>
-          <td style="vertical-align:top;padding:7px 0;font-size:13px;color:#33363b;"><b>회원 이메일은 구글 그룹스 한 곳에만</b> 모이며, <b>목록은 카페지기만</b> 확인합니다(회원끼리 비공개)</td>
-        </tr>
-      </table>
-    </div>
-
-    <!-- 버튼 -->
-    <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:separate;border-spacing:0;margin-top:14px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:collapse;margin-top:14px;">
       <tr>
-        <td style="padding:0 0 8px 0;">
-          <a href="https://twinpako.github.io/pumasi-board/" target="_blank" rel="noopener" style="display:block;background-color:#2f6f5e;border-radius:14px;padding:14px 16px;text-align:center;text-decoration:none;color:#ffffff;">
-            <span style="font-size:15px;font-weight:800;color:#ffffff;">📊 품앗이 현황판 바로가기</span><br>
-            <span style="font-size:12px;color:#dcefe8;">회원별 크레딧 &middot; 인증자 수 &middot; 경과 일수를 실시간으로</span>
+        <td bgcolor="#ffffff" align="left" valign="top" style="background-color:#ffffff;border:1px solid #e6e3dc;border-radius:14px;padding:16px 16px 8px 16px;">
+          <div style="font-size:14px;font-weight:800;margin-bottom:6px;">[운영 규칙] 네 가지</div>
+
+          <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:collapse;">
+            <tr>
+              <td width="26" valign="top" style="width:26px;vertical-align:top;padding:7px 0;"><div style="width:20px;height:20px;border-radius:50%;background-color:#166534;color:#ffffff;font-size:11px;font-weight:700;text-align:center;line-height:20px;">1</div></td>
+              <td valign="top" style="vertical-align:top;padding:7px 0;font-size:13px;color:#33363b;"><b>크레딧은 1점에서 시작</b> - 다른 회원 앱에 테스트 <b>인증 댓글 +1점</b>, 내 앱 <b>등록 -1점</b></td>
+            </tr>
+            <tr>
+              <td width="26" valign="top" style="width:26px;vertical-align:top;padding:7px 0;"><div style="width:20px;height:20px;border-radius:50%;background-color:#166534;color:#ffffff;font-size:11px;font-weight:700;text-align:center;line-height:20px;">2</div></td>
+              <td valign="top" style="vertical-align:top;padding:7px 0;font-size:13px;color:#33363b;"><b>테스트 조건</b> - 테스터 <b>12명 이상</b>, <b>14일 연속</b> 유지(중간에 빠지면 처음부터 다시)</td>
+            </tr>
+            <tr>
+              <td width="26" valign="top" style="width:26px;vertical-align:top;padding:7px 0;"><div style="width:20px;height:20px;border-radius:50%;background-color:#b3261e;color:#ffffff;font-size:11px;font-weight:700;text-align:center;line-height:20px;">3</div></td>
+              <td valign="top" style="vertical-align:top;padding:7px 0;font-size:13px;color:#33363b;"><b>거짓/중복 인증 댓글</b>이 확인되면 <b style="color:#b3261e;">경고 없이 즉시 퇴출</b>됩니다</td>
+            </tr>
+            <tr>
+              <td width="26" valign="top" style="width:26px;vertical-align:top;padding:7px 0;"><div style="width:20px;height:20px;border-radius:50%;background-color:#5b6069;color:#ffffff;font-size:11px;font-weight:700;text-align:center;line-height:20px;">4</div></td>
+              <td valign="top" style="vertical-align:top;padding:7px 0;font-size:13px;color:#33363b;"><b>회원 이메일은 구글 그룹스 한 곳에만</b> 모이며, <b>목록은 카페지기만</b> 확인합니다(회원끼리 비공개)</td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+
+    <!-- 버튼 1 : 현황판. a 태그가 아니라 td bgcolor 로 배경을 칠한다 -->
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:collapse;margin-top:14px;">
+      <tr>
+        <td bgcolor="#166534" align="center" valign="middle" style="background-color:#166534;border-radius:12px;padding:14px 20px;text-align:center;">
+          <a href="https://twinpako.github.io/pumasi-board/" target="_blank" rel="noopener" style="display:block;text-decoration:none;color:#ffffff;">
+            <b><font color="#ffffff" style="font-size:15px;">[현황판] 실시간 현황판 보기</font></b><br>
+            <font color="#dcfce7" style="font-size:12px;">회원별 크레딧 | 인증자 수 | 경과 일수를 실시간으로</font>
           </a>
         </td>
       </tr>
+    </table>
+
+    <!-- 버튼 2 : 구글 그룹스 -->
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:collapse;margin-top:10px;">
       <tr>
-        <td style="padding:0 0 8px 0;">
-          <a href="https://groups.google.com/g/app-pumasi-20" target="_blank" rel="noopener" style="display:block;background-color:#ffffff;border:1px solid #cfd4cf;border-radius:14px;padding:14px 16px;text-align:center;text-decoration:none;color:#1f3f36;">
-            <span style="font-size:15px;font-weight:800;color:#1f3f36;">👥 구글 그룹스 가입하기</span><br>
-            <span style="font-size:12px;color:#5e6b66;">app-pumasi-20@googlegroups.com &middot; 가입 승인 후 테스트 링크를 받습니다</span>
+        <td bgcolor="#ffffff" align="center" valign="middle" style="background-color:#ffffff;border:1px solid #cfd4cf;border-radius:12px;padding:14px 20px;text-align:center;">
+          <a href="https://groups.google.com/g/app-pumasi-20" target="_blank" rel="noopener" style="display:block;text-decoration:none;color:#14532d;">
+            <b><font color="#14532d" style="font-size:15px;">[그룹스] 구글 그룹스 가입하기</font></b><br>
+            <font color="#5e6b66" style="font-size:12px;">app-pumasi-20@googlegroups.com | 가입 승인 후 테스트 링크를 받습니다</font>
           </a>
         </td>
       </tr>
     </table>
 
     <!-- 안내 -->
-    <div style="margin-top:6px;border:1px dashed #d9d6ce;border-radius:14px;padding:13px 16px;background-color:#faf9f6;">
-      <div style="font-size:13px;font-weight:800;color:#3a3d42;">🙋 가입 방법</div>
-      <div style="font-size:13px;color:#4d5157;margin-top:5px;">1. 위 <b>구글 그룹스 가입하기</b>를 누르고, 테스트에 쓸 <b>구글 계정 이메일 하나</b>로 가입 신청합니다.<br>2. 카페 가입 인사에 <b>닉네임 &middot; 만들고 있는 앱 이름</b>을 적어 주세요.<br>3. 승인되면 정원이 찰 때까지 기다립니다. 정원 달성 후 전원 동시 시작 안내를 받습니다.</div>
-    </div>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:collapse;margin-top:10px;">
+      <tr>
+        <td bgcolor="#faf9f6" align="left" valign="top" style="background-color:#faf9f6;border:1px dashed #d9d6ce;border-radius:14px;padding:13px 16px;">
+          <div style="font-size:13px;font-weight:800;color:#3a3d42;">[가입 방법]</div>
+          <div style="font-size:13px;color:#4d5157;margin-top:5px;">1. 위 <b>구글 그룹스 가입하기</b>를 누르고, 테스트에 쓸 <b>구글 계정 이메일 하나</b>로 가입 신청합니다.<br>2. 카페 가입 인사에 <b>닉네임 | 만들고 있는 앱 이름</b>을 적어 주세요.<br>3. 승인되면 정원이 찰 때까지 기다립니다. 정원 달성 후 전원 동시 시작 안내를 받습니다.</div>
+        </td>
+      </tr>
+    </table>
 
     <!-- 꼬리말 -->
     <div style="margin-top:14px;text-align:center;font-size:12px;color:#8a8d92;line-height:1.8;">
-      카페지기 <b style="color:#5b6069;">쌍둥이아빠</b> &middot; 문의는 카페 게시판에 남겨 주세요<br>
+      카페지기 <b style="color:#5b6069;">쌍둥이아빠</b> | 문의는 카페 게시판에 남겨 주세요<br>
       비용 없이 서로의 앱을 테스트해 주는 <b>품앗이</b> 카페입니다
     </div>
 
