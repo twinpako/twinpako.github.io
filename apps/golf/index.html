@@ -534,7 +534,7 @@ function renderHome(){
   <div class="path">${steps.map((s,i)=>`<div class="card" data-go="${s[0]}"><div class="n">${i+1}</div><div><b>${s[1]}</b></div></div>`).join("")}</div>
   <div class="card"><h3>📹 ${t("촬영 팁","Filming tips")}</h3><div class="mute">${t("정면(얼굴 쪽)은 2.5~3m 거리, 가슴 높이. 다운더라인(목표 뒤)은 볼·손·클럽이 모두 보이게. 세로 촬영 시 전신이 들어오게 하고, 10~20초 클립이 분석에 좋습니다.","Face-on: 2.5–3m away at chest height. Down-the-line: from behind the target so ball, hands and club are visible. Keep your whole body in frame; a 10–20 second clip is ideal.")}</div></div>
   <div class="card mute" style="font-size:12px"><h3>🌐 ${t("언어 / Language","Language / 언어")}</h3><div class="chips">${[["auto",t("자동 (휴대폰 언어)","Auto (phone language)")],["ko","한국어"],["en","English"]].map(o=>`<button class="chip ${GLang.pref===o[0]?"on":""}" data-lang="${o[0]}">${o[1]}</button>`).join("")}</div></div>
-  <div class="card mute" style="font-size:12px"><h3>🆕 ${t("1.0.12 업데이트","What's new in 1.0.12")}</h3>${t("모든 탭을 「📋 목차 + 한 장씩 보기」로 바꿨습니다. 목차에서 장을 고르고 화면 아래 얇은 바로 넘겨 보세요(◀ N/M ▶). 지도·검색·필터는 그대로이고, 걸러진 결과 안에서 1/K 로 다시 매겨집니다. 버전 v1.0.12 (12)","Every tab now opens with a 📋 contents list and shows one page at a time. Pick a page from the list, then flip with the slim bar at the bottom (◀ N/M ▶). Map, search and filters still work, and filtered results are renumbered 1/K. Version v1.0.12 (12)")}</div>
+  <div class="card mute" style="font-size:12px"><h3>🆕 ${t("1.0.13 업데이트","What's new in 1.0.13")}</h3>${t("영상 분석 탭을 열면 촬영·분석 버튼 세 개가 맨 위에 나옵니다. 연습 종목·촬영 방향·손·기준선 같은 세부 설정은 「⚙️ 옵션」을 눌렀을 때만 펼쳐지고, 개인정보 안내도 접힌 카드로 내렸습니다. 체크리스트는 항목 하나가 한 장씩 나와 그 자리에서 ✓/△/✗를 고를 수 있습니다. 모든 탭의 「📋 목차 + 한 장씩 보기」는 그대로입니다. 버전 v1.0.13 (13)","The video tab now opens with the film / analyze buttons at the very top. Detailed settings (drill, view, hand, reference lines) stay folded behind ⚙️ Options, and the privacy note moved into a collapsed card. Each checklist item is its own page, so you can mark ✓/△/✗ right there. Contents + one-page-at-a-time still works on every tab. Version v1.0.13 (13)")}</div>
   <div class="card mute" style="font-size:12px">ℹ️ ${t("오픈소스 고지: 영상 자세 인식에 Google MediaPipe Pose Landmarker를 사용합니다. Copyright Google LLC, Apache License 2.0. 영상은 기기 안에서만 처리됩니다.","Open source: Google MediaPipe Pose Landmarker (Apache 2.0). Video is processed on the device only.")}</div>`;
   $("#tab-home").querySelectorAll("[data-go]").forEach(c=>c.onclick=()=>go(c.dataset.go));
   $("#tab-home").querySelectorAll("[data-lang]").forEach(b=>b.onclick=()=>GLang.set(b.dataset.lang));
@@ -1020,21 +1020,25 @@ function ang(a,b,c){const v1=[a[0]-b[0],a[1]-b[1]],v2=[c[0]-b[0],c[1]-b[1]];cons
 function renderVideo(){
   const el=$("#tab-video");if(!el)return;
   el.innerHTML=`<h2>${t("영상 분석실","Video analysis")}</h2>
-  <div class="card privacy"><h3>🔒 ${t("갤러리·사진은 보지 않아요","Your gallery stays private")}</h3><ul>
-   <li>${t("이 앱은 사진·갤러리 접근 권한을 요청하지 않아요. 휴대폰의 다른 사진·영상은 볼 수도, 가져갈 수도 없습니다.","This app does not request gallery access. It cannot see or take other photos.")}</li>
-   <li>${t("'찍어둔 영상'을 누르면 휴대폰 기본 선택 화면이 열리고, 내가 고른 영상 1개만 앱에 전달돼요.","'Pick a video' opens your phone's picker; only the one clip you choose is shared.")}</li>
-   <li>${t("분석은 휴대폰 안에서만 해요. 영상·사진은 어디에도 올라가거나 저장되지 않고, 앱을 닫으면 사라집니다.","Analysis runs on the phone only. Nothing is uploaded or stored.")}</li>
-   <li>${t("카메라는 '촬영하면서 코칭'·'지금 찍기'를 누를 때만 허락을 묻고 써요.","The camera is used only when you tap a filming button.")}</li></ul></div>
-  <div class="card easy"><h3>1️⃣ ${t("무엇을 연습할까요?","What are we working on?")}</h3>
+  <div class="card easy"><h3>${t("방법을 고르세요","Choose how")}</h3>
+   <div class="bigbtns"><button class="btn big" id="liveBtn">📷 ${t("촬영하면서 바로 코칭","Coach me while filming")}</button><button class="btn big" id="recBtn">📹 ${t("지금 찍고 바로 분석","Record then analyse")}</button><button class="btn big ghost" id="autoBtn">🎞 ${t("찍어둔 영상 자동 분석","Analyse a saved video")}</button></div>
+   <div class="mute" style="margin-top:6px">${t("휴대폰을 2.5~3m 떨어뜨려 세우고 전신이 보이게 하세요. 영상은 기기 안에서만 처리됩니다.","Set the phone 2.5–3m away with your whole body in frame. Everything stays on the device.")}</div>
+   <details id="vopt"><summary>${t("⚙️ 옵션 — 연습 종목 · 촬영 방향 · 손","⚙️ Options — practice, view, hand")}</summary>
+   <h3>1️⃣ ${t("무엇을 연습할까요?","What are we working on?")}</h3>
    <div class="ctl" id="drills">${Object.keys(DRILLS).map((k,i)=>`<button data-dr="${k}" class="${i===0?"on":""}">${DRILLS[k].icon} ${esc(t(DRILLS[k].name))}</button>`).join("")}</div>
    <div class="mute" id="drDesc"></div>
    <div class="row" style="margin-top:8px"><label class="mute">${t("촬영 방향","View")} <select id="view" style="width:auto"><option value="front">${t("정면","Face-on")}</option><option value="dtl">${t("다운더라인","Down-the-line")}</option></select></label>
    <label class="mute">${t("손잡이","Handedness")} <select id="hand0" style="width:auto"><option value="R">${t("오른손","Right")}</option><option value="L">${t("왼손","Left")}</option></select></label></div>
-   <h3 style="margin-top:12px">2️⃣ ${t("방법을 고르세요","Choose how")}</h3>
-   <div class="bigbtns"><button class="btn big" id="liveBtn">📷 ${t("촬영하면서 바로 코칭","Coach me while filming")}</button><button class="btn big" id="recBtn">📹 ${t("지금 찍고 바로 분석","Record then analyse")}</button><button class="btn big ghost" id="autoBtn">🎞 ${t("찍어둔 영상 자동 분석","Analyse a saved video")}</button></div>
    <div class="row" style="margin-top:8px"><label class="mute"><input type="checkbox" id="selfie" style="width:auto"> ${t("앞 카메라(셀카)","Front camera")}</label><label class="mute"><input type="checkbox" id="voice" checked style="width:auto"> 🔊 ${t("음성 안내","Voice")}</label><select id="hand" style="width:auto;display:none"><option value="R">R</option><option value="L">L</option></select></div>
-   <div class="mute" style="margin-top:6px">${t("휴대폰을 2.5~3m 떨어뜨려 세우고 전신이 보이게 하세요. 영상은 기기 안에서만 처리됩니다.","Set the phone 2.5–3m away with your whole body in frame. Everything stays on the device.")}</div>
-   <input type="file" id="vf" accept="video/*" style="display:none"><input type="file" id="vrec" accept="video/*" capture="environment" style="display:none"></div>
+   </details>
+   <input type="file" id="vf" accept="video/*" style="display:none"><input type="file" id="vrec" accept="video/*" capture="environment" style="display:none">
+  </div>
+  <details class="card privacy"><summary><b>🔒 ${t("갤러리·사진은 보지 않아요","Your gallery stays private")}</b></summary>
+   <ul>
+      <li>${t("이 앱은 사진·갤러리 접근 권한을 요청하지 않아요. 휴대폰의 다른 사진·영상은 볼 수도, 가져갈 수도 없습니다.","This app does not request gallery access. It cannot see or take other photos.")}</li>
+      <li>${t("'찍어둔 영상'을 누르면 휴대폰 기본 선택 화면이 열리고, 내가 고른 영상 1개만 앱에 전달돼요.","'Pick a video' opens your phone's picker; only the one clip you choose is shared.")}</li>
+      <li>${t("분석은 휴대폰 안에서만 해요. 영상·사진은 어디에도 올라가거나 저장되지 않고, 앱을 닫으면 사라집니다.","Analysis runs on the phone only. Nothing is uploaded or stored.")}</li>
+      <li>${t("카메라는 '촬영하면서 코칭'·'지금 찍기'를 누를 때만 허락을 묻고 써요.","The camera is used only when you tap a filming button.")}</li></ul></details>
   <div id="cue" class="cue">3️⃣ ${t("위에서 방법을 누르면 여기에 코칭이 나와요","Tap a method above and coaching appears here")}</div>
   <div class="stage" id="stage"><div class="vview" id="vview"><div class="vwrap" id="vwrap"><video id="vid" playsinline muted></video><canvas id="cv"></canvas></div></div>
    <div class="vbar" id="vbar"><button id="vPlay">▶</button><input type="range" id="vScr" min="0" max="1000" value="0"><button id="vZo">－</button><span id="vZv">100%</span><button id="vZi">＋</button><button id="vFit">${t("맞춤","Fit")}</button><button id="vOri" class="bigonly">↔</button><button id="vBig">⛶ ${t("크게 보기","Full")}</button></div></div>
@@ -1585,6 +1589,10 @@ window.GNews={render,start:()=>{const first=!localStorage.getItem(SEEN);refresh(
 
 
 
+
+
+
+
 <style id="sgPagerCss">
 /* ── 한 장씩 보기 공통 모듈 (스포츠 5종) ─────────────────────────────
    · .sgHide : 페이지에 속하지 않은 항목을 확실히 감춘다(!important 로 앱 코드의
@@ -1630,6 +1638,21 @@ section.tab.on{padding-bottom:34px}
 .sgToc .ar{flex:none;opacity:.35;font-size:13px}
 .sgToc .sgTocAll{margin-top:8px;width:100%;border:1px dashed var(--line,#e4e1d9);background:transparent;
   border-radius:9px;padding:7px;font-size:12px;color:var(--mute,#6b6a65)}
+
+/* ── 영상 분석실: 핵심 버튼 아래 접히는 「⚙️ 옵션」 ── */
+#tab-video details#vopt{margin:10px 0 0;border:1px solid var(--line,#e4e1d9);border-radius:11px;background:#fbfaf7}
+#tab-video details#vopt summary{padding:10px 12px;font-size:13px;font-weight:700;color:var(--acc,#1f6f5c);
+  cursor:pointer;min-height:44px;display:flex;align-items:center;gap:6px}
+#tab-video details#vopt[open] summary{border-bottom:1px solid var(--line,#e4e1d9)}
+#tab-video details#vopt > h3{margin:10px 0 6px;padding:0 12px;font-size:14px}
+#tab-video details#vopt > .ctl,#tab-video details#vopt > .mute,
+#tab-video details#vopt > .row{padding:0 12px;margin-left:0;margin-right:0}
+#tab-video details#vopt > .mute:last-child{padding-bottom:10px}
+/* 개인정보 안내는 접힌 카드로 — 버튼을 가리지 않는다 */
+#tab-video details.card.privacy{border-color:var(--line,#e4e1d9)}
+#tab-video details.card.privacy summary{font-size:13px;color:var(--mute,#6b6a65)}
+/* 체크리스트 한 장씩 보기 — 지금 보는 항목만 크게 */
+#tab-video #cklist > h3, #tab-video #cklist > .row{margin-top:0}
 </style>
 <script id="sgPagerJs">
 /* ── SGPager : "한 장씩 보기" 공통 모듈 ──────────────────────────────
@@ -1650,6 +1673,8 @@ section.tab.on{padding-bottom:34px}
 
   var MIN_PAGES = 2;      /* 이보다 적으면 굳이 나누지 않는다 */
   var ACTIVE = null;      /* 지금 보이는 탭 section */
+  /* 조작 탭(영상 분석)은 열자마자 목차 대신 첫 장(핵심 버튼)부터 보여 준다 */
+  var OPEN_AT = { video: 1 };
 
   function EN() { return /^en/i.test(document.documentElement.lang || ""); }
   function L(ko, en) { return EN() ? en : ko; }
@@ -1718,10 +1743,22 @@ section.tab.on{padding-bottom:34px}
 
   /* 안이 길게 이어지는 목록(용어 사전)은 그 목록의 항목 하나하나를 장으로 쪼갠다 */
   function expandList(el) {
-    if (!(el.id === "gl" || el.classList.contains("gl"))) return null;
-    var kids = arr(el.children).filter(function (c) { return txt(c); });
-    if (kids.length < 4) return null;
-    return kids.map(function (c) { return { title: titleOf(c), host: el, child: c }; });
+    if (el.id === "gl" || el.classList.contains("gl")) {
+      var kids = arr(el.children).filter(function (c) { return txt(c); });
+      if (kids.length < 4) return null;
+      return kids.map(function (c) { return { title: titleOf(c), host: el, child: c }; });
+    }
+    /* 체크리스트(#cklist) — 항목 하나가 한 장. 제목(h3)·되돌리기 단추는 늘 보인다 */
+    if (el.id === "cklist") {
+      var cks = arr(el.children).filter(function (c) { return c.classList && c.classList.contains("ck"); });
+      if (cks.length < 3) return null;
+      return cks.map(function (c) {
+        var first = c.querySelector("div");
+        var head = clip(txt(first || c));
+        return { title: head, host: el, child: c, only: "ck" };
+      });
+    }
+    return null;
   }
 
   /* ── 목차·페이지 만들기 ──────────────────────────────────────── */
@@ -1798,8 +1835,11 @@ section.tab.on{padding-bottom:34px}
 
       /* 어느 장을 보여 줄까 */
       var host = pageIndexOf(st, mutTarget);
-      if (changed) st.idx = host > 0 ? host : 0;
-      else {
+      if (changed) {
+        var want = st.want;
+        st.want = null;
+        st.idx = (want != null) ? Math.min(want, st.pages.length) : (host > 0 ? host : 0);
+      } else {
         st.idx = clampIdx(st, st.idx);
         if (st.idx === 0 && host > 0) st.idx = host;
       }
@@ -1898,6 +1938,10 @@ section.tab.on{padding-bottom:34px}
         p.nodes.forEach(function (el) { el.classList.remove("sgHide"); });
         if (p.focus) {
           arr(p.focus.host.children).forEach(function (c) {
+            if (p.focus.only && !(c.classList && c.classList.contains(p.focus.only))) {
+              c.classList.remove("sgHide");            /* 항목이 아닌 제목·단추 줄은 그대로 둔다 */
+              return;
+            }
             c.classList.toggle("sgHide", c !== p.focus.child);
           });
         }
@@ -2012,7 +2056,8 @@ section.tab.on{padding-bottom:34px}
       var t = hit.dataset.t || hit.dataset.go;
       var s = document.getElementById("tab-" + t);
       if (!s || !s.__sg) return;
-      s.__sg.idx = 0;
+      s.__sg.idx = OPEN_AT[t] || 0;
+      s.__sg.want = OPEN_AT[t] || 0;      /* 탭 내용이 처음 그려질 때도 이 장부터 */
       s.__sg.mode = "paged";
       setTimeout(function () { if (s.__sg.pages) apply(s, true); }, 0);
     }, true);

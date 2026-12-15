@@ -584,68 +584,94 @@
   /* ---------- 홈 ---------- */
   function renderHome() {
     var el = $('#sec-home');
-    var nL = I.lessons.basics.length + I.lessons.mid.length + I.lessons.adv.length;
-    el.innerHTML =
-      '<h2>' + esc(I.name) + '</h2>' +
-      '<p class="mute">' + esc(I.intro) + '</p>' +
-      '<div class="chips">' +
+    if (!el) return;
+    var parse = '<div class="chips" style="margin:4px 0 10px">' +
       '<span class="chip">기본기 ' + I.lessons.basics.length + '</span>' +
       '<span class="chip">중급 ' + I.lessons.mid.length + '</span>' +
       '<span class="chip">' + (I.id === 'sax' ? '재즈·고급 ' : '고급 ') + I.lessons.adv.length + '</span>' +
-      '<span class="chip">연습곡 ' + I.pieces.length + '</span>' +
-      '</div>' +
-      '<div class="card"><h3>📚 학습 목차</h3>' +
-      '<p class="mute small">단계를 누르면 그 단계의 <b>목차</b>가 열리고, 장을 고르면 한 장씩 넘겨 볼 수 있어요.</p>' +
-      '<div class="pgquick">' +
-      '<button class="pgqk" data-secgo="basics">기초·용어<small>' + (I.glossary.length + (I.horns ? 2 : 1)) + '장</small></button>' +
-      '<button class="pgqk" data-secgo="lv1">기본기<small>' + I.lessons.basics.length + '장</small></button>' +
-      '<button class="pgqk" data-secgo="lv2">중급<small>' + I.lessons.mid.length + '장</small></button>' +
-      '<button class="pgqk" data-secgo="lv3">' + (I.id === 'sax' ? '재즈·고급' : '고급') + '<small>' + I.lessons.adv.length + '장</small></button>' +
-      '<button class="pgqk" data-secgo="scales">음계<small>' + (I.scales.length + 1) + '장</small></button>' +
-      '<button class="pgqk" data-secgo="finger">운지법<small>3장</small></button>' +
-      '<button class="pgqk" data-secgo="practice">연습곡<small>' + I.pieces.length + '장</small></button>' +
-      '</div></div>' +
-      '<div class="card"><h3>' + (I.id === 'sax' ? '🎷 튜너로 시작' : '🪈 소리부터 시작') + '</h3>' +
-      '<p class="mute">' + (I.id === 'sax'
-        ? '마이크를 켜고 소리를 내면 마이크가 잡은 실음을 골라 둔 악기(알토·테너·소프라노·바리톤)의 <b>기보음</b>으로 바꿔 보여 줍니다. A4=440/442Hz를 고를 수 있어요.'
-        : '연습 전에 몸을 풀고 내 악기 음정을 확인하세요. A4=440/442Hz 중 고르고, 음을 길게 불면 바늘이 0에 붙습니다.') + '</p>' +
-      '<div class="row"><button class="btn" id="goTuner">튜너 열기</button>' +
-      '<button class="btn ghost" id="goFinger">운지법 보기</button></div></div>' +
-      '<div class="card"><h3>📂 내 악보 가져오기</h3>' +
-      '<p class="mute">사진·PDF 악보(스캔한 악보, 종이 악보를 찍은 사진)를 가져오면 오선과 마디를 찾아 메트로놈에 맞춰 연습할 수 있어요. 인쇄가 깨끗할수록 잘 읽습니다.</p>' +
-      '<label class="btn" style="cursor:pointer;display:inline-flex;align-items:center">파일 가져오기' +
-      '<input type="file" id="homeImp" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/*" multiple style="display:none"></label>' +
-      '<button class="btn ghost" id="goMine">내 악보 보기</button></div>' +
-      '<div class="card"><h3>⏱ 오늘의 30분 루틴</h3><ol class="steps">' +
-      I.routine.map(function (r) { return '<li><b>' + esc(r.t) + '</b> (' + r.m + '분) — ' + esc(r.d) + '</li>'; }).join('') +
-      '</ol><div class="row"><button class="btn sm" id="homeRoutine">루틴대로 시작</button>' +
-      '<button class="btn ghost sm" id="homeMetro">메트로놈</button></div>' +
-      '<div class="mute" style="margin-top:6px">짧게 자주가 좋아요. 하루 20~40분, 매일 같은 시간이면 더 좋습니다.</div></div>' +
-      '<div class="card"><h3>🎯 빠른 이동</h3><div class="quick">' +
-      '<button class="btn ghost" data-go="finger">운지법</button>' +
-      '<button class="btn ghost" data-go="scales">음계·스케일</button>' +
-      '<button class="btn ghost" data-go="practice">연습곡</button>' +
-      '<button class="btn ghost" data-go="metro">메트로놈</button>' +
-      '</div></div>' +
-      '<div class="card"><h3>ℹ️ 이 앱에 대하여</h3>' +
-      '<ul class="mute small">' +
-      '<li>' + esc(I.family) + ' · 음역 ' + esc(I.rangeLabel) + '</li>' +
-      '<li>광고 없음, 로그인 없음. 마이크 소리는 기기 안에서만 음정을 재고 서버로 보내지 않아요.</li>' +
-      '<li>운지는 The Woodwind Fingering Guide의 기본 운지표를 따랐습니다. 악기·연주자에 따라 대체 운지를 함께 보여 줍니다.</li>' +
-      '<li>악보의 음은 모두 <b>' + esc(I.written) + '</b> 기준입니다.</li>' +
-      '</ul></div>';
+      '<span class="chip">연습곡 ' + I.pieces.length + '</span></div>';
+    var items = [
+      {
+        t: '학습 목차', s: '기초·용어 · 기본기 · 중급 · 고급 · 음계 · 운지법 · 연습곡',
+        k: '목차 학습 단계 순서',
+        h: '<div class="card"><h3>📚 학습 목차</h3>' + parse +
+          '<p class="mute small">단계를 누르면 그 단계의 <b>목차</b>가 열리고, 장을 고르면 한 장씩 넘겨 볼 수 있어요.</p>' +
+          '<div class="pgquick">' +
+          '<button class="pgqk" data-secgo="basics">기초·용어<small>' + (I.glossary.length + (I.horns ? 2 : 1)) + '장</small></button>' +
+          '<button class="pgqk" data-secgo="lv1">기본기<small>' + I.lessons.basics.length + '장</small></button>' +
+          '<button class="pgqk" data-secgo="lv2">중급<small>' + I.lessons.mid.length + '장</small></button>' +
+          '<button class="pgqk" data-secgo="lv3">' + (I.id === 'sax' ? '재즈·고급' : '고급') + '<small>' + I.lessons.adv.length + '장</small></button>' +
+          '<button class="pgqk" data-secgo="scales">음계<small>' + (I.scales.length + 1) + '장</small></button>' +
+          '<button class="pgqk" data-secgo="finger">운지법<small>3장</small></button>' +
+          '<button class="pgqk" data-secgo="practice">연습곡<small>' + I.pieces.length + '장</small></button>' +
+          '</div></div>'
+      },
+      {
+        t: '소리부터 시작', s: '튜너 · 운지법', k: '튜너 운지법 시작 음정',
+        h: '<div class="card"><h3>' + (I.id === 'sax' ? '🎷 튜너로 시작' : '🪈 소리부터 시작') + '</h3>' +
+          '<p class="mute">' + (I.id === 'sax'
+            ? '마이크를 켜고 소리를 내면 마이크가 잡은 실음을 골라 둔 악기(알토·테너·소프라노·바리톤)의 <b>기보음</b>으로 바꿔 보여 줍니다. A4=440/442Hz를 고를 수 있어요.'
+            : '연습 전에 몸을 풀고 내 악기 음정을 확인하세요. A4=440/442Hz 중 고르고, 음을 길게 불면 바늘이 0에 붙습니다.') + '</p>' +
+          '<div class="row"><button class="btn" id="goTuner">튜너 열기</button>' +
+          '<button class="btn ghost" id="goFinger">운지법 보기</button></div></div>'
+      },
+      {
+        t: '내 악보 가져오기', s: '사진·PDF 악보를 메트로놈에 맞춰', k: '악보 가져오기 PDF 사진',
+        h: '<div class="card"><h3>📂 내 악보 가져오기</h3>' +
+          '<p class="mute">사진·PDF 악보(스캔한 악보, 종이 악보를 찍은 사진)를 가져오면 오선과 마디를 찾아 메트로놈에 맞춰 연습할 수 있어요. 인쇄가 깨끗할수록 잘 읽습니다.</p>' +
+          '<label class="btn" style="cursor:pointer;display:inline-flex;align-items:center">파일 가져오기' +
+          '<input type="file" id="homeImp" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/*" multiple style="display:none"></label>' +
+          '<button class="btn ghost" id="goMine">내 악보 보기</button></div>'
+      },
+      {
+        t: '오늘의 30분 루틴', s: '순서대로 20~40분', k: '루틴 30분 연습 시간',
+        h: '<div class="card"><h3>⏱ 오늘의 30분 루틴</h3><ol class="steps">' +
+          I.routine.map(function (r) { return '<li><b>' + esc(r.t) + '</b> (' + r.m + '분) — ' + esc(r.d) + '</li>'; }).join('') +
+          '</ol><div class="row"><button class="btn sm" id="homeRoutine">루틴대로 시작</button>' +
+          '<button class="btn ghost sm" id="homeMetro">메트로놈</button></div>' +
+          '<div class="mute" style="margin-top:6px">짧게 자주가 좋아요. 하루 20~40분, 매일 같은 시간이면 더 좋습니다.</div></div>'
+      },
+      {
+        t: '빠른 이동', s: '운지법 · 음계 · 연습곡 · 메트로놈', k: '이동 바로가기',
+        h: '<div class="card"><h3>🎯 빠른 이동</h3><div class="quick">' +
+          '<button class="btn ghost" data-go="finger">운지법</button>' +
+          '<button class="btn ghost" data-go="scales">음계·스케일</button>' +
+          '<button class="btn ghost" data-go="practice">연습곡</button>' +
+          '<button class="btn ghost" data-go="metro">메트로놈</button>' +
+          '</div></div>'
+      },
+      {
+        t: '이 앱에 대하여', s: '음역 · 개인정보 · 운지 출처', k: '정보 출처 개인정보 음역',
+        h: '<div class="card"><h3>ℹ️ 이 앱에 대하여</h3>' +
+          '<ul class="mute small">' +
+          '<li>' + esc(I.family) + ' · 음역 ' + esc(I.rangeLabel) + '</li>' +
+          '<li>광고 없음, 로그인 없음. 마이크 소리는 기기 안에서만 음정을 재고 서버로 보내지 않아요.</li>' +
+          '<li>운지는 The Woodwind Fingering Guide의 기본 운지표를 따랐습니다. 악기·연주자에 따라 대체 운지를 함께 보여 줍니다.</li>' +
+          '<li>악보의 음은 모두 <b>' + esc(I.written) + '</b> 기준입니다.</li>' +
+          '</ul></div>'
+      }
+    ];
+    Pager.mount(el, 'home', {
+      title: esc(I.name),
+      intro: esc(I.tagline),
+      items: items,
+      meta: '전체 ' + items.length + '장 · 장을 누르면 하나씩 넘겨 볼 수 있어요',
+      after: function () { wireHome(); }
+    });
+  }
 
-    $('#goTuner').onclick = function () { go('tuner'); };
-    $('#goFinger').onclick = function () { go('finger'); };
-    $('#goMine').onclick = function () { go('mine'); };
-    $('#homeMetro').onclick = function () { go('metro'); };
-    $('#homeRoutine').onclick = function () {
+  function wireHome() {
+    var t = $('#goTuner'); if (t) t.onclick = function () { go('tuner'); };
+    var f = $('#goFinger'); if (f) f.onclick = function () { go('finger'); };
+    var m = $('#goMine'); if (m) m.onclick = function () { go('mine'); };
+    var mc = $('#homeMetro'); if (mc) mc.onclick = function () { go('metro'); };
+    var rt = $('#homeRoutine'); if (rt) rt.onclick = function () {
       go('tuner');
       setTimeout(function () { if (typeof TUN !== 'undefined' && TUN.start) TUN.start(); }, 400);
     };
     $$('#sec-home [data-go]').forEach(function (b) { b.onclick = function () { go(b.dataset.go); }; });
     $$('#sec-home [data-secgo]').forEach(function (b) { b.onclick = function () { go(b.dataset.secgo); }; });
-    $('#homeImp').onchange = function () { importFiles(this.files); this.value = ''; };
+    var hi = $('#homeImp'); if (hi) hi.onchange = function () { importFiles(this.files); this.value = ''; };
   }
 
   /* ---------- 기초·용어 ---------- */
@@ -766,6 +792,7 @@
   /* ================= 튜너 ================= */
   var TUN = {
     running: false, src: 'none', a4: +(LS('a4') || 440), stab: LS('stab') || 'stable',
+    optOpen: false,
     mode: LS('tmode') || 'auto', sel: null, done: {},
     freq: 0, cents: 0, rms: 0, clarity: 0, note: '', wm: 0,
     nat: null, natAt: 0, stream: null, ctx: null, analyser: null, buf: null, timer: null,
@@ -867,7 +894,7 @@
     }
   }
   function armUI(on) {
-    var b = $('#tunStart'); if (b) b.textContent = on ? '■ 마이크 끄기' : '🎙 마이크 켜고 튜닝 시작';
+    var b = $('#tunStart'); if (b) b.textContent = on ? '■ 마이크 끄기' : '🎙 마이크 켜고 조율 시작';
   }
   function tunStop() {
     TUN.running = false; TUN.src = 'none'; TUN.nat = null; TUN.rms = 0; TUN.clarity = 0;
@@ -1134,24 +1161,38 @@
           return '<button class="chip' + (h.id === horn ? ' on' : '') + '" data-horn="' + h.id + '">' + esc(h.name) + ' <span class="mute">(' + h.key + ')</span></button>';
         }).join('') + '</div>';
     }
+    var tip = I.horns
+      ? '음 버튼을 누르면 그 음을 고정해 맞춥니다(마이크가 꺼져 있으면 그 음의 실음을 들려줘요). ±4센트 안에 0.75초 머물면 바늘이 0에 붙고 그 음은 맞은 것으로 표시돼요.'
+      : '음 버튼을 누르면 그 음을 고정해 맞춥니다(마이크가 꺼져 있으면 그 음 기준음을 들려줘요). ±4센트 안에 0.75초 머물면 바늘이 0에 붙고 그 음은 맞은 것으로 표시돼요.';
+    var longTip = tip + ' 음을 시작한 직후 0.15초는 음정이 튀므로 재지 않고, 바늘은 묵직하게 따라가며, 소리가 사라지면 마지막 값을 1.3초 붙잡습니다.';
     el.innerHTML = '<h2>튜너</h2>' +
-      '<p class="mute">' + (I.horns
-        ? '마이크가 잡은 <b>실음</b>을 골라 둔 악기의 <b>기보음</b>으로 바꿔 보여 줍니다. 예: 알토에서 기보 A4를 연주하면 실음 C4(261.6Hz)를 듣고 <b>기보 A4</b>로 표시해요.'
-        : '음을 길게 불면 음높이를 재요. 바늘이 0에 붙으면 음정이 맞은 것이에요.') + '</p>' +
-      '<div class="card"><h3>조율 설정</h3>' + hornChips +
-      '<div class="row" style="margin-top:8px"><span class="mute small">바늘 반응</span>' +
-      '<button class="chip' + (TUN.stab === 'stable' ? ' on' : '') + '" data-stab="stable">안정 모드 ±4¢</button>' +
-      '<button class="chip' + (TUN.stab === 'precise' ? ' on' : '') + '" data-stab="precise">정밀 모드 ±2¢</button></div>' +
-      '<div class="row" style="margin-top:8px"><span class="mute small">기준 피치 A4</span>' +
-      '<button class="chip' + (TUN.a4 === 440 ? ' on' : '') + '" data-a4="440">440 Hz</button>' +
-      '<button class="chip' + (TUN.a4 === 442 ? ' on' : '') + '" data-a4="442">442 Hz</button></div>' +
-      '<div class="row" style="margin-top:8px"><span class="mute small">음 찾기</span>' +
-      '<button class="chip' + (TUN.mode === 'auto' ? ' on' : '') + '" data-mode="auto">자동으로 찾기</button>' +
-      '<button class="chip' + (TUN.mode === 'fixed' ? ' on' : '') + '" data-mode="fixed">음 고정</button></div>' +
-      '<div class="row" style="margin-top:8px"><button class="chip' + (!TUN.refMode ? ' on' : '') + '" id="modeMic">🎙 마이크 모드</button>' +
-      '<button class="chip' + (TUN.refMode ? ' on' : '') + '" id="modeRef">🔊 기준음 듣기 모드</button></div>' +
-      '<div class="mute" id="tunDesc" style="margin-top:6px">' + esc(I.tuningNote) + (nativeOK() ? ' · 앱 마이크(AudioRecord) 직접 입력' : '') + '</div></div>' +
-      refCardHtml() +
+      /* ── 1) 마이크 켜기 — 화면 맨 위(스크롤 없이 바로) ── */
+      '<div class="card tun-mic micOnly"><button class="btn big" id="tunStart">' +
+        (TUN.running ? '■ 마이크 끄기' : '🎙 마이크 켜고 조율 시작') + '</button>' +
+        '<div class="mute" id="tunMsg">' + (TUN.running
+          ? '듣고 있어요. 음을 길게 불어 보세요.'
+          : '마이크 권한을 물으면 허용해 주세요. 소리는 이 기기 안에서만 재고, 서버로 보내지 않아요.') + '</div></div>' +
+      /* ── 2) 설정·옵션 — 기본은 접힘 ── */
+      '<div class="card tun-opt"><button class="tun-opttog" id="tunOptTog"><span>⚙️ 설정·옵션</span>' +
+        '<span class="tun-optar" id="tunOptArrow">' + (TUN.optOpen ? '▴ 접기' : '▾ 펼치기') + '</span></button>' +
+        '<div id="tunOpt" style="display:' + (TUN.optOpen ? '' : 'none') + '">' +
+          hornChips +
+          '<div class="lbl">바늘 반응</div><div class="row">' +
+          '<button class="chip' + (TUN.stab === 'stable' ? ' on' : '') + '" data-stab="stable">안정 모드 ±4¢</button>' +
+          '<button class="chip' + (TUN.stab === 'precise' ? ' on' : '') + '" data-stab="precise">정밀 모드 ±2¢</button></div>' +
+          '<div class="lbl">기준 피치 A4</div><div class="row">' +
+          '<button class="chip' + (TUN.a4 === 440 ? ' on' : '') + '" data-a4="440">440 Hz</button>' +
+          '<button class="chip' + (TUN.a4 === 442 ? ' on' : '') + '" data-a4="442">442 Hz</button></div>' +
+          '<div class="lbl">음 찾기</div><div class="row">' +
+          '<button class="chip' + (TUN.mode === 'auto' ? ' on' : '') + '" data-mode="auto">자동으로 찾기</button>' +
+          '<button class="chip' + (TUN.mode === 'fixed' ? ' on' : '') + '" data-mode="fixed">음 고정</button></div>' +
+          '<div class="lbl">모드</div><div class="row">' +
+          '<button class="chip' + (!TUN.refMode ? ' on' : '') + '" id="modeMic">🎙 마이크 모드</button>' +
+          '<button class="chip' + (TUN.refMode ? ' on' : '') + '" id="modeRef">🔊 기준음 듣기 모드</button></div>' +
+          '<div class="mute" id="tunDesc" style="margin-top:8px">' + esc(I.tuningNote) + (nativeOK() ? ' · 앱 마이크(AudioRecord) 직접 입력' : '') + '</div>' +
+          '<div class="mute small" style="margin-top:8px">' + longTip + '</div>' +
+        '</div></div>' +
+      /* ── 3) 음이름 · 게이지 ── */
       '<div class="card tun-big micOnly"><div class="tun-note" id="tunNote">—</div>' +
       '<div class="tun-sub" id="tunSub">' + (I.horns ? '마이크를 켜고 소리를 내 보세요' : '마이크를 켜고 음을 불어 보세요') + '</div>' +
       '<div class="tun-target" id="tunTarget"></div>' + gaugeHtml() +
@@ -1161,14 +1202,12 @@
       '<div class="tun-ok" id="tunOk" style="display:none"></div>' +
       (I.id === 'flute' ? '<div class="row" style="justify-content:center;margin-top:10px"><button class="btn ghost sm" id="tunHarm">🔔 배음(1·2·3·5배음) 듣기</button></div>' : '') +
       '</div>' +
+      /* ── 4) 음(기준음) 버튼 ── */
       '<div class="card micOnly"><h3>음 선택 <span class="mute small" id="tunDoneCount"></span></h3>' +
       '<div class="notegrid" id="tunNotes"></div>' +
       '<div class="row" style="margin-top:6px"><button class="btn ghost sm" id="tunReset">✓ 맞춘 표시 지우기</button></div>' +
-      '<div class="mute small" style="margin-top:6px">' + (I.horns
-        ? '음 버튼을 누르면 그 음을 고정해 맞춥니다(마이크가 꺼져 있으면 그 음의 실음을 들려줘요). 기타 튜너처럼 ±4센트 안에 0.75초 머물면 바늘이 0에 붙고 그 음은 맞은 것으로 표시돼요. 음을 시작한 직후 0.15초는 음정이 튀므로 재지 않고, 바늘은 묵직하게 따라가며, 소리가 사라지면 마지막 값을 1.3초 붙잡습니다.'
-        : '음 버튼을 누르면 그 음을 고정해 맞춥니다(마이크가 꺼져 있으면 그 음 기준음을 들려줘요). ±4센트 안에 0.75초 머물면 바늘이 0에 붙고 그 음은 맞은 것으로 표시돼요. 음을 시작한 직후 0.15초는 음정이 튀므로 재지 않고, 바늘은 묵직하게 따라가며, 소리가 사라지면 마지막 값을 1.3초 붙잡습니다.') + '</div></div>' +
-      '<div class="card micOnly"><button class="btn big" id="tunStart">' + (TUN.running ? '■ 마이크 끄기' : '🎙 마이크 켜고 튜닝 시작') + '</button>' +
-      '<div class="mute" id="tunMsg">' + (TUN.running ? '듣고 있어요. 음을 길게 불어 보세요.' : '마이크 권한을 물으면 허용해 주세요. 소리는 이 기기 안에서만 재고, 서버로 보내지 않아요.') + '</div></div>';
+      '<div class="mute small" style="margin-top:6px">' + tip + '</div></div>' +
+      refCardHtml();
 
     buildGauge();
     renderNoteGrid();
@@ -1220,6 +1259,12 @@
   }
 
   function wireTuner() {
+    var ot = $('#tunOptTog');
+    if (ot) ot.onclick = function () {
+      TUN.optOpen = !TUN.optOpen;
+      var p = $('#tunOpt'); if (p) p.style.display = TUN.optOpen ? '' : 'none';
+      var a = $('#tunOptArrow'); if (a) a.textContent = TUN.optOpen ? '\u25b4 접기' : '\u25be 펼치기';
+    };
     $$('#sec-tuner [data-horn]').forEach(function (b) {
       b.onclick = function () {
         horn = b.dataset.horn; LS('horn', horn);
@@ -2019,14 +2064,19 @@
           '<div class="row" style="margin-top:10px"><button class="btn sm" data-open="' + p.id + '">악보 열기</button></div></div>'
       };
     });
+    items.push({
+      t: '악보 가져오기', s: '사진·PDF 를 메트로놈에 맞춰', k: '가져오기 PDF 사진 스캔',
+      h: '<div class="card"><h3>📂 사진·PDF 악보 가져오기</h3>' +
+        '<p class="mute small">스캔한 악보·종이 악보를 찍은 사진을 가져오면 오선과 마디를 찾아 연주 커서와 메트로놈으로 연습할 수 있어요.</p>' +
+        '<div class="row"><label class="btn ghost" style="cursor:pointer;display:inline-flex;align-items:center">📂 사진·PDF 고르기' +
+        '<input type="file" id="pickImp" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/*" multiple style="display:none"></label>' +
+        '<button class="btn ghost" id="pickMine">내 악보</button></div></div>'
+    });
     Pager.mount($('#pg-practice'), 'practice', {
       title: '연습곡',
       intro: '곡을 고르면 악보가 열리고, 메트로놈과 함께 재생·속도 조절·구간 반복·전체화면 보기를 할 수 있어요.',
       items: items,
-      meta: '연습곡 ' + I.pieces.length + '장 · 장을 누르면 악보를 열 수 있어요',
-      extra: '<div class="card"><div class="row"><label class="btn ghost" style="cursor:pointer;display:inline-flex;align-items:center">📂 사진·PDF 악보 가져오기' +
-        '<input type="file" id="pickImp" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/*" multiple style="display:none"></label>' +
-        '<button class="btn ghost" id="pickMine">내 악보</button></div></div>',
+      meta: '연습곡 ' + I.pieces.length + '장 + 악보 가져오기 1장 · 장을 누르면 악보를 열 수 있어요',
       after: function () {
         $$('#sec-practice [data-open]').forEach(function (b) {
           b.onclick = function () { openPiece(b.dataset.open); };
@@ -2335,34 +2385,49 @@
     if (!el) return;
     var dots = '';
     for (var i = 0; i < MET.num; i++) dots += '<div class="beat' + (i === 0 && MET.acc ? ' acc' : '') + '"></div>';
-    el.innerHTML = '<h2>메트로놈</h2>' +
-      '<p class="mute">박자와 빠르기를 정해 연습하세요. 틀리지 않는 속도보다 10% 느리게 시작하는 것이 좋아요.</p>' +
-      '<div class="card"><div class="metro-bpm" id="metBpm">' + MET.bpm + '<small> BPM</small></div>' +
-      '<div id="metDots" class="beats">' + dots + '</div>' +
-      '<div class="row" style="justify-content:center;margin-top:8px">' +
-      '<button class="btn ghost sm" data-bpm="-10">−10</button><button class="btn ghost sm" data-bpm="-1">−1</button>' +
-      '<button class="btn ghost sm" data-bpm="1">+1</button><button class="btn ghost sm" data-bpm="10">+10</button></div>' +
-      '<input type="range" id="metRange" min="40" max="240" value="' + MET.bpm + '" style="margin-top:10px">' +
-      '<div class="row" style="margin-top:6px"><span class="mute small">박자</span><select id="metTs" style="width:auto">' +
-      ['2/4', '3/4', '4/4', '6/8', '9/8', '12/8'].map(function (t) { return '<option' + (t === MET.num + '/' + MET.den ? ' selected' : '') + '>' + t + '</option>'; }).join('') + '</select>' +
-      '<span class="mute small">나누기</span>' +
-      '<button class="chip' + (MET.sub === 1 ? ' on' : '') + '" data-sub="1">♩</button>' +
-      '<button class="chip' + (MET.sub === 2 ? ' on' : '') + '" data-sub="2">♪</button>' +
-      '<button class="chip' + (MET.sub === 3 ? ' on' : '') + '" data-sub="3">3연음</button></div>' +
-      '<div class="row" style="margin-top:6px"><button class="chip' + (MET.acc ? ' on' : '') + '" id="metAcc">첫 박 강세</button>' +
-      (I.id === 'sax' ? '<button class="chip' + (MET.swing ? ' on' : '') + '" id="metSwing">리듬: ' + (MET.swing ? '스윙' : '스트레이트') + '</button>' : '') +
-      '<span class="mute small">소리 크기</span><input type="range" id="metVol" min="0" max="1" step=".05" value="' + MET.vol + '" style="flex:1"></div>' +
-      '<div class="row" style="margin-top:10px"><button class="btn big" id="metGo">' + (MET.on ? '■ 멈추기' : '▶ 시작') + '</button></div>' +
-      '<button class="tap" id="metTap">TAP — 박에 맞춰 누르면 빠르기를 재어 줍니다</button>' +
-      '<div class="mute small" style="margin-top:6px">' + (I.id === 'sax' ? '스윙 필은 8분음표를 길게-짧게(2:1)로 바꿔 칩니다.' : '♪로 두면 8분음표를 함께 짚어 줍니다. 텅잉 연습에 좋아요.') + '</div></div>' +
-      '<div class="card"><h3>메트로놈 연습 아이디어</h3><ol class="steps">' +
-      '<li>한 마디 4박을 크게 세며 입으로 먼저 읽기.</li>' +
-      '<li>♩=60에서 시작, 틀리지 않으면 4씩 올리기.</li>' +
-      '<li>어려운 부분만 구간 반복(연습곡 화면에서 마디 번호를 두 번 누름).</li>' +
-      '<li>메트로놈을 끄고 한 번 더 — 속도가 유지되는지 확인.</li>' +
-      '</ol></div>';
-    wireMetro();
+    var items = [
+      {
+        t: '메트로놈', s: '빠르기 · 박자 · 소리', k: '메트로놈 박자 빠르기 BPM 탭',
+        h: '<div class="card"><div class="metro-bpm" id="metBpm">' + MET.bpm + '<small> BPM</small></div>' +
+          '<div id="metDots" class="beats">' + dots + '</div>' +
+          '<div class="row" style="justify-content:center;margin-top:8px">' +
+          '<button class="btn ghost sm" data-bpm="-10">−10</button><button class="btn ghost sm" data-bpm="-1">−1</button>' +
+          '<button class="btn ghost sm" data-bpm="1">+1</button><button class="btn ghost sm" data-bpm="10">+10</button></div>' +
+          '<input type="range" id="metRange" min="40" max="240" value="' + MET.bpm + '" style="margin-top:10px">' +
+          '<div class="row" style="margin-top:6px"><span class="mute small">박자</span><select id="metTs" style="width:auto">' +
+          ['2/4', '3/4', '4/4', '6/8', '9/8', '12/8'].map(function (t) { return '<option' + (t === MET.num + '/' + MET.den ? ' selected' : '') + '>' + t + '</option>'; }).join('') + '</select>' +
+          '<span class="mute small">나누기</span>' +
+          '<button class="chip' + (MET.sub === 1 ? ' on' : '') + '" data-sub="1">♩</button>' +
+          '<button class="chip' + (MET.sub === 2 ? ' on' : '') + '" data-sub="2">♪</button>' +
+          '<button class="chip' + (MET.sub === 3 ? ' on' : '') + '" data-sub="3">3연음</button></div>' +
+          '<div class="row" style="margin-top:6px"><button class="chip' + (MET.acc ? ' on' : '') + '" id="metAcc">첫 박 강세</button>' +
+          (I.id === 'sax' ? '<button class="chip' + (MET.swing ? ' on' : '') + '" id="metSwing">리듬: ' + (MET.swing ? '스윙' : '스트레이트') + '</button>' : '') +
+          '<span class="mute small">소리 크기</span><input type="range" id="metVol" min="0" max="1" step=".05" value="' + MET.vol + '" style="flex:1"></div>' +
+          '<div class="row" style="margin-top:10px"><button class="btn big" id="metGo">' + (MET.on ? '■ 멈추기' : '▶ 시작') + '</button></div>' +
+          '<button class="tap" id="metTap">TAP — 박에 맞춰 누르면 빠르기를 재어 줍니다</button>' +
+          '<div class="mute small" style="margin-top:6px">' + (I.id === 'sax' ? '스윙 필은 8분음표를 길게-짧게(2:1)로 바꿔 칩니다.' : '♪로 두면 8분음표를 함께 짚어 줍니다. 텅잉 연습에 좋아요.') + '</div></div>'
+      },
+      {
+        t: '메트로놈 연습 아이디어', s: '60부터, 틀리면 10% 느리게', k: '연습 아이디어 속도 올리기',
+        h: '<div class="card"><h3>메트로놈 연습 아이디어</h3><ol class="steps">' +
+          '<li>한 마디 4박을 크게 세며 입으로 먼저 읽기.</li>' +
+          '<li>♩=60에서 시작, 틀리지 않으면 4씩 올리기.</li>' +
+          '<li>어려운 부분만 구간 반복(연습곡 화면에서 마디 번호를 두 번 누름).</li>' +
+          '<li>메트로놈을 끄고 한 번 더 — 속도가 유지되는지 확인.</li>' +
+          '</ol></div>'
+      }
+    ];
+    /* 메트로놈은 도구라 목차를 거치지 않고 1장(메트로놈)부터 연다 — 슬림 바에서 목차·2장으로 갈 수 있다 */
+    Pager.mount(el, 'metro', {
+      title: '메트로놈',
+      intro: '박자와 빠르기를 정해 연습하세요. 틀리지 않는 속도보다 10% 느리게 시작하는 것이 좋아요.',
+      items: items,
+      start: 'page',
+      meta: '전체 ' + items.length + '장',
+      after: function () { wireMetro(); }
+    });
   }
+
   function wireMetro() {
     $$('#sec-metro [data-bpm]').forEach(function (b) {
       b.onclick = function () {
@@ -2393,6 +2458,7 @@
     var arr = Array.prototype.slice.call(files);
     var done = 0, total = arr.length;
     go('mine');
+    if (window.Pager) Pager.open('mine', 0);
     var box = $('#impMsg');
     if (box) box.textContent = '가져오는 중… (' + total + '개)';
     arr.forEach(function (f) {
@@ -2402,7 +2468,7 @@
     });
     function next() {
       done++;
-      if (done >= total) renderMine();
+      if (done >= total) { renderMine(); if (window.Pager) Pager.open('mine', 1); }
     }
   }
   function importImage(file, cb) {
@@ -2917,44 +2983,68 @@
   function renderMine() {
     var el = $('#sec-mine');
     if (!el) return;
-    el.innerHTML = '<h2>내 악보</h2>' +
-      '<p class="mute">사진(JPG·PNG)과 PDF 악보를 가져오면 오선·마디를 찾아 원본 위에서 메트로놈에 맞춰 연습할 수 있어요. 인쇄가 깨끗하고 반듯한 악보가 잘 읽힙니다.</p>' +
-      '<div class="card"><h3>파일 가져오기</h3>' +
-      '<label class="btn" style="cursor:pointer;display:inline-flex;align-items:center">📂 사진·PDF 고르기' +
-      '<input type="file" id="impFile" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/*" multiple style="display:none"></label>' +
-      '<div class="drop" id="impDrop">PDF·JPG·PNG 악보(스캔·사진도 가능) · 사진 여러 장도 좋아요</div>' +
-      '<div class="mute small" id="impMsg"></div></div>' +
-      '<div class="card"><h3>가져온 악보 <span class="mute small">(' + S.lib.length + ')</span></h3>' +
-      (S.lib.length ? S.lib.map(function (s) {
+    var lib = S.lib.length
+      ? S.lib.map(function (s) {
         return '<div class="lib"><div class="it' + (P.piece && P.piece.id === s.id ? ' cur' : '') + '">' +
           '<div class="nm" data-sheet="' + s.id + '"><b>' + esc(s.name) + '</b><span class="mute small">' + (s.notes ? s.notes.length : 0) + '개 음 · 오선 ' + (s.systems || 0) + '줄 · 마디 ' + (s.nbars || 0) + '</span></div>' +
           '<button class="btn ghost sm" data-sheet="' + s.id + '">열기</button>' +
           '<button class="btn ghost sm" data-del="' + s.id + '">삭제</button></div></div>';
-      }).join('') : '<div class="mute">아직 가져온 악보가 없어요.</div>') + '</div>' +
-      '<div class="card"><h3>잘 읽히게 하는 법</h3><ol class="steps">' +
-      '<li>악보를 반듯하게(수평) 놓고 위에서 찍으세요. 그림자가 지면 안 돼요.</li>' +
-      '<li>한 장에 한 곡, 여백을 남기고 찍습니다.</li>' +
-      '<li>음 인식이 어려운 악보는 박자(메트로놈)와 커서만으로도 연습할 수 있어요.</li>' +
-      '<li>가져온 악보는 이 기기 안에만 저장됩니다(최근 3개).</li></ol></div>';
-    var f = $('#impFile'); if (f) f.onchange = function () { importFiles(this.files); this.value = ''; };
-    var drop = $('#impDrop');
-    if (drop) {
-      drop.ondragover = function (e) { e.preventDefault(); };
-      drop.ondrop = function (e) { e.preventDefault(); if (e.dataTransfer && e.dataTransfer.files) importFiles(e.dataTransfer.files); };
-    }
-    $$('#sec-mine [data-sheet]').forEach(function (b) {
-      b.onclick = function () {
-        var sh = null;
-        S.lib.forEach(function (s) { if (s.id === b.dataset.sheet) sh = s; });
-        if (sh) openSheet(sh);
-      };
-    });
-    $$('#sec-mine [data-del]').forEach(function (b) {
-      b.onclick = function () {
-        S.lib = S.lib.filter(function (s) { return s.id !== b.dataset.del; });
-        if (P.piece && P.piece.id === b.dataset.del) { P.piece = null; stopPlay(); }
-        persistSheets(); renderMine(); syncBar();
-      };
+      }).join('')
+      : '<div class="mute">아직 가져온 악보가 없어요. <b>파일 가져오기</b> 장에서 사진·PDF를 골라 보세요.<div class="row" style="margin-top:8px"><button class="btn sm" data-minego="0">📂 파일 가져오기</button></div></div>';
+    var items = [
+      {
+        t: '파일 가져오기', s: '사진·PDF 악보 · 여러 장도 한 번에', k: '가져오기 PDF 사진 스캔',
+        h: '<div class="card"><h3>파일 가져오기</h3>' +
+          '<label class="btn" style="cursor:pointer;display:inline-flex;align-items:center">📂 사진·PDF 고르기' +
+          '<input type="file" id="impFile" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/*" multiple style="display:none"></label>' +
+          '<div class="drop" id="impDrop">PDF·JPG·PNG 악보(스캔·사진도 가능) · 사진 여러 장도 좋아요</div>' +
+          '<div class="mute small" id="impMsg"></div></div>'
+      },
+      {
+        t: '가져온 악보', s: S.lib.length ? (S.lib.length + '장 · 열기·삭제') : '아직 없음',
+        badge: S.lib.length ? String(S.lib.length) : '',
+        k: '악보 목록 열기 삭제',
+        h: '<div class="card"><h3>가져온 악보 <span class="mute small">(' + S.lib.length + ')</span></h3>' + lib + '</div>'
+      },
+      {
+        t: '잘 읽히게 하는 법', s: '반듯하게 · 한 장에 한 곡', k: '사진 잘 찍기 인식',
+        h: '<div class="card"><h3>잘 읽히게 하는 법</h3><ol class="steps">' +
+          '<li>악보를 반듯하게(수평) 놓고 위에서 찍으세요. 그림자가 지면 안 돼요.</li>' +
+          '<li>한 장에 한 곡, 여백을 남기고 찍습니다.</li>' +
+          '<li>음 인식이 어려운 악보는 박자(메트로놈)와 커서만으로도 연습할 수 있어요.</li>' +
+          '<li>가져온 악보는 이 기기 안에만 저장됩니다(최근 3개).</li></ol></div>'
+      }
+    ];
+    Pager.mount(el, 'mine', {
+      title: '내 악보',
+      intro: '사진(JPG·PNG)과 PDF 악보를 가져오면 오선·마디를 찾아 원본 위에서 메트로놈에 맞춰 연습할 수 있어요.',
+      items: items,
+      meta: '전체 ' + items.length + '장 · 가져온 악보 ' + S.lib.length + '장',
+      after: function () {
+        var f = $('#impFile'); if (f) f.onchange = function () { importFiles(this.files); this.value = ''; };
+        var drop = $('#impDrop');
+        if (drop) {
+          drop.ondragover = function (e) { e.preventDefault(); };
+          drop.ondrop = function (e) { e.preventDefault(); if (e.dataTransfer && e.dataTransfer.files) importFiles(e.dataTransfer.files); };
+        }
+        $$('#sec-mine [data-minego]').forEach(function (b) {
+          b.onclick = function () { Pager.open('mine', +b.dataset.minego); };
+        });
+        $$('#sec-mine [data-sheet]').forEach(function (b) {
+          b.onclick = function () {
+            var sh = null;
+            S.lib.forEach(function (s) { if (s.id === b.dataset.sheet) sh = s; });
+            if (sh) openSheet(sh);
+          };
+        });
+        $$('#sec-mine [data-del]').forEach(function (b) {
+          b.onclick = function () {
+            S.lib = S.lib.filter(function (s) { return s.id !== b.dataset.del; });
+            if (P.piece && P.piece.id === b.dataset.del) { P.piece = null; stopPlay(); }
+            persistSheets(); renderMine(); syncBar();
+          };
+        });
+      }
     });
   }
 
@@ -2963,14 +3053,33 @@
     var el = $('#sec-log');
     if (!el) return;
     var total = S.log.reduce(function (a, x) { return a + (x.min || 0); }, 0);
-    el.innerHTML = '<h2>내 기록</h2><p class="mute">연주와 메트로놈 연습 시간이 자동으로 쌓입니다(이 기기 안에만 저장).</p>' +
-      '<div class="card"><h3>합계 <span class="mute small">' + (Math.round(total * 10) / 10) + '분 · ' + S.log.length + '회</span></h3>' +
-      (S.log.length ? S.log.slice().reverse().map(function (x) {
-        return '<div class="logrow"><span class="t"><b>' + esc(x.what) + '</b><span class="mute small">' + esc(x.when) + (x.bpm ? ' · ♩=' + x.bpm : '') + '</span></span><span>' + x.min + '분</span></div>';
-      }).join('') : '<div class="mute">아직 기록이 없어요. 연습곡을 재생하거나 메트로놈을 켜 보세요.</div>') +
-      '<div class="row" style="margin-top:10px"><button class="btn ghost sm" id="logClear">기록 지우기</button></div></div>';
-    var c = $('#logClear');
-    if (c) c.onclick = function () { S.log = []; saveLog(); renderLog(); };
+    var items = [
+      {
+        t: '합계', s: (Math.round(total * 10) / 10) + '분 · ' + S.log.length + '회', k: '합계 시간 회수 지우기',
+        h: '<div class="card"><h3>합계 <span class="mute small">' + (Math.round(total * 10) / 10) + '분 · ' + S.log.length + '회</span></h3>' +
+          '<p class="mute small">연주·메트로놈 연습 시간이 자동으로 쌓입니다. 기록은 <b>이 기기 안에만</b> 저장됩니다.</p>' +
+          '<div class="row" style="margin-top:10px"><button class="btn ghost sm" id="logClear">기록 지우기</button></div></div>'
+      },
+      {
+        t: '연습 기록', s: S.log.length ? (S.log.length + '건 · 최근 것이 위') : '아직 없음',
+        badge: S.log.length ? String(S.log.length) : '', k: '기록 목록 연습 시간',
+        h: '<div class="card"><h3>연습 기록 <span class="mute small">(' + S.log.length + ')</span></h3>' +
+          (S.log.length ? S.log.slice().reverse().map(function (x) {
+            return '<div class="logrow"><span class="t"><b>' + esc(x.what) + '</b><span class="mute small">' + esc(x.when) + (x.bpm ? ' · ♩=' + x.bpm : '') + '</span></span><span>' + x.min + '분</span></div>';
+          }).join('') : '<div class="mute">아직 기록이 없어요. 연습곡을 재생하거나 메트로놈을 켜 보세요.</div>') +
+          '</div>'
+      }
+    ];
+    Pager.mount(el, 'log', {
+      title: '내 기록',
+      intro: '연주와 메트로놈 연습 시간이 자동으로 쌓입니다(이 기기 안에만 저장).',
+      items: items,
+      meta: '전체 ' + items.length + '장',
+      after: function () {
+        var c = $('#logClear');
+        if (c) c.onclick = function () { S.log = []; saveLog(); renderLog(); };
+      }
+    });
   }
 
   /* ================= 시작 ================= */

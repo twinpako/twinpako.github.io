@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" sizes="512x512" href="icon-512.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<title>클래식기타 홈티처 v1.27</title>
+<title>클래식기타 홈티처 v1.28</title>
 <style>
 :root{--bg:#f7f5f0;--card:#fff;--ink:#1d1d1b;--mute:#6b6a65;--line:#e4e1d9;--acc:#1f6f5c;--acc2:#e8f2ee;--warn:#c2552d;--ok:#2e7d4f;--mid:#c9962b}
 *{box-sizing:border-box}
@@ -298,6 +298,17 @@ canvas.chart{width:100%;height:160px;background:#fff;border:1px solid var(--line
 .tun-opt .row{margin-top:8px;flex-wrap:wrap}
 .tun-opt .lbl{margin-top:10px}
 #tunOpt{border-top:1px solid var(--line);margin-top:8px;padding-top:2px}
+/* ---------- v1.28: 탭 하나 = 화면 하나 · 카드 하나 = 장 하나 ---------- */
+section.page{display:none}
+section.page.on{display:block}
+nav.jump a.on{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+.spg-off{display:none!important}
+.pgbar{min-height:28px}
+.spgtop{margin:0 0 10px}
+.spgtoc{margin:0 0 6px}
+.spgtoc .pgrow .pgtx b{white-space:normal;display:block;line-height:1.35}
+section.page>.pgbar+.card,section.page .spgtop+.card{margin-top:0}
+main{min-height:calc(100vh - 190px)}
 </style>
 </head>
 <body>
@@ -306,7 +317,7 @@ canvas.chart{width:100%;height:160px;background:#fff;border:1px solid var(--line
 <script>if(window.AndroidTTS){window.SpeechSynthesisUtterance=function(t){this.text=t;this.lang="ko-KR"};window.speechSynthesis={speak:function(u){AndroidTTS.speak(u.text||"")},cancel:function(){AndroidTTS.cancel()},getVoices:function(){return[]},speaking:false,pending:false,paused:false,pause:function(){},resume:function(){}}}</script>
 
 <script>
-/* ============ 한 장씩 보기(목차 → 장 넘김) 공용 — v1.27 ============ */
+/* ============ 한 장씩 보기(목차 → 장 넘김) 공용 — v1.28 ============ */
 (function () {
   'use strict';
   function E(s) {
@@ -444,6 +455,225 @@ canvas.chart{width:100%;height:160px;background:#fff;border:1px solid var(--line
       draw(key);
     },
     state: function (k) { return st(k); }
+  };
+})();
+</script>
+
+<script>
+/* ============ v1.28: 카드형 탭에 '목차 → 한 장씩 보기' (DOM 유지, 보이기만 바꿈) ============ */
+(function () {
+  'use strict';
+  function E(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return c === '&' ? '&amp;' : c === '<' ? '&lt;' : c === '>' ? '&gt;' : '&quot;';
+    });
+  }
+  var ST = {}, SECS = {};
+  /* 장 제목: 카드에 제목(h3)이 없을 때 쓰는 이름표 */
+  var LABELS = [
+    ['#libCard', '📂 내 악보 고르기'],
+    ['#drillCard', '🎯 기본 연습 패턴 (기술용)'],
+    ['#ownView', '🎼 악보 보기 (오선 + 타브)'],
+    ['#pdfBox', '🖼 원본 악보 (PDF · 사진)'],
+    ['#atBox', '🎸 Guitar Pro 악보'],
+    ['#playCard', '▶ 재생 · 속도 · 메트로놈'],
+    ['#recState', '📷 카메라 · 녹화'],
+    ['.stats', '📊 요약'],
+    ['#mineExp', '⬇ 전체 기록 내보내기'],
+    ['.myarr-grid', '🎼 편곡 화면'],
+    ['#repBtn', '📄 분석 리포트']
+  ];
+  function labelOf(el) {
+    var i, t = el.getAttribute && el.getAttribute('data-spg-t');
+    if (t) return t;
+    for (i = 0; i < LABELS.length; i++) {
+      try { if (el.matches(LABELS[i][0]) || el.querySelector(LABELS[i][0])) return LABELS[i][1]; } catch (e) {}
+    }
+    var h = (el.tagName === 'H3' || el.tagName === 'H4') ? el : el.querySelector('h3,h2,summary,b,strong');
+    var s = h ? String(h.textContent || '').replace(/\s+/g, ' ').trim() : '';
+    return s ? s.slice(0, 44) : '';
+  }
+  function isHidden(el) { return !!(el.style && el.style.display === 'none'); }
+  /* 직접 자식 중 머리말(제목·소개·요약 칩)은 늘 보이게 두고, 나머지를 '장'으로 묶는다. */
+  function groupsOf(sec) {
+    var kids = [], i, el, j;
+    var nodes = sec.children;
+    for (i = 0; i < nodes.length; i++) {
+      el = nodes[i];
+      if (el.tagName === 'SCRIPT') continue;
+      if (el.classList.contains('spgtop') || el.classList.contains('spgtail')) continue;
+      kids.push(el);
+    }
+    var hdr = 0;
+    while (hdr < kids.length) {
+      el = kids[hdr];
+      if (el.tagName === 'H2' || el.tagName === 'P' || el.classList.contains('chips')) { hdr++; continue; }
+      break;
+    }
+    var groups = [];
+    for (i = hdr; i < kids.length; i++) {
+      el = kids[i];
+      if (isHidden(el)) continue;
+      var g = groups[groups.length - 1];
+      if (el.tagName === 'H3' || el.tagName === 'H4') {
+        groups.push({ t: labelOf(el) || '이어 보기', els: [el] });
+        continue;
+      }
+      var lab = labelOf(el);
+      if (lab) groups.push({ t: lab, els: [el] });
+      else if (g) g.els.push(el);
+      else groups.push({ t: '장 ' + (groups.length + 1), els: [el] });
+    }
+    return groups;
+  }
+  function barHtml(st, n) {
+    return '<div class="pgbar"><button class="pgb" data-spg-act="prev"' + (st.i <= 0 ? ' disabled' : '') + ' aria-label="이전 장">◀</button>' +
+      '<button class="pgb num" data-spg-act="toc" title="목차 열기">' + (st.i + 1) + ' / ' + n + '</button>' +
+      '<button class="pgb" data-spg-act="next"' + (st.i >= n - 1 ? ' disabled' : '') + ' aria-label="다음 장">▶</button>' +
+      '<button class="pgb" data-spg-act="toc">목차</button><span class="pgsp"></span>' +
+      '<button class="pgb" data-spg-act="all">전체</button></div>';
+  }
+  function lowBar(st, n) {
+    return '<div class="pgbar low"><button class="pgb" data-spg-act="prev"' + (st.i <= 0 ? ' disabled' : '') + '>◀</button>' +
+      '<button class="pgb num" data-spg-act="toc">' + (st.i + 1) + ' / ' + n + '</button>' +
+      '<button class="pgb" data-spg-act="next"' + (st.i >= n - 1 ? ' disabled' : '') + '>▶</button>' +
+      '<span class="pgsp"></span><button class="pgb" data-spg-act="toc">목차</button></div>';
+  }
+  function tocHtml(groups, st) {
+    var h = '<div class="spgtoc"><div class="pgmeta">' + groups.length + '장 · 장을 누르면 그 장 하나만 보여요. ◀ ▶ 로 넘겨 보세요.</div><div class="pglist">', i, t;
+    for (i = 0; i < groups.length; i++) {
+      t = groups[i].t || ('장 ' + (i + 1));
+      h += '<button class="pgrow" data-spg-act="go" data-spg-i="' + i + '"><span class="pgn">' + (i + 1) + '</span>' +
+        '<span class="pgtx"><b>' + E(t) + '</b></span><span class="pgar">›</span></button>';
+    }
+    return h + '</div><div class="pgfoot"><button class="pgb on" data-spg-act="go" data-spg-i="0">1장부터 보기</button></div></div>';
+  }
+  function scrollTop(sec) {
+    try {
+      var h = document.querySelector('header.top');
+      var off = h ? h.offsetHeight : 0;
+      var y = sec.getBoundingClientRect().top + (window.pageYOffset || 0) - off - 6;
+      window.scrollTo(0, y < 0 ? 0 : y);
+    } catch (e) { window.scrollTo(0, 0); }
+  }
+  function paint(sec, key) {
+    var st = ST[key];
+    if (!st) return;
+    var groups = groupsOf(sec), n = groups.length, i, j, g;
+    var top = null, tail = null, c;
+    for (i = 0; i < sec.children.length; i++) {
+      c = sec.children[i];
+      if (c.classList.contains('spgtop')) top = c;
+      if (c.classList.contains('spgtail')) tail = c;
+    }
+    sec.__spgBusy = true;
+    try {
+      if (n < 2) {
+        for (i = 0; i < groups.length; i++) for (j = 0; j < groups[i].els.length; j++) groups[i].els[j].classList.remove('spg-off');
+        if (top) { top.innerHTML = ''; top.style.display = 'none'; }
+        if (tail) { tail.innerHTML = ''; }
+        return;
+      }
+      if (!top) { top = document.createElement('div'); top.className = 'spgtop'; }
+      if (!tail) { tail = document.createElement('div'); tail.className = 'spgtail'; }
+      if (top.style.display === 'none') top.style.display = '';
+      var first = groups[0].els[0];
+      if (first && first.parentNode === sec && top.nextElementSibling !== first) sec.insertBefore(top, first);
+      if (tail.parentNode !== sec || tail !== sec.lastElementChild) sec.appendChild(tail);
+      if (st.i > n - 1) st.i = n - 1;
+      if (st.i < 0) st.i = 0;
+      if (st.view === 'page') {
+        for (i = 0; i < n; i++) { g = groups[i]; for (j = 0; j < g.els.length; j++) g.els[j].classList.toggle('spg-off', i !== st.i); }
+        top.innerHTML = barHtml(st, n);
+        tail.innerHTML = lowBar(st, n);
+      } else if (st.view === 'all') {
+        for (i = 0; i < n; i++) { g = groups[i]; for (j = 0; j < g.els.length; j++) g.els[j].classList.remove('spg-off'); }
+        top.innerHTML = '<div class="pgbar"><button class="pgb on" data-spg-act="one">한 장씩</button>' +
+          '<button class="pgb" data-spg-act="toc">목차</button><span class="pgsp"></span><span class="pgcap">전체 ' + n + '장</span></div>';
+        tail.innerHTML = '';
+      } else {
+        st.view = 'toc';
+        for (i = 0; i < n; i++) { g = groups[i]; for (j = 0; j < g.els.length; j++) g.els[j].classList.add('spg-off'); }
+        top.innerHTML = tocHtml(groups, st);
+        tail.innerHTML = '';
+      }
+    } finally {
+      setTimeout(function () { sec.__spgBusy = false; }, 0);
+    }
+  }
+  function onShow(key) {
+    var sec = document.getElementById('sec-' + key);
+    if (sec && sec.__spgKey) paint(sec, key);
+  }
+  function mount(sec, key) {
+    if (!sec || !key) return;
+    sec.__spgKey = key;
+    SECS[key] = sec;
+    if (!ST[key]) ST[key] = { i: 0, view: 'toc' };
+    if (!sec.__spgMo) {
+      var t = null;
+      sec.__spgMo = new MutationObserver(function (recs) {
+        if (sec.__spgBusy) return;
+        var need = false, i, r;
+        for (i = 0; i < recs.length; i++) {
+          r = recs[i];
+          if (r.type === 'childList') { if (r.target === sec) { need = true; break; } continue; }
+          if (r.type === 'attributes' && r.target && r.target.parentNode === sec) { need = true; break; }
+        }
+        if (!need) return;
+        clearTimeout(t);
+        t = setTimeout(function () { if (!sec.__spgBusy) paint(sec, sec.__spgKey); }, 90);
+      });
+      try {
+        sec.__spgMo.observe(sec, { childList: true, attributes: true, attributeFilter: ['style'], subtree: true });
+      } catch (e) {}
+    }
+    if (!sec.__spgClick) {
+      sec.__spgClick = 1;
+      sec.addEventListener('click', function (e) {
+        var b = e.target && e.target.closest ? e.target.closest('[data-spg-act]') : null;
+        if (!b || !sec.contains(b)) return;
+        var st = ST[sec.__spgKey];
+        if (!st) return;
+        e.preventDefault();
+        e.stopPropagation();
+        var n = groupsOf(sec).length;
+        var act = b.getAttribute('data-spg-act');
+        if (act === 'prev') { if (st.i > 0) { st.i--; st.view = 'page'; } else return; }
+        else if (act === 'next') { if (st.i < n - 1) { st.i++; st.view = 'page'; } else return; }
+        else if (act === 'toc') { st.view = 'toc'; }
+        else if (act === 'all') { st.view = 'all'; }
+        else if (act === 'one') { st.view = 'page'; }
+        else if (act === 'go') { st.i = +b.getAttribute('data-spg-i') || 0; st.view = 'page'; }
+        else return;
+        paint(sec, sec.__spgKey);
+        scrollTop(sec);
+      }, true);
+    }
+    paint(sec, key);
+  }
+  /* 카드가 여러 장인 탭들 — 튜너(한 화면 도구)와 목차형 탭(기초·용어 등)은 제외 */
+  var PAGED = ['home', 'practice', 'kit', 'record', 'analysis', 'mine', 'picker', 'zoom', 'arrange'];
+  window.GTSECS = {
+    mount: mount,
+    mountAll: function () { for (var i = 0; i < PAGED.length; i++) mount(document.getElementById('sec-' + PAGED[i]), PAGED[i]); },
+    onShow: onShow,
+    focus: function (key, sel) {
+      var sec = SECS[key];
+      if (!sec) return;
+      var g = groupsOf(sec), i, j;
+      for (i = 0; i < g.length; i++) for (j = 0; j < g[i].els.length; j++) {
+        try {
+          if (g[i].els[j].matches(sel) || g[i].els[j].querySelector(sel)) {
+            ST[key].i = i; ST[key].view = 'page'; paint(sec, key); return;
+          }
+        } catch (e) {}
+      }
+    },
+    refresh: onShow,
+    paged: PAGED,
+    state: function (k) { return ST[k]; },
+    groups: function (k) { var s = SECS[k]; return s ? groupsOf(s) : []; }
   };
 })();
 </script>
@@ -775,7 +1005,7 @@ window.GTO=O;
 
 </script>
 <script>
-(function(){function show(m){try{let b=document.getElementById("gtErr");if(!b){b=document.createElement("div");b.id="gtErr";b.style.cssText="position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#b00020;color:#fff;font:13px/1.4 sans-serif;padding:8px 10px;white-space:pre-wrap;max-height:40vh;overflow:auto";(document.body||document.documentElement).appendChild(b)}b.textContent+="⚠ 알림(v1.27): "+m+"\n"}catch(e){}}window.addEventListener("error",e=>show((e.message||"")+" @"+(e.filename||"").split("/").pop()+":"+e.lineno));window.addEventListener("unhandledrejection",e=>show("promise: "+(e.reason&&e.reason.message||e.reason)));window.GT_SHOWERR=show})();
+(function(){function show(m){try{let b=document.getElementById("gtErr");if(!b){b=document.createElement("div");b.id="gtErr";b.style.cssText="position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#b00020;color:#fff;font:13px/1.4 sans-serif;padding:8px 10px;white-space:pre-wrap;max-height:40vh;overflow:auto";(document.body||document.documentElement).appendChild(b)}b.textContent+="⚠ 알림(v1.28): "+m+"\n"}catch(e){}}window.addEventListener("error",e=>show((e.message||"")+" @"+(e.filename||"").split("/").pop()+":"+e.lineno));window.addEventListener("unhandledrejection",e=>show("promise: "+(e.reason&&e.reason.message||e.reason)));window.GT_SHOWERR=show})();
 (function(){
 "use strict";
 const G=window.GT;
@@ -788,7 +1018,25 @@ function exportText(txt,name){try{const b=new Blob([txt],{type:"text/plain;chars
 function showOut(box,txt){let ta=box.querySelector("textarea.out");if(!ta){ta=document.createElement("textarea");ta.className="out";box.appendChild(ta);}ta.value=txt;ta.select();try{navigator.clipboard&&navigator.clipboard.writeText(txt)}catch(e){}try{document.execCommand("copy")}catch(e){}}
 window.GTU.exportText=exportText;window.GTU.showOut=showOut;
 /* v1.21: 탭 없음. 한 페이지에 모든 섹션을 쌓고 스크롤로 이동해요. */
-function scrollToSec(id){var el=document.getElementById(id);if(el)el.scrollIntoView({behavior:"smooth",block:"start"});}
+/* v1.28: 탭 메뉴 = 화면 하나. 누르면 그 탭만 보이고 맨 위로 올라간다. */
+var __gtTab = "home";
+function activateTab(key, o) {
+  if (!key) return;
+  if (key.indexOf("sec-") === 0) key = key.slice(4);
+  var sec = document.getElementById("sec-" + key);
+  if (!sec) return;
+  Array.prototype.forEach.call(document.querySelectorAll("section.page"), function (s) { s.classList.toggle("on", s === sec); });
+  Array.prototype.forEach.call(document.querySelectorAll("nav.jump a"), function (a) { a.classList.toggle("on", a.getAttribute("data-tab") === key); });
+  __gtTab = key;
+  if (key !== "tuner" && window.GTTuner) { try { window.GTTuner.stop(); } catch (e) {} }
+  try { window.scrollTo(0, 0); } catch (e) {}
+  try { history.replaceState(null, "", "#sec-" + key); } catch (e) {}
+  try { window.dispatchEvent(new Event("resize")); } catch (e) {}
+  try { if (window.GTSECS && GTSECS.onShow) GTSECS.onShow(key); } catch (e) {}
+}
+window.GTActivateTab = activateTab;
+window.GTCurrentTab = function () { return __gtTab; };
+function scrollToSec(id) { activateTab(id); }
 window.GTScrollToSec=scrollToSec;
 function renderAllSections(){
  try{window.GTZoom&&window.GTZoom.render()}catch(e){}
@@ -804,9 +1052,10 @@ function shell(){
  SECTIONS.forEach(s=>{
   mainHtml+=`<section class="page" id="sec-${s[0]}"></section>`;
  });
- app.innerHTML=`<header class="top"><h1>🎸 ${esc(G.title)} <span class="mute" style="font-size:12px">v1.27</span></h1><nav class="jump">${SECTIONS.map(s=>`<a href="#sec-${s[0]}">${s[1]}</a>`).join("")}</nav></header><main>${mainHtml}</main><footer>타브 재생: 자체 엔진 · alphaTab · 자세 추정: MediaPipe · 수치는 참고용 추정치입니다. · v1.27 · 퍼블릭 도메인 곡만 수록</footer>`;
+ app.innerHTML=`<header class="top"><h1>🎸 ${esc(G.title)} <span class="mute" style="font-size:12px">v1.28</span></h1><nav class="jump">${SECTIONS.map((s,i)=>`<a href="#sec-${s[0]}" data-tab="${s[0]}"${i===0?` class="on"`:""}>${s[1]}</a>`).join("")}</nav></header><main>${mainHtml}</main><footer>타브 재생: 자체 엔진 · alphaTab · 자세 추정: MediaPipe · 수치는 참고용 추정치입니다. · v1.28 · 퍼블릭 도메인 곡만 수록</footer>`;
+ activateTab("home");
  document.addEventListener("click",e=>{const g=e.target.closest("[data-scroll]");if(g){scrollToSec(g.dataset.scroll);if(g.dataset.scroll!=="sec-tuner"&&window.GTTuner)window.GTTuner.stop();}});
- $$("nav.jump a").forEach(a=>a.addEventListener("click",()=>{if(a.getAttribute("href")!=="#sec-tuner"&&window.GTTuner)window.GTTuner.stop();}));
+ $$("nav.jump a").forEach(a=>a.addEventListener("click",function(ev){ev.preventDefault();activateTab(a.getAttribute("data-tab")||a.textContent);}));
 }
 function allCards(){return["lv1","lv2","lv3"].flatMap(k=>G.levels[k].map(c=>Object.assign({lv:k},c)))}
 window.GTU.allCards=allCards;
@@ -852,7 +1101,7 @@ function renderLevel(k){
  window.GTPG.mount(el,k,{title:LVN[k],intro:"장을 누르면 하나씩 넘겨 볼 수 있어요. 익힌 기술은 그 자리에서 표시하세요.",
   items:items,meta:`전체 ${items.length}장 · 순서대로 한 장씩`});
  el.onclick=e=>{const d=e.target.closest("[data-done]");if(d){S.done[d.dataset.done]=!S.done[d.dataset.done];renderLevel(k);return}
-  const p=e.target.closest("[data-piece]");if(p&&window.GTP){GTP.loadBuiltin(p.dataset.piece);scrollToSec("sec-practice");return}
+  const p=e.target.closest("[data-piece]");if(p&&window.GTP){GTP.loadBuiltin(p.dataset.piece);scrollToSec("sec-practice");try{GTSECS.focus("practice","#ownView")}catch(e){}return}
   const c=e.target.closest("[data-ck]");if(c&&window.GTA){const card=allCards().find(x=>x.id===c.dataset.ck);GTA.loadChecklist(card.t,card.video);scrollToSec("sec-analysis");}};
 }
 function renderPerf(){
@@ -884,7 +1133,7 @@ function renderMine(){
 }
 window.GTU.renderMine=renderMine;
 window.addEventListener("DOMContentLoaded",()=>{shell();renderHome();renderBasics();["lv1","lv2","lv3"].forEach(renderLevel);renderPerf();renderVideos();
- try{GTP.init()}catch(e){console.error(e)}try{GTR.init()}catch(e){console.error(e)}try{GTA.init()}catch(e){console.error(e)}renderMine();renderAllSections();});
+ try{GTP.init()}catch(e){console.error(e)}try{GTR.init()}catch(e){console.error(e)}try{GTA.init()}catch(e){console.error(e)}renderMine();renderAllSections();try{GTSECS.mountAll()}catch(e){console.warn("GTSECS",e)}try{var __h=location.hash||"";if(__h.indexOf("#sec-")===0)activateTab(__h.slice(1));}catch(e){}});
 })();
 (function(){
 "use strict";
@@ -1495,10 +1744,10 @@ async function addFiles(files){const IMG=["jpg","jpeg","png","webp"];const isImg
 
 P.addFiles=addFiles;
 P.init=()=>{
- $("#sec-practice").innerHTML=`<h2>연습 <span class="mute" style="font-size:12px">v1.21</span></h2>
- <div class="card lib"><div class="row" style="justify-content:space-between"><h3 style="margin:0">📂 내 악보</h3><span class="btn sm" id="libAddBtn" style="position:relative;overflow:hidden;display:inline-flex;align-items:center">파일 추가<input id="libFile" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.txt,.tex,.gp,.gp3,.gp4,.gp5,.gpx,.gp7,.xml,.musicxml,.mxl,application/pdf,image/jpeg,image/png,image/*,text/plain,*/*" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:40px"></span></div><div class="mute" style="margin:6px 0">버튼이 안 열리면 여기를 눌러 고르세요: <input id="libFile2" type="file" multiple accept="application/pdf,image/jpeg,image/png,image/*,*/*"></div><div id="libDrop" class="mute" style="border:1px dashed var(--line);border-radius:10px;padding:8px;margin:8px 0;text-align:center">PDF·JPG·PNG 악보(스캔·사진도 가능, 사진 여러 장은 한 곡으로)·Guitar Pro·MusicXML·텍스트 타브 · 여기로 끌어 놓아도 돼요</div><div id="libList"></div></div>
- <details class="card lib"><summary><b>기본 연습 패턴 (기술용)</b></summary><div id="builtList"></div></details>
- <div class="card"><div class="row" style="justify-content:space-between"><b id="posInfo">마디 -</b><span id="selInfo" class="mute">구간: 전체</span></div><div class="beat" id="beat" style="margin:8px auto"></div>
+ $("#sec-practice").innerHTML=`<h2>연습 <span class="mute" style="font-size:12px">v1.28</span></h2>
+ <div class="card lib" id="libCard"><div class="row" style="justify-content:space-between"><h3 style="margin:0">📂 내 악보</h3><span class="btn sm" id="libAddBtn" style="position:relative;overflow:hidden;display:inline-flex;align-items:center">파일 추가<input id="libFile" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.txt,.tex,.gp,.gp3,.gp4,.gp5,.gpx,.gp7,.xml,.musicxml,.mxl,application/pdf,image/jpeg,image/png,image/*,text/plain,*/*" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:40px"></span></div><div class="mute" style="margin:6px 0">버튼이 안 열리면 여기를 눌러 고르세요: <input id="libFile2" type="file" multiple accept="application/pdf,image/jpeg,image/png,image/*,*/*"></div><div id="libDrop" class="mute" style="border:1px dashed var(--line);border-radius:10px;padding:8px;margin:8px 0;text-align:center">PDF·JPG·PNG 악보(스캔·사진도 가능, 사진 여러 장은 한 곡으로)·Guitar Pro·MusicXML·텍스트 타브 · 여기로 끌어 놓아도 돼요</div><div id="libList"></div></div>
+ <details class="card lib" id="drillCard"><summary><b>기본 연습 패턴 (기술용)</b></summary><div id="builtList"></div></details>
+ <div class="card" id="playCard"><div class="row" style="justify-content:space-between"><b id="posInfo">마디 -</b><span id="selInfo" class="mute">구간: 전체</span></div><div class="beat" id="beat" style="margin:8px auto"></div>
  <div class="row"><button class="btn" id="playBtn">▶ 재생</button><button class="btn ghost" id="stopBtn">■ 처음으로</button><button class="btn ghost" data-scroll="sec-tuner">🎵 튜너</button></div>
  <div class="lbl">속도</div><div class="row"><button class="btn ghost sm" id="spdM">−5%</button><input type="range" id="spd" min="25" max="150" step="5" value="100" style="flex:1"><button class="btn ghost sm" id="spdP">+5%</button></div><div id="spdL" class="mute">100%</div>
  <div class="chips" style="margin-top:8px"><button class="chip on" id="tMetro">메트로놈</button><button class="chip on" id="tGuitar">기타 소리</button><button class="chip on" id="tCount">카운트인 1마디</button><button class="chip" id="tLoop">구간 반복</button><button class="chip" id="tRamp">점진 속도업 +5%</button></div>
@@ -2210,6 +2459,17 @@ function renderChords(){
     after:function(){renderChordDict();}
   });
 }
+var KIT_CHECKS=[
+ "카메라 위치 — 손과 지판이 화면 안에 다 들어오게",
+ "조명은 앞에서 — 창이나 등 뒤빛은 손을 어둡게 해요",
+ "조율 확인 — 튜너로 6줄을 먼저 맞추기",
+ "악보·메트로놈 소리 확인 — 이어폰이면 한쪽만",
+ "프레임 확인 — 헤드와 오른손이 잘리지 않게",
+ "시작 전 3초 정적 — 박을 세고 들어가기",
+ "휴대폰은 1~2m, 소리는 가까이 (마이크 방향 확인)",
+ "끝까지 한 번에 — 틀려도 멈추지 않기"
+];
+var kitChecks={};
 function renderKit(){
   var el=$("#sec-kit");if(!el)return;
   var pc=P.piece;

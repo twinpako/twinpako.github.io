@@ -407,20 +407,24 @@ let vid,cv,ctx,fps=30,loopA=null,loopB=null,looping=false,tool=null,color="#ffe1
 function fmt(t){const m=Math.floor(t/60),s=(t%60).toFixed(2).padStart(5,"0");return m+":"+s}
 function renderVideo(){
   $("#tab-video").innerHTML=`<h2>${L("영상 분석실","Video lab")}</h2>
-  <div class="card privacy"><h3>${L("🔒 갤러리·사진은 보지 않아요","🔒 We never look at your gallery or photos")}</h3><ul>
-   <li>${L("이 앱은 <b>사진·갤러리 접근 권한을 요청하지 않아요.</b> 휴대폰에 있는 다른 사진이나 영상은 볼 수도, 가져갈 수도 없어요.","This app <b>does not ask for photo or gallery access.</b> It cannot see or take any other photos or videos on your phone.")}</li>
-   <li>${L("'찍어둔 영상'을 누르면 휴대폰 기본 선택 화면이 열리고, <b>내가 고른 영상 1개만</b> 앱에 전달돼요.","Tapping 'Analyze a recorded video' opens your phone's standard picker and <b>only the one video you choose</b> is passed to the app.")}</li>
-   <li>${L("분석은 <b>휴대폰 안에서만</b> 해요. 영상·사진은 어디에도 올라가거나 따로 저장되지 않고, 앱을 닫으면 사라져요.","Analysis stays <b>only on your phone</b>. Videos and photos are never uploaded or saved anywhere, and disappear when you close the app.")}</li>
-   <li>${L("카메라는 '촬영하면서 코칭'·'지금 찍기'를 누를 때만 허락을 묻고 써요. 마이크(소리)는 쓰지 않아요.","The camera is used only when you tap 'Coaching while you film' or 'Film now', and only after asking. The microphone is never used.")}</li></ul></div>
-  <div class="card easy"><h3>${L("1️⃣ 무엇을 연습할까요?","1️⃣ What do you want to practice?")}</h3>
+  <div class="card easy"><h3>${L("방법을 고르세요","Choose a method")}</h3>
+   <div class="bigbtns"><button class="btn big" id="liveBtn">${L("📷 촬영하면서 바로 코칭","📷 Coaching while you film")}</button><button class="btn big" id="recBtn">${L("📹 지금 찍고 바로 분석","📹 Film now & analyze")}</button><button class="btn big ghost" id="autoBtn">${L("🎞 찍어둔 영상 자동 분석","🎞 Auto-analyze a recorded video")}</button></div>
+   <div class="mute" style="margin-top:6px">${L("휴대폰을 테이블 높이 정도에 두고 2~3m 떨어져 전신이 보이게 하세요. 영상은 기기 안에서만 처리되고 어디에도 올라가지 않아요.","Stand your phone around table height 2–3 m away so your full body is visible. Video is processed only on your device and never uploaded anywhere.")}</div>
+   <details id="vopt"><summary>${L("⚙️ 옵션 — 연습 종목 · 기준선 · 카메라","⚙️ Options — practice, reference lines, camera")}</summary>
+   <h3>${L("1️⃣ 무엇을 연습할까요?","1️⃣ What do you want to practice?")}</h3>
    <div class="ctl" id="drills">${Object.keys(DRILLS).map((k,i)=>`<button data-dr="${k}" class="${i===0?"on":""}">${DRILLS[k].icon} ${DRILLS[k].name}</button>`).join("")}</div>
    <div class="mute" id="drDesc"></div>
    <div class="row" id="calRow" style="margin-top:8px"><button class="btn ghost sm" id="calBtn">${L("📏 테이블 기준선 찍기 (선택)","📏 Set table reference lines (optional)")}</button><span class="mute" id="calInfo">${L("안 찍어도 분석돼요. 찍으면 위치 판단이 정확해져요.","Works without this. Setting it makes position judgments more accurate.")}</span></div>
-   <h3 style="margin-top:12px">${L("2️⃣ 방법을 고르세요","2️⃣ Choose a method")}</h3>
-   <div class="bigbtns"><button class="btn big" id="liveBtn">${L("📷 촬영하면서 바로 코칭","📷 Coaching while you film")}</button><button class="btn big" id="recBtn">${L("📹 지금 찍고 바로 분석","📹 Film now & analyze")}</button><button class="btn big ghost" id="autoBtn">${L("🎞 찍어둔 영상 자동 분석","🎞 Auto-analyze a recorded video")}</button></div>
    <div class="row" style="margin-top:8px"><label class="mute"><input type="checkbox" id="selfie" style="width:auto"> ${L("앞 카메라(셀카)","Front camera (selfie)")}</label><label class="mute"><input type="checkbox" id="voice" checked style="width:auto"> 🔊 ${L("음성 안내","Voice guidance")}</label><select id="hand0" style="width:auto"><option value="R">${L("오른손잡이","Right-handed")}</option><option value="L">${L("왼손잡이","Left-handed")}</option></select></div>
-   <div class="mute" style="margin-top:6px">${L("휴대폰을 테이블 높이 정도에 두고 2~3m 떨어져 전신이 보이게 하세요. 영상은 기기 안에서만 처리되고 어디에도 올라가지 않아요.","Stand your phone around table height 2–3 m away so your full body is visible. Video is processed only on your device and never uploaded anywhere.")}</div>
-   <input type="file" id="vf" accept="video/*" style="display:none"><input type="file" id="vrec" accept="video/*" capture="environment" style="display:none"></div>
+   </details>
+   <input type="file" id="vf" accept="video/*" style="display:none"><input type="file" id="vrec" accept="video/*" capture="environment" style="display:none">
+  </div>
+  <details class="card privacy"><summary><b>${L("🔒 갤러리·사진은 보지 않아요","🔒 We never look at your gallery or photos")}</b></summary>
+   <ul>
+      <li>${L("이 앱은 <b>사진·갤러리 접근 권한을 요청하지 않아요.</b> 휴대폰에 있는 다른 사진이나 영상은 볼 수도, 가져갈 수도 없어요.","This app <b>does not ask for photo or gallery access.</b> It cannot see or take any other photos or videos on your phone.")}</li>
+      <li>${L("'찍어둔 영상'을 누르면 휴대폰 기본 선택 화면이 열리고, <b>내가 고른 영상 1개만</b> 앱에 전달돼요.","Tapping 'Analyze a recorded video' opens your phone's standard picker and <b>only the one video you choose</b> is passed to the app.")}</li>
+      <li>${L("분석은 <b>휴대폰 안에서만</b> 해요. 영상·사진은 어디에도 올라가거나 따로 저장되지 않고, 앱을 닫으면 사라져요.","Analysis stays <b>only on your phone</b>. Videos and photos are never uploaded or saved anywhere, and disappear when you close the app.")}</li>
+      <li>${L("카메라는 '촬영하면서 코칭'·'지금 찍기'를 누를 때만 허락을 묻고 써요. 마이크(소리)는 쓰지 않아요.","The camera is used only when you tap 'Coaching while you film' or 'Film now', and only after asking. The microphone is never used.")}</li></ul></details>
   <div id="cue" class="cue">${L("3️⃣ 위에서 방법을 누르면 여기에 코칭이 나와요","3️⃣ Tap a method above and coaching appears here")}</div>
   <div class="stage" id="stage"><div class="vview" id="vview"><div class="vwrap" id="vwrap"><video id="vid" playsinline muted></video><canvas id="cv"></canvas></div></div>
    <div class="vbar" id="vbar"><button id="vPlay">▶</button><input type="range" id="vScr" min="0" max="1000" value="0"><button id="vZo">－</button><span id="vZv">100%</span><button id="vZi">＋</button><button id="vFit">${L("맞춤","Fit")}</button><button id="vOri" class="bigonly">${L("🔄 가로/세로","🔄 Landscape/Portrait")}</button><button id="vPick">${L("👆 사람 선택","👆 Select player")}</button><button id="vBig">${L("크게 보기","Full screen")}</button></div></div>
@@ -964,12 +968,6 @@ window.TTdbg=()=>({n:tally?tally.series.length:-1,all:lastAll.length,vis:tally?t
 
 </script>
 
-
-
-
-
-
-
 <style id="sgPagerCss">
 /* ── 한 장씩 보기 공통 모듈 (스포츠 5종) ─────────────────────────────
    · .sgHide : 페이지에 속하지 않은 항목을 확실히 감춘다(!important 로 앱 코드의
@@ -1015,6 +1013,21 @@ section.tab.on{padding-bottom:34px}
 .sgToc .ar{flex:none;opacity:.35;font-size:13px}
 .sgToc .sgTocAll{margin-top:8px;width:100%;border:1px dashed var(--line,#e4e1d9);background:transparent;
   border-radius:9px;padding:7px;font-size:12px;color:var(--mute,#6b6a65)}
+
+/* ── 영상 분석실: 핵심 버튼 아래 접히는 「⚙️ 옵션」 ── */
+#tab-video details#vopt{margin:10px 0 0;border:1px solid var(--line,#e4e1d9);border-radius:11px;background:#fbfaf7}
+#tab-video details#vopt summary{padding:10px 12px;font-size:13px;font-weight:700;color:var(--acc,#1f6f5c);
+  cursor:pointer;min-height:44px;display:flex;align-items:center;gap:6px}
+#tab-video details#vopt[open] summary{border-bottom:1px solid var(--line,#e4e1d9)}
+#tab-video details#vopt > h3{margin:10px 0 6px;padding:0 12px;font-size:14px}
+#tab-video details#vopt > .ctl,#tab-video details#vopt > .mute,
+#tab-video details#vopt > .row{padding:0 12px;margin-left:0;margin-right:0}
+#tab-video details#vopt > .mute:last-child{padding-bottom:10px}
+/* 개인정보 안내는 접힌 카드로 — 버튼을 가리지 않는다 */
+#tab-video details.card.privacy{border-color:var(--line,#e4e1d9)}
+#tab-video details.card.privacy summary{font-size:13px;color:var(--mute,#6b6a65)}
+/* 체크리스트 한 장씩 보기 — 지금 보는 항목만 크게 */
+#tab-video #cklist > h3, #tab-video #cklist > .row{margin-top:0}
 </style>
 <script id="sgPagerJs">
 /* ── SGPager : "한 장씩 보기" 공통 모듈 ──────────────────────────────
@@ -1035,6 +1048,8 @@ section.tab.on{padding-bottom:34px}
 
   var MIN_PAGES = 2;      /* 이보다 적으면 굳이 나누지 않는다 */
   var ACTIVE = null;      /* 지금 보이는 탭 section */
+  /* 조작 탭(영상 분석)은 열자마자 목차 대신 첫 장(핵심 버튼)부터 보여 준다 */
+  var OPEN_AT = { video: 1 };
 
   function EN() { return /^en/i.test(document.documentElement.lang || ""); }
   function L(ko, en) { return EN() ? en : ko; }
@@ -1103,10 +1118,22 @@ section.tab.on{padding-bottom:34px}
 
   /* 안이 길게 이어지는 목록(용어 사전)은 그 목록의 항목 하나하나를 장으로 쪼갠다 */
   function expandList(el) {
-    if (!(el.id === "gl" || el.classList.contains("gl"))) return null;
-    var kids = arr(el.children).filter(function (c) { return txt(c); });
-    if (kids.length < 4) return null;
-    return kids.map(function (c) { return { title: titleOf(c), host: el, child: c }; });
+    if (el.id === "gl" || el.classList.contains("gl")) {
+      var kids = arr(el.children).filter(function (c) { return txt(c); });
+      if (kids.length < 4) return null;
+      return kids.map(function (c) { return { title: titleOf(c), host: el, child: c }; });
+    }
+    /* 체크리스트(#cklist) — 항목 하나가 한 장. 제목(h3)·되돌리기 단추는 늘 보인다 */
+    if (el.id === "cklist") {
+      var cks = arr(el.children).filter(function (c) { return c.classList && c.classList.contains("ck"); });
+      if (cks.length < 3) return null;
+      return cks.map(function (c) {
+        var first = c.querySelector("div");
+        var head = clip(txt(first || c));
+        return { title: head, host: el, child: c, only: "ck" };
+      });
+    }
+    return null;
   }
 
   /* ── 목차·페이지 만들기 ──────────────────────────────────────── */
@@ -1183,8 +1210,11 @@ section.tab.on{padding-bottom:34px}
 
       /* 어느 장을 보여 줄까 */
       var host = pageIndexOf(st, mutTarget);
-      if (changed) st.idx = host > 0 ? host : 0;
-      else {
+      if (changed) {
+        var want = st.want;
+        st.want = null;
+        st.idx = (want != null) ? Math.min(want, st.pages.length) : (host > 0 ? host : 0);
+      } else {
         st.idx = clampIdx(st, st.idx);
         if (st.idx === 0 && host > 0) st.idx = host;
       }
@@ -1283,6 +1313,10 @@ section.tab.on{padding-bottom:34px}
         p.nodes.forEach(function (el) { el.classList.remove("sgHide"); });
         if (p.focus) {
           arr(p.focus.host.children).forEach(function (c) {
+            if (p.focus.only && !(c.classList && c.classList.contains(p.focus.only))) {
+              c.classList.remove("sgHide");            /* 항목이 아닌 제목·단추 줄은 그대로 둔다 */
+              return;
+            }
             c.classList.toggle("sgHide", c !== p.focus.child);
           });
         }
@@ -1397,7 +1431,8 @@ section.tab.on{padding-bottom:34px}
       var t = hit.dataset.t || hit.dataset.go;
       var s = document.getElementById("tab-" + t);
       if (!s || !s.__sg) return;
-      s.__sg.idx = 0;
+      s.__sg.idx = OPEN_AT[t] || 0;
+      s.__sg.want = OPEN_AT[t] || 0;      /* 탭 내용이 처음 그려질 때도 이 장부터 */
       s.__sg.mode = "paged";
       setTimeout(function () { if (s.__sg.pages) apply(s, true); }, 0);
     }, true);

@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" sizes="512x512" href="icon-512.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<title>플루트 홈티처 v1.0.7</title>
+<title>플루트 홈티처 v1.0.8</title>
 <style>
 :root{--bg:#f7f5f0;--card:#fff;--ink:#1d1d1b;--mute:#6b6a65;--line:#e4e1d9;--acc:#1f6f5c;--acc2:#e8f2ee;--warn:#c2552d;--ok:#2e7d4f;--mid:#c9962b}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -101,6 +101,14 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:12px 0}
 .tun-str.on{background:var(--acc2);border-color:var(--acc);color:var(--acc)}
 .tun-str.done{background:#eaf5ee;border-color:#2e7d4f;color:#1d7a46}
 @media(min-width:768px){.tun-note{font-size:110px}.tun-strings{grid-template-columns:repeat(8,1fr)}}
+/* ---------- 튜너: 마이크 버튼 위 + 접힌 설정 ---------- */
+.tun-mic{text-align:center}
+.tun-mic .mute{margin-top:6px}
+.tun-opttog{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 12px;font-size:14px;font-weight:700;color:var(--ink);cursor:pointer;min-height:40px}
+.tun-opttog:active{background:var(--acc2)}
+.tun-opttog .tun-optar{color:var(--mute);font-size:13px;font-weight:600}
+#tunOpt{border-top:1px solid var(--line);margin-top:8px;padding-top:2px}
+#tunOpt .lbl{margin-top:10px}
 /* ---------- 운지법 ---------- */
 .fgwrap{background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px 6px 4px;overflow:hidden}
 .fgwrap svg{display:block;width:100%;height:auto;touch-action:manipulation}
@@ -214,7 +222,7 @@ body.fs-lock{overflow:hidden}
 </head>
 <body>
 <header class="top">
-  <h1 id="appTitle">🪈 플루트 홈티처 <span class="ver">v1.0.7</span></h1>
+  <h1 id="appTitle">🪈 플루트 홈티처 <span class="ver">v1.0.8</span></h1>
   <nav class="jump" id="navJump"></nav>
 </header>
 <main id="app"></main>

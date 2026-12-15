@@ -208,6 +208,7 @@
       HOSTS[key] = host;
       OPTS[key] = opts || {};
       if (!OPTS[key].items) OPTS[key].items = [];
+      if (OPTS[key].start === 'page' && !ST[key]) ST[key] = { i: 0, view: 'page' };
       draw(key);
     },
     /* 특정 장으로 바로 열기 */
