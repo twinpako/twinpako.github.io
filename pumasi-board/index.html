@@ -190,7 +190,7 @@
   <header class="top">
     <div class="kicker">Play Store Test Pool · 20</div>
     <h1>📊 품앗이 현황판</h1>
-    <p class="lead">소수정예 20인 플레이스토어 품앗이 · 테스터 <strong>12명 이상</strong> · <strong>14일 연속</strong> 유지가 목표입니다.</p>
+    <p class="lead">소수정예 20인 플레이스토어 품앗이 · 테스터 <strong>12명 이상</strong> · <strong>14일 연속</strong> 유지가 목표입니다.<br>게시판은 <strong>[앱 등록 &amp; 테스트 인증]</strong> 하나로 진행합니다 — 회원마다 앱 글 1개를 올리고, 다른 회원 글에는 댓글로 테스트 인증샷을 남깁니다.</p>
     <div class="top-actions">
       <button class="btn" id="btnAdmin" aria-expanded="false" aria-controls="admin">⚙️ 방장 관리</button>
       <button class="btn" id="btnSample" aria-pressed="false">🧪 샘플 데이터 미리보기</button>
@@ -226,7 +226,7 @@
     <div class="chips" aria-label="핵심 규칙">
       <span class="chip">1점 시작</span>
       <span class="chip">인증 댓글 +1</span>
-      <span class="chip">앱 등록 −1</span>
+      <span class="chip">앱 글 1개 -1</span>
       <span class="chip warn">거짓 댓글 즉시 퇴출</span>
       <span class="chip dark">그룹스 이메일 비공개</span>
     </div>
@@ -283,7 +283,7 @@
       </div>
 
       <div class="box">
-        <h3>② 앱 등록 <span>· 크레딧 −1점</span></h3>
+        <h3>② 앱 글 등록 <span>· 게시판에 글 1개 = -1점</span></h3>
         <form id="fApp">
           <div class="field"><label for="appMember">게시자</label><select id="appMember" required></select></div>
           <div class="field"><label for="appName">앱 이름</label><input id="appName" required maxlength="40" placeholder="예: 피클볼 코치"></div>
@@ -296,7 +296,7 @@
       </div>
 
       <div class="box">
-        <h3>③ 인증 댓글 기록 <span>· 인증한 회원 +1점</span></h3>
+        <h3>③ 인증 댓글 기록 <span>· 그 글에 댓글을 남긴 회원 +1점</span></h3>
         <form id="fVerify">
           <div class="field"><label for="vTarget">인증 받은 앱 (게시자)</label><select id="vTarget" required></select></div>
           <div class="field"><label for="vGiver">인증한 회원</label><select id="vGiver"></select></div>
