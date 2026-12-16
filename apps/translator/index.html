@@ -229,6 +229,41 @@
   .pfoot .pbtn{flex:0 0 auto;white-space:nowrap}
   .pstatus{font-size:11px;color:#8b8474;flex:1 1 100%;text-align:left;line-height:1.35}
 
+
+  /* ── 화면 표시(기본·상세) 토글 ── */
+  .viewpop{
+    position:fixed; z-index:36; top:calc(env(safe-area-inset-top,0px) + 50px); right:12px;
+    width:min(300px, calc(100vw - 24px)); background:var(--paper2); border:1px solid var(--line);
+    border-radius:14px; box-shadow:0 10px 26px rgba(40,28,8,.20); padding:2px 12px;
+    animation:pop .14s ease-out;
+  }
+  .viewpop .row{padding:9px 0}
+  .viewpop .lb b{font-size:13px}
+  .viewpop .lb span{font-size:11px}
+  .viewhint{padding:6px 12px; font-size:11.5px; color:#8a6524; background:#fdf3da;
+    border-bottom:1px solid var(--line); text-align:center; line-height:1.4}
+  .offnote{display:none; margin:0; font-size:12px; line-height:1.4; color:#9c9382}
+  body.no-basic .msg .dst,
+  body.no-basic .presult .pr-text,
+  body.no-basic .mirror .m-text{display:none !important}
+  body.no-detail .msg .mtop,
+  body.no-detail .msg .src,
+  body.no-detail .msg .acts,
+  body.no-detail .msg > .flag,
+  body.no-detail .presult .pr-top,
+  body.no-detail .presult .pr-src,
+  body.no-detail .presult .pr-acts,
+  body.no-detail .mirror .m-top,
+  body.no-detail .mirror .m-foot{display:none !important}
+  body.no-basic .msg .src,
+  body.no-basic .presult .pr-src{display:block; margin-top:0; font-size:17px; line-height:1.36;
+    font-weight:650; letter-spacing:-.2px; color:var(--ink)}
+  body.no-basic .msg .src:empty{display:none !important}
+  body.no-basic .mirror .m-small{font-size:26px; line-height:1.3; font-weight:800; color:#fff}
+  body.no-basic.no-detail .msg .offnote,
+  body.no-basic.no-detail .presult .offnote{display:block}
+  .mirror .offnote{color:#9fb1c4}
+
   /* ── 설정 ── */
   .backdrop{position:fixed;inset:0;background:rgba(20,16,8,.42);z-index:40;animation:fade .15s}
   @keyframes fade{from{opacity:0}to{opacity:1}}
@@ -288,8 +323,11 @@
 <body>
 <div id="app">
   <header class="bar">
-    <div class="brand"><span class="logo">🗣️</span><b>말통</b><i>통역기</i><span class="ver">1.0.2</span></div>
+    <div class="brand"><span class="logo">🗣️</span><b>말통</b><i>통역기</i><span class="ver">1.0.3</span></div>
     <div class="bar-btns">
+      <button id="viewBtn" class="chipbtn" data-testid="view-btn" aria-haspopup="true" aria-expanded="false" aria-controls="viewPop" aria-pressed="false">
+        <span>👁</span><span>표시</span>
+      </button>
       <button id="mirrorBtn" class="chipbtn" data-testid="mirror-btn" aria-pressed="false">
         <span>🔄</span><span>마주보기</span>
       </button>
@@ -297,10 +335,23 @@
     </div>
   </header>
 
+  <div class="viewpop" id="viewPop" data-testid="view-pop" role="dialog" aria-label="화면 표시" hidden>
+    <div class="row">
+      <div class="lb"><b>기본 표시</b><span>번역 결과를 크게 보여 줍니다.</span></div>
+      <div class="rt"><button class="sw" id="swBasic" data-testid="sw-basic" role="switch" aria-checked="true" aria-label="기본 표시"></button></div>
+    </div>
+    <div class="row">
+      <div class="lb"><b>상세 표시</b><span>원문·언어·시각·다시 듣기·복사 버튼을 함께 보여 줍니다.</span></div>
+      <div class="rt"><button class="sw" id="swDetail" data-testid="sw-detail" role="switch" aria-checked="true" aria-label="상세 표시"></button></div>
+    </div>
+  </div>
+
   <nav class="tabs">
     <button id="tabVoice" data-testid="tab-voice" aria-selected="true">💬 말로 통역</button>
     <button id="tabPhoto" data-testid="tab-photo" aria-selected="false">📷 사진으로 통역</button>
   </nav>
+
+  <div class="viewhint" id="viewHint" data-testid="view-hint" hidden>👁 기본·상세 표시가 모두 꺼져 있어요 — 위 [표시] 또는 설정에서 다시 켤 수 있어요.</div>
 
   <div class="langbar" id="langbar" data-testid="langbar" role="tablist" aria-label="상대방 언어"></div>
 
@@ -311,6 +362,7 @@
         <div class="m-top"><span class="mfl" id="mFlag">EN</span><b id="mName">영어</b><span class="m-hint">상대방 쪽 화면</span></div>
         <p class="m-text" id="mText">이쪽 화면은 상대방이 읽습니다.</p>
         <div class="m-foot"><span class="m-small" id="mSmall"></span><button id="mSpeak" type="button">🔊 다시 듣기</button></div>
+        <p class="offnote">표시가 꺼져 있어요</p>
       </div>
     </section>
 
@@ -392,6 +444,7 @@
         <button id="prSpeak" type="button">🔊 다시 듣기</button>
         <button id="prCopy" type="button">📋 복사</button>
       </div>
+      <p class="offnote">표시가 꺼져 있어요</p>
     </div>
 
     <div class="pfoot">
@@ -413,6 +466,18 @@
     <button id="closeSet" type="button">닫기</button>
   </div>
   <div class="sheet-body">
+    <div class="sect">
+      <h3>화면 표시</h3>
+      <div class="row">
+        <div class="lb"><b>기본 표시</b><span>번역 결과를 크게 보여 줍니다.</span></div>
+        <div class="rt"><button class="sw" id="swBasic2" data-testid="sw-basic2" role="switch" aria-checked="true" aria-label="기본 표시"></button></div>
+      </div>
+      <div class="row">
+        <div class="lb"><b>상세 표시</b><span>원문·언어·시각·다시 듣기·복사 버튼을 함께 보여 줍니다.</span></div>
+        <div class="rt"><button class="sw" id="swDetail2" data-testid="sw-detail2" role="switch" aria-checked="true" aria-label="상세 표시"></button></div>
+      </div>
+    </div>
+
     <div class="sect">
       <h3>통역 엔진</h3>
       <div class="row">
@@ -463,7 +528,7 @@
 
     <div class="sect">
       <h3>앱 정보</h3>
-      <p class="about">말통 통역기 1.0.2<br>
+      <p class="about">말통 통역기 1.0.3<br>
         어떤 언어로 말하든·어떤 글자를 찍든 언어를 스스로 알아보고 통역합니다.<br>
         사진 속 글자는 폰 안에서 읽고, 번역에만 인터넷을 씁니다(음성인식·읽어 주기는 폰의 서비스가 필요합니다).<br>
         로그인 없음 · 광고 없음 · 대화와 설정은 이 폰 안에만 저장됩니다.</p>

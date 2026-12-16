@@ -1,4 +1,4 @@
-/* 말통 통역기 1.0.2 — 화면 쪽 코드
+/* 말통 통역기 1.0.3 — 화면 쪽 코드
  *
  * 폰 기능(마이크·음성인식·TTS·번역 요청·사진 읽기·설정)은 안드로이드 다리가 맡고,
  * 이 파일은 화면·대화·번역문 해석을 맡는다.
@@ -17,7 +17,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '1.0.2';
+  var VERSION = '1.0.3';
 
   var LANGS = [
     { c: 'en', t: 'en-US', n: '영어', nn: 'English', f: '🇺🇸' },
@@ -92,6 +92,8 @@
     rate: parseFloat(store.get('rate', '1')) || 1,
     autoSpeak: store.get('autoSpeak', '1') === '1',
     volKeys: store.get('volKeys', '1') === '1',
+    showBasic: store.get('showBasic', '1') === '1',
+    showDetail: store.get('showDetail', '1') === '1',
     geminiKey: store.get('geminiKey', '')
   };
   if (!LANGS.some(function (l) { return l.c === S.target; })) S.target = 'en';
@@ -394,6 +396,11 @@
     cp.addEventListener('click', function () { copyText(m.dst); });
     acts.appendChild(cp);
     bub.appendChild(acts);
+
+    var off = document.createElement('p');
+    off.className = 'offnote';
+    off.textContent = '표시가 꺼져 있어요';
+    bub.appendChild(off);
 
     el.appendChild(bub);
     return el;
@@ -1288,8 +1295,45 @@
     input.click();
   }
 
+  /* ────────────────────────── 화면 표시(기본·상세) ────────────────────────── */
+  /** 기본 표시 = 번역 결과(큰 글씨), 상세 표시 = 원문·언어·시각·버튼.
+   *  둘은 따로 켜고 끌 수 있고, 고른 상태는 store(폰 안 저장소/localStorage)에 남는다. */
+  function applyView() {
+    var b = !!S.showBasic, d = !!S.showDetail;
+    document.body.classList.toggle('no-basic', !b);
+    document.body.classList.toggle('no-detail', !d);
+    var hint = $('#viewHint');
+    if (hint) hint.hidden = (b || d);
+    var bs = [$('#swBasic'), $('#swBasic2')];
+    for (var i = 0; i < bs.length; i++) if (bs[i]) bs[i].setAttribute('aria-checked', b ? 'true' : 'false');
+    var ds = [$('#swDetail'), $('#swDetail2')];
+    for (var j = 0; j < ds.length; j++) if (ds[j]) ds[j].setAttribute('aria-checked', d ? 'true' : 'false');
+  }
+
+  function toggleView(which) {
+    if (which === 'basic') S.showBasic = !S.showBasic;
+    else S.showDetail = !S.showDetail;
+    store.set(which === 'basic' ? 'showBasic' : 'showDetail',
+      (which === 'basic' ? S.showBasic : S.showDetail) ? '1' : '0');
+    applyView();
+    toast((which === 'basic' ? '기본 표시 ' : '상세 표시 ') +
+      ((which === 'basic' ? S.showBasic : S.showDetail) ? '켜짐' : '꺼짐'));
+  }
+
+  function setViewPop(open) {
+    var p = $('#viewPop');
+    if (!p) return;
+    p.hidden = !open;
+    var b = $('#viewBtn');
+    if (b) {
+      b.setAttribute('aria-expanded', open ? 'true' : 'false');
+      b.setAttribute('aria-pressed', open ? 'true' : 'false');
+    }
+  }
+
   /* ────────────────────────── 설정 ────────────────────────── */
   function openSettings() {
+    setViewPop(false);
     syncSettings();
     $('#backdrop').hidden = false;
     $('#sheet').hidden = false;
@@ -1316,6 +1360,7 @@
     $('#swVol').setAttribute('aria-checked', S.volKeys ? 'true' : 'false');
     $('#speed').value = String(S.rate);
     $('#speedLb').textContent = S.rate.toFixed(1) + 'x';
+    applyView();
     updateHistCount();
     updateDockLabels();
   }
@@ -1324,6 +1369,22 @@
     $('#setBtn').addEventListener('click', openSettings);
     $('#closeSet').addEventListener('click', closeSettings);
     $('#backdrop').addEventListener('click', closeSettings);
+
+    $('#swBasic').addEventListener('click', function () { toggleView('basic'); });
+    $('#swDetail').addEventListener('click', function () { toggleView('detail'); });
+    $('#swBasic2').addEventListener('click', function () { toggleView('basic'); });
+    $('#swDetail2').addEventListener('click', function () { toggleView('detail'); });
+    $('#viewBtn').addEventListener('click', function (e) {
+      e.stopPropagation();
+      setViewPop($('#viewPop').hidden);
+    });
+    document.addEventListener('click', function (e) {
+      var p = $('#viewPop'), b = $('#viewBtn');
+      if (p && !p.hidden && !p.contains(e.target) && !(b && b.contains(e.target))) setViewPop(false);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') setViewPop(false);
+    });
 
     $('#keySave').addEventListener('click', function () {
       var v = ($('#keyInput').value || '').trim();
@@ -1483,6 +1544,7 @@
       startSide(side);
     },
     onBack: function () {
+      if (!$('#viewPop').hidden) { setViewPop(false); return '1'; }
       if (!$('#sheet').hidden) { closeSettings(); return '1'; }
       if (mirror.on) { setMirror(false); return '1'; }
       if (tab === 'photo') { setTab('voice'); return '1'; }
@@ -1620,7 +1682,7 @@
         tab: tab, target: S.target, msgs: msgs.length, mirror: mirror.on,
         rec: { active: rec.active, side: rec.side, busy: rec.busy },
         photo: { dir: photo.dir, has: !!photo.img, bbox: photo.bbox, busy: photo.busy, last: photo.last, crop: photo.crop },
-        key: !!S.geminiKey, volKeys: S.volKeys, phrases: Msafe()
+        key: !!S.geminiKey, volKeys: S.volKeys, view: { basic: S.showBasic, detail: S.showDetail }, phrases: Msafe()
       };
     },
     setPhotoFromDataUrl: setPhotoDataUrl
