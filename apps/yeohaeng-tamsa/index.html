@@ -694,9 +694,11 @@ function stayCard(s, num){
   const nm = lang==="en" && s.en ? s.en : s.n;
   const ft = lang==="en" && s.f_en ? s.f_en : s.f;
   const pr = lang==="en" ? s.pr_en : s.pr;
-  const _l = s.loc || "", _a = s.addr || "";
-  const _dup = _a && _l && _a.split(" ").slice(0,2).join(" ") === _l.split(" ").slice(0,2).join(" ");
-  const loc = _a ? (_dup ? _a : _l + " · " + _a) : _l;
+  const _n = x => String(x||"").replace(/(특별자치시|특별자치도|특별시|광역시|시|군|구)$/, "");
+  const _lt = (s.loc||"").split(" ").map(_n);
+  const _at = (s.addr||"").split(" ").filter(Boolean);
+  while (_at.length && _lt.indexOf(_n(_at[0])) >= 0) _at.shift();
+  const loc = [s.loc, _at.join(" ")].filter(Boolean).join(" · ");
   const link = s.u ? `<a class="btn" style="text-decoration:none" target="_blank" rel="noopener" href="${esc(s.u)}">${t("stayOfficial")}</a>` : "";
   const map = `<a class="btn ghost" style="text-decoration:none" target="_blank" rel="noopener" href="https://www.openstreetmap.org/search?query=${encodeURIComponent(s.n)}">${t("stayMap")}</a>`;
   const tel = s.tel ? `<a class="btn ghost" style="text-decoration:none" href="tel:${esc(String(s.tel).replace(/-/g,""))}">${esc(s.tel)}</a>` : "";
