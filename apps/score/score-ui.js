@@ -696,7 +696,7 @@
     source: null, score: null, base: null, diff: 'orig',
     sel: { piano: true, guitar: true, eguitar: false, violin: false, viola: false, cello: false,
            bass: true, flute: false, clarinet: false, trumpet: false, pad: false, drums: true },
-    outScore: null, engine: null, tp: null, view: null, only: null, mounted: false, om: null,
+    outScore: null, engine: null, tp: null, view: null, only: null, showAll: false, mounted: false, om: null,
     metroOnly: false, preset: null, lead: null
   };
 
@@ -713,10 +713,29 @@
     marimba: '🎶', timpani: '🥁', drums: '🥁'
   };
 
+  /* 1.7.5 — 사진·그림 읽기 카드 아래에 ‘지금 어느 엔진으로 읽는지’를 적어 둡니다 */
+  function refreshAiWayNote() {
+    var el = q('#arAiWayNote');
+    if (!el) return;
+    var AI = global.ScoreAI;
+    if (!AI) { el.textContent = '자체 엔진으로 읽습니다'; return; }
+    var st = AI.state ? AI.state() : { enabled: false, hasKey: false, usedToday: 0, freePerDay: 50 };
+    if (st.enabled && st.hasKey) {
+      el.classList.add('on');
+      el.textContent = 'AI 정밀 인식 켜짐 (Gemini) · 오늘 ' + (st.usedToday || 0) + '/' + (st.freePerDay || 50) + '회 사용';
+    } else {
+      el.classList.remove('on');
+      el.textContent = st.hasKey ? '자체 엔진으로 읽습니다 · AI 정밀 인식이 꺼져 있어요 (설정에서 켜기)'
+        : '자체 엔진으로 읽습니다 · AI 정밀 인식은 무료 Gemini 키를 넣으면 켜집니다';
+    }
+  }
+
   function mountPane() {
+    refreshAiWayNote();
     if (!AR.mounted) {
       AR.mounted = true;
       renderInstrumentCards();
+      refreshAiWayNote();
       q('#arDiff').addEventListener('click', function (e) {
         var b = e.target.closest('[data-diff]');
         if (!b) return;
@@ -760,7 +779,15 @@
       q('#arViewChips').addEventListener('click', function (e) {
         var b = e.target.closest('[data-pt]');
         if (!b) return;
-        AR.only = b.dataset.pt === 'all' ? null : Number(b.dataset.pt);
+        var pt = b.dataset.pt;
+        if (pt === 'toggle') {
+          AR.showAll = !AR.showAll;
+          if (AR.showAll) AR.only = null;
+          else AR.only = leadPartIndex();
+        } else {
+          AR.showAll = false;
+          AR.only = Number(pt);
+        }
         renderArrangeChips();
         drawArrangeScore();
       });
@@ -972,7 +999,11 @@
     AR.outScore = A.buildSet(AR.base, list, { lead: AR.lead });
     AR.outScore.title = (AR.score && AR.score.title) || '편곡';
     AR.outScore.composer = (AR.score && AR.score.composer) || '';
-    AR.only = null;
+    /* 1.7.5 — 사용자 요청: “편곡 후 연주 시 굳이 악보에 모든 편곡 악보가 보일
+       필요가 없고 필요할 때만 보이는 게 깔끔”. 기본은 주선율 한 줄만 보여 주고,
+       전체 악보는 [📖 편곡 전체 악보 보기]로 펼칩니다. */
+    AR.only = leadPartIndex();
+    AR.showAll = false;
     bindArrangeEngine();
     renderArrangeChips();
     drawArrangeScore();
@@ -994,27 +1025,62 @@
     if (now) { try { now.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { try { now.scrollIntoView(); } catch (e2) {} } }
   }
 
+  /* 주선율 파트의 자리 — 없으면 첫 파트 */
+  function leadPartIndex() {
+    if (!AR.outScore) return 0;
+    var idx = -1;
+    AR.outScore.parts.forEach(function (p, i) {
+      if (p.role === 'melody' || p.role === 'lead') idx = i;
+    });
+    if (idx < 0) {
+      var name = AR.outScore.meta && AR.outScore.meta.lead;
+      AR.outScore.parts.forEach(function (p, i) { if (name && p.inst === name) idx = i; });
+    }
+    return idx < 0 ? 0 : idx;
+  }
+
   function renderArrangeChips() {
     var box = q('#arViewChips');
     if (!box || !AR.outScore) return;
-    var html = '<button class="ar-partchip ' + (AR.only == null ? 'on' : '') + '" data-pt="all">총보</button>';
-    AR.outScore.parts.forEach(function (p, i) {
-      html += '<button class="ar-partchip ' + (AR.only === i ? 'on' : '') + '" data-pt="' + i + '">' + esc(p.name) + '</button>';
-    });
+    var all = !!AR.showAll;
+    var html = '<button class="ar-partchip wide' + (all ? ' on' : '') + '" data-pt="toggle" aria-pressed="' + (all ? 'true' : 'false') + '">' +
+      (all ? '📕 편곡 악보 접기 (주선율만 보기)' : '📖 편곡 전체 악보 보기 (' + AR.outScore.parts.length + '개 악기)') +
+      '</button>';
+    if (!all) {
+      AR.outScore.parts.forEach(function (p, i) {
+        html += '<button class="ar-partchip ' + (AR.only === i ? 'on' : '') + '" data-pt="' + i + '">' + esc(p.name) + '</button>';
+      });
+    }
     box.innerHTML = html;
+    var note = all
+      ? '모든 악기의 악보를 펼쳤습니다 — 다시 접으려면 위 버튼을 누르세요.'
+      : '지금은 ' + esc((AR.outScore.parts[AR.only == null ? leadPartIndex() : AR.only] || {}).name || '한 파트') +
+        ' 악보만 보입니다. 전체 악보는 [📖 편곡 전체 악보 보기]로.';
+    box.insertAdjacentHTML('afterend', '');
+    var fn = q('#arFoldNote');
+    if (!fn) {
+      fn = document.createElement('div');
+      fn.id = 'arFoldNote'; fn.className = 'ar-foldnote';
+      box.parentNode.insertBefore(fn, box.nextSibling);
+    }
+    fn.textContent = note;
+    fn.hidden = !AR.outScore;
   }
 
   function drawArrangeScore() {
     var box = q('#arScore');
     if (!box || !AR.outScore) return;
     var score = AR.outScore;
-    if (AR.only != null) {
+    var all = !!AR.showAll;
+    if (!all) {
+      var idx = AR.only == null ? leadPartIndex() : AR.only;
       score = JSON.parse(JSON.stringify(AR.outScore));
-      score.parts = [AR.outScore.parts[AR.only]];
+      score.parts = [AR.outScore.parts[idx]];
+      score.title = AR.outScore.title;
     }
     var width = box.clientWidth || 360;
     AR.view = R.draw(box, score, {
-      width: width - 4, scrollBox: box, showTab: true, showChords: AR.only == null,
+      width: width - 4, scrollBox: box, showTab: true, showChords: all,
       perRow: width >= 700 ? (score.parts.length > 3 ? 2 : 3) : (score.parts.length > 3 ? 1 : 2)
     });
     renderMixer();
@@ -1051,7 +1117,7 @@
         '<button class="mini" data-act="off" aria-label="파트 빼기">✕</button>' +
         '</div>' +
         '<div class="row2">' +
-        '<input type="range" min="0" max="150" value="' + Math.round((p.volume || 0.8) * 100) + '" data-act="vol" aria-label="음량">' +
+        '<input type="range" min="0" max="200" value="' + Math.round((p.volume || 0.8) * 100) + '" data-act="vol" aria-label="음량">' +
         '<select data-act="inst" aria-label="음색">' + opts + '</select>' +
         '</div>' +
         '<div class="ctl">' +

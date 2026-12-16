@@ -107,29 +107,45 @@
     '  "title": string, "composer": string, "tempo": number,',
     '  "timeSignature": [beats, beatUnit],   // e.g. [4,4], [3,4], [6,8]',
     '  "keyFifths": number,                  // sharps positive, flats negative, -7..7',
+    '  "dynamics": [ { "measure": integer, "start": number, "type": "ppp"|"pp"|"p"|"mp"|"mf"|"f"|"ff"|"fff" } ],',
     '  "parts": [ {',
     '     "name": string,',
     '     "instrument": "piano"|"guitar"|"violin"|"viola"|"cello"|"flute"|"oboe"|',
     '                   "clarinet"|"sax"|"trumpet"|"horn"|"trombone"|"bass"|"harp"|',
     '                   "organ"|"marimba"|"drums",',
-    '     "clef": "treble"|"bass"|"grand",',
+    '     "clef": "treble"|"bass"|"alto"|"grand",',
     '     "measures": [ {',
     '        "number": integer,              // printed measure number if visible, else order',
     '        "page": integer,                // 1-based page of this image for multi-page input',
     '        "timeSignature": [n,d] or null, // only when it changes',
-    '        "notes": [ { "midi": integer, "start": number, "duration": number, "staff": 1|2 } ]',
+    '        "notes": [ {',
+    '           "midi": integer, "start": number, "duration": number, "staff": 1|2,',
+    '           "alter": -2|-1|0|1|2,        // written accidental: # = 1, b = -1, natural = 0',
+    '           "voice": integer,            // 1 = upper voice, 2 = lower voice on the same staff',
+    '           "tie": true|false,           // tied into the next note of the same pitch',
+    '           "articulation": "staccato"|"accent"|"tenuto"|"fermata"|"marcato"|null',
+    '           "slur": true|false,          // under a slur with the next note',
+    '           "velocity": integer          // 1..127 if the printed dynamic is clear',
+    '        } ]',
     '     } ]',
     '  } ]',
     '}',
     'Rules:',
-    '- midi is the sounding pitch as written (C4 = 60). Apply the key signature; do not transpose transposing instruments.',
-    '- start and duration are in quarter notes from the start of the measure (eighth = 0.5, half = 2, whole = 4).',
-    '- Chords are several notes sharing the same start. Omit rests. Omit ornaments you are unsure of.',
-    '- staff is 1 for the upper staff and 2 for the lower staff of a grand staff.',
-    '- Give one measure object per printed measure, in reading order (left to right, top to bottom).',
-    '- If the image has tablature, use the fretted notes and the written tuning to give sounding midi.',
-    '- If something is unreadable, use your best reading; never invent measures that are not there.'
+    '- midi is the sounding pitch as written (C4 = 60). Apply the key signature AND any written accidental; also report alter so the app can draw it.',
+    '- start and duration are in quarter notes from the start of the measure (sixteenth = 0.25, eighth = 0.5, half = 2, whole = 4, dotted quarter = 1.5, triplet eighth = 0.333).',
+    '- Chords are several notes sharing the same start and staff. Read EVERY notehead, including inner voices, seconds, and notes on ledger lines above or below the staff.',
+    '- Do not omit notes because they are close together or share a stem. Do not invent notes that are not printed.',
+    '- Use voice 1 for the stem-up voice and voice 2 for the stem-down voice when a staff has two independent voices.',
+    '- Read the clef of each staff (treble, bass, alto). Do not assume the lower staff is bass when its clef is treble.',
+    '- Report repeats, first/second endings and tempo changes only through the measures you can see; never invent measures that are not there.',
+    '- If something is unreadable, use your best reading.',
+    '- Keep the JSON compact: numbers only where the schema asks for numbers.'
   ].join('\n');
+
+  /* 모델에 함께 보내는 역할 지시 — 출력 형식을 지키게 하는 상위 규칙 */
+  var SYSTEM = 'You convert printed sheet music images into machine-readable notes for a music player. ' +
+    'You never answer with prose. When the page is rotated, photographed at an angle, or partly in shadow, ' +
+    'correct for it in your reading rather than refusing.';
 
   /* --------------------------------------------------------- 이미지 준비 */
   function toInline(img, maxW) {
@@ -170,6 +186,7 @@
     var k = key();
     if (!k) return Promise.reject(err('nokey', 'API 키가 없습니다'));
     var body = {
+      systemInstruction: { role: 'system', parts: [{ text: SYSTEM }] },
       contents: [{ role: 'user', parts: [
         { inline_data: { mime_type: image.mime, data: image.data } },
         { text: PROMPT }
@@ -264,6 +281,9 @@
   }
 
   /* ---------------------------------------------------------- 곡 만들기 */
+  /* 셈여림 표시 → 세기 배율 (score-model 의 값과 같은 기준) */
+  var DYN_VEL = { pppp: 0.34, ppp: 0.4, pp: 0.52, p: 0.7, mp: 0.85, mf: 1.0, f: 1.16, ff: 1.3, fff: 1.42, ffff: 1.5 };
+
   function num(v, dflt, lo, hi) {
     var n = Number(v);
     if (!isFinite(n)) return dflt;
@@ -330,12 +350,58 @@
           if (!isFinite(midi) || midi < 12 || midi > 108) return;
           var start = num(n.start, 0, 0, len - 0.0001);
           var dur = num(n.duration, 1, 0.0625, len * 2);
+          /* 임시표 표시(#, b, ♮) — 소리(midi)는 모델이 이미 반영해 줍니다 */
+          var alter = Math.round(num(n.alter, 0, -2, 2));
+          var e = alter > 0 ? new Array(alter + 1).join('#') : (alter < 0 ? new Array(-alter + 1).join('b') : '');
+          /* 아티큘레이션·붙임줄·슬러 */
+          var ar = '';
+          var a = String(n.articulation || n.artic || '').toLowerCase();
+          if (/staccat|marcato/.test(a)) ar += 'st';
+          if (/accent|marcato|strong/.test(a)) ar += 'ac';
+          if (/tenuto|detached/.test(a)) ar += 'te';
+          if (/fermata/.test(a)) ar += 'fe';
+          if (n.tie) ar += 'tie';
+          if (n.slur) ar += 'sl';
+          var vel = Math.round(num(n.velocity, 0, 0, 127));
           notes.push({
             midi: midi, start: start, dur: dur,
-            staff: (n.staff === 2 ? 2 : (clef === 'grand' ? 1 : null)),
-            vel: 88
+            staff: (n.staff === 2 ? 2 : (n.staff === 1 ? 1 : (clef === 'grand' ? 1 : null))),
+            voice: (n.voice === 2 ? 2 : (n.voice === 1 ? 1 : null)),
+            e: e, ar: ar, vel: vel || 88
           });
         });
+        /* 붙임줄(tie)로 이어진 같은 음은 하나로 잇습니다 */
+        var merged = [];
+        notes.slice().sort(function (x, y) { return x.start - y.start || x.midi - y.midi; }).forEach(function (n) {
+          var prev = null;
+          if (n.ar.indexOf('tie') >= 0 || true) {
+            for (var q = merged.length - 1; q >= 0 && q >= merged.length - 8; q--) {
+              var c = merged[q];
+              if (c.midi === n.midi && (c.staff || 0) === (n.staff || 0) &&
+                  Math.abs(c.start + c.dur - n.start) < 1e-3) { prev = c; break; }
+            }
+          }
+          if (prev && prev.ar.indexOf('tie') >= 0) {
+            prev.dur = Math.min(len * 8, prev.dur + n.dur);
+            prev.ar = prev.ar.replace('tie', '') + (n.ar.indexOf('tie') >= 0 ? 'tie' : '');
+            return;
+          }
+          merged.push(n);
+        });
+        notes = merged;
+        /* 셈여림(dynamics) — 마디 안에서 가장 가까운 표시의 세기를 씁니다 */
+        var dyn = (data.dynamics || []).filter(function (d) { return d && Math.round(num(d.measure, 0)) === (Math.round(num(m && m.number, mi + 1))); });
+        if (dyn.length) {
+          notes.forEach(function (n) {
+            var best = null;
+            dyn.forEach(function (d) {
+              var st = num(d.start, 0, 0, 99);
+              if (st <= n.start + 0.01 && (!best || st >= best.start)) best = { start: st, type: String(d.type || '') };
+            });
+            var f = DYN_VEL[best ? best.type : ''] || 0;
+            if (f) n.vel = Math.max(8, Math.min(127, Math.round(88 * f)));
+          });
+        }
         totalNotes += notes.length;
         totalMeasures++;
         var made = S.makeMeasure(ts, notes);
@@ -418,6 +484,7 @@
     DEFAULT_MODEL: DEFAULT_MODEL,
     NOTE_FREE_DAY: NOTE_FREE_DAY,
     PROMPT: PROMPT,
+    SYSTEM: SYSTEM,
     enabled: enabled, setEnabled: setEnabled,
     key: key, setKey: setKey, clearKey: clearKey, maskKey: maskKey,
     model: model, setModel: setModel,

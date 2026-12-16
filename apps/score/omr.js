@@ -54,10 +54,67 @@ function binarize(g,W,H,K){K=K||0.84;
   const bg=(m2[i]*(1-tx)+m2[y0*bw+x1]*tx)*(1-ty)+(m2[y1*bw+x0]*(1-tx)+m2[y1*bw+x1]*tx)*ty;const v=g[y*W+x];if(v<bg*K&&bg-v>18)B[y*W+x]=1}}
  const C=new Uint8Array(B);for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=y*W+x;if(!B[i])continue;const n=B[i-1]+B[i+1]+B[i-W]+B[i+W]+B[i-W-1]+B[i-W+1]+B[i+W-1]+B[i+W+1];if(n===0)C[i]=0}
  return C}
+/* 적응형 이진화 (Sauvola) — 손으로 찍은 사진처럼 한쪽은 볕이 들고 한쪽은 그림자인
+   경우, 블록 최대값 방식(binarize)은 그늘 쪽 오선을 통째로 놓칩니다.
+   국소 평균·표준편차로 문턱을 정하면 같은 잉크가 어느 쪽에 있든 잡힙니다. */
+function binarizeSauvola(g,W,H,win,k,R){
+ win=Math.max(9,Math.round(win||Math.min(45,Math.max(15,W/50))));k=(k==null?0.30:k);R=(R==null?128:R);
+ const I=integral(g,W,H);const I2=(function(){const a=new Float64Array(W*H);for(let i=0;i<W*H;i++)a[i]=g[i]*g[i];return integral(a,W,H)})();
+ const hw=win>>1;const B=new Uint8Array(W*H);
+ for(let y=0;y<H;y++){const y0=Math.max(0,y-hw),y1=Math.min(H-1,y+hw);
+  for(let x=0;x<W;x++){const x0=Math.max(0,x-hw),x1=Math.min(W-1,x+hw);
+   const n=(x1-x0+1)*(y1-y0+1);
+   const sum=I[(y1+1)*(W+1)+x1+1]-I[y0*(W+1)+x1+1]-I[(y1+1)*(W+1)+x0]+I[y0*(W+1)+x0];
+   const sq=I2[(y1+1)*(W+1)+x1+1]-I2[y0*(W+1)+x1+1]-I2[(y1+1)*(W+1)+x0]+I2[y0*(W+1)+x0];
+   const m=sum/n;const v=Math.max(0,sq/n-m*m);const sd=Math.sqrt(v);
+   const T=m*(1+k*(sd/R-1));
+   const p=g[y*W+x];
+   if(p<T-3&&m-p>6)B[y*W+x]=1}}
+ const C=new Uint8Array(B);for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=y*W+x;if(!B[i])continue;
+  const n=B[i-1]+B[i+1]+B[i-W]+B[i+W]+B[i-W-1]+B[i-W+1]+B[i+W-1]+B[i+W+1];if(n===0)C[i]=0}
+ return C}
+/* 오선 줄의 기울기 — 회전 보정이 얕게 남았을 때(0.1~0.4도) 오선을 따라가 잰다.
+   수평 투영 히스토그램은 이 정도 기울기를 못 잡아 흐린 사진에서 음이 한 칸씩
+   어긋나는 원인이 됩니다. */
+function staffSlope(B,W,H,sv){
+ if(!sv||!sv.length)return 0;
+ const slopes=[];
+ sv.forEach(function(s){
+  const xa=Math.round(s.x1+2*s.sp),xb=Math.round(s.x2-2*s.sp);
+  if(xb-xa<8*s.sp)return;
+  const band=Math.max(2,Math.round(s.sp*0.6));
+  const step=Math.max(2,Math.round(s.sp));
+  s.ys.forEach(function(yc){
+   const ys=[];
+   for(let x=xa;x<=xb;x+=step){
+    let best=null,bv=-1;
+    for(let dy=-band;dy<=band;dy++){
+     const y=Math.round(yc)+dy;
+     if(y<1||y>=H-1)continue;
+     let run=0;
+     for(let xx=x;xx<Math.min(W,x+Math.round(s.sp*1.6));xx++)if(B[y*W+xx])run++;
+     if(run>bv){bv=run;best=y}
+    }
+    if(best!=null&&bv>=Math.round(s.sp*1.2))ys.push([x,best]);
+   }
+   if(ys.length<4)return;
+   let n=0,sx=0,sy=0,sxx=0,sxy=0;
+   ys.forEach(function(q){n++;sx+=q[0];sy+=q[1];sxx+=q[0]*q[0];sxy+=q[0]*q[1]});
+   const den=n*sxx-sx*sx;
+   if(!den)return;
+   slopes.push((n*sxy-sx*sy)/den);
+  });
+ });
+ if(slopes.length<2)return 0;
+ slopes.sort(function(a,b){return a-b});
+ const md=slopes[Math.floor(slopes.length/2)];
+ return Math.atan(md)*180/Math.PI;
+}
 function skewAngle(B,W,H){const pts=[];const step=W>1000?2:1;for(let y=0;y<H;y+=step)for(let x=0;x<W;x+=step)if(B[y*W+x])pts.push(x-W/2,y);if(pts.length<200)return 0;
  const sc=a=>{const t=Math.tan(a*Math.PI/180);const n=H+W;const h=new Float64Array(n+2);const off=W/2+1;for(let i=0;i<pts.length;i+=2){const yy=Math.round(pts[i+1]-pts[i]*t+off);if(yy>=0&&yy<n)h[yy]++}let s=0;for(let i=0;i<n;i++)s+=h[i]*h[i];return s};
  let best=0,bs=-1;for(let a=-5;a<=5.001;a+=0.25){const s=sc(a);if(s>bs){bs=s;best=a}}
- let b2=best;for(let a=best-0.25;a<=best+0.25;a+=0.05){const s=sc(a);if(s>bs){bs=s;b2=a}}return b2}
+ let b2=best;for(let a=best-0.25;a<=best+0.25;a+=0.05){const s=sc(a);if(s>bs){bs=s;b2=a}}
+ let b3=b2;for(let a=b2-0.06;a<=b2+0.06;a+=0.02){const s=sc(a);if(s>bs){bs=s;b3=a}}return b3}
 function rotate(c,a){const W=c.width,H=c.height;const o=document.createElement("canvas");o.width=W;o.height=H;const g=o.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,W,H);g.translate(W/2,H/2);g.rotate(-a*Math.PI/180);g.drawImage(c,-W/2,-H/2);return o}
 function findLines(B,W,H,thrF){const L=Math.max(24,Math.round(W*0.02));const prof=new Float32Array(H);
  for(let y=0;y<H-1;y++){let run=0,s=0;const o=y*W,o2=o+W;for(let x=0;x<=W;x++){if(x<W&&(B[o+x]||B[o2+x]))run++;else{if(run>=L)s+=run;run=0}}prof[y]=s}
@@ -178,6 +235,31 @@ function barBounds(st,sy,per,relax){const near=(L,x)=>L.some(b=>Math.abs(b.x-x)<
  xs=xs.filter(x=>x>sy.x1+1.5*sy.sp&&x<sy.x2-1.0*sy.sp).sort((a,b)=>a-b);
  if(relax)xs=regularBars(xs,sy);
  const bd=[sy.x1];xs.forEach(x=>{if(x-bd[bd.length-1]>=2.2*sy.sp)bd.push(x)});if(sy.x2-bd[bd.length-1]<2.2*sy.sp&&bd.length>1)bd.pop();bd.push(sy.x2);return bd}
+/* 음자리표(clef) 읽기 — 오선 왼쪽 첫 글자.
+   높은음자리표는 3칸 안팎으로 크고, 낮은음자리표는 낮으면서 오른쪽에 점 두 개가 붙습니다.
+   1.7.5 부터는 ‘두 번째 오선은 무조건 낮은음자리표’라는 가정을 버리고, 읽었을 때만
+   그 자리표로 음을 계산합니다. */
+function clefOf(R,W,H,s){
+ const sp=s.sp,out={type:null,h:0,dots:0};
+ const xa=Math.round(s.x1-0.6*sp),xb=Math.round(s.x1+3.6*sp);
+ const comps=componentsIn(R,W,H,xa,s.top-2.4*sp,xb,s.bot+2.4*sp);
+ let tall=null;
+ comps.forEach(function(c){
+  const h=c.h/sp,w=c.w/sp;
+  if(w<0.28||w>3.4)return;
+  if(h<1.0||h>5.4)return;
+  if(!tall||c.h>tall.h)tall=c});
+ if(!tall)return out;
+ out.h=+(tall.h/sp).toFixed(2);
+ let dots=0;
+ comps.forEach(function(c){
+  if(c===tall)return;
+  const h=c.h/sp,w=c.w/sp;
+  if(h<0.42&&w<0.42&&c.n>=3&&c.x0>=tall.x1-0.3*sp&&c.x0<=tall.x1+1.8*sp&&c.y0>tall.y0&&c.y1<tall.y1+0.6*sp)dots++});
+ out.dots=dots;
+ if(out.h>=2.65)out.type='treble';
+ else if(dots>=2||out.h<=2.15)out.type='bass';
+ return out}
 function enclosed(B,W,H,x0,y0,sp){x0=Math.round(x0);y0=Math.round(y0);if(B[y0*W+x0])return 0;const bx0=x0-Math.round(0.75*sp),bx1=x0+Math.round(0.75*sp),by0=y0-Math.round(0.6*sp),by1=y0+Math.round(0.6*sp);const seen=new Set();const st=[[x0,y0]];let n=0,minx=x0,maxx=x0;
  while(st.length){const[x,y]=st.pop();const i=y*W+x;if(seen.has(i))continue;seen.add(i);if(x<=bx0||x>=bx1||y<=by0||y>=by1)return 0;if(B[i])continue;n++;if(n>sp*sp)return 0;if(x<minx)minx=x;if(x>maxx)maxx=x;st.push([x+1,y],[x-1,y],[x,y+1],[x,y-1])}
  return(maxx-minx+1)>=0.3*sp?n:0}
@@ -278,6 +360,79 @@ function componentsIn(B,W,H,x0,y0,x1,y1){
   out.push({x0:minx,y0:miny,x1:maxx,y1:maxy,w,h,n:pts.length/2,
    rows:rows.map(r=>r.join(""))})}
  return out}
+/* --------------------------------------------------------------------------
+   임시표(#·b·♮)·점음표 찾기 (1.7.5)
+   음표머리 왼쪽에 붙은 작은 기호를 읽지 못하면 조표와 어긋나는 음이 한두 개씩
+   틀리게 됩니다. 모양을 9×12 격자로 견주어 #(반음 올림) · b(반음 내림) ·
+   ♮(제자리)만 가려냅니다. 확실하지 않으면 아무것도 적용하지 않습니다. */
+const ACC_T=[
+ [1,[".........","..#...#..","..#...#..",".#######.","..#...#..","..#...#..",".#######.","..#...#..","..#...#..",".........",".........","........."]],
+ [-1,[".........","..#......","..#......","..#......","..###....","..#..##..","..#...#..","..#...#..","..#####..","..#......","..#......","........."]],
+ [0,[".........",".....#...",".....#...",".#######.","..#..#...","..#..#...","..#..#...",".#######.",".....#...",".....#...",".........","........."]]];
+function glyphScore(rows,t){
+ const h=rows.length,w=rows[0].length;if(!h||!w)return 0;
+ const GW=9,GH=12;let diff=0;
+ for(let gy=0;gy<GH;gy++)for(let gx=0;gx<GW;gx++){
+  const x0=gx*w/GW,x1=(gx+1)*w/GW,y0=gy*h/GH,y1=(gy+1)*h/GH;let s=0,n=0;
+  for(let y=Math.floor(y0);y<Math.ceil(y1);y++)for(let x=Math.floor(x0);x<Math.ceil(x1);x++){
+   if(y<0||y>=h||x<0||x>=w)continue;n++;if(rows[y][x]==="1")s++}
+  const v=n?s/n:0;const tv=t[gy][gx]==="1"?1:0;diff+=Math.abs(v-tv)}
+ return 1-diff/(GW*GH)}
+function glyphBest(rows){
+ let best=null,second=0;
+ ACC_T.forEach(([alt,t])=>{const sc=glyphScore(rows,t);
+  if(!best||sc>best.score){if(best)second=Math.max(second,best.score);best={alt,score:sc}}
+  else second=Math.max(second,sc)});
+ if(!best)return null;best.margin=best.score-second;return best}
+/* 국소 이진 그림 — 오선(가로로 긴 줄)만 지운 작은 판.
+   임시표는 오선을 가로질러 그려져서, 통째로 연결 요소를 찾으면 오선과 붙어
+   버립니다. 그래서 좁은 영역을 떠서 ‘가로로 긴 줄’만 지운 뒤 조각을 봅니다. */
+function localBin(B,W,H,x0,y0,x1,y1,minRun){
+ x0=Math.max(0,Math.floor(x0));y0=Math.max(0,Math.floor(y0));
+ x1=Math.min(W-1,Math.ceil(x1));y1=Math.min(H-1,Math.ceil(y1));
+ const w=Math.max(1,x1-x0+1),h=Math.max(1,y1-y0+1);
+ const a=new Uint8Array(w*h);
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++)a[y*w+x]=B[(y0+y)*W+(x0+x)];
+ for(let y=0;y<h;y++){let run=0;
+  for(let x=0;x<=w;x++){const on=(x<w)&&a[y*w+x];
+   if(on)run++;else{if(run>=minRun)for(let k=x-run;k<x;k++)a[y*w+k]=0;run=0}}}
+ return {a,w,h,x0,y0}}
+function unionComps(comps){
+ if(!comps.length)return null;
+ let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+ comps.forEach(c=>{x0=Math.min(x0,c.x0);y0=Math.min(y0,c.y0);x1=Math.max(x1,c.x1);y1=Math.max(y1,c.y1)});
+ const w=x1-x0+1,h=y1-y0+1;if(w<2||h<2||w>200||h>300)return null;
+ const rows=[];for(let r=0;r<h;r++)rows.push(new Array(w).fill("0"));
+ comps.forEach(c=>{for(let r=0;r<c.h;r++){const sr=c.rows[r];for(let x=0;x<c.w;x++)if(sr[x]==="1")rows[c.y0-y0+r][c.x0-x0+x]="1"}});
+ return {rows:rows.map(r=>r.join("")),w,h}}
+/* 음표머리 바로 왼쪽의 임시표(#·b·♮) */
+function detectAcc(B,W,H,s,h){
+ const sp=s.sp;if(!sp)return null;
+ const lb=localBin(B,W,H,h.x-1.9*sp,h.y-1.7*sp,h.x-0.08*sp,h.y+1.7*sp,Math.round(1.7*sp));
+ const comps=componentsIn(lb.a,lb.w,lb.h,0,0,lb.w-1,lb.h-1);
+ const cand=comps.filter(c=>{
+  const x0=c.x0+lb.x0,x1=c.x1+lb.x0;
+  if(x1>h.x-0.02*sp)return false;
+  if(x1-h.x<-2.0*sp)return false;
+  const w=c.w/sp,hh=c.h/sp;
+  if(w<0.12||w>1.6)return false;
+  if(hh<0.35||hh>3.2)return false;
+  return true});
+ if(!cand.length)return null;
+ let best=null;
+ cand.forEach(c=>{const g=glyphBest(c.rows);if(g&&(!best||g.score>best.score))best={alt:g.alt,score:g.score,margin:g.margin}});
+ const u=unionComps(cand);
+ if(u){const g=glyphBest(u.rows);if(g&&(!best||g.score>best.score))best={alt:g.alt,score:g.score,margin:g.margin}}
+ if(!best||best.score<0.70||best.margin<0.04)return null;
+ return best}
+/* 음표머리 오른쪽의 점(점음표) */
+function detectDot(R,W,H,s,h,rR){
+ const sp=s.sp;if(!sp)return 0;
+ for(const dx of [0.62,0.78,0.95,1.12]){
+  const x=h.x+dx*sp;
+  if(rR(x-0.14*sp,h.y-0.14*sp,x+0.14*sp,h.y+0.14*sp)>0.42){
+   if(rR(x-0.34*sp,h.y-0.34*sp,x+0.34*sp,h.y+0.34*sp)<0.26)return 1}}
+ return 0}
 /* 오선 위에 따로 떨어진 글자 덩어리들.
    오선에 닿은 것(기둥·빔 조각)은 글자가 아니므로 뺀다. */
 function aboveStaffText(B,W,H,sy){
@@ -367,9 +522,14 @@ function staffSymbolEnd(R,W,H,s,key){
   if(g.x0-end<1.7*sp&&h>=3.3*sp&&h<=4.8*sp&&w>=0.75*sp&&w<=1.9*sp){end=g.x1;i++}}
  return Math.max(s.x1+3.2*sp,Math.min(end+0.5*sp,s.x1+18*sp))}
 function heads(B,R,W,H,s,rB,rR,xs,xe,clef,exclude){const sp=s.sp,out=[];const cands=[];
- for(let k=-6;k<=14;k++){const y=s.top+k*sp/2;if(y<sp||y>H-sp)continue;
+ const LD=0.30;   /* rB 는 0~1 비율 */
+ for(let k=-8;k<=16;k++){const y=s.top+k*sp/2;if(y<sp||y>H-sp)continue;
   for(let x=Math.round(xs);x<=Math.round(xe);x++){
    const f=rR(x-0.45*sp,y-0.28*sp,x+0.45*sp,y+0.28*sp);
+   /* 덧줄 밖 음(오선 위·아래)은 덧줄이 실제로 있어야 음으로 인정합니다.
+      가사·셈여림 글자는 덧줄이 없으므로 이 관문에서 걸립니다. */
+   if(k<0||k>8){const lk=k<0?2*Math.floor(k/2):2*Math.ceil(k/2);const ly=s.top+lk*sp/2;
+    if(rB(x-1.05*sp,ly-0.2*sp,x+1.05*sp,ly+0.2*sp)<LD&&rB(x-0.62*sp,y-0.2*sp,x+0.62*sp,y+0.2*sp)<LD)continue}
    if(f>=0.8){const sl=rR(x-1.2*sp,y-0.15*sp,x-0.75*sp,y+0.15*sp),sr=rR(x+0.75*sp,y-0.15*sp,x+1.2*sp,y+0.15*sp);if(sl>0.6&&sr>0.6)continue;
     // 위아래로 너무 길면(굵은 선/글자) 제외
     const tall=rR(x-0.25*sp,y-0.85*sp,x+0.25*sp,y+0.85*sp);if(tall>0.93)continue;
@@ -395,8 +555,10 @@ function heads(B,R,W,H,s,rB,rR,xs,xe,clef,exclude){const sp=s.sp,out=[];const ca
  return out}
 async function analyzePagePass(src,pi,opt,P,texts){
  P=P||{};const KK=P.K||0.84,THR=P.thr||0.09;
- let c=normCanvas(src);let W=c.width,H=c.height;let g=gray(c);const nz=noiseLevel(g,W,H);const prep=a=>nz>4?blur3(a,W,H):a;let B=binarize(prep(g),W,H,KK);
- const ang=skewAngle(B,W,H);if(Math.abs(ang)>=0.1){c=rotate(c,ang);g=gray(c);B=binarize(prep(g),W,H,KK)}
+ const SAU=P.method==='sauvola';
+ const bina=()=>SAU?binarizeSauvola(prep(g),W,H,P.win,P.sk):binarize(prep(g),W,H,KK);
+ let c=normCanvas(src);let W=c.width,H=c.height;let g=gray(c);const nz=noiseLevel(g,W,H);const prep=a=>nz>4?blur3(a,W,H):a;let B=bina();
+ const ang=skewAngle(B,W,H);if(Math.abs(ang)>=0.1){c=rotate(c,ang);g=gray(c);B=bina()}
  const lines=findLines(B,W,H,THR);let staves=groupStaves(lines);
  /* 오선이 뭉쳐 굵은 띠로 잡혔으면(흐린 스캔) 띠 안에서 5·6줄을 되살려 봅니다 */
  if(!P.noBands&&(staves.length<2||lines.some(l=>l.t>6))){
@@ -404,7 +566,7 @@ async function analyzePagePass(src,pi,opt,P,texts){
  staves.forEach(s=>staffExtent(B,W,H,s));
  const sv=staves.filter(s=>s.x2-s.x1>s.sp*12);
  // 사진처럼 선이 굵게 잡히면 더 엄격하게 다시 이진화(음표·조표용)
- let Bs=B,K=KK;if(sv.length&&!P.noStrict){const spm=sv.map(s=>s.sp).sort((a,b)=>a-b)[Math.floor(sv.length/2)];const lim=Math.max(2.5,0.16*spm);let t=lineThick(B,W,H,sv);
+ let Bs=B,K=KK;if(sv.length&&!P.noStrict&&!SAU){const spm=sv.map(s=>s.sp).sort((a,b)=>a-b)[Math.floor(sv.length/2)];const lim=Math.max(2.5,0.16*spm);let t=lineThick(B,W,H,sv);
   const minK=P.minK||0.78;
   while(t>lim&&K>minK){K-=0.06;if(K<minK)K=minK;const b2=binarize(prep(g),W,H,K);const t2=lineThick(b2,W,H,sv);if(!t2)break;Bs=b2;t=t2}}
  const B0=B;B=Bs;
@@ -415,6 +577,7 @@ async function analyzePagePass(src,pi,opt,P,texts){
    const aligned=Math.abs(s.x1-prev.x1)<3.2*spm&&Math.abs(s.x2-prev.x2)<5*spm&&Math.abs(s.sp-prev.sp)<0.28*spm;
    if(gap>-2*spm&&gap<20*spm&&aligned){let mx=0;const xa=Math.max(1,Math.round(Math.min(s.x1,prev.x1)-0.45*spm)),xb=Math.round(Math.max(s.x1,prev.x1)+0.55*spm);
     for(let x=xa;x<=xb;x++)mx=Math.max(mx,colDark(B,W,x,prev.top,s.bot));
+    if(typeof window!=='undefined'&&window.__OMRDBG)window.__OMRDBG.push({pi:pi,top:Math.round(s.top),prevTop:Math.round(prev.top),gap:+gap.toFixed(1),spm:+spm.toFixed(1),mx:+mx.toFixed(2),aligned:aligned});
     if(!prev.tab&&s.tab)link=!curTab&&gap<7*spm;
     else if(!prev.tab&&!s.tab&&!curTab&&curStd<8){
      /* 피아노 위·아래 두 줄은 한 세트다. 왼쪽 세로선이 흐리거나 끊겨도
@@ -426,8 +589,12 @@ async function analyzePagePass(src,pi,opt,P,texts){
      /* 3줄 이상(현악 4중주·색소폰 4중주 등)은 왼쪽 세로선이 전 줄을 잇는
         경우에만 한 시스템으로 묶는다. 줄마다 따로 있는 단선율 시스템이
         잘못 합쳐져 차례로 울려야 할 마디가 겹치는 일을 막기 위해서다. */
+     /* 1.7.5 — 마디선이 두 줄을 꿰뚫는(mx>=0.82) 경우만 한 세트로 봅니다.
+        왼쪽 세로선이 흐릴 때의 대비책도 ‘두 줄 간격이 한 세트답게 좁고(4.5칸 미만)
+        어느 정도 세로 잉크가 있을 때’로 좁혔습니다 — 예전에는 같은 파트의 다음
+        줄(시스템)까지 붙어 마디가 겹쳤습니다(1.7.4 의 사진 인식 손실 원인). */
      link=curStd>=2 ? (mx>=0.82&&gap<15*spm)
-        : (mx>=0.82||(pairPattern&&gap>=2.2*spm&&gap<15*spm))}}}
+        : (mx>=0.82||(pairPattern&&mx>=0.35&&gap>=2.2*spm&&gap<4.5*spm))}}}
   if(link)sys[sys.length-1].staves.push(s);else sys.push({p:pi,staves:[s]})});
  sys.forEach((sy,si)=>{const st=sy.staves;sy.x1=Math.min(...st.map(s=>s.x1));sy.x2=Math.max(...st.map(s=>s.x2));const std=st.find(s=>!s.tab)||st[0];sy.sp=std.sp;sy.top=st[0].top;sy.bot=st[st.length-1].bot;sy.hasTab=st.some(s=>s.tab);sy.hasStd=st.some(s=>!s.tab);
   // 마디선
@@ -461,8 +628,13 @@ async function analyzePagePass(src,pi,opt,P,texts){
   sy.heads=[];const stdN=st.filter(q=>!q.tab).length;st.forEach((s,j)=>{if(s.tab)return;
    let clefX=staffSymbolEnd(R,W,H,s,sy.key);
    clefX=Math.max(s.x1+3.2*s.sp,Math.min(clefX,(bd[1]||s.x2)-1.6*s.sp));
-   const hs=heads(B,R,W,H,s,rB,rR,clefX,s.x2-0.6*s.sp,null,exclude);const bass=stdN===2&&st.filter(q=>!q.tab).indexOf(s)===1;
-   hs.forEach(h=>{const d=(bass?26:38)-h.k;const oc=Math.floor(d/7),stp=((d%7)+7)%7;h.step=stp;h.midi=DIA[stp]+12*(oc+1);h.staff=j;h.staffNo=(st.filter(q=>!q.tab).indexOf(s)+1)||1;sy.heads.push(h)})});
+   const hs=heads(B,R,W,H,s,rB,rR,clefX,s.x2-0.6*s.sp,null,exclude);
+   /* 자리표는 참고용으로만 읽어 둡니다(음높이 기준은 예전과 같이 줄 순서로). */
+   sy.clefs=sy.clefs||[];sy.clefs[st.filter(q=>!q.tab).indexOf(s)]=clefOf(R,W,H,s).type;
+   const bass=stdN===2&&st.filter(q=>!q.tab).indexOf(s)===1;
+   /* 1.7.5 — 임시표(#·b·♮)와 점음표를 음표머리마다 확인해 음높이·길이에 반영 */
+   hs.forEach(h=>{const a=detectAcc(B,W,H,s,h);if(a){h.acc=1;h.alt=a.alt}h.dot=detectDot(R,W,H,s,h,rR)?1:0;
+    const d=(bass?26:38)-h.k;const oc=Math.floor(d/7),stp=((d%7)+7)%7;h.step=stp;h.midi=DIA[stp]+12*(oc+1)+(h.alt||0);h.staff=j;h.staffNo=(st.filter(q=>!q.tab).indexOf(s)+1)||1;sy.heads.push(h)})});
   sy.heads.sort((a,b)=>a.x-b.x);
   // 첫 마디 음표 시작 위치(음자리표·조표 건너뛰기)
   const fh=sy.heads.find(h=>h.x<bd[1]);sy.cstart=fh?Math.max(sy.x1+2*sy.sp,fh.x-0.9*sy.sp):Math.min(sy.x1+(sy.hasStd?6:4)*sy.sp,(bd[0]+bd[1])/2)});
@@ -490,20 +662,57 @@ function inkExtent(B,W,H){let first=-1,last=-1;const lim=Math.max(6,W*0.05);
    문턱·이진화를 바꿔 두 번 더 읽은 뒤 가장 많이 읽힌 결과를 씁니다.
    (사진처럼 위·아래 노출이 다른 쪽은 이 두 번째 읽기에서 살아납니다) */
 function omrScore(R){return (R.bars||0)*1000+(R.heads||0)*2+(R.coverage||0)*10+(R.mNos||0)*5}
+/* 빈 마디(음이 하나도 안 읽힌 마디) 수 — 문턱이 안 맞아 통째로 놓친 곳 */
+function emptyBars(A){
+ let n=0,tot=0;
+ (A.systems||[]).forEach(sy=>{
+  if(!sy.hasStd||!sy.bounds)return;
+  for(let j=0;j<sy.bounds.length-1;j++){
+   tot++;
+   if(!sy.heads.some(h=>h.x>sy.bounds[j]&&h.x<sy.bounds[j+1]))n++}});
+ return {n,tot}}
+/* 다른 패스에서 읽힌 음을 ‘비어 있던 마디’에만 옮겨 와 채웁니다.
+   문턱이 다른 두 패스는 서로 다른 음을 놓치므로, 비어 있는 자리만 메우면
+   놓친 음이 살아나고 엉뚱한 음이 늘어나는 위험은 작습니다. */
+function fillEmptyBars(best,others){
+ let added=0;
+ (best.systems||[]).forEach((sy,si)=>{
+  if(!sy.hasStd||!sy.bounds||sy.bounds.length<2)return;
+  others.forEach(o=>{
+   const os=o.systems&&o.systems[si];
+   if(!os||!os.bounds||os.bounds.length!==sy.bounds.length)return;
+   if(Math.abs((os.top||0)-(sy.top||0))>os.sp*1.2)return;
+   for(let j=0;j<sy.bounds.length-1;j++){
+    const x0=sy.bounds[j],x1=sy.bounds[j+1];
+    if(sy.heads.some(h=>h.x>x0&&h.x<x1))continue;
+    const cand=os.heads.filter(h=>h.x>x0+0.2*sy.sp&&h.x<x1-0.2*sy.sp);
+    if(!cand.length||cand.length>8)continue;
+    cand.forEach(h=>{if(!sy.heads.some(q=>Math.abs(q.x-h.x)<0.55*sy.sp&&Math.abs(q.y-h.y)<0.5*sy.sp)){sy.heads.push(h);added++}})
+   }});
+  sy.heads.sort((a,b)=>a.x-b.x)});
+ return added}
 async function analyzePage(src,pi,opt,texts){
  let A=await analyzePagePass(src,pi,opt,{K:0.84,thr:0.09},texts);A.page.pass='A';
  const thin=A.systems.filter(s=>s.bounds&&s.bounds.length<=2).length;
- const bad=A.systems.length===0||A.coverage<0.62||thin>0||(A.systems.length>1&&A.bars<A.systems.length*2);
+ const eb=emptyBars(A);
+ const bad=A.systems.length===0||A.coverage<0.62||thin>0||(A.systems.length>1&&A.bars<A.systems.length*2)||(eb.tot>0&&eb.n/eb.tot>0.18);
+ const tried=[];
  if(bad){
   let best=A;
-  const cands=[{K:0.92,thr:0.06,pass:'B'},{K:0.76,thr:0.10,pass:'C'}];
+  const cands=[{K:0.92,thr:0.06,pass:'B'},{K:0.76,thr:0.10,pass:'C'},{method:'sauvola',pass:'D'}];
   for(const P of cands){
    let R2;try{await new Promise(r=>setTimeout(r,0));R2=await analyzePagePass(src,pi,opt,P,texts)}catch(e){continue}
    if(R2.systems.length)R2.page.pass=P.pass;
+   tried.push(R2);
    if(omrScore(R2)>omrScore(best))best=R2;
-   if(best.coverage>=0.85&&best.bars>=best.systems.length*3&&best.heads>0)break;
+   if(best.coverage>=0.85&&best.bars>=best.systems.length*3&&best.heads>0&&emptyBars(best).n===0)break;
   }
   A=best;
+ }
+ /* 비어 있던 마디를 다른 패스의 읽기로 메우고 점수를 다시 매깁니다 */
+ if(tried.length){
+  const add=fillEmptyBars(A,tried);
+  if(add){A.heads=A.systems.reduce((a,s)=>a+(s.heads?s.heads.length:0),0);A.page.filled=add}
  }
  return A}
 O.analyze=async function(srcs,prog,opt){opt=opt||{};const om={pages:[],systems:[],key:0,coverage:1,pagesRead:0,sheets:srcs.length};
@@ -553,7 +762,8 @@ O.build=function(om,o){const num=o.num||4,den=o.den||4,barQ=num*4/den,pick=o.pic
     if(!isSingle(nx)||nx.p!==sy.p)break;
     const spm=Math.max(pv.sp,nx.sp),gap=nx.top-pv.bot;
     const aligned=Math.abs(pv.x1-nx.x1)<3.2*spm&&Math.abs(pv.x2-nx.x2)<5*spm&&Math.abs(pv.sp-nx.sp)<0.28*spm;
-    if(!aligned||gap<2.2*spm||gap>=15*spm)break;
+    if(!aligned||gap<2.2*spm||gap>=5.5*spm)break;   /* 1.7.5 — 한 세트(피아노 두 줄) 간격만 */
+
     run.push(nx)}
    if(run.length>=2){
     const gaps=[];for(let k=1;k<run.length;k++)gaps.push(run[k].top-run[k-1].bot);
@@ -645,9 +855,11 @@ O.build=function(om,o){const num=o.num||4,den=o.den||4,barQ=num*4/den,pick=o.pic
      if(g&&g.pos===c.pos){g.cols.push(c);g.x=(g.x*g.n+c.x)/(g.n+1);g.n++}else grouped.push({pos:c.pos,x:c.x,n:1,cols:[c]})});
     if(grouped[0].pos>0)evs.push({d:grouped[0].pos*unit,notes:[],rest:true,h:false,pos:{s:si,x:start}});
     grouped.forEach((g,i)=>{const d=((i+1<grouped.length?grouped[i+1].pos:S)-g.pos)*unit;const ns=[];
-     g.cols.forEach(c=>{c.h.forEach(h=>{const m=h.midi+keyAdj(h.step,key);const sn=h.staffNo||((h.staff||0)+1);
+     g.cols.forEach(c=>{c.h.forEach(h=>{const m=h.midi+(h.acc?0:keyAdj(h.step,key));const sn=h.staffNo||((h.staff||0)+1);
+      /* 점음표는 길이를 1.5배로 — 점을 읽었을 때만 */
+      const nd=h.dot?Math.min(unit*6,c.noteDur*1.5):c.noteDur;
       const ex=ns.find(n=>n[0]===m-40&&n[2]===sn);
-      if(ex){if(c.noteDur>ex[1])ex[1]=c.noteDur}else{ns.push([m-40,c.noteDur,sn]);nNotes++}})});
+      if(ex){if(nd>ex[1])ex[1]=nd}else{ns.push([m-40,nd,sn]);nNotes++}})});
      evs.push({d:Math.max(unit,d),notes:ns,rest:false,h:false,pos:{s:si,x:g.x}})})}
    else{for(let i=0;i<slots;i++)evs.push({d:q/slots,notes:[],rest:true,h:false,pos:{s:si,x:start+(end-start)*i/slots}})}
    bars.push(evs);SHt.bars.push({s:si,x0,x1,n:thisNo,v:sy.p,
@@ -688,5 +900,5 @@ O.debugDraw=function(om,pi){const p=om.pages[pi];const c=document.createElement(
   g.fillStyle="rgba(255,150,0,.9)";g.fillRect(sy.cstart-2,sy.top-14,4,10)});res(c)};im.src=p.img})};
 window.GTO=O;
 O._pass=analyzePagePass;   // 테스트·진단용(쪽 한 번 분석)
-O._barCands=barCands;O._regularBars=regularBars;O._ocrDigit=ocrDigit;O._componentsIn=componentsIn;O._measureNumbersFromText=measureNumbersFromText;O._aboveStaffText=aboveStaffText;   // 테스트·진단용
+O._clefOf=clefOf;O._barCands=barCands;O._regularBars=regularBars;O._ocrDigit=ocrDigit;O._componentsIn=componentsIn;O._measureNumbersFromText=measureNumbersFromText;O._aboveStaffText=aboveStaffText;   // 테스트·진단용
 })();

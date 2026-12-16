@@ -346,3 +346,38 @@
 .score-svg .chordmark{font-size:6.5px;fill:#6b6254;font-family:Pretendard,sans-serif}
 .score-svg .chordbase{font-size:6.5px;fill:#6b6254;font-family:Pretendard,sans-serif}
 .score-svg .strum{font-size:9px;font-weight:700;fill:#a2701f;font-family:Pretendard,sans-serif}
+
+/* 1.7.5 — 악보를 읽는 두 길(파일 / 사진)을 카드로 나눠 보여 줍니다 */
+.ar-ways{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
+@media (max-width:620px){.ar-ways{grid-template-columns:1fr}}
+.ar-way{
+  display:flex;flex-direction:column;gap:7px;padding:11px 12px;border-radius:14px;
+  border:1px solid var(--line);background:var(--card-2)
+}
+.ar-way.file{border-color:rgba(43,111,214,.42);background:linear-gradient(180deg,rgba(43,111,214,.07),transparent 70%)}
+.ar-way.image{border-color:rgba(180,130,30,.45);background:linear-gradient(180deg,rgba(180,130,30,.09),transparent 70%)}
+.ar-wayhead{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.ar-wayhead b{font-size:13px;letter-spacing:-.01em}
+.ar-wayico{font-size:16px;line-height:1}
+.ar-waybadge{font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--ink-2)}
+.ar-waybadge.good{background:rgba(43,111,214,.14);border-color:rgba(43,111,214,.35);color:#24549c}
+.ar-way p{margin:0;font-size:11.8px;line-height:1.55;color:var(--muted)}
+.ar-way p b{color:var(--ink-2)}
+.ar-waytags{display:flex;flex-wrap:wrap;gap:5px;margin:0;padding:0;list-style:none}
+.ar-waytags li{font-size:10.5px;padding:2px 7px;border-radius:6px;background:var(--card);border:1px solid var(--line);color:var(--muted)}
+.ar-waybtn{
+  margin-top:auto;display:flex;align-items:center;justify-content:center;gap:6px;
+  height:40px;border-radius:11px;font-size:12.8px;font-weight:800;cursor:pointer;
+  border:1px solid rgba(43,111,214,.45);background:rgba(43,111,214,.10);color:#24549c
+}
+.ar-way.image .ar-waybtn{border-color:rgba(180,130,30,.5);background:rgba(180,130,30,.12);color:#8a6410}
+.ar-waybtn:active{filter:brightness(.96)}
+.ar-waynote{font-size:10.8px;color:var(--muted);text-align:center;line-height:1.4}
+.ar-waynote.on{color:#24549c;font-weight:700}
+
+/* 1.7.5 — 편곡 악보 접기/펼치기 */
+.ar-partchip.wide{width:100%;display:flex;align-items:center;justify-content:center;gap:6px;
+  height:34px;border-radius:11px;font-size:12.5px;font-weight:800;
+  background:var(--card-2);border:1px solid var(--line-2);color:var(--ink-2)}
+.ar-partchip.wide.on{background:var(--deep);border-color:var(--deep);color:#f6f1e6}
+.ar-foldnote{font-size:11px;color:var(--muted);margin:-2px 0 8px;line-height:1.45}

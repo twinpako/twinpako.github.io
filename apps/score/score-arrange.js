@@ -1815,15 +1815,47 @@
 
   /* ------------------------------------------------------------ 뒤에 물러서기
      1.7.3 까지는 화음·내성부·반주가 주선율과 같은 박자를 빽빽하게 두드려
-     원곡 멜로디가 반주에 파묻혔습니다. 반주 파트에 쉼과 지속음을 넣어
-     ‘멜로디가 먼저 들리는’ 자리를 만듭니다. 4마디를 한 숨으로 봅니다. */
+     원곡 멜로디가 반주에 파묻혔습니다. 1.7.4 는 반대로 너무 비켜 서서
+     중간 음역이 텅 비고 음이 빠진 듯 들렸습니다(쉼표를 절반의 마디에 넣었음).
+     1.7.5 는 ‘멜로디가 끌고 가되 반주는 끊기지 않는다’ 로 다시 잡습니다.
+       · 내성부: 마디 내내 화음을 지속하고, 가운데 박에서 한 번 다시 짚습니다.
+       · 리듬 반주: 1·가운데 박을 중심으로 가볍게, 빈 마디 없이.
+       · 주선율이 쉬는 자리(긴 음 끝~다음 음)는 반주가 아르페지오로 메웁니다. */
   function shapeBacking(score, plans) {
     var lead = plans && plans.__lead;
     if (!lead) return;
+    var leadPart = score.parts.filter(function (p) { return p.inst === lead; })[0] || null;
+
+    /* 주선율 마디별 음 위치(쉼자리 계산용) — 실제 음 길이까지 반영해
+       ‘긴 음이 끝나고 다음 음까지 비는 자리’도 잡아냅니다. */
+    var leadSpans = [];
+    if (leadPart) {
+      leadPart.measures.forEach(function (m) {
+        var raw = [], q = 0;
+        m.beats.forEach(function (b) {
+          (b.notes || []).forEach(function (n) {
+            var d = Math.max(0.0625, Math.min(n.dur || b.d, b.d));
+            raw.push({ start: q, end: q + d });
+          });
+          q += b.d;
+        });
+        raw.sort(function (a, b) { return a.start - b.start; });
+        var sp = [];
+        raw.forEach(function (s) {
+          var last = sp[sp.length - 1];
+          if (last && s.start <= last.end + 0.01) last.end = Math.max(last.end, s.end);
+          else sp.push({ start: s.start, end: s.end });
+        });
+        leadSpans.push(sp);
+      });
+    }
+
     score.parts.forEach(function (part) {
       var plan = plans[part.inst];
       if (!plan || plan.role === 'lead' || plan.role === 'bass' || part.inst === 'drums') return;
       var role = plan.role;
+      var range = (S.instOf(part.inst) || {}).range || [40, 96];
+      var fit = function (midi) { return Math.max(range[0], Math.min(range[1], Math.round(midi))); };
       part.measures.forEach(function (m, mi) {
         var ts = m.ts || [4, 4];
         var len = S.measureLen(ts);
@@ -1832,52 +1864,73 @@
         m.beats.forEach(function (b) {
           (b.notes || []).forEach(function (n) {
             notes.push({ start: q, dur: Math.max(0.0625, n.dur || b.d), midi: n.midi, vel: n.vel || 80,
-                         staff: n.staff, s: n.s, f: n.f, e: n.e || '' });
+                         staff: n.staff });
           });
           q += b.d;
         });
         if (!notes.length) return;
-        var ph = mi % 4;
+        var beat = len / Math.max(1, ts[0]);
+        var mid = len / 2;
+        var atStart = notes.filter(function (n) { return n.start < 0.26; });
+        if (!atStart.length) atStart = [notes[0]];
         var out = [];
+
         if (role === 'inner') {
-          /* 내성부: 마디 첫머리에 화음을 고이고 두 마디에 한 번 숨 */
-          if (ph === 1 || ph === 3) { out = []; }
-          else {
-            notes.filter(function (n) { return n.start < 1e-6; })
-              .forEach(function (n) {
-                out.push({ start: 0, dur: len * 0.95, midi: n.midi, vel: Math.min(n.vel, 62), staff: n.staff });
-              });
-            if (!out.length) {
-              var top = notes[notes.length - 1];
-              out.push({ start: 0, dur: len * 0.9, midi: top.midi, vel: Math.min(top.vel, 60), staff: top.staff });
-            }
-          }
+          /* 화음을 마디 내내 지속 — 중음역을 끊기지 않게 채웁니다 */
+          atStart.forEach(function (n) {
+            out.push({ start: 0, dur: len * 0.98, midi: fit(n.midi), vel: Math.min(78, (n.vel || 80) * 0.92), staff: n.staff });
+          });
+          /* 가운데 박에서 한 번 더 짚어 숨을 만들어 줍니다(살짝 낮게) */
+          var restrike = notes.filter(function (n) { return n.start > mid - 0.6 && n.start < mid + 0.6; });
+          var pick = restrike.length ? restrike : atStart;
+          pick.forEach(function (n) {
+            out.push({ start: mid, dur: len * 0.46, midi: fit(n.midi), vel: Math.min(70, (n.vel || 80) * 0.8), staff: n.staff });
+          });
         } else if (role === 'comp') {
-          /* 리듬 반주: 1·3박 중심으로 성기게, 홀수 마디는 통째로 길게 */
-          if (ph === 1) {
-            notes.filter(function (n) { return n.start < 1e-6; }).forEach(function (n) {
-              out.push({ start: 0, dur: len * 0.95, midi: n.midi, vel: Math.min(n.vel, 70), staff: n.staff });
-            });
-          } else if (ph === 3) {
-            notes.filter(function (n) { return n.start < len * 0.55; }).forEach(function (n) {
-              out.push({ start: n.start, dur: Math.min(len * 0.9, n.dur * 1.6), midi: n.midi,
-                         vel: Math.min(n.vel, 72), staff: n.staff });
-            });
-          } else {
-            notes.forEach(function (n) {
-              var bi = Math.round(n.start / 1);
-              var beatPos = n.start / (len / Math.max(1, ts[0]));
-              var near = Math.abs(beatPos - Math.round(beatPos));
-              if (near > 0.08) return;               /* 엇박은 덜어 냅니다 */
-              var k = Math.round(beatPos);
-              if (k !== 0 && k !== Math.ceil(ts[0] / 2)) return;   /* 1박·가운데 박만 */
-              out.push({ start: n.start, dur: Math.min(len * 0.55, Math.max(n.dur, len / ts[0]) * 1.1),
-                         midi: n.midi, vel: Math.min(n.vel, 74), staff: n.staff });
+          /* 1박·가운데 박 중심의 가벼운 반주, 마디를 비우지 않습니다 */
+          var onBeat = notes.filter(function (n) {
+            var bp = n.start / beat;
+            return Math.abs(bp - Math.round(bp)) < 0.09;
+          });
+          var use = onBeat.length ? onBeat : atStart;
+          use.forEach(function (n) {
+            var bp = n.start / beat, k = Math.round(bp);
+            var keep = (k === 0 || k === Math.ceil(ts[0] / 2) || (plan.rhythm === 'off' && k % 2 === 1));
+            if (!keep) return;
+            out.push({ start: n.start, dur: Math.min(len * 0.62, Math.max(n.dur, beat) * 1.15),
+                       midi: n.midi, vel: Math.min(76, (n.vel || 80) * 0.92), staff: n.staff });
+          });
+          if (!out.length) {
+            atStart.forEach(function (n) {
+              out.push({ start: 0, dur: len * 0.9, midi: n.midi, vel: 66, staff: n.staff });
             });
           }
         } else {
           out = notes;        /* 화음 선율은 그대로 (주선율을 따라갑니다) */
         }
+
+        /* 주선율이 쉬는 자리를 반주로 메웁니다 — ‘음이 빠진’ 느낌의 큰 원인 */
+        var spans = leadSpans[mi] || [];
+        var gaps = [];
+        var cursor = 0;
+        spans.forEach(function (s) {
+          if (s.start - cursor >= 0.5) gaps.push({ start: cursor, end: s.start });
+          cursor = Math.max(cursor, s.end);
+        });
+        if (len - cursor >= 0.5) gaps.push({ start: cursor, end: len });
+        if (gaps.length) {
+          var tones = atStart.map(function (n) { return fit(n.midi); });
+          gaps.forEach(function (g) {
+            var dur = Math.min(1.5, g.end - g.start);
+            tones.forEach(function (midi, ti) {
+              /* 위·아래로 조금씩 움직여 아르페지오처럼 */
+              var step = role === 'inner' ? [0, 2, -2][ti % 3] : [0, 4, 7][ti % 3];
+              out.push({ start: g.start, dur: dur * 0.95, midi: fit(midi + step),
+                         vel: role === 'inner' ? 64 : 68, staff: atStart[0] ? atStart[0].staff : null });
+            });
+          });
+        }
+
         part.measures[mi] = S.makeMeasure(ts, out);
         if (m.beats.length && m.beats[0].chord) part.measures[mi].beats[0].chord = m.beats[0].chord;
       });

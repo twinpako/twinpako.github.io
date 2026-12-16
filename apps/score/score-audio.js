@@ -213,7 +213,7 @@
   function makeMaster(c, o) {
     o = o || {};
     var human = o.humanize !== false;
-    var wetLevel = o.wet != null ? o.wet : 0.30;
+    var wetLevel = o.wet != null ? o.wet : 0.34;
 
     var input = c.createGain();
     input.gain.value = 1;
@@ -237,14 +237,18 @@
     comp.release.value = 0.28;
 
     var make = c.createGain();
-    make.gain.value = 1.22;
+    /* 1.7.5 — 반주를 올린 만큼 마스터 총량을 낮춰 피크 여유를 지킵니다(클리핑 0). */
+    make.gain.value = 0.98;
 
-    /* 마스터 EQ — 저역 웅웅거림을 걷고 프레즌스를 살려 폰 스피커에서도 또렷하게 */
-    var hp = null, pres = null, air = null;
+    /* 마스터 EQ — 저역 웅웅거림을 걷고, 중음역(몸통)을 따뜻하게 살리며
+       프레즌스로 폰 스피커에서도 또렷하게. 1.7.5 에서 420Hz 중음역을 더했습니다. */
+    var hp = null, body = null, pres = null, air = null;
     if (c.createBiquadFilter) {
       hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 38; hp.Q.value = 0.5;
+      body = c.createBiquadFilter(); body.type = 'peaking';
+      body.frequency.value = 420; body.Q.value = 0.9; body.gain.value = 1.8;
       pres = c.createBiquadFilter(); pres.type = 'peaking';
-      pres.frequency.value = 3200; pres.Q.value = 0.7; pres.gain.value = 2.4;
+      pres.frequency.value = 3200; pres.Q.value = 0.7; pres.gain.value = 2.1;
       air = c.createBiquadFilter(); air.type = 'highshelf';
       air.frequency.value = 8200; air.gain.value = 2.0;
     }
@@ -260,7 +264,7 @@
     wet.connect(comp);
     comp.connect(make);
     if (hp && pres && air) {
-      make.connect(hp); hp.connect(pres); pres.connect(air); air.connect(lim);
+      make.connect(hp); hp.connect(body); body.connect(pres); pres.connect(air); air.connect(lim);
     } else {
       make.connect(lim);
     }
@@ -1719,14 +1723,9 @@
         var node = nodes[e.part];
         if (!node) {
           node = nodes[e.part] = oc.createGain();
-          node.gain.value = (opts.roleMix ? roleVol({ inst: e.inst, role: e.role }) : defVol(e.inst));
-          if (oc.createStereoPanner) {
-            var pn = oc.createStereoPanner();
-            pn.pan.value = defPan(e.inst, e.part);
-            node.connect(pn); pn.connect(mix.input);
-          } else {
-            node.connect(mix.input);
-          }
+          var pvol = (opts.roleMix ? roleVol({ inst: e.inst, role: e.role }) : defVol(e.inst));
+          node.gain.value = pvol;
+          routePart(oc, node, mix.input, e.inst, e.part, e.role);
         }
         voice(oc, node, e.effInst || e.inst, e.effMidi != null ? e.effMidi : e.midi,
           e.when, e.dur * spq, e.vel, {
@@ -1766,37 +1765,76 @@
   /* 편곡 합주의 계층 믹스 — 주선율이 확실히 앞에 서고, 화성·반주는 뒤로
      물러서서 ‘아, 이 곡이구나’ 하고 멜로디가 먼저 들리게 합니다.
      1.7.4 이전에는 모든 파트가 0.8 안팎이라 멜로디가 반주에 파묻혔습니다. */
-  var MIX_ROLE = { melody: 1.28, lead: 1.28, harmony: 0.6, inner: 0.4, comp: 0.34, bass: 0.72 };
+  /* 1.7.5 — 1.7.4 는 내성부 0.40·반주 0.34 로 너무 눌러 중간 음역이 텅 비었습니다.
+     주선율은 그대로 가장 앞에 두되(+4~6dB), 화음·내성부·반주를 올려 중음역을
+     촘촘히 채웁니다. 값은 역할별 게인(선형)입니다. */
+  var MIX_ROLE = { melody: 1.70, lead: 1.70, harmony: 0.98, inner: 0.96, comp: 0.84, bass: 1.14 };
   function roleVol(p) {
-    if (p.inst === 'drums') return 0.62;
+    if (p.inst === 'drums') return 0.50;
     var base = MIX_ROLE[p.role];
     if (base == null) return defVol(p.inst);
     var ch = 1;
-    if (p.inst === 'pad') ch = 0.9;
+    if (p.inst === 'pad') ch = 0.92;
     else if (p.inst === 'trumpet') ch = 0.95;
-    else if (p.inst === 'guitar') ch = 1.05;
+    else if (p.inst === 'guitar') ch = 0.92;
     return base * ch;
   }
 
   /* 파트를 좌우에 조금씩 흩어 놓아 합주가 한 덩어리로 뭉치지 않게 */
   function defPan(inst, i) {
     var base = 0;
-    if (inst === 'guitar') base = -0.28;
-    else if (inst === 'eguitar') base = 0.26;
-    else if (inst === 'harp') base = -0.16;
-    else if (inst === 'pad') base = 0.3;
+    if (inst === 'guitar') base = -0.34;
+    else if (inst === 'eguitar') base = 0.32;
+    else if (inst === 'harp') base = -0.18;
+    else if (inst === 'pad') base = 0.38;
     else if (inst === 'violin') base = 0.22;
-    else if (inst === 'viola') base = -0.2;
-    else if (inst === 'cello') base = -0.3;
-    else if (inst === 'flute') base = 0.24;
-    else if (inst === 'oboe') base = -0.12;
-    else if (inst === 'clarinet') base = -0.22;
-    else if (inst === 'sax') base = 0.18;
-    else if (inst === 'trumpet') base = 0.2;
-    else if (inst === 'horn') base = -0.26;
-    else if (inst === 'trombone') base = -0.18;
+    else if (inst === 'viola') base = -0.26;
+    else if (inst === 'cello') base = -0.38;
+    else if (inst === 'flute') base = 0.28;
+    else if (inst === 'oboe') base = -0.14;
+    else if (inst === 'clarinet') base = -0.28;
+    else if (inst === 'sax') base = 0.2;
+    else if (inst === 'trumpet') base = 0.24;
+    else if (inst === 'horn') base = -0.32;
+    else if (inst === 'trombone') base = -0.2;
     var spread = ((i || 0) % 3 - 1) * 0.07;
-    return clamp(base + spread, -0.6, 0.6);
+    return clamp(base + spread, -0.78, 0.78);
+  }
+
+  /* 파트를 출력에 잇는 공통 배선 (재생·오프라인 렌더가 같은 소리를 내도록)
+     1.7.5 — 반주 계열(화음·내성부·리듬 반주·패드)은 반대편으로 6~11ms 늦춰
+     조금 더해 줍니다(Haas). 중음역이 좌우로 퍼지고 얇은 소리가 몸통을 얻습니다. */
+  function routePart(c, node, dest, inst, i, role) {
+    if (!c.createStereoPanner) { node.connect(dest); return null; }
+    var pan = defPan(inst, i);
+    var pn = c.createStereoPanner();
+    pn.pan.value = pan;
+    var wide = role === 'harmony' || role === 'inner' || role === 'comp' || role === 'accompaniment' || inst === 'pad';
+    /* 반주 계열은 중음역(450~600Hz)을 살짝 올려 몸통을 만들고, 6kHz 를 살짝 덜어
+       주선율의 프레즌스가 가리지 않게 합니다. */
+    var src = node;
+    if (wide && c.createBiquadFilter) {
+      try {
+        var body = c.createBiquadFilter();
+        body.type = 'peaking'; body.frequency.value = 520; body.Q.value = 0.8; body.gain.value = 2.6;
+        var soft = c.createBiquadFilter();
+        soft.type = 'highshelf'; soft.frequency.value = 6000; soft.gain.value = -1.6;
+        node.connect(body); body.connect(soft); src = soft;
+      } catch (e) { src = node; }
+    }
+    src.connect(pn); pn.connect(dest);
+    if (wide && c.createDelay) {
+      try {
+        var d = c.createDelay(0.05);
+        d.delayTime.value = 0.006 + 0.0025 * (((i || 0) % 3));
+        var g2 = c.createGain(); g2.gain.value = 0.40;
+        var pn2 = c.createStereoPanner();
+        pn2.pan.value = clamp(-pan * 1.15 + (pan >= 0 ? -0.12 : 0.12), -0.9, 0.9);
+        src.connect(d); d.connect(g2); g2.connect(pn2); pn2.connect(dest);
+        return { pan: pn, wide: pn2, delay: d, gain: g2 };
+      } catch (e) {}
+    }
+    return { pan: pn };
   }
 
   /* ================================================================= 재생기 */
@@ -1938,15 +1976,8 @@
       if (!p) return null;
       if (!p.gain || p.gain.context !== c) {
         p.gain = c.createGain();
-        if (c.createStereoPanner) {
-          p.pan = c.createStereoPanner();
-          p.pan.pan.value = defPan(p.inst, i);
-          p.gain.connect(p.pan);
-          p.pan.connect(E.master);
-        } else {
-          p.pan = null;
-          p.gain.connect(E.master);
-        }
+        p.route = routePart(c, p.gain, E.master, p.inst, i, p.role);
+        p.pan = p.route ? p.route.pan : null;
       }
       /* 음마다 게인을 다시 걸면 파트가 많을 때 예약이 밀립니다.
          들리는 상태·음량이 바뀐 파트만 갱신합니다. */
