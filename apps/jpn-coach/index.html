@@ -234,7 +234,7 @@ var PGX=(function(){
 /* ===== i18n (ko/en separated) ===== */
 const I18N={
 ko:{title:"일본어 발음 코치",sub:"50음도부터 한자 음·훈, 단어·문장까지 듣고 따라 말하기",
-tabPron:"발음",tabKanji:"한자",tabVocab:"단어장",tabSent:"문장",tabRecords:"내 기록",
+tabPron:"발음",tabKanji:"한자",tabVocab:"단어장",tabSent:"문장",tabLife:"생활회화",tabRecords:"내 기록",
 unofficial:"비공식 학습 앱입니다. JLPT 공식 앱이 아니며, 수준 표기는 학습 편의를 위한 대략적인 구분입니다.",
 listen:"🔊 듣기",slow:"🐢 느리게",follow:"🎤 따라 말하기",listenRepeat:"🔊▶🎤 듣고 바로 따라하기",stop:"⏹ 멈추기",
 listening:"듣는 중… 말해 보세요",modelPlaying:"🔊 모범 발음 듣는 중… 끝나면 바로 따라 말하세요",sayNow:"🎤 지금 따라 말하세요",
@@ -253,7 +253,7 @@ onRead:"음독 (音読み)",kunRead:"훈독 (訓読み)",radical:"부수",stroke
 onExample:"음독으로 읽는 예",kunExample:"훈독으로 읽는 예",searchKanji:"한자·뜻·읽기로 검색",
 mouthScore:"입모양 점수 (카메라)",soundScore:"소리 점수 (음성인식)",total:"합산"},
 en:{title:"Japanese Pronunciation Coach",sub:"From kana to kanji on/kun readings, words and sentences",
-tabPron:"Sounds",tabKanji:"Kanji",tabVocab:"Words",tabSent:"Sentences",tabRecords:"Records",
+tabPron:"Sounds",tabKanji:"Kanji",tabVocab:"Words",tabSent:"Sentences",tabLife:"Conversation",tabRecords:"Records",
 unofficial:"Unofficial study app. Not an official JLPT app; levels are rough study guides.",
 listen:"🔊 Listen",slow:"🐢 Slow",follow:"🎤 Repeat & score",listenRepeat:"🔊▶🎤 Listen & repeat",stop:"⏹ Stop",
 listening:"Listening… please speak",modelPlaying:"🔊 Playing the model… repeat right after it ends",sayNow:"🎤 Say it now",
@@ -3153,7 +3153,7 @@ let trendDays=14;
 function renderChrome(){
   $("#appTitle").textContent=t("title");$("#appSub").textContent=t("sub");
   document.querySelectorAll("#langSeg button").forEach(b=>b.classList.toggle("on",b.dataset.lang===lang));
-  const tabs=[["pron","あ",t("tabPron")],["kanji","漢",t("tabKanji")],["vocab","語",t("tabVocab")],["sent","文",t("tabSent")],["records","📈",t("tabRecords")]];
+  const tabs=[["pron","あ",t("tabPron")],["kanji","漢",t("tabKanji")],["vocab","語",t("tabVocab")],["sent","文",t("tabSent")],["life","💬",t("tabLife")],["records","📈",t("tabRecords")]];
   $("#tabs").innerHTML=tabs.map(x=>'<button data-tab="'+x[0]+'" class="'+(currentTab===x[0]?"on":"")+'"><span class="ic">'+x[1]+"</span>"+esc(x[2])+"</button>").join("");
   document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{
     if(currentTab===b.dataset.tab)return;
@@ -3166,6 +3166,7 @@ function render(){
   else if(currentTab==="kanji")renderKanji();
   else if(currentTab==="vocab")renderVocab();
   else if(currentTab==="sent")renderSent();
+  else if(currentTab==="life")renderLife();
   else renderRecords();
 }
 function kanaCell(cell){
@@ -3431,7 +3432,7 @@ function bindVocabPage(host,list){
   const st=PGX.state("jpc-vocab");
   const i=Math.min(st.i,list.length-1), v=list[i];
   vocabIndex=i;
-  if(activeFollow){activeFollow.stop();activeFollow=null;}
+  stopActiveFollow();
   const ex=host.querySelector("#exListen"); if(ex) ex.onclick=()=>speak(v.example,0.9);
   const ct=host.querySelector("#contToggle");
   if(ct) ct.onclick=()=>{vocabContinuous=!vocabContinuous;localStorage.setItem("jpc_continuous",vocabContinuous?"1":"0");render();};
@@ -3471,7 +3472,7 @@ function bindSentPage(host){
   const st=PGX.state("jpc-sent");
   const i=Math.min(st.i,SENTENCES.length-1), s=SENTENCES[i];
   sentIndex=i;
-  if(activeFollow){activeFollow.stop();activeFollow=null;}
+  stopActiveFollow();
   const ct=host.querySelector("#contToggle");
   if(ct) ct.onclick=()=>{sentContinuous=!sentContinuous;localStorage.setItem("jpc_continuous",sentContinuous?"1":"0");render();};
   const box=host.querySelector("#practiceFollow"); if(!box) return;
@@ -3577,6 +3578,57 @@ function renderRecords(){
 document.querySelectorAll("#langSeg button").forEach(b=>b.onclick=()=>{
   lang=b.dataset.lang;localStorage.setItem("jpc_lang",lang);stopActiveFollow();stopMouth();render();
 });
+
+/* ===== 💬 생활회화 — 초·중·고급 (인사·길·식당·쇼핑·교통 / 예약·병원·직장·감정·문제 / 회의·토론·문화·관용·뉴스) ===== */
+const LIFE_SIT={"greet": "인사·소개", "dir": "길 묻기", "rest": "식당", "shop": "쇼핑", "trans": "교통", "book": "예약", "hosp": "병원", "work": "직장·학교", "feel": "감정 표현", "prob": "문제 해결", "biz": "비즈니스·회의", "debate": "토론", "culture": "문화", "idiom": "관용 표현", "news": "뉴스·의견"};
+const LIFE=[["はじめまして。キムと申します。", "はじめまして。きむと もうします。", "처음 뵙겠습니다. 김이라고 합니다.", 1, "greet", "申します는 もうします. 자기소개 첫마디는 はじめまして."], ["お元気ですか。", "おげんきですか。", "잘 지내세요?", 1, "greet", "げ는 코로 울리는 비음. 끝을 올려 물음으로."], ["こちらは私の友達のジナです。", "こちらは わたしの ともだちの じなです。", "이쪽은 제 친구 지나입니다.", 1, "greet", "사람 소개는 こちらは ~です. です를 내려 마무리."], ["お会いできてうれしいです。", "おあいできて うれしいです。", "만나서 기쁩니다.", 1, "greet", "おあいできて를 한 호흡에. うれしい는 '우레시이'."], ["すみません、駅はどちらですか。", "すみません、えきは どちらですか。", "실례합니다, 역은 어느 쪽입니까?", 1, "dir", "どちら는 どこ보다 공손한 '어디'."], ["ここから遠いですか。", "ここから とおいですか。", "여기서 먼가요?", 1, "dir", "とおい의 お를 길게 '토오이'."], ["次の角を左に曲がってください。", "つぎの かどを ひだりに まがってください。", "다음 모퉁이에서 왼쪽으로 도세요.", 1, "dir", "まがって의 が는 코로 울리는 비음(ŋ)으로."], ["地図で見せてもらえますか。", "ちずで みせて もらえますか。", "지도로 보여 주시겠어요?", 1, "dir", "ちず는 '치즈'. ち는 '티'와 '치' 사이 소리."], ["メニューをいただけますか。", "めにゅーを いただけますか。", "메뉴판을 주시겠어요?", 1, "rest", "いただけますか는 ください보다 한 단계 공손한 부탁."], ["焼き鳥を一つお願いします。", "やきとりを ひとつ おねがいします。", "닭꼬치 하나 주세요.", 1, "rest", "お願いします를 붙이면 정중한 주문이 됩니다."], ["お水をもう一杯ください。", "おみずを もう いっぱい ください。", "물 한 잔 더 주세요.", 1, "rest", "いっぱ이의 っ는 잠깐 멈추는 소리 '입빠이'."], ["お会計をお願いします。", "おかいけいを おねがいします。", "계산해 주세요.", 1, "rest", "식당 계산은 お会計(おかいけい)."], ["これはいくらですか。", "これは いくらですか。", "이거 얼마예요?", 1, "shop", "いくら는 '이쿠라', 끝을 살짝 올려요."], ["もう少し大きいサイズはありますか。", "もう すこし おおきい さいずは ありますか。", "조금 더 큰 사이즈 있나요?", 1, "shop", "おおきい는 お를 길게 '오오키이'."], ["ちょっと見ているだけです。", "ちょっと みている だけです。", "그냥 구경하는 중이에요.", 1, "shop", "ちょっとの っ를 살려 '촛토'. 가게에서 부드럽게 거절하는 말."], ["東京までの切符はいくらですか。", "とうきょうまでの きっぷは いくらですか。", "도쿄까지 표는 얼마예요?", 1, "trans", "きっぷ의 っ를 살려 '킵푸'."], ["次の電車は何時に出ますか。", "つぎの でんしゃは なんじに でますか。", "다음 전차는 몇 시에 출발합니까?", 1, "trans", "でんしゃ는 '덴샤', しゃ를 '샤'로."], ["この席は空いていますか。", "この せきは あいて いますか。", "이 자리 비어 있나요?", 1, "trans", "あいて いますか로 두 박자에 나눠 말해요."], ["七時に四人で予約したいのですが。", "しちじに よにんで よやくしたいのですが。", "7시에 네 명으로 예약하고 싶은데요.", 2, "book", "~のですが로 부드럽게 꺼내면 정중한 부탁이 됩니다."], ["今週末に空いている部屋はありますか。", "こんしゅうまつに あいている へやは ありますか。", "이번 주말에 빈 방이 있나요?", 2, "book", "空いている는 '아이테이루', あ를 길게."], ["予約を金曜日に変更できますか。", "よやくを きんようびに へんこうできますか。", "예약을 금요일로 변경할 수 있나요?", 2, "book", "へんこう(変更)의 う를 길게 '헨코오'."], ["申し訳ありませんが、予約をキャンセルしたいです。", "もうしわけ ありませんが、よやくを きゃんせる したいです。", "죄송하지만 예약을 취소하고 싶습니다.", 2, "book", "キャンセル은 '캰세루', ゃ를 살리세요."], ["喉が痛くて熱があります。", "のどが いたくて ねつが あります。", "목이 아프고 열이 있습니다.", 2, "hosp", "いたくて의 く를 살짝 살려 '이타쿠테'."], ["ペニシリンアレルギーがあります。", "ぺにしりん あれるぎーが あります。", "페니실린 알레르기가 있습니다.", 2, "hosp", "アレルギー의 ー를 길게 '아레루기이'."], ["この薬は一日何回飲みますか。", "この くすりは いちにち なんかい のみますか。", "이 약은 하루에 몇 번 먹나요?", 2, "hosp", "一日은 여기서 '이치니치', くすり는 '쿠스리'."], ["明日の朝までに報告書をお送りします。", "あしたの あさまでに ほうこくしょを おおくりします。", "내일 아침까지 보고서를 보내겠습니다.", 2, "work", "까지의 기한은 までに, 계속은 まで. 구분해서 쓰세요."], ["会議を午後に移してもいいですか。", "かいぎを ごごに うつしても いいですか。", "회의를 오후로 옮겨도 될까요?", 2, "work", "うつして는 '우츠시테', つ를 또렷하게."], ["遅れてすみません。道が混んでいました。", "おくれて すみません。みちが こんで いました。", "늦어서 죄송합니다. 길이 막혔습니다.", 2, "work", "混んでいました는 '콘데이마시타'로 이어요."], ["少しお時間よろしいですか。", "すこし おじかん よろしいですか。", "잠깐 시간 괜찮으세요?", 2, "work", "よろしいですか는 いいですか의 공손한 형태."], ["結果が少し心配です。", "けっかが すこし しんぱいです。", "결과가 조금 걱정됩니다.", 2, "feel", "しんぱい의 ん은 ぱ 앞에서 'ㅁ'처럼 들려요."], ["それはいいですね。とても楽しみにしています。", "それは いいですね。とても たのしみに しています。", "좋네요. 아주 기대하고 있습니다.", 2, "feel", "楽しみにしています를 통째로 익혀 두면 좋아요."], ["すみません、そういう意味ではありませんでした。", "すみません、そういう いみでは ありませんでした。", "죄송합니다, 그런 뜻이 아니었습니다.", 2, "feel", "ではありませんでした는 です의 정중한 부정 과거."], ["このお会計、間違いがあると思います。", "この おかいけい、まちがいが あると おもいます。", "이 계산에 착오가 있다고 생각합니다.", 2, "prob", "間違い는 '실수·착오'."], ["この問題を直すのを手伝っていただけますか。", "この もんだいを なおすのを てつだって いただけますか。", "이 문제를 고치는 것을 도와주실 수 있나요?", 2, "prob", "いただけますか는 가장 공손한 부탁 형태."], ["スマホがWi-Fiにつながりません。", "すまほが わいふぁい に つながりません。", "스마트폰이 와이파이에 연결되지 않습니다.", 2, "prob", "つながりません의 が는 비음으로."], ["返金していただけますか。", "へんきんして いただけますか。", "환불해 주실 수 있나요?", 2, "prob", "返金는 '헨킨'."], ["本日はお集まりいただきありがとうございます。それでは始めます。", "ほんじつは おあつまり いただき ありがとうございます。それでは はじめます。", "오늘 모여 주셔서 감사합니다. 그럼 시작하겠습니다.", 3, "biz", "お集まりいただき는 회의 첫인사 정형구."], ["三ページ目の数字について説明していただけますか。", "さんぺーじめの すうじについて せつめいして いただけますか。", "3쪽 숫자에 대해 설명해 주시겠습니까?", 3, "biz", "について는 '~에 관해'. すうじ는 '스우지'."], ["決める前に少し休憩を取りませんか。", "きめる まえに すこし きゅうけいを とりませんか。", "정하기 전에 잠깐 쉬지 않을까요?", 3, "biz", "ませんか는 상대에게 부담 없이 제안하는 형태."], ["詳しい内容は後ほどメールでお送りします。", "くわしい ないようは のちほど めーるで おおくりします。", "자세한 내용은 나중에 메일로 보내겠습니다.", 3, "biz", "のちほど는 あとで의 격식 표현."], ["おっしゃることは分かりますが、私は逆だと思います。", "おっしゃる ことは わかりますが、わたしは ぎゃくだと おもいます。", "말씀은 알겠지만, 저는 반대라고 생각합니다.", 3, "debate", "おっしゃる는 言う의 존경어."], ["一方で時間が節約できますが、他方で費用がかかります。", "いっぽうで じかんが せつやくできますが、たほうで ひようが かかります。", "한편으로 시간은 절약되지만, 다른 한편으로 비용이 듭니다.", 3, "debate", "一方~/他方~은 토론에서 대조를 나타내는 표현."], ["それはもっともなご意見ですね。少し考えさせてください。", "それは もっともな ごいけんですね。すこし かんがえさせて ください。", "타당한 의견이네요. 조금 생각하게 해 주세요.", 3, "debate", "もっともな는 '타당한'. ご意見처럼 ご를 붙이면 공손."], ["正直に申しますと、まだ納得していません。", "しょうじきに もうしますと、まだ なっとくして いません。", "솔직히 말씀드리면, 아직 납득하지 못했습니다.", 3, "debate", "申しますと는 겸양 표현. なっとく의 っ를 살리세요."], ["韓国では物を渡すとき両手を使うのが礼儀です。", "かんこくでは ものを わたすとき りょうてを つかうのが れいぎです。", "한국에서는 물건을 줄 때 두 손을 쓰는 것이 예의입니다.", 3, "culture", "両手는 '료오테', りょ를 한 음절처럼."], ["どの文化にも敬意を表す独自の方法があります。", "どの ぶんかに も けいいを あらわす どくじの ほうほうが あります。", "어느 문화든 존경을 표현하는 고유한 방법이 있습니다.", 3, "culture", "敬意는 '케이이', 独自는 '도쿠지'."], ["現地の習慣に慣れるまで時間がかかりました。", "げんちの しゅうかんに なれるまで じかんが かかりました。", "현지 관습에 익숙해지기까지 시간이 걸렸습니다.", 3, "culture", "慣れる는 '나레루'. かかりました의 か를 또렷하게."], ["発表、頑張ってくださいね。", "はっぴょう、がんばって くださいね。", "발표 잘하세요.", 3, "idiom", "がんばって의 っ를 살려 '간밧테'."], ["心配しないで。朝飯前ですよ。", "しんぱい しないで。あさめしまえですよ。", "걱정 마세요. 식은 죽 먹기예요.", 3, "idiom", "朝飯前은 '아침밥 먹기 전', 아주 쉬운 일이라는 뜻."], ["今日はこのくらいにして、また明日やりましょう。", "きょうは このくらいにして、また あした やりましょう。", "오늘은 이쯤에서 마치고 내일 다시 합시다.", 3, "idiom", "このくらいにして는 '이쯤에서' 마무리하는 표현."], ["猫の手も借りたいほど忙しいです。", "ねこの ても かりたいほど いそがしいです。", "고양이 손이라도 빌리고 싶을 만큼 바쁩니다.", 3, "idiom", "猫の手も借りたい는 '몹시 바쁘다'는 관용구."], ["報告によると、先月また物価が上がったそうです。", "ほうこくに よると、せんげつ また ぶっかが あがったそうです。", "보고에 따르면 지난달 다시 물가가 올랐다고 합니다.", 3, "news", "~によると ~そうです는 뉴스 인용 형태."], ["私の意見では、その計画にはもっと時間が必要です。", "わたしの いけんでは、その けいかくには もっと じかんが ひつようです。", "제 의견으로는 그 계획에 시간이 더 필요합니다.", 3, "news", "には를 넣으면 '그 계획에는'으로 주제가 분명해져요."], ["政府は昨日新しい対策を発表しました。", "せいふは きのう あたらしい たいさくを はっぴょうしました。", "정부는 어제 새로운 대책을 발표했습니다.", 3, "news", "対策는 '타이사쿠'. はっぴょう의 っ를 살리세요."]];
+let lifeLevel=localStorage.getItem("life_level")||"all";
+function lifeL(ko,en){ return (lang==="ko")?ko:en; }
+function lifeLevelName(l){ return l===1?lifeL("초급","Beginner"):l===2?lifeL("중급","Intermediate"):lifeL("고급","Advanced"); }
+function lifeList(){ return LIFE.filter(x=>lifeLevel==="all"||String(x[3])===lifeLevel); }
+function lifeCardHTML(list,i){
+  const it=list[i],best=bestScore("life",it[0]);
+  return '<div class="card" id="lifeCard">'
+   +'<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap">'
+   +'<span class="badge">'+lifeLevelName(it[3])+' · '+esc(LIFE_SIT[it[4]]||"")+'</span>'
+   +(best!=null?'<span class="badge best">'+t("best")+' '+best+'</span>':'')+'</div>'
+   +'<div class="target" style="margin-top:10px;font-size:20px">'+esc(it[0])+'</div>'
+   +'<div class="muted" style="font-size:15px;margin-top:6px">'+esc(it[1])+'</div>'
+   +'<div style="font-size:15px;color:#333d4b;margin-top:5px">'+esc(it[2])+'</div>'
+   +'<div style="background:#f2f4f6;border-radius:14px;padding:11px 12px;margin-top:12px;font-size:13px;line-height:1.5">💡 '+esc(it[5])+'</div>'
+   +'<div id="followBox" style="margin-top:10px"></div></div>';
+}
+function bindLifePage(host,list){
+  const st=PGX.state("jpc-life");
+  const i=Math.min(st.i,list.length-1),it=list[i]; if(!it) return;
+  const box=host.querySelector("#followBox"); if(!box) return;
+  box.innerHTML=followHTML();
+  bindFollow(box,{speakText:it[0],forms:[it[0],it[1]],bias:it[0],kind:"life",id:it[0],label:it[0]});
+}
+function renderLife(){
+  stopActiveFollow();stopMouth();
+  const list=lifeList();
+  const cnt=l=>l==="all"?LIFE.length:LIFE.filter(x=>String(x[3])===l).length;
+  const chips=[["all",lifeL("전체","All")],["1",lifeL("초급","Beginner")],["2",lifeL("중급","Intermediate")],["3",lifeL("고급","Advanced")]];
+  $("#view").innerHTML='<div class="card"><h2>💬 '+t("tabLife")+'</h2>'
+   +'<div class="muted">'+lifeL("인사부터 회의·토론까지, 상황별 생활회화 "+LIFE.length+"문장을 듣고 따라 말하며 익혀요.","From greetings to meetings: "+LIFE.length+" everyday lines to listen, repeat and score.")+'</div>'
+   +'<div class="chips">'+chips.map(c=>'<button class="chip '+(lifeLevel===c[0]?"on":"")+'" data-life="'+c[0]+'">'+c[1]+" "+cnt(c[0])+'</button>').join("")+'</div></div>'
+   +'<div id="pgx-life"></div>';
+  PGX.mount("#pgx-life","jpc-life",{
+    count:list.length, unit:lifeL("문장",""),
+    indexTitle:"💬 "+t("tabLife")+lifeL(" 목차"," contents"),
+    group:i=>lifeLevelName(list[i][3])+" · "+(LIFE_SIT[list[i][4]]||""),
+    title:i=>esc(list[i][0]),
+    sub:i=>esc(list[i][2]),
+    item:i=>lifeCardHTML(list,i),
+    after:host=>bindLifePage(host,list)
+  });
+  document.querySelectorAll("[data-life]").forEach(b=>b.onclick=()=>{
+    lifeLevel=b.dataset.life;localStorage.setItem("life_level",lifeLevel);
+    PGX.state("jpc-life").i=0;PGX.state("jpc-life").opened=null;PGX.mode("jpc-life","index");renderLife();
+  });
+}
+
 render();
 </script>
 </body>

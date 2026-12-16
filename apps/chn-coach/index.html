@@ -190,8 +190,8 @@ var PGX=(function(){
 <script>
 "use strict";
 const I18N={
-ko:{title:"중국어 발음 코치",sub:"성모·운모·성조부터 HSK 수준별 단어와 문장까지",unofficial:"비공식 학습 앱",tabPron:"발음",tabWords:"한자·단어장",tabSent:"문장 연습",tabRecords:"내 기록",initials:"성모 (자음)",finals:"운모 (모음)",tones:"성조 연습",toneDesc:"같은 ma라도 성조가 다르면 뜻이 달라져요. 곡선을 보고 듣고 바로 따라해 보세요.",difficult:"한국인이 어려워하는 발음",listen:"🔊 듣기",slow:"🐢 느리게",follow:"🎤 따라 말하기",listenRepeat:"🔊▶🎤 듣고 바로 따라하기",stop:"⏹ 멈추기",recordOnly:"🎙 녹음만 하기",modelPlaying:"🔊 모범 발음 듣는 중… 끝나면 바로 따라 말하세요",sayNow:"🎤 지금 따라 말하세요",listening:"듣는 중… 말해 보세요",retrySay:"한 번 더 말해 주세요",stopped:"멈췄어요.",recognized:"인식 결과",score:"점수",best:"최고",notTried:"아직 안 함",meaning:"뜻",example:"예문",continuous:"연속 모드",continuousDesc:"평가 뒤 다음 항목을 자동으로 듣고 따라해요",search:"한자·병음·뜻 검색",level:"수준",next:"다음 →",prev:"← 이전",goal:"오늘의 목표",streak:"연속 달성",days:"일",goalDone:"오늘 목표 달성!",dailyGoal:"하루 목표",save:"저장",records:"내 기록",practiceCount:"연습 횟수",avgScore:"평균 점수",trend:"변화 추이",weak:"약한 성조·발음",progress:"수준별 진행률",reset:"기록 초기화",resetConfirm:"기록을 모두 지울까요?",noRecords:"아직 기록이 없어요. 따라 말하기 평가를 해 보세요.",evalNote:"점수는 기기 음성인식(보통 Google 서비스, 인터넷 필요할 수 있음)이 알아들은 한자와 목표를 비교한 추정치예요. 성조만 틀린 경우도 인식 결과가 달라질 수 있지만 실제 정확도와 다를 수 있어요.",sttNone:"이 환경에서는 음성인식을 쓸 수 없어요. 녹음해서 모범 발음과 번갈아 들으며 스스로 점검해 보세요.",errPerm:"마이크 권한이 필요해요. 권한을 허용한 뒤 다시 눌러 주세요.",errStt:"음성인식에 실패했어요. 인터넷 연결과 마이크를 확인해 주세요.",selfCheck:"자가 점검: 내 녹음과 모범 발음을 번갈아 듣고 입모양 그림과 비교해 보세요.",playMine:"▶ 내 녹음 듣기",alternate:"🔁 번갈아 듣기",noResult:"인식된 말이 없어요. 조금 더 크게, 가까이서 말해 보세요.",unofficialNote:"이 앱은 비공식 학습 앱입니다. HSK 주관 기관과 무관하며, 단어와 예문은 학습용으로 직접 구성했어요.",all:"전체",items:"개",recent:"최근",periodTotal:"기간 합계",avg:"평균"},
-en:{title:"Chinese Pronunciation Coach",sub:"Initials, finals, tones, HSK-level words and sentences",unofficial:"Unofficial study app",tabPron:"Pronunciation",tabWords:"Words",tabSent:"Sentences",tabRecords:"Records",initials:"Initials",finals:"Finals",tones:"Tone practice",toneDesc:"The same ma changes meaning with tone. Follow the curve, listen, and repeat.",difficult:"Hard sounds for Korean speakers",listen:"🔊 Listen",slow:"🐢 Slow",follow:"🎤 Repeat & score",listenRepeat:"🔊▶🎤 Listen & repeat",stop:"⏹ Stop",recordOnly:"🎙 Record only",modelPlaying:"🔊 Playing model… repeat right after it ends",sayNow:"🎤 Say it now",listening:"Listening… please speak",retrySay:"Please say it once more",stopped:"Stopped.",recognized:"Recognized",score:"Score",best:"Best",notTried:"Not tried",meaning:"Meaning",example:"Example",continuous:"Continuous mode",continuousDesc:"After scoring, automatically continue to the next item",search:"Search hanzi, pinyin, meaning",level:"Level",next:"Next →",prev:"← Prev",goal:"Today's goal",streak:"Streak",days:"days",goalDone:"Goal achieved!",dailyGoal:"Daily goal",save:"Save",records:"My records",practiceCount:"Attempts",avgScore:"Average score",trend:"Progress trend",weak:"Weak tones & sounds",progress:"Progress by level",reset:"Reset records",resetConfirm:"Delete all records?",noRecords:"No records yet. Try repeat-and-score practice.",evalNote:"Scores compare device speech recognition (usually Google service; may need internet) with the target hanzi. They are estimates, not exact pronunciation grades.",sttNone:"Speech recognition is unavailable here. Record yourself and alternate with the model.",errPerm:"Microphone permission is needed. Allow it and try again.",errStt:"Speech recognition failed. Check internet and microphone.",selfCheck:"Self-check: alternate your recording with the model and compare with the mouth diagram.",playMine:"▶ Play my recording",alternate:"🔁 Alternate",noResult:"Nothing was recognized. Try speaking louder and closer.",unofficialNote:"This is an unofficial study app, not affiliated with HSK organizers. Words and examples were composed for study.",all:"All",items:"items",recent:"Last",periodTotal:"Period total",avg:"Average"}
+ko:{title:"중국어 발음 코치",sub:"성모·운모·성조부터 HSK 수준별 단어와 문장까지",unofficial:"비공식 학습 앱",tabPron:"발음",tabWords:"한자·단어장",tabSent:"문장 연습",tabLife:"생활회화",tabRecords:"내 기록",initials:"성모 (자음)",finals:"운모 (모음)",tones:"성조 연습",toneDesc:"같은 ma라도 성조가 다르면 뜻이 달라져요. 곡선을 보고 듣고 바로 따라해 보세요.",difficult:"한국인이 어려워하는 발음",listen:"🔊 듣기",slow:"🐢 느리게",follow:"🎤 따라 말하기",listenRepeat:"🔊▶🎤 듣고 바로 따라하기",stop:"⏹ 멈추기",recordOnly:"🎙 녹음만 하기",modelPlaying:"🔊 모범 발음 듣는 중… 끝나면 바로 따라 말하세요",sayNow:"🎤 지금 따라 말하세요",listening:"듣는 중… 말해 보세요",retrySay:"한 번 더 말해 주세요",stopped:"멈췄어요.",recognized:"인식 결과",score:"점수",best:"최고",notTried:"아직 안 함",meaning:"뜻",example:"예문",continuous:"연속 모드",continuousDesc:"평가 뒤 다음 항목을 자동으로 듣고 따라해요",search:"한자·병음·뜻 검색",level:"수준",next:"다음 →",prev:"← 이전",goal:"오늘의 목표",streak:"연속 달성",days:"일",goalDone:"오늘 목표 달성!",dailyGoal:"하루 목표",save:"저장",records:"내 기록",practiceCount:"연습 횟수",avgScore:"평균 점수",trend:"변화 추이",weak:"약한 성조·발음",progress:"수준별 진행률",reset:"기록 초기화",resetConfirm:"기록을 모두 지울까요?",noRecords:"아직 기록이 없어요. 따라 말하기 평가를 해 보세요.",evalNote:"점수는 기기 음성인식(보통 Google 서비스, 인터넷 필요할 수 있음)이 알아들은 한자와 목표를 비교한 추정치예요. 성조만 틀린 경우도 인식 결과가 달라질 수 있지만 실제 정확도와 다를 수 있어요.",sttNone:"이 환경에서는 음성인식을 쓸 수 없어요. 녹음해서 모범 발음과 번갈아 들으며 스스로 점검해 보세요.",errPerm:"마이크 권한이 필요해요. 권한을 허용한 뒤 다시 눌러 주세요.",errStt:"음성인식에 실패했어요. 인터넷 연결과 마이크를 확인해 주세요.",selfCheck:"자가 점검: 내 녹음과 모범 발음을 번갈아 듣고 입모양 그림과 비교해 보세요.",playMine:"▶ 내 녹음 듣기",alternate:"🔁 번갈아 듣기",noResult:"인식된 말이 없어요. 조금 더 크게, 가까이서 말해 보세요.",unofficialNote:"이 앱은 비공식 학습 앱입니다. HSK 주관 기관과 무관하며, 단어와 예문은 학습용으로 직접 구성했어요.",all:"전체",items:"개",recent:"최근",periodTotal:"기간 합계",avg:"평균"},
+en:{title:"Chinese Pronunciation Coach",sub:"Initials, finals, tones, HSK-level words and sentences",unofficial:"Unofficial study app",tabPron:"Pronunciation",tabWords:"Words",tabSent:"Sentences",tabLife:"Conversation",tabRecords:"Records",initials:"Initials",finals:"Finals",tones:"Tone practice",toneDesc:"The same ma changes meaning with tone. Follow the curve, listen, and repeat.",difficult:"Hard sounds for Korean speakers",listen:"🔊 Listen",slow:"🐢 Slow",follow:"🎤 Repeat & score",listenRepeat:"🔊▶🎤 Listen & repeat",stop:"⏹ Stop",recordOnly:"🎙 Record only",modelPlaying:"🔊 Playing model… repeat right after it ends",sayNow:"🎤 Say it now",listening:"Listening… please speak",retrySay:"Please say it once more",stopped:"Stopped.",recognized:"Recognized",score:"Score",best:"Best",notTried:"Not tried",meaning:"Meaning",example:"Example",continuous:"Continuous mode",continuousDesc:"After scoring, automatically continue to the next item",search:"Search hanzi, pinyin, meaning",level:"Level",next:"Next →",prev:"← Prev",goal:"Today's goal",streak:"Streak",days:"days",goalDone:"Goal achieved!",dailyGoal:"Daily goal",save:"Save",records:"My records",practiceCount:"Attempts",avgScore:"Average score",trend:"Progress trend",weak:"Weak tones & sounds",progress:"Progress by level",reset:"Reset records",resetConfirm:"Delete all records?",noRecords:"No records yet. Try repeat-and-score practice.",evalNote:"Scores compare device speech recognition (usually Google service; may need internet) with the target hanzi. They are estimates, not exact pronunciation grades.",sttNone:"Speech recognition is unavailable here. Record yourself and alternate with the model.",errPerm:"Microphone permission is needed. Allow it and try again.",errStt:"Speech recognition failed. Check internet and microphone.",selfCheck:"Self-check: alternate your recording with the model and compare with the mouth diagram.",playMine:"▶ Play my recording",alternate:"🔁 Alternate",noResult:"Nothing was recognized. Try speaking louder and closer.",unofficialNote:"This is an unofficial study app, not affiliated with HSK organizers. Words and examples were composed for study.",all:"All",items:"items",recent:"Last",periodTotal:"Period total",avg:"Average"}
 };
 </script>
 <script>
@@ -1076,7 +1076,7 @@ function renderChrome(){
   const g=goalState();
   $("#goalMini").textContent="🎯 "+t("goal")+" "+g.todayCount+"/"+g.goal+" · 🔥 "+g.streak+t("days");
   document.querySelectorAll("#langSeg button").forEach(b=>b.classList.toggle("on",b.dataset.lang===lang));
-  const tabs=[["pron","🗣️",t("tabPron")],["words","📚",t("tabWords")],["sentences","💬",t("tabSent")],["records","📈",t("tabRecords")]];
+  const tabs=[["pron","🗣️",t("tabPron")],["words","📚",t("tabWords")],["sentences","📝",t("tabSent")],["life","💬",t("tabLife")],["records","📈",t("tabRecords")]];
   $("#tabs").innerHTML=tabs.map(x=>'<button data-tab="'+x[0]+'" class="'+(currentTab===x[0]?"on":"")+'"><span class="ic">'+x[1]+'</span>'+x[2]+'</button>').join("");
   document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{currentTab=b.dataset.tab;render();window.scrollTo(0,0);});
 }
@@ -1085,6 +1085,7 @@ function render(){
   if(currentTab==="pron")renderPron();
   else if(currentTab==="words")renderWords();
   else if(currentTab==="sentences")renderSentences();
+  else if(currentTab==="life")renderLife();
   else renderRecords();
 }
 function L(ko,en){ return (typeof lang!=="undefined"&&lang==="en")?en:ko; }
@@ -1204,7 +1205,7 @@ function bindWordPage(host,list){
   if(!o) return;
   const w=o.x; wordIndex=o.i;
   const profile=profileForPinyin(w[1]);
-  if(activeFollow){activeFollow.stop();activeFollow=null;}
+  stopActiveFollow();
   const ex=host.querySelector("#exampleListen"); if(ex) ex.onclick=()=>speak(w[3],0.88);
   const box=host.querySelector("#wordPractice"); if(!box) return;
   bindFollow(box,{target:w[0],pinyin:w[1],kind:"word:"+wordLevel,id:w[0],tags:["hsk"+wordLevel],getProfile:()=>profile,
@@ -1244,7 +1245,7 @@ function bindSentencePage(host){
   const st=PGX.state("cpc-sent");
   const i=Math.min(st.i,SENTENCES.length-1), s=SENTENCES[i];
   sentenceIndex=i;
-  if(activeFollow){activeFollow.stop();activeFollow=null;}
+  stopActiveFollow();
   const box=host.querySelector("#sentencePractice"); if(!box) return;
   bindFollow(box,{target:s[0],pinyin:s[1],kind:"sentence",id:String(i),tags:[],getProfile:()=>profileForPinyin(s[1]),
     onFlowComplete:(ok)=>{
@@ -1343,6 +1344,57 @@ function renderRecords(){
 document.querySelectorAll("#langSeg button").forEach(b=>b.onclick=()=>{
   lang=b.dataset.lang;localStorage.setItem("cpc_lang",lang);render();
 });
+
+/* ===== 💬 생활회화 — 초·중·고급 (인사·길·식당·쇼핑·교통 / 예약·병원·직장·감정·문제 / 회의·토론·문화·관용·뉴스) ===== */
+const LIFE_SIT={"greet": "인사·소개", "dir": "길 묻기", "rest": "식당", "shop": "쇼핑", "trans": "교통", "book": "예약", "hosp": "병원", "work": "직장·학교", "feel": "감정 표현", "prob": "문제 해결", "biz": "비즈니스·회의", "debate": "토론", "culture": "문화", "idiom": "관용 표현", "news": "뉴스·의견"};
+const LIFE=[["你好，我叫民秀，很高兴认识你。", "Nǐ hǎo, wǒ jiào Mínxiù, hěn gāoxìng rènshi nǐ.", "안녕하세요, 저는 민수라고 합니다. 만나서 반갑습니다.", 1, "greet", "高兴의 兴은 4성(xìng). 认识의 识은 가볍게 '런스'."], ["你最近怎么样？", "Nǐ zuìjìn zěnmeyàng?", "요즘 어떻게 지내세요?", 1, "greet", "怎么样의 怎은 zěn(3성), 끝을 살짝 올려요."], ["这是我的朋友智娜。", "Zhè shì wǒ de péngyou Zhìnuò.", "이쪽은 제 친구 지나입니다.", 1, "greet", "这는 zhè(4성), '저'에 가깝게."], ["认识你我很开心。", "Rènshi nǐ wǒ hěn kāixīn.", "만나서 아주 기쁩니다.", 1, "greet", "开心의 开는 kāi(1성), 높고 평평하게."], ["请问，地铁站怎么走？", "Qǐngwèn, dìtiě zhàn zěnme zǒu?", "실례합니다, 지하철역은 어떻게 가나요?", 1, "dir", "请问는 길을 물을 때 첫마디. 么는 가볍게 경성."], ["离这里远吗？", "Lí zhèlǐ yuǎn ma?", "여기서 먼가요?", 1, "dir", "远은 yuǎn(3성), 내려갔다 올라오는 곡선."], ["前面路口往左拐。", "Qiánmiàn lùkǒu wǎng zuǒ guǎi.", "앞 교차로에서 왼쪽으로 도세요.", 1, "dir", "往는 wǎng(3성). 拐는 '꽈이'."], ["能在地图上指给我看吗？", "Néng zài dìtú shang zhǐ gěi wǒ kàn ma?", "지도에서 가리켜 주실 수 있나요?", 1, "dir", "指는 zhǐ(3성), 혀를 말아 올려요."], ["请给我看一下菜单。", "Qǐng gěi wǒ kàn yíxià càidān.", "메뉴판 좀 보여 주세요.", 1, "rest", "菜单의 单은 dān(1성). 一下는 '이시아'로 가볍게."], ["我要一份烤鸡。", "Wǒ yào yí fèn kǎojī.", "구운 닭 요리 하나 주세요.", 1, "rest", "份은 fèn(4성) 양사, 烤는 kǎo(3성)."], ["再给我一杯水。", "Zài gěi wǒ yì bēi shuǐ.", "물 한 잔 더 주세요.", 1, "rest", "一杯의 一은 뒤 1성 앞에서 4성(yì)으로 변해요."], ["请买单。", "Qǐng mǎidān.", "계산해 주세요.", 1, "rest", "买单은 '계산하다'. 买는 mǎi(3성)."], ["这个多少钱？", "Zhège duōshao qián?", "이거 얼마예요?", 1, "shop", "多少의 多는 duō(1성), 少는 가볍게(shao)."], ["有大一点的尺码吗？", "Yǒu dà yìdiǎn de chǐmǎ ma?", "조금 더 큰 사이즈 있나요?", 1, "shop", "尺码의 尺은 chǐ(3성), '츠'에 가깝게."], ["我只是看看，谢谢。", "Wǒ zhǐ shì kànkan, xièxie.", "그냥 구경하는 거예요, 감사합니다.", 1, "shop", "看看처럼 동사를 겹치면 '잠깐 ~하다'로 부드러워져요."], ["到釜山的票多少钱？", "Dào Fǔshān de piào duōshao qián?", "부산행 표가 얼마예요?", 1, "trans", "票는 piào(4성), 한 음절로 '삐아오'."], ["下一班火车几点出发？", "Xià yì bān huǒchē jǐ diǎn chūfā?", "다음 기차는 몇 시에 출발해요?", 1, "trans", "几는 jǐ(3성), 성조를 올려요."], ["这个座位有人吗？", "Zhège zuòwèi yǒu rén ma?", "이 자리 누구 있나요?", 1, "trans", "座位는 zuòwèi, 둘 다 4성."], ["我想订今晚七点四个人的位子。", "Wǒ xiǎng dìng jīnwǎn qī diǎn sì ge rén de wèizi.", "오늘 저녁 7시에 네 명 자리를 예약하고 싶어요.", 2, "book", "订은 dìng(4성) '예약하다'. 位子는 '자리'."], ["这个周末还有空房间吗？", "Zhège zhōumò hái yǒu kòng fángjiān ma?", "이번 주말에 빈 방이 아직 있나요?", 2, "book", "空은 비다는 뜻일 때 kòng(4성). kōng(1성)은 '하늘'."], ["可以把预订改到星期五吗？", "Kěyǐ bǎ yùdìng gǎi dào xīngqīwǔ ma?", "예약을 금요일로 바꿀 수 있나요?", 2, "book", "把 구문: 把 + 목적어 + 동사. 改는 gǎi(3성)."], ["对不起，我想取消预订。", "Duìbuqǐ, wǒ xiǎng qǔxiāo yùdìng.", "죄송합니다, 예약을 취소하고 싶습니다.", 2, "book", "取消는 qǔxiāo(3성+1성)."], ["我嗓子疼，还有点发烧。", "Wǒ sǎngzi téng, hái yǒu diǎn fāshāo.", "목이 아프고 열도 조금 나요.", 2, "hosp", "嗓子는 sǎngzi '목'. 发烧는 '열이 나다'."], ["我对青霉素过敏。", "Wǒ duì qīngméisù guòmǐn.", "저는 페니실린 알레르기가 있습니다.", 2, "hosp", "过敏은 guòmǐn(4성+3성)."], ["这个药一天吃几次？", "Zhège yào yì tiān chī jǐ cì?", "이 약은 하루에 몇 번 먹나요?", 2, "hosp", "次는 cì(4성) '번'."], ["我明天早上之前把报告发给您。", "Wǒ míngtiān zǎoshang zhīqián bǎ bàogào fā gěi nín.", "내일 아침 전까지 보고서를 보내 드리겠습니다.", 2, "work", "之前은 '전에'. 您은 nín, 공손한 '당신'."], ["会议可以改到下午吗？", "Huìyì kěyǐ gǎi dào xiàwǔ ma?", "회의를 오후로 옮길 수 있을까요?", 2, "work", "会议는 huìyì, 둘 다 4성."], ["不好意思，我迟到了，路上很堵。", "Bù hǎoyìsi, wǒ chídào le, lùshang hěn dǔ.", "죄송합니다, 늦었어요. 길이 많이 막혔어요.", 2, "work", "不好意思는 가벼운 사과. 堵는 dǔ(3성) '막히다'."], ["你有时间聊一下日程吗？", "Nǐ yǒu shíjiān liáo yíxià rìchéng ma?", "일정에 대해 잠깐 이야기할 시간 있으세요?", 2, "work", "日程은 '일정'. 聊는 liáo(2성)."], ["我有点担心结果。", "Wǒ yǒudiǎn dānxīn jiéguǒ.", "결과가 조금 걱정됩니다.", 2, "feel", "担心은 dānxīn, 둘 다 1성."], ["那太好了，我很期待。", "Nà tài hǎo le, wǒ hěn qīdài.", "정말 잘됐네요, 많이 기대됩니다.", 2, "feel", "期待는 qīdài(1성+4성)."], ["对不起，我不是那个意思。", "Duìbuqǐ, wǒ bú shì nàge yìsi.", "미안합니다, 그런 뜻이 아니었어요.", 2, "feel", "不是의 不은 4성 앞에서 2성(bú)으로 변해요."], ["我觉得这张账单有问题。", "Wǒ juéde zhè zhāng zhàngdān yǒu wèntí.", "이 계산서에 문제가 있는 것 같아요.", 2, "prob", "觉得는 juéde. 账单은 '계산서'."], ["能帮我解决这个问题吗？", "Néng bāng wǒ jiějué zhège wèntí ma?", "이 문제를 해결하는 것 좀 도와주실 수 있나요?", 2, "prob", "解决는 jiějué(3성+2성)."], ["我的手机连不上无线网。", "Wǒ de shǒujī lián bú shàng wúxiànwǎng.", "제 휴대폰이 와이파이에 연결되지 않아요.", 2, "prob", "连不上은 '연결되지 않다'. 连은 lián(2성)."], ["可以退款吗？", "Kěyǐ tuìkuǎn ma?", "환불할 수 있나요?", 2, "prob", "退款는 tuìkuǎn(4성+3성)."], ["谢谢大家今天参加，我们现在开始。", "Xièxie dàjiā jīntiān cānjiā, wǒmen xiànzài kāishǐ.", "오늘 와 주셔서 감사합니다. 지금 시작하겠습니다.", 3, "biz", "参加는 cānjiā, 둘 다 1성."], ["能不能请您说明一下第三页的数据？", "Néng bu néng qǐng nín shuōmíng yíxià dì sān yè de shùjù?", "3쪽 데이터를 설명해 주실 수 있나요?", 3, "biz", "能不能은 '혹시 ~할 수 있습니까'로 공손한 청유."], ["在决定之前，我们休息一下好吗？", "Zài juédìng zhīqián, wǒmen xiūxi yíxià hǎo ma?", "결정하기 전에 잠깐 쉽시다.", 3, "biz", "在~之前은 '~하기 전에'. 决定은 juédìng."], ["详细内容我稍后用邮件发给您。", "Xiángxì nèiróng wǒ shāohòu yòng yóujiàn fā gěi nín.", "자세한 내용은 조금 뒤 메일로 보내 드리겠습니다.", 3, "biz", "稍后는 '잠시 후'. 邮件은 '메일'."], ["我明白您的意思，不过我的看法相反。", "Wǒ míngbai nín de yìsi, búguò wǒ de kànfǎ xiāngfǎn.", "무슨 말씀인지 알지만 제 견해는 반대입니다.", 3, "debate", "不过는 '그렇지만' 구어체. 相反은 xiāngfǎn."], ["一方面这样能节省时间，另一方面成本会更高。", "Yì fāngmiàn zhèyàng néng jiéshěng shíjiān, lìng yì fāngmiàn chéngběn huì gèng gāo.", "한편으로는 시간이 절약되지만, 다른 한편으로는 비용이 더 듭니다.", 3, "debate", "一方面~另一方面는 대조 구문. 节省은 jiéshěng."], ["您说得有道理，我再考虑一下。", "Nín shuō de yǒu dàolǐ, wǒ zài kǎolǜ yíxià.", "말씀이 일리가 있네요, 제가 좀 더 생각해 보겠습니다.", 3, "debate", "有道理는 '일리가 있다'. 考虑는 kǎolǜ."], ["说实话，我还没有被说服。", "Shuō shíhuà, wǒ hái méiyǒu bèi shuōfú.", "솔직히 아직 설득되지 않았습니다.", 3, "debate", "被는 피동 표지. 说服는 shuōfú(1성+2성)."], ["在韩国，递东西时用双手是礼貌。", "Zài Hánguó, dì dōngxi shí yòng shuāngshǒu shì lǐmào.", "한국에서는 물건을 줄 때 두 손을 쓰는 것이 예의입니다.", 3, "culture", "递는 dì(4성) '건네다'. 双手는 '두 손'."], ["每种文化都有自己表示尊重的方式。", "Měi zhǒng wénhuà dōu yǒu zìjǐ biǎoshì zūnzhòng de fāngshì.", "모든 문화에는 존중을 표현하는 자기만의 방식이 있습니다.", 3, "culture", "尊重은 zūnzhòng(1성+4성)."], ["我花了一段时间才习惯当地的风俗。", "Wǒ huā le yí duàn shíjiān cái xíguàn dāngdì de fēngsú.", "현지 풍습에 익숙해지는 데 시간이 걸렸습니다.", 3, "culture", "才는 '그제야'. 风俗는 '풍습'."], ["祝你今天演讲顺利！", "Zhù nǐ jīntiān yǎnjiǎng shùnlì!", "오늘 발표 잘하시길 바랍니다!", 3, "idiom", "祝는 zhù(4성) '기원하다'. 顺利는 '순조롭다'."], ["别担心，这是小菜一碟。", "Bié dānxīn, zhè shì xiǎocài yì dié.", "걱정 마세요, 식은 죽 먹기예요.", 3, "idiom", "小菜一碟은 '안주 한 접시', 아주 쉬운 일이라는 관용구."], ["今天先到这里，明天我们再继续。", "Jīntiān xiān dào zhèlǐ, míngtiān wǒmen zài jìxù.", "오늘은 여기까지 하고 내일 다시 계속합시다.", 3, "idiom", "先到这里는 '여기까지 하다' 회의 마무리 표현."], ["最近忙得连喝水的时间都没有。", "Zuìjìn máng de lián hē shuǐ de shíjiān dōu méiyǒu.", "요즘 물 마실 시간도 없을 만큼 바쁩니다.", 3, "idiom", "连~都는 '~조차'. 忙得은 '바빠서 ~할 정도'."], ["据报道，上个月物价又上涨了。", "Jù bàodào, shàng ge yuè wùjià yòu shàngzhǎng le.", "보도에 따르면 지난달 물가가 또 올랐습니다.", 3, "news", "据~는 '~에 따르면'. 物价는 '물가'."], ["就我看来，这个计划还需要更多时间。", "Jiù wǒ kànlái, zhège jìhuà hái xūyào gèng duō shíjiān.", "제가 보기에는 이 계획에 시간이 더 필요합니다.", 3, "news", "就我看来는 '내가 보기에'. 需要는 xūyào."], ["政府昨天公布了新的措施。", "Zhèngfǔ zuótiān gōngbù le xīn de cuòshī.", "정부가 어제 새로운 대책을 발표했습니다.", 3, "news", "公布는 '공표'. 措施는 '조치·대책'."]];
+let lifeLevel=localStorage.getItem("life_level")||"all";
+function lifeL(ko,en){ return (lang==="ko")?ko:en; }
+function lifeLevelName(l){ return l===1?lifeL("초급","Beginner"):l===2?lifeL("중급","Intermediate"):lifeL("고급","Advanced"); }
+function lifeList(){ return LIFE.filter(x=>lifeLevel==="all"||String(x[3])===lifeLevel); }
+function lifeCardHTML(list,i){
+  const it=list[i],best=bestScore("life",it[0]);
+  return '<div class="card" id="lifeCard">'
+   +'<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap">'
+   +'<span class="badge">'+lifeLevelName(it[3])+' · '+esc(LIFE_SIT[it[4]]||"")+'</span>'
+   +(best!=null?'<span class="badge best">'+t("best")+' '+best+'</span>':'')+'</div>'
+   +'<div class="target" style="margin-top:10px;font-size:20px">'+esc(it[0])+'</div>'
+   +'<div class="pinyin" style="font-size:17px;margin-top:6px">'+esc(it[1])+'</div>'
+   +'<div style="font-size:15px;color:#333d4b;margin-top:5px">'+esc(it[2])+'</div>'
+   +'<div style="background:#f2f4f6;border-radius:14px;padding:11px 12px;margin-top:12px;font-size:13px;line-height:1.5">💡 '+esc(it[5])+'</div>'
+   +'<div id="followBox" style="margin-top:10px"></div></div>';
+}
+function bindLifePage(host,list){
+  const st=PGX.state("cpc-life");
+  const i=Math.min(st.i,list.length-1),it=list[i]; if(!it) return;
+  const box=host.querySelector("#followBox"); if(!box) return;
+  box.innerHTML=followHTML();
+  bindFollow(box,{target:it[0],pinyin:it[1],kind:"life",id:it[0],tags:[],getProfile:()=>profileForPinyin(it[1])});
+}
+function renderLife(){
+  stopActiveFollow();stopMouth();
+  const list=lifeList();
+  const cnt=l=>l==="all"?LIFE.length:LIFE.filter(x=>String(x[3])===l).length;
+  const chips=[["all",lifeL("전체","All")],["1",lifeL("초급","Beginner")],["2",lifeL("중급","Intermediate")],["3",lifeL("고급","Advanced")]];
+  $("#view").innerHTML='<div class="card"><h2>💬 '+t("tabLife")+'</h2>'
+   +'<div class="muted">'+lifeL("인사부터 회의·토론까지, 상황별 생활회화 "+LIFE.length+"문장을 듣고 따라 말하며 익혀요.","From greetings to meetings: "+LIFE.length+" everyday lines to listen, repeat and score.")+'</div>'
+   +'<div class="chips">'+chips.map(c=>'<button class="chip '+(lifeLevel===c[0]?"on":"")+'" data-life="'+c[0]+'">'+c[1]+" "+cnt(c[0])+'</button>').join("")+'</div></div>'
+   +'<div id="pgx-life"></div>';
+  PGX.mount("#pgx-life","cpc-life",{
+    count:list.length, unit:lifeL("문장",""),
+    indexTitle:"💬 "+t("tabLife")+lifeL(" 목차"," contents"),
+    group:i=>lifeLevelName(list[i][3])+" · "+(LIFE_SIT[list[i][4]]||""),
+    title:i=>esc(list[i][0]),
+    sub:i=>esc(list[i][2]),
+    item:i=>lifeCardHTML(list,i),
+    after:host=>bindLifePage(host,list)
+  });
+  document.querySelectorAll("[data-life]").forEach(b=>b.onclick=()=>{
+    lifeLevel=b.dataset.life;localStorage.setItem("life_level",lifeLevel);
+    PGX.state("cpc-life").i=0;PGX.state("cpc-life").opened=null;PGX.mode("cpc-life","index");renderLife();
+  });
+}
+
 render();
 </script>
 </body>

@@ -237,7 +237,7 @@ var PGX=(function(){
 /* ===== i18n ===== */
 const I18N={
 ko:{title:"영어 발음 코치",sub:"발음 기호부터 문장까지, 듣고 따라 말하고 평가받기",accent:"기준 액센트",
-tabSymbols:"발음 기호",tabSteps:"단계 연습",tabAccent:"액센트",tabPairs:"대립쌍·섀도잉",tabRecords:"내 기록",
+tabSymbols:"발음 기호",tabSteps:"단계 연습",tabLife:"생활회화",tabAccent:"액센트",tabPairs:"대립쌍·섀도잉",tabRecords:"내 기록",
 vowels:"모음 12",diphthongs:"이중모음 8",consonants:"자음 24",
 tapSymbol:"기호를 누르면 혀 위치·입모양·교정 팁과 따라 말하기 평가가 열려요.",
 back:"← 목록으로",tonguePos:"혀 위치 (옆모습 단면)",mouth:"입모양",voice:"유성/무성·기식",tip:"한국어 화자가 흔히 틀리는 점",
@@ -259,7 +259,7 @@ tried:"연습한 항목",of:"/",times:"회",front:"앞쪽",back2:"뒤쪽",high:"
 errPerm:"마이크 권한이 필요해요. 권한을 허용한 뒤 다시 눌러 주세요.",errStt:"음성인식에 실패했어요. 인터넷 연결과 마이크를 확인해 주세요.",
 selfCheck:"자가 점검: 내 녹음과 모범 발음을 번갈아 듣고, 혀 위치 그림과 비교해 보세요."},
 en:{title:"English Pronunciation Coach",sub:"From IPA symbols to sentences: listen, repeat, get scored",accent:"Accent",
-tabSymbols:"IPA Symbols",tabSteps:"Practice",tabAccent:"Accents",tabPairs:"Pairs·Shadow",tabRecords:"My Records",
+tabSymbols:"IPA Symbols",tabSteps:"Practice",tabLife:"Conversation",tabAccent:"Accents",tabPairs:"Pairs·Shadow",tabRecords:"My Records",
 vowels:"Vowels 12",diphthongs:"Diphthongs 8",consonants:"Consonants 24",
 tapSymbol:"Tap a symbol for tongue position, mouth shape, tips and speaking practice.",
 back:"← Back to list",tonguePos:"Tongue position (side view)",mouth:"Mouth shape",voice:"Voicing / aspiration",tip:"Common mistakes for Korean speakers",
@@ -1696,7 +1696,7 @@ function renderChrome(){
   $("#appTitle").textContent=t("title");$("#appSub").textContent=t("sub");$("#accentLabel").textContent=t("accent");
   document.querySelectorAll("#langSeg button").forEach(b=>b.classList.toggle("on",b.dataset.lang===lang));
   document.querySelectorAll("#accentSeg button").forEach(b=>b.classList.toggle("on",b.dataset.accent===accent));
-  const tabs=[["symbols","ə",t("tabSymbols")],["steps","🪜",t("tabSteps")],["accent","🌍",t("tabAccent")],["pairs","👂",t("tabPairs")],["records","📊",t("tabRecords")]];
+  const tabs=[["symbols","ə",t("tabSymbols")],["steps","🪜",t("tabSteps")],["life","💬",t("tabLife")],["accent","🌍",t("tabAccent")],["pairs","👂",t("tabPairs")],["records","📊",t("tabRecords")]];
   $("#tabs").innerHTML=tabs.map(x=>'<button data-tab="'+x[0]+'" class="'+(currentTab===x[0]?"on":"")+'"><span class="ic">'+x[1]+"</span>"+esc(x[2])+"</button>").join("");
   document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{currentTab=b.dataset.tab;render();});
 }
@@ -1704,6 +1704,7 @@ function render(){
   stopActiveFollow();stopMouth();stopSpeak();renderChrome();
   if(currentTab==="symbols")renderSymbols();
   else if(currentTab==="steps")renderSteps();
+  else if(currentTab==="life")renderLife();
   else if(currentTab==="accent")renderAccent();
   else if(currentTab==="pairs")renderPairs();
   else renderRecords();
@@ -1868,7 +1869,7 @@ function bindStepPage(host,items,kind){
   const i=Math.min(st.i,items.length-1), item=items[i];
   stepIndex=i;
   if(!item) return;
-  if(activeFollow){activeFollow.stop();activeFollow=null;}
+  stopActiveFollow();
   const exBtn=host.querySelector("#exampleListen");
   if(exBtn) exBtn.onclick=()=>speak(item[4],0.9);
   const profile=profileForText(item[0]);
@@ -2117,6 +2118,57 @@ document.querySelectorAll("#langSeg button").forEach(b=>b.onclick=()=>{
   lang=b.dataset.lang;localStorage.setItem("epc_lang",lang);render();});
 document.querySelectorAll("#accentSeg button").forEach(b=>b.onclick=()=>{
   accent=b.dataset.accent;localStorage.setItem("epc_accent",accent);render();});
+
+/* ===== 💬 생활회화 — 초·중·고급 (인사·길·식당·쇼핑·교통 / 예약·병원·직장·감정·문제 / 회의·토론·문화·관용·뉴스) ===== */
+const LIFE_SIT={"greet": "인사·소개", "dir": "길 묻기", "rest": "식당", "shop": "쇼핑", "trans": "교통", "book": "예약", "hosp": "병원", "work": "직장·학교", "feel": "감정 표현", "prob": "문제 해결", "biz": "비즈니스·회의", "debate": "토론", "culture": "문화", "idiom": "관용 표현", "news": "뉴스·의견"};
+const LIFE=[["Hello, I'm Minsu. Nice to meet you.", "həˈloʊ, aɪm ˈmɪnsuː. naɪs tuː miːt juː", "안녕하세요, 저는 민수예요. 만나서 반가워요.", 1, "greet", "Nice to meet you는 처음 만날 때만 씁니다. 헤어질 때는 It was nice meeting you."], ["How are you doing today?", "haʊ ɑːr juː ˈduːɪŋ təˈdeɪ", "오늘 어떻게 지내세요?", 1, "greet", "How are you보다 편한 사이에서 자주 쓰는 인사예요. 대답은 I'm good, thanks."], ["This is my friend, Jina.", "ðɪs ɪz maɪ frend, ˈdʒiːnə", "이쪽은 제 친구 지나예요.", 1, "greet", "사람을 소개할 때는 This is ~. He is ~보다 자연스러워요."], ["Where are you from?", "wer ɑːr juː frəm", "어디서 오셨어요?", 1, "greet", "from을 약하게 frəm으로. 또박또박 fróm으로 하면 어색해요."], ["Excuse me, how do I get to the station?", "ɪkˈskjuːz miː, haʊ duː aɪ ɡet tə ðə ˈsteɪʃən", "실례합니다, 역에 어떻게 가나요?", 1, "dir", "get to는 붙여 '겟투'. 길을 물을 때 첫말은 꼭 Excuse me."], ["Is it far from here?", "ɪz ɪt fɑːr frəm hɪr", "여기서 먼가요?", 1, "dir", "far from here를 한 덩어리로. far의 r은 약하게 흘려요."], ["Turn left at the next corner.", "tɜːrn left æt ðə nekst ˈkɔːrnər", "다음 모퉁이에서 왼쪽으로 도세요.", 1, "dir", "turn left의 t와 l을 이어 '턴레프트'처럼 붙여 보세요."], ["Could you show me on the map?", "kʊd juː ʃoʊ miː ɑːn ðə mæp", "지도로 보여 주시겠어요?", 1, "dir", "Could you는 '쿠쥬'처럼 붙어요. Can you보다 공손합니다."], ["Can I see the menu, please?", "kən aɪ siː ðə ˈmenjuː, pliːz", "메뉴판 좀 볼 수 있을까요?", 1, "rest", "Can I는 '캐나이'처럼 한 덩어리. please는 끝을 살짝 올려요."], ["I'll have the grilled chicken.", "aɪl hæv ðə ɡrɪld ˈtʃɪkɪn", "구운 치킨으로 할게요.", 1, "rest", "I'll은 '아일'. 주문에는 I want보다 I'll have가 자연스러워요."], ["Could I get some more water?", "kʊd aɪ ɡet sʌm mɔːr ˈwɔːtər", "물 좀 더 주시겠어요?", 1, "rest", "some more는 '썸모어'로 붙여요."], ["Could we have the bill, please?", "kʊd wiː hæv ðə bɪl, pliːz", "계산서 주시겠어요?", 1, "rest", "미국은 check, 영국은 bill. 위쪽 액센트를 바꿔 두 발음을 견줘 보세요."], ["How much is this one?", "haʊ mʌtʃ ɪz ðɪs wʌn", "이거 얼마예요?", 1, "shop", "How much is it?의 it 대신 this one. much의 ʌ는 '어'에 가깝게."], ["Do you have a larger size?", "duː juː hæv ə ˈlɑːrdʒər saɪz", "더 큰 사이즈 있어요?", 1, "shop", "Do you는 '듀'로 붙여요. larger의 r을 살짝 굴립니다."], ["I'm just looking, thank you.", "aɪm dʒʌst ˈlʊkɪŋ, θæŋk juː", "그냥 구경하는 거예요, 고맙습니다.", 1, "shop", "just의 t는 거의 안 들려 '저스트'보다 '저스'에 가까워요."], ["How much is a ticket to Busan?", "haʊ mʌtʃ ɪz ə ˈtɪkɪt tə buːˈsɑːn", "부산행 표는 얼마예요?", 1, "trans", "ticket의 t 두 개를 모두 살짝 터뜨리면 또렷해져요."], ["What time does the next train leave?", "wʌt taɪm dʌz ðə nekst treɪn liːv", "다음 기차는 몇 시에 출발해요?", 1, "trans", "does the는 '더즈더'로 이어요."], ["Is this seat taken?", "ɪz ðɪs siːt ˈteɪkən", "이 자리 주인 있나요?", 1, "trans", "seat의 iː는 길게. sit과 구별해 보세요."], ["I'd like to book a table for four at seven.", "aɪd laɪk tə bʊk ə ˈteɪbəl fər fɔːr æt ˈsevən", "7시에 네 명 자리를 예약하고 싶어요.", 2, "book", "I'd like to는 '아이드라이크터'. 예약은 동사 book을 씁니다."], ["Do you have any rooms available this weekend?", "duː juː hæv ˈeni ruːmz əˈveɪləbəl ðɪs ˈwiːkend", "이번 주말에 빈 방이 있나요?", 2, "book", "available은 네 음절, 가운데 veɪ에 강세."], ["Could I change my reservation to Friday?", "kʊd aɪ tʃeɪndʒ maɪ ˌrezərˈveɪʃən tə ˈfraɪdeɪ", "예약을 금요일로 바꿀 수 있을까요?", 2, "book", "reservation은 세 번째 음절 veɪ에 강세."], ["I'd like to cancel my booking, please.", "aɪd laɪk tə ˈkænsəl maɪ ˈbʊkɪŋ, pliːz", "예약을 취소하고 싶어요.", 2, "book", "cancel은 두 음절 '캔슬'. 가운데 음절을 먹지 마세요."], ["I have a sore throat and a fever.", "aɪ hæv ə sɔːr θroʊt ænd ə ˈfiːvər", "목이 아프고 열이 나요.", 2, "hosp", "sore throat의 두 th(θ)는 혀끝을 앞니에. '쏘어 쓰로트'."], ["I'm allergic to penicillin.", "aɪm əˈlɜːrdʒɪk tə ˌpenəˈsɪlɪn", "저는 페니실린 알레르기가 있어요.", 2, "hosp", "allergic은 '얼러직', g는 부드럽게."], ["How often should I take this medicine?", "haʊ ˈɔːfən ʃʊd aɪ teɪk ðɪs ˈmedəsɪn", "이 약을 얼마나 자주 먹어야 하나요?", 2, "hosp", "often의 t는 묵음. medicine은 '메더신' 세 음절."], ["I'll send you the report by tomorrow morning.", "aɪl send juː ðə rɪˈpɔːrt baɪ təˈmɔːroʊ ˈmɔːrnɪŋ", "내일 아침까지 보고서를 보내 드릴게요.", 2, "work", "by tomorrow는 '바이투마로우'로 이어요."], ["Could we move the meeting to the afternoon?", "kʊd wiː muːv ðə ˈmiːtɪŋ tə ði ˌæftərˈnuːn", "회의를 오후로 옮길 수 있을까요?", 2, "work", "afternoon 앞 the는 모음 앞이라 '디'로 발음."], ["I'm sorry I'm late. The traffic was terrible.", "aɪm ˈsɑːri aɪm leɪt. ðə ˈtræfɪk wəz ˈterəbəl", "늦어서 죄송해요. 길이 너무 막혔어요.", 2, "work", "traffic은 첫 음절 강세. terrible은 세 음절 '테러블'."], ["Do you have a minute to talk about the schedule?", "duː juː hæv ə ˈmɪnɪt tə tɔːk əˈbaʊt ðə ˈskedʒuːl", "일정에 대해 잠깐 이야기할 시간 있으세요?", 2, "work", "minute은 '미닛'. schedule은 미국 '스케줄', 영국 '셰듈'."], ["I'm a bit worried about the result.", "aɪm ə bɪt ˈwɜːrid əˈbaʊt ðə rɪˈzʌlt", "결과가 조금 걱정돼요.", 2, "feel", "worried는 '워리드' 두 음절, r 두 개를 다 살리지 않아요."], ["That sounds great. I'm really looking forward to it.", "ðæt saʊndz ɡreɪt. aɪm ˈrɪli ˈlʊkɪŋ ˈfɔːrwərd tə ɪt", "좋네요. 정말 기대돼요.", 2, "feel", "looking forward to는 한 호흡에 붙여 '룩킹포워드투'."], ["I'm sorry, I didn't mean that.", "aɪm ˈsɑːri, aɪ ˈdɪdənt miːn ðæt", "미안해요, 무슨 말인지 알겠지만, 그런 뜻이 아니었어요.", 2, "feel", "didn't는 '디든', t는 거의 안 들려요."], ["I think there's a mistake in this bill.", "aɪ θɪŋk ðerz ə mɪˈsteɪk ɪn ðɪs bɪl", "이 계산서에 착오가 있는 것 같아요.", 2, "prob", "there's a는 '데어저'로 이어요."], ["Could you help me fix this problem?", "kʊd juː help miː fɪks ðɪs ˈprɑːbləm", "이 문제를 고치는 데 도와주시겠어요?", 2, "prob", "problem은 두 번째 음절 강세 '프라블럼'."], ["My phone won't connect to the Wi-Fi.", "maɪ foʊn woʊnt kəˈnekt tə ðə ˈwaɪfaɪ", "휴대폰이 와이파이에 연결되지 않아요.", 2, "prob", "won't의 t는 거의 묵음. connect는 뒤 음절에 강세."], ["I'd like a refund, please.", "aɪd laɪk ə ˈriːfʌnd, pliːz", "환불받고 싶어요.", 2, "prob", "명사 refund는 앞에, 동사 refund는 뒤에 강세."], ["Thank you all for joining. Let's get started.", "θæŋk juː ɔːl fər ˈdʒɔɪnɪŋ. lets ɡet ˈstɑːrtɪd", "와 주셔서 감사합니다. 시작하겠습니다.", 3, "biz", "Let's의 t와 get이 합쳐져 '렛스겟'처럼 들려요."], ["Could you walk us through the numbers on page three?", "kʊd juː wɔːk ʌs θruː ðə ˈnʌmbərz ɑːn peɪdʒ θriː", "3쪽 숫자를 차근차근 설명해 주시겠어요?", 3, "biz", "walk someone through는 '하나씩 짚어 설명하다'는 관용 표현."], ["I'd like to propose a short break before we decide.", "aɪd laɪk tə prəˈpoʊz ə ʃɔːrt breɪk bɪˈfɔːr wiː dɪˈsaɪd", "결정하기 전에 잠깐 쉬는 것을 제안하고 싶습니다.", 3, "biz", "propose는 두 번째 음절 강세 '프러포즈'."], ["Let me follow up by email with the details.", "let miː ˈfɑːloʊ ʌp baɪ ˈiːmeɪl wɪð ðə dɪˈteɪlz", "자세한 내용은 메일로 다시 전달 드리겠습니다.", 3, "biz", "follow up은 동사구로 붙여 '팔로업'."], ["I see your point, but I'd argue the opposite.", "aɪ siː jər pɔɪnt, bʌt aɪd ˈɑːrɡjuː ði ˈɑːpəzɪt", "무슨 말씀인지 알겠지만, 저는 반대입니다.", 3, "debate", "argue는 '아규', g를 ㄱ처럼 또렷하게."], ["On the one hand it saves time; on the other hand it costs more.", "ɑːn ði wʌn hænd ɪt seɪvz taɪm; ɑːn ði ˈʌðər hænd ɪt kɔːsts mɔːr", "한편으로는 시간을 아끼지만, 다른 한편으로는 비용이 더 듭니다.", 3, "debate", "on the one hand → on the other hand는 세미콜론에서 한 번 끊어 읽어요."], ["That's a fair point. Let me think about it.", "ðæts ə fer pɔɪnt. let miː θɪŋk əˈbaʊt ɪt", "타당한 지적이네요. 생각해 볼게요.", 3, "debate", "fair의 r은 약하게 '페어'."], ["To be honest, I'm not convinced yet.", "tə biː ˈɑːnɪst, aɪm nɑːt kənˈvɪnst jet", "솔직히 아직 확신이 서지 않아요.", 3, "debate", "To be honest는 문두에서 '터비어니스트'로 빠르게."], ["In Korea, it's polite to use both hands when you give something.", "ɪn kəˈriːə, ɪts pəˈlaɪt tə juːz boʊθ hændz wen juː ɡɪv ˈsʌmθɪŋ", "한국에서는 물건을 줄 때 두 손을 쓰는 것이 예의예요.", 3, "culture", "both의 th(θ)와 hands의 z 소리를 구분하세요."], ["Every culture has its own way of showing respect.", "ˈevri ˈkʌltʃər hæz ɪts oʊn weɪ əv ˈʃoʊɪŋ rɪˈspekt", "모든 문화에는 존중을 표현하는 자기만의 방식이 있어요.", 3, "culture", "culture는 '컬처', tʃ 소리를 살리세요."], ["It took me a while to get used to the local customs.", "ɪt tʊk miː ə waɪl tə ɡet juːst tə ðə ˈloʊkəl ˈkʌstəmz", "현지 관습에 익숙해지는 데 시간이 걸렸어요.", 3, "culture", "used to는 '유스투'로 붙여요."], ["Break a leg at your presentation today!", "breɪk ə leɡ æt jər ˌprezənˈteɪʃən təˈdeɪ", "오늘 발표 잘하고 오세요!", 3, "idiom", "공연·발표 전에 쓰는 격려 표현. 다치라는 뜻이 아니에요."], ["Don't worry, it's a piece of cake.", "doʊnt ˈwɜːri, ɪts ə piːs əv keɪk", "걱정 마, 식은 죽 먹기야.", 3, "idiom", "piece의 ie는 '이ː'. peace와 발음이 같아요."], ["Let's call it a day and start fresh tomorrow.", "lets kɔːl ɪt ə deɪ ænd stɑːrt freʃ təˈmɔːroʊ", "오늘은 이만 끝내고 내일 새로 시작해요.", 3, "idiom", "call it a day는 '오늘은 여기까지'. 회의 마무리에 자주 씁니다."], ["It's raining cats and dogs, so let's take a taxi.", "ɪts ˈreɪnɪŋ kæts ænd dɔːɡz, soʊ lets teɪk ə ˈtæksi", "비가 억수로 쏟아지니 택시를 탑시다.", 3, "idiom", "raining cats and dogs는 '폭우'. 일상 회화에서 흔히 씁니다."], ["According to the report, prices rose again last month.", "əˈkɔːrdɪŋ tə ðə rɪˈpɔːrt, ˈpraɪsɪz roʊz əˈɡen læst mʌnθ", "보고서에 따르면 지난달 물가가 다시 올랐어요.", 3, "news", "According to는 뉴스에서 자주 쓰는 인용 표현."], ["In my opinion, the plan needs more time.", "ɪn maɪ əˈpɪnjən, ðə plæn niːdz mɔːr taɪm", "제 생각에는 그 계획에 시간이 더 필요해요.", 3, "news", "opinion은 두 번째 음절 강세 '어피니언'."], ["The government announced new measures yesterday.", "ðə ˈɡʌvərnmənt əˈnaʊnst nuː ˈmeʒərz ˈjestərdeɪ", "정부가 어제 새 대책을 발표했어요.", 3, "news", "government는 가운데 n을 약하게 '거버먼트'."]];
+let lifeLevel=localStorage.getItem("life_level")||"all";
+function lifeL(ko,en){ return (lang==="ko")?ko:en; }
+function lifeLevelName(l){ return l===1?lifeL("초급","Beginner"):l===2?lifeL("중급","Intermediate"):lifeL("고급","Advanced"); }
+function lifeList(){ return LIFE.filter(x=>lifeLevel==="all"||String(x[3])===lifeLevel); }
+function lifeCardHTML(list,i){
+  const it=list[i],best=bestScore("life",it[0]);
+  return '<div class="card" id="lifeCard">'
+   +'<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap">'
+   +'<span class="badge">'+lifeLevelName(it[3])+' · '+esc(LIFE_SIT[it[4]]||"")+'</span>'
+   +(best!=null?'<span class="badge best">'+t("best")+' '+best+'</span>':'')+'</div>'
+   +'<div class="target" style="margin-top:10px;font-size:20px">'+esc(it[0])+'</div>'
+   +'<div class="muted" style="font-size:15px;margin-top:6px">'+esc(it[1])+'</div>'
+   +'<div style="font-size:15px;color:#333d4b;margin-top:5px">'+esc(it[2])+'</div>'
+   +'<div style="background:#f2f4f6;border-radius:14px;padding:11px 12px;margin-top:12px;font-size:13px;line-height:1.5">💡 '+esc(it[5])+'</div>'
+   +'<div id="followBox" style="margin-top:10px"></div></div>';
+}
+function bindLifePage(host,list){
+  const st=PGX.state("epc-life");
+  const i=Math.min(st.i,list.length-1),it=list[i]; if(!it) return;
+  const box=host.querySelector("#followBox"); if(!box) return;
+  box.innerHTML=followHTML(true);
+  bindFollow(box,{kind:"life",id:it[0],target:it[0],autoFlow:true,getProfile:()=>profileForText(it[0])});
+}
+function renderLife(){
+  stopActiveFollow();stopMouth();
+  const list=lifeList();
+  const cnt=l=>l==="all"?LIFE.length:LIFE.filter(x=>String(x[3])===l).length;
+  const chips=[["all",lifeL("전체","All")],["1",lifeL("초급","Beginner")],["2",lifeL("중급","Intermediate")],["3",lifeL("고급","Advanced")]];
+  $("#view").innerHTML='<div class="card"><h2>💬 '+t("tabLife")+'</h2>'
+   +'<div class="muted">'+lifeL("인사부터 회의·토론까지, 상황별 생활회화 "+LIFE.length+"문장을 듣고 따라 말하며 익혀요.","From greetings to meetings: "+LIFE.length+" everyday lines to listen, repeat and score.")+'</div>'
+   +'<div class="chips">'+chips.map(c=>'<button class="chip '+(lifeLevel===c[0]?"on":"")+'" data-life="'+c[0]+'">'+c[1]+" "+cnt(c[0])+'</button>').join("")+'</div></div>'
+   +'<div id="pgx-life"></div>';
+  PGX.mount("#pgx-life","epc-life",{
+    count:list.length, unit:lifeL("문장",""),
+    indexTitle:"💬 "+t("tabLife")+lifeL(" 목차"," contents"),
+    group:i=>lifeLevelName(list[i][3])+" · "+(LIFE_SIT[list[i][4]]||""),
+    title:i=>esc(list[i][0]),
+    sub:i=>esc(list[i][2]),
+    item:i=>lifeCardHTML(list,i),
+    after:host=>bindLifePage(host,list)
+  });
+  document.querySelectorAll("[data-life]").forEach(b=>b.onclick=()=>{
+    lifeLevel=b.dataset.life;localStorage.setItem("life_level",lifeLevel);
+    PGX.state("epc-life").i=0;PGX.state("epc-life").opened=null;PGX.mode("epc-life","index");renderLife();
+  });
+}
+
 render();
 </script>
 </body>
