@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" sizes="512x512" href="icon-512.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<title>클래식기타 홈티처 v1.29</title>
+<title>클래식기타 홈티처 v1.30</title>
 <style>
 :root{--bg:#f7f5f0;--card:#fff;--ink:#1d1d1b;--mute:#6b6a65;--line:#e4e1d9;--acc:#1f6f5c;--acc2:#e8f2ee;--warn:#c2552d;--ok:#2e7d4f;--mid:#c9962b}
 *{box-sizing:border-box}
@@ -265,10 +265,10 @@ canvas.chart{width:100%;height:160px;background:#fff;border:1px solid var(--line
 }
 /* ---------- 한 장씩 보기(목차·장 넘김) ---------- */
 .pgh h2{margin-bottom:6px}
-.pgbar{display:flex;align-items:center;gap:4px;margin:0 0 10px;padding:2px 4px;background:#fff;border:1px solid var(--line);border-radius:8px;min-height:26px}
+.pgbar{display:flex;align-items:center;gap:4px;margin:0 0 10px;padding:0 3px;background:#fff;border:1px solid var(--line);border-radius:8px;height:30px;min-height:30px;box-sizing:border-box;overflow:hidden}
 .pgbar.low{margin:14px 0 0}
-.pgb{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:6px;padding:1px 7px;font-size:11.5px;line-height:1.55;font-weight:700;cursor:pointer;min-height:22px;touch-action:manipulation}
-.pgb.num{font-variant-numeric:tabular-nums;color:var(--acc);border-color:#cfe0d9;background:var(--acc2);min-width:44px}
+.pgb{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:6px;padding:0 6px;font-size:11.5px;line-height:1.25;font-weight:700;cursor:pointer;height:24px;min-height:24px;touch-action:manipulation}
+.pgb.num{font-variant-numeric:tabular-nums;color:var(--acc);border-color:#cfe0d9;background:var(--acc2);min-width:46px}
 .pgb.on{background:var(--acc);border-color:var(--acc);color:#fff}
 .pgb:disabled{opacity:.35}
 .pgsp{flex:1}
@@ -287,7 +287,7 @@ canvas.chart{width:100%;height:160px;background:#fff;border:1px solid var(--line
 .pgany{border-top:1px dashed var(--line);padding-top:8px;margin-top:2px}
 .pgquick{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .pgqk{display:flex;justify-content:space-between;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 12px;font-size:14px;font-weight:700;color:var(--ink);cursor:pointer;text-align:left}
-.pgqk small{font-size:11.5px;color:var(--mute);font-weight:600}
+.pgqk small{font-size:11.5px;color:var(--mute);font-weight:600;white-space:nowrap}
 @media(min-width:768px){.pgquick{grid-template-columns:repeat(4,1fr)}}
 /* ---------- 튜너: 마이크 버튼 위 + 접힌 설정 ---------- */
 .tun-mic{text-align:center}
@@ -303,7 +303,33 @@ section.page{display:none}
 section.page.on{display:block}
 nav.jump a.on{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
 .spg-off{display:none!important}
-.pgbar{min-height:28px}
+.pgbar{min-height:30px;height:30px}
+/* ---------- v1.30: 장 안에서 더 쪼갠 소단위 장 ---------- */
+[data-spg-split]>[data-spg-page]{margin:0}
+.ckgrp .ckglbl{font-size:12.5px;font-weight:800;color:var(--acc);margin:0 0 4px}
+.ckgrp .ck:first-of-type{border-top:1px solid var(--line)}
+.ckgrp .ck{padding:8px 0}
+.ckgrp .ck input[type=text]{padding:7px 9px;min-height:36px}
+.ckgrp .ck .row{gap:6px}
+.ckbar{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:0 0 4px}
+.ckbar .btn{min-height:30px;padding:2px 9px;font-size:12px;line-height:1.2}
+.ckbar .mute{font-size:12px}
+/* v1.30: 코드 사전은 3열 콤팩트 격자 — 한 장 안에 다 들어오게 */
+#cdGrid{grid-template-columns:repeat(3,1fr);gap:6px}
+#cdGrid .chc{padding:5px 4px;border-radius:10px;display:flex;flex-direction:column;align-items:center;overflow:hidden}
+#cdGrid .chc h3{font-size:14px;margin:0 0 1px}
+#cdGrid .chc svg{width:100%;height:auto;max-width:88px}
+#cdGrid .chc .mute{font-size:10px;line-height:1.25;text-align:center;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cdGrid .chc .mute + .mute{display:none}
+#sec-chords #cdRoots,#sec-chords #cdTypes{gap:4px}
+#sec-chords #cdRoots button,#sec-chords #cdTypes button{padding:4px 9px;font-size:13px;min-height:32px;line-height:1.2}
+#sec-chords .card .lbl{margin-top:6px}
+@media(min-width:768px){#sec-chords #cdGrid{grid-template-columns:repeat(6,1fr)}#cdGrid .chc svg{max-width:110px}}
+/* v1.30: 홈 학습 경로 — 한눈에 들어오는 2열 요약 */
+.path{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.path .card{margin:0;padding:10px 12px;font-size:15px}
+.path .n{width:24px;height:24px;font-size:12px;font-weight:800}
+@media(min-width:768px){.path{grid-template-columns:repeat(4,1fr)}}
 .spgtop{margin:0 0 10px}
 .spgtoc{margin:0 0 6px}
 .spgtoc .pgrow .pgtx b{white-space:normal;display:block;line-height:1.35}
@@ -355,7 +381,8 @@ main{min-height:calc(100vh - 190px)}
       '<button class="pgb" data-pg="prev"' + (s.i <= 0 ? ' disabled' : '') + '>◀</button>' +
       '<button class="pgb num" data-pg="toc">' + (s.i + 1) + ' / ' + n + '</button>' +
       '<button class="pgb" data-pg="next"' + (s.i >= n - 1 ? ' disabled' : '') + '>▶</button>' +
-      '<span class="pgsp"></span><button class="pgb" data-pg="toc">목차</button></div>';
+      '<span class="pgsp"></span><button class="pgb" data-pg="toc">목차</button>' +
+      '<button class="pgb" data-pg="all">전체</button></div>';
   }
   function tocHtml(o, items, n) {
     var h = '<div class="pgtoc">';
@@ -494,6 +521,36 @@ main{min-height:calc(100vh - 190px)}
     return s ? s.slice(0, 44) : '';
   }
   function isHidden(el) { return !!(el.style && el.style.display === 'none'); }
+  /* v1.30: 카드 한 장 안에서 소단위 장으로 더 쪼갠 구역(data-spg-split > data-spg-page) */
+  function splitPagesOf(el) {
+    if (!el.querySelectorAll) return null;
+    var box = (el.hasAttribute && el.hasAttribute('data-spg-split')) ? el : el.querySelector('[data-spg-split]');
+    if (!box) return null;
+    var ps = box.querySelectorAll('[data-spg-page]');
+    return ps.length ? Array.prototype.slice.call(ps) : null;
+  }
+  function pageTitle(p) {
+    var t = p.getAttribute && p.getAttribute('data-spg-title');
+    if (t) return t;
+    var h = p.querySelector('h3,h4,b,strong');
+    var s = h ? String(h.textContent || '').replace(/\s+/g, ' ').trim() : '';
+    return s ? s.slice(0, 44) : '이어 보기';
+  }
+  /* 소단위 장을 담은 카드 자체는 지금 장이나 전체 보기에서만 보이게 */
+  function syncSplitAnchors(groups, view) {
+    var i, j, a, shown;
+    for (i = 0; i < groups.length; i++) {
+      if (!groups[i].split) continue;
+      a = groups[i].anchor;
+      shown = false;
+      if (view !== 'toc') {
+        for (j = 0; j < groups.length; j++) {
+          if (groups[j].split && groups[j].anchor === a && !groups[j].els[0].classList.contains('spg-off')) { shown = true; break; }
+        }
+      }
+      if (a && a.classList) a.classList.toggle('spg-off', !shown);
+    }
+  }
   /* 직접 자식 중 머리말(제목·소개·요약 칩)은 늘 보이게 두고, 나머지를 '장'으로 묶는다. */
   function groupsOf(sec) {
     var kids = [], i, el, j;
@@ -519,6 +576,14 @@ main{min-height:calc(100vh - 190px)}
         groups.push({ t: labelOf(el) || '이어 보기', els: [el] });
         continue;
       }
+      var sp = splitPagesOf(el);
+      if (sp) {
+        for (j = 0; j < sp.length; j++) {
+          if (isHidden(sp[j])) continue;
+          groups.push({ t: pageTitle(sp[j]), els: [sp[j]], anchor: el, split: true });
+        }
+        continue;
+      }
       var lab = labelOf(el);
       if (lab) groups.push({ t: lab, els: [el] });
       else if (g) g.els.push(el);
@@ -537,7 +602,8 @@ main{min-height:calc(100vh - 190px)}
     return '<div class="pgbar low"><button class="pgb" data-spg-act="prev"' + (st.i <= 0 ? ' disabled' : '') + '>◀</button>' +
       '<button class="pgb num" data-spg-act="toc">' + (st.i + 1) + ' / ' + n + '</button>' +
       '<button class="pgb" data-spg-act="next"' + (st.i >= n - 1 ? ' disabled' : '') + '>▶</button>' +
-      '<span class="pgsp"></span><button class="pgb" data-spg-act="toc">목차</button></div>';
+      '<span class="pgsp"></span><button class="pgb" data-spg-act="toc">목차</button>' +
+      '<button class="pgb" data-spg-act="all">전체</button></div>';
   }
   function tocHtml(groups, st) {
     var h = '<div class="spgtoc"><div class="pgmeta">' + groups.length + '장 · 장을 누르면 그 장 하나만 보여요. ◀ ▶ 로 넘겨 보세요.</div><div class="pglist">', i, t;
@@ -577,23 +643,27 @@ main{min-height:calc(100vh - 190px)}
       if (!top) { top = document.createElement('div'); top.className = 'spgtop'; }
       if (!tail) { tail = document.createElement('div'); tail.className = 'spgtail'; }
       if (top.style.display === 'none') top.style.display = '';
-      var first = groups[0].els[0];
-      if (first && first.parentNode === sec && top.nextElementSibling !== first) sec.insertBefore(top, first);
+      var first = groups[0].els[0], anchorEl = first;
+      while (anchorEl && anchorEl.parentNode !== sec) anchorEl = anchorEl.parentNode;
+      if (anchorEl && top.nextElementSibling !== anchorEl) sec.insertBefore(top, anchorEl);
       if (tail.parentNode !== sec || tail !== sec.lastElementChild) sec.appendChild(tail);
       if (st.i > n - 1) st.i = n - 1;
       if (st.i < 0) st.i = 0;
       if (st.view === 'page') {
         for (i = 0; i < n; i++) { g = groups[i]; for (j = 0; j < g.els.length; j++) g.els[j].classList.toggle('spg-off', i !== st.i); }
+        syncSplitAnchors(groups, 'page');
         top.innerHTML = barHtml(st, n);
         tail.innerHTML = lowBar(st, n);
       } else if (st.view === 'all') {
         for (i = 0; i < n; i++) { g = groups[i]; for (j = 0; j < g.els.length; j++) g.els[j].classList.remove('spg-off'); }
+        syncSplitAnchors(groups, 'all');
         top.innerHTML = '<div class="pgbar"><button class="pgb on" data-spg-act="one">한 장씩</button>' +
           '<button class="pgb" data-spg-act="toc">목차</button><span class="pgsp"></span><span class="pgcap">전체 ' + n + '장</span></div>';
         tail.innerHTML = '';
       } else {
         st.view = 'toc';
         for (i = 0; i < n; i++) { g = groups[i]; for (j = 0; j < g.els.length; j++) g.els[j].classList.add('spg-off'); }
+        syncSplitAnchors(groups, 'toc');
         top.innerHTML = tocHtml(groups, st);
         tail.innerHTML = '';
       }
@@ -671,6 +741,7 @@ main{min-height:calc(100vh - 190px)}
       }
     },
     refresh: onShow,
+    repaint: function (k) { var s = SECS[k]; if (s) paint(s, k); },
     paged: PAGED,
     state: function (k) { return ST[k]; },
     groups: function (k) { var s = SECS[k]; return s ? groupsOf(s) : []; }
@@ -1009,7 +1080,7 @@ window.GTO=O;
 </script>
 <script>
 /* =====================================================================
-   🏆 대회·콩쿠르 일정 — 클래식기타 홈티처 1.29
+   🏆 대회·콩쿠르 일정 — 클래식기타 홈티처 1.30
    · 기준일 2026-12-16, 공식 공고로 확인한 날짜만 적었습니다.
    · 목차 → 한 장씩 보기 규칙은 앱의 Pager(pager.js)를 그대로 씁니다.
    · 분류 칩: 전체 / 국내 / 해외 / 동호인·성인
@@ -1225,6 +1296,16 @@ function activateTab(key, o) {
   if (!sec) return;
   Array.prototype.forEach.call(document.querySelectorAll("section.page"), function (s) { s.classList.toggle("on", s === sec); });
   Array.prototype.forEach.call(document.querySelectorAll("nav.jump a"), function (a) { a.classList.toggle("on", a.getAttribute("data-tab") === key); });
+  /* v1.30: 폰에서 활성 탭이 화면 밖이면 탭 줄을 그 탭이 보이게 밀어 둠 */
+  try {
+    var na = document.querySelector("nav.jump a.on"), nv = document.querySelector("nav.jump");
+    if (na && nv) {
+      var ra = na.getBoundingClientRect(), rn = nv.getBoundingClientRect();
+      if (ra.left < rn.left + 6 || ra.right > rn.right - 6) {
+        nv.scrollLeft += (ra.left - rn.left) - (rn.width - ra.width) / 2;
+      }
+    }
+  } catch (e) {}
   __gtTab = key;
   if (key !== "tuner" && window.GTTuner) { try { window.GTTuner.stop(); } catch (e) {} }
   try { window.scrollTo(0, 0); } catch (e) {}
@@ -1250,7 +1331,7 @@ function shell(){
  SECTIONS.forEach(s=>{
   mainHtml+=`<section class="page" id="sec-${s[0]}"></section>`;
  });
- app.innerHTML=`<header class="top"><h1>🎸 ${esc(G.title)} <span class="mute" style="font-size:12px">v1.29</span></h1><nav class="jump">${SECTIONS.map((s,i)=>`<a href="#sec-${s[0]}" data-tab="${s[0]}"${i===0?` class="on"`:""}>${s[1]}</a>`).join("")}</nav></header><main>${mainHtml}</main><footer>타브 재생: 자체 엔진 · alphaTab · 자세 추정: MediaPipe · 수치는 참고용 추정치입니다. · v1.29 · 퍼블릭 도메인 곡만 수록</footer>`;
+ app.innerHTML=`<header class="top"><h1>🎸 ${esc(G.title)} <span class="mute" style="font-size:12px">v1.30</span></h1><nav class="jump">${SECTIONS.map((s,i)=>`<a href="#sec-${s[0]}" data-tab="${s[0]}"${i===0?` class="on"`:""}>${s[1]}</a>`).join("")}</nav></header><main>${mainHtml}</main><footer>타브 재생: 자체 엔진 · alphaTab · 자세 추정: MediaPipe · 수치는 참고용 추정치입니다. · v1.30 · 퍼블릭 도메인 곡만 수록</footer>`;
  activateTab("home");
  document.addEventListener("click",e=>{const g=e.target.closest("[data-scroll]");if(g){scrollToSec(g.dataset.scroll);if(g.dataset.scroll!=="sec-tuner"&&window.GTTuner)window.GTTuner.stop();}});
  $$("nav.jump a").forEach(a=>a.addEventListener("click",function(ev){ev.preventDefault();activateTab(a.getAttribute("data-tab")||a.textContent);}));
@@ -1261,7 +1342,7 @@ function renderHome(){
  const cnt=k=>G.levels[k].filter(c=>S.done[c.id]).length+"/"+G.levels[k].length;
  $("#sec-home").innerHTML=`<h2>${esc(G.title)}</h2><p>${esc(G.pitch)}</p>
  <div class="chips"><span class="chip">기본기 ${cnt("lv1")}</span><span class="chip">중급기 ${cnt("lv2")}</span><span class="chip">고급기술 ${cnt("lv3")}</span><span class="chip">내 악보 ${S.lib.length}곡</span><span class="chip">녹화 ${S.clips.length}개</span></div>
- <div class="card"><h3>📚 학습 목차</h3><p class="mute">단계를 누르면 그 단계의 <b>목차</b>가 열리고, 장을 고르면 한 장씩 넘겨 볼 수 있어요.</p><div class="pgquick"><button class="pgqk" data-scroll="sec-basics">기초·용어<small>${G.basics.length + G.glossary.length}장</small></button><button class="pgqk" data-scroll="sec-lv1">기본기<small>${G.levels.lv1.length}장</small></button><button class="pgqk" data-scroll="sec-lv2">중급기<small>${G.levels.lv2.length}장</small></button><button class="pgqk" data-scroll="sec-lv3">고급기술<small>${G.levels.lv3.length}장</small></button><button class="pgqk" data-scroll="sec-chords">코드·스트로크<small>코드 사전</small></button><button class="pgqk" data-scroll="sec-perf">실전 연주<small>${G.performance.length}장</small></button><button class="pgqk" data-scroll="sec-videos">영상 강의<small>${G.videos.length}개</small></button><button class="pgqk" data-scroll="sec-contest">🏆 대회 일정<small>${window.GTContest?GTContest.count():0}건</small></button></div></div>
+ <div class="card"><h3>📚 학습 목차</h3><p class="mute">단계를 누르면 그 단계의 <b>목차</b>가 열리고, 장을 고르면 한 장씩 넘겨 볼 수 있어요.</p><div class="pgquick"><button class="pgqk" data-scroll="sec-basics">기초·용어<small>${G.basics.length + G.glossary.length}장</small></button><button class="pgqk" data-scroll="sec-lv1">기본기<small>${G.levels.lv1.length}장</small></button><button class="pgqk" data-scroll="sec-lv2">중급기<small>${G.levels.lv2.length}장</small></button><button class="pgqk" data-scroll="sec-lv3">고급기술<small>${G.levels.lv3.length}장</small></button><button class="pgqk" data-scroll="sec-chords">코드·스트로크<small>17장</small></button><button class="pgqk" data-scroll="sec-perf">실전 연주<small>${G.performance.length}장</small></button><button class="pgqk" data-scroll="sec-videos">영상 강의<small>${G.videos.length}개</small></button><button class="pgqk" data-scroll="sec-contest">🏆 대회 일정<small>${window.GTContest?GTContest.count():0}건</small></button></div></div>
  <div class="card"><h3>📂 내 악보 추가</h3><p class="mute">Guitar Pro(.gp .gp3~.gp7 .gpx), MusicXML(.xml .musicxml), 텍스트 타브(.txt)·alphaTex(.tex). 몇 곡이든 원하는 만큼.</p><button class="btn" id="homeAdd">파일 추가</button> <button class="btn ghost" data-scroll="sec-practice">연습하러 가기</button></div>
  <div class="card"><h3>🎵 조율부터 시작</h3><p class="mute">연습 전에 줄이 맞는지 확인해요. 표준 조율부터 Drop D, 오픈 튜닝까지.</p><button class="btn ghost" data-scroll="sec-tuner">튜너 열기</button></div>
  <div class="card"><h3>🏆 대회·콩쿠르 일정</h3><p class="mute">${window.GTContest?GTContest.count():0}건의 대회를 국내·해외·동호인으로 나눠 한 장씩 볼 수 있어요. 공식 공고로 확인한 날짜만 적었고, 아직 공고 전인 대회는 지난 회차 기준으로 적었습니다.</p><button class="btn" data-scroll="sec-contest">대회 일정 열기</button></div>
@@ -1946,7 +2027,7 @@ async function addFiles(files){const IMG=["jpg","jpeg","png","webp"];const isImg
 
 P.addFiles=addFiles;
 P.init=()=>{
- $("#sec-practice").innerHTML=`<h2>연습 <span class="mute" style="font-size:12px">v1.29</span></h2>
+ $("#sec-practice").innerHTML=`<h2>연습 <span class="mute" style="font-size:12px">v1.30</span></h2>
  <div class="card lib" id="libCard"><div class="row" style="justify-content:space-between"><h3 style="margin:0">📂 내 악보</h3><span class="btn sm" id="libAddBtn" style="position:relative;overflow:hidden;display:inline-flex;align-items:center">파일 추가<input id="libFile" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.txt,.tex,.gp,.gp3,.gp4,.gp5,.gpx,.gp7,.xml,.musicxml,.mxl,application/pdf,image/jpeg,image/png,image/*,text/plain,*/*" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:40px"></span></div><div class="mute" style="margin:6px 0">버튼이 안 열리면 여기를 눌러 고르세요: <input id="libFile2" type="file" multiple accept="application/pdf,image/jpeg,image/png,image/*,*/*"></div><div id="libDrop" class="mute" style="border:1px dashed var(--line);border-radius:10px;padding:8px;margin:8px 0;text-align:center">PDF·JPG·PNG 악보(스캔·사진도 가능, 사진 여러 장은 한 곡으로)·Guitar Pro·MusicXML·텍스트 타브 · 여기로 끌어 놓아도 돼요</div><div id="libList"></div></div>
  <details class="card lib" id="drillCard"><summary><b>기본 연습 패턴 (기술용)</b></summary><div id="builtList"></div></details>
  <div class="card" id="playCard"><div class="row" style="justify-content:space-between"><b id="posInfo">마디 -</b><span id="selInfo" class="mute">구간: 전체</span></div><div class="beat" id="beat" style="margin:8px auto"></div>
@@ -2061,8 +2142,19 @@ let vid,cv,cx;
 const fmt=t=>{const m=Math.floor(t/60);return m+":"+(t%60).toFixed(1).padStart(4,"0")};
 A.loadChecklist=(src,items)=>{S.checkSrc=src;S.checks=items.map(t=>({t,s:null,note:"",at:null}));A.renderChecklist()};
 A.renderChecklist=()=>{const el=$("#ckList");if(!el)return;if(!S.checks.length)A.loadChecklist("기본 점검표",G.checklistDefault);
- el.innerHTML=`<div class="mute">출처: ${esc(S.checkSrc)} <button class="btn ghost sm" id="ckReset">기본 점검표로</button></div>`+S.checks.map((c,i)=>`<div class="ck"><div>${esc(c.t)} ${c.at!=null?`<span class="tstamp" data-seek="${c.at}">${fmt(c.at)}</span>`:""}</div><div class="row">${[["ok","✓"],["mid","△"],["bad","✗"]].map(s=>`<button data-cs="${i}" data-v="${s[0]}" class="${c.s===s[0]?'s-'+s[0]:''}">${s[1]}</button>`).join("")}<button data-ct="${i}" class="btn ghost sm">현재 시간 연결</button></div><input type="text" data-cn="${i}" placeholder="메모" value="${esc(c.note)}"></div>`).join("");
- $("#ckReset").onclick=()=>A.loadChecklist("기본 점검표",G.checklistDefault)};
+ el.setAttribute("data-spg-split","");
+ const row=(c,i)=>`<div class="ck"><div>${esc(c.t)} ${c.at!=null?`<span class="tstamp" data-seek="${c.at}">${fmt(c.at)}</span>`:""}</div><div class="row">${[["ok","✓"],["mid","△"],["bad","✗"]].map(s=>`<button data-cs="${i}" data-v="${s[0]}" class="${c.s===s[0]?'s-'+s[0]:''}">${s[1]}</button>`).join("")}<button data-ct="${i}" class="btn ghost sm">현재 시간 연결</button></div><input type="text" data-cn="${i}" placeholder="메모" value="${esc(c.note)}"></div>`;
+ /* v1.30: 점검표를 5개씩 소단위 장으로 — 한 장이 화면을 심하게 넘지 않게 */
+ const PER=4,K=Math.max(1,Math.ceil(S.checks.length/PER));
+ let body="";
+ for(let k=0;k<K;k++){
+  const from=k*PER,to=Math.min(S.checks.length,from+PER);
+  let inner="";for(let i=from;i<to;i++)inner+=row(S.checks[i],i);
+  body+=`<div class="ckgrp" data-spg-page data-spg-title="✅ 점검표 ${k+1}/${K}">${inner}</div>`;
+ }
+ el.innerHTML=`<div class="ckbar"><span class="mute">출처: ${esc(S.checkSrc)}</span> <button class="btn ghost sm" id="ckReset">기본 점검표로</button></div>`+body;
+ $("#ckReset").onclick=()=>A.loadChecklist("기본 점검표",G.checklistDefault);
+ try{if(window.GTSECS&&GTSECS.repaint)GTSECS.repaint("analysis");}catch(e){}};
 A.loadClip=c=>{A.clip=c;if(A.fillSel)A.fillSel();A.posture=null;A.timing=null;vid.src=c.url;vid.load();$("#anTitle").textContent=c.name;$("#postOut").innerHTML="";$("#timeOut").innerHTML="";S.markers=[];drawMarkers()};
 function fit(){cv.width=vid.videoWidth||640;cv.height=vid.videoHeight||360}
 function drawMarkers(){const el=$("#mk");if(!el)return;el.innerHTML=S.markers.length?S.markers.map((m,i)=>`<div class="ck"><span class="tstamp" data-seek="${m.t}">${fmt(m.t)}</span> ${esc(m.note)} <button class="btn ghost sm" data-mdel="${i}">삭제</button></div>`).join(""):`<div class="mute">마커 없음</div>`}
@@ -2647,7 +2739,7 @@ function renderChords(){
   STRUMS.forEach(function(sp,i){items.push({t:"스트로크 "+(i+1),s:sp.b,
     h:'<div class="card"><h3>'+(i+1)+'. <span style="font-size:20px;letter-spacing:2px">'+sp.p+'</span></h3><div><span class="badge">'+esc(sp.b)+'</span></div><div style="margin-top:6px">'+esc(sp.d)+'</div></div>'});});
   items.push({t:"코드표 (코드 사전)",s:"루트 12 × 코드 종류 9 = 108코드",k:"코드 사전 코드표",
-    h:'<div class="card"><h3>📖 코드표 (코드 사전)</h3><p class="mute">루트를 고르면 그 음의 코드들이, 종류를 고르면 루트 음별 코드가 나와요. 구성음도 함께 봐요.</p>'
+    h:'<div class="card"><h3>📖 코드표 (코드 사전)</h3><p class="mute">루트와 종류를 고르면 코드가 바로 나와요.</p>'
     +'<div class="lbl">루트 음</div><div class="chordchips" id="cdRoots">'+CHORD_ROOTS.map(function(r){return '<button data-cdr="'+r+'" class="'+(CHORDDICT.root===r?"on":"")+'">'+r+'</button>';}).join("")+'</div>'
     +'<div class="lbl">코드 종류</div><div class="chordchips" id="cdTypes"><button data-cdt="all" class="'+(CHORDDICT.type==="all"?"on":"")+'">전체</button>'+CHORD_TYPES.map(function(t){return '<button data-cdt="'+t.id+'" class="'+(CHORDDICT.type===t.id?"on":"")+'">'+esc(t.label)+'</button>';}).join("")+'</div>'
     +'<div class="chgrid" id="cdGrid" style="margin-top:10px"></div></div>'});
@@ -2655,7 +2747,7 @@ function renderChords(){
     h:'<div class="card"><h3>코드 전환 연습</h3><ol class="steps"><li>한 코드를 4박 누르고, 다음 코드로 1박 안에 옮기기 (C → G → Am → Em → F → C → D → G).</li><li>옮길 때 공통 손가락은 줄에서 떼지 않고 미끄러지듯 이동.</li><li>줄이 막혀 소리가 안 나면 손가락 끝을 세우고, 옆 줄을 건드리는 손가락을 찾기.</li><li>메트로놈과 함께, 틀리면 속도를 10% 낮추기.</li></ol><div class="mute">코드 이름과 구성음: C=C·E·G, G=G·B·D, Am=A·C·E, Em=E·G·B, D=D·F#·A, Dm=D·F·A, E=E·G#·B, A=A·C#·E, F=F·A·C. 바레 코드는 검지로 여러 줄을 한꺼번에 누르는 주법이에요(기초·용어의 바레 항목 참고).</div></div>'});
   window.GTPG.mount(el,"chords",{
     title:"통기타 코드 · 스트로크",
-    intro:"자주 쓰는 오픈 코드와 스트로크 패턴이에요. 원 안 숫자는 손가락 번호(1=검지, 2=중지, 3=약지, 4=새끼), ✕는 안 치는 줄, ○는 개방현이에요.",
+    intro:"오픈 코드와 스트로크, 코드 사전이에요. ✕는 안 치는 줄, ○는 개방현, 숫자는 손가락 번호예요.",
     items:items,
     meta:"오픈 코드 "+CHORDS.length+"장 + 스트로크 "+STRUMS.length+"장 + 코드표 + 연습",
     after:function(){renderChordDict();}
@@ -2690,7 +2782,11 @@ function renderKit(){
   +'<button class="chip '+(P.loop?'on':'')+'" id="kitLoop">구간 반복 '+(P.loop?'켬':'끔')+'</button></div>'
   +'<div class="mute">구간을 정하면 그 마디만 반복해요. 해제하면 전체를 연주해요.</div></div>'
   +'<div class="card"><h3>4. 녹화 체크리스트 <span class="mute" id="kitProg"></span></h3>'
-  +KIT_CHECKS.map(function(t,i){return '<label class="ck" style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-kc="'+i+'"'+(kitChecks[i]?' checked':'')+' style="width:20px;height:20px"> '+esc(t)+'</label>';}).join("")
+  +'<div data-spg-split>'+[0,1].map(function(k){
+      var from=k*4,to=Math.min(KIT_CHECKS.length,from+4),inner="";
+      for(var i=from;i<to;i++)inner+='<label class="ck" style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-kc="'+i+'"'+(kitChecks[i]?' checked':'')+' style="width:20px;height:20px"> '+esc(KIT_CHECKS[i])+'</label>';
+      return '<div class="ckgrp" data-spg-page data-spg-title="녹화 체크리스트 '+(k+1)+'/2"><div class="ckglbl">녹화 체크리스트 '+(k+1)+'/2 · '+(from+1)+'~'+to+'번</div>'+inner+'</div>';
+    }).join("")+'</div>'
   +'<div class="row" style="margin-top:8px"><button class="btn ghost sm" id="kitRec">녹화 섹션으로 가기</button><button class="btn ghost sm" id="kitReset">체크리스트 초기화</button></div></div>';
   $("#kitPlay").onclick=function(){if(P.playing)P.pause();else if(P.paused)P.resume();else P.start(true);setTimeout(renderKit,120);};
   $("#kitStop").onclick=function(){P.stop();setTimeout(renderKit,80);};
@@ -3204,16 +3300,17 @@ function renderMyArr(){
   +'<button class="btn sm" id="myarrPlay">'+(P.playing?"⏸ 일시정지":"▶ 편곡 재생")+'</button>'
   +'<button class="btn sm ghost" id="myarrGoPractice">연습 섹션에서 보기</button></div>'
   +'<div class="mute" style="margin-top:6px">난이도 — 하: 멜로디를 살리되 쉼표 마디는 저음으로 이어 자연스럽게. 중: 화음·저음을 유지하면서 마디 중간 저음 맥박으로 반주 리듬에 생기를. 상: 성부를 더 채우고 저음 라인을 움직이며 풍부하게. 빠른 연타나 무리한 벌림은 넣지 않고 손에 맞는 운지로 만들었어요.</div></div>';
-  var tab='<div class="card"><h3>'+(MYARR.view==="arp"?"아르페지오 편곡 타브":"“"+levelName(MYARR.level)+"” 난이도 편곡 타브")+' — 오선보 + 타브</h3>'
+  var tabScore='<div class="card"><h3>'+(MYARR.view==="arp"?"아르페지오 편곡 타브":"“"+levelName(MYARR.level)+"” 난이도 편곡 타브")+' — 오선보 + 타브</h3>'
   +'<div class="row" style="margin:0 0 8px"><button class="btn sm" id="myarrFs" title="악보만 화면 가득 보기">⛶ 전체화면</button><span class="mute">악보만 화면 가득 보기 — 손가락으로 넘기며 연습해요</span></div>'
   +'<div class="mute">위 오선보, 아래 타브예요. 가로로 밀어서 볼 수 있어요.'+(MYARR.view==="arp"?" 각 음 아래 작은 글자는 오른손 손가락(p·i·m·a)이에요.":"")+'</div>'
-  +'<div class="pdf-export"><b>PDF로 내보내기</b><div class="mute">지금 보이는 난이도·편곡 상태 그대로 A4 PDF로 저장해요.</div>'
+  +myarrTabHtml(arr)+'</div>';
+  var tabPdf='<div class="card"><h3>🖨 PDF로 내보내기</h3><div class="mute">지금 보이는 난이도·편곡 상태 그대로 A4 PDF로 저장해요.</div>'
   +'<div class="row"><button type="button" class="btn sm" data-pdf="staff">오선보만 PDF</button>'
   +'<button type="button" class="btn sm" data-pdf="tab">타브만 PDF</button>'
   +'<button type="button" class="btn sm" data-pdf="both">오선보+타브 PDF</button></div>'
   +'<div class="mute" style="margin-top:8px">개인 연습용으로만 사용하세요. 저작권 곡의 악보를 나눠주는 것은 문제가 될 수 있어요.</div>'
-  +'<div id="myarrPdfStatus" class="pdf-status" aria-live="polite"></div></div>'
-  +myarrTabHtml(arr)+'</div>';
+  +'<div id="myarrPdfStatus" class="pdf-status" aria-live="polite"></div></div>';
+  var tab=tabScore+tabPdf;
   var strum=strumForMeter(pc);
   var chordSec='<div class="card"><h3>🎸 통기타 코드 · 스트로크</h3>'
   +'<div class="lbl">마디별 코드 (악보에서 검출)</div>'
@@ -3229,7 +3326,10 @@ function renderMyArr(){
   +'<div class="row" style="margin-bottom:8px"><button class="btn sm" id="myarrComfort">✋ 손 편하게 다시 배치</button></div>'
   +'<div class="mtab scorewrap"><div class="score-inner">'+(P.scoreHtml?P.scoreHtml(pc,{clickAttr:"data-mzi"}):'')+'</div></div>'
   +'<div id="myarrEdit"></div></div>';
-  el.innerHTML=head+picker+'<div class="myarr-grid"><div class="myarr-main">'+info+tab+'</div><div class="myarr-side">'+chordSec+'</div></div>'+editSec;
+  var narrow=window.matchMedia?window.matchMedia("(max-width:767px)").matches:true;
+  el.innerHTML=head+picker+(narrow
+    ?'<div class="myarr-grid" data-spg-split><div class="myarr-main" data-spg-page data-spg-title="🎼 난이도 · 속도">'+info+'</div><div class="myarr-main" data-spg-page data-spg-title="🎼 편곡 악보">'+tabScore+'</div><div class="myarr-main" data-spg-page data-spg-title="🖨 PDF로 내보내기">'+tabPdf+'</div><div class="myarr-side" data-spg-page data-spg-title="🎸 코드 · 스트로크">'+chordSec+'</div></div>'
+    :'<div class="myarr-grid"><div class="myarr-main">'+info+tab+'</div><div class="myarr-side">'+chordSec+'</div></div>')+editSec;
   $("#myarrOpen").onclick=myarrOpenFromPicker;
   $$("#sec-arrange [data-mylv]").forEach(function(b){
     b.onclick=function(){MYARR.level=b.dataset.mylv;rebuildMyArr();renderMyArr();};
