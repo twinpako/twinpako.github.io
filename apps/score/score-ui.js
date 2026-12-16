@@ -697,7 +697,7 @@
     sel: { piano: true, guitar: true, eguitar: false, violin: false, viola: false, cello: false,
            bass: true, flute: false, clarinet: false, trumpet: false, pad: false, drums: true },
     outScore: null, engine: null, tp: null, view: null, only: null, mounted: false, om: null,
-    metroOnly: false, preset: null
+    metroOnly: false, preset: null, lead: null
   };
 
   /* 12악기 — 악기 카드·믹서·내보내기가 모두 이 순서를 씁니다 */
@@ -731,6 +731,13 @@
         AR.sel[id] = !AR.sel[id];
         b.classList.toggle('on', AR.sel[id]);
         renderPresets();
+        renderLeadRow();
+      });
+      var lsel = q('#arLeadSel');
+      if (lsel) lsel.addEventListener('change', function () {
+        AR.lead = this.value === 'auto' ? null : this.value;
+        if (AR.base) makeArrangement();
+        else renderLeadRow();
       });
       var pbox = q('#arPresets');
       if (pbox) pbox.addEventListener('click', function (e) {
@@ -770,6 +777,7 @@
       wireMiniPlay();
       updateNowBar();
       renderPresets();
+      renderLeadRow();
       setArrangeMetroOnly(AR.metroOnly);
     }
     return AR;
@@ -867,10 +875,35 @@
     INST_ORDER.forEach(function (id) { AR.sel[id] = false; });
     p.insts.forEach(function (id) { if (AR.sel[id] !== undefined) AR.sel[id] = true; });
     AR.preset = p.id;
+    AR.lead = null;
     renderInstrumentCards();
     renderPresets();
+    renderLeadRow();
     if (AR.base) makeArrangement();
     else arMsg('‘' + p.name + '’ 악기를 골랐습니다 · 곡을 불러오면 이 조합으로 편곡합니다.');
+  }
+
+  /* 1.7.4 — 주선율 악기 고르기. 고르지 않으면 악기 구성에서 자동으로 정합니다. */
+  function renderLeadRow() {
+    var sel = q('#arLeadSel'), note = q('#arLeadNote');
+    if (!sel) return;
+    var chosen = INST_ORDER.filter(function (id) { return AR.sel[id] && id !== 'drums'; });
+    if (AR.lead && chosen.indexOf(AR.lead) < 0) AR.lead = null;
+    var auto = (AR.outScore && AR.outScore.meta && AR.outScore.meta.lead) || null;
+    var autoName = auto ? Sc.instOf(auto).name : '자동';
+    var autoLabel = auto ? autoName + ')' : '악기 구성에 맞춰)';
+    sel.innerHTML = '<option value="auto">자동 (' + esc(autoLabel) + '</option>' +
+      chosen.map(function (id) {
+        return '<option value="' + id + '"' + (AR.lead === id ? ' selected' : '') + '>' +
+          esc(Sc.instOf(id).name) + '</option>';
+      }).join('');
+    sel.value = AR.lead || 'auto';
+    if (note) {
+      var leadNow = AR.lead || auto;
+      note.textContent = leadNow
+        ? Sc.instOf(leadNow).name + '이(가) 멜로디를 끌고 갑니다 · 반주는 뒤로 물러납니다'
+        : '멜로디를 끌고 갈 악기 — 자동이면 악기 구성에서 고릅니다';
+    }
   }
 
   /* 메트로놈만 모드 — 악기 소리를 모두 끄고 클릭만 (마디·쪽 진행은 그대로) */
@@ -936,7 +969,7 @@
       return { inst: id, diff: AR.diff };
     });
     if (!list.length) { arMsg('악기를 하나 이상 골라 주세요.', true); return; }
-    AR.outScore = A.buildSet(AR.base, list);
+    AR.outScore = A.buildSet(AR.base, list, { lead: AR.lead });
     AR.outScore.title = (AR.score && AR.score.title) || '편곡';
     AR.outScore.composer = (AR.score && AR.score.composer) || '';
     AR.only = null;
@@ -948,9 +981,12 @@
     var nb = 0;
     AR.outScore.parts.forEach(function (p) { nb = Math.max(nb, p.measures.length); });
     var dropped = (AR.outScore.meta && AR.outScore.meta.dropped) || [];
+    var leadName = (AR.outScore.meta && AR.outScore.meta.leadName) || '';
     arMsg(nparts + '개 악기로 편곡했습니다 · ' + nb + '마디 전체 · 난이도 ' + (A.DIFFS[AR.diff] || AR.diff) +
+      (leadName ? (' · 주선율 ' + leadName) : '') +
       (dropped.length ? (' · MIDI 16채널이라 ' + dropped.length + '파트는 내보내기에서 빠집니다') : '') +
       ' · 합주로 들어 보거나 PDF·MIDI로 내보내세요.');
+    renderLeadRow();
     updateNowBar();
     paintMini(AR.engine ? AR.engine.state() : null);
     /* 재생 버튼이 있는 곳(곡 바로 아래)으로 — 악기를 지나 내려가지 않게 */
@@ -993,6 +1029,8 @@
     AR.tp.use(AR.engine);
   }
 
+  var ROLE_LABEL = { melody: '주선율', lead: '주선율', harmony: '화음', inner: '내성부',
+    comp: '반주', bass: '저음', accompaniment: '반주' };
   function renderMixer() {
     var box = q('#arMixer');
     if (!box || !AR.engine) return;
@@ -1001,15 +1039,19 @@
       var opts = INST_ORDER.map(function (id) {
         return '<option value="' + id + '"' + (p.inst === id ? ' selected' : '') + '>' + esc(Sc.instOf(id).name) + '</option>';
       }).join('');
-      return '<div class="ar-mixrow" data-i="' + i + '">' +
+      var isLead = p.role === 'melody' || p.role === 'lead';
+      var rl = ROLE_LABEL[p.role] || '';
+      return '<div class="ar-mixrow' + (isLead ? ' lead' : '') + '" data-i="' + i + '">' +
         '<div class="top">' +
-        '<div class="nm">' + esc(p.name) + '<span>' + esc(Sc.instOf(p.inst).name) + ' · ' + esc((A.TECHNIQUE[p.inst] || {})[AR.diff] || '') + '</span></div>' +
+        '<div class="nm">' + esc(p.name) +
+        (rl ? ' <span class="rolebadge' + (isLead ? ' lead' : '') + '">' + esc(rl) + '</span>' : '') +
+        '<span>' + esc(Sc.instOf(p.inst).name) + ' · ' + esc((A.TECHNIQUE[p.inst] || {})[AR.diff] || '') + '</span></div>' +
         '<button class="tiny ' + (p.mute ? 'on' : '') + '" data-act="mute" aria-label="끄기">M</button>' +
         '<button class="tiny solo ' + (p.solo ? 'on' : '') + '" data-act="solo" aria-label="단독">S</button>' +
         '<button class="mini" data-act="off" aria-label="파트 빼기">✕</button>' +
         '</div>' +
         '<div class="row2">' +
-        '<input type="range" min="0" max="100" value="' + Math.round((p.volume || 0.8) * 100) + '" data-act="vol" aria-label="음량">' +
+        '<input type="range" min="0" max="150" value="' + Math.round((p.volume || 0.8) * 100) + '" data-act="vol" aria-label="음량">' +
         '<select data-act="inst" aria-label="음색">' + opts + '</select>' +
         '</div>' +
         '<div class="ctl">' +

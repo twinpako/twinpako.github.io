@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<title>악보 서재 1.7.3</title>
+<title>악보 서재 1.7.4</title>
 <meta name="description" content="내 악보(PDF·사진·탭)를 기기에 담아 전체 화면으로 보는 악보 서재">
 <meta name="theme-color" content="#1f3a30">
 <meta name="mobile-web-app-capable" content="yes">
@@ -609,6 +609,11 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;heigh
       </div>
       <div class="ar-inst" id="arInstruments"></div>
       <div class="ar-presets" id="arPresets"></div>
+      <div class="ar-leadrow" id="arLeadRow">
+        <span class="lb">🎯 주선율</span>
+        <select id="arLeadSel" aria-label="주선율 악기"></select>
+        <span class="ar-hint" id="arLeadNote">멜로디를 끌고 갈 악기</span>
+      </div>
       <div class="ar-actions">
         <button class="btn" id="arMake">편곡 만들기</button>
       </div>
@@ -952,11 +957,12 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;heigh
 <script src="omr.js?v=1730"></script>
 <script src="score-model.js?v=1730"></script>
 <script src="score-render.js?v=1730"></script>
-<script src="score-audio.js?v=1730"></script>
-<script src="score-arrange.js?v=1730"></script>
+<script src="samples/samples-data.js?v=1740"></script>
+<script src="score-audio.js?v=1740"></script>
+<script src="score-arrange.js?v=1740"></script>
 <script src="score-analysis.js?v=1730"></script>
 <script src="omr-ai.js?v=1730"></script>
-<script src="score-ui.js?v=1730"></script>
+<script src="score-ui.js?v=1740"></script>
 <script>
 /* ============================================================
    상태 · 저장

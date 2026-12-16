@@ -304,6 +304,18 @@
 
 /* 앙상블 프리셋 */
 .ar-presets{display:flex;gap:6px;flex-wrap:wrap;margin-top:11px}
+/* 1.7.4 — 주선율 악기 고르기 */
+.ar-leadrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:11px;padding:9px 11px;
+  border-radius:12px;background:var(--deep-soft);border:1px solid rgba(43,111,214,.22)}
+.ar-leadrow .lb{font-size:12px;font-weight:800;color:var(--deep)}
+.ar-leadrow select{flex:1;min-width:120px;max-width:220px;font-size:12.5px;font-weight:700;padding:6px 8px;
+  border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.ar-leadrow .ar-hint{font-size:10.5px;color:var(--muted)}
+.ar-mixrow .rolebadge{display:inline-block;width:auto;font-size:9.5px;font-weight:800;letter-spacing:.02em;
+  padding:1px 6px;border-radius:6px;background:rgba(27,25,22,.08);color:var(--ink-2);white-space:nowrap;margin-left:4px;vertical-align:middle}
+.ar-mixrow .nm span.rolebadge{display:inline-block;width:auto;margin-top:0;font-size:9.5px}
+.ar-mixrow .rolebadge.lead{background:var(--deep);color:#fff}
+.ar-mixrow.lead{border-color:rgba(43,111,214,.45);box-shadow:inset 3px 0 0 var(--deep)}
 .ar-preset{
   display:flex;flex-direction:column;align-items:flex-start;gap:1px;line-height:1.25;
   font-size:11.5px;font-weight:700;padding:6px 11px;border-radius:11px;

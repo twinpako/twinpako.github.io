@@ -733,14 +733,18 @@
 
   var TONE_LABEL = { third: '3음', fifth: '5음', seventh: '7음', root: '근음' };
 
-  /* 앙상블 역할 배분 — 주선율·화음 내성부·리듬 반주·저음·타악 */
-  function planEnsemble(items) {
+  /* 앙상블 역할 배분 — 주선율·화음 내성부·리듬 반주·저음·타악
+     opts.lead 로 사용자가 주선율 악기를 직접 고를 수 있습니다. */
+  function planEnsemble(items, opts) {
+    opts = opts || {};
     var ids = items.map(function (x) { return x.inst; });
     var has = function (id) { return ids.indexOf(id) >= 0; };
     var n = ids.length, plans = {};
     var lead = null, i;
     if (n === 1) lead = ids[0];
-    else for (i = 0; i < LEAD_ORDER.length; i++) if (has(LEAD_ORDER[i])) { lead = LEAD_ORDER[i]; break; }
+    else if (opts.lead && has(opts.lead) && opts.lead !== 'drums') lead = opts.lead;
+    else for (i = 0; i < LEAD_ORDER.length; i++) if (has(LEAD_ORDER[i]) && LEAD_ORDER[i] !== 'drums') { lead = LEAD_ORDER[i]; break; }
+    if (!lead) lead = ids[0];
     var bass = null;
     for (i = 0; i < BASS_ORDER.length; i++) {
       if (has(BASS_ORDER[i]) && BASS_ORDER[i] !== lead) { bass = BASS_ORDER[i]; break; }
@@ -1768,7 +1772,8 @@
   }
 
   /* 여러 악기를 한꺼번에 → 하나의 곡(총보). General MIDI 16채널을 넘지 않습니다. */
-  function buildSet(base, list) {
+  function buildSet(base, list, opts) {
+    opts = opts || {};
     var max = S.MAX_PARTS_MIDI || 16;
     var use = list.slice();
     var dropped = [];
@@ -1778,13 +1783,16 @@
       if (drums0 && !use.some(function (x) { return x.inst === 'drums'; })) use[max - 1] = drums0;
       dropped = list.filter(function (x) { return use.indexOf(x) < 0; }).map(function (x) { return x.inst; });
     }
-    var plans = planEnsemble(use);
+    var plans = planEnsemble(use, opts);
     var shared = {};
     var parts = use.map(function (item) {
       var plan = plans[item.inst] || null;
       var p = build(base, item.inst, item.diff, { plan: plan, st: shared, keyInfo: base.keyInfo,
         leadExists: !!(plans.__lead && plans.__lead !== item.inst) });
-      p.role = (plan && plan.role === 'lead') ? 'melody' : (item.role || p.role);
+      /* 파트 역할 — 오디오 믹서가 이 이름으로 계층을 잡습니다 */
+      if (plan && plan.role === 'lead') p.role = 'melody';
+      else if (plan && (plan.role === 'harmony' || plan.role === 'inner' || plan.role === 'comp' || plan.role === 'bass')) p.role = plan.role;
+      else p.role = item.role || p.role;
       if (plan && plan.label) p.name = plan.label;
       return p;
     });
@@ -1797,10 +1805,83 @@
     score.meta = {
       chords: base.chords.slice(), dropped: dropped,
       key: base.keyInfo ? base.keyInfo.name : '',
+      lead: plans.__lead || null, leadName: plans.__lead ? S.instOf(plans.__lead).name : '',
       roles: parts.map(function (p, i) { return { inst: p.inst, role: p.role, name: p.name }; })
     };
+    shapeBacking(score, plans);
     resolveClashes(score);
     return S.normalizeGrandStaffParts ? S.normalizeGrandStaffParts(score) : score;
+  }
+
+  /* ------------------------------------------------------------ 뒤에 물러서기
+     1.7.3 까지는 화음·내성부·반주가 주선율과 같은 박자를 빽빽하게 두드려
+     원곡 멜로디가 반주에 파묻혔습니다. 반주 파트에 쉼과 지속음을 넣어
+     ‘멜로디가 먼저 들리는’ 자리를 만듭니다. 4마디를 한 숨으로 봅니다. */
+  function shapeBacking(score, plans) {
+    var lead = plans && plans.__lead;
+    if (!lead) return;
+    score.parts.forEach(function (part) {
+      var plan = plans[part.inst];
+      if (!plan || plan.role === 'lead' || plan.role === 'bass' || part.inst === 'drums') return;
+      var role = plan.role;
+      part.measures.forEach(function (m, mi) {
+        var ts = m.ts || [4, 4];
+        var len = S.measureLen(ts);
+        var notes = [];
+        var q = 0;
+        m.beats.forEach(function (b) {
+          (b.notes || []).forEach(function (n) {
+            notes.push({ start: q, dur: Math.max(0.0625, n.dur || b.d), midi: n.midi, vel: n.vel || 80,
+                         staff: n.staff, s: n.s, f: n.f, e: n.e || '' });
+          });
+          q += b.d;
+        });
+        if (!notes.length) return;
+        var ph = mi % 4;
+        var out = [];
+        if (role === 'inner') {
+          /* 내성부: 마디 첫머리에 화음을 고이고 두 마디에 한 번 숨 */
+          if (ph === 1 || ph === 3) { out = []; }
+          else {
+            notes.filter(function (n) { return n.start < 1e-6; })
+              .forEach(function (n) {
+                out.push({ start: 0, dur: len * 0.95, midi: n.midi, vel: Math.min(n.vel, 62), staff: n.staff });
+              });
+            if (!out.length) {
+              var top = notes[notes.length - 1];
+              out.push({ start: 0, dur: len * 0.9, midi: top.midi, vel: Math.min(top.vel, 60), staff: top.staff });
+            }
+          }
+        } else if (role === 'comp') {
+          /* 리듬 반주: 1·3박 중심으로 성기게, 홀수 마디는 통째로 길게 */
+          if (ph === 1) {
+            notes.filter(function (n) { return n.start < 1e-6; }).forEach(function (n) {
+              out.push({ start: 0, dur: len * 0.95, midi: n.midi, vel: Math.min(n.vel, 70), staff: n.staff });
+            });
+          } else if (ph === 3) {
+            notes.filter(function (n) { return n.start < len * 0.55; }).forEach(function (n) {
+              out.push({ start: n.start, dur: Math.min(len * 0.9, n.dur * 1.6), midi: n.midi,
+                         vel: Math.min(n.vel, 72), staff: n.staff });
+            });
+          } else {
+            notes.forEach(function (n) {
+              var bi = Math.round(n.start / 1);
+              var beatPos = n.start / (len / Math.max(1, ts[0]));
+              var near = Math.abs(beatPos - Math.round(beatPos));
+              if (near > 0.08) return;               /* 엇박은 덜어 냅니다 */
+              var k = Math.round(beatPos);
+              if (k !== 0 && k !== Math.ceil(ts[0] / 2)) return;   /* 1박·가운데 박만 */
+              out.push({ start: n.start, dur: Math.min(len * 0.55, Math.max(n.dur, len / ts[0]) * 1.1),
+                         midi: n.midi, vel: Math.min(n.vel, 74), staff: n.staff });
+            });
+          }
+        } else {
+          out = notes;        /* 화음 선율은 그대로 (주선율을 따라갑니다) */
+        }
+        part.measures[mi] = S.makeMeasure(ts, out);
+        if (m.beats.length && m.beats[0].chord) part.measures[mi].beats[0].chord = m.beats[0].chord;
+      });
+    });
   }
 
   /* ---------------------------------------------------- 사진 악보(OMR) → 곡 */

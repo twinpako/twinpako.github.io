@@ -181,7 +181,7 @@
               voice: n.voice || null,
               s: (typeof n.s === 'number' ? n.s : null),
               f: (typeof n.f === 'number' ? n.f : null),
-              e: n.e || ''
+              e: n.e || '', ar: n.ar || ''
             });
           });
           beats.push({ d: b.d || 1, rest: !notes.length, notes: notes, chord: b.chord || chordFromText(b.text), text: b.text || '', strum: b.strum || '' });
@@ -288,7 +288,7 @@
               if (it.b !== lastBeat) { if (lastBeat) q += lastBeat.d || 0; lastBeat = it.b; }
               evs.push({ start: q, dur: Math.max(0.0625, it.n.dur || it.b.d || 1), midi: it.n.midi,
                 vel: it.n.vel || 88, staff: key === 's2' ? 2 : 1, voice: it.n.voice || (key === 's2' ? 2 : 1),
-                s: it.n.s, f: it.n.f, e: it.n.e || '' });
+                s: it.n.s, f: it.n.f, e: it.n.e || '', ar: it.n.ar || '' });
             });
           });
           m.beats = makeMeasure(m.ts, evs).beats;
@@ -395,7 +395,7 @@
           vel: n.vel || 88,
           staff: (n.staff === 1 || n.staff === 2) ? n.staff : staff,
           voice: n.voice || staff,
-          s: n.s, f: n.f, e: n.e || ''
+          s: n.s, f: n.f, e: n.e || '', ar: n.ar || ''
         });
       });
       q += b.d || 0;
@@ -463,7 +463,7 @@
               if (it.b !== lastBeat) { if (lastBeat) q += lastBeat.d || 0; lastBeat = it.b; }
               evs.push({ start: q, dur: Math.max(0.0625, it.n.dur || it.b.d || 1), midi: it.n.midi,
                 vel: it.n.vel || 88, staff: key === 's2' ? 2 : 1, voice: it.n.voice || (key === 's2' ? 2 : 1),
-                s: it.n.s, f: it.n.f, e: it.n.e || '' });
+                s: it.n.s, f: it.n.f, e: it.n.e || '', ar: it.n.ar || '' });
             });
           });
           m.beats = makeMeasure(m.ts, evs).beats;
@@ -557,6 +557,9 @@
       };
       var div = 1, ts = firstTs, clefSign = 'G', clefSigns = {}, staffCount = 1;
       var lastStart = 0, cursor = 0;
+      var partQ = 0;                 /* 파트 시작부터 이 마디까지의 4분음표 위치 */
+      part.dyn = [];                 /* [{q, v}] 셈여림(pp~ff) */
+      var dynNow = 1, wedgeFrom = null;
       Array.prototype.forEach.call(pEl.querySelectorAll('measure'), function (mEl) {
         cursor = 0;
         var notes = [];   // {start, dur, midi, vel, staff}
@@ -616,10 +619,33 @@
             notes.push({
               start: start, dur: dur || 0.25, midi: midi, vel: vel,
               staff: staff >= 1 ? staff : 1,
-              voice: parseInt(textOf(ch, 'voice') || String(staff), 10) || staff
+              voice: parseInt(textOf(ch, 'voice') || String(staff), 10) || staff,
+              ar: articOf(ch)
             });
-          } else if (nm === 'harmony') {
-            var rootStep = textOf(ch, 'root root-step').toUpperCase();
+          } else if (nm === 'direction') {
+            /* 셈여림(p·mp·mf·f·ff…)과 크레센도/디미누엔도 — 연주 세기에 반영합니다 */
+            var dyEl = ch.querySelector('dynamics');
+            if (dyEl && dyEl.firstElementChild) {
+              var lv = String(dyEl.firstElementChild.nodeName || '').toLowerCase();
+              if (DYN_VEL[lv]) {
+                dynNow = DYN_VEL[lv];
+                part.dyn.push({ q: partQ + cursor, v: dynNow });
+              }
+            }
+            var wg = ch.querySelector('wedge');
+            if (wg) {
+              var wt = String(wg.getAttribute('type') || '').toLowerCase();
+              if (wt === 'crescendo' || wt === 'diminuendo') {
+                wedgeFrom = { q: partQ + cursor, v: dynNow, dir: wt };
+              } else if (wt === 'stop' && wedgeFrom) {
+                var target = wedgeFrom.dir === 'crescendo'
+                  ? Math.min(1.4, dynNow * 1.3) : Math.max(0.45, dynNow * 0.78);
+                part.dyn.push({ q: partQ + cursor, v: target });
+                dynNow = target;
+                wedgeFrom = null;
+              }
+            }
+          } else if (nm === 'harmony') {            var rootStep = textOf(ch, 'root root-step').toUpperCase();
             if (rootStep) {
               var rootAlter = parseFloat(textOf(ch, 'root root-alter') || '0') || 0;
               var kindEl = ch.querySelector('kind');
@@ -648,6 +674,7 @@
         });
         var mts = (ts && ts[0]) ? ts : [4, 4];
         var made = makeMeasure(mts, notes);
+        partQ += measureLen(mts);
         harmonies.forEach(function (h) {
           var q = 0;
           for (var bi = 0; bi < made.beats.length; bi++) {
@@ -707,7 +734,7 @@
             vel: n.vel || 88,
             staff: (typeof n.staff === 'number' && n.staff >= 1) ? n.staff : null,
             voice: n.voice || null,
-            s: n.s, f: n.f, e: n.e || ''
+            s: n.s, f: n.f, e: n.e || '', ar: n.ar || ''
           };
         })
       });
@@ -730,6 +757,34 @@
   function textOf(root, sel) {
     var n = root.querySelector ? root.querySelector(sel) : null;
     return n ? (n.textContent || '').trim() : '';
+  }
+
+  /* ------------------------------------------------ 셈여림·아티큘레이션 표
+     1.7.4 — MusicXML 의 pp~ff, 스타카토·악센트·페르마타·붙임줄·꾸밈음 표시를
+     읽어 실제 연주(세기·음 길이)에 반영합니다. */
+  var DYN_VEL = { pppp: 0.34, ppp: 0.4, pp: 0.52, p: 0.7, mp: 0.85, mf: 1.0, f: 1.16, ff: 1.3, fff: 1.42, ffff: 1.5 };
+  var ART_MAP = [
+    ['staccatissimo', 'st'], ['staccato', 'st'], ['tenuto', 'te'], ['detached-legato', 'te'],
+    ['accent', 'ac'], ['strong-accent', 'ac'], ['marcato', 'ac'], ['fermata', 'fe'],
+    ['trill-mark', 'tr'], ['mordent', 'gr'], ['turn', 'gr'], ['inverted-mordent', 'gr']
+  ];
+  function articOf(noteEl) {
+    var root = noteEl.querySelector('notations');
+    var ar = '';
+    function add(f) { if (ar.indexOf(f) < 0) ar += f; }
+    if (root) {
+      var kids = root.querySelectorAll('*');
+      for (var i = 0; i < kids.length; i++) {
+        var nm = String(kids[i].nodeName || '').toLowerCase();
+        for (var k = 0; k < ART_MAP.length; k++) {
+          if (ART_MAP[k][0] === nm) { add(ART_MAP[k][1]); break; }
+        }
+        if (nm === 'slur') add('sl');
+      }
+    }
+    var tie = noteEl.querySelector('tie');
+    if (tie && String(tie.getAttribute('type') || '') === 'start') add('tie');
+    return ar;
   }
 
   /* ---------------------------------------------------------------- 미디 */
@@ -984,7 +1039,7 @@
             q: q, dur: Math.max(0.0625, n.dur || b.d), midi: n.midi, vel: n.vel || 88,
             measure: mi, barQ: q - measureStartOf(part, mi),
             staff: n.staff || null, voice: n.voice || null,
-            s: n.s, f: n.f, e: n.e || ''
+            s: n.s, f: n.f, e: n.e || '', ar: n.ar || ''
           });
         });
         q += b.d;

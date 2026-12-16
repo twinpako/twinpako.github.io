@@ -653,8 +653,32 @@ O.build=function(om,o){const num=o.num||4,den=o.den||4,barQ=num*4/den,pick=o.pic
    bars.push(evs);SHt.bars.push({s:si,x0,x1,n:thisNo,v:sy.p,
     bx0:x0/PW,bx1:x1/PW,sx0:start/PW,sx1:end/PW,by0:by0,by1:by1})}
   nextNo=curNo});
+ /* 1.7.4 — 인식한 마디를 다시 다듬습니다.
+    ① 음이 다음 박까지 늘어나 있는데 실제로는 중간에 끊긴 경우(오선 위 쉼표를 놓쳤을 때)
+      음 길이 뒤에 쉼을 살려 리듬이 밀리지 않게 합니다.
+    ② 마디 합이 박자표와 어긍나면 마지막 사건을 늘리거나 줄여 마디를 꽉 채웁니다. */
+ const fix={rests:0,fills:0};
+ bars.forEach((evs,bi)=>{
+  const target=(bi===0&&pick>0)?pick*4/den:barQ;
+  const out=[];
+  evs.forEach(ev=>{
+   if(ev.rest||!ev.notes||!ev.notes.length){out.push(ev);return}
+   let maxD=0;ev.notes.forEach(n=>{if(n[1]>maxD)maxD=n[1]});
+   const gap=ev.d-maxD;
+   if(gap>=0.26&&maxD>1e-6){
+    out.push(Object.assign({},ev,{d:maxD,notes:ev.notes.map(n=>[n[0],Math.min(n[1],maxD),n[2]])}));
+    out.push({d:gap,notes:[],rest:true,h:false,pos:ev.pos});fix.rests++;
+   }else out.push(ev)});
+  const sum=out.reduce((a,e)=>a+(e.d||0),0);
+  if(Math.abs(sum-target)>1e-6){
+   if(!out.length)out.push({d:target,notes:[],rest:true,h:false,pos:{s:0,x:0}});
+   else out[out.length-1].d=Math.max(0.0625,out[out.length-1].d+(target-sum));
+   fix.fills++
+  }
+  bars[bi]=out});
  SHt.cx0=Math.max(0,SHt.cx0);SHt.cx1=Math.min(Math.max(...SHt.pages.map(p=>p.w)),SHt.cx1);
- const pc={title:o.title||"내 악보",tempo:o.tempo||72,num,den,bars,fromPdf:true,assumed:true,sheet:SHt,omr:true,omrPlay:usePitch&&nNotes>0,nNotes,measureNos:SHt.bars.map(b=>b.n),measureCheck};
+ const pc={title:o.title||"내 악보",tempo:o.tempo||72,num,den,bars,fromPdf:true,assumed:true,sheet:SHt,omr:true,omrPlay:usePitch&&nNotes>0,nNotes,measureNos:SHt.bars.map(b=>b.n),measureCheck,
+  rhythmFix:fix};
  return o.layout?o.layout(pc):pc};
 // 테스트용 그림
 O.debugDraw=function(om,pi){const p=om.pages[pi];const c=document.createElement("canvas");c.width=p.w;c.height=p.h;const g=c.getContext("2d");return new Promise(res=>{const im=new Image();im.onload=()=>{g.drawImage(im,0,0);
