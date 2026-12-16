@@ -420,10 +420,10 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const state={learned:{},checks:[],checkSrc:"기본 체크리스트",markers:[],kneeLog:[],history:[]};
 
 /* ---------- shell ---------- */
-const TABS=[["home","홈"],["news","소식"],["rules","규칙"],["terms","용어"],["기본기","기본기"],["중급기","중급기"],["고급기","고급기"],["tactics","실전 전술"],["gear","장비 가이드"],["video","영상 분석"],["mine","내 점검표"]];
+const TABS=[["home","홈"],["news","소식"],["cal",(window.PBLang&&PBLang.lang==="en")?"Events":"대회 일정"],["rules","규칙"],["terms","용어"],["기본기","기본기"],["중급기","중급기"],["고급기","고급기"],["tactics","실전 전술"],["gear","장비 가이드"],["video","영상 분석"],["mine","내 점검표"]];
 const app=$("#app");
 app.innerHTML=`<header class="top"><h1 style="display:flex;justify-content:space-between;align-items:center;gap:6px"><span>🏓 피클볼 마스터 코치</span><button id="langTop" data-notr style="flex:none;font-size:13px;border:1px solid #ccc;border-radius:14px;background:#fff;padding:4px 10px">🌐 ${window.PBLang&&PBLang.lang==="en"?"한국어":"English"}</button></h1><nav class="tabs">${TABS.map(t=>`<button data-t="${t[0]}">${t[1]}</button>`).join("")}</nav></header><main>${TABS.map(t=>`<section class="tab" id="tab-${t[0]}"></section>`).join("")}</main><footer>규칙 출처: USA Pickleball 2026 Official Rulebook·Change Document (usapickleball.org). 자세 수치는 영상 기반 추정치입니다.</footer>`;
-function go(t){document.querySelectorAll("nav.tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));document.querySelectorAll("section.tab").forEach(s=>s.classList.toggle("on",s.id==="tab-"+t));window.scrollTo(0,0);if(t==="home")renderHome();if(t==="mine")renderMine();if(t==="news"&&window.PBNews)PBNews.render($("#tab-news"));}
+function go(t){document.querySelectorAll("nav.tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));document.querySelectorAll("section.tab").forEach(s=>s.classList.toggle("on",s.id==="tab-"+t));window.scrollTo(0,0);if(t==="cal"&&window.SPTCal)SPTCal.render();if(t==="home")renderHome();if(t==="mine")renderMine();if(t==="news"&&window.PBNews)PBNews.render($("#tab-news"));}
 window.PBgo=go;
 {const lt=document.getElementById("langTop");if(lt)lt.onclick=()=>PBLang.set(PBLang.lang==="en"?"ko":"en")}
 document.querySelectorAll("nav.tabs button").forEach(b=>b.onclick=()=>go(b.dataset.t));
@@ -437,7 +437,7 @@ function showOut(container,txt){if(window.PBtr)txt=PBtr(txt);let ta=container.qu
 /* ---------- home ---------- */
 function renderHome(){
   const lv=["기본기","중급기","고급기"].map(k=>{const n=PB.levels[k].length,d=PB.levels[k].filter(x=>state.learned[k+x.n]).length;return `<span class="chip">${k} ${d}/${n}</span>`}).join("");
-  const steps=[["rules","규칙·용어 익히기"],["기본기","기본기"],["중급기","중급기"],["고급기","고급기"],["tactics","실전 전술 "+PB.tactics.length+"개 드릴"],["gear","장비 고르기 (패들·공)"],["video","내 영상 찍어 슬로 분석"],["mine","점검표로 약점 관리"],["news","국내외 대회·영상·동호회 소식"]];
+  const steps=[["rules","규칙·용어 익히기"],["기본기","기본기"],["중급기","중급기"],["고급기","고급기"],["tactics","실전 전술 "+PB.tactics.length+"개 드릴"],["gear","장비 고르기 (패들·공)"],["video","내 영상 찍어 슬로 분석"],["mine","점검표로 약점 관리"],["cal",(window.PBLang&&PBLang.lang==="en")?"🏆 2027 tournament calendar":"🏆 2027 대회 일정"],["news","국내외 대회·영상·동호회 소식"]];
   $("#tab-home").innerHTML=`<h2>규칙부터 실전 전술, 내 영상 슬로모션 분석까지 한 곳에서.</h2>
   <div class="chips">${lv}</div>
   <div class="path">${steps.map((s,i)=>`<div class="card" data-go="${s[0]}"><div class="n">${i+1}</div><div><b>${s[1]}</b></div></div>`).join("")}</div>
@@ -1598,6 +1598,87 @@ section.tab.on{padding-bottom:34px}
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
+})();
+</script>
+<script id="sptCalJs">
+/* ── 🏆 대회 개최 일정 (SPTCal) ─────────────────────────────────────
+   스포츠 5종 공통. 「한 장씩 보기」 규칙에 맞춰 대회 하나가 한 장이다.
+   탭을 열면 목차 → 대회를 누르면 그 대회 한 장, 아래 30px 바에서 ◀ ▶ 로 넘긴다.
+   국내/해외/동호인 칩으로 걸러도 SGPager 가 K장 기준으로 다시 매긴다. */
+(function () {
+  if (window.SPTCal) return;
+  var UPDATED = "2026년 12월 16일";
+  var ITEMS = [{"c":"KR","s":"확정","n":"PPA Asia 125 가평 코리아헤럴드 챌린지컵 2027","ne":"PPA Asia 125 Gapyeong Korea Herald Challenge Cup 2027","d":"2027. 2. 18(목) ~ 2. 21(일)","de":"18–21 Feb 2027","p":"경기 가평 한석봉체육관·실내 테니스장","pe":"Gapyeong, Gyeonggi","m":"국내에서 처음 열리는 PPA Asia 대회입니다. 프로부와 아마추어부가 함께 열리고, 참가 신청·세부 종목은 한국피클볼연맹 홈페이지에 순차 공지됩니다(2026.12.10 공지).","me":"Korea's first PPA Asia event, with pro and amateur divisions. Entry details are announced by the Korea Pickleball Federation.","u":"https://koreapf.org/post/1066"},{"c":"IN","s":"확정","n":"PPA 투어 2027 카바나 마스터스","ne":"Carvana PPA Masters 2027","d":"2027. 1. 11 ~ 1. 17","de":"11–17 Jan 2027","p":"미국 캘리포니아 랜초미라지","pe":"Rancho Mirage, CA","m":"PPA 메이저(2,000점) 대회입니다.","me":"A PPA major worth 2,000 points.","u":"https://www.ppatour.com/events/"},{"c":"IN","s":"확정","n":"PPA Asia 500 방콕 오픈 2027","ne":"PPA Asia 500 Bangkok Open 2027","d":"2027. 1. 27 ~ 1. 31","de":"27–31 Jan 2027","p":"태국 방콕","pe":"Bangkok, Thailand","m":"아시아에서 열리는 500점급 대회입니다.","me":"A 500-level PPA event in Asia.","u":"https://www.ppatour.com/events/"},{"c":"IN","s":"확정","n":"PPA 투어 2027 카바나 메사 컵","ne":"Carvana Mesa Cup 2027","d":"2027. 2. 15 ~ 2. 21","de":"15–21 Feb 2027","p":"미국 애리조나 메사","pe":"Mesa, AZ","m":"1,500점급 컵 대회입니다.","me":"A 1,500-point cup event.","u":"https://www.ppatour.com/events/"},{"c":"IN","s":"확정","n":"2027 피클볼 플레이어스 챔피언십","ne":"Pickleball Players Championships 2027","d":"2027. 4. 26 ~ 5. 2","de":"26 Apr – 2 May 2027","p":"미국 애틀랜타","pe":"Atlanta, GA","m":"PPA 메이저(2,000점) 대회입니다.","me":"A PPA major (2,000 points).","u":"https://www.ppatour.com/events/"},{"c":"IN","s":"확정","n":"2027 PPA 파이널스","ne":"PPA Finals 2027","d":"2027. 5. 10 ~ 5. 16","de":"10–16 May 2027","p":"미국 캘리포니아 샌클레멘테","pe":"San Clemente, CA","m":"시즌 챔피언을 가리는 최종전입니다.","me":"The season-ending championship.","u":"https://www.ppatour.com/events/"},{"c":"KR","s":"연례","n":"문경 코리아오픈 피클볼대회","ne":"Mungyeong Korea Open (pickleball)","d":"매년 8월 말 (2026년: 8. 26~30, 오크밸리 피클볼파크)","de":"Late August each year (2026: 26–30 Aug)","p":"강원 오크밸리 피클볼파크","pe":"Oak Valley Pickleball Park","m":"국내 최대 규모 피클볼 대회 중 하나입니다. 2027년 일정은 주최 공지로 확인하세요.","me":"One of Korea's biggest pickleball events; the 2027 notice is not out yet."},{"c":"KR","s":"연례","n":"한국피클볼연맹 전국대회·교육 일정","ne":"Korea Pickleball Federation events","d":"연중 (연맹 홈페이지 일정 공지)","de":"Year-round (federation calendar)","m":"연맹이 여는 대회와 지도자·심판 교육 일정이 한곳에 올라옵니다.","me":"Tournaments plus coaching and referee courses in one calendar.","u":"https://koreapf.org/events/schedule"},{"c":"CLUB","s":"연례","n":"지역 협회장배·동호인 대회","ne":"Regional association cups & club events","d":"연중 주말 (지역 협회 공지)","de":"Weekends year-round (regional notices)","m":"부산·인천·경기·강원 등 지역 협회장배와 클럽 교류전이 매달 열립니다. 참가 접수는 각 주최 공지를 확인하세요.","me":"Regional cups and club exchanges run every month; check each organiser's notice."},{"c":"IN","s":"연례","n":"USA 피클볼 내셔널 챔피언십","ne":"USA Pickleball National Championships","d":"매년 11월 (미국)","de":"Each November (USA)","m":"미국 최대 규모 동호인 대회입니다. 시즌 포인트 적립 기간은 9월~다음 해 7월입니다.","me":"America's largest amateur event; points run September to July.","u":"https://usapickleball.org/tournaments/"}];
+  var SOURCES = [["한국피클볼연맹 대회일정","https://koreapf.org/events/schedule"],["PPA 투어 일정","https://www.ppatour.com/events/"],["USA Pickleball 대회","https://usapickleball.org/tournaments/"],["한국 피클볼 대회 일정 모음","https://pickleball.fashion/kr/events/"]];
+  var CNAME = { KR: ["국내", "Korea"], IN: ["해외", "Intl"], CLUB: ["동호인", "Club"] };
+  var SNAME = { "확정": ["확정", "Confirmed"], "예정": ["예정", "Expected"], "연례": ["연례", "Annual"] };
+  var CCOL = { KR: ["#eef6ff", "#1f5da0"], IN: ["#f3eefc", "#5b3fa0"], CLUB: ["#eef8f6", "#12665a"] };
+  var SCOL = { "확정": ["#e8f2ee", "#1a6b52"], "예정": ["#fff6dd", "#8a6512"], "연례": ["#f1f1ee", "#61615c"] };
+  var ACC = "#1f6f5c", LINE = "#e4e1d9", MUTE = "#6b6a65", ACC2 = "#e8f2ee";
+  var filter = "all";
+
+  function EN() { return /^en/i.test(document.documentElement.lang || ""); }
+  function L(a, b) { return EN() ? (b || a) : a; }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+    });
+  }
+  function br(s) { return esc(s).replace(/\n/g, "<br>"); }
+  function pill(t, col) {
+    return '<span style="display:inline-block;font-size:11px;line-height:1.45;padding:1px 7px;border-radius:999px;' +
+      "background:" + col[0] + ";color:" + col[1] + ";font-weight:700;letter-spacing:-.2px\">" + esc(t) + "</span>";
+  }
+  function card(it) {
+    var o = [];
+    o.push('<div class="card">');
+    o.push('<div style="display:flex;gap:5px;flex-wrap:wrap;margin:0 0 6px">' +
+      pill(L(CNAME[it.c][0], CNAME[it.c][1]), CCOL[it.c]) +
+      pill(L(SNAME[it.s][0], SNAME[it.s][1]), SCOL[it.s]) + "</div>");
+    o.push('<h3 style="margin:0 0 5px;font-size:16px;line-height:1.35">' + esc(EN() && it.ne ? it.ne : it.n) + "</h3>");
+    var d = (EN() && it.de) ? it.de : it.d;
+    var p = (EN() && it.pe) ? it.pe : (it.p || it.pe || "");
+    o.push('<div class="mute" style="font-size:13px;line-height:1.5">📅 ' + br(d) + (p ? " · " + esc(p) : "") + "</div>");
+    var m = (EN() && it.me) ? it.me : (EN() ? "" : it.m);
+    if (m) o.push('<div style="font-size:13px;margin-top:6px;line-height:1.55">' + br(m) + "</div>");
+    if (it.u) o.push('<div style="margin-top:8px"><a href="' + esc(it.u) + '" target="_blank" rel="noopener" ' +
+      'style="font-size:12px;color:' + ACC + '">' + L("공식 안내 열기", "Open official page") + " ↗</a></div>");
+    o.push("</div>");
+    return o.join("");
+  }
+  function infoCard() {
+    var li = SOURCES.map(function (x) {
+      return '<li style="margin:2px 0"><a href="' + esc(x[1]) + '" target="_blank" rel="noopener" style="color:' + ACC + '">' + esc(x[0]) + "</a></li>";
+    }).join("");
+    return '<div class="card"><h3 style="margin:0 0 6px;font-size:16px">ℹ️ ' + L("일정 확인 안내", "How to check") + "</h3>" +
+      '<div style="font-size:13px;line-height:1.6">' +
+      L("국내·해외 주요 대회를 한 장씩 넘겨 보세요. 위 칩으로 국내/해외/동호인만 걸러 볼 수 있습니다.<br><br>기준일 " + UPDATED + ". <b>확정</b>은 주최 측이 날짜를 발표한 대회, <b>예정</b>은 공고·일정안 단계, <b>연례</b>는 다음 회차 일정이 아직 나오지 않은 해마다 열리는 대회입니다. 일정과 장소는 주최 사정으로 바뀔 수 있으니 참가 전에 공식 안내를 꼭 확인하세요.",
+        "Page through the major events; the chips filter Korea, international and club events.<br><br>As of " + UPDATED + ". <b>Confirmed</b>: dates published by the organiser. <b>Expected</b>: provisional. <b>Annual</b>: the next edition is not announced yet. Dates and venues can change — check the official page before entering.") +
+      "</div><div style=\"font-size:12px;color:" + MUTE + ';margin-top:9px">' + L("공식 일정 출처", "Official sources") + "</div>" +
+      '<ul style="font-size:13px;margin:4px 0 0 18px;padding:0">' + li + "</ul></div>";
+  }
+  function render() {
+    var sec = document.getElementById("tab-cal");
+    if (!sec) return;
+    sec.setAttribute("data-notr", "");   /* 앱의 자동 번역이 카드 글자를 건드리지 않게 */
+    var list = ITEMS.filter(function (it) { return filter === "all" || it.c === filter; });
+    var chips = [["all", L("전체", "All")], ["KR", L("국내", "Korea")], ["IN", L("해외", "Intl")], ["CLUB", L("동호인", "Club")]];
+    var h = ['<h2 style="margin:4px 0 6px">' + L("🏆 대회 개최 일정", "🏆 Tournament calendar") + "</h2>"];
+    h.push('<div class="chips" style="display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px">' +
+      chips.map(function (c) {
+        var on = c[0] === filter;
+        return '<button class="chip' + (on ? " on" : "") + '" data-cal="' + c[0] + '" style="border:1px solid ' +
+          (on ? ACC : LINE) + ";background:" + (on ? ACC2 : "#fff") + ";color:" + (on ? ACC : "inherit") +
+          ';border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600">' + esc(c[1]) + "</button>";
+      }).join("") + "</div>");
+    list.forEach(function (it) { h.push(card(it)); });
+    h.push(infoCard());
+    sec.innerHTML = h.join("");
+    Array.prototype.forEach.call(sec.querySelectorAll("[data-cal]"), function (b) {
+      b.onclick = function () { filter = b.getAttribute("data-cal"); render(); };
+    });
+  }
+  window.SPTCal = { render: render, count: ITEMS.length, updated: UPDATED };
 })();
 </script>
 </body></html>

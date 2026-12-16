@@ -258,10 +258,10 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const state={learned:{},checks:[],checkSrc:"기본 체크리스트",markers:[],kneeLog:[],history:[]};
 
 /* ---------- shell ---------- */
-const TABS=[["home","홈"],["news","소식"],["rules","규칙"],["terms","용어"],["기본기","기본기"],["중급기","중급기"],["고급기","고급기"],["tactics","실전 전술"],["gear","장비 가이드"],["video","영상 분석"],["mine","내 점검표"]];
+const TABS=[["home","홈"],["news","소식"],["cal",(window.BDLang&&BDLang.lang==="en")?"Events":"대회 일정"],["rules","규칙"],["terms","용어"],["기본기","기본기"],["중급기","중급기"],["고급기","고급기"],["tactics","실전 전술"],["gear","장비 가이드"],["video","영상 분석"],["mine","내 점검표"]];
 const app=$("#app");
 app.innerHTML=`<header class="top"><h1 style="display:flex;justify-content:space-between;align-items:center;gap:6px"><span>🏸 배드민턴 마스터 코치</span><button id="langTop" data-notr style="flex:none;font-size:13px;border:1px solid #ccc;border-radius:14px;background:#fff;padding:4px 10px">🌐 ${window.BDLang&&BDLang.lang==="en"?"한국어":"English"}</button></h1><nav class="tabs">${TABS.map(t=>`<button data-t="${t[0]}">${t[1]}</button>`).join("")}</nav></header><main>${TABS.map(t=>`<section class="tab" id="tab-${t[0]}"></section>`).join("")}</main><footer>규칙 출처: BWF Laws of Badminton 2026 기준 요약 (bwfbadminton.com). 자세 수치는 영상 기반 추정치입니다.</footer>`;
-function go(t){document.querySelectorAll("nav.tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));document.querySelectorAll("section.tab").forEach(s=>s.classList.toggle("on",s.id==="tab-"+t));window.scrollTo(0,0);if(t==="home")renderHome();if(t==="mine")renderMine();if(t==="news"&&window.BDNews)BDNews.render($("#tab-news"));}
+function go(t){document.querySelectorAll("nav.tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));document.querySelectorAll("section.tab").forEach(s=>s.classList.toggle("on",s.id==="tab-"+t));window.scrollTo(0,0);if(t==="cal"&&window.SPTCal)SPTCal.render();if(t==="home")renderHome();if(t==="mine")renderMine();if(t==="news"&&window.BDNews)BDNews.render($("#tab-news"));}
 window.BDgo=go;
 {const lt=document.getElementById("langTop");if(lt)lt.onclick=()=>BDLang.set(BDLang.lang==="en"?"ko":"en")}
 document.querySelectorAll("nav.tabs button").forEach(b=>b.onclick=()=>go(b.dataset.t));
@@ -275,7 +275,7 @@ function showOut(container,txt){if(window.BDtr)txt=BDtr(txt);let ta=container.qu
 /* ---------- home ---------- */
 function renderHome(){
   const lv=["기본기","중급기","고급기"].map(k=>{const n=BD.levels[k].length,d=BD.levels[k].filter(x=>state.learned[k+x.n]).length;return `<span class="chip">${k} ${d}/${n}</span>`}).join("");
-  const steps=[["rules","규칙·용어 익히기"],["기본기","기본기"],["중급기","중급기"],["고급기","고급기"],["tactics","실전 전술 "+BD.tactics.length+"개 드릴"],["gear","장비 고르기 (라켓·스트링·셔틀)"],["video","내 영상 찍어 슬로 분석"],["mine","점검표로 약점 관리"],["news","국내외 대회·영상·동호회 소식"]];
+  const steps=[["rules","규칙·용어 익히기"],["기본기","기본기"],["중급기","중급기"],["고급기","고급기"],["tactics","실전 전술 "+BD.tactics.length+"개 드릴"],["gear","장비 고르기 (라켓·스트링·셔틀)"],["video","내 영상 찍어 슬로 분석"],["mine","점검표로 약점 관리"],["cal",(window.BDLang&&BDLang.lang==="en")?"🏆 2027 tournament calendar":"🏆 2027 대회 일정"],["news","국내외 대회·영상·동호회 소식"]];
   $("#tab-home").innerHTML=`<h2>규칙부터 실전 전술, 내 영상 슬로모션 분석까지 한 곳에서.</h2>
   <div class="chips">${lv}</div>
   <div class="path">${steps.map((s,i)=>`<div class="card" data-go="${s[0]}"><div class="n">${i+1}</div><div><b>${s[1]}</b></div></div>`).join("")}</div>
@@ -1449,6 +1449,87 @@ section.tab.on{padding-bottom:34px}
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
+})();
+</script>
+<script id="sptCalJs">
+/* ── 🏆 대회 개최 일정 (SPTCal) ─────────────────────────────────────
+   스포츠 5종 공통. 「한 장씩 보기」 규칙에 맞춰 대회 하나가 한 장이다.
+   탭을 열면 목차 → 대회를 누르면 그 대회 한 장, 아래 30px 바에서 ◀ ▶ 로 넘긴다.
+   국내/해외/동호인 칩으로 걸러도 SGPager 가 K장 기준으로 다시 매긴다. */
+(function () {
+  if (window.SPTCal) return;
+  var UPDATED = "2026년 12월 16일";
+  var ITEMS = [{"c":"KR","s":"확정","n":"2027 배드민턴 국가대표선발전","ne":"2027 Korea national team trials","d":"2026. 12. 21(월) ~ 12. 28(월)","de":"21–28 Dec 2026","p":"경남 밀양시","pe":"Miryang","m":"대한배드민턴협회 대회일정 등록(2026.12.15). 2027 시즌 대표 선수를 뽑는 대회입니다.","me":"Listed by the Korea Badminton Association (15 Dec 2026).","u":"https://bka.kr/event/gameinfo.asp"},{"c":"KR","s":"확정","n":"2027 한국중고배드민턴연맹 전국학생우수선수권대회","ne":"2027 Korea school badminton championships","d":"2027. 1. 21(목) ~ 1. 28(목)","de":"21–28 Jan 2027","p":"전북 익산시","pe":"Iksan, Jeonbuk","m":"학생부 엘리트 대회. 전북에서 열려 가까이서 볼 수 있습니다.","me":"Elite school event, held in Jeonbuk."},{"c":"KR","s":"확정","n":"2027 코리아오픈 배드민턴 (BWF 월드투어 Super 500)","ne":"Korea Open 2027 (BWF World Tour Super 500)","d":"2027. 5. 11(화) ~ 5. 16(일)","de":"11–16 May 2027","p":"국내 (도시 미정)","pe":"Korea (city TBC)","m":"총상금 56만 달러. 2026년 11월 여수 대회(11.3~8) 뒤 184일 만에 다시 열리고, 개최 도시는 아직 발표되지 않았습니다. 2027년 BWF 일정에는 코리아마스터즈가 빠져 국내 월드투어는 이 대회 하나입니다.","me":"Prize money US$560,000. City not announced yet. Korea Masters is not on the 2027 calendar, so this is Korea's only World Tour stop.","u":"https://bwfworldtour.bwfbadminton.com/tournament/5961/korea-open-2027/overview"},{"c":"IN","s":"확정","n":"2027 충청 하계세계대학경기대회 배드민턴","ne":"Chungcheong 2027 World University Games – badminton","d":"2027. 8. 1 ~ 8. 12","de":"1–12 Aug 2027","p":"충북 충주 호암체육관","pe":"Chungju, Chungbuk","m":"FISU 유니버시아드. 위 기간은 대회 전체 기간이고 종목별 세부 일정은 추후 공지됩니다.","me":"Universiade. Dates are the Games period; sport schedule to be announced."},{"c":"KR","s":"예정","n":"제108회 전국체육대회 배드민턴","ne":"108th National Sports Festival – badminton","d":"2027. 10. 8 ~ 10. 14 (예정)","de":"8–14 Oct 2027 (expected)","p":"경기 화성시","pe":"Hwaseong, Gyeonggi","m":"2027년 전국체육대회는 경기 화성에서 열리고 배드민턴도 화성 개최 예정입니다. 세부 일정은 대한체육회 공지로 확정됩니다.","me":"Hwaseong hosts the 2027 National Sports Festival; final dates come from the Korean Sport & Olympic Committee."},{"c":"KR","s":"연례","n":"대한배드민턴협회장기 전국종별배드민턴대회","ne":"Korea Badminton Association President's Cup","d":"매년 10월 하순 (2026년: 10. 21~30, 경북 상주)","de":"Late October each year (2026: 21–30 Oct, Sangju)","p":"매년 개최지 변경","pe":"Venue changes yearly","m":"LEVEL 1 전국종별대회. 2027년 일정은 협회 공고 예정입니다.","me":"Level 1 national championships; the 2027 notice is not out yet.","u":"https://bka.kr/event/gameinfo.asp"},{"c":"KR","s":"연례","n":"대통령기 전국배드민턴선수권대회 (생활체육부 포함)","ne":"Presidential Cup National Badminton Championships","d":"매년 가을 (2026년: 생활체육부 별도 개최)","de":"Each autumn (2026: separate amateur division)","m":"엘리트 본선과 생활체육부로 나뉘어 열립니다. 2027년 공고는 협회 대회일정에서 확인하세요.","me":"Elite and lifestyle divisions; check the association calendar for 2027.","u":"https://bka.kr/event/gameinfo.asp"},{"c":"CLUB","s":"예정","n":"2027 전국생활체육대축전 배드민턴","ne":"2027 National Lifestyle Sports Festival – badminton","d":"2027년 4월 말 (2026년: 4. 23~26, 경남 진주)","de":"Late April 2027 (2026: 23–26 Apr, Jinju)","p":"부산광역시","pe":"Busan","m":"2027 대축전 개최지는 부산. 종목별 세부 일정은 4월 초에 공지됩니다.","me":"Busan hosts the 2027 festival; sport schedules come out in early April."},{"c":"CLUB","s":"연례","n":"대한배드민턴협회장기 생활체육 전국배드민턴대회","ne":"KBA President's Cup – lifestyle division","d":"매년 3월 중순 (2026년: 3. 14~15, 대전)","de":"Mid-March each year (2026: 14–15 Mar, Daejeon)","m":"동호인 최대 규모 전국대회 중 하나입니다.","me":"One of the biggest amateur national events."},{"c":"CLUB","s":"연례","n":"전북은행장기 배드민턴대회 (전북 동호인)","ne":"Jeonbuk Bank Cup (Jeonbuk clubs)","d":"매년 7월 초 (2026년: 7. 4~5)","de":"Early July each year (2026: 4–5 Jul)","p":"전북","pe":"Jeonbuk","m":"전북 지역 동호인 대회로, 가까운 곳에서 나갈 수 있습니다.","me":"A Jeonbuk club event close to home."},{"c":"CLUB","s":"확정","n":"동호인 전국오픈 (2027년 1~2월 확정분)","ne":"Club open tournaments (confirmed, Jan–Feb 2027)","d":"2027. 1. 9 ~ 2. 21","de":"9 Jan – 21 Feb 2027","m":"• 1.9 제29회 코민사x비젼테크 전국배드민턴대회 (서울 양천 계남다목적체육관)\n• 1.10 2027 스펙트럼x박코치샵 전국배드민턴대회 (서울 영등포)\n• 1.23~24 제8회 ZZANG배 전국배드민턴대회 (서울 가산체육문화센터)\n• 2.20~21 2027 휴내과의원배 전국배드민턴대회 (수원 배드민턴전용경기장)","me":"• 9 Jan Komin company x Visiontech Open (Seoul Yangcheon)\n• 10 Jan Spectrum x Park Coach Shop Open (Seoul Yeongdeungpo)\n• 23–24 Jan ZZANG Cup (Seoul Gasan)\n• 20–21 Feb Hyu Clinic Cup (Suwon)","u":"https://cockcock.co.kr/tournaments"},{"c":"IN","s":"확정","n":"2027 BWF 월드투어 시즌","ne":"2027 BWF World Tour season","d":"2027. 1. 21 ~ 12. 12 (36개 대회)","de":"21 Jan – 12 Dec 2027 (36 events)","m":"BWF가 2026년 6월 30일 공표한 일정. 2026년 38개 대회에서 2개 줄었고, 국내 대회는 코리아오픈(5월)만 남았습니다.","me":"Published by BWF on 30 June 2026: 36 events, Korea Open the only Korean stop.","u":"https://bwfbadminton.com/calendar/"}];
+  var SOURCES = [["대한배드민턴협회 대회일정","https://bka.kr/event/gameinfo.asp"],["BWF 월드투어 캘린더","https://bwfbadminton.com/calendar/"],["콕콕 전국 배드민턴 대회","https://cockcock.co.kr/tournaments"],["대한체육회 대회 정보","https://result.sports.or.kr/BM/INF201.do"]];
+  var CNAME = { KR: ["국내", "Korea"], IN: ["해외", "Intl"], CLUB: ["동호인", "Club"] };
+  var SNAME = { "확정": ["확정", "Confirmed"], "예정": ["예정", "Expected"], "연례": ["연례", "Annual"] };
+  var CCOL = { KR: ["#eef6ff", "#1f5da0"], IN: ["#f3eefc", "#5b3fa0"], CLUB: ["#eef8f6", "#12665a"] };
+  var SCOL = { "확정": ["#e8f2ee", "#1a6b52"], "예정": ["#fff6dd", "#8a6512"], "연례": ["#f1f1ee", "#61615c"] };
+  var ACC = "#1f6f5c", LINE = "#e4e1d9", MUTE = "#6b6a65", ACC2 = "#e8f2ee";
+  var filter = "all";
+
+  function EN() { return /^en/i.test(document.documentElement.lang || ""); }
+  function L(a, b) { return EN() ? (b || a) : a; }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+    });
+  }
+  function br(s) { return esc(s).replace(/\n/g, "<br>"); }
+  function pill(t, col) {
+    return '<span style="display:inline-block;font-size:11px;line-height:1.45;padding:1px 7px;border-radius:999px;' +
+      "background:" + col[0] + ";color:" + col[1] + ";font-weight:700;letter-spacing:-.2px\">" + esc(t) + "</span>";
+  }
+  function card(it) {
+    var o = [];
+    o.push('<div class="card">');
+    o.push('<div style="display:flex;gap:5px;flex-wrap:wrap;margin:0 0 6px">' +
+      pill(L(CNAME[it.c][0], CNAME[it.c][1]), CCOL[it.c]) +
+      pill(L(SNAME[it.s][0], SNAME[it.s][1]), SCOL[it.s]) + "</div>");
+    o.push('<h3 style="margin:0 0 5px;font-size:16px;line-height:1.35">' + esc(EN() && it.ne ? it.ne : it.n) + "</h3>");
+    var d = (EN() && it.de) ? it.de : it.d;
+    var p = (EN() && it.pe) ? it.pe : (it.p || it.pe || "");
+    o.push('<div class="mute" style="font-size:13px;line-height:1.5">📅 ' + br(d) + (p ? " · " + esc(p) : "") + "</div>");
+    var m = (EN() && it.me) ? it.me : (EN() ? "" : it.m);
+    if (m) o.push('<div style="font-size:13px;margin-top:6px;line-height:1.55">' + br(m) + "</div>");
+    if (it.u) o.push('<div style="margin-top:8px"><a href="' + esc(it.u) + '" target="_blank" rel="noopener" ' +
+      'style="font-size:12px;color:' + ACC + '">' + L("공식 안내 열기", "Open official page") + " ↗</a></div>");
+    o.push("</div>");
+    return o.join("");
+  }
+  function infoCard() {
+    var li = SOURCES.map(function (x) {
+      return '<li style="margin:2px 0"><a href="' + esc(x[1]) + '" target="_blank" rel="noopener" style="color:' + ACC + '">' + esc(x[0]) + "</a></li>";
+    }).join("");
+    return '<div class="card"><h3 style="margin:0 0 6px;font-size:16px">ℹ️ ' + L("일정 확인 안내", "How to check") + "</h3>" +
+      '<div style="font-size:13px;line-height:1.6">' +
+      L("국내·해외 주요 대회를 한 장씩 넘겨 보세요. 위 칩으로 국내/해외/동호인만 걸러 볼 수 있습니다.<br><br>기준일 " + UPDATED + ". <b>확정</b>은 주최 측이 날짜를 발표한 대회, <b>예정</b>은 공고·일정안 단계, <b>연례</b>는 다음 회차 일정이 아직 나오지 않은 해마다 열리는 대회입니다. 일정과 장소는 주최 사정으로 바뀔 수 있으니 참가 전에 공식 안내를 꼭 확인하세요.",
+        "Page through the major events; the chips filter Korea, international and club events.<br><br>As of " + UPDATED + ". <b>Confirmed</b>: dates published by the organiser. <b>Expected</b>: provisional. <b>Annual</b>: the next edition is not announced yet. Dates and venues can change — check the official page before entering.") +
+      "</div><div style=\"font-size:12px;color:" + MUTE + ';margin-top:9px">' + L("공식 일정 출처", "Official sources") + "</div>" +
+      '<ul style="font-size:13px;margin:4px 0 0 18px;padding:0">' + li + "</ul></div>";
+  }
+  function render() {
+    var sec = document.getElementById("tab-cal");
+    if (!sec) return;
+    sec.setAttribute("data-notr", "");   /* 앱의 자동 번역이 카드 글자를 건드리지 않게 */
+    var list = ITEMS.filter(function (it) { return filter === "all" || it.c === filter; });
+    var chips = [["all", L("전체", "All")], ["KR", L("국내", "Korea")], ["IN", L("해외", "Intl")], ["CLUB", L("동호인", "Club")]];
+    var h = ['<h2 style="margin:4px 0 6px">' + L("🏆 대회 개최 일정", "🏆 Tournament calendar") + "</h2>"];
+    h.push('<div class="chips" style="display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px">' +
+      chips.map(function (c) {
+        var on = c[0] === filter;
+        return '<button class="chip' + (on ? " on" : "") + '" data-cal="' + c[0] + '" style="border:1px solid ' +
+          (on ? ACC : LINE) + ";background:" + (on ? ACC2 : "#fff") + ";color:" + (on ? ACC : "inherit") +
+          ';border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600">' + esc(c[1]) + "</button>";
+      }).join("") + "</div>");
+    list.forEach(function (it) { h.push(card(it)); });
+    h.push(infoCard());
+    sec.innerHTML = h.join("");
+    Array.prototype.forEach.call(sec.querySelectorAll("[data-cal]"), function (b) {
+      b.onclick = function () { filter = b.getAttribute("data-cal"); render(); };
+    });
+  }
+  window.SPTCal = { render: render, count: ITEMS.length, updated: UPDATED };
 })();
 </script>
 </body></html>

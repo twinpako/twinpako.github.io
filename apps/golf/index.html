@@ -489,7 +489,7 @@ window.GOLF.DRILLS={
 const G=window.GOLF;
 const $=(s,r=document)=>r.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const TABS=[["home","홈","Home"],["courses","골프장","Courses"],["news","소식","News"],["rules","규칙","Rules"],["terms","용어","Terms"],["기본기","기본기","Basics"],["중급기","중급기","Intermediate"],["고급기","고급기","Advanced"],["strategy","전략","Strategy"],["gear","장비","Gear"],["video","영상 분석","Video"],["mine","내 기록","My golf"]];
+const TABS=[["home","홈","Home"],["courses","골프장","Courses"],["news","소식","News"],["cal",t("대회 일정","Events")],["rules","규칙","Rules"],["terms","용어","Terms"],["기본기","기본기","Basics"],["중급기","중급기","Intermediate"],["고급기","고급기","Advanced"],["strategy","전략","Strategy"],["gear","장비","Gear"],["video","영상 분석","Video"],["mine","내 기록","My golf"]];
 const LV=[["기본기","Basics"],["중급기","Intermediate"],["고급기","Advanced"]];
 const REG=G.regions;
 function regLabel(code){const r=REG.find(x=>x[0]===code);return r?t(r[1],r[2]):code}
@@ -520,6 +520,7 @@ function go(tab){
   else if(tab==="gear")renderGear();
   else if(tab==="video"){if(window.GMVideo)GMVideo.render($("#tab-video"))}
   else if(tab==="mine")renderMine();
+  else if(tab==="cal"){if(window.SPTCal)SPTCal.render();}
   else renderLevel(tab);
   window.scrollTo(0,0);
 }
@@ -528,7 +529,7 @@ window.GMgo=go;
 /* ---------- 홈 ---------- */
 function renderHome(){
   const prog=LV.map(k=>{const n=G.levels[k[0]].length,d=G.levels[k[0]].filter(x=>state.learned[k[0]+x.n[0]]).length;return `<span class="chip">${t(k[0],k[1])} ${d}/${n}</span>`}).join("");
-  const steps=[["rules",t("규칙·용어 익히기","Rules & terms")],["기본기",t("기본기 10가지","10 basics")],["중급기",t("중급기 10가지","10 intermediate")],["고급기",t("고급기 10가지","10 advanced")],["strategy",t("실전 전략 30개","30 strategies")],["courses",t(`전국 골프장 예약·가이드 ${G.courses.length}곳`,`${G.courses.length} courses nationwide`)],["gear",t("장비 고르기","Choose gear")],["video",t("내 스윙 영상 분석","Analyse your swing")]];
+  const steps=[["rules",t("규칙·용어 익히기","Rules & terms")],["기본기",t("기본기 10가지","10 basics")],["중급기",t("중급기 10가지","10 intermediate")],["고급기",t("고급기 10가지","10 advanced")],["strategy",t("실전 전략 30개","30 strategies")],["courses",t(`전국 골프장 예약·가이드 ${G.courses.length}곳`,`${G.courses.length} courses nationwide`)],["gear",t("장비 고르기","Choose gear")],["video",t("내 스윙 영상 분석","Analyse your swing")],["cal",t("🏆 2027 대회 일정","🏆 2027 tournament calendar")]];
   $("#tab-home").innerHTML=`<h2>${t("규칙부터 실전 전략, 전국 골프장, 내 스윙 슬로모션 분석까지 한 곳에서.","From rules and strategy to ${G.courses.length} courses and slow-motion swing analysis.")}</h2>
   <div class="chips">${prog}</div>
   <div class="path">${steps.map((s,i)=>`<div class="card" data-go="${s[0]}"><div class="n">${i+1}</div><div><b>${s[1]}</b></div></div>`).join("")}</div>
@@ -2088,6 +2089,87 @@ section.tab.on{padding-bottom:34px}
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
+})();
+</script>
+<script id="sptCalJs">
+/* ── 🏆 대회 개최 일정 (SPTCal) ─────────────────────────────────────
+   스포츠 5종 공통. 「한 장씩 보기」 규칙에 맞춰 대회 하나가 한 장이다.
+   탭을 열면 목차 → 대회를 누르면 그 대회 한 장, 아래 30px 바에서 ◀ ▶ 로 넘긴다.
+   국내/해외/동호인 칩으로 걸러도 SGPager 가 K장 기준으로 다시 매긴다. */
+(function () {
+  if (window.SPTCal) return;
+  var UPDATED = "2026년 12월 16일";
+  var ITEMS = [{"c":"IN","s":"확정","n":"2027 마스터스 토너먼트","ne":"The Masters 2027","d":"2027. 4. 8 ~ 4. 11","de":"8–11 Apr 2027","p":"미국 조지아 오거스타 내셔널","pe":"Augusta National, GA","m":"매년 같은 코스에서 열리는 유일한 메이저입니다.","me":"The only major played at the same course every year.","u":"https://www.pgatour.com/article/news/latest/2026/08/26/pga-tour-announces-2027-schedule-through-tour-championship"},{"c":"IN","s":"확정","n":"2027 PGA 챔피언십","ne":"PGA Championship 2027","d":"2027. 5. 20 ~ 5. 23","de":"20–23 May 2027","p":"미국 텍사스 PGA 프리스코 (필즈랜치 이스트)","pe":"PGA Frisco, Texas","m":"PGA 프리스코에서 처음 메이저를 엽니다.","me":"First major at PGA Frisco.","u":"https://www.pgatour.com/article/news/latest/2026/08/26/pga-tour-announces-2027-schedule-through-tour-championship"},{"c":"IN","s":"확정","n":"2027 US오픈","ne":"U.S. Open 2027","d":"2027. 6. 17 ~ 6. 20","de":"17–20 Jun 2027","p":"미국 캘리포니아 페블비치 링크스","pe":"Pebble Beach, CA","m":"페블비치에서 7번째로 열리는 US오픈입니다.","me":"Pebble Beach hosts the U.S. Open for the seventh time.","u":"https://www.pgatour.com/article/news/latest/2026/08/26/pga-tour-announces-2027-schedule-through-tour-championship"},{"c":"IN","s":"확정","n":"2027 디 오픈 챔피언십","ne":"The Open Championship 2027","d":"2027. 7. 15 ~ 7. 18","de":"15–18 Jul 2027","p":"스코틀랜드 세인트앤드루스 올드코스","pe":"St Andrews (Old), Scotland","m":"올드코스에서 열리는 30번째 디 오픈입니다.","me":"The 30th Open at the Old Course.","u":"https://www.pgatour.com/article/news/latest/2026/08/26/pga-tour-announces-2027-schedule-through-tour-championship"},{"c":"KR","s":"확정","n":"2027 콜론 한국오픈 (제69회)","ne":"2027 Kolon Korea Open","d":"2027. 5. 20 ~ 5. 23","de":"20–23 May 2027","p":"국내 (장소 미정)","pe":"Korea (venue TBC)","m":"아시안투어·KPGA 공동 주관. 2026년에는 5.21~24 우정힐스CC에서 열렸습니다.","me":"Co-sanctioned by the Asian Tour and KPGA (2026: 21–24 May, Woojeong Hills).","u":"https://smartgolfinfo.com/upcoming/"},{"c":"KR","s":"확정","n":"2027 BMW 레이디스 챔피언십 (LPGA, 한국)","ne":"2027 BMW Ladies Championship (LPGA, Korea)","d":"2027. 10. 14 ~ 10. 17","de":"14–17 Oct 2027","p":"국내 (장소 미정)","pe":"Korea (venue TBC)","m":"국내에서 열리는 유일한 LPGA 정규투어 대회로, 2027년부터 하반기 아시아 스윙의 첫 대회가 됩니다.","me":"Korea's only LPGA event; from 2027 it opens the autumn Asian swing.","u":"https://swtvnews.com/news/newsview.php?ncode=1065566450552844"},{"c":"IN","s":"확정","n":"2027 LPGA 메이저 5개 대회","ne":"LPGA majors 2027","d":"셰브론 4.22~ · US여자오픈 6.3~6 · KPMG 6월 말 · 에비앙 7.8~ · AIG 여자오픈 7.29~","de":"Chevron 22 Apr · U.S. Women's Open 3–6 Jun · KPMG late Jun · Evian 8 Jul · AIG Women's Open 29 Jul","m":"LPGA가 2026년 10월 발표한 2027시즌 일정 기준입니다.","me":"From the LPGA 2027 schedule announced in October 2026.","u":"https://swtvnews.com/news/newsview.php?ncode=1065566450552844"},{"c":"KR","s":"연례","n":"KPGA 코리안투어 2027 시즌","ne":"KPGA Korean Tour 2027","d":"일정 미발표 (보통 1~2월 공개, 3~4월 개막)","de":"Schedule pending (usually Jan–Feb, season from Mar–Apr)","m":"2026시즌은 4월 DB손해보험 프로미오픈으로 시작해 11월 KPGA 투어챔피언십(제주)으로 끝났습니다.","me":"The 2026 season ran April to November; the 2027 calendar is not out yet.","u":"https://www.kpga.co.kr/tours/schedule/schedule/?tourId=all"},{"c":"KR","s":"연례","n":"KLPGA 정규투어 2027 시즌","ne":"KLPGA Tour 2027","d":"일정 미발표 (보통 4월 개막)","de":"Schedule pending (season usually starts in April)","m":"2027 시드순위전은 2026년 11월 전남 무안에서 열렸고, 정규투어 일정은 겨울에 공개됩니다.","me":"Qualifying finished in November 2026; the tour calendar comes out in winter.","u":"https://klpga.co.kr/web/schedule/schedule"},{"c":"CLUB","s":"연례","n":"대한골프협회 아마추어·미드아마추어·시니어 선수권","ne":"KGA amateur, mid-amateur & senior championships","d":"매년 봄·가을 (협회 공지)","de":"Spring and autumn each year","m":"동호인 상급자가 나갈 수 있는 공식 아마추어 대회입니다. 2027년 일정은 협회 공지로 확인하세요.","me":"Official amateur events for strong club players; check the association notice for 2027."},{"c":"CLUB","s":"예정","n":"2027 전국생활체육대축전 골프","ne":"2027 National Lifestyle Sports Festival – golf","d":"2027년 4월 말 (2026년: 4. 23~26, 경남)","de":"Late April 2027 (2026: 23–26 Apr, Gyeongnam)","p":"부산광역시","pe":"Busan","m":"생활체육대축전 정식 종목입니다. 2027년은 부산에서 열립니다.","me":"A regular festival sport; Busan hosts in 2027."},{"c":"KR","s":"예정","n":"제108회 전국체육대회 골프","ne":"108th National Sports Festival – golf","d":"2027. 10. 8 ~ 10. 14 (예정)","de":"8–14 Oct 2027 (expected)","p":"경기 화성시 (경기권 골프장)","pe":"Hwaseong area","m":"개최 골프장과 세부 일정은 대한체육회 공지로 확정됩니다.","me":"Course and dates to be confirmed by KSOC."}];
+  var SOURCES = [["PGA TOUR 2027 일정 발표","https://www.pgatour.com/article/news/latest/2026/08/26/pga-tour-announces-2027-schedule-through-tour-championship"],["KPGA 투어일정","https://www.kpga.co.kr/tours/schedule/schedule/?tourId=all"],["KLPGA 투어일정","https://klpga.co.kr/web/schedule/schedule"],["SmartGolfInfo 대회 일정","https://smartgolfinfo.com/upcoming/"]];
+  var CNAME = { KR: ["국내", "Korea"], IN: ["해외", "Intl"], CLUB: ["동호인", "Club"] };
+  var SNAME = { "확정": ["확정", "Confirmed"], "예정": ["예정", "Expected"], "연례": ["연례", "Annual"] };
+  var CCOL = { KR: ["#eef6ff", "#1f5da0"], IN: ["#f3eefc", "#5b3fa0"], CLUB: ["#eef8f6", "#12665a"] };
+  var SCOL = { "확정": ["#e8f2ee", "#1a6b52"], "예정": ["#fff6dd", "#8a6512"], "연례": ["#f1f1ee", "#61615c"] };
+  var ACC = "#1f6f5c", LINE = "#e4e1d9", MUTE = "#6b6a65", ACC2 = "#e8f2ee";
+  var filter = "all";
+
+  function EN() { return /^en/i.test(document.documentElement.lang || ""); }
+  function L(a, b) { return EN() ? (b || a) : a; }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+    });
+  }
+  function br(s) { return esc(s).replace(/\n/g, "<br>"); }
+  function pill(t, col) {
+    return '<span style="display:inline-block;font-size:11px;line-height:1.45;padding:1px 7px;border-radius:999px;' +
+      "background:" + col[0] + ";color:" + col[1] + ";font-weight:700;letter-spacing:-.2px\">" + esc(t) + "</span>";
+  }
+  function card(it) {
+    var o = [];
+    o.push('<div class="card">');
+    o.push('<div style="display:flex;gap:5px;flex-wrap:wrap;margin:0 0 6px">' +
+      pill(L(CNAME[it.c][0], CNAME[it.c][1]), CCOL[it.c]) +
+      pill(L(SNAME[it.s][0], SNAME[it.s][1]), SCOL[it.s]) + "</div>");
+    o.push('<h3 style="margin:0 0 5px;font-size:16px;line-height:1.35">' + esc(EN() && it.ne ? it.ne : it.n) + "</h3>");
+    var d = (EN() && it.de) ? it.de : it.d;
+    var p = (EN() && it.pe) ? it.pe : (it.p || it.pe || "");
+    o.push('<div class="mute" style="font-size:13px;line-height:1.5">📅 ' + br(d) + (p ? " · " + esc(p) : "") + "</div>");
+    var m = (EN() && it.me) ? it.me : (EN() ? "" : it.m);
+    if (m) o.push('<div style="font-size:13px;margin-top:6px;line-height:1.55">' + br(m) + "</div>");
+    if (it.u) o.push('<div style="margin-top:8px"><a href="' + esc(it.u) + '" target="_blank" rel="noopener" ' +
+      'style="font-size:12px;color:' + ACC + '">' + L("공식 안내 열기", "Open official page") + " ↗</a></div>");
+    o.push("</div>");
+    return o.join("");
+  }
+  function infoCard() {
+    var li = SOURCES.map(function (x) {
+      return '<li style="margin:2px 0"><a href="' + esc(x[1]) + '" target="_blank" rel="noopener" style="color:' + ACC + '">' + esc(x[0]) + "</a></li>";
+    }).join("");
+    return '<div class="card"><h3 style="margin:0 0 6px;font-size:16px">ℹ️ ' + L("일정 확인 안내", "How to check") + "</h3>" +
+      '<div style="font-size:13px;line-height:1.6">' +
+      L("국내·해외 주요 대회를 한 장씩 넘겨 보세요. 위 칩으로 국내/해외/동호인만 걸러 볼 수 있습니다.<br><br>기준일 " + UPDATED + ". <b>확정</b>은 주최 측이 날짜를 발표한 대회, <b>예정</b>은 공고·일정안 단계, <b>연례</b>는 다음 회차 일정이 아직 나오지 않은 해마다 열리는 대회입니다. 일정과 장소는 주최 사정으로 바뀔 수 있으니 참가 전에 공식 안내를 꼭 확인하세요.",
+        "Page through the major events; the chips filter Korea, international and club events.<br><br>As of " + UPDATED + ". <b>Confirmed</b>: dates published by the organiser. <b>Expected</b>: provisional. <b>Annual</b>: the next edition is not announced yet. Dates and venues can change — check the official page before entering.") +
+      "</div><div style=\"font-size:12px;color:" + MUTE + ';margin-top:9px">' + L("공식 일정 출처", "Official sources") + "</div>" +
+      '<ul style="font-size:13px;margin:4px 0 0 18px;padding:0">' + li + "</ul></div>";
+  }
+  function render() {
+    var sec = document.getElementById("tab-cal");
+    if (!sec) return;
+    sec.setAttribute("data-notr", "");   /* 앱의 자동 번역이 카드 글자를 건드리지 않게 */
+    var list = ITEMS.filter(function (it) { return filter === "all" || it.c === filter; });
+    var chips = [["all", L("전체", "All")], ["KR", L("국내", "Korea")], ["IN", L("해외", "Intl")], ["CLUB", L("동호인", "Club")]];
+    var h = ['<h2 style="margin:4px 0 6px">' + L("🏆 대회 개최 일정", "🏆 Tournament calendar") + "</h2>"];
+    h.push('<div class="chips" style="display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px">' +
+      chips.map(function (c) {
+        var on = c[0] === filter;
+        return '<button class="chip' + (on ? " on" : "") + '" data-cal="' + c[0] + '" style="border:1px solid ' +
+          (on ? ACC : LINE) + ";background:" + (on ? ACC2 : "#fff") + ";color:" + (on ? ACC : "inherit") +
+          ';border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600">' + esc(c[1]) + "</button>";
+      }).join("") + "</div>");
+    list.forEach(function (it) { h.push(card(it)); });
+    h.push(infoCard());
+    sec.innerHTML = h.join("");
+    Array.prototype.forEach.call(sec.querySelectorAll("[data-cal]"), function (b) {
+      b.onclick = function () { filter = b.getAttribute("data-cal"); render(); };
+    });
+  }
+  window.SPTCal = { render: render, count: ITEMS.length, updated: UPDATED };
 })();
 </script>
 </body></html>

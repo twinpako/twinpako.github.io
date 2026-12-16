@@ -535,6 +535,7 @@
     ['lv2', '중급'],
     ['lv3', I.id === 'sax' ? '재즈·고급' : '고급'],
     ['scales', '음계'],
+    ['contest', '🏆 대회'],
     ['practice', '연습곡'],
     ['metro', '메트로놈'],
     ['mine', '내 악보'],
@@ -575,10 +576,19 @@
     else if (sec === 'lv2') renderLevel('mid');
     else if (sec === 'lv3') renderLevel('adv');
     else if (sec === 'scales') renderScales();
+    else if (sec === 'contest') renderContest();
     else if (sec === 'practice') renderPractice();
     else if (sec === 'metro') renderMetro();
     else if (sec === 'mine') renderMine();
     else if (sec === 'log') renderLog();
+  }
+
+  /* ---------- 🏆 대회·콩쿠르 일정 (1.0.9) ---------- */
+  function renderContest() {
+    var el = $('#sec-contest');
+    if (!el) return;
+    if (window.Contest) Contest.mount(el);
+    else el.innerHTML = '<div class="card"><p class="mute">대회 일정을 불러오지 못했어요.</p></div>';
   }
 
   /* ---------- 홈 ---------- */
@@ -604,6 +614,7 @@
           '<button class="pgqk" data-secgo="scales">음계<small>' + (I.scales.length + 1) + '장</small></button>' +
           '<button class="pgqk" data-secgo="finger">운지법<small>3장</small></button>' +
           '<button class="pgqk" data-secgo="practice">연습곡<small>' + I.pieces.length + '장</small></button>' +
+          '<button class="pgqk" data-secgo="contest">🏆 대회 일정<small>' + (window.Contest ? Contest.count() : 0) + '건</small></button>' +
           '</div></div>'
       },
       {
@@ -639,6 +650,12 @@
           '<button class="btn ghost" data-go="practice">연습곡</button>' +
           '<button class="btn ghost" data-go="metro">메트로놈</button>' +
           '</div></div>'
+      },
+      {
+        t: '대회·콩쿠르 일정', s: '국내·해외 대회 일정·접수·공식 링크', k: '대회 콩쿠르 경연대회 일정 접수',
+        h: '<div class="card"><h3>🏆 대회·콩쿠르 일정</h3>' +
+          '<p class="mute">' + (window.Contest ? Contest.count() : 0) + '건의 대회를 국내·해외·동호인으로 나눠 한 장씩 볼 수 있어요. 공식 공고로 확인한 날짜만 적었고, 아직 공고 전인 대회는 지난 회차 기준으로 적었습니다.</p>' +
+          '<button class="btn" data-secgo="contest">대회 일정 열기</button></div>'
       },
       {
         t: '이 앱에 대하여', s: '음역 · 개인정보 · 운지 출처', k: '정보 출처 개인정보 음역',

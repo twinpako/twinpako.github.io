@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" sizes="512x512" href="icon-512.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<title>클래식기타 홈티처 v1.28</title>
+<title>클래식기타 홈티처 v1.29</title>
 <style>
 :root{--bg:#f7f5f0;--card:#fff;--ink:#1d1d1b;--mute:#6b6a65;--line:#e4e1d9;--acc:#1f6f5c;--acc2:#e8f2ee;--warn:#c2552d;--ok:#2e7d4f;--mid:#c9962b}
 *{box-sizing:border-box}
@@ -1005,7 +1005,205 @@ window.GTO=O;
 
 </script>
 <script>
-(function(){function show(m){try{let b=document.getElementById("gtErr");if(!b){b=document.createElement("div");b.id="gtErr";b.style.cssText="position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#b00020;color:#fff;font:13px/1.4 sans-serif;padding:8px 10px;white-space:pre-wrap;max-height:40vh;overflow:auto";(document.body||document.documentElement).appendChild(b)}b.textContent+="⚠ 알림(v1.28): "+m+"\n"}catch(e){}}window.addEventListener("error",e=>show((e.message||"")+" @"+(e.filename||"").split("/").pop()+":"+e.lineno));window.addEventListener("unhandledrejection",e=>show("promise: "+(e.reason&&e.reason.message||e.reason)));window.GT_SHOWERR=show})();
+(function(){function show(m){try{let b=document.getElementById("gtErr");if(!b){b=document.createElement("div");b.id="gtErr";b.style.cssText="position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#b00020;color:#fff;font:13px/1.4 sans-serif;padding:8px 10px;white-space:pre-wrap;max-height:40vh;overflow:auto";(document.body||document.documentElement).appendChild(b)}b.textContent+="⚠ 알림(v1.29): "+m+"\n"}catch(e){}}window.addEventListener("error",e=>show((e.message||"")+" @"+(e.filename||"").split("/").pop()+":"+e.lineno));window.addEventListener("unhandledrejection",e=>show("promise: "+(e.reason&&e.reason.message||e.reason)));window.GT_SHOWERR=show})();
+</script>
+<script>
+/* =====================================================================
+   🏆 대회·콩쿠르 일정 — 클래식기타 홈티처 1.29
+   · 기준일 2026-12-16, 공식 공고로 확인한 날짜만 적었습니다.
+   · 목차 → 한 장씩 보기 규칙은 앱의 Pager(pager.js)를 그대로 씁니다.
+   · 분류 칩: 전체 / 국내 / 해외 / 동호인·성인
+   ===================================================================== */
+(function () {
+  'use strict';
+
+  var DATA = {
+ "updated": "2026-12-16",
+ "instrument": "클래식기타",
+ "items": [
+  {
+   "c": "intl",
+   "adult": 1,
+   "st": "확정",
+   "n": "델캠프 국제 기타 콩쿠르 2027 (온라인)",
+   "host": "Classical Guitar Delcamp 포럼",
+   "when": "2027년 2월 1일 ~ 2월 28일 (3단계 영상 심사: 10분 → 15분 → 20분 자유곡)",
+   "place": "온라인 (집에서 영상 제출)",
+   "who": "포럼에 가입한 성인 연주자, 국적 무관 (이전 우승자는 재참가 불가)",
+   "entry": "접수 마감 2027년 1월 31일 · 참가비 무료 · 지정곡 3곡(델캠프 작품) 포함",
+   "url": "https://www.classicalguitardelcamp.com/viewforum.php?f=162",
+   "urlLabel": "classicalguitardelcamp.com",
+   "note": "이동·숙박 없이 국제 대회를 경험할 수 있는 가장 현실적인 방법입니다. 상금은 1위 €500로 크지 않지만 심사평을 받을 수 있습니다."
+  },
+  {
+   "c": "intl",
+   "adult": 1,
+   "st": "확정",
+   "n": "이저른 국제 기타 페스티벌 & 콩쿠르 2027",
+   "host": "Gitarrensymposium Iserlohn · 독일",
+   "when": "2027년 7월 25일 ~ 7월 31일 (10회 콘서트 · 레슨 · 앙상블 프로그램 포함)",
+   "place": "독일 이저른",
+   "who": "나이 제한 없음 — 모든 연령이 참가할 수 있는 페스티벌형 대회",
+   "entry": "접수 마감 2027년 3월 31일 · 참가비 €180(페스티벌+콩쿠르) / 페스티벌만 €120 · 콘서트 패스만 €90",
+   "url": "https://guitarsymposium.de/",
+   "urlLabel": "guitarsymposium.de",
+   "note": "우승보다 '레슨과 무대를 함께 받는' 쪽에 가깝습니다. 성인 동호인이 유럽 페스티벌을 경험하기에 가장 문턱이 낮습니다."
+  },
+  {
+   "c": "intl",
+   "adult": 0,
+   "st": "예정",
+   "n": "CIGA 알함브라 국제 기타 콩쿠르",
+   "host": "Fundación Alhambra Guitarras · 스페인 알리칸테",
+   "when": "매년 6월 — 2026년은 6월 17~20일, 2027년은 6월경 (일정 공고 전)",
+   "place": "스페인 알리칸테 (CaixaForum Valencia)",
+   "who": "만 35세 미만",
+   "entry": "참가비 €50 · 예선 15~20분 자유곡 → 준결선 25분 → 결선 30분",
+   "url": "https://fundacionalhambraguitarras.org/",
+   "urlLabel": "fundacionalhambraguitarras.org",
+   "note": "1위 €6,000 + 장학금 €6,000. 알함브라 기타 제작사가 여는 대회입니다."
+  },
+  {
+   "c": "intl",
+   "adult": 0,
+   "st": "예정",
+   "n": "타레가 국제 기타 콩쿠르 (베니카심)",
+   "host": "Certamen Internacional de Guitarra Francisco Tárrega · 스페인",
+   "when": "매년 8월 말 ~ 9월 초 — 2026년은 8월 27일~9월 4일, 2027년 일정 공고 전",
+   "place": "스페인 베니카심 (Espai de la Música)",
+   "who": "만 35세 이하 (대회 중 36세가 되지 않은 사람)",
+   "entry": "참가비 €30 · 예선(15분, 지정 타레가 곡 포함) → 본선 25~30분 → 결선 오케스트라 협연",
+   "url": "https://www.certamenguitarrabenicassim.com/noticias/",
+   "urlLabel": "certamenguitarrabenicassim.com",
+   "note": "1967년 시작한 유럽에서 가장 오래된 기타 콩쿠르. 1위 €12,000과 CD 녹음, 초청 연주."
+  },
+  {
+   "c": "kr",
+   "adult": 1,
+   "st": "예정",
+   "n": "2027 대전국제기타페스티벌 (DIGF)",
+   "host": "대전기타리스트협회 · 대전문화재단 지원",
+   "when": "매년 9월 — 제19회(2026)는 9월 4~6일, 2027년(20회)은 9월경 (공고 전)",
+   "place": "대전 유성선병원 김인홀",
+   "who": "국제 콩쿠르 + 시민 참여 프로그램(페스티벌 앙상블·마스터클래스 청강·악기 전시)",
+   "entry": "콩쿠르 접수·티켓 예매 모두 대전기타리스트협회 공식 채널 공지 (보통 여름)",
+   "url": "https://www.facebook.com/DJIGF",
+   "urlLabel": "facebook.com/DJIGF",
+   "note": "국내에서 열리는 국제 기타 축제 중 규모가 큽니다. 콩쿠르에 나가지 않아도 앙상블·마스터클래스로 참여할 수 있습니다."
+  },
+  {
+   "c": "kr",
+   "adult": 1,
+   "st": "예정",
+   "n": "한국기타협회 전국기타콩쿨",
+   "host": "사단법인 한국기타협회",
+   "when": "매년 9~10월 — 제40회(2021)는 접수 9월 25일~10월 13일, 대회 10월 23~24일 → 2027년 공고 전",
+   "place": "서울 (최근 회차 추계예술대학교)",
+   "who": "매니아부(초·중·고·성인·중주, 성인부와 로망스 경연은 비전공자) / 마스터부(전공·비전공 모두)",
+   "entry": "구글폼 온라인 접수 · 참가비 매니아 6만원·마스터 10만원·중주 1인 5만원 (2021년 기준)",
+   "url": "https://koreaguitar.com/",
+   "urlLabel": "koreaguitar.com",
+   "note": "성인 비전공자를 위한 '매니아부 성인부'가 따로 있어 동호인이 나가기 좋습니다. 지정곡은 반복 없이, 중주를 뺀 모든 부문은 암보."
+  }
+ ]
+};
+  var NOTE = {
+ "t": "이 일정을 읽는 법 · 확인처",
+ "h": "<div class=\"card\"><h3>ℹ️ 이 일정을 읽는 법</h3>\n<ul class=\"mute small\">\n<li>기준일은 <b>2026년 12월 16일</b>입니다. 공식 공고가 나온 대회는 날짜를 그대로 적었고(배지 <b>확정</b>), 아직 2027년 공고가 없는 대회는 <b>지난 회차 날짜 + '매년 O월경'</b>으로 적었습니다(배지 <b>예정</b>).</li>\n<li>클래식기타는 <b>온라인·페스티벌형 대회</b>가 있어 동호인에게 문이 넓습니다 — 델캠프(온라인·무료), 이저른(나이 제한 없음), 한국기타협회 매니아부 성인부.</li>\n<li>스페인 국제 콩쿠르(타레가·알함브라)는 모두 만 35세 이하입니다.</li>\n<li>접수 전에는 카드의 공식 사이트에서 그해 요강을 확인하세요. 확인되지 않은 날짜는 넣지 않았습니다.</li>\n</ul></div>"
+};
+  var CAT = 'all';
+  var HOST = null;
+
+  function E(s) {
+    return String(s == null ? '' : s).replace(/[&<>\"]/g, function (c) {
+      return c === '&' ? '&amp;' : c === '<' ? '&lt;' : c === '>' ? '&gt;' : '&quot;';
+    });
+  }
+
+  var CATS = [['all', '전체'], ['kr', '국내'], ['intl', '해외'], ['adult', '동호인·성인']];
+
+  var STLBL = { '확정': '', '예정': '', '공고 전': 'w' };
+
+  function pass(it) {
+    if (CAT === 'all') return true;
+    if (CAT === 'adult') return !!it.adult;
+    return it.c === CAT;
+  }
+
+  function chipHtml() {
+    var h = '<span class="chips" style="display:flex;flex-wrap:wrap;gap:6px">';
+    for (var i = 0; i < CATS.length; i++) {
+      h += '<button class="chip' + (CAT === CATS[i][0] ? ' on' : '') + '" data-ccat="' + CATS[i][0] + '">' + CATS[i][1] + '</button>';
+    }
+    return h + '</span>';
+  }
+
+  function cardHtml(it) {
+    var h = '<div class="card"><h3>' + E(it.n) + '</h3>';
+    h += '<div class="lbl">주최</div><div>' + E(it.host) + '</div>';
+    h += '<div class="lbl">일정</div><div>' + E(it.when) + '</div>';
+    h += '<div class="lbl">장소</div><div>' + E(it.place) + '</div>';
+    h += '<div class="lbl">참가 대상</div><div>' + E(it.who) + '</div>';
+    h += '<div class="lbl">접수·참가비</div><div>' + E(it.entry) + '</div>';
+    h += '<div class="lbl">공식 사이트</div><div><a href="' + E(it.url) + '" target="_blank" rel="noopener">' + E(it.urlLabel) + '</a></div>';
+    if (it.note) h += '<p class="mute small" style="margin-top:8px">' + E(it.note) + '</p>';
+    return h + '</div>';
+  }
+
+  function itemsFor() {
+    var out = [], i, it;
+    for (i = 0; i < DATA.items.length; i++) {
+      it = DATA.items[i];
+      if (!pass(it)) continue;
+      out.push({
+        t: it.n,
+        s: it.when.length > 46 ? it.when.slice(0, 45) + '…' : it.when,
+        badge: it.st,
+        k: it.n + ' ' + it.host + ' ' + it.when + ' ' + it.place + ' ' + it.who,
+        h: cardHtml(it)
+      });
+    }
+    out.push({ t: NOTE.t, s: '기준일 ' + DATA.updated, k: '안내 확인 주의', h: NOTE.h });
+    return out;
+  }
+
+  function mount(host) {
+    if (!host || !window.GTPG) return;
+    HOST = host;
+    var items = itemsFor();
+    window.GTPG.mount(host, 'contest', {
+      title: '🏆 대회 일정',
+      intro: chipHtml() + '기준일 ' + DATA.updated + ' · 공식 공고로 확인한 날짜만 적었습니다. 장을 누르면 하나씩 넘겨 볼 수 있어요.',
+      items: items,
+      search: true,
+      searchHint: '대회 이름·지역으로 찾기',
+      meta: '전체 ' + items.length + '장 · ' + (CAT === 'all' ? '국내·해외·동호인 대회' : CATS.filter(function (c) { return c[0] === CAT; })[0][1]) + '만 보기',
+      after: function () {
+        var bs = host.querySelectorAll('[data-ccat]');
+        for (var i = 0; i < bs.length; i++) {
+          bs[i].onclick = function () {
+            var v = this.getAttribute('data-ccat');
+            if (v === CAT) return;
+            CAT = v;
+            var st = window.GTPG.state('contest');
+            if (st) { st.i = 0; st.view = 'toc'; }
+            mount(host);
+          };
+        }
+      }
+    });
+  }
+
+  window.GTContest = {
+    mount: mount,
+    items: function () { return itemsFor(); },
+    count: function () { return DATA.items.length; },
+    updated: DATA.updated
+  };
+})();
+
+</script>
+<script>
 (function(){
 "use strict";
 const G=window.GT;
@@ -1013,7 +1211,7 @@ const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>Array.from(r.query
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const S=window.GTS={done:{},checks:[],checkSrc:"기본 점검표",markers:[],clips:[],lib:[],log:[],curPiece:null,reports:[]};
 window.GTU={$,$$,esc};
-const SECTIONS=[["home","홈"],["tuner","튜닝"],["basics","기초·용어"],["lv1","기본기"],["lv2","중급기"],["lv3","고급기술"],["chords","코드·스트로크"],["perf","실전 연주"],["videos","영상 강의"],["practice","연습"],["kit","플레이 키트"],["record","녹화"],["analysis","분석"],["mine","내 기록"],["picker","곡 선택"],["zoom","오선보 + 타브"],["arrange","편곡"]];
+const SECTIONS=[["home","홈"],["tuner","튜닝"],["basics","기초·용어"],["lv1","기본기"],["lv2","중급기"],["lv3","고급기술"],["chords","코드·스트로크"],["perf","실전 연주"],["videos","영상 강의"],["contest","🏆 대회"],["practice","연습"],["kit","플레이 키트"],["record","녹화"],["analysis","분석"],["mine","내 기록"],["picker","곡 선택"],["zoom","오선보 + 타브"],["arrange","편곡"]];
 function exportText(txt,name){try{const b=new Blob([txt],{type:"text/plain;charset=utf-8"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove();}catch(e){}}
 function showOut(box,txt){let ta=box.querySelector("textarea.out");if(!ta){ta=document.createElement("textarea");ta.className="out";box.appendChild(ta);}ta.value=txt;ta.select();try{navigator.clipboard&&navigator.clipboard.writeText(txt)}catch(e){}try{document.execCommand("copy")}catch(e){}}
 window.GTU.exportText=exportText;window.GTU.showOut=showOut;
@@ -1052,7 +1250,7 @@ function shell(){
  SECTIONS.forEach(s=>{
   mainHtml+=`<section class="page" id="sec-${s[0]}"></section>`;
  });
- app.innerHTML=`<header class="top"><h1>🎸 ${esc(G.title)} <span class="mute" style="font-size:12px">v1.28</span></h1><nav class="jump">${SECTIONS.map((s,i)=>`<a href="#sec-${s[0]}" data-tab="${s[0]}"${i===0?` class="on"`:""}>${s[1]}</a>`).join("")}</nav></header><main>${mainHtml}</main><footer>타브 재생: 자체 엔진 · alphaTab · 자세 추정: MediaPipe · 수치는 참고용 추정치입니다. · v1.28 · 퍼블릭 도메인 곡만 수록</footer>`;
+ app.innerHTML=`<header class="top"><h1>🎸 ${esc(G.title)} <span class="mute" style="font-size:12px">v1.29</span></h1><nav class="jump">${SECTIONS.map((s,i)=>`<a href="#sec-${s[0]}" data-tab="${s[0]}"${i===0?` class="on"`:""}>${s[1]}</a>`).join("")}</nav></header><main>${mainHtml}</main><footer>타브 재생: 자체 엔진 · alphaTab · 자세 추정: MediaPipe · 수치는 참고용 추정치입니다. · v1.29 · 퍼블릭 도메인 곡만 수록</footer>`;
  activateTab("home");
  document.addEventListener("click",e=>{const g=e.target.closest("[data-scroll]");if(g){scrollToSec(g.dataset.scroll);if(g.dataset.scroll!=="sec-tuner"&&window.GTTuner)window.GTTuner.stop();}});
  $$("nav.jump a").forEach(a=>a.addEventListener("click",function(ev){ev.preventDefault();activateTab(a.getAttribute("data-tab")||a.textContent);}));
@@ -1063,9 +1261,10 @@ function renderHome(){
  const cnt=k=>G.levels[k].filter(c=>S.done[c.id]).length+"/"+G.levels[k].length;
  $("#sec-home").innerHTML=`<h2>${esc(G.title)}</h2><p>${esc(G.pitch)}</p>
  <div class="chips"><span class="chip">기본기 ${cnt("lv1")}</span><span class="chip">중급기 ${cnt("lv2")}</span><span class="chip">고급기술 ${cnt("lv3")}</span><span class="chip">내 악보 ${S.lib.length}곡</span><span class="chip">녹화 ${S.clips.length}개</span></div>
- <div class="card"><h3>📚 학습 목차</h3><p class="mute">단계를 누르면 그 단계의 <b>목차</b>가 열리고, 장을 고르면 한 장씩 넘겨 볼 수 있어요.</p><div class="pgquick"><button class="pgqk" data-scroll="sec-basics">기초·용어<small>${G.basics.length + G.glossary.length}장</small></button><button class="pgqk" data-scroll="sec-lv1">기본기<small>${G.levels.lv1.length}장</small></button><button class="pgqk" data-scroll="sec-lv2">중급기<small>${G.levels.lv2.length}장</small></button><button class="pgqk" data-scroll="sec-lv3">고급기술<small>${G.levels.lv3.length}장</small></button><button class="pgqk" data-scroll="sec-chords">코드·스트로크<small>코드 사전</small></button><button class="pgqk" data-scroll="sec-perf">실전 연주<small>${G.performance.length}장</small></button><button class="pgqk" data-scroll="sec-videos">영상 강의<small>${G.videos.length}개</small></button></div></div>
+ <div class="card"><h3>📚 학습 목차</h3><p class="mute">단계를 누르면 그 단계의 <b>목차</b>가 열리고, 장을 고르면 한 장씩 넘겨 볼 수 있어요.</p><div class="pgquick"><button class="pgqk" data-scroll="sec-basics">기초·용어<small>${G.basics.length + G.glossary.length}장</small></button><button class="pgqk" data-scroll="sec-lv1">기본기<small>${G.levels.lv1.length}장</small></button><button class="pgqk" data-scroll="sec-lv2">중급기<small>${G.levels.lv2.length}장</small></button><button class="pgqk" data-scroll="sec-lv3">고급기술<small>${G.levels.lv3.length}장</small></button><button class="pgqk" data-scroll="sec-chords">코드·스트로크<small>코드 사전</small></button><button class="pgqk" data-scroll="sec-perf">실전 연주<small>${G.performance.length}장</small></button><button class="pgqk" data-scroll="sec-videos">영상 강의<small>${G.videos.length}개</small></button><button class="pgqk" data-scroll="sec-contest">🏆 대회 일정<small>${window.GTContest?GTContest.count():0}건</small></button></div></div>
  <div class="card"><h3>📂 내 악보 추가</h3><p class="mute">Guitar Pro(.gp .gp3~.gp7 .gpx), MusicXML(.xml .musicxml), 텍스트 타브(.txt)·alphaTex(.tex). 몇 곡이든 원하는 만큼.</p><button class="btn" id="homeAdd">파일 추가</button> <button class="btn ghost" data-scroll="sec-practice">연습하러 가기</button></div>
  <div class="card"><h3>🎵 조율부터 시작</h3><p class="mute">연습 전에 줄이 맞는지 확인해요. 표준 조율부터 Drop D, 오픈 튜닝까지.</p><button class="btn ghost" data-scroll="sec-tuner">튜너 열기</button></div>
+ <div class="card"><h3>🏆 대회·콩쿠르 일정</h3><p class="mute">${window.GTContest?GTContest.count():0}건의 대회를 국내·해외·동호인으로 나눠 한 장씩 볼 수 있어요. 공식 공고로 확인한 날짜만 적었고, 아직 공고 전인 대회는 지난 회차 기준으로 적었습니다.</p><button class="btn" data-scroll="sec-contest">대회 일정 열기</button></div>
  <div class="card"><h3>⏱ 오늘의 30분 루틴</h3><ol class="steps"><li>워밍업 5분 — 개방현 i-m, 크로매틱 1-2-3-4 (기본 연습 패턴)</li><li>기술 10분 — 지금 레벨 카드 1개</li><li>곡 15분 — 내 악보 중 선택, 어려운 마디 반복 + 속도 60→80→100%</li><li>녹화 1회 — "녹화"라고 말하고 연주, "멈춰"로 끝 → 분석</li></ol></div>
  <h3>학습 경로</h3><div class="path">${G.path.map((p,i)=>`<div class="card" data-scroll="sec-${p.k==='basics'?'basics':p.k}"><div class="n">${i+1}</div><div>${esc(p.t)}</div></div>`).join("")}</div>
  <div class="card"><h3>💬 선생님께 보여주기</h3><p class="mute">녹화한 영상이나 분석 리포트를 선생님께 보여 드리면 프레임별로 자세와 소리를 더 자세히 봐 드려요.</p></div>`;
@@ -1113,6 +1312,9 @@ function renderVideos(){
  const items=groups.map(g=>({t:g.g,s:`영상 ${g.l.length}개`,h:`<div class="card"><h3>${esc(g.g)}</h3>`+g.l.map(v=>`<a style="display:block;text-decoration:none;color:inherit;border-top:1px solid var(--line);padding:9px 0" href="${esc(v.url)}" target="_blank" rel="noopener"><b>▶ ${esc(v.t)}</b><div class="mute">${esc(v.ch)}</div></a>`).join("")+`</div>`}));
  window.GTPG.mount($("#sec-videos"),"videos",{title:"영상 강의",intro:"유튜브에서 열립니다. 본 뒤 같은 동작을 녹화해 비교해 보세요.",items:items,meta:`${groups.length}묶음 · 영상 ${G.videos.length}개`});
 }
+function renderContest(){
+ window.GTContest&&window.GTContest.mount($("#sec-contest"));
+}
 function renderMine(){
  const el=$("#sec-mine");
  const tally={};S.reports.forEach(r=>r.checks.forEach(c=>{if(c.s==="bad")tally[c.t]=(tally[c.t]||0)+1}));S.checks.forEach(c=>{if(c.s==="bad")tally[c.t]=(tally[c.t]||0)+1});
@@ -1132,7 +1334,7 @@ function renderMine(){
  $("#mineExp").onclick=()=>{let t="[클래식기타 연습 기록]\n";S.log.forEach(l=>t+=`${l.when} ${l.piece} ${l.speed}% ${Math.round(l.sec)}초\n`);t+="\n[약점]\n"+weak.map(w=>w[0]+" "+w[1]+"회").join("\n")+"\n";S.reports.forEach(r=>t+="\n"+r.text);showOut($("#mineOut"),t);exportText(t,"guitar-log.txt")};
 }
 window.GTU.renderMine=renderMine;
-window.addEventListener("DOMContentLoaded",()=>{shell();renderHome();renderBasics();["lv1","lv2","lv3"].forEach(renderLevel);renderPerf();renderVideos();
+window.addEventListener("DOMContentLoaded",()=>{shell();renderHome();renderBasics();["lv1","lv2","lv3"].forEach(renderLevel);renderPerf();renderVideos();renderContest();
  try{GTP.init()}catch(e){console.error(e)}try{GTR.init()}catch(e){console.error(e)}try{GTA.init()}catch(e){console.error(e)}renderMine();renderAllSections();try{GTSECS.mountAll()}catch(e){console.warn("GTSECS",e)}try{var __h=location.hash||"";if(__h.indexOf("#sec-")===0)activateTab(__h.slice(1));}catch(e){}});
 })();
 (function(){
@@ -1744,7 +1946,7 @@ async function addFiles(files){const IMG=["jpg","jpeg","png","webp"];const isImg
 
 P.addFiles=addFiles;
 P.init=()=>{
- $("#sec-practice").innerHTML=`<h2>연습 <span class="mute" style="font-size:12px">v1.28</span></h2>
+ $("#sec-practice").innerHTML=`<h2>연습 <span class="mute" style="font-size:12px">v1.29</span></h2>
  <div class="card lib" id="libCard"><div class="row" style="justify-content:space-between"><h3 style="margin:0">📂 내 악보</h3><span class="btn sm" id="libAddBtn" style="position:relative;overflow:hidden;display:inline-flex;align-items:center">파일 추가<input id="libFile" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.txt,.tex,.gp,.gp3,.gp4,.gp5,.gpx,.gp7,.xml,.musicxml,.mxl,application/pdf,image/jpeg,image/png,image/*,text/plain,*/*" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:40px"></span></div><div class="mute" style="margin:6px 0">버튼이 안 열리면 여기를 눌러 고르세요: <input id="libFile2" type="file" multiple accept="application/pdf,image/jpeg,image/png,image/*,*/*"></div><div id="libDrop" class="mute" style="border:1px dashed var(--line);border-radius:10px;padding:8px;margin:8px 0;text-align:center">PDF·JPG·PNG 악보(스캔·사진도 가능, 사진 여러 장은 한 곡으로)·Guitar Pro·MusicXML·텍스트 타브 · 여기로 끌어 놓아도 돼요</div><div id="libList"></div></div>
  <details class="card lib" id="drillCard"><summary><b>기본 연습 패턴 (기술용)</b></summary><div id="builtList"></div></details>
  <div class="card" id="playCard"><div class="row" style="justify-content:space-between"><b id="posInfo">마디 -</b><span id="selInfo" class="mute">구간: 전체</span></div><div class="beat" id="beat" style="margin:8px auto"></div>

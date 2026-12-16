@@ -1047,10 +1047,10 @@ function saveState(){try{localStorage.setItem("tnState",JSON.stringify({learned:
 function loadState(){try{const d=JSON.parse(localStorage.getItem("tnState"));if(d){state.learned=d.learned||{};state.checks=d.checks||[];state.checkSrc=d.checkSrc||"기본 체크리스트";state.markers=d.markers||[];state.history=d.history||[]}}catch(e){}}
 
 /* ---------- shell ---------- */
-const TABS=[["home","홈"],["news","소식"],["rules","규칙"],["terms","용어"],["기본기","기본기"],["중급기","중급기"],["고급기","고급기"],["tactics","실전 전술"],["gear","장비 가이드"],["video","영상 분석"],["mine","내 점검표"]];
+const TABS=[["home","홈"],["news","소식"],["cal",(window.TNLang&&TNLang.lang==="en")?"Events":"대회 일정"],["rules","규칙"],["terms","용어"],["기본기","기본기"],["중급기","중급기"],["고급기","고급기"],["tactics","실전 전술"],["gear","장비 가이드"],["video","영상 분석"],["mine","내 점검표"]];
 const app=$("#app");
 app.innerHTML=`<header class="top"><h1 style="display:flex;justify-content:space-between;align-items:center;gap:6px"><span>🎾 테니스 마스터 코치</span><button id="langTop" data-notr style="flex:none;font-size:13px;border:1px solid #ccc;border-radius:14px;background:#fff;padding:4px 10px">🌐 ${window.TNLang&&TNLang.lang==="en"?"한국어":"English"}</button></h1><nav class="tabs">${TABS.map(t=>`<button data-t="${t[0]}">${t[1]}</button>`).join("")}</nav></header><main>${TABS.map(t=>`<section class="tab" id="tab-${t[0]}"></section>`).join("")}</main><footer>규칙 출처: ITF Rules of Tennis 2026 기준 요약. 자세 수치는 영상 기반 추정치입니다.</footer>`;
-function go(t){document.querySelectorAll("nav.tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));document.querySelectorAll("section.tab").forEach(s=>s.classList.toggle("on",s.id==="tab-"+t));window.scrollTo(0,0);if(t==="home")renderHome();if(t==="mine")renderMine();if(t==="news"&&window.TNNews)TNNews.render($("#tab-news"));const btn=document.querySelector('nav.tabs button[data-t="'+t+'"]');if(btn&&btn.scrollIntoView)btn.scrollIntoView({block:"nearest",inline:"center"});}
+function go(t){document.querySelectorAll("nav.tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));document.querySelectorAll("section.tab").forEach(s=>s.classList.toggle("on",s.id==="tab-"+t));window.scrollTo(0,0);if(t==="cal"&&window.SPTCal)SPTCal.render();if(t==="home")renderHome();if(t==="mine")renderMine();if(t==="news"&&window.TNNews)TNNews.render($("#tab-news"));const btn=document.querySelector('nav.tabs button[data-t="'+t+'"]');if(btn&&btn.scrollIntoView)btn.scrollIntoView({block:"nearest",inline:"center"});}
 window.TNgo=go;
 {const lt=document.getElementById("langTop");if(lt)lt.onclick=()=>TNLang.set(TNLang.lang==="en"?"ko":"en")}
 document.querySelectorAll("nav.tabs button").forEach(b=>b.onclick=()=>go(b.dataset.t));
@@ -1065,7 +1065,7 @@ function showOut(container,txt){if(window.TNtr)txt=TNtr(txt);let ta=container.qu
 /* ---------- home ---------- */
 function renderHome(){
   const lv=["기본기","중급기","고급기"].map(k=>{const n=TN.levels[k].length,d=TN.levels[k].filter(x=>state.learned[k+x.n]).length;return `<span class="chip">${k} ${d}/${n}</span>`}).join("");
-  const steps=[["rules","규칙·용어 익히기"],["기본기","기본기"],["중급기","중급기"],["고급기","고급기"],["tactics","실전 전술 "+TN.tactics.length+"개 드릴"],["gear","장비 고르기 (라켓·스트링·공)"],["video","내 영상 찍어 슬로 분석"],["mine","점검표로 약점 관리"],["news","국내외 대회·동호회 소식"]];
+  const steps=[["rules","규칙·용어 익히기"],["기본기","기본기"],["중급기","중급기"],["고급기","고급기"],["tactics","실전 전술 "+TN.tactics.length+"개 드릴"],["gear","장비 고르기 (라켓·스트링·공)"],["video","내 영상 찍어 슬로 분석"],["mine","점검표로 약점 관리"],["cal",(window.TNLang&&TNLang.lang==="en")?"🏆 2027 tournament calendar":"🏆 2027 대회 일정"],["news","국내외 대회·동호회 소식"]];
   $("#tab-home").innerHTML=`<h2>규칙부터 실전 전술, 내 영상 슬로모션 분석까지 한 곳에서.</h2>
   <div class="chips">${lv}</div>
   <div class="path">${steps.map((s,i)=>`<div class="card" data-go="${s[0]}"><div class="n">${i+1}</div><div><b>${s[1]}</b></div></div>`).join("")}</div>
@@ -2256,6 +2256,87 @@ section.tab.on{padding-bottom:34px}
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
+})();
+</script>
+<script id="sptCalJs">
+/* ── 🏆 대회 개최 일정 (SPTCal) ─────────────────────────────────────
+   스포츠 5종 공통. 「한 장씩 보기」 규칙에 맞춰 대회 하나가 한 장이다.
+   탭을 열면 목차 → 대회를 누르면 그 대회 한 장, 아래 30px 바에서 ◀ ▶ 로 넘긴다.
+   국내/해외/동호인 칩으로 걸러도 SGPager 가 K장 기준으로 다시 매긴다. */
+(function () {
+  if (window.SPTCal) return;
+  var UPDATED = "2026년 12월 16일";
+  var ITEMS = [{"c":"IN","s":"확정","n":"2027 호주오픈 (시즌 첫 그랜드슬램)","ne":"Australian Open 2027","d":"2027. 1. 17 ~ 1. 31 (오프닝위크 1. 10~16)","de":"17–31 Jan 2027 (Opening Week 10–16 Jan)","p":"호주 멜버른 파크","pe":"Melbourne Park, Australia","m":"본선은 1월 17일 시작, 단식 결승은 1.30~31. 3주 대회로 운영됩니다.","me":"Main draw from 17 Jan; singles finals 30–31 Jan.","u":"https://ausopen.com/articles/news/australian-open-2027-dates-announced"},{"c":"CLUB","s":"확정","n":"2027 제23회 서귀포칠십리 전국동호인테니스대회","ne":"23rd Seogwipo Chilshimri National Amateur Tennis","d":"2027. 1. 20(수) ~ 1. 24(일)","de":"20–24 Jan 2027","p":"제주 서귀포","pe":"Seogwipo, Jeju","m":"개나리·국화·마스터스·베테랑·챌린저·혼합복식부. KATO 2027 일정에 올라온 첫 대회입니다.","me":"KATO's first confirmed 2027 event, with six divisions.","u":"https://kato.kr/openList/2027"},{"c":"IN","s":"확정","n":"2027 프랑스오픈 (롤랑가로)","ne":"Roland-Garros 2027","d":"2027. 5. 23 ~ 6. 6","de":"23 May – 6 Jun 2027","p":"프랑스 파리","pe":"Paris, France","m":"클레이 시즌의 정점입니다.","me":"The clay-court major.","u":"https://wearetennis.bnpparibas/en/tournaments/all"},{"c":"IN","s":"확정","n":"2027 윔블던","ne":"Wimbledon 2027","d":"2027. 6. 28 ~ 7. 11","de":"28 Jun – 11 Jul 2027","p":"영국 런던","pe":"London, UK","m":"14일간 진행. 주니어 대회는 7.3 시작, 혼합복식 결승은 7.8입니다.","me":"14 days; juniors start 3 Jul, mixed doubles final 8 Jul.","u":"https://www.wimbledon.com/en_GB/the_championships/dates"},{"c":"IN","s":"확정","n":"2027 US오픈","ne":"US Open 2027","d":"2027. 8. 30 ~ 9. 12","de":"30 Aug – 12 Sep 2027","p":"미국 뉴욕","pe":"New York, USA","m":"WTA 2027 캘린더(8.30 주간) 기준입니다. ATP 일정으로 개막일이 하루 달라질 수 있습니다.","me":"Per the WTA 2027 calendar (week of 30 Aug); the ATP calendar may differ by a day.","u":"https://wtafiles.wtatennis.com/pdf/calendar/WTA_Calendar_2027.pdf"},{"c":"KR","s":"확정","n":"2027 코리아오픈 테니스 (서울)","ne":"Korea Open 2027, Seoul","d":"2027. 9. 20(월) ~ 9. 26(일)","de":"20–26 Sep 2027","p":"서울","pe":"Seoul","m":"WTA 2027 캘린더 38주차(WTA 500). 국내에서 세계 랭커를 볼 수 있는 유일한 투어 대회입니다.","me":"Week 38 on the WTA 2027 calendar (WTA 500); Korea's only tour-level event.","u":"https://www.wtatennis.com/tournaments/1024/seoul/2027/draws"},{"c":"CLUB","s":"예정","n":"2027 KATO 랭킹대회 (전국동호인)","ne":"2027 KATO ranking events (amateur)","d":"2027 시즌 일정 배정 중 — 2026년 12월 중 확정","de":"2027 schedule being set — confirmed in Dec 2026","m":"KATO가 2026.12.11까지 2027 랭킹대회 개최 신청을 받았고, 기존 대회는 전년도 일정을 우선 배정합니다. 확정되면 kato.kr 대회일정에 월별로 올라옵니다.","me":"KATO closed 2027 hosting applications on 11 Dec 2026; the list appears month by month on kato.kr.","u":"https://kato.kr/views/14964"},{"c":"CLUB","s":"연례","n":"대한테니스협회(KATA) 전국동호인·주니어 대회","ne":"KATA national amateur & junior events","d":"연중 (협회 통합접수 시스템 공고)","de":"Year-round (association portal)","m":"대한테니스협회 생활체육 대회는 통합접수 사이트에서 대회별로 공고됩니다.","me":"Lifestyle events are announced one by one on the association portal.","u":"https://join.kortennis.or.kr/sportsForAll/sportsForAllRellyInfo.do"},{"c":"CLUB","s":"예정","n":"2027 전국생활체육대축전 테니스","ne":"2027 National Lifestyle Sports Festival – tennis","d":"2027년 4월 말 (2026년: 4. 23~26, 경남)","de":"Late April 2027 (2026: 23–26 Apr, Gyeongnam)","p":"부산광역시","pe":"Busan","m":"2027 대축전은 부산에서 열립니다. 종목 일정은 4월 초 공지.","me":"Busan hosts the festival; sport schedule in early April."},{"c":"KR","s":"예정","n":"제108회 전국체육대회 테니스","ne":"108th National Sports Festival – tennis","d":"2027. 10. 8 ~ 10. 14 (예정)","de":"8–14 Oct 2027 (expected)","p":"경기 화성시","pe":"Hwaseong","m":"세부 일정은 대한체육회·경기도테니스협회 공지로 확정됩니다.","me":"Final schedule from KSOC and the Gyeonggi tennis association."}];
+  var SOURCES = [["WTA 2027 캘린더 (PDF)","https://wtafiles.wtatennis.com/pdf/calendar/WTA_Calendar_2027.pdf"],["윔블던 대회 일정","https://www.wimbledon.com/en_GB/the_championships/dates"],["호주오픈 2027 날짜 발표","https://ausopen.com/articles/news/australian-open-2027-dates-announced"],["KATO 2027 대회일정","https://kato.kr/openList/2027"],["대한테니스협회 생활체육 대회","https://join.kortennis.or.kr/sportsForAll/sportsForAllRellyInfo.do"]];
+  var CNAME = { KR: ["국내", "Korea"], IN: ["해외", "Intl"], CLUB: ["동호인", "Club"] };
+  var SNAME = { "확정": ["확정", "Confirmed"], "예정": ["예정", "Expected"], "연례": ["연례", "Annual"] };
+  var CCOL = { KR: ["#eef6ff", "#1f5da0"], IN: ["#f3eefc", "#5b3fa0"], CLUB: ["#eef8f6", "#12665a"] };
+  var SCOL = { "확정": ["#e8f2ee", "#1a6b52"], "예정": ["#fff6dd", "#8a6512"], "연례": ["#f1f1ee", "#61615c"] };
+  var ACC = "#1f6f5c", LINE = "#e4e1d9", MUTE = "#6b6a65", ACC2 = "#e8f2ee";
+  var filter = "all";
+
+  function EN() { return /^en/i.test(document.documentElement.lang || ""); }
+  function L(a, b) { return EN() ? (b || a) : a; }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+    });
+  }
+  function br(s) { return esc(s).replace(/\n/g, "<br>"); }
+  function pill(t, col) {
+    return '<span style="display:inline-block;font-size:11px;line-height:1.45;padding:1px 7px;border-radius:999px;' +
+      "background:" + col[0] + ";color:" + col[1] + ";font-weight:700;letter-spacing:-.2px\">" + esc(t) + "</span>";
+  }
+  function card(it) {
+    var o = [];
+    o.push('<div class="card">');
+    o.push('<div style="display:flex;gap:5px;flex-wrap:wrap;margin:0 0 6px">' +
+      pill(L(CNAME[it.c][0], CNAME[it.c][1]), CCOL[it.c]) +
+      pill(L(SNAME[it.s][0], SNAME[it.s][1]), SCOL[it.s]) + "</div>");
+    o.push('<h3 style="margin:0 0 5px;font-size:16px;line-height:1.35">' + esc(EN() && it.ne ? it.ne : it.n) + "</h3>");
+    var d = (EN() && it.de) ? it.de : it.d;
+    var p = (EN() && it.pe) ? it.pe : (it.p || it.pe || "");
+    o.push('<div class="mute" style="font-size:13px;line-height:1.5">📅 ' + br(d) + (p ? " · " + esc(p) : "") + "</div>");
+    var m = (EN() && it.me) ? it.me : (EN() ? "" : it.m);
+    if (m) o.push('<div style="font-size:13px;margin-top:6px;line-height:1.55">' + br(m) + "</div>");
+    if (it.u) o.push('<div style="margin-top:8px"><a href="' + esc(it.u) + '" target="_blank" rel="noopener" ' +
+      'style="font-size:12px;color:' + ACC + '">' + L("공식 안내 열기", "Open official page") + " ↗</a></div>");
+    o.push("</div>");
+    return o.join("");
+  }
+  function infoCard() {
+    var li = SOURCES.map(function (x) {
+      return '<li style="margin:2px 0"><a href="' + esc(x[1]) + '" target="_blank" rel="noopener" style="color:' + ACC + '">' + esc(x[0]) + "</a></li>";
+    }).join("");
+    return '<div class="card"><h3 style="margin:0 0 6px;font-size:16px">ℹ️ ' + L("일정 확인 안내", "How to check") + "</h3>" +
+      '<div style="font-size:13px;line-height:1.6">' +
+      L("국내·해외 주요 대회를 한 장씩 넘겨 보세요. 위 칩으로 국내/해외/동호인만 걸러 볼 수 있습니다.<br><br>기준일 " + UPDATED + ". <b>확정</b>은 주최 측이 날짜를 발표한 대회, <b>예정</b>은 공고·일정안 단계, <b>연례</b>는 다음 회차 일정이 아직 나오지 않은 해마다 열리는 대회입니다. 일정과 장소는 주최 사정으로 바뀔 수 있으니 참가 전에 공식 안내를 꼭 확인하세요.",
+        "Page through the major events; the chips filter Korea, international and club events.<br><br>As of " + UPDATED + ". <b>Confirmed</b>: dates published by the organiser. <b>Expected</b>: provisional. <b>Annual</b>: the next edition is not announced yet. Dates and venues can change — check the official page before entering.") +
+      "</div><div style=\"font-size:12px;color:" + MUTE + ';margin-top:9px">' + L("공식 일정 출처", "Official sources") + "</div>" +
+      '<ul style="font-size:13px;margin:4px 0 0 18px;padding:0">' + li + "</ul></div>";
+  }
+  function render() {
+    var sec = document.getElementById("tab-cal");
+    if (!sec) return;
+    sec.setAttribute("data-notr", "");   /* 앱의 자동 번역이 카드 글자를 건드리지 않게 */
+    var list = ITEMS.filter(function (it) { return filter === "all" || it.c === filter; });
+    var chips = [["all", L("전체", "All")], ["KR", L("국내", "Korea")], ["IN", L("해외", "Intl")], ["CLUB", L("동호인", "Club")]];
+    var h = ['<h2 style="margin:4px 0 6px">' + L("🏆 대회 개최 일정", "🏆 Tournament calendar") + "</h2>"];
+    h.push('<div class="chips" style="display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px">' +
+      chips.map(function (c) {
+        var on = c[0] === filter;
+        return '<button class="chip' + (on ? " on" : "") + '" data-cal="' + c[0] + '" style="border:1px solid ' +
+          (on ? ACC : LINE) + ";background:" + (on ? ACC2 : "#fff") + ";color:" + (on ? ACC : "inherit") +
+          ';border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600">' + esc(c[1]) + "</button>";
+      }).join("") + "</div>");
+    list.forEach(function (it) { h.push(card(it)); });
+    h.push(infoCard());
+    sec.innerHTML = h.join("");
+    Array.prototype.forEach.call(sec.querySelectorAll("[data-cal]"), function (b) {
+      b.onclick = function () { filter = b.getAttribute("data-cal"); render(); };
+    });
+  }
+  window.SPTCal = { render: render, count: ITEMS.length, updated: UPDATED };
 })();
 </script>
 </body></html>
