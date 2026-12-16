@@ -1696,7 +1696,7 @@ function renderChrome(){
   $("#appTitle").textContent=t("title");$("#appSub").textContent=t("sub");$("#accentLabel").textContent=t("accent");
   document.querySelectorAll("#langSeg button").forEach(b=>b.classList.toggle("on",b.dataset.lang===lang));
   document.querySelectorAll("#accentSeg button").forEach(b=>b.classList.toggle("on",b.dataset.accent===accent));
-  const tabs=[["symbols","ə",t("tabSymbols")],["steps","🪜",t("tabSteps")],["life","💬",t("tabLife")],["accent","🌍",t("tabAccent")],["pairs","👂",t("tabPairs")],["records","📊",t("tabRecords")]];
+  const tabs=[["symbols","ə",t("tabSymbols")],["steps","🪜",t("tabSteps")],["accent","🌍",t("tabAccent")],["pairs","👂",t("tabPairs")],["life","💬",t("tabLife")],["records","📊",t("tabRecords")]];
   $("#tabs").innerHTML=tabs.map(x=>'<button data-tab="'+x[0]+'" class="'+(currentTab===x[0]?"on":"")+'"><span class="ic">'+x[1]+"</span>"+esc(x[2])+"</button>").join("");
   document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{currentTab=b.dataset.tab;render();});
 }
