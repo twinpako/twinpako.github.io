@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" sizes="512x512" href="icon-512.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<title>클래식기타 홈티처 v1.30</title>
+<title>클래식기타 홈티처 v1.31</title>
 <style>
 :root{--bg:#f7f5f0;--card:#fff;--ink:#1d1d1b;--mute:#6b6a65;--line:#e4e1d9;--acc:#1f6f5c;--acc2:#e8f2ee;--warn:#c2552d;--ok:#2e7d4f;--mid:#c9962b}
 *{box-sizing:border-box}
@@ -722,15 +722,28 @@ main{min-height:calc(100vh - 190px)}
     }
     paint(sec, key);
   }
-  /* 카드가 여러 장인 탭들 — 튜너(한 화면 도구)와 목차형 탭(기초·용어 등)은 제외 */
-  var PAGED = ['home', 'practice', 'kit', 'record', 'analysis', 'mine', 'picker', 'zoom', 'arrange'];
+  /* v1.31: 작업·도구 화면(홈·대회를 뺀 도구 탭들 — 연습·플레이 키트·녹화·분석·내 기록·곡 선택·오선보+타브·편곡)은
+     장 분리(목차·소단위 장·30px 바)를 쓰지 않고 한 화면에서 이어서 보여 줍니다.
+     읽고 넘기는 학습·정보 탭(기초·용어, 기본기, 중급기, 고급기술, 코드·스트로크, 실전 연주, 영상 강의, 🏆 대회)만
+     GTPG 목차 → 한 장씩 보기를 유지합니다. */
+  var PAGED = [];
   window.GTSECS = {
     mount: mount,
     mountAll: function () { for (var i = 0; i < PAGED.length; i++) mount(document.getElementById('sec-' + PAGED[i]), PAGED[i]); },
     onShow: onShow,
     focus: function (key, sel) {
       var sec = SECS[key];
-      if (!sec) return;
+      if (!sec) {
+        /* v1.31: 장 분리를 쓰지 않는 탭은 그 자리로 스크롤만 해 줍니다 */
+        var host = document.getElementById('sec-' + key);
+        if (!host) return;
+        var tgt = null;
+        try { tgt = host.querySelector(sel); } catch (e) {}
+        if (tgt && tgt.scrollIntoView) {
+          setTimeout(function () { try { tgt.scrollIntoView({ block: 'center' }); } catch (e) {} }, 60);
+        }
+        return;
+      }
       var g = groupsOf(sec), i, j;
       for (i = 0; i < g.length; i++) for (j = 0; j < g[i].els.length; j++) {
         try {
@@ -1080,7 +1093,7 @@ window.GTO=O;
 </script>
 <script>
 /* =====================================================================
-   🏆 대회·콩쿠르 일정 — 클래식기타 홈티처 1.30
+   🏆 대회·콩쿠르 일정 — 클래식기타 홈티처 1.31
    · 기준일 2026-12-16, 공식 공고로 확인한 날짜만 적었습니다.
    · 목차 → 한 장씩 보기 규칙은 앱의 Pager(pager.js)를 그대로 씁니다.
    · 분류 칩: 전체 / 국내 / 해외 / 동호인·성인
@@ -1282,7 +1295,7 @@ const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>Array.from(r.query
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const S=window.GTS={done:{},checks:[],checkSrc:"기본 점검표",markers:[],clips:[],lib:[],log:[],curPiece:null,reports:[]};
 window.GTU={$,$$,esc};
-const SECTIONS=[["home","홈"],["tuner","튜닝"],["basics","기초·용어"],["lv1","기본기"],["lv2","중급기"],["lv3","고급기술"],["chords","코드·스트로크"],["perf","실전 연주"],["videos","영상 강의"],["contest","🏆 대회"],["practice","연습"],["kit","플레이 키트"],["record","녹화"],["analysis","분석"],["mine","내 기록"],["picker","곡 선택"],["zoom","오선보 + 타브"],["arrange","편곡"]];
+const SECTIONS=[["home","홈"],["contest","🏆 대회"],["tuner","튜닝"],["basics","기초·용어"],["lv1","기본기"],["lv2","중급기"],["lv3","고급기술"],["chords","코드·스트로크"],["perf","실전 연주"],["videos","영상 강의"],["practice","연습"],["kit","플레이 키트"],["record","녹화"],["analysis","분석"],["mine","내 기록"],["picker","곡 선택"],["zoom","오선보 + 타브"],["arrange","편곡"]];
 function exportText(txt,name){try{const b=new Blob([txt],{type:"text/plain;charset=utf-8"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove();}catch(e){}}
 function showOut(box,txt){let ta=box.querySelector("textarea.out");if(!ta){ta=document.createElement("textarea");ta.className="out";box.appendChild(ta);}ta.value=txt;ta.select();try{navigator.clipboard&&navigator.clipboard.writeText(txt)}catch(e){}try{document.execCommand("copy")}catch(e){}}
 window.GTU.exportText=exportText;window.GTU.showOut=showOut;
@@ -1331,7 +1344,7 @@ function shell(){
  SECTIONS.forEach(s=>{
   mainHtml+=`<section class="page" id="sec-${s[0]}"></section>`;
  });
- app.innerHTML=`<header class="top"><h1>🎸 ${esc(G.title)} <span class="mute" style="font-size:12px">v1.30</span></h1><nav class="jump">${SECTIONS.map((s,i)=>`<a href="#sec-${s[0]}" data-tab="${s[0]}"${i===0?` class="on"`:""}>${s[1]}</a>`).join("")}</nav></header><main>${mainHtml}</main><footer>타브 재생: 자체 엔진 · alphaTab · 자세 추정: MediaPipe · 수치는 참고용 추정치입니다. · v1.30 · 퍼블릭 도메인 곡만 수록</footer>`;
+ app.innerHTML=`<header class="top"><h1>🎸 ${esc(G.title)} <span class="mute" style="font-size:12px">v1.31</span></h1><nav class="jump">${SECTIONS.map((s,i)=>`<a href="#sec-${s[0]}" data-tab="${s[0]}"${i===0?` class="on"`:""}>${s[1]}</a>`).join("")}</nav></header><main>${mainHtml}</main><footer>타브 재생: 자체 엔진 · alphaTab · 자세 추정: MediaPipe · 수치는 참고용 추정치입니다. · v1.31 · 퍼블릭 도메인 곡만 수록</footer>`;
  activateTab("home");
  document.addEventListener("click",e=>{const g=e.target.closest("[data-scroll]");if(g){scrollToSec(g.dataset.scroll);if(g.dataset.scroll!=="sec-tuner"&&window.GTTuner)window.GTTuner.stop();}});
  $$("nav.jump a").forEach(a=>a.addEventListener("click",function(ev){ev.preventDefault();activateTab(a.getAttribute("data-tab")||a.textContent);}));
@@ -2027,7 +2040,7 @@ async function addFiles(files){const IMG=["jpg","jpeg","png","webp"];const isImg
 
 P.addFiles=addFiles;
 P.init=()=>{
- $("#sec-practice").innerHTML=`<h2>연습 <span class="mute" style="font-size:12px">v1.30</span></h2>
+ $("#sec-practice").innerHTML=`<h2>연습 <span class="mute" style="font-size:12px">v1.31</span></h2>
  <div class="card lib" id="libCard"><div class="row" style="justify-content:space-between"><h3 style="margin:0">📂 내 악보</h3><span class="btn sm" id="libAddBtn" style="position:relative;overflow:hidden;display:inline-flex;align-items:center">파일 추가<input id="libFile" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.txt,.tex,.gp,.gp3,.gp4,.gp5,.gpx,.gp7,.xml,.musicxml,.mxl,application/pdf,image/jpeg,image/png,image/*,text/plain,*/*" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:40px"></span></div><div class="mute" style="margin:6px 0">버튼이 안 열리면 여기를 눌러 고르세요: <input id="libFile2" type="file" multiple accept="application/pdf,image/jpeg,image/png,image/*,*/*"></div><div id="libDrop" class="mute" style="border:1px dashed var(--line);border-radius:10px;padding:8px;margin:8px 0;text-align:center">PDF·JPG·PNG 악보(스캔·사진도 가능, 사진 여러 장은 한 곡으로)·Guitar Pro·MusicXML·텍스트 타브 · 여기로 끌어 놓아도 돼요</div><div id="libList"></div></div>
  <details class="card lib" id="drillCard"><summary><b>기본 연습 패턴 (기술용)</b></summary><div id="builtList"></div></details>
  <div class="card" id="playCard"><div class="row" style="justify-content:space-between"><b id="posInfo">마디 -</b><span id="selInfo" class="mute">구간: 전체</span></div><div class="beat" id="beat" style="margin:8px auto"></div>
