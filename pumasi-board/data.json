@@ -4,13 +4,13 @@
   "capacity": 20,
   "requiredVerifiers": 12,
   "requiredDays": 14,
-  "updatedAt": "2026-12-15",
+  "updatedAt": "2026-12-16",
   "members": [
     {
       "id": "leader",
       "nick": "쌍둥이아빠",
       "role": "카페지기",
-      "credit": 1,
+      "credit": 2,
       "joinedAt": "2026-12-15",
       "note": "20명 정원 달성 후 동시 오픈",
       "app": null

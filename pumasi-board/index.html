@@ -224,7 +224,7 @@
     </div>
     <div class="cap-note" id="sNote">–</div>
     <div class="chips" aria-label="핵심 규칙">
-      <span class="chip">1점 시작</span>
+      <span class="chip">2점 시작</span>
       <span class="chip">인증 댓글 +1</span>
       <span class="chip">앱 글 1개 -1</span>
       <span class="chip warn">거짓 댓글 즉시 퇴출</span>
@@ -274,10 +274,10 @@
     </p>
     <div class="agrid">
       <div class="box">
-        <h3>① 회원 추가 <span>· 크레딧 1점으로 시작</span></h3>
+        <h3>① 회원 추가 <span>· 크레딧 2점으로 시작</span></h3>
         <form id="fAdd">
           <div class="field"><label for="addNick">닉네임</label><input id="addNick" name="nick" required maxlength="20" placeholder="예: 테니스러버"></div>
-          <div class="field"><label for="addCredit">시작 크레딧</label><input id="addCredit" type="number" value="1" min="0" step="1"></div>
+          <div class="field"><label for="addCredit">시작 크레딧</label><input id="addCredit" type="number" value="2" min="0" step="1"></div>
           <button class="btn primary small" type="submit">＋ 회원 추가</button>
         </form>
       </div>
@@ -346,9 +346,9 @@
     capacity: 20,
     requiredVerifiers: 12,
     requiredDays: 14,
-    updatedAt: '2026-12-15',
+    updatedAt: '2026-12-16',
     members: [
-      { id:'leader', nick:'쌍둥이아빠', role:'카페지기', credit:1, joinedAt:'2026-12-15', app:null, note:'20명 정원 달성 후 동시 오픈' }
+      { id:'leader', nick:'쌍둥이아빠', role:'카페지기', credit:2, joinedAt:'2026-12-15', app:null, note:'20명 정원 달성 후 동시 오픈' }
     ]
   };
 
@@ -482,7 +482,7 @@
     d.updatedAt = todayStr();
     d.members = SAMPLE_NICKS.map(function(nick, i){
       var isLeader = i === 0;
-      var m = { id:'s'+(i+1), nick:nick, role:isLeader?'카페지기':'member', credit:1, joinedAt:'2026-12-15', note:'', app:null };
+      var m = { id:'s'+(i+1), nick:nick, role:isLeader?'카페지기':'member', credit:2, joinedAt:'2026-12-15', note:'', app:null };
       if(i >= 18){ // 아직 앱 등록 전
         m.note = '정원 달성 후 동시 오픈';
         return m;
@@ -511,8 +511,8 @@
         days: days,
         verifiers: verifiers
       };
-      m.credit = 1 - 1 + verifiers.length; // 등록 −1, 인증 +N (샘플)
-      if(m.credit < 1) m.credit = 1;
+      m.credit = 2 - 1 + verifiers.length; // 기본 2점, 등록 −1, 인증 +N (샘플)
+      if(m.credit < 2) m.credit = 2;
       return m;
     });
     return d;
@@ -787,12 +787,12 @@
       if(!nick){ toast('닉네임을 입력해 주세요', true); return; }
       if(state.work.members.some(function(m){ return m.nick === nick; })){ toast('이미 있는 닉네임입니다', true); return; }
       var credit = parseInt($('#addCredit').value, 10);
-      if(isNaN(credit)) credit = 1;
+      if(isNaN(credit)) credit = 2;
       state.work.members.push({
         id: 'm' + Date.now(), nick: nick, role: 'member', credit: credit,
         joinedAt: todayStr(), note: '정원 달성 후 동시 오픈', app: null
       });
-      saveDraft(); $('#addNick').value = ''; $('#addCredit').value = '1';
+      saveDraft(); $('#addNick').value = ''; $('#addCredit').value = '2';
       renderAll();
       toast(nick + ' 님을 추가했습니다 (크레딧 ' + credit + '점) · 현재 ' + state.work.members.length + '명');
     });
