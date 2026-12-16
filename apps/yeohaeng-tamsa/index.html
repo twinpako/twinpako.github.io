@@ -228,7 +228,7 @@ const FESTIVALS = [{"city":"종로구","months":[12],"name":"서울빛초롱축�
 <script>
 "use strict";
 const STR = {
- ko:{sub:"맛집·카페·관광지·축제 지도 탐사와 1~6박 여행코스",explore:"탐사",course:"코스 짜기",fest:"축제",records:"내 기록",
+ ko:{sub:"맛집·카페·관광지·축제·숙소와 1~6박 여행코스",explore:"탐사",course:"코스 짜기",fest:"축제",stay:"숙소",records:"내 기록",
   all:"전국",food:"맛집",cafe:"카페",sight:"관광지",allkind:"전체",list:"목록",map:"지도",
   search:"장소·주소 검색",sortRec:"추천순",sortName:"이름순",
   places:"곳",noplace:"조건에 맞는 장소가 없어요. 필터를 바꿔 보세요.",
@@ -251,7 +251,7 @@ const STR = {
   srcBody:"일부 항목은 공공데이터를 바탕으로 정리했어요",privacy:"개인정보처리방침",
   festSrc:"축제 정보는 공개 자료를 정리한 것으로 해마다 일정이 바뀔 수 있어요.",
   addrLb:"주소",phoneLb:"전화",hoursLb:"영업시간"},
- en:{sub:"Food, cafes, sights, festivals and 1-6 night trip courses",explore:"Explore",course:"Course",fest:"Festivals",records:"My records",
+ en:{sub:"Food, cafes, sights, festivals, stays and 1-6 night trips",explore:"Explore",course:"Course",fest:"Festivals",stay:"Stays",records:"My records",
   all:"All Korea",food:"Food",cafe:"Cafe",sight:"Sights",allkind:"All",list:"List",map:"Map",
   search:"Search place or address",sortRec:"Recommended",sortName:"Name",
   places:"places",noplace:"No places match. Try different filters.",
@@ -277,6 +277,14 @@ const STR = {
 };
 let lang = localStorage.getItem("yt_lang") || "ko";
 const t = k => (STR[lang] && STR[lang][k]) || STR.ko[k] || k;
+Object.assign(STR.ko,{stayTitle:"지역별 추천 숙소",staySub:"권역을 고르고, 목차에서 숙소를 하나씩 눌러 보세요",stayTypeAll:"전체 유형",
+ stayIndex:"숙소 목차",stayOne:"숙소",stayPrice:"요금",stayOfficial:"공식 홈페이지",stayMap:"지도에서 보기",
+ stayNote:"요금·운영은 바뀔 수 있어요. 예약 전 공식 홈페이지에서 확인해 주세요.",stayNone:"조건에 맞는 숙소가 없어요.",
+ stayNear:"이 지역 숙소 보기",stayCount:"곳",stayNoUrl:"공식 안내 없음"});
+Object.assign(STR.en,{stayTitle:"Places to stay by region",staySub:"Pick a region, then open a stay from the list",stayTypeAll:"All types",
+ stayIndex:"Stay list",stayOne:"Stay",stayPrice:"Rate",stayOfficial:"Official site",stayMap:"Open in map",
+ stayNote:"Rates and opening may change. Check the official site before booking.",stayNone:"No stays match.",
+ stayNear:"See stays in this region",stayCount:"stays",stayNoUrl:"No official page"});
 const KINDS = ["맛집","카페","관광지"];
 const KIND_CLS = ["", "cafe", "sight"];
 // places: [name,kind,sub,sidoIdx,city,lat,lng,loc,rating,reviews,phone,street]
@@ -353,14 +361,14 @@ function chipsHTML(items, cur, attr){
     `<button class="chip ${String(cur)===String(v)?"on":""}" data-${attr}="${esc(v)}">${esc(label)}</button>`).join("") + `</div>`;
 }
 function renderTabs(){
-  const tabs=[["explore","🗺️",t("explore")],["course","🧭",t("course")],["fest","🎪",t("fest")],["records","📖",t("records")]];
+  const tabs=[["explore","🗺️",t("explore")],["course","🧭",t("course")],["fest","🎪",t("fest")],["stay","🛏️",t("stay")],["records","📖",t("records")]];
   $("#tabs").innerHTML = tabs.map(([k,ic,label])=>
     `<button class="${tab===k?"on":""}" data-tab="${k}"><span class="ic">${ic}</span>${label}</button>`).join("");
   $("#tabs").querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render();});
   $("#appsub").textContent = t("sub") + " · " + pcount(PLACES.length);
   $("#langbtn").textContent = lang==="ko" ? "EN" : "한국어";
 }
-function render(){ renderTabs(); ({explore:renderExplore,course:renderCourse,fest:renderFest,records:renderRecords})[tab](); window.scrollTo(0,0); }
+function render(){ renderTabs(); ({explore:renderExplore,course:renderCourse,fest:renderFest,stay:renderStay,records:renderRecords})[tab](); window.scrollTo(0,0); }
 
 function renderExplore(){
   const list = filteredPlaces();
@@ -597,6 +605,7 @@ function renderCourse(){
     });
     h+=`<div class="row"><button class="btn" id="csave">${t("saveCourse")}</button>
         <button class="btn ghost" id="ccopy">${t("copyCourse")}</button></div></div>`;
+    h+=`<div class="card"><button class="btn primary" id="cstay">🛏️ ${t("stayNear")}</button></div>`;
   } else {
     h+=`<div class="card"><div class="empty">${t("courseEmpty")}</div></div>`;
   }
@@ -608,6 +617,10 @@ function renderCourse(){
   $("#cstart").onchange=e=>courseSel.start=e.target.value;
   $("#cstyle").onchange=e=>courseSel.style=e.target.value;
   $("#cmake").onclick=()=>{ curCourse=buildCourse(); renderCourse(); };
+  const cs=$("#cstay"); if(cs) cs.onclick=()=>{ const s=courseSel.sido||"";
+    staySel.region = /서울|인천|경기/.test(s) ? "수도권" : /강원/.test(s) ? "강원" : /충북|충남|대전|세종/.test(s) ? "충청"
+      : /전북|전남|광주/.test(s) ? "전라" : /부산|대구|울산|경북|경남/.test(s) ? "경상" : /제주/.test(s) ? "제주" : null;
+    staySel.ty=null; staySel.i=0; staySel.mode="index"; tab="stay"; render(); };
   bindPlaces($("#view"));
   if(curCourse){
     initCourseMap(curCourse);
@@ -639,6 +652,94 @@ function initCourseMap(c){
   if(pts.length) courseMapObj.fitBounds(pts,{padding:[30,30],maxZoom:14});
   else courseMapObj.setView([36.4,127.9],7);
   setTimeout(()=>courseMapObj && courseMapObj.invalidateSize(),60);
+}
+
+const STAYS = [{"s":"수도권","n":"서울신라호텔","en":"The Shilla Seoul","ty":"호텔","ty_en":"Hotel","loc":"서울 중구 장충동","addr":"서울 중구 동호로 249","f":"남산 자락 큰 정원과 영빈관으로 이름난 서울 대표 특급호텔. 지하철 3호선 동대입구역에서 걸어갈 수 있다.","f_en":"Seoul's landmark luxury hotel at the foot of Namsan, known for its gardens and Yeongbingwan guest house; a short walk from Dongguk Univ. station.","pr":"1박 39만 6천원~","pr_en":"from ₩396,000 / night","u":"https://www.shillahotels.com/ko/theshilla/seoul/index.do","tel":"02-2233-3131"},{"s":"수도권","n":"롯데호텔 서울","en":"Lotte Hotel Seoul","ty":"호텔","ty_en":"Hotel","loc":"서울 중구 소공동","addr":"서울 중구 을지로 30","f":"명동·을지로 도심 한복판의 대형 호텔. 쇼핑과 업무를 함께 보기 좋고 지하철 을지로입구역과 이어져 있다.","f_en":"A large hotel in the heart of downtown Seoul near Myeongdong and Euljiro, linked to Euljiro 1-ga station.","pr":"","pr_en":"","u":"https://www.lottehotel.com/seoul-hotel/ko.html","tel":"02-771-1000"},{"s":"수도권","n":"한옥호텔 락고재 서울","en":"Rakkojae Seoul","ty":"한옥","ty_en":"Hanok","loc":"서울 종로구 가회동(북촌)","addr":"서울 종로구 계동길 49-23","f":"북촌 한옥마을 안 150년 된 한옥을 고쳐 지은 한옥호텔. 마당과 온돌방에서 하룻밤을 지낼 수 있다.","f_en":"A hanok hotel restored from a 150-year-old house inside Bukchon Hanok Village, with a courtyard and ondol rooms.","pr":"","pr_en":"","u":"https://www.rkj.co.kr","tel":"02-742-3410"},{"s":"수도권","n":"파라다이스시티","en":"Paradise City","ty":"리조트","ty_en":"Resort","loc":"인천 중구 영종도","addr":"인천 중구 영종해안남로321번길 186","f":"호텔 3개 동과 스파 시메르, 실내 테마파크 원더박스, 외국인 전용 카지노를 갖춘 복합리조트. 인천공항과 가깝다.","f_en":"A resort complex with three hotels, Spa Cimer, the Wonder Box indoor park and a foreigners-only casino, close to Incheon Airport.","pr":"1박 42만원~","pr_en":"from ₩420,000 / night","u":"https://www.p-city.com","tel":"032-729-2200"},{"s":"수도권","n":"네스트호텔","en":"Nest Hotel","ty":"호텔","ty_en":"Hotel","loc":"인천 중구 운서동(영종도)","addr":"인천 중구 용유서로 19-5","f":"영종도 바다를 앞에 둔 오션뷰 호텔. 인천공항에서 가까워 여행 첫날이나 마지막 날 묵기 좋다.","f_en":"An ocean-view hotel on Yeongjong Island, close to Incheon Airport — handy for the first or last night of a trip.","pr":"","pr_en":"","u":"https://www.nesthotel.co.kr","tel":"032-743-9000"},{"s":"수도권","n":"국립유명산자연휴양림","en":"Yumyeongsan National Recreation Forest","ty":"휴양림","ty_en":"Forest","loc":"경기 가평 설악면","addr":"경기 가평군 설악면 유명산길 79-53","f":"숲속의집·휴양관·야영데크를 갖춘 국립 휴양림. 오두막 3인 비수기 주중 3만 9천원, 4인 4만 5천원.","f_en":"A national recreation forest with cabins, a guest hall and camping decks; a 3-person cabin is ₩39,000 on off-season weekdays.","pr":"3인 오두막 비수기 주중 3만 9천원~","pr_en":"from ₩39,000 (off-season weekday)","u":"https://www.foresttrip.go.kr/pot/rm/ug/selectFcltUseGdncView.do?hmpgId=0101&menuId=004002005&ruleId=205","tel":"031-589-5487"},{"s":"강원","n":"켄싱턴호텔 설악","en":"Kensington Hotel Seorak","ty":"호텔","ty_en":"Hotel","loc":"강원 속초","addr":"강원 속초시 설악산로 998","f":"설악산 파노라마 뷰 객실과 온천 사우나. 영국풍 인테리어의 스위트룸과 레스토랑이 있다.","f_en":"Panoramic Seorak views, a hot-spring sauna and English-style suites and dining.","pr":"","pr_en":"","u":"https://kensington.co.kr/hsr/","tel":"033-635-4001"},{"s":"강원","n":"하이원리조트","en":"High1 Resort","ty":"리조트","ty_en":"Resort","loc":"강원 정선","addr":"강원 정선군 고한읍 하이원길 265","f":"스키장과 골프장, 카지노를 함께 갖춘 산악 리조트. 정선·태백 여행의 거점으로 쓰기 좋다.","f_en":"A mountain resort with ski slopes, golf and a casino — a good base for Jeongseon and Taebaek.","pr":"","pr_en":"","u":"https://www.high1.com","tel":"1588-7789"},{"s":"강원","n":"모나용평","en":"Mona Yongpyong","ty":"리조트","ty_en":"Resort","loc":"강원 평창","addr":"강원 평창군 대관령면 올림픽로 715","f":"스키장과 골프장을 품은 사계절 리조트. 콘도와 호텔 객실이 함께 있어 가족 여행에 편하다.","f_en":"A four-season resort with ski slopes and golf, offering both condo and hotel rooms.","pr":"","pr_en":"","u":"https://www.yongpyong.co.kr","tel":"033-335-5757"},{"s":"강원","n":"알펜시아 리조트","en":"Alpensia Resort","ty":"리조트","ty_en":"Resort","loc":"강원 평창 대관령","addr":"강원 평창군 대관령면 솔봉로 325","f":"2018 평창동계올림픽 주무대. 인터컨티넨탈·홀리데이인 등 871실과 워터파크(오션700)·스키장(스키700)이 있다.","f_en":"The main venue of the 2018 Pyeongchang Winter Olympics: 871 rooms across several hotels, plus Ocean 700 water park and Ski 700.","pr":"","pr_en":"","u":"https://www.alpensia.com/main.do","tel":"033-339-0000"},{"s":"강원","n":"오크밸리","en":"Oak Valley","ty":"리조트","ty_en":"Resort","loc":"강원 원주","addr":"강원 원주시 지정면 오크밸리1길 66","f":"스키와 골프, 트레킹을 한곳에서 즐기는 복합 리조트. 서울에서 가까워 주말에 다녀오기 좋다.","f_en":"A resort for skiing, golf and hiking, close enough to Seoul for a weekend.","pr":"","pr_en":"","u":"https://www.oakvalley.co.kr","tel":"033-730-3500"},{"s":"강원","n":"씨마크호텔","en":"Seamarq Hotel","ty":"호텔","ty_en":"Hotel","loc":"강원 강릉 경포","addr":"강원 강릉시 해안로406번길 2","f":"경포 바다와 호수를 함께 보는 오션뷰 호텔. 인피니티풀과 사우나를 갖추고 있다.","f_en":"An ocean-view hotel between Gyeongpo beach and the lake, with an infinity pool and sauna.","pr":"1박 31만 9천원~","pr_en":"from ₩319,000 / night","u":"https://www.seamarqhotel.com/","tel":"033-650-7000"},{"s":"충청","n":"공주한옥마을","en":"Gongju Hanok Village","ty":"한옥","ty_en":"Hanok","loc":"충남 공주 웅진동","addr":"충남 공주시 관광단지길 12","f":"전통 한옥 8동과 단체동을 숙박용으로 꾸민 곳. 구들 난방에 마당·바비큐장이 있고, 안채(8인) 주중 20만원·주말 25만원.","f_en":"Traditional hanok houses let for the night, with ondol heating and a barbecue yard; the 8-person main house is ₩200,000 on weekdays.","pr":"안채(8인) 주중 20만원 · 주말 25만원","pr_en":"₩200,000 (8 people, weekday)","u":"https://hanok.gongju.go.kr/hanok/","tel":"041-881-2828"},{"s":"충청","n":"스플라스 리솜","en":"Splas Resom","ty":"리조트","ty_en":"Resort","loc":"충남 예산 덕산온천","addr":"충남 예산군 덕산면 온천단지3로 12","f":"덕산온천 지구에 자리한 리솜 계열 리조트. 온천수 스파와 물놀이 시설을 갖춘 휴양형 숙소다.","f_en":"A Resom resort in the Deoksan hot-spring district, with spa and water facilities.","pr":"","pr_en":"","u":"https://www.resom.co.kr","tel":"041-330-8000"},{"s":"충청","n":"한화리조트 대천 파로스","en":"Hanwha Resort Daecheon Paros","ty":"리조트","ty_en":"Resort","loc":"충남 보령 대천해수욕장","addr":"충남 보령시 해수욕장3길 11-10","f":"대천해수욕장 바로 앞 리조트. 사우나·야외 바비큐장·조식 뷔페와 오락 시설이 한 건물에 모여 있다.","f_en":"A resort right at Daecheon beach, with a sauna, outdoor barbecue, breakfast buffet and games all in one building.","pr":"","pr_en":"","u":"https://www.hanwharesort.co.kr/irsweb/resort3/resort/rs_intro.do?bp_cd=0901","tel":"041-931-5500"},{"s":"충청","n":"청풍리조트","en":"Cheongpung Resort","ty":"리조트","ty_en":"Resort","loc":"충북 제천 청풍호","addr":"충북 제천시 청풍면 청풍호로 1798","f":"국민연금공단이 운영하는 리조트. 국민연금 가입자는 주중 65%, 수급자는 주중 65%·주말 55% 할인돼 스탠다드 정상가 18만원이 주중 6만 3천원이 된다.","f_en":"Run by the National Pension Service: contributors get 65% off weekdays, so a ₩180,000 standard room comes to ₩63,000.","pr":"스탠다드 정상가 18만원 · 국민연금 가입자 주중 6만 3천원","pr_en":"₩180,000 list · ₩63,000 for pension members (weekday)","u":"https://www.cheongpungresort.co.kr/view/index.do","tel":"043-640-7000"},{"s":"충청","n":"롯데리조트 부여","en":"Lotte Resort Buyeo","ty":"리조트","ty_en":"Resort","loc":"충남 부여","addr":"충남 부여군 규암면 백제문로 400","f":"백제 역사 유적 여행의 거점이 되는 호텔형 리조트. 부소산성·궁남지·정림사지가 가깝다.","f_en":"A hotel-style resort that works as a base for Buyeo's Baekje heritage sites such as Busosanseong and Gungnamji pond.","pr":"","pr_en":"","u":"https://www.lottehotel.com/buyeo-resort/ko.html","tel":"041-930-5000"},{"s":"충청","n":"안면도자연휴양림","en":"Anmyeondo Recreation Forest","ty":"휴양림","ty_en":"Forest","loc":"충남 태안 안면도","addr":"충남 태안군 안면읍 안면대로 3195-6","f":"소나무 숲과 안면도 바다를 함께 즐기는 휴양림. 숲속의집 3인 비수기 3만 9천원, 한옥형 5인 5만 8천원.","f_en":"A pine-forest recreation forest near Anmyeondo beach; a 3-person cabin is ₩39,000 off-season, a 5-person hanok-style house ₩58,000.","pr":"3인 숲속의집 비수기 3만 9천원~","pr_en":"from ₩39,000 (off-season)","u":"https://www.foresttrip.go.kr/pot/rm/ug/selectFcltUseGdncView.do?hmpgId=ID02030086&menuId=004002005&ruleId=205","tel":"041-674-5019"},{"s":"전라","n":"인재고택 학인당","en":"Hakindang","ty":"한옥","ty_en":"Hanok","loc":"전북 전주 완산구","addr":"전북 전주시 완산구 향교길 47","f":"100년이 넘은 고택을 한옥스테이로 꾸민 곳. 전통 정원과 독채, 자쿠지가 있는 객실이 있다. 24시간 라운지 운영.","f_en":"A century-old noble house run as a hanok stay, with a traditional garden, private houses and a jacuzzi room.","pr":"","pr_en":"","u":"http://hakindang.kr/main/","tel":"063-284-9929"},{"s":"전라","n":"동락원","en":"Dongnakwon","ty":"한옥","ty_en":"Hanok","loc":"전북 전주 완산구","addr":"전북 전주시 완산구 은행로 33-6","f":"전주한옥마을 안 100년 고택. 700평 마당과 나무 숲, 50년 전 살림집 구조를 그대로 살린 객실이 있다.","f_en":"A 100-year-old house inside Jeonju Hanok Village with a large courtyard, trees and rooms kept in their old style.","pr":"","pr_en":"","u":"https://hanok.jeonju.go.kr/star/view/26","tel":"010-3659-0055"},{"s":"전라","n":"소노캄 여수","en":"Sono Calm Yeosu","ty":"호텔","ty_en":"Hotel","loc":"전남 여수","addr":"전남 여수시 오동도로 111","f":"여수 바다를 정면으로 보는 오션뷰 호텔. 오동도 전망 객실과 시티뷰 객실이 있고 34㎡부터 시작한다.","f_en":"An ocean-view hotel facing the Yeosu sea, with Odongdo-view rooms from 34 m².","pr":"","pr_en":"","u":"https://www.sonohotelsresorts.com/calm_ys/hotel","tel":"1588-4888"},{"s":"전라","n":"무주덕유산리조트","en":"Muju Deogyusan Resort","ty":"리조트","ty_en":"Resort","loc":"전북 무주 설천면","addr":"전북 무주군 설천면 만선로 185","f":"덕유산 자락에 스키장과 골프장을 갖춘 리조트. 겨울 스키 여행과 여름 덕유산 등산에 좋다.","f_en":"A resort at the foot of Deogyusan with ski slopes and golf — good for winter skiing or summer hiking.","pr":"","pr_en":"","u":"https://mdysresort.com/","tel":"063-322-9000"},{"s":"전라","n":"방화동자연휴양림","en":"Banghwadong Recreation Forest","ty":"휴양림","ty_en":"Forest","loc":"전북 장수 번암면","addr":"전북 장수군 번암면 방화동로 778","f":"장수군이 운영하는 공립 휴양림. 휴양관 2인 비수기 4만 8천원, 숲속의집 7인 9만원이고 장수군민은 비수기 주중 40% 할인된다.","f_en":"A county-run forest retreat: a 2-person guest room is ₩48,000 off-season, a 7-person cabin ₩90,000; Jangsu residents get 40% off.","pr":"2인 휴양관 비수기 4만 8천원~","pr_en":"from ₩48,000 (off-season)","u":"https://www.foresttrip.go.kr/pot/rm/ug/selectFcltUseGdncView.do?hmpgId=ID02030082&menuId=004002005&ruleId=205","tel":"063-350-2474"},{"s":"전라","n":"국립변산자연휴양림","en":"Byeonsan Recreation Forest","ty":"휴양림","ty_en":"Forest","loc":"전북 부안 변산면","addr":"전북 부안군 변산면 변산로 3768","f":"변산반도 국립공원 안에 있는 휴양림. 바다를 보는 숲속의집 5인 비수기 주중 5만 8천원부터.","f_en":"A national recreation forest inside Byeonsanbando National Park; a 5-person sea-view cabin starts at ₩58,000 on off-season weekdays.","pr":"5인 숲속의집 비수기 주중 5만 8천원~","pr_en":"from ₩58,000 (off-season weekday)","u":"https://www.foresttrip.go.kr/pot/rm/ug/selectFcltUseGdncView.do?hmpgId=0189&menuId=004002005&ruleId=205","tel":"063-581-9977"},{"s":"경상","n":"파라다이스호텔 부산","en":"Paradise Hotel Busan","ty":"호텔","ty_en":"Hotel","loc":"부산 해운대구","addr":"부산 해운대구 해운대해변로 296","f":"해운대 해변 바로 앞 특1급 호텔. 바다를 보는 발코니 객실과 오션스파 씨메르, 키즈빌리지가 있다.","f_en":"A five-star hotel right on Haeundae beach, with sea-view balconies, the Cimer ocean spa and a kids' village.","pr":"","pr_en":"","u":"https://www.paradise.co.kr/ko/business/hotelsBusan","tel":"051-742-2121"},{"s":"경상","n":"경주 라궁","en":"Ragung","ty":"한옥","ty_en":"Hanok","loc":"경북 경주 보문단지","addr":"경북 경주시 신평동 719-70","f":"국내 최초 한옥호텔. 노천온천이 딸린 마당형과 누마루형 객실이 있고 신라밀레니엄파크 안에 있다.","f_en":"Korea's first hanok hotel, with courtyard and numaru rooms that have private outdoor hot tubs, inside Shilla Millennium Park.","pr":"","pr_en":"","u":"http://www.smpark.co.kr","tel":"054-778-2000"},{"s":"경상","n":"힐튼경주","en":"Hilton Gyeongju","ty":"호텔","ty_en":"Hotel","loc":"경북 경주 보문관광단지","addr":"경북 경주시 보문로 484-7","f":"보문관광단지 안 호텔. 호수 전망 객실과 우양미술관, 키즈 프로그램이 함께 있다.","f_en":"A hotel in the Bomun tourist complex with lake views, the Wooyang Museum and kids' programmes.","pr":"","pr_en":"","u":"https://hiltongyeongju.co.kr/html/main/","tel":"054-745-7788"},{"s":"경상","n":"스탠포드호텔앤리조트 통영","en":"Stanford Hotel & Resort Tongyeong","ty":"호텔","ty_en":"Hotel","loc":"경남 통영 도남동","addr":"경남 통영시 도남로 347","f":"한려수도 바다를 내려다보는 루프탑 인피니티풀. 호텔·콘도·빌라가 한 단지에 있는 복합 휴양 리조트다.","f_en":"A rooftop infinity pool over the Hallyeosudo sea; hotel, condo and villa rooms in one complex.","pr":"","pr_en":"","u":"https://www.stanford-hotel.com/tongyeong","tel":"055-725-0000"},{"s":"경상","n":"소노캄 거제","en":"Sono Calm Geoje","ty":"호텔","ty_en":"Hotel","loc":"경남 거제","addr":"경남 거제시 일운면 지세포로 8","f":"거제 바다를 끼고 있는 소노 호텔. 오션뷰 객실과 리조트형 부대시설을 갖추고 있다.","f_en":"A Sono hotel on the Geoje coast with ocean-view rooms and resort facilities.","pr":"","pr_en":"","u":"https://www.sonohotelsresorts.com/calm_gj","tel":"1588-4888"},{"s":"경상","n":"호텔덕구온천","en":"Hotel Dukgu Oncheon","ty":"온천","ty_en":"Hot spring","loc":"경북 울진 북면","addr":"경북 울진군 북면 덕구온천로 924","f":"응봉산에서 저절로 솟는 국내 유일의 자연용출 온천(43℃). 대온천장은 06시~22시, 스파월드와 콘도도 함께 운영한다.","f_en":"Korea's only naturally flowing hot spring (43℃) rising on Mt. Eungbong; the bathhouse is open 06:00–22:00.","pr":"","pr_en":"","u":"https://www.dukgu.com/","tel":"054-782-0677"},{"s":"경상","n":"락고재 안동","en":"Rakkojae Andong","ty":"한옥","ty_en":"Hanok","loc":"경북 안동 풍천면 하회마을","addr":"경북 안동시 풍천면 전서로 186-20","f":"하회마을 안팎에 기와 본채와 초가 별채를 둔 한옥 스테이. 나룻배를 타고 부용대에 오르는 코스가 가깝다.","f_en":"A hanok stay with a tiled main house and thatched annex in and around Hahoe Village, near the ferry to Buyongdae.","pr":"","pr_en":"","u":"https://rkj.co.kr/ko-andong/","tel":"054-857-3410"},{"s":"제주","n":"제주신라호텔","en":"The Shilla Jeju","ty":"호텔","ty_en":"Hotel","loc":"서귀포 중문","addr":"제주 서귀포시 중문관광로 72번길 75","f":"중문관광단지 언덕에 앉은 리조트형 호텔. 넓은 정원과 야외 수영장, 바다 전망 객실이 있다.","f_en":"A resort-style hotel on the Jungmun hillside with gardens, an outdoor pool and sea-view rooms.","pr":"","pr_en":"","u":"https://www.shillahotels.com/ko/theshilla/jeju/index.do","tel":"064-735-5114"},{"s":"제주","n":"해비치호텔앤리조트","en":"Haevichi Hotel & Resort","ty":"리조트","ty_en":"Resort","loc":"서귀포 표선","addr":"제주 서귀포시 표선면 민속해안로 537","f":"표선 해변 앞 호텔·리조트. 골프장과 야외 수영장을 함께 갖춰 가족 휴양에 맞다.","f_en":"A hotel and resort by Pyoseon beach, with golf and an outdoor pool for family holidays.","pr":"","pr_en":"","u":"https://www.haevichi.com/","tel":"064-780-8000"},{"s":"제주","n":"롯데호텔 제주","en":"Lotte Hotel Jeju","ty":"호텔","ty_en":"Hotel","loc":"서귀포 중문","addr":"제주 서귀포시 중문관광로 72번길 35","f":"중문관광단지 안 대형 호텔. 야외 수영장과 가족·키즈 시설이 잘 갖춰져 있다.","f_en":"A large hotel in the Jungmun complex with an outdoor pool and family facilities.","pr":"","pr_en":"","u":"https://www.lottehotel.com/jeju-hotel/ko.html","tel":"064-738-1111"},{"s":"제주","n":"메종글래드 제주","en":"Maison Glad Jeju","ty":"호텔","ty_en":"Hotel","loc":"제주시 노연로","addr":"제주 제주시 노연로 80","f":"제주시 도심에 있는 호텔. 457개 객실과 56개 스위트, 야외 파티오 풀을 갖췄고 공항에서 가깝다.","f_en":"A city hotel in Jeju with 457 rooms, 56 suites and an outdoor patio pool, close to the airport.","pr":"","pr_en":"","u":"https://www.glad-hotels.com/maisongladjeju/index.do?locale=ko","tel":"064-747-5000"},{"s":"제주","n":"제주절물자연휴양림","en":"Jeolmul Recreation Forest","ty":"휴양림","ty_en":"Forest","loc":"제주시 명림로","addr":"제주 제주시 명림로 584","f":"삼나무 숲 산책로로 알려진 제주시 휴양림. 숲속의집 3인 비수기 주중 3만 9천원, 4인 4만 5천원이고 입장료는 1,000원이다.","f_en":"A Jeju city forest known for its cedar trail; a 3-person cabin is ₩39,000 on off-season weekdays, entry ₩1,000.","pr":"3인 숲속의집 비수기 주중 3만 9천원~","pr_en":"from ₩39,000 (off-season weekday)","u":"https://www.foresttrip.go.kr/pot/rm/ug/selectFcltUseGdncView.do?hmpgId=ID02030053&menuId=004002005&ruleId=205","tel":"064-728-1510"},{"s":"제주","n":"교래자연휴양림","en":"Gyorae Recreation Forest","ty":"휴양림","ty_en":"Forest","loc":"제주 조천읍 남조로","addr":"제주 제주시 조천읍 남조로 2023","f":"제주 동쪽 숲에 있는 휴양림. 숲속의초가 6인 비수기 7만 5천원, 야영데크 6천원부터이고 주차는 무료다.","f_en":"A forest retreat in east Jeju: a 6-person thatched cabin is ₩75,000 off-season, camping decks from ₩6,000, parking free.","pr":"6인 숲속의초가 비수기 7만 5천원~","pr_en":"from ₩75,000 (off-season)","u":"https://www.foresttrip.go.kr/pot/rm/ug/selectFcltUseGdncView.do?hmpgId=ID02030056&menuId=004002005&ruleId=205","tel":"064-783-7482"}];
+
+const SREGIONS = ["수도권","강원","충청","전라","경상","제주"];
+const SREGION_EN = {"수도권":"Seoul & Gyeonggi","강원":"Gangwon","충청":"Chungcheong","전라":"Jeolla","경상":"Gyeongsang","제주":"Jeju"};
+const STYPES = ["호텔","리조트","한옥","휴양림","온천"];
+const STYPE_EN = {"호텔":"Hotel","리조트":"Resort","한옥":"Hanok","휴양림":"Forest","온천":"Hot spring"};
+let staySel = {region:null, ty:null, i:0, mode:"index"};
+function sregion(r){ return lang==="en" ? (SREGION_EN[r]||r) : r; }
+function scount(n){ return n + (lang==="en" ? " " : "") + t("stayCount"); }
+function stype(v){ return lang==="en" ? (STYPE_EN[v]||v) : v; }
+function filteredStays(){
+  return STAYS.filter(s => (!staySel.region||s.s===staySel.region) && (!staySel.ty||s.ty===staySel.ty));
+}
+function stayBar(n){
+  const i = Math.min(staySel.i, Math.max(0,n-1));
+  const atStart = i<=0, atEnd = i>=n-1;
+  return `<div class="pgx-bar">
+      <button data-sflip="-1" ${atStart?"disabled":""}>◀ 이전</button>
+      <button class="pgx-idx" data-smode="index" title="${t("stayIndex")}">${n?i+1:0} / ${n}</button>
+      <button data-sflip="1" ${atEnd?"disabled":""}>다음 ▶</button>
+      <button class="pgx-tog" data-smode="index">📋 목차</button>
+      <button class="pgx-tog" data-smode="${staySel.mode==="all"?"card":"all"}">${staySel.mode==="all"?"한 장씩":"전체 보기"}</button>
+    </div>`;
+}
+function stayIndex(list){
+  let out = `<div class="pgx-ihead">${t("stayIndex")}<span>${staySel.region?sregion(staySel.region):t("all")} · ${scount(list.length)}</span></div><div class="pgx-rows">`;
+  let last = null;
+  list.forEach((s, i) => {
+    const g = staySel.region ? null : sregion(s.s);
+    if (g && g !== last) { out += `<div class="pgx-grp">${esc(g)}</div>`; last = g; }
+    out += `<button class="pgx-row" data-sopen="${i}"><span class="pgx-no">${i+1}</span>`
+         + `<span class="pgx-t">${esc(lang==="en"&&s.en?s.en:s.n)}</span>`
+         + `<span class="pgx-s">${esc(stype(s.ty))} · ${esc(s.loc)}</span><span class="pgx-ar">›</span></button>`;
+  });
+  return out + `</div>`;
+}
+function stayCard(s, num){
+  const nm = lang==="en" && s.en ? s.en : s.n;
+  const ft = lang==="en" && s.f_en ? s.f_en : s.f;
+  const pr = lang==="en" ? s.pr_en : s.pr;
+  const _l = s.loc || "", _a = s.addr || "";
+  const _dup = _a && _l && _a.split(" ").slice(0,2).join(" ") === _l.split(" ").slice(0,2).join(" ");
+  const loc = _a ? (_dup ? _a : _l + " · " + _a) : _l;
+  const link = s.u ? `<a class="btn" style="text-decoration:none" target="_blank" rel="noopener" href="${esc(s.u)}">${t("stayOfficial")}</a>` : "";
+  const map = `<a class="btn ghost" style="text-decoration:none" target="_blank" rel="noopener" href="https://www.openstreetmap.org/search?query=${encodeURIComponent(s.n)}">${t("stayMap")}</a>`;
+  const tel = s.tel ? `<a class="btn ghost" style="text-decoration:none" href="tel:${esc(String(s.tel).replace(/-/g,""))}">${esc(s.tel)}</a>` : "";
+  return `<div class="card staycard" data-staycard="${num||""}">
+      ${num!=null?`<div class="muted" style="font-size:11px;font-weight:800;color:#3182f6">${num}</div>`:""}
+      <h2 style="margin:2px 0 4px;font-size:18px">${esc(nm)}<span class="badge">${esc(stype(s.ty))}</span></h2>
+      <div class="muted">📍 ${esc(loc)}</div>
+      <p style="line-height:1.6;margin:10px 0">${esc(ft)}</p>
+      ${pr?`<div class="fest" style="margin:8px 0">💰 ${t("stayPrice")} · <b>${esc(pr)}</b></div>`:""}
+      <div class="row" style="margin-top:8px">${link}${map}${tel}</div>
+    </div>`;
+}
+function renderStay(){
+  const list = filteredStays();
+  let h = `<div class="card"><h2 class="sec">🛏️ ${t("stayTitle")}</h2>
+    ${chipsHTML([["",t("all")]].concat(SREGIONS.map(r=>[r,sregion(r)])), staySel.region||"", "sreg")}
+    ${chipsHTML([["",t("stayTypeAll")]].concat(STYPES.map(v=>[v,stype(v)])), staySel.ty||"", "sty")}
+    <div class="mapnote">${t("staySub")} · ${scount(list.length)}</div></div>`;
+  if (!list.length) {
+    h += `<div class="card"><div class="empty">${t("stayNone")}</div></div>`;
+  } else if (staySel.mode === "index") {
+    h += `<div class="card"><div class="pgx">${stayIndex(list)}</div></div>`;
+  } else if (staySel.mode === "all") {
+    h += `<div class="card"><div class="pgx">${stayBar(list.length)}</div></div>` + list.map((s,i)=>stayCard(s, `${i+1} / ${list.length}`)).join("");
+  } else {
+    if (staySel.i > list.length-1) staySel.i = list.length-1;
+    if (staySel.i < 0) staySel.i = 0;
+    h += `<div class="card"><div class="pgx">${stayBar(list.length)}</div></div>` + stayCard(list[staySel.i]);
+    h += `<div class="card"><div class="pgx">${stayBar(list.length)}</div>
+      <div class="mapnote">${t("stayNote")}</div></div>`;
+  }
+  if (staySel.mode !== "card") h += `<div class="card"><div class="mapnote">${t("stayNote")}</div></div>`;
+  $("#view").innerHTML = h;
+  const bind = (attr, fn) => $("#view").querySelectorAll(`[data-${attr}]`).forEach(b=>b.onclick=()=>fn(b.dataset[attr]));
+  bind("sreg", v=>{ staySel.region=v||null; staySel.i=0; renderStay(); });
+  bind("sty", v=>{ staySel.ty=v||null; staySel.i=0; renderStay(); });
+  bind("sopen", v=>{ staySel.i=+v; staySel.mode="card"; renderStay(); });
+  bind("smode", v=>{ staySel.mode=v; renderStay(); });
+  $("#view").querySelectorAll("[data-sflip]").forEach(b=>b.onclick=()=>{
+    const n = filteredStays().length;
+    staySel.i = Math.max(0, Math.min(n-1, staySel.i + Number(b.dataset.sflip)));
+    staySel.mode = "card"; renderStay();
+  });
 }
 
 function renderFest(){
