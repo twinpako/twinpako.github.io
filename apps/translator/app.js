@@ -1,4 +1,4 @@
-/* 말통 통역기 1.0.3 — 화면 쪽 코드
+/* 말통 통역기 1.0.4 — 화면 쪽 코드
  *
  * 폰 기능(마이크·음성인식·TTS·번역 요청·사진 읽기·설정)은 안드로이드 다리가 맡고,
  * 이 파일은 화면·대화·번역문 해석을 맡는다.
@@ -17,7 +17,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '1.0.3';
+  var VERSION = '1.0.4';
 
   var LANGS = [
     { c: 'en', t: 'en-US', n: '영어', nn: 'English', f: '🇺🇸' },
@@ -94,12 +94,59 @@
     volKeys: store.get('volKeys', '1') === '1',
     showBasic: store.get('showBasic', '1') === '1',
     showDetail: store.get('showDetail', '1') === '1',
-    geminiKey: store.get('geminiKey', '')
+    geminiKey: store.get('geminiKey', ''),
+    engineMode: (function () {
+      var m = String(store.get('engineMode', 'auto') || 'auto');
+      return (m === 'gemini' || m === 'builtin') ? m : 'auto';
+    })()
   };
   if (!LANGS.some(function (l) { return l.c === S.target; })) S.target = 'en';
 
   var msgs = [];
   try { msgs = JSON.parse(store.get('history', '[]')) || []; } catch (e) { msgs = []; }
+
+  /* ────────────────────────── 통역 엔진 모드 ──────────────────────────
+   *   auto    : Gemini 키가 살아 있으면 Gemini, 아니면 기본 탑재
+   *   gemini  : Gemini 먼저, 응답이 없으면 기본 탑재로 조용히 이어서
+   *   builtin : Gemini 를 아예 부르지 않고 폰 안(음성인식·무료 번역·OCR)에서만
+   * 어느 모드에서든 "안 된다 / 키가 없다 / 한도를 다 썼다"는 경고창·토스트를
+   * 띄우지 않는다. 상황은 작은 상태 줄(engineNote·engineNow)로만 알린다. */
+  var MODES = {
+    auto: { e: '⚡', n: '자동', d: 'Gemini 가 되면 Gemini, 안 되면 기본 탑재로 조용히 이어서 통역합니다.' },
+    gemini: { e: '✨', n: '제미나이', d: 'Gemini 를 먼저 씁니다. 응답이 없으면 경고 없이 기본 탑재로 이어서 통역합니다.' },
+    builtin: { e: '📦', n: '기본 탑재', d: 'Gemini 를 부르지 않고 폰 안 음성인식·무료 번역·폰 안 OCR 만 씁니다.' }
+  };
+  var gem = { downUntil: 0, why: '', checkedAt: 0, ok: false };   /* Gemini 가 쉬는 동안 */
+  var COOLDOWN = { quota: 10 * 60000, bad_key: 30 * 60000, network: 60000, other: 3 * 60000 };
+
+  function modeInfo(m) { return MODES[m] || MODES.auto; }
+  function geminiUsable() { return !!S.geminiKey && Date.now() >= gem.downUntil; }
+  function cooldownFor(why) {
+    var w = String(why || '');
+    if (/quota|429/.test(w)) return COOLDOWN.quota;
+    if (/bad_key|401|403|no_key/.test(w)) return COOLDOWN.bad_key;
+    if (/network|timeout|Timeout|offline|http_5|HTTP 5/i.test(w)) return COOLDOWN.network;
+    return COOLDOWN.other;
+  }
+  function markGeminiDown(why, ms) {
+    gem.why = String(why || 'error');
+    gem.downUntil = Date.now() + (ms || cooldownFor(why));
+    gem.ok = false;
+    refreshModeUI();
+  }
+  function markGeminiUp() {
+    gem.downUntil = 0;
+    gem.why = '';
+    gem.ok = true;
+    gem.checkedAt = Date.now();
+    refreshModeUI();
+  }
+  /** 이 요청에 Gemini 를 쓸 수 있는가 — 모드와 '쉬는 중' 상태를 함께 본다. */
+  function wantsGemini() { return S.engineMode !== 'builtin' && geminiUsable(); }
+  function engineFor(side) {
+    if (side === 'me' && sttAvailable()) return 'stt';     /* 내 말은 늘 한국어 인식이 빠르다 */
+    return wantsGemini() ? 'gemini' : 'stt';
+  }
 
   /* ────────────────────────── 언어 도우미 ────────────────────────── */
   function langByCode(code) {
@@ -331,7 +378,7 @@
   function updateDockLabels() {
     var tl = targetLang();
     $('#mSub').textContent = '한국어 → ' + tl.n;
-    $('#oSub').textContent = S.geminiKey ? '초정밀 판독 → 한국어' : '듣고 한국어로';
+    $('#oSub').textContent = wantsGemini() ? '제미나이로 듣고 한국어로' : '듣고 한국어로';
     $('#keyhint').textContent = S.volKeys ? '볼륨 ↑ 내 말 · 볼륨 ↓ 상대방 말' : '볼륨 버튼은 원래대로 동작합니다';
   }
 
@@ -357,12 +404,12 @@
     badge.textContent = m.dir === 'me' ? nameOf(m.dstLang) : nameOf(m.srcLang);
     top.appendChild(badge);
     if (m.engine === 'gemini') {
-      var gem = document.createElement('span');
-      gem.className = 'badge';
-      gem.style.background = '#e6ecf7';
-      gem.style.color = '#2b4b7a';
-      gem.textContent = '초정밀';
-      top.appendChild(gem);
+      var gb = document.createElement('span');
+      gb.className = 'badge';
+      gb.style.background = '#e6ecf7';
+      gb.style.color = '#2b4b7a';
+      gb.textContent = '제미나이';
+      top.appendChild(gb);
     }
     var tm = document.createElement('span');
     tm.className = 'time';
@@ -582,7 +629,7 @@
     translate(p.full, 'ko', tl).then(function (tr) {
       rec.busy = false;
       refreshRecUI();
-      if (!tr.ok) { toast('번역하지 못했어요. 인터넷 연결을 확인해 주세요.'); return; }
+      if (!tr.ok) { toast('인터넷이 없어 번역하지 못했어요. 연결되면 바로 통역됩니다.'); return; }
       var c = loadPhraseCache(tl);
       c[p.full] = tr.text;
       store.set('phrases.' + tl, JSON.stringify(c));
@@ -593,7 +640,7 @@
   }
 
   /* ────────────────────────── 녹음 상태 ────────────────────────── */
-  var rec = { active: false, waiting: false, busy: false, side: null, engine: 'stt', t0: 0, timer: null };
+  var rec = { active: false, waiting: false, busy: false, side: null, engine: 'stt', t0: 0, timer: null, fallback: false };
   var lastReq = { side: 'other', engine: 'stt' };
 
   var WAVE = [0.5, 0.85, 1, 0.7, 0.95, 0.6, 0.8, 1, 0.55];
@@ -631,7 +678,7 @@
 
     $('#live').hidden = !(rec.active || rec.waiting);
     $('#liveWho').textContent = rec.side === 'me' ? '내 말 녹음 중' : '상대방 말 듣는 중';
-    if (rec.waiting) $('#liveWho').textContent = '마이크 권한을 기다리는 중';
+    if (rec.waiting) $('#liveWho').textContent = rec.fallback ? '기본 탑재로 다시 듣는 중' : '마이크를 여는 중';
     $('#oTitle').textContent = rec.active && rec.side === 'other' ? '듣는 중 — 눌러서 마침'
       : (rec.busy && lastReq.side === 'other' ? '통역하는 중…' : '상대방 말 듣기');
     $('#mTitle').textContent = rec.active && rec.side === 'me' ? '녹음 중 — 눌러서 마침'
@@ -674,12 +721,14 @@
       '의미를 정확히 살리고, 여행에서 바로 쓸 수 있는 짧고 자연스러운 문장으로 옮겨라.';
   }
 
-  function startSide(side) {
+  /** 녹음을 시작한다. opt.engine 으로 엔진을 고정할 수 있고,
+   *  opt.fallback 이면 Gemini 실패 뒤 기본 탑재로 이어 듣는 중이라는 뜻이다. */
+  function startSide(side, opt) {
+    opt = opt || {};
     if (rec.busy) return;
     if (rec.active || rec.waiting) { stopSide(); return; }
-    rec.engine = side === 'other'
-      ? (S.geminiKey ? 'gemini' : 'stt')
-      : (sttAvailable() ? 'stt' : (S.geminiKey ? 'gemini' : 'stt'));
+    rec.engine = opt.engine || engineFor(side);
+    rec.fallback = !!opt.fallback;
     rec.side = side;
     lastReq = { side: side, engine: rec.engine };
     $('#livePart').textContent = '';
@@ -703,6 +752,22 @@
         return;
       }
       if (r.reason === 'busy') { toast('아직 처리 중이에요. 잠깐만 기다려 주세요.'); return; }
+      if (r.reason === 'noservice') {
+        /* 폰에 음성인식이 없으면 — Gemini 가 되면 조용히 그쪽으로, 아니면 글자 입력 안내만 */
+        if (S.engineMode !== 'builtin' && geminiUsable()) {
+          startSide(side, { engine: 'gemini', fallback: true });
+          return;
+        }
+        noteEngine('이 폰에는 음성인식이 없어요 — 글자로 입력하면 바로 통역됩니다');
+        return;
+      }
+      if (r.reason === 'no_key') {
+        /* 키가 비어 있었음 — 알리지 않고 기본 탑재로 이어 간다 */
+        markGeminiDown('no_key');
+        if (sttAvailable()) { startSide(side, { engine: 'stt', fallback: true }); return; }
+        noteEngine('글자로 입력하면 바로 통역됩니다');
+        return;
+      }
       toast('녹음을 시작하지 못했어요');
       return;
     }
@@ -736,9 +801,21 @@
     rec.active = false;
     rec.waiting = false;
     rec.busy = false;
+    rec.fallback = false;
     endTimer();
     setWave(0);
     refreshRecUI();
+  }
+
+  /** Gemini 가 응답하지 않을 때 — 경고 없이 기본 탑재(폰 음성인식)로 이어 듣는다. */
+  function continueWithBuiltin(side) {
+    if (document.hidden || tab !== 'voice') return;
+    if (sttAvailable()) {
+      noteEngine('기본 탑재 모드로 이어서 듣습니다 — 한 번 더 말씀해 주세요');
+      setTimeout(function () { startSide(side, { engine: 'stt', fallback: true }); }, 90);
+      return;
+    }
+    noteEngine('Gemini 응답이 없어 글자로 입력하면 바로 통역됩니다');
   }
 
   /** 녹음 버튼 하나의 조작을 붙인다. 톡(짧게) = 시작/마침, 길게 누름 = 떼면 마침. */
@@ -793,7 +870,7 @@
       if (!tr.ok) {
         rec.busy = false;
         refreshRecUI();
-        toast('번역하지 못했어요. 인터넷 연결을 확인해 주세요.');
+        toast('인터넷이 없어 번역하지 못했어요. 연결되면 바로 통역됩니다.');
         addMessage({ dir: 'other', src: text, srcLang: detected, dst: text, dstLang: detected, engine: 'raw' });
         return;
       }
@@ -802,7 +879,7 @@
         translate(text, 'ko', S.target).then(function (tr2) {
           rec.busy = false;
           refreshRecUI();
-          if (!tr2.ok) { toast('번역하지 못했어요.'); return; }
+          if (!tr2.ok) { toast('인터넷이 없어 번역하지 못했어요.'); return; }
           addMessage({ dir: 'me', src: text, srcLang: 'ko', dst: tr2.text, dstLang: S.target, engine: engine });
           if (S.autoSpeak) speak(tr2.text, S.target);
         });
@@ -822,7 +899,7 @@
       rec.busy = false;
       refreshRecUI();
       if (!tr.ok) {
-        toast('번역하지 못했어요. 인터넷 연결을 확인해 주세요.');
+        toast('인터넷이 없어 번역하지 못했어요. 연결되면 바로 통역됩니다.');
         return;
       }
       addMessage({ dir: 'me', src: text, srcLang: 'ko', dst: tr.text, dstLang: S.target, engine: engine });
@@ -847,7 +924,7 @@
     translate(t, 'auto', 'ko').then(function (tr) {
       rec.busy = false;
       refreshRecUI();
-      if (!tr.ok) { toast('번역하지 못했어요. 인터넷 연결을 확인해 주세요.'); return; }
+      if (!tr.ok) { toast('인터넷이 없어 번역하지 못했어요. 연결되면 바로 통역됩니다.'); return; }
       var detected = tr.detected || guessLang(t);
       if (String(detected).indexOf('ko') === 0) {
         receiveMine(t, 'text');
@@ -1179,14 +1256,15 @@
     photo.busy = true;
     photo.crop = { w: crop.w, h: crop.h };
     ocrProgress = 0;
-    setStatus(S.geminiKey ? '사진을 읽는 중… (Gemini)' : '글자를 읽는 중… (폰 안 OCR)');
     var dir = photo.dir;
 
-    if (S.geminiKey) {
+    if (wantsGemini()) {
+      setStatus('사진을 읽는 중… (제미나이)');
       visionAnalyze(geminiPhotoPrompt(dir), crop.dataUrl).then(function (raw) {
         var obj = null;
         try { obj = parseGeminiText(raw); } catch (e) { obj = null; }
         if (!obj || (!obj.text && !obj.translation)) throw new Error('empty');
+        markGeminiUp();
         finishPhoto({
           dir: dir,
           lang: obj.language || (dir === 'f2k' ? guessLang(obj.text || '') : 'ko'),
@@ -1195,14 +1273,21 @@
           engine: 'gemini'
         });
       }).catch(function (e) {
-        failPhoto(e && e.message === 'no_vision'
-          ? '이 폰에서는 사진 읽기를 쓸 수 없어요.'
-          : '사진을 읽지 못했어요. 표시를 다시 하거나 밝게 찍어 보세요.');
+        var why = String((e && e.message) || e);
+        if (why === 'empty') { failPhoto('글자를 찾지 못했어요. 글자 위를 조금 더 크게 문질러 보세요.'); return; }
+        if (why !== 'no_vision') markGeminiDown(why);       /* 키·한도·연결 문제 → 잠시 쉼 */
+        /* 경고 없이 같은 사진을 폰 안 OCR 로 다시 읽는다 */
+        setStatus('폰 안에서 읽는 중…');
+        photoOcr(crop, dir);
       });
       return;
     }
 
-    /* 키가 없을 때 — 폰 안 OCR(Tesseract) → 무료 번역 */
+    photoOcr(crop, dir);
+  }
+
+  /** 기본 탑재 — 폰 안 OCR(Tesseract) → 무료 번역. 키 없이·Gemini 가 안 될 때. */
+  function photoOcr(crop, dir) {
     var hint = dir === 'f2k' ? S.target : 'ko';
     var langs = dir === 'f2k' ? [ocrLangFor(hint), 'eng'] : ['kor'];
     enhanceForOcr(crop.dataUrl).then(function (img) {
@@ -1223,10 +1308,11 @@
     }).catch(function (e) {
       var msg = String((e && e.message) || e);
       if (/empty/.test(msg)) failPhoto('글자를 찾지 못했어요. 글자 위를 조금 더 크게 문질러 보세요.');
-      else if (msg === 'translate') failPhoto('번역하지 못했어요. 인터넷 연결을 확인해 주세요.');
+      else if (msg === 'translate') failPhoto('인터넷이 없어 번역하지 못했어요. 연결되면 바로 통역됩니다.');
       else if (msg === 'ocr_missing' || msg === 'ocr_core')
-        failPhoto('이 폰에서는 폰 안 OCR을 쓸 수 없어요. 설정에서 Gemini 무료 키를 넣으면 사진을 읽을 수 있습니다.');
-      else if (msg === 'ocr_network') failPhoto('이 언어의 글자 읽기 데이터를 받지 못했어요. 인터넷을 확인하거나 설정에서 Gemini 키를 넣어 주세요.');
+        failPhoto('이 폰에서는 사진 글자 읽기를 쓸 수 없어요.');
+      else if (msg === 'ocr_network')
+        failPhoto('이 언어의 글자 읽기 데이터를 받지 못했어요. 연결되면 다시 시도합니다.');
       else failPhoto('사진 글자를 읽지 못했어요. 표시를 다시 해 보세요.');
     });
   }
@@ -1237,16 +1323,15 @@
     $('#presult').hidden = false;
     $('#prText').textContent = r.dst;
     $('#prSrc').textContent = r.src;
-    $('#prLang').textContent = nameOf(r.dir === 'f2k' ? r.lang : 'ko') + (r.engine === 'gemini' ? ' · 초정밀' : ' · 폰 안 OCR');
+    $('#prLang').textContent = nameOf(r.dir === 'f2k' ? r.lang : 'ko') + (r.engine === 'gemini' ? ' · 제미나이' : ' · 폰 안 OCR');
     $('#prTime').textContent = hhmm();
-    setStatus(r.engine === 'gemini' ? 'Gemini 로 읽었어요' : '폰 안에서 읽었어요 — 무료·무제한');
+    setStatus(r.engine === 'gemini' ? '제미나이로 읽었어요' : '폰 안에서 읽었어요 — 무료·무제한');
     speak(r.dst, r.dir === 'f2k' ? 'ko' : S.target);
   }
 
   function failPhoto(msg) {
     photo.busy = false;
-    setStatus(msg);
-    toast(msg);
+    setStatus(msg || '');      /* 경고창·토스트 대신 상태 줄로만 알린다 */
   }
 
   /** 사진(data URL)을 화면에 올리고 문지르기 캔버스를 준비한다. */
@@ -1345,17 +1430,10 @@
 
   function syncSettings() {
     var hasKey = !!S.geminiKey;
-    $('#engineChip').textContent = hasKey ? '초정밀' : '기본';
-    $('#engineChip').classList.toggle('on', hasKey);
-    $('#engineName').textContent = hasKey ? '초정밀 모드 (Gemini)' : '기본 모드';
-    $('#engineDesc').textContent = hasKey
-      ? '상대방 말을 녹음 소리로, 사진을 문지른 부분 그대로 Gemini 가 판독해 옮깁니다.'
-      : '폰의 음성인식 + 무료 번역. 사진은 폰 안 OCR 로 읽습니다(무료·무제한).';
-    $('#ocrDesc').textContent = hasKey
-      ? 'Gemini Vision 으로 사진 속 글자를 읽습니다(베트남어·한자·러시아어·스페인어·아랍어 등).'
-      : '폰 안 OCR(Tesseract) 14개 언어 — 무료·무제한, 키 없이 동작합니다. 처음 쓰는 언어는 그 언어의 학습데이터만 받아 폰에 저장합니다.';
+    $('#ocrDesc').textContent = '폰 안 OCR(Tesseract) 14개 언어 — 무료·무제한, 키 없이 동작합니다.' +
+      (hasKey ? ' (제미나이를 쓸 수 있으면 그쪽이 먼저 읽습니다)' : '');
     $('#keyInput').value = '';
-    $('#keyInput').placeholder = hasKey ? '키가 저장되어 있어요 (새 키를 넣으면 바뀝니다)' : 'Gemini API 키 (AIza…)';
+    $('#keyInput').placeholder = hasKey ? '키가 저장되어 있어요 (새 키를 넣으면 바뀝니다)' : 'Gemini API 키 (AIza…) — 선택';
     $('#swAuto').setAttribute('aria-checked', S.autoSpeak ? 'true' : 'false');
     $('#swVol').setAttribute('aria-checked', S.volKeys ? 'true' : 'false');
     $('#speed').value = String(S.rate);
@@ -1363,6 +1441,123 @@
     applyView();
     updateHistCount();
     updateDockLabels();
+    refreshModeUI();
+  }
+
+  /* ── 통역 엔진 모드 화면 ──────────────────────────────────────── */
+  var noteTimer = null;
+  function noteEngine(msg, ms) {
+    var el = $('#engineNote');
+    if (!el) return;
+    el.textContent = msg || '';
+    el.hidden = !msg;
+    clearTimeout(noteTimer);
+    if (msg) noteTimer = setTimeout(function () { el.hidden = true; el.textContent = ''; }, ms || 5000);
+  }
+
+  function refreshModeUI() {
+    var info = modeInfo(S.engineMode);
+    var em = $('#modeEmoji'), lb = $('#modeLabel'), btn = $('#modeBtn');
+    if (em) em.textContent = info.e;
+    if (lb) lb.textContent = info.n;
+    if (btn) {
+      btn.title = info.d;
+      btn.classList.toggle('on', wantsGemini());
+    }
+    var opts = document.querySelectorAll('#modePop [data-mode], #modeSeg [data-mode]');
+    for (var i = 0; i < opts.length; i++) {
+      var on = opts[i].getAttribute('data-mode') === S.engineMode;
+      opts[i].setAttribute('aria-checked', on ? 'true' : 'false');
+      var ck = opts[i].querySelector('.mo-ck');
+      if (ck) ck.textContent = on ? '✓' : '';
+    }
+    var chip = $('#engineChip'), name = $('#engineName'), desc = $('#engineDesc'), now = $('#engineNow');
+    var live = wantsGemini();
+    if (chip) {
+      chip.textContent = live ? '제미나이' : '기본';
+      chip.classList.toggle('on', live);
+    }
+    if (name) name.textContent = live ? '제미나이 모드 (Gemini)' : '기본 탑재 모드';
+    if (desc) desc.textContent = live
+      ? '상대방 말을 녹음 소리로, 사진을 문지른 부분 그대로 Gemini 가 판독해 옮깁니다. 응답이 없으면 기본 탑재로 이어서 통역합니다.'
+      : '폰의 음성인식 + 무료 번역 + 폰 안 OCR 로 통역합니다. 경고 없이 바로 이어 쓸 수 있습니다.';
+    if (now) {
+      var why = gem.why;
+      var reason = /quota|429/.test(why) ? 'Gemini 무료 한도를 다 써서'
+        : /bad_key|401|403|no_key/.test(why) ? 'Gemini 키가 막혀서'
+          : 'Gemini 응답이 없어서';
+      now.textContent =
+        S.engineMode === 'builtin' ? '지금: 기본 탑재 — Gemini 를 부르지 않습니다.'
+          : !S.geminiKey ? '지금: 기본 탑재 — Gemini 키가 없습니다. 키를 넣으면 자동으로 씁니다.'
+            : live ? '지금: 제미나이 사용 가능 — 응답이 없으면 기본 탑재로 조용히 이어서 통역합니다.'
+              : '지금: 기본 탑재로 동작 중 — ' + reason + ' 잠시 이어서 통역합니다.';
+    }
+    updateDockLabels();
+  }
+
+  function setMode(m, quiet) {
+    var next = (m === 'gemini' || m === 'builtin') ? m : 'auto';
+    if (next === S.engineMode) { refreshModeUI(); return; }
+    S.engineMode = next;
+    store.set('engineMode', next);
+    refreshModeUI();
+    if (next === 'builtin') {
+      gem.downUntil = 0;
+      gem.why = '';
+      if (!quiet) noteEngine('기본 탑재 모드 — Gemini 없이 폰 안에서 통역합니다');
+      return;
+    }
+    if (next === 'gemini') { gem.downUntil = 0; gem.why = ''; }   /* 다시 한 번 기회를 준다 */
+    if (!quiet) noteEngine(modeInfo(next).e + ' ' + modeInfo(next).n + ' 모드로 바꿨어요');
+    probeGemini();
+  }
+
+  /** 키가 살아 있는지 조용히 확인한다(모델 목록만 — 사용량을 쓰지 않는다). */
+  var probeSeq = 0;
+  function probeGemini(cb) {
+    if (!S.geminiKey || S.engineMode === 'builtin') { refreshModeUI(); if (cb) cb(false); return; }
+    var seq = ++probeSeq;
+    var url = 'https://generativelanguage.googleapis.com/v1beta/models?pageSize=1&key=' +
+      encodeURIComponent(S.geminiKey);
+    httpGet(url).then(function (raw) {
+      if (seq !== probeSeq) return;
+      var ok = false;
+      try { var j = JSON.parse(raw); ok = !!(j && (j.models || !j.error)); } catch (e) { ok = false; }
+      if (ok) markGeminiUp(); else markGeminiDown('bad_key');
+      if (cb) cb(ok);
+    }).catch(function (e) {
+      if (seq !== probeSeq) return;
+      var m = String((e && e.message) || e);
+      var code = (m.match(/HTTP (\d{3})/) || [])[1] || '';
+      if (code === '400' || code === '401' || code === '403') markGeminiDown('bad_key');
+      else if (code === '429') markGeminiDown('quota');
+      else markGeminiDown('network');
+      if (cb) cb(false);
+    });
+  }
+
+  function setModePop(open) {
+    var p = $('#modePop');
+    if (!p) return;
+    p.hidden = !open;
+    var b = $('#modeBtn');
+    if (b) b.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) setViewPop(false);
+  }
+
+  function wireMode() {
+    var btn = $('#modeBtn');
+    if (btn) btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      setModePop($('#modePop').hidden);
+    });
+    var opts = document.querySelectorAll('#modePop [data-mode], #modeSeg [data-mode]');
+    Array.prototype.forEach.call(opts, function (b) {
+      b.addEventListener('click', function () {
+        setMode(b.getAttribute('data-mode'));
+        setModePop(false);
+      });
+    });
   }
 
   function wireSettings() {
@@ -1381,9 +1576,11 @@
     document.addEventListener('click', function (e) {
       var p = $('#viewPop'), b = $('#viewBtn');
       if (p && !p.hidden && !p.contains(e.target) && !(b && b.contains(e.target))) setViewPop(false);
+      var mp = $('#modePop'), mb = $('#modeBtn');
+      if (mp && !mp.hidden && !mp.contains(e.target) && !(mb && mb.contains(e.target))) setModePop(false);
     });
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') setViewPop(false);
+      if (e.key === 'Escape') { setViewPop(false); setModePop(false); }
     });
 
     $('#keySave').addEventListener('click', function () {
@@ -1391,15 +1588,22 @@
       if (v.length < 12) { toast('키를 붙여 넣어 주세요 (AIza… 로 시작합니다)'); return; }
       S.geminiKey = v;
       store.set('geminiKey', v);
+      gem.downUntil = 0;
+      gem.why = '';
+      if (S.engineMode === 'builtin') S.engineMode = 'auto', store.set('engineMode', 'auto');
       $('#keyInput').value = '';
-      syncSettings();
-      toast('초정밀 모드를 켰어요. 이제 녹음과 사진을 Gemini 가 읽습니다.');
+      refreshModeUI();
+      probeGemini(function (ok) {
+        noteEngine(ok ? '키를 저장했어요 — 제미나이로 통역합니다' : '키를 저장했어요 — 지금은 기본 탑재로 통역합니다', 6000);
+      });
     });
     $('#keyClear').addEventListener('click', function () {
       S.geminiKey = '';
       store.remove('geminiKey');
-      syncSettings();
-      toast('키를 지웠어요. 기본 모드로 동작합니다.');
+      gem.downUntil = 0;
+      gem.why = '';
+      refreshModeUI();
+      noteEngine('키를 지웠어요 — 기본 탑재로 통역합니다');
     });
     $('#swAuto').addEventListener('click', function () {
       S.autoSpeak = !S.autoSpeak;
@@ -1438,14 +1642,23 @@
       refreshRecUI();
       setWave(0.25);
     },
-    onStartFailed: function (reason, message) { failEnd(message || '녹음을 시작하지 못했어요'); },
+    onStartFailed: function (reason, message) {
+      if (rec.fallback) { cancelAll(); return; }        /* 조용한 대체 중 실패 — 알리지 않는다 */
+      failEnd(message || '녹음을 시작하지 못했어요');
+    },
     onLevel: function (v) { if (rec.active) setWave(v); },
     onSpeechStart: function () { },
     onPartial: function (text) { if (text) $('#livePart').textContent = text; },
-    onAutoStop: function () { if (rec.active) { toast('1분이 지나 저절로 멈췄어요'); stopSide(); } },
+    onAutoStop: function () { if (rec.active) { noteEngine('1분이 지나 저절로 멈췄어요'); stopSide(); } },
     onStt: function (o) {
       if (!o) return;
-      if (o.ok === false) { failEnd(o.message || '말을 알아듣지 못했어요. 다시 눌러 주세요.'); return; }
+      if (o.ok === false) {
+        /* Gemini 실패 뒤 자동으로 열어 둔 마이크에서 아무 말도 못 들은 경우 — 조용히 끝낸다 */
+        if (rec.fallback) { cancelAll(); return; }
+        failEnd(o.message || '말을 알아듣지 못했어요. 다시 눌러 주세요.');
+        return;
+      }
+      rec.fallback = false;
       var text = String(o.text || '').trim();
       rec.active = false;
       rec.waiting = false;
@@ -1460,30 +1673,32 @@
       endTimer();
       var side = lastReq.side;
       if (!ok) {
+        /* 키 없음·한도 초과·403·500·오프라인 — 알리지 않고 기본 탑재로 이어 간다. */
         rec.busy = false;
         refreshRecUI();
-        var why;
-        if (error === 'quota') why = 'Gemini 무료 한도를 다 썼어요. 잠시 뒤에 다시 하거나 설정에서 키를 지우고 기본 모드로 쓰세요.';
-        else if (error === 'bad_key') why = 'Gemini 키가 올바르지 않아요. 설정에서 키를 다시 확인해 주세요.';
-        else if (error === 'no_key') why = '설정에 Gemini 키를 넣어 주세요.';
-        else if (/timeout|SocketTimeout/i.test(String(error))) why = 'Gemini 응답이 늦어 시간이 초과됐어요. 다시 시도해 주세요.';
-        else why = '초정밀 통역에 실패했어요(' + (error || status) + '). 설정에서 키를 지우면 기본 모드로 쓸 수 있어요.';
-        toast(why);
+        markGeminiDown(error || ('http_' + status));
+        continueWithBuiltin(side);
         return;
       }
+      markGeminiUp();
       var obj = null;
       try { obj = parseGeminiText(b64ToText(bodyB64)); } catch (e) { obj = null; }
       rec.busy = false;
-      if (!obj) { refreshRecUI(); toast('Gemini 답을 읽지 못했어요. 다시 한 번 눌러 주세요.'); return; }
+      if (!obj) {
+        refreshRecUI();
+        markGeminiDown('parse', 60000);
+        continueWithBuiltin(side);
+        return;
+      }
       if (side === 'me') {
         var tr = obj.translated || '';
-        if (!tr) { refreshRecUI(); toast('번역문이 비어 있어요. 다시 말해 주세요.'); return; }
+        if (!tr) { refreshRecUI(); noteEngine('다시 한 번 말씀해 주세요'); return; }
         addMessage({ dir: 'me', src: obj.transcript || '', srcLang: 'ko', dst: tr, dstLang: S.target, engine: 'gemini' });
         if (S.autoSpeak) speak(tr, S.target);
       } else {
         var src = String(obj.transcript || '').trim();
         var ko = String(obj.korean || '').trim();
-        if (!src && !ko) { refreshRecUI(); toast('소리를 알아듣지 못했어요. 다시 말해 달라고 해 보세요.'); return; }
+        if (!src && !ko) { refreshRecUI(); noteEngine('다시 한 번 말씀해 달라고 해 보세요'); return; }
         var detected = obj.language || guessLang(src);
         addMessage({ dir: 'other', src: src, srcLang: detected, dst: ko || src, dstLang: 'ko', engine: 'gemini' });
         if (S.autoSpeak && ko) speak(ko, 'ko');
@@ -1544,6 +1759,7 @@
       startSide(side);
     },
     onBack: function () {
+      if (!$('#modePop').hidden) { setModePop(false); return '1'; }
       if (!$('#viewPop').hidden) { setViewPop(false); return '1'; }
       if (!$('#sheet').hidden) { closeSettings(); return '1'; }
       if (mirror.on) { setMirror(false); return '1'; }
@@ -1595,6 +1811,9 @@
     updateHistCount();
     syncSettings();
     wireSettings();
+    wireMode();
+    refreshModeUI();
+    probeGemini();
     if (msgs.length) renderMirror(msgs[msgs.length - 1]);
     scrollBottom();
     ensurePhrases();
@@ -1676,13 +1895,22 @@
     guessLang: guessLang,
     parseGeminiText: parseGeminiText,
     ocrLangFor: ocrLangFor,
-    ocrEngine: function () { return S.geminiKey ? 'gemini' : 'tesseract'; },
+    ocrEngine: function () { return wantsGemini() ? 'gemini' : 'tesseract'; },
+    mode: function () { return S.engineMode; },
+    setMode: setMode,
+    engineFor: engineFor,
+    probe: probeGemini,
+    gemini: function () {
+      return { key: !!S.geminiKey, usable: geminiUsable(), why: gem.why, downUntil: gem.downUntil, ok: gem.ok };
+    },
     state: function () {
       return {
         tab: tab, target: S.target, msgs: msgs.length, mirror: mirror.on,
-        rec: { active: rec.active, side: rec.side, busy: rec.busy },
+        rec: { active: rec.active, side: rec.side, busy: rec.busy, engine: rec.engine, fallback: rec.fallback },
         photo: { dir: photo.dir, has: !!photo.img, bbox: photo.bbox, busy: photo.busy, last: photo.last, crop: photo.crop },
-        key: !!S.geminiKey, volKeys: S.volKeys, view: { basic: S.showBasic, detail: S.showDetail }, phrases: Msafe()
+        key: !!S.geminiKey, volKeys: S.volKeys, view: { basic: S.showBasic, detail: S.showDetail },
+        mode: S.engineMode, gem: { usable: geminiUsable(), why: gem.why }, phrases: Msafe(),
+        note: (function () { var n = $('#engineNote'); return n && !n.hidden ? n.textContent : ''; })()
       };
     },
     setPhotoFromDataUrl: setPhotoDataUrl

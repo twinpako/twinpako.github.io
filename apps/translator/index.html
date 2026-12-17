@@ -318,12 +318,51 @@
     line-height:1.45;
   }
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  /* ── 좀은 화면(360dp 이하): 상단 바가 두 줄로 접히지 않게 ── */
+  @media (max-width: 374px){
+    .bar{padding-left:10px;padding-right:10px;gap:6px}
+    .brand{gap:3px}
+    .brand .logo{font-size:17px}
+    .brand b{font-size:17px}
+    .brand i{font-size:12px}
+    .brand .ver{display:none}
+    .bar-btns{gap:5px}
+    .bar-btns .chipbtn{padding:0 8px;font-size:11.5px;gap:4px}
+    .iconbtn{width:30px;height:30px;font-size:14px}
+    .dockrow .chipbtn{font-size:10.5px;padding:0 8px}
+  }
+
+  /* ── 통역 엔진 모드 (자동 · 제미나이 · 기본 탑재) ── */
+  .dockrow{display:flex;align-items:center;gap:8px;margin-top:5px;min-height:24px}
+  .dockrow .chipbtn{height:24px;padding:0 10px;font-size:11px;font-weight:800;gap:4px;flex:0 0 auto}
+  .dockrow .chipbtn.on{background:#e3f4e9;border-color:#bfe4c9;color:#1c7a4a}
+  .dockrow .chipbtn[aria-expanded="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+  .engineNote{flex:1 1 auto;min-width:0;font-size:10.5px;color:#8b8474;line-height:1.35;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .modepop{
+    position:fixed; z-index:37; left:12px; right:12px;
+    bottom:calc(env(safe-area-inset-bottom,0px) + 104px);
+    background:var(--paper2); border:1px solid var(--line); border-radius:14px;
+    box-shadow:0 10px 26px rgba(40,28,8,.22); padding:6px; animation:pop .14s ease-out;
+  }
+  .modepop button{display:flex;align-items:flex-start;gap:9px;width:100%;padding:9px 10px;
+    border-radius:10px;text-align:left}
+  .modepop button[aria-checked="true"]{background:#eef7f0}
+  .modepop .mo-e{font-size:15px;line-height:1.25;flex:0 0 auto}
+  .modepop .mo-t{display:flex;flex-direction:column;gap:1px;min-width:0}
+  .modepop .mo-t b{font-size:13px;font-weight:800}
+  .modepop .mo-t span{font-size:11px;color:var(--ink2);line-height:1.42}
+  .modepop .mo-ck{margin-left:auto;flex:0 0 auto;color:var(--ok);font-weight:800;font-size:12.5px;padding-top:1px}
+  .modeseg button{font-size:12px;height:34px}
+  .modeseg button[aria-checked="true"]{background:#eef7f0;color:#14532d;box-shadow:inset 0 0 0 1px #bfe4c9}
+  .engine-now{margin:7px 0 4px;font-size:11.5px;line-height:1.5;color:#5c7a63}
 </style>
 </head>
 <body>
 <div id="app">
   <header class="bar">
-    <div class="brand"><span class="logo">🗣️</span><b>말통</b><i>통역기</i><span class="ver">1.0.3</span></div>
+    <div class="brand"><span class="logo">🗣️</span><b>말통</b><i>통역기</i><span class="ver">1.0.4</span></div>
     <div class="bar-btns">
       <button id="viewBtn" class="chipbtn" data-testid="view-btn" aria-haspopup="true" aria-expanded="false" aria-controls="viewPop" aria-pressed="false">
         <span>👁</span><span>표시</span>
@@ -344,6 +383,24 @@
       <div class="lb"><b>상세 표시</b><span>원문·언어·시각·다시 듣기·복사 버튼을 함께 보여 줍니다.</span></div>
       <div class="rt"><button class="sw" id="swDetail" data-testid="sw-detail" role="switch" aria-checked="true" aria-label="상세 표시"></button></div>
     </div>
+  </div>
+
+  <div class="modepop" id="modePop" data-testid="mode-pop" role="radiogroup" aria-label="통역 엔진" hidden>
+    <button type="button" data-mode="auto" data-testid="mode-opt-auto" role="radio" aria-checked="true">
+      <span class="mo-e">⚡</span>
+      <span class="mo-t"><b>자동 (추천)</b><span>Gemini 키가 살아 있으면 Gemini, 안 되면 기본 탑재로 조용히 이어서</span></span>
+      <span class="mo-ck">✓</span>
+    </button>
+    <button type="button" data-mode="gemini" data-testid="mode-opt-gemini" role="radio" aria-checked="false">
+      <span class="mo-e">✨</span>
+      <span class="mo-t"><b>제미나이 AI</b><span>Gemini 를 먼저 — 응답이 없으면 경고 없이 기본 탑재로 이어서</span></span>
+      <span class="mo-ck"></span>
+    </button>
+    <button type="button" data-mode="builtin" data-testid="mode-opt-builtin" role="radio" aria-checked="false">
+      <span class="mo-e">📦</span>
+      <span class="mo-t"><b>기본 탑재</b><span>API 를 부르지 않고 폰 안에서 바로 (키도 쓰지 않음)</span></span>
+      <span class="mo-ck"></span>
+    </button>
   </div>
 
   <nav class="tabs">
@@ -402,6 +459,13 @@
         </button>
       </div>
       <div class="keys" id="keyhint">볼륨 ↑ 내 말 · 볼륨 ↓ 상대방 말</div>
+      <div class="dockrow">
+        <button id="modeBtn" class="chipbtn" data-testid="mode-btn" type="button"
+                aria-haspopup="true" aria-expanded="false" aria-controls="modePop">
+          <span id="modeEmoji">⚡</span><span id="modeLabel">자동</span>
+        </button>
+        <span class="engineNote" id="engineNote" data-testid="engine-note" hidden></span>
+      </div>
     </footer>
   </div>
 
@@ -480,11 +544,17 @@
 
     <div class="sect">
       <h3>통역 엔진</h3>
+      <div class="seg modeseg" id="modeSeg" role="radiogroup" aria-label="통역 엔진 모드">
+        <button type="button" data-mode="auto" data-testid="mode-auto" role="radio" aria-checked="true">⚡ 자동</button>
+        <button type="button" data-mode="gemini" data-testid="mode-gemini" role="radio" aria-checked="false">✨ 제미나이</button>
+        <button type="button" data-mode="builtin" data-testid="mode-builtin" role="radio" aria-checked="false">📦 기본 탑재</button>
+      </div>
+      <p class="engine-now" id="engineNow" data-testid="engine-now">지금: 기본 탑재</p>
       <div class="row">
-        <div class="lb"><b id="engineName">기본 모드</b><span id="engineDesc">폰의 음성인식 + 무료 번역. 바로 쓸 수 있습니다.</span></div>
+        <div class="lb"><b id="engineName">기본 탑재</b><span id="engineDesc">폰의 음성인식 + 무료 번역 + 폰 안 OCR. 키 없이 바로 쓸 수 있습니다.</span></div>
         <div class="rt"><span class="engine" id="engineChip">기본</span></div>
       </div>
-      <h3 style="margin-top:12px">초정밀 모드 · Gemini 무료 키</h3>
+      <h3 style="margin-top:12px">Gemini 무료 키 (선택)</h3>
       <div class="keybox">
         <input id="keyInput" data-testid="key-input" type="password" autocomplete="off" spellcheck="false"
                placeholder="Gemini API 키 (AIza…)">
@@ -492,8 +562,9 @@
         <button class="btn" id="keyClear" type="button">지우기</button>
       </div>
       <p class="hint">키를 넣으면 상대방 말을 <b>녹음한 소리 그대로</b>, 사진을 <b>문지른 부분 그대로</b> Gemini 로 보내
-        언어를 스스로 판별하고 번역합니다(초정밀 모드). 키는 이 폰 안에만 저장되고 앱에는 들어 있지 않습니다.
-        무료 키는 <b>aistudio.google.com</b> 에서 구글 계정으로 발급합니다. 넣지 않아도 기본 모드로 그대로 쓸 수 있습니다.</p>
+        언어를 스스로 판별하고 번역합니다. 키는 이 폰 안에만 저장되고 앱에는 들어 있지 않습니다.
+        무료 키는 <b>aistudio.google.com</b> 에서 구글 계정으로 발급합니다.
+        키가 없거나, 키가 막혔거나, 무료 한도를 다 써도 <b>경고창 없이</b> 기본 탑재로 이어서 통역합니다.</p>
       <div class="row" style="margin-top:4px">
         <div class="lb"><b>사진 글자 읽기</b><span id="ocrDesc">폰 안 OCR(Tesseract) 14개 언어 — 무료·무제한, 키 없이 동작합니다.</span></div>
       </div>
@@ -528,7 +599,7 @@
 
     <div class="sect">
       <h3>앱 정보</h3>
-      <p class="about">말통 통역기 1.0.3<br>
+      <p class="about">말통 통역기 1.0.4<br>
         어떤 언어로 말하든·어떤 글자를 찍든 언어를 스스로 알아보고 통역합니다.<br>
         사진 속 글자는 폰 안에서 읽고, 번역에만 인터넷을 씁니다(음성인식·읽어 주기는 폰의 서비스가 필요합니다).<br>
         로그인 없음 · 광고 없음 · 대화와 설정은 이 폰 안에만 저장됩니다.</p>
