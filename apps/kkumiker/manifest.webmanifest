@@ -1,6 +1,6 @@
 {
-  "name": "꾸미커",
-  "short_name": "꾸미커",
+  "name": "모두의 꾸미커",
+  "short_name": "모두의 꾸미커",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
