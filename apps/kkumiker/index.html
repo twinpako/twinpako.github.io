@@ -17,7 +17,7 @@
 <style>
 @font-face{
   font-family:"KkumikerKid";
-  src:local("Gaegu"),url("fonts/kkumiker-kid.woff") format("woff");
+  src:local("Gaegu"),url("fonts/kkumiker-kid.woff") format("woff"),url("kkumiker-kid.woff") format("woff");
   font-weight:400;font-style:normal;font-display:swap;
 }
 /* Gaegu (SIL OFL 1.1) 부분집합 — 초등 단계 손글씨 느낌. 파일이 없으면 시스템 글꼴로 내려간다. */
@@ -934,6 +934,15 @@ body[data-kid="1"] .pace{font-size:12.5px;height:26px}
   100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1) rotate(var(--rz))}
 }
 .fx-spark{position:absolute;left:50%;top:46%;font-size:18px;opacity:0;animation:fxFly 1.7s ease-out forwards}
+
+/* ---------- 확인 도장 · 리포트 공유 ---------- */
+.stamped{padding:12px;border-radius:14px;background:rgba(25,191,163,.10);border:1px solid rgba(25,191,163,.28)}
+.stamped b{display:block;font-family:var(--font-head);font-size:17px;font-weight:400}
+.stamped span{display:block;font-size:11px;color:var(--muted);margin-top:2px;font-weight:700}
+.stamped p{margin:7px 0 0;font-size:12.5px;line-height:1.5}
+@keyframes stampIn{0%{transform:scale(2.4) rotate(-12deg);opacity:0}60%{transform:scale(.94) rotate(-4deg);opacity:1}100%{transform:scale(1) rotate(-3deg);opacity:1}}
+.stamped{animation:stampIn .45s cubic-bezier(.2,.8,.3,1.2) both}
+.sharebox{width:100%;min-height:190px;border-radius:12px;border:1px solid var(--line);background:var(--card-2);padding:10px;font-size:12.5px;line-height:1.55;white-space:pre-wrap;word-break:break-word}
 </style>
 </head>
 <body>
@@ -981,6 +990,7 @@ body[data-kid="1"] .pace{font-size:12.5px;height:26px}
         <div class="card briefcard" id="briefHome">
           <div class="card-h"><h3>📈 오늘의 진척 브리핑</h3><span class="pace ok" id="briefPaceHome">정상</span></div>
           <div id="briefHomeBody"></div>
+          <div class="btnrow"><button class="btn ghost" data-act="report-share">📤 부모님·선생님께 보내기</button></div>
         </div>
           <div class="card whiplite" id="whipHome">
             <div class="card-h"><h3>🔥 오늘의 잔소리</h3><span class="pill" id="whipHomeLvl">매운맛</span></div>
@@ -1361,6 +1371,11 @@ body[data-kid="1"] .pace{font-size:12.5px;height:26px}
         <div class="card briefcard" id="briefReport">
           <div class="card-h"><h3>📈 오늘의 진척 브리핑</h3><span class="pace ok" id="briefPaceReport">정상</span></div>
           <div id="briefReportBody"></div>
+          <div class="btnrow"><button class="btn primary" data-act="report-share">📤 한 번에 리포트 보내기</button></div>
+        </div>
+        <div class="card" id="stampCard">
+          <div class="card-h"><h3>👨‍👩‍👧 보호자·선생님 확인 도장</h3><span class="pill" id="stampState">미확인</span></div>
+          <div id="stampBody"></div>
         </div>
         <div class="grid2">
           <div class="card">
@@ -2479,7 +2494,7 @@ function renderPager(){
   $('#nextBtn').classList.toggle('dim',i===n-1);
 }
 function renderAll(){
-  applyStageText();renderHeader();renderHope();renderHome();renderTOC();renderTT();renderAF();renderTasks();renderDDay();renderTimer();renderTimerLog();renderDream();renderDreamPage2();renderReport();renderRevList();renderCoach();renderCareer();renderChar();renderPager();
+  applyStageText();renderHeader();renderHope();renderHome();renderTOC();renderTT();renderAF();renderTasks();renderDDay();renderTimer();renderTimerLog();renderDream();renderDreamPage2();renderReport();renderRevList();renderCoach();renderCareer();renderChar();renderStamp();renderPager();
 }
 
 /* ================= 이동 ================= */
@@ -2494,7 +2509,7 @@ function go(tab,page){
   if(tab==='study'){renderTasks();renderDDay();renderTimer();renderTimerLog();}
   if(tab==='dream'){renderDream();renderDreamPage2();}
   if(tab==='coach'){renderCoach();renderCareer();}
-  if(tab==='report'){renderReport();renderRevList();}
+  if(tab==='report'){renderReport();renderRevList();renderStamp();}
 }
 function applyState(){
   $$('.tab-btn').forEach(b=>b.classList.toggle('on',b.dataset.tab===S.tab));
@@ -2557,7 +2572,7 @@ function pickTarget(){
 }
 function openSettings(keep){
   const p=profile(),g=goals(),cr=career(),ai=aiCfg();
-  if(!keep||!S.setDraft)S.setDraft={name:p.name,stage:p.stage,track:p.track,grade:p.grade,acad:g.acad,dream:g.dream,dreamCareer:cr.dream,aiKey:ai.key};
+  if(!keep||!S.setDraft)S.setDraft={name:p.name,stage:p.stage,track:p.track,grade:p.grade,acad:g.acad,dream:g.dream,dreamCareer:cr.dream,aiKey:ai.key,pin:pinCfg().pin};
   const d=S.setDraft,u=UI[d.stage]||UI.mid,s=stageOf(d.stage),grades=(GRADES[d.stage]||[]);
   openSheet(sheetHead('⚙️ 내 설정')
     +'<div class="field"><label for="setName">이름 (선택)</label><input id="setName" maxlength="12" placeholder="예: 양선" value="'+esc(d.name)+'"></div>'
@@ -2570,6 +2585,7 @@ function openSettings(keep){
     +'<div class="field"><label>하루 '+u.grow+' 목표</label><div class="chips" id="setDream">'+[15,30,60,90].map(x=>'<button class="chip '+(g.dream===x?'on':'')+'" data-act="set-dream" data-v="'+x+'">'+x+'분</button>').join('')+'</div></div>'
     +'<div class="field"><label for="setDreamCareer">목표 진로·꿈 (AI 진로 코칭)</label><input id="setDreamCareer" maxlength="60" placeholder="예: 초등 교사, 앱 개발자" value="'+esc(d.dreamCareer||'')+'"></div>'
     +'<div class="field"><label for="setAiKey">Gemini API 키 (선택 · 무료 플랜)</label><input id="setAiKey" type="password" maxlength="80" placeholder="AIza… (비우면 내장 엔진)" value="'+esc(d.aiKey||'')+'"></div>'
+    +'<div class="field"><label for="setPin">보호자·선생님 PIN (4자리 숫자)</label><input id="setPin" inputmode="numeric" maxlength="4" placeholder="예: 1234 (비우면 해제)" value="'+esc(d.pin||'')+'"></div>'
     +'<button class="btn primary" data-act="set-save">저장</button>'
     +'<button class="btn ghost" data-act="go" data-tab="coach" data-page="1" style="margin-top:8px">🧭 AI 진로 코칭 열기</button>'
     +'<button class="btn ghost" data-act="bk-goto" style="margin-top:8px">💾 데이터 보관 &amp; 백업</button>'
@@ -3659,6 +3675,108 @@ function openCharSheet(){
     +'<button class="btn ghost" data-act="char-hatch" style="margin-top:8px">부화 장면 다시 보기</button>');
 }
 
+
+/* ================= 보호자·선생님 확인 도장 & 리포트 공유 ================= */
+function pinCfg(){const p=jget('cfg:pin',{})||{};return {pin:String(p.pin||''),at:+p.at||0};}
+function hasPin(){return /^\d{4}$/.test(pinCfg().pin);}
+function stampOf(d){return jget('stamp:'+(d||TODAY),null);}
+function renderStamp(){
+  const box=document.getElementById('stampBody');
+  if(!box)return;
+  const st=stampOf(),pinned=hasPin();
+  const tag=document.getElementById('stampState');
+  if(tag)tag.textContent=st?'✅ 확인 완료':'미확인';
+  if(!pinned){
+    box.innerHTML='<p class="hint" style="margin:0">PIN을 정하면 보호자·선생님이 오늘 기록을 보고 <b>확인 도장</b>을 남길 수 있어요. 도장은 PIN을 넣어야만 고칠 수 있습니다.</p>'
+      +'<div class="btnrow"><button class="btn primary" data-act="pin-set">PIN 정하기 (4자리)</button></div>';
+    return;
+  }
+  if(!st){
+    box.innerHTML='<p class="hint" style="margin:0">보호자·선생님은 PIN을 넣고 오늘 기록에 한마디를 남겨 주세요.</p>'
+      +'<div class="btnrow"><button class="btn primary" data-act="stamp-open">도장 찍기</button>'
+      +'<button class="btn ghost" data-act="pin-set">PIN 바꾸기</button></div>';
+    return;
+  }
+  const mood=st.mood==='good'?'👍':(st.mood==='bad'?'🔥':'✅');
+  box.innerHTML='<div class="stamped"><b>'+mood+' 확인 도장 완료</b>'
+    +'<span>'+esc(String(st.by||'보호자·선생님'))+' · '+clockOf(st.at)+'</span>'
+    +'<p>'+esc(st.msg||'')+'</p></div>'
+    +'<div class="btnrow"><button class="btn ghost" data-act="stamp-open">PIN 넣고 고치기</button></div>'
+    +'<p class="hint">도장은 PIN으로 잠겨 있어 학생이 임의로 지우거나 고칠 수 없어요.</p>';
+}
+function openPinSheet(){
+  const p=pinCfg();
+  openSheet(sheetHead('🔒 보호자·선생님 PIN')
+    +'<p class="sheet-note">'+(p.pin?'지금 PIN을 넣고 새 PIN을 정하면 바뀝니다.':'4자리 숫자를 정하면 확인 도장을 쓸 수 있어요.')+'</p>'
+    +(p.pin?'<div class="field"><label for="pinOld">지금 PIN</label><input id="pinOld" inputmode="numeric" maxlength="4" placeholder="지금 PIN" autocomplete="off"></div>':'')
+    +'<div class="field"><label for="pinNew">새 PIN (4자리)</label><input id="pinNew" inputmode="numeric" maxlength="4" placeholder="예: 1234" autocomplete="off"></div>'
+    +'<div class="btnrow"><button class="btn primary" data-act="pin-save">저장</button>'
+    +(p.pin?'<button class="btn ghost" data-act="pin-remove">PIN 없애기</button>':'')+'</div>'
+    +'<p class="sheet-note">PIN은 기기 안에만 저장돼요. 잊어버리면 도장만 못 찍고 기록은 그대로 남습니다.</p>');
+}
+function openStampSheet(){
+  S.stampDraft='오늘 잘했어요 👍';
+  openSheet(sheetHead('👨‍👩‍👧 확인 도장')
+    +'<p class="sheet-note">PIN을 넣고 오늘 기록에 한마디를 남겨 주세요.</p>'
+    +'<div class="field"><label for="stampPin">PIN 4자리</label><input id="stampPin" inputmode="numeric" maxlength="4" placeholder="PIN" autocomplete="off"></div>'
+    +'<div class="field"><label>한마디</label><div class="chips" id="stampChips">'
+    +['오늘 잘했어요 👍','이 정도면 충분해요 ✅','조금 더 하면 좋겠어요 🌱','숙제부터 합시다 🔥'].map(function(t,i){
+        return '<button class="chip '+(i===0?'on':'')+'" data-act="stamp-chip" data-v="'+esc(t)+'" data-m="'+(i===3?'bad':(i===2?'soso':'good'))+'">'+esc(t)+'</button>';
+      }).join('')
+    +'</div></div>'
+    +'<div class="field"><label for="stampMsg">직접 쓰기 (선택)</label><input id="stampMsg" maxlength="40" placeholder="한마디"></div>'
+    +'<div class="btnrow"><button class="btn primary" data-act="stamp-save">도장 찍기</button></div>'
+    +'<p class="sheet-note">도장을 찍으면 오늘 날짜로 남고, 학생은 PIN 없이 고칠 수 없어요.</p>');
+}
+function reportText(){
+  const b=briefData(),st=stampOf(),c=career();
+  const lines=[];
+  lines.push('[모두의 꾸미커] '+mmdd(TODAY)+' '+DOW[new Date().getDay()]+'요일 진척 리포트');
+  lines.push('· 달성률 '+b.pct+'% (목표 '+b.goal+'분 중 '+b.tot+'분)');
+  lines.push('· 할 일 '+b.all.length+'개 중 '+b.doneToday.length+'개 완료 · 남은 '+b.open.length+'개');
+  lines.push('· 집중 '+b.tot+'분 · 연속 '+b.st+'일');
+  lines.push('· 오늘 산출물 '+b.earned.length+'개'+(b.earned.length?(': '+b.earned.slice(0,3).map(function(x){return x.out;}).join(', ')):' (아직 0개)'));
+  if(c.dream)lines.push('· 목표 진로: '+c.dream);
+  if(b.open.length)lines.push('· 남은 일: '+b.open.slice(0,3).map(function(t){return t.n;}).join(', '));
+  lines.push('· 확인 도장: '+(st?('✅ '+clockOf(st.at)+(st.msg?' "'+st.msg+'"':'')):'아직'));
+  lines.push('— 모두의 꾸미커');
+  return lines.join('\n');
+}
+function copyText(t){
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(t).then(function(){toast('복사했어요. 카톡·문자에 붙여 넣으세요 📋');}).catch(function(){fallbackCopy(t);});
+      return true;
+    }
+  }catch(e){}
+  fallbackCopy(t);return true;
+}
+function fallbackCopy(t){
+  try{
+    const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';
+    document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();
+    toast('복사했어요. 카톡·문자에 붙여 넣으세요 📋');
+  }catch(e){toast('복사가 안 됐어요. 글을 길게 눌러 직접 복사해 주세요');}
+}
+function openShareSheet(){
+  const t=reportText();
+  const canShare=!!(navigator.share||(BRIDGE&&typeof BRIDGE.shareText==='function'));
+  openSheet(sheetHead('📤 리포트 보내기')
+    +'<div class="sharebox" id="shareBox">'+esc(t)+'</div>'
+    +'<div class="btnrow"><button class="btn primary" data-act="share-copy">📋 복사하기</button>'
+    +(canShare?'<button class="btn ghost" data-act="share-send">📨 공유(카톡·문자)</button>':'')+'</div>'
+    +'<p class="sheet-note">이 글은 이 기기에서만 만들어집니다. 서버로 아무것도 보내지 않아요.</p>'
+    +'<button class="btn ghost" data-act="sheet-close" style="margin-top:8px">닫기</button>');
+}
+function sendReport(){
+  const t=reportText();
+  if(BRIDGE&&typeof BRIDGE.shareText==='function'){
+    try{BRIDGE.shareText(t);toast('공유 창에서 카카오톡·문자를 골라 주세요');return;}catch(e){}
+  }
+  if(navigator.share){navigator.share({text:t}).catch(function(){});return;}
+  copyText(t);
+}
+
 /* ================= 이벤트 ================= */
 document.addEventListener('click',function(e){
   const el=e.target.closest('[data-act]');
@@ -3849,6 +3967,43 @@ document.addEventListener('click',function(e){
     renderCareer();toast('키를 지웠어요. 내장 엔진으로 분석해요');return;
   }
   if(act==='ana-run'){runAnalysis(true);return;}
+  if(act==='report-share'){openShareSheet();return;}
+  if(act==='share-copy'){copyText(reportText());return;}
+  if(act==='share-send'){sendReport();return;}
+  if(act==='pin-set'){closeSheet();openPinSheet();return;}
+  if(act==='pin-save'){
+    const p=pinCfg();
+    const oldV=(($('#pinOld')&&$('#pinOld').value)||'').trim();
+    const nv=(($('#pinNew')&&$('#pinNew').value)||'').trim();
+    if(p.pin&&oldV!==p.pin){toast('지금 PIN이 달라요');return;}
+    if(!/^\d{4}$/.test(nv)){toast('4자리 숫자로 정해 주세요');return;}
+    jset('cfg:pin',{pin:nv,at:Date.now()});
+    closeSheet();renderStamp();
+    toast('PIN을 정했어요 🔒');return;
+  }
+  if(act==='pin-remove'){
+    const p=pinCfg();
+    const oldV=(($('#pinOld')&&$('#pinOld').value)||'').trim();
+    if(p.pin&&oldV!==p.pin){toast('지금 PIN이 달라요');return;}
+    jdel('cfg:pin');closeSheet();renderStamp();toast('PIN을 없앴어요');return;
+  }
+  if(act==='stamp-open'){openStampSheet();return;}
+  if(act==='stamp-chip'){
+    S.stampDraft=el.dataset.v;S.stampMood=el.dataset.m;
+    $$('#stampChips .chip').forEach(function(c){c.classList.toggle('on',c.dataset.v===S.stampDraft);});
+    return;
+  }
+  if(act==='stamp-save'){
+    const pin=(($('#stampPin')&&$('#stampPin').value)||'').trim();
+    const p=pinCfg();
+    if(!hasPin()){toast('먼저 PIN을 정해 주세요');return;}
+    if(pin!==p.pin){toast('PIN이 달라요');return;}
+    const free=(($('#stampMsg')&&$('#stampMsg').value)||'').trim();
+    const msg=free||S.stampDraft||'확인했습니다';
+    jset('stamp:'+TODAY,{at:Date.now(),by:'보호자·선생님',msg:msg,mood:S.stampMood||'good'});
+    closeSheet();renderStamp();celebrate('확인 도장!',msg);
+    return;
+  }
   if(act==='char-pick'){openCharSheet();return;}
   if(act==='char-set'){
     const t=el.dataset.v;const c=charCfg();
@@ -3865,6 +4020,7 @@ document.addEventListener('click',function(e){
     const nm=$('#setName');if(nm&&S.setDraft)S.setDraft.name=nm.value;
     const dc=$('#setDreamCareer');if(dc&&S.setDraft)S.setDraft.dreamCareer=dc.value;
     const ak=$('#setAiKey');if(ak&&S.setDraft)S.setDraft.aiKey=ak.value;
+    const pn=$('#setPin');if(pn&&S.setDraft)S.setDraft.pin=pn.value;
     if(S.setDraft){S.setDraft.track=el.dataset.v;}openSettings(true);return;
   }
   if(act==='set-save'){
@@ -3877,6 +4033,9 @@ document.addEventListener('click',function(e){
     const prev=career();
     jset('cfg:career',{dream:dc,why:prev.why,at:Date.now()});
     if(ak)jset('cfg:ai',{key:ak,at:Date.now()});else jdel('cfg:ai');
+    const pv=(($('#setPin')&&$('#setPin').value)||'').trim();
+    if(/^\d{4}$/.test(pv))jset('cfg:pin',{pin:pv,at:Date.now()});
+    else if(!pv)jdel('cfg:pin');
     jdel('ana:'+TODAY);
     S.setDraft=null;
     closeSheet();renderAll();loadHope();loadCareerFields();
