@@ -1288,6 +1288,7 @@
 
   /** 기본 탑재 — 폰 안 OCR(Tesseract) → 무료 번역. 키 없이·Gemini 가 안 될 때. */
   function photoOcr(crop, dir) {
+    setStatus('글자를 읽는 중… (폰 안 OCR)');
     var hint = dir === 'f2k' ? S.target : 'ko';
     var langs = dir === 'f2k' ? [ocrLangFor(hint), 'eng'] : ['kor'];
     enhanceForOcr(crop.dataUrl).then(function (img) {
