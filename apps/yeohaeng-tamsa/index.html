@@ -936,19 +936,19 @@ function openMemoryEditor(i, editIdx){
      따져 이동 거리가 가장 짧은 순서를 고른다(맛집은 점심·저녁 자리 고정).
    - 하루 이동 거리와 구간별 거리를 함께 보여 준다.                              */
 const GENS = {
-  family: {ic:"👨‍👩‍👧", ko:"가족·아이", en:"Family", dwell:75, walk:1.35,
+  family: {ic:"👨‍👩‍👧", ko:"가족·아이", en:"Family", dwell:75, walk:1.35, start:600,
     hit:["공원","동물원","수족관","아쿠아리움","놀이","체험","과학","수목원","해수욕장","전망대","케이블카","농장","목장","레일","키즈","박물관","분수","광장"],
     line:{ko:"아이와 함께라면 오전엔 한 곳만 보고, 점심은 조금 일찍. 오후에는 앉아서 쉴 곳을 넣었어요.",
           en:"One stop in the morning, an early lunch, and somewhere to sit in the afternoon."}},
-  mz: {ic:"📸", ko:"2030 감성", en:"20s–30s", dwell:60, walk:1.30,
+  mz: {ic:"📸", ko:"2030 감성", en:"20s–30s", dwell:60, walk:1.30, start:660,
     hit:["카페","루프탑","포토","사진","감성","해변","해수욕장","야경","전망","갤러리","브런치","베이커리","서점","와인","브루어리","바다","편집"],
     line:{ko:"사진 찍기 좋은 곳을 해 질 무렵에 두었어요. 카페는 천천히, 이동은 짧게.",
           en:"Photo spots saved for golden hour; short hops, long cafe stops."}},
-  heal: {ic:"🌿", ko:"4050 힐링", en:"40s–50s", dwell:100, walk:1.25,
+  heal: {ic:"🌿", ko:"4050 힐링", en:"40s–50s", dwell:100, walk:1.25, start:630,
     hit:["사찰","숲","수목원","정원","온천","계곡","휴양림","호수","약수","차","다원","명상","치유","산","둘레길"],
     line:{ko:"하루 세 곳만. 이동은 20분 안쪽으로 묶고, 한 곳에 오래 머무는 코스로 짰어요.",
           en:"Three stops a day, each within about 20 minutes of the last."}},
-  senior: {ic:"🏛️", ko:"시니어·역사", en:"Seniors", dwell:70, walk:1.30,
+  senior: {ic:"🏛️", ko:"시니어·역사", en:"Seniors", dwell:70, walk:1.30, start:570,
     hit:["박물관","사찰","향교","서원","고택","한옥","유적","성","궁","문화재","기념관","전통","민속","시장","미술관","전망"],
     line:{ko:"걷는 거리를 줄이고 오전에 볼거리를 몰아 두었어요. 오후엔 앉아 쉬어 갑니다.",
           en:"Sights grouped in the morning, with short walks and time to rest."}}
@@ -967,6 +967,8 @@ function slotLabel(i, p, labels){
   if(i===2) return p.kind===1 ? (lang==="en"?"Afternoon cafe":"오후 카페") : (lang==="en"?"Afternoon sight":"오후 관광");
   return labels[i];
 }
+function hhmm(m){ const h=Math.floor(m/60)%24, mm=Math.round(m%60); return (h<10?"0":"")+h+":"+(mm<10?"0":"")+mm; }
+function dwellOf(gen, p){ const G=GENS[gen]||GENS.family; return p.kind===0 ? 60 : G.dwell; }
 function genLabel(g){ const G=GENS[g]||GENS.family; return G.ic+" "+(lang==="en"?G.en:G.ko); }
 
 function genScore(p, g, style){
@@ -1067,9 +1069,12 @@ function courseText(c){
   c.days.forEach((slots,d)=>{
     const km=(c.legs&&c.legs[d])?c.legs[d].reduce((a,b)=>a+b,0):0;
     lines.push(`\n${d+1}${t("day")}${km?` (${lang==="en"?"about ":"약 "}${km.toFixed(1)}km)`:""}`);
+    let clock=(GENS[c.gen||"family"].start)||600;
     slots.forEach((pi,i)=>{ const p=PLACES[pi];
+      if(c.legs&&c.legs[d]&&c.legs[d][i]!=null&&i>0){ clock += Math.max(3, Math.round(c.legs[d][i]/28*60)); }
+      const t0=clock; clock += dwellOf(c.gen||"family", p)+15;
       const leg=(c.legs&&c.legs[d]&&c.legs[d][i]!=null&&i>0)?` ← ${c.legs[d][i].toFixed(1)}km`:"";
-      lines.push(`- ${slotLabel(i,p,labels)}: ${p.name} (${p.sub}${p.loc?" · "+p.loc:""})${leg}`);
+      lines.push(`- ${hhmm(t0)} ${slotLabel(i,p,labels)}: ${p.name} (${p.sub}${p.loc?" · "+p.loc:""})${leg}`);
     });
     (c.fests||[]).filter(f=>f.day===d).forEach(f=>lines.push(`- 🎪 ${f.name} (${f.period}, ${f.place})`));
   });
@@ -1110,11 +1115,15 @@ function renderCourse(){
     c.days.forEach((slots,d)=>{
       const km=(c.legs&&c.legs[d])?c.legs[d].reduce((a,b)=>a+b,0):0;
       h+=`<div class="day"><h3>${d+1}${t("day")}${km?` · ${km.toFixed(1)}km`:""}</h3>`;
+      let clock=(GENS[c.gen||"family"].start)||600;
       slots.forEach((pi,i)=>{ const p=PLACES[pi];
         const leg=(c.legs&&c.legs[d]&&i>0&&c.legs[d][i]!=null)?c.legs[d][i]:null;
+        if(leg!=null) clock += Math.max(3, Math.round(leg/28*60));
+        const stay=dwellOf(c.gen||"family", p);
+        const t0=clock; clock += stay + 15;
         h+=`<div class="slot" data-place="${p.i}"><div class="t">${slotLabel(i,p,labels)}</div>
           <div class="slotbody"><b>${esc(p.name)}</b><span class="badge ${KIND_CLS[p.kind]}">${esc(p.sub)}</span>
-          <div class="meta muted">${esc(p.city)}${p.loc?" · "+esc(p.loc):""} · ${lang==="en"?"stay ":"체류 "}${lang==="en"?"~":""}${(p.kind===0?60:(GENS[c.gen||"family"].dwell))}${lang==="en"?" min":"분"}</div>
+          <div class="meta muted">${hhmm(t0)} · ${esc(p.city)}${p.loc?" · "+esc(p.loc):""} · ${lang==="en"?"stay ":"체류 "}${lang==="en"?"~":""}${stay}${lang==="en"?" min":"분"}</div>
           ${leg!=null?`<div class="legline">↘ ${legText(leg)}</div>`:""}</div></div>`;
       });
       (c.fests||[]).filter(f=>f.day===d).forEach(f=>{
