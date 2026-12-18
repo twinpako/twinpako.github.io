@@ -1826,8 +1826,8 @@ async function loadLandmarker(){
   return mouth.landmarker;
 }
 /* ===== 입 구조·입술 그림 (신규 일러스트) ===== */
-/* ===== 입 구조·입술 그림 — 어학 교재풍 일러스트 (구강 확대 단면) ===== */
-/* 파랑 = 정통 발음(목표), 빨강 = 내 발음. 좌표계: 옆모습 320x244, 정면 320x210. */
+/* ===== 입 구조·입술 그림 — 단순한 단색 도해 (구강 확대 단면) ===== */
+/* 회색 선 + 연한 회색 면, 혀와 닿는 지점만 파란 포인트. 빨강 = 내 발음. 좌표계: 옆모습 320x244, 정면 320x210. */
 const MA_LABEL={ko:{pal:"경구개",vel:"연구개",ridge:"치조",lip:"입술",tongue:"혀"},en:{pal:"hard palate",vel:"soft palate",ridge:"alveolar ridge",lip:"lips",tongue:"tongue"}};
 function maL(){var l="ko";try{if(typeof lang!=="undefined")l=(lang==="ko"?"ko":"en");}catch(e){}return MA_LABEL[l]}
 function maC(v,a,b){return Math.max(a,Math.min(b,v))}
@@ -1877,11 +1877,12 @@ function maTonguePath(px,py,floorY){
 function maArrow(x1,y1,x2,y2,c,bend){
   var mx=(x1+x2)/2,my=(y1+y2)/2,dx=x2-x1,dy=y2-y1;
   var qx=mx-dy*(bend||0.18),qy=my+dx*(bend||0.18);
-  var ang=Math.atan2(y2-qy,x2-qx),al=9,a1=ang+2.5,a2=ang-2.5;
-  return '<path d="M '+x1+' '+y1+' Q '+qx.toFixed(1)+' '+qy.toFixed(1)+' '+x2+' '+y2+'" fill="none" stroke="'+c+'" stroke-width="2.6" stroke-linecap="round" opacity=".92"/>'
-   +'<path d="M '+(x2-al*Math.cos(a1)).toFixed(1)+' '+(y2-al*Math.sin(a1)).toFixed(1)+' L '+x2+' '+y2+' L '+(x2-al*Math.cos(a2)).toFixed(1)+' '+(y2-al*Math.sin(a2)).toFixed(1)+'" fill="none" stroke="'+c+'" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>';
+  var ang=Math.atan2(y2-qy,x2-qx),al=8.5,a1=ang+2.5,a2=ang-2.5;
+  return '<path d="M '+x1+' '+y1+' Q '+qx.toFixed(1)+' '+qy.toFixed(1)+' '+x2+' '+y2+'" fill="none" stroke="'+c+'" stroke-width="2.4" stroke-linecap="round"/>'
+   +'<path d="M '+(x2-al*Math.cos(a1)).toFixed(1)+' '+(y2-al*Math.sin(a1)).toFixed(1)+' L '+x2+' '+y2+' L '+(x2-al*Math.cos(a2)).toFixed(1)+' '+(y2-al*Math.sin(a2)).toFixed(1)+'" fill="none" stroke="'+c+'" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>';
 }
 /* ===== 옆모습: 구강 확대 단면 ===== */
+/* 팔레트: 바탕 #FBFCFE · 구조 #EEF2F7/#E2E8F0 · 선 #64748B/#475569 · 혀 #DCE9FB+선 #2563EB · 흐름 #64748B */
 function maSideSVG(p,m){
   var open=p?(p.open[0]+p.open[1])/2:0.06;
   var aspect=p?(p.aspect[0]+p.aspect[1])/2:3;
@@ -1892,101 +1893,77 @@ function maSideSVG(p,m){
   var labial=(pk.place==="bilabial"||pk.place==="labiodental");
   if(labial){ pk=Object.assign({},pk,{x:78,y:floorY-44,contact:false}); }
   var s='<svg viewBox="0 0 320 244" style="width:100%;display:block" role="img" aria-label="입 구조 단면 그림">';
-  s+='<defs>'
-   +'<radialGradient id="mzCav" cx="0.30" cy="0.26" r="0.95"><stop offset="0" stop-color="#8B2C42"/><stop offset="0.5" stop-color="#611930"/><stop offset="1" stop-color="#3B0E1D"/></radialGradient>'
-   +'<linearGradient id="mzPal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7D3C6"/><stop offset="0.45" stop-color="#FFF1EB"/><stop offset="1" stop-color="#F9DDD1"/></linearGradient>'
-   +'<linearGradient id="mzNas" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E7B4BC"/><stop offset="1" stop-color="#C58393"/></linearGradient>'
-   +'<linearGradient id="mzTooth" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DAE5F1"/></linearGradient>'
-   +'<linearGradient id="mzGum" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBA9B4"/><stop offset="1" stop-color="#E27086"/></linearGradient>'
-   +'<linearGradient id="mzLip" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stop-color="#F8A2B0"/><stop offset="0.45" stop-color="#E36B81"/><stop offset="1" stop-color="#C0435A"/></linearGradient>'
-   +'<linearGradient id="mzTon" x1="0.15" y1="0" x2="0.5" y2="1"><stop offset="0" stop-color="#FFA3B1"/><stop offset="0.4" stop-color="#F4717F"/><stop offset="1" stop-color="#CB3F55"/></linearGradient>'
-   +'<radialGradient id="mzTonShine" cx="0.28" cy="0.18" r="0.6"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".55"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient>'
-   +'<linearGradient id="mzVel" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="#FAC1C8"/><stop offset="1" stop-color="#E68A9B"/></linearGradient>'
-   +'<linearGradient id="mzFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBDCCB"/><stop offset="1" stop-color="#EFB9A1"/></linearGradient>'
-   +'<filter id="mzGlow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="3.2"/></filter>'
-   +'</defs>';
-  /* 구강 배경 */
-  s+='<rect x="0" y="0" width="320" height="244" rx="18" fill="url(#mzCav)"/>';
-  /* 입천장(경구개) + 잇몸 융기 */
-  s+='<path d="M0 0 L320 0 L320 20 C 262 30 210 38 156 42 C 116 45 84 50 66 58 C 56 62 50 66 44 68 L 0 74 Z" fill="url(#mzPal)"/>'
-   +'<path d="M0 0 L320 0 L320 11 C 250 19 160 23 0 28 Z" fill="url(#mzNas)" opacity=".45"/>'
-   +'<path d="M15 6 C 95 2 205 6 306 9" fill="none" stroke="#F9DCDC" stroke-width="2.2" opacity=".5" stroke-linecap="round"/>'
-   /* 입천장 아래 윤곽(아치) */
-   +'<path d="M0 70 C 30 64 52 58 76 53 C 104 47 130 44 160 41 C 210 37 262 29 300 20" fill="none" stroke="#FFE9DE" stroke-width="3" opacity=".95" stroke-linecap="round"/>'
-   /* 연구개 + 목젖 */
-   +'<path d="M240 20 C 258 28 268 44 272 62 C 275 80 274 100 269 112'
-   +' C 266 120 261 125 256 127 C 259 112 257 94 253 78 C 250 60 245 40 240 28 Z" fill="url(#mzVel)" stroke="#DD8A9B" stroke-width=".8"/>'
-   /* 입천장 그림자 */
-  +'<path d="M0 70 C 30 64 52 58 76 53 C 104 47 130 44 160 41 C 210 37 262 29 300 20 L 300 34 C 250 44 200 50 160 54 C 120 58 70 66 0 82 Z" fill="#2C0916" opacity=".22"/>'
-  /* 잇몸 + 윗니 */
-  s+='<path d="M28 58 C 42 52 58 48 76 45 L 78 58 C 60 60 44 64 32 70 Z" fill="url(#mzGum)"/>'
-   +'<path d="M32 60 L 47 55 L 52 86 C 45 89 37 88 34 84 Z" fill="url(#mzTooth)" stroke="#CBD8E4" stroke-width=".9"/>'
-   +'<path d="M46 55 L 61 51 L 65 82 C 59 85 52 85 50 82 Z" fill="url(#mzTooth)" stroke="#CBD8E4" stroke-width=".9"/>'
-   +'<path d="M60 51 L 75 48 L 77 76 C 72 79 66 78 64 76 Z" fill="url(#mzTooth)" stroke="#CBD8E4" stroke-width=".9"/>';
-  /* 윗입술 */
-  s+='<path d="M0 52 C 24 56 44 74 56 98 C 60 107 58 113 52 115 C 34 112 14 105 0 96 Z" fill="url(#mzLip)" stroke="#A83549" stroke-width="1.2"/>'
-   +'<path d="M0 96 C 16 103 34 110 52 115" fill="none" stroke="#8E2739" stroke-width="2" opacity=".55" stroke-linecap="round"/>';
+  s+='<defs><clipPath id="mzClip"><rect x="0" y="0" width="320" height="244" rx="18"/></clipPath></defs>';
+  s+='<g clip-path="url(#mzClip)">';
+  /* 바탕 */
+  s+='<rect x="0" y="0" width="320" height="244" fill="#FBFCFE"/>';
+  /* 입천장(경구개) */
+  s+='<path d="M0 0 L320 0 L320 20 C 262 30 210 38 156 42 C 116 45 84 50 66 58 C 56 62 50 66 44 68 L 0 74 Z" fill="#EEF2F7"/>'
+   +'<path d="M0 70 C 30 64 52 58 76 53 C 104 47 130 44 160 41 C 210 37 262 29 320 18" fill="none" stroke="#64748B" stroke-width="2" stroke-linecap="round"/>';
+  /* 연구개 + 목젖 */
+  s+='<path d="M240 20 C 258 28 268 44 272 62 C 275 80 274 100 269 112 C 266 120 261 125 256 127 C 259 112 257 94 253 78 C 250 60 245 40 240 28 Z" fill="#E2E8F0" stroke="#64748B" stroke-width="2" stroke-linejoin="round"/>';
+  /* 윗니 — 한 줄 윤곽 + 칸 구분선 */
+  s+='<path d="M34 60 L 76 50 L 79 78 C 71 84 49 90 36 87 Z" fill="#FFFFFF" stroke="#64748B" stroke-width="1.8" stroke-linejoin="round"/>'
+   +'<path d="M48 56.5 L 51 88.5 M62 53 L 65 83.5" fill="none" stroke="#64748B" stroke-width="1.4" stroke-linecap="round"/>';
+  /* 윗입술 — 앞쪽 가장자리에 얇게 */
+  s+='<path d="M0 84 C 14 86 28 94 38 104 C 43 110 42 117 35 120 C 24 123 10 122 0 120 Z" fill="#F1F5F9" stroke="#475569" stroke-width="2.2" stroke-linejoin="round"/>';
   /* 혀 — 이 그림의 주인공 */
   var tp=maTonguePath(pk.x,pk.y,floorY);
-  s+='<path d="'+tp+'" fill="#2D6FE8" opacity=".18" filter="url(#mzGlow)"/>'
-   +'<path d="'+tp+'" fill="url(#mzTon)" stroke="#B2364C" stroke-width="2.6" stroke-linejoin="round"/>'
-   +'<path d="'+tp+'" fill="url(#mzTonShine)"/>'
-   /* 목표 지점 */
-   +'<circle cx="'+pk.x+'" cy="'+pk.y+'" r="15" fill="#2D6FE8" opacity=".16"/>'
-   +'<circle cx="'+pk.x+'" cy="'+pk.y+'" r="5.6" fill="#2D6FE8" stroke="#FFFFFF" stroke-width="2.2"/>';
+  s+='<path d="'+tp+'" fill="#DCE9FB" stroke="#2563EB" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>';
+  /* 목표 지점 */
+  s+='<circle cx="'+pk.x+'" cy="'+pk.y+'" r="13" fill="#3B82F6" opacity=".14"/>'
+   +'<circle cx="'+pk.x+'" cy="'+pk.y+'" r="5.6" fill="#2563EB" stroke="#FFFFFF" stroke-width="2.4"/>';
   /* 입술 접촉(순음·순치음) 표시 */
   if(labial){
     var lx=(pk.place==="labiodental")?60:42, ly=(pk.place==="labiodental")?118:110;
-    s+='<circle cx="'+lx+'" cy="'+ly+'" r="14" fill="#2D6FE8" opacity=".16"/>'
-      +'<circle cx="'+lx+'" cy="'+ly+'" r="5.2" fill="#2D6FE8" stroke="#FFFFFF" stroke-width="2"/>'
-      +'<path d="M'+(lx+34)+' '+(ly+26)+' L '+(lx+8)+' '+(ly+6)+'" fill="none" stroke="#2D6FE8" stroke-width="3" stroke-linecap="round"/>'
-      +'<path d="M'+(lx+5)+' '+(ly+3)+' l6 3 l-2 7 Z" fill="#2D6FE8"/>';
+    s+='<circle cx="'+lx+'" cy="'+ly+'" r="12" fill="#3B82F6" opacity=".14"/>'
+      +'<circle cx="'+lx+'" cy="'+ly+'" r="5.2" fill="#2563EB" stroke="#FFFFFF" stroke-width="2.2"/>'
+      +'<path d="M'+(lx+34)+' '+(ly+26)+' L '+(lx+8)+' '+(ly+6)+'" fill="none" stroke="#2563EB" stroke-width="3" stroke-linecap="round"/>'
+      +'<path d="M'+(lx+5)+' '+(ly+3)+' l6 3 l-2 7 Z" fill="#2563EB"/>';
   }
   /* 혀가 닿는 방향 화살표 */
   if(pk.contact){
-    s+='<path d="M'+(pk.x+16)+' '+(pk.y+56)+' L '+(pk.x+7)+' '+(pk.y+18)+'" fill="none" stroke="#2D6FE8" stroke-width="3.2" stroke-linecap="round"/>'
-      +'<path d="M'+(pk.x+7)+' '+(pk.y+14)+' l-6 9 l12 0 Z" fill="#2D6FE8"/>';
+    s+='<path d="M'+(pk.x+16)+' '+(pk.y+56)+' L '+(pk.x+7)+' '+(pk.y+18)+'" fill="none" stroke="#2563EB" stroke-width="3" stroke-linecap="round"/>'
+      +'<path d="M'+(pk.x+7)+' '+(pk.y+14)+' l-6 9 l12 0 Z" fill="#2563EB"/>';
   }
-  /* 입 아래: 바닥·잇몸·아랫입술 (벌림만큼 내려감) */
+  /* 입 아래: 바닥·잇몸·아랫니·아랫입술 (벌림만큼 내려감) */
   s+='<g transform="translate(0,'+gap+')">'
    +'<path d="M0 '+(floorY-8)+' C 70 '+(floorY-4)+' 150 '+(floorY-2)+' 226 '+floorY+' C 262 '+(floorY+2)+' 292 '+(floorY+6)+' 320 '+(floorY+10)
-   +' L 320 244 L 0 244 Z" fill="url(#mzFloor)"/>'
-   +'<path d="M0 '+(floorY-8)+' C 70 '+(floorY-4)+' 150 '+(floorY-2)+' 226 '+floorY+' C 262 '+(floorY+2)+' 292 '+(floorY+6)+' 320 '+(floorY+10)+'" fill="none" stroke="#F4C6B0" stroke-width="2"/>'
-   /* 아랫니 + 잇몸 */
-   +'<path d="M28 '+(floorY-10)+' C 40 '+(floorY-12)+' 56 '+(floorY-13)+' 72 '+(floorY-12)+' L 74 '+(floorY-27)+' C 60 '+(floorY-28)+' 44 '+(floorY-27)+' 32 '+(floorY-25)+' Z" fill="url(#mzGum)"/>'
-   +'<path d="M34 '+(floorY-11)+' L 48 '+(floorY-12)+' L 50 '+(floorY-39)+' C 45 '+(floorY-42)+' 38 '+(floorY-41)+' 35 '+(floorY-37)+' Z" fill="url(#mzTooth)" stroke="#D3DFEA" stroke-width="1.1"/>'
-   +'<path d="M50 '+(floorY-12)+' L 62 '+(floorY-13)+' L 63 '+(floorY-40)+' C 59 '+(floorY-42)+' 53 '+(floorY-42)+' 51 '+(floorY-39)+' Z" fill="url(#mzTooth)" stroke="#D3DFEA" stroke-width="1.1"/>'
-   /* 아랫입술 */
-   +'<path d="M52 117 C 57 126 47 142 39 159 C 33 169 24 173 12 173 C 6 173 2 171 0 167 L 0 121 C 18 117 40 115 52 117 Z" fill="url(#mzLip)" stroke="#A83549" stroke-width="1.2"/>'
-   +'<path d="M0 121 C 18 117 40 115 52 117" fill="none" stroke="#8E2739" stroke-width="2" opacity=".55" stroke-linecap="round"/>'
+   +' L 320 244 L 0 244 Z" fill="#EEF2F7"/>'
+   +'<path d="M0 '+(floorY-8)+' C 70 '+(floorY-4)+' 150 '+(floorY-2)+' 226 '+floorY+' C 262 '+(floorY+2)+' 292 '+(floorY+6)+' 320 '+(floorY+10)+'" fill="none" stroke="#64748B" stroke-width="2" stroke-linecap="round"/>'
+   /* 아랫니 — 한 줄 윤곽 + 칸 구분선 */
+   +'<path d="M36 '+(floorY-9)+' L 64 '+(floorY-10)+' L 66 '+(floorY-40)+' C 60 '+(floorY-45)+' 43 '+(floorY-45)+' 38 '+(floorY-39)+' Z" fill="#FFFFFF" stroke="#64748B" stroke-width="1.8" stroke-linejoin="round"/>'
+   +'<path d="M51 '+(floorY-10)+' L 52 '+(floorY-43)+'" fill="none" stroke="#64748B" stroke-width="1.4" stroke-linecap="round"/>'
+   /* 아랫입술 — 앞쪽 가장자리에 얇게 */
+   +'<path d="M0 132 C 14 132 28 138 37 148 C 43 155 42 163 35 170 C 26 177 12 180 0 181 Z" fill="#E2E8F0" stroke="#475569" stroke-width="2.2" stroke-linejoin="round"/>'
    +'</g>';
-  /* 공기 흐름 */
-  var oy=104+gap*0.5;
+  /* 공기 흐름 — 파랑을 옅게 (단일 포인트 색) */
+  var oy=104+gap*0.5, FL="#2563EB", flow="";
   if(kind==="fricative"||kind==="affricate"){
-    s+=maArrow(pk.x-10,pk.y+8,8,oy-12,"#2E7BF6",.12)
-      +maArrow(pk.x-9,pk.y+16,4,oy+2,"#2E7BF6",.12)
-      +maArrow(pk.x-12,pk.y,10,oy-26,"#2E7BF6",.12);
+    var fx=Math.min(pk.x-22,30), fy=Math.max(pk.y+22,oy-14);
+    flow+=maArrow(fx,fy-8,8,oy-12,FL,.12)
+      +maArrow(fx,fy+2,4,oy+2,FL,.12)
+      +maArrow(fx-2,fy-16,10,oy-26,FL,.12);
   }else if(kind==="plosive"){
-    s+='<path d="M'+(pk.x-8)+' '+(pk.y+4)+' C '+(pk.x+8)+' '+(pk.y-14)+' 32 '+(oy-22)+' 20 '+(oy-6)+'" fill="none" stroke="#2E7BF6" stroke-width="2.8" stroke-linecap="round"/>'
-      +'<path d="M16 '+(oy-8)+' l-12 -9 M16 '+(oy-8)+' l-13 2 M16 '+(oy-8)+' l-9 11" stroke="#2E7BF6" stroke-width="2.8" stroke-linecap="round"/>';
+    flow+='<path d="M18 '+(oy-2)+' l-12 -9 M18 '+(oy-2)+' l-13 2 M18 '+(oy-2)+' l-9 11" fill="none" stroke="'+FL+'" stroke-width="2.6" stroke-linecap="round"/>';
   }else if(kind==="nasal"){
-    s+=maArrow(246,34,120,2,"#12A594",-.05)
-      +'<path d="M'+(pk.x-14)+' '+(pk.y+10)+' l-16 0 M'+(pk.x-14)+' '+(pk.y+20)+' l-16 0" stroke="#C25E70" stroke-width="3" stroke-linecap="round" opacity=".85"/>'
-      +'<path d="M14 '+(oy-6)+' l-12 -4 M14 '+(oy+8)+' l-12 4" stroke="#C25E70" stroke-width="2.8" stroke-linecap="round" opacity=".85"/>';
+    flow+=maArrow(246,34,120,2,FL,-.05)
+      +'<path d="M14 '+(oy-6)+' l-12 -4 M14 '+(oy+8)+' l-12 4" fill="none" stroke="'+FL+'" stroke-width="2.6" stroke-linecap="round"/>';
   }else if(kind==="liquid"){
-    s+=maArrow(pk.x-10,pk.y+18,8,oy+4,"#2E7BF6",.1);
+    flow+=maArrow(Math.min(pk.x-10,30),Math.max(pk.y+24,oy-14),8,oy+4,FL,.1);
   }else{
-    s+=maArrow(pk.x-18,pk.y+34,6,oy+8,"#2E7BF6",.06);
+    flow+=maArrow(Math.min(pk.x-14,30),Math.max(pk.y+30,oy-12),6,oy+8,FL,.06);
   }
-  /* 내 발음(빨강) */
+  s+='<g opacity=".6">'+flow+'</g>';
+  /* 내 발음(빨강 점선) */
   if(m&&p){
     var mgap=maC(8+(m.open||0)*300,8,62), mfloor=196+mgap*0.35;
     var mty=maC((p.ty!=null?p.ty:.5)+((m.open||0)-open)*2.2,0,1);
     var mtx=maC((p.tx!=null?p.tx:.5)+(width-(m.width||width))*0.9,0,1);
     var mp=maPeak(Object.assign({},p,{tx:mtx,ty:mty}));
-    s+='<path d="'+maTonguePath(mp.x,mp.y,mfloor)+'" fill="#F04452" fill-opacity=".08" stroke="#F04452" stroke-width="2.4" stroke-dasharray="7 6" stroke-linejoin="round"/>';
+    s+='<path d="'+maTonguePath(mp.x,mp.y,mfloor)+'" fill="#EF4444" fill-opacity=".06" stroke="#EF4444" stroke-width="2.4" stroke-dasharray="7 6" stroke-linejoin="round"/>';
   }
-  s+='</svg>';
+  s+='</g></svg>';
   return s;
 }
 /* ===== 정면 입술 ===== */
@@ -2019,33 +1996,25 @@ function maFrontSVG(p,m){
   var cx=160,cy=104;
   var sh=maLipShapes(cx,cy,bw,H,gap);
   var s='<svg viewBox="0 0 320 210" style="width:100%;display:block" role="img" aria-label="입술 정면 그림">';
-  s+='<defs>'
-   +'<linearGradient id="mfBg" x1="0" y1="0" x2="0.5" y2="1"><stop offset="0" stop-color="#FFFCFA"/><stop offset="1" stop-color="#F7E6DE"/></linearGradient>'
-   +'<radialGradient id="mfSkin" cx="0.45" cy="0.4" r="0.85"><stop offset="0" stop-color="#FEF0E7"/><stop offset="0.65" stop-color="#F9D8C6"/><stop offset="1" stop-color="#F2C0AA"/></radialGradient>'
-   +'<linearGradient id="mfUp" x1="0" y1="0" x2="0.12" y2="1"><stop offset="0" stop-color="#F6A6B2"/><stop offset="0.4" stop-color="#E2758B"/><stop offset="1" stop-color="#BE4059"/></linearGradient>'
-   +'<linearGradient id="mfDn" x1="0" y1="0" x2="0.12" y2="1"><stop offset="0" stop-color="#E4748B"/><stop offset="0.45" stop-color="#D65A72"/><stop offset="1" stop-color="#BB3F58"/></linearGradient>'
-   +'<radialGradient id="mfHole" cx="0.5" cy="0.35" r="0.85"><stop offset="0" stop-color="#7E2439"/><stop offset="1" stop-color="#370C18"/></radialGradient>'
-   +'<linearGradient id="mfTooth" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DFE9F4"/></linearGradient>'
-   +'<linearGradient id="mfTon" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F79AA8"/><stop offset="1" stop-color="#D8546C"/></linearGradient>'
-   +'</defs>';
-  s+='<rect x="0" y="0" width="320" height="210" rx="18" fill="url(#mfBg)"/>'
-   +'<rect x="0" y="0" width="320" height="210" rx="18" fill="url(#mfSkin)"/>'
-   +'<ellipse cx="160" cy="'+(cy-H*0.95)+'" rx="'+(sh.w*0.30)+'" ry="'+(H*0.14)+'" fill="#E3A791" opacity=".3"/>'
-   +'<ellipse cx="160" cy="'+(cy+H*0.95)+'" rx="'+(sh.w*0.62)+'" ry="'+(H*0.22)+'" fill="#E3A791" opacity=".18"/>';
-  s+='<path d="'+sh.hole+'" fill="url(#mfHole)"/>';
+  s+='<defs><clipPath id="mfClip"><rect x="0" y="0" width="320" height="210" rx="18"/></clipPath></defs>';
+  s+='<g clip-path="url(#mfClip)">';
+  /* 바탕 */
+  s+='<rect x="0" y="0" width="320" height="210" fill="#FBFCFE"/>';
+  /* 입안 (목표 모양 = 파란 테두리) */
+  s+='<path d="'+sh.hole+'" fill="#EEF2F7"/>';
+  /* 윗니 */
   s+='<path d="M'+(cx-sh.ow*0.92)+' '+cy
      +' C '+(cx-sh.ow*0.44)+' '+(cy-gap*0.46)+' '+(cx+sh.ow*0.44)+' '+(cy-gap*0.46)+' '+(cx+sh.ow*0.92)+' '+cy
-     +' L '+(cx+sh.ow*0.78)+' '+(cy+gap*0.40)+' C '+(cx+sh.ow*0.36)+' '+(cy+gap*0.18)+' '+(cx-sh.ow*0.36)+' '+(cy+gap*0.18)+' '+(cx-sh.ow*0.78)+' '+(cy+gap*0.40)+' Z" fill="url(#mfTooth)"/>';
-  if(gap>20)s+='<ellipse cx="'+cx+'" cy="'+(cy+gap*0.48)+'" rx="'+(sh.ow*0.42)+'" ry="'+(gap*0.28)+'" fill="url(#mfTon)" opacity=".92"/>';
-  s+='<path d="'+sh.up+'" fill="url(#mfUp)" stroke="#AE3850" stroke-width=".9"/>'
-   +'<path d="'+sh.dn+'" fill="url(#mfDn)" stroke="#AE3850" stroke-width=".9"/>'
-   +'<path d="'+sh.hole+'" fill="none" stroke="#892340" stroke-width="1.1" opacity=".5"/>'
-   +'<ellipse cx="'+(cx-sh.w*0.28)+'" cy="'+(cy+H*0.40)+'" rx="'+(sh.w*0.24)+'" ry="'+(H*0.12)+'" fill="#FFFFFF" opacity=".32"/>'
-   +'<ellipse cx="'+(cx+sh.w*0.02)+'" cy="'+(cy-H*0.56)+'" rx="'+(sh.w*0.20)+'" ry="'+(H*0.08)+'" fill="#FFFFFF" opacity=".3"/>'
-   +'<path d="M'+(cx-sh.w*0.08)+' '+(cy-H*0.76)+' C '+(cx-sh.w*0.14)+' '+(cy-H*1.04)+' '+(cx+sh.w*0.14)+' '+(cy-H*1.04)+' '+(cx+sh.w*0.08)+' '+(cy-H*0.76)+'" fill="none" stroke="#DFA893" stroke-width="2" opacity=".28" stroke-linecap="round"/>';
-  s+='<path d="'+sh.hole+'" fill="none" stroke="#2D6FE8" stroke-width="2.8" stroke-linejoin="round" opacity=".92"/>'
-   +'<circle cx="'+(cx-sh.ow)+'" cy="'+cy+'" r="3.4" fill="#2D6FE8"/>'
-   +'<circle cx="'+(cx+sh.ow)+'" cy="'+cy+'" r="3.4" fill="#2D6FE8"/>';
+     +' L '+(cx+sh.ow*0.78)+' '+(cy+gap*0.40)+' C '+(cx+sh.ow*0.36)+' '+(cy+gap*0.18)+' '+(cx-sh.ow*0.36)+' '+(cy+gap*0.18)+' '+(cx-sh.ow*0.78)+' '+(cy+gap*0.40)+' Z" fill="#FFFFFF" stroke="#64748B" stroke-width="1.4" stroke-linejoin="round"/>';
+  /* 벌림이 크면 보이는 혀 */
+  if(gap>20)s+='<ellipse cx="'+cx+'" cy="'+(cy+gap*0.48)+'" rx="'+(sh.ow*0.42)+'" ry="'+(gap*0.26)+'" fill="#DCE9FB" stroke="#2563EB" stroke-width="1.6"/>';
+  /* 입술 — 회색 단색 */
+  s+='<path d="'+sh.up+'" fill="#F1F5F9" stroke="#475569" stroke-width="2.2" stroke-linejoin="round"/>'
+   +'<path d="'+sh.dn+'" fill="#E2E8F0" stroke="#475569" stroke-width="2.2" stroke-linejoin="round"/>';
+  /* 입안 목표 테두리 */
+  s+='<path d="'+sh.hole+'" fill="none" stroke="#2563EB" stroke-width="2.8" stroke-linejoin="round"/>'
+   +'<circle cx="'+(cx-sh.ow)+'" cy="'+cy+'" r="3.6" fill="#2563EB"/>'
+   +'<circle cx="'+(cx+sh.ow)+'" cy="'+cy+'" r="3.6" fill="#2563EB"/>';
   var red="";
   if(m&&m.lm){
     var lm=m.lm,faceW=1;
@@ -2053,13 +2022,13 @@ function maFrontSVG(p,m){
     var lcx=(lm[61].x+lm[291].x)/2,lcy=(lm[0].y+lm[17].y)/2,sc=480/faceW;
     var pts=[];
     for(var i=0;i<LIP_OUTER.length;i++){var q=lm[LIP_OUTER[i]];pts.push((cx+(q.x-lcx)*sc).toFixed(1)+","+(cy+(q.y-lcy)*sc).toFixed(1));}
-    red='<path d="M'+pts.join(" L")+' Z" fill="#F04452" fill-opacity=".10" stroke="#F04452" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="6 5"/>';
+    red='<path d="M'+pts.join(" L")+' Z" fill="#EF4444" fill-opacity=".06" stroke="#EF4444" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="6 5"/>';
   }else if(m){
     var rw=maC((m.width||.45)*480,150,286),rH=maC(rw/Math.max(m.aspect||3,1.7),30,140),rG=maC(6+(m.open||.05)*400,6,78);
     var rh=maLipShapes(cx,cy,rw,rH,rG);
-    red='<path d="'+rh.hole+'" fill="#F04452" fill-opacity=".10" stroke="#F04452" stroke-width="2.3" stroke-dasharray="6 5" stroke-linejoin="round"/>';
+    red='<path d="'+rh.hole+'" fill="#EF4444" fill-opacity=".06" stroke="#EF4444" stroke-width="2.4" stroke-dasharray="6 5" stroke-linejoin="round"/>';
   }
-  s+=red+'</svg>';
+  s+=red+'</g></svg>';
   return s;
 }
 
@@ -2068,9 +2037,10 @@ function mouthDiagramsHTML(profile){
   s+='<div style="display:grid;grid-template-columns:1fr;gap:12px">'
    +'<div><div class="small" style="text-align:center;font-weight:800;margin-bottom:2px">'+t("mouthStruct")+'</div>'+maSideSVG(p, mouth.last)+'</div>'
    +'<div><div class="small" style="text-align:center;font-weight:800;margin-bottom:2px">'+t("lipsFront")+'</div>'+maFrontSVG(p, mouth.last)+'</div></div>'
-   +'<div class="small" style="text-align:center;margin-top:2px"><span style="color:#2D6FE8;font-weight:800">&#9679; '+t("blueTarget")+'</span> &nbsp; <span style="color:#f04452;font-weight:800">&#9679; '+t("redMine")+'</span></div>';
+   +'<div class="small" style="text-align:center;margin-top:2px"><span style="color:#2563EB;font-weight:800">&#9679; '+t("blueTarget")+'</span> &nbsp; <span style="color:#EF4444;font-weight:800">&#9679; '+t("redMine")+'</span></div>';
   return s;
 }
+
 
 function gaugeHTML(label,val,range,fmt){
   const ok=val!=null&&val>=range[0]&&val<=range[1];
