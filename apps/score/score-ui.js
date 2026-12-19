@@ -697,7 +697,9 @@
     sel: { piano: true, guitar: true, eguitar: false, violin: false, viola: false, cello: false,
            bass: true, flute: false, clarinet: false, trumpet: false, pad: false, drums: true },
     outScore: null, engine: null, tp: null, view: null, only: null, showAll: false, mounted: false, om: null,
-    metroOnly: false, preset: null, lead: null
+    metroOnly: false, preset: null, lead: null,
+    /* 1.7.6 — 실음/이조 보기, 파트별 역할 조정, 색소폰 종류, 편곡 원리 진단 */
+    viewMode: 'concert', roles: {}, saxType: 'alto', check: null
   };
 
   /* 12악기 — 악기 카드·믹서·내보내기가 모두 이 순서를 씁니다 */
@@ -776,6 +778,12 @@
       q('#arSave').addEventListener('click', saveToLibrary);
       q('#arFile').addEventListener('change', onArrangeFile);
       q('#arImg').addEventListener('change', onArrangeImage);
+      var vmbox = q('#arViewMode');
+      if (vmbox) vmbox.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-vm]');
+        if (!b) return;
+        setArrangeView(b.dataset.vm);
+      });
       q('#arViewChips').addEventListener('click', function (e) {
         var b = e.target.closest('[data-pt]');
         if (!b) return;
@@ -806,8 +814,37 @@
       renderPresets();
       renderLeadRow();
       setArrangeMetroOnly(AR.metroOnly);
+      syncArrangeViewUI();
     }
     return AR;
+  }
+
+  /* 1.7.6 — 실음 보기 ↔ 이조 악보 보기 */
+  function syncArrangeViewUI() {
+    var btns = qa('#arViewMode button');
+    btns.forEach(function (b) {
+      b.classList.toggle('on', b.dataset.vm === AR.viewMode);
+      b.setAttribute('aria-pressed', b.dataset.vm === AR.viewMode ? 'true' : 'false');
+    });
+    var note = q('#arViewModeNote');
+    if (note) note.textContent = AR.viewMode === 'written'
+      ? '이조악기는 기보음·기조표로 표시 · 재생 소리는 항상 실음(Concert) 그대로'
+      : '편곡·화성은 항상 실음(Concert) 기준 · 이조악기는 [이조 악보 보기]로 기보음 표시';
+  }
+  function setArrangeView(mode) {
+    AR.viewMode = mode === 'written' ? 'written' : 'concert';
+    syncArrangeViewUI();
+    if (AR.outScore) {
+      renderArrangeChips();
+      drawArrangeScore();
+      renderCheck();
+      updateNowBar();
+    }
+  }
+  function transBadgeOf(p) {
+    if (!p || p.inst === 'drums') return '';
+    var ti = A.transInfo(p.inst, p.saxType, (AR.outScore && AR.outScore.meta && AR.outScore.meta.concertKey) || 0);
+    return ti.offset ? ' +' + ti.offset : '';
   }
 
   /* ---- 곡 바로 아래 재생 막대의 요약 · 악보 아래 작은 재생 막대 ----
@@ -903,6 +940,7 @@
     p.insts.forEach(function (id) { if (AR.sel[id] !== undefined) AR.sel[id] = true; });
     AR.preset = p.id;
     AR.lead = null;
+    AR.roles = {};
     renderInstrumentCards();
     renderPresets();
     renderLeadRow();
@@ -993,10 +1031,10 @@
   function makeArrangement() {
     if (!AR.base) { arMsg('먼저 곡을 불러와 주세요.', true); return; }
     var list = INST_ORDER.filter(function (id) { return AR.sel[id]; }).map(function (id) {
-      return { inst: id, diff: AR.diff };
+      return { inst: id, diff: AR.diff, saxType: id === 'sax' ? AR.saxType : undefined };
     });
     if (!list.length) { arMsg('악기를 하나 이상 골라 주세요.', true); return; }
-    AR.outScore = A.buildSet(AR.base, list, { lead: AR.lead });
+    AR.outScore = A.buildSet(AR.base, list, { lead: AR.lead, roles: AR.roles, saxType: AR.saxType });
     AR.outScore.title = (AR.score && AR.score.title) || '편곡';
     AR.outScore.composer = (AR.score && AR.score.composer) || '';
     /* 1.7.5 — 사용자 요청: “편곡 후 연주 시 굳이 악보에 모든 편곡 악보가 보일
@@ -1007,6 +1045,7 @@
     bindArrangeEngine();
     renderArrangeChips();
     drawArrangeScore();
+    renderCheck();
     renderPresets();
     var nparts = AR.outScore.parts.length;
     var nb = 0;
@@ -1046,16 +1085,19 @@
     var html = '<button class="ar-partchip wide' + (all ? ' on' : '') + '" data-pt="toggle" aria-pressed="' + (all ? 'true' : 'false') + '">' +
       (all ? '📕 편곡 악보 접기 (주선율만 보기)' : '📖 편곡 전체 악보 보기 (' + AR.outScore.parts.length + '개 악기)') +
       '</button>';
+    var written = AR.viewMode === 'written';
     if (!all) {
       AR.outScore.parts.forEach(function (p, i) {
-        html += '<button class="ar-partchip ' + (AR.only === i ? 'on' : '') + '" data-pt="' + i + '">' + esc(p.name) + '</button>';
+        var tb = written ? transBadgeOf(p) : '';
+        html += '<button class="ar-partchip ' + (AR.only === i ? 'on' : '') + '" data-pt="' + i + '">' + esc(p.name) +
+          (tb ? ' <span class="trmini">' + esc(tb.trim()) + '</span>' : '') + '</button>';
       });
     }
     box.innerHTML = html;
     var note = all
       ? '모든 악기의 악보를 펼쳤습니다 — 다시 접으려면 위 버튼을 누르세요.'
       : '지금은 ' + esc((AR.outScore.parts[AR.only == null ? leadPartIndex() : AR.only] || {}).name || '한 파트') +
-        ' 악보만 보입니다. 전체 악보는 [📖 편곡 전체 악보 보기]로.';
+        ' 악보만 보입니다 (' + (written ? '이조 악보 · 기보음' : '실음') + '). 전체 악보는 [📖 편곡 전체 악보 보기]로.';
     box.insertAdjacentHTML('afterend', '');
     var fn = q('#arFoldNote');
     if (!fn) {
@@ -1070,20 +1112,60 @@
   function drawArrangeScore() {
     var box = q('#arScore');
     if (!box || !AR.outScore) return;
-    var score = AR.outScore;
-    var all = !!AR.showAll;
+    var all = !!AR.showAll, written = AR.viewMode === 'written';
+    /* 1.7.6 — 표시 단계에서만 이조 사본을 만듭니다. 재생은 실음 AR.outScore 그대로. */
+    var src = written ? A.transposeScore(AR.outScore, 'written', { chords: all ? 'concert' : 'written' }) : AR.outScore;
+    var score = src;
     if (!all) {
       var idx = AR.only == null ? leadPartIndex() : AR.only;
-      score = JSON.parse(JSON.stringify(AR.outScore));
-      score.parts = [AR.outScore.parts[idx]];
-      score.title = AR.outScore.title;
+      score = JSON.parse(JSON.stringify(src));
+      score.parts = [src.parts[idx]];
+      score.title = src.title;
     }
     var width = box.clientWidth || 360;
     AR.view = R.draw(box, score, {
-      width: width - 4, scrollBox: box, showTab: true, showChords: all,
+      width: width - 4, scrollBox: box, showTab: true, showChords: all && !written,
       perRow: width >= 700 ? (score.parts.length > 3 ? 2 : 3) : (score.parts.length > 3 ? 1 : 2)
     });
     renderMixer();
+  }
+
+  /* 편곡 원리 체크 — 실음/이조 · 음역 적합 · 저음 한계 · 성부 균형 · 호흡 · 충돌 */
+  function renderCheck() {
+    var box = q('#arCheck');
+    if (!box) return;
+    if (!AR.outScore) { box.hidden = true; return; }
+    var chk = A.checkArrangement(AR.outScore);
+    AR.check = chk;
+    var roleOrder = ['lead', 'obligato', 'harmony', 'inner', 'comp', 'bass'];
+    var roleTxt = roleOrder.filter(function (r) { return chk.roleCounts[r]; }).map(function (r) {
+      return (A.ROLE_SHORT[r] || r) + ' ' + chk.roleCounts[r];
+    }).join(' · ') || '—';
+    var trans = chk.transposing || [];
+    var pct = chk.range.total ? Math.round(100 * chk.range.inRange / chk.range.total) : 100;
+    var items = [
+      { k: '실음/이조', ok: true, t: (AR.viewMode === 'written' ? '이조 악보 보기' : '실음 보기') +
+        ' · 편곡은 C 실음 기준' + (trans.length
+          ? ' · 이조악기 ' + trans.length + '개 (' + trans.map(function (x) { return x.name + ' +' + x.offset; }).join(', ') + ')'
+          : ' · 이조악기 없음') },
+      { k: '음역 적합', ok: chk.range.inRange === chk.range.total,
+        t: '연주 가능 음역 ' + chk.range.inRange + '/' + chk.range.total + ' (' + pct + '%) · 스윗 스팟 ' +
+          chk.range.sweetPct + '%' + (chk.shifted ? ' · 옥타브 보정 ' + chk.shifted + '음' : '') },
+      { k: '저음 탁함 방지', ok: chk.lowLimit.violations === 0,
+        t: 'C3(48) 아래 2·3도 밀집 ' + chk.lowLimit.violations + '곳 · 근음·5도·옥타브 위주' +
+          (chk.lowFixed ? ' (정리 ' + chk.lowFixed + '음)' : '') },
+      { k: '성부 균형', ok: !!chk.roleCounts.lead, t: roleTxt },
+      { k: '관악 호흡', ok: true, t: chk.breath ? '호흡 쉼표 ' + chk.breath + '곳' : '호흡 필요 없음' },
+      { k: '성부 충돌', ok: chk.clashes === 0, t: '단2도·단9도 동시 충돌 ' + chk.clashes + '곳' }
+    ];
+    var allOk = items.every(function (x) { return x.ok; });
+    box.hidden = false;
+    box.innerHTML = '<div class="ar-checkhead"><b>🔎 편곡 원리 체크</b>' +
+      '<span class="ar-checkstate ' + (allOk ? 'ok' : 'warn') + '">' + (allOk ? '모든 원리 통과' : '확인 필요') + '</span></div>' +
+      '<div class="ar-checkgrid">' + items.map(function (it) {
+        return '<div class="ar-checkitem ' + (it.ok ? 'ok' : 'warn') + '"><b>' + (it.ok ? '✓ ' : '! ') +
+          esc(it.k) + '</b><span>' + esc(it.t) + '</span></div>';
+      }).join('') + '</div>';
   }
 
   function bindArrangeEngine() {
@@ -1095,7 +1177,7 @@
     AR.tp.use(AR.engine);
   }
 
-  var ROLE_LABEL = { melody: '주선율', lead: '주선율', harmony: '화음', inner: '내성부',
+  var ROLE_LABEL = { melody: '주선율', lead: '주선율', obligato: '대선율', harmony: '화음', inner: '내성부',
     comp: '반주', bass: '저음', accompaniment: '반주' };
   function renderMixer() {
     var box = q('#arMixer');
@@ -1106,12 +1188,23 @@
         return '<option value="' + id + '"' + (p.inst === id ? ' selected' : '') + '>' + esc(Sc.instOf(id).name) + '</option>';
       }).join('');
       var isLead = p.role === 'melody' || p.role === 'lead';
-      var rl = ROLE_LABEL[p.role] || '';
+      var curRole = p.planRole || (p.role === 'melody' ? 'lead' : p.role);
+      var rl = ROLE_LABEL[curRole] || '';
+      var roleSel = (A.ROLE_OPTIONS || []).map(function (o) {
+        return '<option value="' + o.id + '"' + (curRole === o.id ? ' selected' : '') + '>' + esc(o.name) + '</option>';
+      }).join('');
+      var ti = A.transInfo(p.inst, p.saxType, (AR.outScore && AR.outScore.meta && AR.outScore.meta.concertKey) || 0);
+      var saxSel = p.inst === 'sax' ? '<span class="lbl">색소폰</span><select data-act="sax" aria-label="색소폰 종류">' +
+        (A.SAX_ORDER || ['soprano', 'alto', 'tenor', 'baritone']).map(function (id) {
+          var st = A.SAX_TYPES[id];
+          return '<option value="' + id + '"' + ((p.saxType || AR.saxType) === id ? ' selected' : '') + '>' + esc(st.name) + '</option>';
+        }).join('') + '</select>' : '';
       return '<div class="ar-mixrow' + (isLead ? ' lead' : '') + '" data-i="' + i + '">' +
         '<div class="top">' +
         '<div class="nm">' + esc(p.name) +
         (rl ? ' <span class="rolebadge' + (isLead ? ' lead' : '') + '">' + esc(rl) + '</span>' : '') +
-        '<span>' + esc(Sc.instOf(p.inst).name) + ' · ' + esc((A.TECHNIQUE[p.inst] || {})[AR.diff] || '') + '</span></div>' +
+        '<span>' + esc(Sc.instOf(p.inst).name) + (p.inst === 'sax' ? ' (' + esc(ti.name) + ')' : '') +
+        ' · ' + esc((A.TECHNIQUE[p.inst] || {})[AR.diff] || '') + '</span></div>' +
         '<button class="tiny ' + (p.mute ? 'on' : '') + '" data-act="mute" aria-label="끄기">M</button>' +
         '<button class="tiny solo ' + (p.solo ? 'on' : '') + '" data-act="solo" aria-label="단독">S</button>' +
         '<button class="mini" data-act="off" aria-label="파트 빼기">✕</button>' +
@@ -1121,13 +1214,18 @@
         '<select data-act="inst" aria-label="음색">' + opts + '</select>' +
         '</div>' +
         '<div class="ctl">' +
-        '<span style="font-size:10.5px;color:var(--muted)">옥타브</span>' +
+        '<span class="lbl">역할</span><select data-act="role" aria-label="역할">' + roleSel + '</select>' +
+        saxSel +
+        '<span class="lbl">이조</span><span class="trinfo">' + esc(ti.text) + '</span>' +
+        '</div>' +
+        '<div class="ctl">' +
+        '<span class="lbl">옥타브</span>' +
         '<button class="tiny oct" data-act="octd" aria-label="옥타브 내리기">−8</button>' +
-        '<b style="font-size:10.5px;min-width:14px;text-align:center">' + (p.octave || 0) + '</b>' +
+        '<b class="num">' + (p.octave || 0) + '</b>' +
         '<button class="tiny oct" data-act="octu" aria-label="옥타브 올리기">+8</button>' +
-        '<span style="font-size:10.5px;color:var(--muted);margin-left:4px">조옮김</span>' +
+        '<span class="lbl" style="margin-left:4px">연주 조옮김</span>' +
         '<button class="tiny tr" data-act="trd" aria-label="반음 내리기">♭</button>' +
-        '<b style="font-size:10.5px;min-width:14px;text-align:center">' + (p.transpose || 0) + '</b>' +
+        '<b class="num">' + (p.transpose || 0) + '</b>' +
         '<button class="tiny tr" data-act="tru" aria-label="반음 올리기">♯</button>' +
         '</div>' +
         '</div>';
@@ -1158,6 +1256,23 @@
         AR.engine.setPart(i, { volume: Number(r.value) / 100 });
       });
       box.addEventListener('change', function (e) {
+        var rs = e.target.closest('[data-act="role"]');
+        if (rs) {
+          var ri = Number(rs.closest('.ar-mixrow').dataset.i);
+          var rp = AR.engine.parts()[ri];
+          if (!rp) return;
+          AR.roles[rp.inst] = rs.value;
+          if (rs.value === 'lead') AR.lead = rp.inst;
+          else if (AR.lead === rp.inst) AR.lead = null;
+          makeArrangement();
+          return;
+        }
+        var ss = e.target.closest('[data-act="sax"]');
+        if (ss) {
+          AR.saxType = ss.value;
+          makeArrangement();
+          return;
+        }
         var s = e.target.closest('[data-act="inst"]');
         if (!s) return;
         var i = Number(s.closest('.ar-mixrow').dataset.i);
@@ -1334,7 +1449,11 @@
     if (!AR.outScore) { arMsg('먼저 편곡을 만들어 주세요.', true); return; }
     arMsg('PDF를 만드는 중…');
     try {
-      var bytes = await A.pdfBytes(AR.outScore, { width: 900, perRow: 3, showTab: true });
+      var src = AR.viewMode === 'written'
+        ? A.transposeScore(AR.outScore, 'written', { chords: 'concert' })
+        : AR.outScore;
+      var bytes = await A.pdfBytes(src, { width: 900, perRow: 3, showTab: true,
+        showChords: AR.viewMode !== 'written' });
       var blob = new Blob([bytes], { type: 'application/pdf' });
       var msg = await global.saveBlobFile(blob, fileBase() + '-편곡.pdf');
       arMsg('PDF · ' + Math.round(blob.size / 1024) + 'KB · ' + msg);

@@ -733,6 +733,473 @@
 
   var TONE_LABEL = { third: '3음', fifth: '5음', seventh: '7음', root: '근음' };
 
+  /* ======================================================================
+     1.7.6 — 전문가 편곡 엔진 (실음/이조 · 음역/스윗 스팟 · 저음 한계 · 호흡 · 진단)
+     ----------------------------------------------------------------------
+     편곡·화성·대선율·성부 분배는 항상 **실음(Concert Pitch)** 으로 계산합니다.
+     이조악기 조옮김은 화면·PDF 표시 단계에서만 `transposeScore(score,'written')`
+     으로 적용하므로 재생 오디오(실음)와 화성이 어긋나지 않습니다.
+
+     written = concert + writtenOffset  (기보음은 실음보다 이만큼 높습니다)
+       C 실음 : 플루트·오보에·바이올린·비올라·첼로·피아노·하프·마림바·팀파니·드럼
+       기타   : 기보 +12반음 (실음 8vb) — 어쿠스틱·일렉트릭
+       Bb조   : 클라리넷·트럼펫 +2, 소프라노 색소폰 +2, 테너 색소폰 +14
+       Eb조   : 알토 색소폰 +9, 바리톤 색소폰 +21
+       F조    : 프렌치 호른 +7
+     ====================================================================== */
+
+  var LOW_LIMIT = 48;                       /* C3 — 이 아래는 2도·3도 밀집 금지 */
+  var SAX_TYPES = {
+    soprano:  { id: 'soprano',  name: '소프라노 색소폰', short: 'Sop. Sax', written: 2,  family: 'Bb' },
+    alto:     { id: 'alto',     name: '알토 색소폰',     short: 'Alto Sax', written: 9,  family: 'Eb' },
+    tenor:    { id: 'tenor',    name: '테너 색소폰',     short: 'Ten. Sax', written: 14, family: 'Bb' },
+    baritone: { id: 'baritone', name: '바리톤 색소폰',   short: 'Bari. Sax', written: 21, family: 'Eb' }
+  };
+  var SAX_ORDER = ['soprano', 'alto', 'tenor', 'baritone'];
+
+  /* 악기별 스윗 스팟(가장 잘 울리는 중음역), 호흡, 기보 이조 */
+  var PRO = {
+    piano:   { sweet: [48, 84], written: 0,  breath: false, group: '건반' },
+    ep:      { sweet: [50, 80], written: 0,  breath: false, group: '건반' },
+    organ:   { sweet: [48, 80], written: 0,  breath: false, group: '건반' },
+    harpsi:  { sweet: [55, 80], written: 0,  breath: false, group: '건반' },
+    guitar:  { sweet: [52, 76], written: 12, breath: false, group: '기타' },
+    eguitar: { sweet: [52, 76], written: 12, breath: false, group: '기타' },
+    harp:    { sweet: [48, 84], written: 0,  breath: false, group: '기타' },
+    violin:  { sweet: [64, 90], written: 0,  breath: false, group: '현악' },
+    viola:   { sweet: [55, 76], written: 0,  breath: false, group: '현악' },
+    cello:   { sweet: [43, 64], written: 0,  breath: false, group: '현악' },
+    bass:    { sweet: [33, 52], written: 0,  breath: false, group: '현악' },
+    pad:     { sweet: [55, 76], written: 0,  breath: false, group: '현악' },
+    flute:   { sweet: [67, 91], written: 0,  breath: true,  group: '목관' },
+    oboe:    { sweet: [62, 84], written: 0,  breath: true,  group: '목관' },
+    clarinet:{ sweet: [58, 84], written: 2,  breath: true,  group: '목관' },
+    sax:     { sweet: [58, 82], written: 'sax', breath: true, group: '목관' },
+    trumpet: { sweet: [62, 82], written: 2,  breath: true,  group: '금관' },
+    horn:    { sweet: [48, 70], written: 7,  breath: true,  group: '금관' },
+    trombone:{ sweet: [43, 62], written: 0,  breath: true,  group: '금관' },
+    marimba: { sweet: [55, 84], written: 0,  breath: false, group: '타악' },
+    timpani: { sweet: [40, 55], written: 0,  breath: false, group: '타악' },
+    drums:   { sweet: [35, 81], written: 0,  breath: false, group: '타악' }
+  };
+
+  var ROLE_OPTIONS = [
+    { id: 'lead',     name: '주선율' },
+    { id: 'obligato', name: '대선율' },
+    { id: 'harmony',  name: '화음 (3·6도)' },
+    { id: 'inner',    name: '내성부' },
+    { id: 'comp',     name: '리듬 반주' },
+    { id: 'bass',     name: '저음' }
+  ];
+  var ROLE_SHORT = { lead: '주선율', obligato: '대선율', harmony: '화음', inner: '내성부', comp: '반주', bass: '저음' };
+
+  function proOf(inst) {
+    if (PRO[inst]) return PRO[inst];
+    var r = (S.instOf(inst) || {}).range || [40, 88];
+    return { sweet: r.slice(), written: 0, breath: false, group: '' };
+  }
+
+  /* 기보 이조 오프셋(반음): 기보음 = 실음 + 이 값 */
+  function writtenOffset(inst, saxType) {
+    if (inst === 'drums') return 0;
+    if (inst === 'sax') return (SAX_TYPES[saxType || 'alto'] || SAX_TYPES.alto).written;
+    var P = PRO[inst];
+    if (!P) return 0;
+    return P.written === 'sax' ? SAX_TYPES.alto.written : (P.written || 0);
+  }
+
+  /* 반음 이조 → 조표(5도권) 변화량. 예: +2(Bb) → +2(샵 2개), +9(Eb) → +3, +7(F) → +1 */
+  function fifthsDelta(semis) {
+    var f = ((7 * (semis || 0)) % 12 + 12) % 12;
+    if (f > 6) f -= 12;
+    return f;
+  }
+  function normFifths(f) {
+    f = Math.round(f || 0);
+    while (f > 7) f -= 12;
+    while (f < -7) f += 12;
+    return f;
+  }
+  function keyLabelOf(fifths) {
+    var names = { '-7': 'Cb', '-6': 'Gb', '-5': 'Db', '-4': 'Ab', '-3': 'Eb', '-2': 'Bb', '-1': 'F',
+      0: 'C', 1: 'G', 2: 'D', 3: 'A', 4: 'E', 5: 'B', 6: 'F#', 7: 'C#' };
+    var f = normFifths(fifths);
+    return (names[f] || 'C') + (f > 0 ? ' (♯' + f + ')' : f < 0 ? ' (♭' + (-f) + ')' : '');
+  }
+  function instrumentLabelOf(inst, saxType) {
+    if (inst === 'sax') return (SAX_TYPES[saxType || 'alto'] || SAX_TYPES.alto).name;
+    return (S.instOf(inst) || {}).name || inst;
+  }
+  /* 이 악기·색소폰 종류의 이조 안내 */
+  function transInfo(inst, saxType, concertKey) {
+    var off = writtenOffset(inst, saxType);
+    var ck = concertKey || 0;
+    var wk = off ? normFifths(ck + fifthsDelta(off)) : ck;
+    var fam = inst === 'sax' ? (SAX_TYPES[saxType || 'alto'] || SAX_TYPES.alto).family :
+      (off === 2 ? 'Bb' : off === 9 ? 'Eb' : off === 7 ? 'F' : off === 12 ? '8vb' : off === 14 ? 'Bb' : off === 21 ? 'Eb' : 'C');
+    return {
+      inst: inst, saxType: inst === 'sax' ? (saxType || 'alto') : null,
+      name: instrumentLabelOf(inst, saxType),
+      offset: off, family: fam,
+      transposing: off !== 0,
+      concertKey: ck, writtenKey: wk,
+      concertKeyName: keyLabelOf(ck), writtenKeyName: keyLabelOf(wk),
+      text: off === 0 ? 'C 실음(이조 없음)' : fam + ' 이조 · 기보 +' + off + '반음 (실음보다 ' +
+        (off >= 12 ? (Math.floor(off / 12) + '옥타브 ' + ((off % 12) ? (off % 12) + '반음 ' : '')) : off + '반음 ') + '높게 기보)'
+    };
+  }
+  function transposeChordName(name, semis) {
+    var ch = parseChord(name);
+    if (!ch) return name;
+    var root = ((ch.root + semis) % 12 + 12) % 12;
+    var useFlat = ((name + '').indexOf('b') >= 0);
+    var out = nameOf(root, ch.q, { flat: useFlat });
+    if (ch.bassPc != null) out += '/' + nameOf((ch.bassPc + semis + 24) % 12, '', { flat: useFlat });
+    return out;
+  }
+
+  /* 실음 편곡 악보 → 이조 악보(파트보) 사본.
+     mode: 'written' 이면 파트마다 기보 이조를 적용하고 part.key(기조표)를 붙입니다.
+     mode: 'concert' 이면 그대로(사본) 돌려줍니다. */
+  function transposeScore(score, mode, opts) {
+    opts = opts || {};
+    var out = JSON.parse(JSON.stringify(score));
+    out.meta = out.meta || {};
+    if (mode !== 'written') {
+      /* 이미 이조 악보로 바꾼 사본이면 기보 이조를 걷어내 실음으로 되돌립니다 */
+      if (score.meta && score.meta.viewMode === 'written') {
+        var ck = (typeof score.meta.concertKey === 'number') ? score.meta.concertKey : (score.key || 0);
+        (out.parts || []).forEach(function (p) {
+          var off = p.transpose || 0;
+          if (off) {
+            p.measures.forEach(function (m) {
+              m.beats.forEach(function (b) {
+                (b.notes || []).forEach(function (n) { if (typeof n.midi === 'number') n.midi -= off; });
+              });
+            });
+          }
+          delete p.key; delete p.transpose; delete p.concertKey;
+        });
+        if (out.meta.chordsTransposed) {
+          var s0 = out.meta.chordsTransposed;
+          out.meta.chords = (out.meta.chords || []).map(function (c) { return c ? transposeChordName(c, -s0) : c; });
+          delete out.meta.chordsTransposed;
+        }
+        out.key = ck; out.meta.concertKey = ck;
+      }
+      out.meta.viewMode = 'concert';
+      return out;
+    }
+    var concertKey = (typeof score.key === 'number' ? score.key : 0);
+    out.meta = out.meta || {};
+    out.meta.viewMode = 'written';
+    out.meta.concertKey = concertKey;
+    var firstOff = 0;
+    (out.parts || []).forEach(function (p) {
+      if (p.inst === 'drums') { p.key = 0; p.transpose = 0; return; }
+      var off = writtenOffset(p.inst, p.saxType);
+      p.transpose = off;
+      p.concertKey = concertKey;
+      p.key = off ? normFifths(concertKey + fifthsDelta(off)) : concertKey;
+      if (off) {
+        if (!firstOff) firstOff = off;
+        p.measures.forEach(function (m) {
+          m.beats.forEach(function (b) {
+            (b.notes || []).forEach(function (n) {
+              if (typeof n.midi === 'number') n.midi = n.midi + off;
+            });
+          });
+        });
+      }
+    });
+    if (out.meta && out.meta.chords && (opts.chords === 'written' || opts.transposeChords)) {
+      var semis = ((firstOff % 12) + 12) % 12;
+      if (semis) {
+        out.meta.chords = out.meta.chords.map(function (c) { return c ? transposeChordName(c, semis) : c; });
+        out.meta.chordsTransposed = semis;
+      }
+    }
+    return out;
+  }
+
+  /* ---- 파트 음표 펼치기/되묶기 (후처리 공용) ---- */
+  function flattenPart(part) {
+    var out = [], t0 = 0;
+    (part.measures || []).forEach(function (m, mi) {
+      var ts = m.ts || [4, 4], len = S.measureLen(ts), q = 0;
+      (m.beats || []).forEach(function (b) {
+        (b.notes || []).forEach(function (n) {
+          if (typeof n.midi !== 'number') return;
+          out.push({ mi: mi, start: q, dur: Math.max(0.0625, n.dur || b.d || 0.25), midi: n.midi,
+                     vel: n.vel || 84, staff: n.staff, s: n.s, f: n.f, e: n.e || '', ar: n.ar || '',
+                     voice: n.voice || null, abs: t0 + q, len: len, ts: ts });
+        });
+        q += b.d || 0;
+      });
+      t0 += len;
+    });
+    return out;
+  }
+  function rebuildPart(part, evs) {
+    (part.measures || []).forEach(function (m, mi) {
+      var ts = m.ts || [4, 4];
+      var ch = (m.beats[0] && m.beats[0].chord) || '';
+      var list = evs.filter(function (e) { return e.mi === mi; }).map(function (e) {
+        return { start: e.start, dur: e.dur, midi: e.midi, vel: e.vel, staff: e.staff,
+                 s: e.s, f: e.f, e: e.e, ar: e.ar, voice: e.voice };
+      });
+      var nm = S.makeMeasure(ts, list);
+      if (ch && nm.beats.length) nm.beats[0].chord = ch;
+      part.measures[mi] = nm;
+    });
+  }
+  /* 타브 악기는 줄·프렛으로 실제 잡히는 음역을 좁혀 계산합니다 */
+  function playableRangeOf(part, I) {
+    var r = I.range.slice();
+    if (part.strings && part.strings.length) {
+      var low = Math.min.apply(null, part.strings);
+      var high = Math.max.apply(null, part.strings) + (I.frets || 19);
+      r = [Math.max(r[0], low), Math.min(r[1], high)];
+    }
+    return r;
+  }
+
+  /* 프레이즈 단위 옥타브 보정 — 음역·스윗 스팟 밖으로 치우친 구간은
+     프레이즈 전체를 옥타브 이동해 멜로디 윤곽을 그대로 살립니다. */
+  function phraseSweetFit(part, inst, I, stats) {
+    if (inst === 'drums') return;
+    var P = proOf(inst), sweet = P.sweet || I.range;
+    var range = playableRangeOf(part, I);
+    var evs = flattenPart(part);
+    if (!evs.length) return;
+    evs.sort(function (a, b) { return a.abs - b.abs || a.midi - b.midi; });
+    var groups = [], cur = null, curEnd = -1;
+    evs.forEach(function (e) {
+      if (!cur || (e.abs - curEnd) >= 0.75) { cur = []; groups.push(cur); curEnd = e.abs + e.dur; }
+      cur.push(e);
+      curEnd = Math.max(curEnd, e.abs + e.dur);
+    });
+    var shifted = 0;
+    groups.forEach(function (g) {
+      if (!g.length) return;
+      var ms = g.map(function (e) { return e.midi; }).sort(function (a, b) { return a - b; });
+      var med = ms[Math.floor(ms.length / 2)], lo = ms[0], hi = ms[ms.length - 1];
+      var shift = 0;
+      if (med > sweet[1] + 1) shift = -12 * Math.max(1, Math.round((med - sweet[1]) / 12 + 0.25));
+      else if (med < sweet[0] - 1) shift = 12 * Math.max(1, Math.round((sweet[0] - med) / 12 + 0.25));
+      while (shift > 0 && hi + shift > range[1]) shift -= 12;
+      while (shift < 0 && lo + shift < range[0]) shift += 12;
+      if (!shift) return;
+      g.forEach(function (e) {
+        e.midi = e.midi + shift;
+        shifted++;
+      });
+    });
+    /* 혹시 남은 음역 밖 음은 옥타브 감기 */
+    evs.forEach(function (e) {
+      while (e.midi < range[0]) e.midi += 12;
+      while (e.midi > range[1]) e.midi -= 12;
+    });
+    if (shifted) {
+      rebuildPart(part, evs);
+      if (stats) stats.shifted += shifted;
+    }
+  }
+
+  /* 저음 한계(Low Interval Limit): C3(MIDI 48) 아래에서는 2도·3도 밀집을 피하고
+     근음·5도·옥타브 위주로 비웁니다. */
+  function lowDensePairs(midis) {
+    var low = midis.filter(function (m) { return m < LOW_LIMIT; }).sort(function (a, b) { return a - b; });
+    var n = 0;
+    for (var i = 1; i < low.length; i++) if (low[i] - low[i - 1] <= 4) n++;
+    return n;
+  }
+  function lowLimitEvent(notes, range) {
+    if (notes.length < 2) return notes;
+    var sorted = notes.slice().sort(function (a, b) { return a.midi - b.midi; });
+    var kept = [sorted[0]];
+    for (var i = 1; i < sorted.length; i++) {
+      var n = sorted[i], prev = kept[kept.length - 1];
+      if (prev.midi < LOW_LIMIT && (n.midi - prev.midi) <= 4) continue;   /* 저음의 2·3도 제거 */
+      kept.push(n);
+    }
+    /* 뼈대가 하나만 남았으면 5도를 더해 근음·5도로 */
+    if (kept.length === 1 && sorted.length >= 2 && kept[0].midi < LOW_LIMIT) {
+      var hi = range ? range[1] : 108;
+      if (kept[0].midi + 7 <= hi) {
+        kept.push({ mi: kept[0].mi, start: kept[0].start, dur: kept[0].dur, midi: kept[0].midi + 7,
+                    vel: Math.max(40, (kept[0].vel || 84) - 10), staff: kept[0].staff,
+                    s: null, f: null, e: '', ar: '', voice: kept[0].voice, _added: true });
+      }
+    }
+    return kept;
+  }
+  function lowLimitPart(part, inst, I, stats) {
+    if (inst === 'drums') return;
+    var evs = flattenPart(part);
+    if (!evs.length) return;
+    var groups = {}, order = [];
+    evs.forEach(function (e) {
+      var k = e.mi + ':' + Math.round(e.start * 48);
+      if (!groups[k]) { groups[k] = []; order.push(k); }
+      groups[k].push(e);
+    });
+    var out = [], fixed = 0, changed = false;
+    order.sort(function (a, b) {
+      var pa = a.split(':'), pb = b.split(':');
+      return (+pa[0]) - (+pb[0]) || (+pa[1]) - (+pb[1]);
+    });
+    order.forEach(function (k) {
+      var g = groups[k];
+      var dense = lowDensePairs(g.map(function (e) { return e.midi; }));
+      if (!dense) { out = out.concat(g); return; }
+      var kept = lowLimitEvent(g, I.range);
+      fixed += (g.length - kept.length) || 1;
+      changed = true;
+      out = out.concat(kept);
+    });
+    if (changed) {
+      rebuildPart(part, out);
+      if (stats) stats.lowFixed += fixed;
+    }
+  }
+
+  /* 1.7.6 — 여러 파트를 합쳤을 때도 C3 아래 2·3도가 겹치지 않도록
+     저음역 음을 그 마디 코드의 근음·5도(피치클래스)로 정리합니다. */
+  function snapLowToChord(score, chordNames) {
+    var nbars = 0;
+    score.parts.forEach(function (p) { nbars = Math.max(nbars, (p.measures || []).length); });
+    var touched = [];
+    for (var mi = 0; mi < nbars; mi++) {
+      var ch = parseChord(chordNames && chordNames[mi]);
+      if (!ch) continue;
+      var fifthPc = ch.pcs.length > 2 ? ch.pcs[2] : (ch.root + 7) % 12;
+      var allow = [ch.root, fifthPc];
+      score.parts.forEach(function (p) {
+        if (p.inst === 'drums') return;
+        var m = p.measures[mi]; if (!m) return;
+        var I = S.instOf(p.inst), range = I.range;
+        var changed = false;
+        (m.beats || []).forEach(function (b) {
+          (b.notes || []).forEach(function (n) {
+            if (typeof n.midi !== 'number' || n.midi >= LOW_LIMIT) return;
+            if (allow.indexOf(S.pcOf(n.midi)) >= 0) return;
+            /* 3음·7음 등은 한 옥타브 올려 C3 위로 (음역을 넘으면 그대로) */
+            if (n.midi + 12 <= range[1]) {
+              n.midi += 12; n.s = null; n.f = null; changed = true;
+            }
+          });
+        });
+        if (changed) touched.push(p);
+      });
+    }
+    touched.forEach(function (p) {
+      var I = S.instOf(p.inst);
+      if (!p.strings || !p.strings.length) return;
+      p.measures.forEach(function (m) {
+        (m.beats || []).forEach(function (b) {
+          (b.notes || []).forEach(function (n) {
+            if (n.s == null || n.f == null || p.strings[n.s] + n.f !== n.midi) { n.s = null; n.f = null; }
+          });
+          assignTab(b.notes || [], p.strings, I.frets || 19);
+        });
+      });
+    });
+  }
+
+  /* 관악기 프레이즈 호흡 — 긴 연속 구간 끝에 짧은 숨표 여백을 만듭니다 */
+  function addBreathRests(part, inst, I, stats) {
+    if (!proOf(inst).breath) return;
+    var evs = flattenPart(part);
+    if (!evs.length) return;
+    evs.sort(function (a, b) { return a.abs - b.abs || a.midi - b.midi; });
+    var onsets = [];
+    evs.forEach(function (e) {
+      var g = onsets[onsets.length - 1];
+      if (g && Math.abs(g.abs - e.abs) < 1e-6) g.notes.push(e);
+      else onsets.push({ abs: e.abs, notes: [e] });
+    });
+    var run = 0, breaths = 0, changed = false;
+    for (var i = 0; i < onsets.length; i++) {
+      var o = onsets[i];
+      var dur = Math.max.apply(null, o.notes.map(function (n) { return n.dur; }));
+      var next = onsets[i + 1];
+      var gap = next ? (next.abs - (o.abs + dur)) : 999;
+      if (gap >= 0.24) run = 0;
+      run += dur;
+      if (run >= 5.5 && dur >= 0.75 && gap < 0.24) {
+        var cut = Math.min(0.3, dur * 0.35);
+        o.notes.forEach(function (n) { n.dur = Math.max(0.25, dur - cut); });
+        run = 0; breaths++; changed = true;
+      }
+    }
+    if (changed) {
+      rebuildPart(part, evs);
+      if (stats) stats.breath += breaths;
+    }
+  }
+
+  /* 편곡 결과 진단 — 편곡 화면의 [편곡 원리 체크]와 시험이 함께 씁니다 */
+  function checkArrangement(score) {
+    var res = {
+      parts: [], transposing: [],
+      range: { total: 0, inRange: 0, sweet: 0, sweetPct: 0 },
+      lowLimit: { violations: 0 },
+      roles: {}, roleCounts: {},
+      breath: 0, clashes: 0, shifted: 0, lowFixed: 0, ok: true
+    };
+    if (!score || !score.parts) return res;
+    var diag = (score.meta && score.meta.diag) || null;
+    if (diag) { res.shifted = diag.shifted || 0; res.lowFixed = diag.lowFixed || 0; res.breath = diag.breath || 0; }
+    var nbars = 0;
+    score.parts.forEach(function (p) {
+      nbars = Math.max(nbars, (p.measures || []).length);
+      var I = S.instOf(p.inst), R = I.range, P = proOf(p.inst);
+      var total = 0, inR = 0, sw = 0;
+      flattenPart(p).forEach(function (e) {
+        if (p.inst === 'drums') return;
+        total++; res.range.total++;
+        if (e.midi >= R[0] && e.midi <= R[1]) { inR++; res.range.inRange++; }
+        if (e.midi >= P.sweet[0] && e.midi <= P.sweet[1]) { sw++; res.range.sweet++; }
+      });
+      var role = p.planRole || p.role || '';
+      res.roles[p.inst] = role;
+      res.roleCounts[role] = (res.roleCounts[role] || 0) + 1;
+      var ti = transInfo(p.inst, p.saxType, score.meta && score.meta.concertKey != null ? score.meta.concertKey : (score.key || 0));
+      if (ti.transposing) res.transposing.push(ti);
+      res.parts.push({ inst: p.inst, name: p.name, role: role, total: total, inRange: inR, sweet: sw,
+                       sweetPct: total ? Math.round(100 * sw / total) : 0, trans: ti });
+    });
+    res.range.sweetPct = res.range.total ? Math.round(100 * res.range.sweet / res.range.total) : 100;
+    /* 저음 한계 위반: 같은 시점에 울리는 C3 아래 두 음의 간격이 2도~3도(1~4반음) */
+    for (var mi = 0; mi < nbars; mi++) {
+      var evs = [];
+      score.parts.forEach(function (p) {
+        if (p.inst === 'drums') return;
+        var m = p.measures[mi]; if (!m) return;
+        var q = 0;
+        (m.beats || []).forEach(function (b) {
+          (b.notes || []).forEach(function (n) {
+            evs.push({ midi: n.midi, start: q, end: q + Math.max(0.12, Math.min(n.dur || b.d, 16)), pi: p.inst });
+          });
+          q += b.d || 0;
+        });
+      });
+      for (var i = 0; i < evs.length; i++) {
+        for (var j = i + 1; j < evs.length; j++) {
+          var a = evs[i], b2 = evs[j];
+          if (a.midi >= LOW_LIMIT || b2.midi >= LOW_LIMIT) continue;
+          if (Math.min(a.end, b2.end) - Math.max(a.start, b2.start) < 0.12) continue;
+          var d = Math.abs(a.midi - b2.midi);
+          if (d >= 1 && d <= 4) res.lowLimit.violations++;
+          if (d === 1 || d === 13) res.clashes++;
+        }
+      }
+    }
+    res.ok = res.range.inRange === res.range.total && res.lowLimit.violations === 0 && res.clashes === 0;
+    return res;
+  }
+
   /* 앙상블 역할 배분 — 주선율·화음 내성부·리듬 반주·저음·타악
      opts.lead 로 사용자가 주선율 악기를 직접 고를 수 있습니다. */
   function planEnsemble(items, opts) {
@@ -743,6 +1210,9 @@
     var lead = null, i;
     if (n === 1) lead = ids[0];
     else if (opts.lead && has(opts.lead) && opts.lead !== 'drums') lead = opts.lead;
+    else if (opts.roles && ids.filter(function (id) { return opts.roles[id] === 'lead' && id !== 'drums'; })[0]) {
+      lead = ids.filter(function (id) { return opts.roles[id] === 'lead' && id !== 'drums'; })[0];
+    }
     else for (i = 0; i < LEAD_ORDER.length; i++) if (has(LEAD_ORDER[i]) && LEAD_ORDER[i] !== 'drums') { lead = LEAD_ORDER[i]; break; }
     if (!lead) lead = ids[0];
     var bass = null;
@@ -777,6 +1247,43 @@
       }
       plans[id] = p;
     });
+    /* 1.7.6 — 사용자가 파트별 역할을 직접 고칠 수 있습니다 (opts.roles) */
+    var ovLead = null;
+    if (opts.roles) {
+      ids.forEach(function (id) {
+        var ov = opts.roles[id];
+        if (!ov || ov === 'auto') return;
+        var p = plans[id];
+        if (ov === 'lead') {
+          p.role = 'lead';
+          p.slot = SLOTS[id] ? [Math.max(SLOTS[id][0], 60), SLOTS[id][1]] : [60, 96];
+          ovLead = id;
+        } else if (ov === 'obligato') {
+          p.role = 'obligato';
+          if (!p.harmonyInterval || p.harmonyInterval === 3) p.harmonyInterval = 3;
+          if (!p.slot) p.slot = SLOTS[id] || null;
+        } else if (ov === 'harmony') {
+          p.role = 'harmony';
+        } else if (ov === 'inner') {
+          p.role = 'inner';
+          if (!p.tone) p.tone = 'third';
+        } else if (ov === 'comp') {
+          p.role = 'comp';
+        } else if (ov === 'bass') {
+          p.role = 'bass';
+        }
+      });
+    }
+    if (ovLead) {
+      plans.__lead = ovLead;
+      ids.forEach(function (id) {
+        if (id !== ovLead && plans[id].role === 'lead') {
+          plans[id].role = MELODIC.indexOf(id) >= 0 ? 'harmony' : 'inner';
+          if (plans[id].role === 'inner' && !plans[id].tone) plans[id].tone = 'fifth';
+        }
+      });
+      lead = ovLead;
+    }
     /* 리듬 반주는 서로 엇갈리게 (피아노 1·3박 / 기타 오프비트) */
     var comps = ids.filter(function (id) { return plans[id].role === 'comp'; });
     if (comps.length >= 2) {
@@ -800,6 +1307,8 @@
   function labelOf(id, plan) {
     var I = S.instOf(id);
     if (plan.role === 'lead') return I.name + ' (주선율)';
+    if (plan.role === 'obligato') return I.name + ' (대선율' +
+      (plan.harmonyInterval === 6 ? ' · 6도' : plan.harmonyInterval === 8 ? ' · 8도 아래' : ' · 3도') + ')';
     if (plan.role === 'harmony') {
       var hi = plan.harmonyInterval;
       return I.name + (hi === 8 ? ' (한 옥타브 아래)' : hi === 6 ? ' (6도 아래 화음)' :
@@ -1498,7 +2007,7 @@
     var out = [];
     var plan = ctx.plan || {};
     var st = ctx.state();
-    if (plan.role === 'harmony') return harmonyLeadBar(diff, len, step, nBeats, ch, mel, I, ctx, mi, inst);
+    if (plan.role === 'harmony' || plan.role === 'obligato') return harmonyLeadBar(diff, len, step, nBeats, ch, mel, I, ctx, mi, inst);
     if (plan.role === 'comp' && ctx.leadExists) return harmonyLeadBar(diff, len, step, nBeats, ch, mel, I, ctx, mi, inst);
     var off = inst === 'flute' ? 12 : 0;
     var slot = slotRange(I, plan);
@@ -1664,6 +2173,15 @@
       if (meas.beats.length) meas.beats[0].chord = chName;
       part.measures.push(meas);
     }
+    /* 1.7.6 전문가 후처리 — 프레이즈 옥타브 보정 · 저음 한계 · 관악기 호흡 */
+    part.proStats = { shifted: 0, lowFixed: 0, breath: 0 };
+    if (inst !== 'drums') {
+      if (!octx.noPro) {
+        phraseSweetFit(part, inst, I, part.proStats);
+        lowLimitPart(part, inst, I, part.proStats);
+        addBreathRests(part, inst, I, part.proStats);
+      }
+    }
     /* 기타·베이스는 줄·프렛이 실제로 맞는지 마지막으로 확인 */
     if (part.strings && part.strings.length) {
       var frets = I.frets || 19;
@@ -1789,27 +2307,52 @@
       var plan = plans[item.inst] || null;
       var p = build(base, item.inst, item.diff, { plan: plan, st: shared, keyInfo: base.keyInfo,
         leadExists: !!(plans.__lead && plans.__lead !== item.inst) });
-      /* 파트 역할 — 오디오 믹서가 이 이름으로 계층을 잡습니다 */
-      if (plan && plan.role === 'lead') p.role = 'melody';
-      else if (plan && (plan.role === 'harmony' || plan.role === 'inner' || plan.role === 'comp' || plan.role === 'bass')) p.role = plan.role;
-      else p.role = item.role || p.role;
+      /* 파트 역할 — 오디오 믹서가 이 이름으로 계층을 잡습니다.
+         대선율(obligato)은 오디오 계층으로는 화음(harmony)에 들어갑니다. */
+      if (plan) {
+        p.planRole = plan.role;
+        if (plan.role === 'lead') p.role = 'melody';
+        else if (plan.role === 'obligato' || plan.role === 'harmony') p.role = 'harmony';
+        else if (plan.role === 'inner' || plan.role === 'comp' || plan.role === 'bass') p.role = plan.role;
+        else p.role = item.role || p.role;
+      } else p.role = item.role || p.role;
+      if (item.inst === 'sax') p.saxType = item.saxType || opts.saxType || 'alto';
       if (plan && plan.label) p.name = plan.label;
       return p;
     });
+    var concertKey = (base.keyInfo && typeof base.keyInfo.sig === 'number') ? base.keyInfo.sig :
+      (typeof base.score.key === 'number' ? base.score.key : 0);
     var score = S.emptyScore({
       title: base.score.title, composer: base.score.composer,
-      tempo: base.score.tempo, ts: base.ts || base.score.ts, key: base.score.key,
+      tempo: base.score.tempo, ts: base.ts || base.score.ts, key: concertKey,
       source: 'arrange'
     });
     score.parts = parts;
     score.meta = {
       chords: base.chords.slice(), dropped: dropped,
       key: base.keyInfo ? base.keyInfo.name : '',
+      concertKey: concertKey,
       lead: plans.__lead || null, leadName: plans.__lead ? S.instOf(plans.__lead).name : '',
-      roles: parts.map(function (p, i) { return { inst: p.inst, role: p.role, name: p.name }; })
+      roles: parts.map(function (p, i) { return { inst: p.inst, role: p.role, planRole: p.planRole || p.role, name: p.name }; })
     };
     shapeBacking(score, plans);
     resolveClashes(score);
+    /* 충돌 정리 뒤 다시 한 번 저음 한계를 확인합니다 */
+    parts.forEach(function (p) {
+      var st = p.proStats || (p.proStats = { shifted: 0, lowFixed: 0, breath: 0 });
+      lowLimitPart(p, p.inst, S.instOf(p.inst), st);
+    });
+    snapLowToChord(score, base.chords);
+    var diag = { parts: {}, shifted: 0, lowFixed: 0, breath: 0 };
+    parts.forEach(function (p) {
+      var st = p.proStats || {};
+      diag.parts[p.inst] = { shifted: st.shifted || 0, lowFixed: st.lowFixed || 0, breath: st.breath || 0,
+                             role: p.planRole || p.role };
+      diag.shifted += st.shifted || 0; diag.lowFixed += st.lowFixed || 0; diag.breath += st.breath || 0;
+    });
+    score.meta.diag = diag;
+    score.meta.viewMode = 'concert';
+    score.meta.engine = '1.7.6-pro';
     return S.normalizeGrandStaffParts ? S.normalizeGrandStaffParts(score) : score;
   }
 
@@ -2053,7 +2596,8 @@
     var view;
     try {
       view = global.ScoreRender.draw(box, score, {
-        width: opts.width || 900, perRow: opts.perRow || 3, space: 8, showTab: !!opts.showTab
+        width: opts.width || 900, perRow: opts.perRow || 3, space: 8, showTab: !!opts.showTab,
+        showChords: opts.showChords !== false
       });
       var pageW = 1240, pageH = 1754, margin = 70;
       var scale = (pageW - margin * 2) / view.width;
@@ -2168,6 +2712,12 @@
     fromOmr: fromOmr,
     omrPages: omrPages,
     pdfBytes: pdfBytes,
-    fit: fit
+    fit: fit,
+    /* 1.7.6 전문가 편곡 API */
+    PRO: PRO, SAX_TYPES: SAX_TYPES, SAX_ORDER: SAX_ORDER, ROLE_OPTIONS: ROLE_OPTIONS, ROLE_SHORT: ROLE_SHORT,
+    LOW_LIMIT: LOW_LIMIT,
+    proOf: proOf, writtenOffset: writtenOffset, fifthsDelta: fifthsDelta, normFifths: normFifths,
+    keyLabelOf: keyLabelOf, transInfo: transInfo, transposeChordName: transposeChordName,
+    transposeScore: transposeScore, checkArrangement: checkArrangement
   };
 })(window);

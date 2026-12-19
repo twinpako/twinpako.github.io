@@ -17,6 +17,29 @@
   var DIA = S.DIA;
   var KEY_SHARPS = [3, 0, 4, 1, 5, 2, 6];
   var KEY_FLATS = [6, 2, 5, 1, 4, 0, 3];
+  /* 1.7.6 — 임시표·조표를 제대로 그리기 위한 음이름 철자(step 0=C..6=B, acc ±1) */
+  var PC_STEP_SHARP = [0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6];
+  var PC_ACC_SHARP = [0, 1, 0, 1, 0, 0, 1, 0, 1, 0, 1, 0];
+  var PC_STEP_FLAT = [0, 1, 1, 2, 2, 3, 4, 4, 5, 5, 6, 6];
+  var PC_ACC_FLAT = [0, -1, -1, 0, 0, 0, -1, -1, 0, 0, -1, 0];
+
+  function keyOfPart(view, p) {
+    return (p && typeof p.key === 'number') ? p.key : ((view.score && view.score.key) || 0);
+  }
+  function keyAlterOf(fifths) {
+    var a = [0, 0, 0, 0, 0, 0, 0];
+    var f = fifths || 0, n = Math.min(7, Math.abs(f));
+    var order = f > 0 ? KEY_SHARPS : KEY_FLATS;
+    for (var i = 0; i < n; i++) a[order[i]] = f > 0 ? 1 : -1;
+    return a;
+  }
+  function spellOf(midi, fifths) {
+    var flat = (fifths || 0) < 0;
+    var m = Math.round(midi), pc = ((m % 12) + 12) % 12, oct = Math.floor(m / 12) - 1;
+    var step = (flat ? PC_STEP_FLAT : PC_STEP_SHARP)[pc];
+    var acc = (flat ? PC_ACC_FLAT : PC_ACC_SHARP)[pc];
+    return { step: step, acc: acc, oct: oct, dia: oct * 7 + step, pc: pc };
+  }
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
@@ -124,6 +147,7 @@
 
     parts.forEach(function (p, pi) {
       var mt = metrics[pi];
+      var pkey = keyOfPart(view, p);
       var top = y;
       staffTops.push(top);
       var bottom = top + mt.staffH;
@@ -138,8 +162,8 @@
         staffLines(out, view.leftPad, view.leftPad + view.mW * count, top + 6, 5, s);
         out.push(clefSvg('treble', view.leftPad + s * 0.5, top + 3, s));
         out.push(clefSvg('bass', view.leftPad + s * 0.5, top + 6 + 1, s));
-        out.push(keySigSvg(view, top + 3, s, view.leftPad + s * 1.55));
-        out.push(keySigSvg(view, top + 6 + 3, s, view.leftPad + s * 1.55));
+        out.push(keySigSvg(view, top + 3, s, view.leftPad + s * 1.55, pkey));
+        out.push(keySigSvg(view, top + 6 + 3, s, view.leftPad + s * 1.55, pkey));
         /* 두 줄을 한 세트로 묶는 왼쪽 브레이스 */
         out.push('<path class="grand-brace" d="M' + fx(view.leftPad - s * 0.25) + ' ' + fx(top * s) +
           ' C' + fx(view.leftPad - s * 1.05) + ' ' + fx((top + 2.2) * s) + ' ' +
@@ -156,7 +180,7 @@
         staffLines(out, view.leftPad, view.leftPad + view.mW * count, top, 5, s);
         var clefY = mt.clef === 'bass' ? top + 1 : (mt.clef === 'alto' ? top + 2 : top + 3);
         out.push(clefSvg(mt.clef, view.leftPad + s * 0.5, clefY, s));
-        out.push(keySigSvg(view, clefY, s, view.leftPad + s * 1.55));
+        out.push(keySigSvg(view, clefY, s, view.leftPad + s * 1.55, pkey));
       }
 
       if (mt.hasTab) {
@@ -197,7 +221,7 @@
           }
           var prevTs = abs > 0 ? (p.measures[abs - 1] || {}).ts : null;
           if (abs === 0 || (prevTs && prevTs.join('/') !== m.ts.join('/'))) {
-            var keyN = Math.min(7, Math.abs(view.score.key || 0));
+            var keyN = Math.min(7, Math.abs(pkey || 0));
             var tsx = x0 + s * (3.15 + keyN * 0.55);
             out.push('<text class="tsig" x="' + fx(tsx) + '" y="' + fx((top + 1.7) * s) + '">' + m.ts[0] + '</text>');
             out.push('<text class="tsig" x="' + fx(tsx) + '" y="' + fx((top + 3.7) * s) + '">' + m.ts[1] + '</text>');
@@ -226,8 +250,9 @@
   }
 
   /* 첫 마디 앞머리(음자리표·조표·박자표) 폭 */
-  function headWidth(view, s) {
-    var key = Math.min(7, Math.abs(view.score.key || 0));
+  function headWidth(view, s, fifths) {
+    var kv = (typeof fifths === 'number') ? fifths : (view.score.key || 0);
+    var key = Math.min(7, Math.abs(kv));
     return s * (4.5 + key * 0.55);
   }
 
@@ -282,8 +307,8 @@
     return '<g class="clef gclef"><path d="' + d + '"/></g>';
   }
 
-  function keySigSvg(view, gline, s, x0) {
-    var fifths = view.score.key || 0;
+  function keySigSvg(view, gline, s, x0, fifthsIn) {
+    var fifths = (typeof fifthsIn === 'number') ? fifthsIn : (view.score.key || 0);
     if (!fifths) return '';
     var order = fifths > 0 ? KEY_SHARPS : KEY_FLATS;
     var n = Math.min(7, Math.abs(fifths));
@@ -522,7 +547,7 @@
 
   function collectNotes(view, part, m, x0, mt, top, tabTop, s) {
     var len = S.measureLen(m.ts || view.score.ts || [4, 4]);
-    var head = (m.__first) ? headWidth(view, s) : s * 1.1;
+    var head = (m.__first) ? headWidth(view, s, keyOfPart(view, part)) : s * 1.1;
     var inner = view.mW - head - s * 0.9;
     var items = [], acc = 0;
     (m.beats || []).forEach(function (b, bi) {
@@ -548,14 +573,16 @@
   function renderNotes(view, items, mt, top, tabTop, s, part) {
     var out = [];
     var splitted = [];
+    var pkey = keyOfPart(view, part);
     items.forEach(function (it) {
       if (it.rest) { out.push(restSvg(top, it.x, it.dur, s)); splitted.push(it); return; }
       if (mt.clef === 'perc') {
         out.push(percNote(top, it, s)); splitted.push(it); return;
       }
+      var sp = spellOf(it.midi, pkey);
       var staffs = [];
       if (mt.clef === 'grand') {
-        var useBass = it.staff === 2 || (it.staff !== 1 && S.diatonic(it.midi) < 28);
+        var useBass = it.staff === 2 || (it.staff !== 1 && sp.dia < 28);
         if (useBass) staffs.push({ top: top + 6, bottom: 18, kind: 'bass' });
         else staffs.push({ top: top, bottom: 30, kind: 'treble' });
       } else if (mt.clef === 'bass') {
@@ -566,10 +593,11 @@
         staffs.push({ top: top, bottom: 30, kind: 'treble' });
       }
       staffs.forEach(function (st) {
-        var off = S.diatonic(it.midi) - st.bottom;      // 0 = 맨 아랫줄
+        var off = sp.dia - st.bottom;      // 0 = 맨 아랫줄
         var note = {
           x: it.x, y: (st.top + 4 - off / 2) * s, dur: it.dur, off: off,
-          midi: it.midi, staffTop: st.top, beat: it.beat, q: it.q
+          midi: it.midi, staffTop: st.top, beat: it.beat, q: it.q,
+          step: sp.step, acc: sp.acc, key: pkey
         };
         splitted.push(note);
         out.push(noteHeadSvg(note, s, view));
@@ -597,10 +625,18 @@
           '" x2="' + fx(note.x + s * 0.85) + '" y2="' + fx((note.staffTop + 4 - d2 / 2) * s) + '"/>';
       }
     }
-    /* 임시표 */
-    var pc = S.pcOf(note.midi);
-    if (DIA.indexOf(pc) < 0) {
-      out += '<text class="acc" x="' + fx(note.x - s * 1.25) + '" y="' + fx(note.y + s * 0.42) + '">♯</text>';
+    /* 임시표 — 조표(키)에 맞춰 ♯·♭·♮ 를 고릅니다 */
+    if (note.step != null) {
+      var ka = (keyAlterOf(note.key || 0))[note.step] || 0;
+      var glyph = '';
+      if (note.acc !== 0 && note.acc !== ka) glyph = note.acc > 0 ? '♯' : '♭';
+      else if (note.acc === 0 && ka !== 0) glyph = '♮';
+      if (glyph) out += '<text class="acc" x="' + fx(note.x - s * 1.25) + '" y="' + fx(note.y + s * 0.42) + '">' + glyph + '</text>';
+    } else {
+      var pc = S.pcOf(note.midi);
+      if (DIA.indexOf(pc) < 0) {
+        out += '<text class="acc" x="' + fx(note.x - s * 1.25) + '" y="' + fx(note.y + s * 0.42) + '">♯</text>';
+      }
     }
     var hollow = note.dur >= 2;
     out += '<ellipse class="nh' + (hollow ? ' hollow' : '') + '" cx="' + fx(note.x) + '" cy="' + fx(note.y) +

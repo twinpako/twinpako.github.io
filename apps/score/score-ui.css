@@ -225,13 +225,15 @@
 /* ---------- 악보 화면(기호 악보) ---------- */
 #scoreView{background:var(--paper);color:var(--ink);overflow:hidden}
 .sv-head{
+  flex:0 0 auto;
   display:flex;align-items:center;gap:9px;padding:calc(10px + env(safe-area-inset-top)) 12px 6px;
   background:var(--paper);border-bottom:1px solid var(--line)
 }
 .sv-head .title{flex:1;min-width:0;text-align:center}
 .sv-head .title b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sv-head .title span{display:block;font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sv-chips{display:flex;gap:6px;overflow-x:auto;padding:7px 12px 2px;scrollbar-width:none}
+/* 1.7.6 — #sParts 가 flex column 안에서 줄어들어 칩이 잘리던 결함 수정 */
+.sv-chips{flex:0 0 auto;min-height:34px;display:flex;gap:6px;overflow-x:auto;padding:7px 12px 2px;scrollbar-width:none}
 .sv-chips::-webkit-scrollbar{display:none}
 .sv-chip{
   flex:0 0 auto;font-size:11.5px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);
@@ -374,6 +376,33 @@
 .ar-waybtn:active{filter:brightness(.96)}
 .ar-waynote{font-size:10.8px;color:var(--muted);text-align:center;line-height:1.4}
 .ar-waynote.on{color:#24549c;font-weight:700}
+
+/* 1.7.6 — 실음/이조 보기 · 편곡 원리 체크 */
+.ar-viewbar{display:flex;flex-direction:column;gap:5px;margin-bottom:9px}
+.ar-viewbar .seg{display:flex;gap:0;width:100%;max-width:340px}
+.ar-viewbar .seg button{flex:1;height:32px;font-size:12px;font-weight:800}
+.ar-viewmode-note{font-size:10.8px;color:var(--muted);line-height:1.45}
+.ar-check{margin:9px 0 2px;padding:9px 10px;border-radius:12px;background:var(--card-2);border:1px solid var(--line)}
+.ar-checkhead{display:flex;align-items:center;gap:7px;margin-bottom:6px}
+.ar-checkhead b{font-size:12.5px}
+.ar-checkstate{margin-left:auto;font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:999px;border:1px solid var(--line)}
+.ar-checkstate.ok{background:rgba(36,120,80,.12);border-color:rgba(36,120,80,.4);color:#1d6a47}
+.ar-checkstate.warn{background:rgba(180,130,30,.14);border-color:rgba(180,130,30,.42);color:#8a6410}
+.ar-checkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:5px}
+.ar-checkitem{padding:6px 8px;border-radius:9px;background:var(--card);border:1px solid var(--line);min-width:0}
+.ar-checkitem.ok{border-left:3px solid #2c8a5c}
+.ar-checkitem.warn{border-left:3px solid var(--brass)}
+.ar-checkitem b{display:block;font-size:11px;letter-spacing:-.01em}
+.ar-checkitem span{display:block;font-size:10.2px;line-height:1.4;color:var(--muted);margin-top:1px;word-break:keep-all}
+.ar-mixrow .lbl{font-size:10.5px;color:var(--muted)}
+.ar-mixrow .trinfo{font-size:10.8px;font-weight:700;color:var(--ink-2)}
+.ar-mixrow .num{font-size:10.5px;min-width:14px;text-align:center}
+.ar-mixrow select[data-act="role"]{max-width:118px}
+.ar-partchip .trmini{font-size:9.5px;font-weight:800;opacity:.8;margin-left:2px}
+@media (max-width:400px){
+  .ar-checkgrid{grid-template-columns:1fr 1fr}
+  .ar-checkitem span{font-size:9.8px}
+}
 
 /* 1.7.5 — 편곡 악보 접기/펼치기 */
 .ar-partchip.wide{width:100%;display:flex;align-items:center;justify-content:center;gap:6px;
