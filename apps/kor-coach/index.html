@@ -221,6 +221,102 @@ var PGX=(function(){
   };
 })();
 </script>
+<style id="coach-css">
+/* ===== 🗣️ 원어민 코치 대화 (coach) — 공통 스타일 ===== */
+nav.tabs button{font-size:10px;padding:8px 1px 7px;line-height:1.18;letter-spacing:-.25px}
+nav.tabs button .ic{font-size:19px;margin-bottom:1px}
+a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+#coachRoot{word-break:break-word}
+.coach-wrap{display:flex;flex-direction:column;gap:10px;min-width:0}
+.coach-hero{display:flex;gap:12px;align-items:center}
+.coach-hero-info{flex:1;min-width:0}
+.coach-hero-info h2{font-size:17px;margin:0 0 4px;line-height:1.3}
+.coach-modechips{margin:8px 0 0;gap:6px}
+.coach-modechips .chip{padding:6px 10px;font-size:12px}
+.coach-ava{width:132px;height:132px;flex:none;position:relative;line-height:0}
+.coach-ava svg{width:100%;height:100%;display:block}
+.coach-ava-hero{width:104px;height:104px}
+.coach-ava-md{width:92px;height:92px}
+.coach-ava-sm{width:56px;height:56px}
+.coach-bob{transform-origin:100px 200px;animation:coachBob 3.4s ease-in-out infinite}
+@keyframes coachBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.4px)}}
+.coach-eye{transform-box:fill-box;transform-origin:center;animation:coachBlink 4.8s infinite}
+@keyframes coachBlink{0%,93%,100%{transform:scaleY(1)}95%,97%{transform:scaleY(.12)}}
+.coach-m-open{display:none;transform-box:fill-box;transform-origin:center}
+.coach-ava.speaking .coach-m-closed{display:none}
+.coach-ava.speaking .coach-m-open{display:block;animation:coachTalk .3s ease-in-out infinite alternate}
+@keyframes coachTalk{from{transform:scaleY(.3)}to{transform:scaleY(1)}}
+.coach-waves{opacity:0;transform-box:fill-box;transform-origin:left center}
+.coach-ava.speaking .coach-waves{opacity:1;animation:coachWave 1.1s ease-in-out infinite}
+@keyframes coachWave{0%,100%{opacity:.35;transform:translateX(0)}50%{opacity:1;transform:translateX(3px)}}
+.coach-spark{opacity:0;transition:opacity .25s;transform-box:fill-box;transform-origin:center}
+.coach-ava.av-praise .coach-spark{opacity:1;animation:coachSpark 1.1s ease-in-out infinite alternate}
+@keyframes coachSpark{from{transform:scale(.86);opacity:.7}to{transform:scale(1.08);opacity:1}}
+.coach-bulb{opacity:0;transition:opacity .25s;transform-box:fill-box;transform-origin:center}
+.coach-ava.av-tip .coach-bulb{opacity:1;animation:coachBulb 1.2s ease-in-out infinite alternate}
+@keyframes coachBulb{from{transform:scale(.92)}to{transform:scale(1.08)}}
+.coach-ava.av-praise .coach-m-closed{stroke-width:4.6}
+.coach-ava.av-praise .coach-cheek{opacity:.95}
+.coach-ava.av-encourage .coach-brow{transform:rotate(0deg)}
+.coach-ava.av-tip .coach-brow:first-of-type{transform:rotate(-8deg);transform-origin:center}
+.coach-ava.av-listen{filter:drop-shadow(0 0 10px rgba(49,130,246,.55))}
+.coach-ava.av-listen .coach-waves{opacity:.9;animation:coachWave 1.3s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){
+  .coach-ava *, .coach-svg *{animation:none!important;transition:none!important}
+}
+.coach-home-row{display:flex;gap:10px;align-items:center}
+.coach-home-body{flex:1;min-width:0}
+.coach-home-msg{font-size:13.5px;font-weight:800;line-height:1.5;color:#191f28}
+.coach-scene{background:linear-gradient(135deg,#eef5ff,#f7f0ff);border-radius:16px;padding:12px;display:flex;align-items:center;justify-content:center;gap:8px;min-height:110px;position:relative;overflow:hidden}
+.coach-scene-ava{width:62px;height:62px}
+.coach-scene-big{font-size:46px;line-height:1}
+.coach-scene-bubble{background:#fff;border-radius:14px 14px 14px 4px;padding:6px 10px;font-size:18px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.coach-scene-bubble.b2{border-radius:14px 14px 4px 14px;font-size:15px}
+.coach-pick h2{font-size:17px}
+.coach-bar{justify-content:space-between;margin-bottom:8px}
+.coach-bar button{flex:none}
+.coach-bar .pgx-idx{flex:1;min-width:0}
+.coach-talk-head{display:flex;gap:10px;align-items:flex-start}
+.coach-bubble{background:#eef5ff;border-radius:16px;padding:10px 12px;flex:1;min-width:0}
+.coach-line{font-size:15.5px;font-weight:800;line-height:1.5;color:#191f28;word-break:break-word}
+.coach-reading{font-size:12px;color:#6b7684;margin-top:4px;line-height:1.45;word-break:break-word}
+.coach-tr{font-size:12.5px;color:#4e5968;margin-top:6px;line-height:1.45}
+.coach-sayrow{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.coach-sayrow .btn{padding:7px 9px;font-size:12px;min-width:0;flex:0 1 auto}
+.coach-mission{background:#fff;border:1px dashed #c9d6e8;border-radius:14px;padding:11px 12px;margin-top:10px;font-size:13.5px;line-height:1.5}
+.coach-hints{display:flex;flex-wrap:wrap;gap:6px}
+.coach-hchip{flex:0 1 auto!important;min-width:0!important;padding:7px 10px!important;font-size:12.5px!important;border:1px solid #cfe0ff!important;background:#f4f8ff!important;color:#1c64d8!important;border-radius:999px!important}
+.coach-inputbox{width:100%;min-height:44px;border:1.5px solid #d6dce4;border-radius:12px;padding:10px 12px;font-size:15px;margin-top:8px;font-family:inherit;color:#191f28;background:#fff}
+.coach-inputbox:focus{outline:2px solid #3182f6;border-color:#3182f6}
+.coach-inputbox:disabled{background:#f2f4f6;color:#8b95a1}
+.coach-fb{border-radius:14px;padding:12px;margin-top:10px;border:1px solid #e5e8eb;background:#f9fafb}
+.coach-fb.fb-good{background:#eefaf2;border-color:#b7ebc9}
+.coach-fb.fb-partial{background:#fff8e6;border-color:#ffe4a3}
+.coach-fb.fb-off{background:#f2f6ff;border-color:#cfe0ff}
+.coach-fb .fb-head{font-weight:800;font-size:14.5px;margin-bottom:5px;line-height:1.4}
+.coach-fb .fb-tip{background:#fff;border-radius:10px;padding:8px 10px;margin-top:6px;font-size:12.5px;line-height:1.5}
+.coach-fb .sayrow{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.coach-fb .sayrow .btn{padding:7px 10px;font-size:12px;flex:0 1 auto}
+.coach-notice{background:#fff3f3;border:1px solid #ffc9c9;color:#b02525;border-radius:14px;padding:11px 13px;font-size:13px;line-height:1.5;margin-bottom:10px}
+.coach-toggle{display:flex;align-items:center;gap:8px;margin:10px 0;font-size:14px;font-weight:700}
+.coach-toggle input{width:20px;height:20px}
+.coach-end .coach-tr{font-size:13px;color:#333d4b}
+.coach-gem-log{display:flex;flex-direction:column;gap:8px;max-height:320px;overflow-y:auto;margin:10px 0;padding:2px}
+.coach-gem-msg{max-width:88%;padding:9px 12px;border-radius:14px;font-size:14px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+.coach-gem-msg.me{align-self:flex-end;background:#3182f6;color:#fff;border-bottom-right-radius:4px}
+.coach-gem-msg.co{background:#eef5ff;color:#191f28;align-self:flex-start;border-bottom-left-radius:4px}
+#coachStage .card{min-width:0}
+#coachStage .btnrow .btn{min-width:0}
+@media (max-width:380px){
+  .coach-hero{gap:8px}
+  .coach-ava-hero{width:84px;height:84px}
+  .coach-ava-md{width:76px;height:76px}
+  .coach-line{font-size:14.5px}
+  .coach-bubble{padding:9px 10px}
+  nav.tabs button{font-size:9.5px}
+}
+
+</style>
 </head>
 <body>
 <header>
@@ -235,7 +331,7 @@ var PGX=(function(){
 <script>
 "use strict";
 const I18N={
-en:{title:"한글 발음 코치",sub:"Korean Pronunciation Coach",hangul:"Hangul",words:"Words",sentences:"Sentences",life:"Conversation",records:"Records",
+en:{title:"한글 발음 코치",sub:"Korean Pronunciation Coach",hangul:"Hangul",words:"Words",sentences:"Sentences",life:"Conversation",tabCoach:"Coach Talk",records:"Records",
 unofficial:"Unofficial study app. Not affiliated with TOPIK or any exam authority. Levels are a study guide only.",
 consonants:"Consonants (자음)",doubleCons:"Double consonants (쌍자음)",vowels:"Vowels (모음)",complexVowels:"Complex vowels (복합모음)",
 tapListen:"Tap a letter to hear it and repeat after it.",syllable:"How syllables are built",initial:"Initial (초성)",medial:"Medial (중성)",final:"Final (종성/받침)",
@@ -255,7 +351,7 @@ blueTarget:"Blue = target",redMine:"Red = mine (tongue dashed = estimate)",mouth
 open:"Open",width:"Width",round:"Roundness",example:"Example",meaning:"Meaning",roman:"Romanization",
 all:"All",greeting:"Greetings",shopping:"Shopping",food:"Food",travel:"Travel",daily:"Daily life",
 soundLike:"Sounds like",tip:"Tip",pronounced:"Pronounced"},
-ko:{title:"한글 발음 코치",sub:"Korean Pronunciation Coach",hangul:"한글",words:"단어장",sentences:"문장",life:"생활회화",records:"내 기록",
+ko:{title:"한글 발음 코치",sub:"Korean Pronunciation Coach",hangul:"한글",words:"단어장",sentences:"문장",life:"생활회화",tabCoach:"코치 대화",records:"내 기록",
 unofficial:"비공식 학습 앱입니다. TOPIK 등 시험 기관과 무관하며, 급수는 학습 참고용입니다.",
 consonants:"자음",doubleCons:"쌍자음",vowels:"모음",complexVowels:"복합모음",
 tapListen:"글자를 누르면 듣고 따라 말할 수 있어요.",syllable:"음절 조합 원리",initial:"초성",medial:"중성",final:"종성(받침)",
@@ -2318,7 +2414,7 @@ const view=$("#view");
 let activeFollow=null;
 function setTab(next){tab=next;stopMouth();if(activeFollow){activeFollow.stop();activeFollow=null;}render();}
 function renderTabs(){
-  const tabs=[["hangul","🔤",t("hangul")],["words","📚",t("words")],["sentences","📝",t("sentences")],["life","💬",t("life")],["records","📈",t("records")]];
+  const tabs=[["hangul","🔤",t("hangul")],["words","📚",t("words")],["sentences","📝",t("sentences")],["life","💬",t("life")],["coach","🗣️",t("tabCoach")],["records","📈",t("records")]];
   $("#tabs").innerHTML=tabs.map(x=>'<button data-tab="'+x[0]+'" class="'+(tab===x[0]?"on":"")+'"><span class="ic">'+x[1]+"</span>"+x[2]+"</button>").join("");
   document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
   $("#appTitle").textContent=t("title");$("#appSub").textContent=t("sub");
@@ -2601,6 +2697,7 @@ function render(){
   else if(tab==="words")renderWords();
   else if(tab==="sentences")renderSentences();
   else if(tab==="life")renderLife();
+  else if(tab==="coach")renderCoach();
   else renderRecords();
 }
 
@@ -2660,6 +2757,886 @@ function renderLife(){
 }
 
 render();
+</script>
+
+<script id="coach-data">window.COACH_DATA={"app": "kor", "prefix": "kpc", "firstTab": "hangul", "ttsLang": "ko-KR", "sttLang": "ko-KR", "flag": "🇰🇷", "coachName": {"ko": "민수", "en": "Minsu"}, "coachRole": {"ko": "한국인 원어민 한국어 코치", "en": "Korean native coach"}, "reaction": {"good": "잘했어요! 아주 자연스러워요!", "partial": "거의 다 왔어요! 조금만 더!", "off": "괜찮아요, 다시 한번 해 봐요!"}, "gemModel": "gemini-2.5-flash", "gemSystem": "You are 민수 (Minsu), a friendly Korean native conversation coach for a Korean learner. Topic: {topic}. Reply in simple, natural Korean (1-3 sentences) with a follow-up question. If the learner makes a mistake, add one line starting with '코치:' with the corrected Korean sentence and a short English explanation. If it was fine, add '칭찬:' with a short English praise.", "scenarios": [{"id": "cafe", "icon": "☕", "title": {"ko": "카페 주문", "en": "Ordering at a café"}, "desc": {"ko": "카페에서 음료를 주문하는 상황이에요.", "en": "Order a drink at a café."}, "start": "a1", "nodes": {"a1": {"coach": "안녕하세요! 어서 오세요. 무엇을 드릴까요?", "reading": "annyeonghaseyo! eoseo oseyo. mueoseul deurilkkayo?", "tr": {"ko": "안녕하세요! 어서 오세요. 무엇을 드릴까요?", "en": "Welcome! What can I get for you?"}, "mission": {"ko": "음료 한 잔을 주문해 보세요.", "en": "Order one drink."}, "hints": ["아메리카노", "한 잔", "주세요"], "sample": "아메리카노 한 잔 주세요.", "groups": [["아메리카노", "라테", "라떼", "커피", "차", "주스", "물", "녹차"], ["주세요", "주시겠어요", "할게요", "주실래요"]], "next": "a2"}, "a2": {"coach": "네, 드시고 가세요, 포장해 드릴까요?", "reading": "ne, deusigo gaseyo, pojanghae deurilkkayo?", "tr": {"ko": "네, 드시고 가세요, 포장해 드릴까요?", "en": "For here or to go?"}, "mission": {"ko": "매장에서 마실지 포장할지 말해 보세요.", "en": "Say whether it's for here or to go."}, "hints": ["여기서", "마실게요", "포장"], "sample": "여기서 마실게요.", "groups": [["여기서", "마실", "먹고", "포장", "가지고", "테이크아웃", "드시고"]], "next": "a3", "branches": [{"when": ["포장", "가지고", "테이크아웃"], "next": "b_togo"}]}, "b_togo": {"coach": "네, 포장해 드릴게요. 사이즈는 어떤 걸로 드릴까요?", "reading": "ne, pojanghae deurilgeyo. saijeu-neun eotteon geollo deurilkkayo?", "tr": {"ko": "네, 포장해 드릴게요. 사이즈는 어떤 걸로 드릴까요?", "en": "To go! What size?"}, "mission": {"ko": "포장이라고 말했으니 사이즈를 이어서 말해 보세요.", "en": "You chose to go — now say the size."}, "hints": ["큰 거", "중간", "작은 거"], "sample": "중간 사이즈로 주세요.", "groups": [["큰", "중간", "작은", "라지", "미디엄", "스몰", "기본"]], "next": "a4"}, "a3": {"coach": "사이즈는 어떻게 해 드릴까요?", "reading": "saijeu-neun eotteoke hae deurilkkayo?", "tr": {"ko": "사이즈는 어떻게 해 드릴까요?", "en": "What size would you like?"}, "mission": {"ko": "사이즈를 말해 보세요.", "en": "Say the size."}, "hints": ["큰 거", "중간", "작은 거"], "sample": "중간 사이즈로 주세요.", "groups": [["큰", "중간", "작은", "라지", "미디엄", "스몰", "기본"]], "next": "a4"}, "a4": {"coach": "네, 오천 원입니다. 어떻게 계산해 드릴까요?", "reading": "ne, ocheon won-imnida. eotteoke gyesanhae deurilkkayo?", "tr": {"ko": "네, 오천 원입니다. 어떻게 계산해 드릴까요?", "en": "5,000 won. How will you pay?"}, "mission": {"ko": "결제 방법을 말하고 감사 인사를 해 보세요.", "en": "Say how you'll pay and thank them."}, "hints": ["카드", "현금", "감사합니다"], "sample": "카드로 할게요. 감사합니다.", "groups": [["카드", "현금", "삼성페이", "페이"], ["감사", "고마워", "고맙"]], "next": "end"}, "end": {"coach": "감사합니다! 커피 나왔습니다. 맛있게 드세요!", "reading": "gamsahamnida! keopi nawatseumnida. masitge deuseyo!", "tr": {"ko": "감사합니다! 커피 나왔습니다. 맛있게 드세요!", "en": "Thank you! Here's your coffee. Enjoy!"}, "end": true}}}, {"id": "directions", "icon": "🗺️", "title": {"ko": "길 묻기", "en": "Asking for directions"}, "desc": {"ko": "지하철역이 어디 있는지 묻는 상황이에요.", "en": "Asking where the subway station is."}, "start": "a1", "nodes": {"a1": {"coach": "실례합니다, 길을 찾으시나요? 어디를 가시려고요?", "reading": "sillyehamnida, gireul chajeusinayo? eodireul gasiryeogoyo?", "tr": {"ko": "실례합니다, 길을 찾으시나요? 어디를 가시려고요?", "en": "Excuse me, are you looking for a place?"}, "mission": {"ko": "지하철역이 어디인지 물어보세요.", "en": "Ask where the subway station is."}, "hints": ["지하철역", "어디", "있어요"], "sample": "지하철역이 어디 있어요?", "groups": [["지하철", "역", "전철"], ["어디", "몇 번", "어느"]], "next": "a2"}, "a2": {"coach": "이 길로 쭉 가서 은행에서 왼쪽으로 꺾으세요.", "reading": "i gillo jjuk gaseo eunhaeng-eseo oenjjogeuro kkeokkeuseyo.", "tr": {"ko": "이 길로 쭉 가서 은행에서 왼쪽으로 꺾으세요.", "en": "Go straight and turn left at the bank."}, "mission": {"ko": "곧장 가서 은행에서 왼쪽으로 꺾으라고 확인해 보세요.", "en": "Repeat: straight, then left at the bank."}, "hints": ["쭉 가서", "은행", "왼쪽"], "sample": "쭉 가서 은행에서 왼쪽으로 꺾는 거죠?", "groups": [["쭉", "곧장", "직진", "계속"], ["은행", "편의점", "학교"], ["왼쪽", "왼"]], "next": "a3"}, "a3": {"coach": "네, 맞아요. 걸어서 오 분쯤 걸려요.", "reading": "ne, majayo. georeoseo o bunjjeum geollyeoyo.", "tr": {"ko": "네, 맞아요. 걸어서 오 분쯤 걸려요.", "en": "Yes! About five minutes on foot."}, "mission": {"ko": "얼마나 걸리는지 물어보세요.", "en": "Ask how long it takes."}, "hints": ["얼마나", "걸려요", "오 분"], "sample": "걸어서 얼마나 걸려요?", "groups": [["얼마나", "몇 분", "시간"], ["걸려", "걸리", "소요"]], "next": "a4"}, "a4": {"coach": "오 분이면 돼요. 바로 저기예요.", "reading": "o bun-imyeon dwaeyo. baro jeogieyo.", "tr": {"ko": "오 분이면 돼요. 바로 저기예요.", "en": "Only five minutes. It's right there."}, "mission": {"ko": "고맙다고 말해 보세요.", "en": "Thank them."}, "hints": ["감사합니다", "도와주셔서", "고마워요"], "sample": "감사합니다! 도와주셔서 고마워요.", "groups": [["감사", "고마워", "고맙"]], "next": "end"}, "end": {"coach": "천만에요. 조심히 들어가세요!", "reading": "cheonmaneyo. josimhi deureogaseyo!", "tr": {"ko": "천만에요. 조심히 들어가세요!", "en": "You're welcome. Get home safely!"}, "end": true}}}, {"id": "airport", "icon": "🛫", "title": {"ko": "공항·입국", "en": "At the airport"}, "desc": {"ko": "체크인 카운터에서 여권과 짐을 맡기는 상황이에요.", "en": "Checking in at the airport counter."}, "start": "a1", "nodes": {"a1": {"coach": "안녕하세요. 여권과 항공권 보여 주시겠어요?", "reading": "annyeonghaseyo. yeogwon-gwa hanggonggwon boyeo jusigesseoyo?", "tr": {"ko": "안녕하세요. 여권과 항공권 보여 주시겠어요?", "en": "Hello. Passport and ticket, please."}, "mission": {"ko": "여권을 드리며 인사해 보세요.", "en": "Hand over your passport."}, "hints": ["여기", "여권", "있습니다"], "sample": "여기 여권 있습니다.", "groups": [["여기", "네", "예"], ["여권"]], "next": "a2"}, "a2": {"coach": "감사합니다. 부칠 짐이 있으세요?", "reading": "gamsahamnida. buchil jimi isseuseyo?", "tr": {"ko": "감사합니다. 부칠 짐이 있으세요?", "en": "Thank you. Any bags to check?"}, "mission": {"ko": "가방 하나를 부치겠다고 말해 보세요.", "en": "Say you have one bag to check."}, "hints": ["가방", "하나", "부칠게요"], "sample": "가방 하나 부칠게요.", "groups": [["가방", "짐", "캐리어", "수하물"], ["하나", "한 개", "부치", "있어요", "있습니다"]], "next": "a3"}, "a3": {"coach": "여기 올려 주세요. 창가 자리와 통로 자리 중 어디로 드릴까요?", "reading": "yeogi ollyeo juseyo. changga jari-wa tongno jari jung eodiro deurilkkayo?", "tr": {"ko": "여기 올려 주세요. 창가 자리와 통로 자리 중 어디로 드릴까요?", "en": "On the scale, please. Window or aisle seat?"}, "mission": {"ko": "창가 자리나 통로 자리 중 원하는 것을 말해 보세요.", "en": "Choose a window or aisle seat."}, "hints": ["창가", "통로", "자리"], "sample": "창가 자리로 주세요.", "groups": [["창가", "창문", "통로", "복도"]], "next": "a4"}, "a4": {"coach": "네. 탑승구는 12번이고, 열 시 반에 탑승합니다.", "reading": "ne. tapseunggu-neun 12beon-igo, yeol si ban-e tapseunghamnida.", "tr": {"ko": "네. 탑승구는 12번이고, 열 시 반에 탑승합니다.", "en": "Gate 12, boarding at 10:30."}, "mission": {"ko": "탑승구가 몇 번인지 확인해 보세요.", "en": "Ask which gate it is."}, "hints": ["탑승구", "몇 번", "12번"], "sample": "탑승구가 몇 번이에요?", "groups": [["탑승구", "게이트"], ["몇 번", "어디", "12"]], "next": "end"}, "end": {"coach": "12번입니다. 즐거운 여행 되세요!", "reading": "12beon-imnida. jeulgeoun yeohaeng doeseyo!", "tr": {"ko": "12번입니다. 즐거운 여행 되세요!", "en": "Gate 12. Have a nice trip!"}, "end": true}}}, {"id": "restaurant", "icon": "🍽️", "title": {"ko": "식당 주문", "en": "At a restaurant"}, "desc": {"ko": "식당에서 자리를 잡고 주문하는 상황이에요.", "en": "Getting a table and ordering food."}, "start": "a1", "nodes": {"a1": {"coach": "어서 오세요! 몇 분이세요?", "reading": "eoseo oseyo! myeot bun-isiseyo?", "tr": {"ko": "어서 오세요! 몇 분이세요?", "en": "Welcome! How many people?"}, "mission": {"ko": "두 명이라고 말해 보세요.", "en": "Say there are two of you."}, "hints": ["두 명", "둘이요", "사람"], "sample": "두 명이요.", "groups": [["두", "둘", "2"], ["명", "사람", "분", "이요"]], "next": "a2"}, "a2": {"coach": "이쪽으로 앉으세요. 주문하시겠어요?", "reading": "ijjogeuro anjeuseyo. jumunhasigesseoyo?", "tr": {"ko": "이쪽으로 앉으세요. 주문하시겠어요?", "en": "Sit here. Ready to order?"}, "mission": {"ko": "음식 하나를 주문해 보세요(예: 비빔밥).", "en": "Order one dish (e.g. bibimbap)."}, "hints": ["비빔밥", "하나", "주세요"], "sample": "비빔밥 하나 주세요.", "groups": [["주세요", "할게요", "주시겠어요", "주실래요"], ["비빔밥", "불고기", "김치찌개", "라면", "밥", "국수", "찌개"]], "next": "a3"}, "a3": {"coach": "마실 것은 뭐로 드릴까요?", "reading": "masil geoseun mworo deurilkkayo?", "tr": {"ko": "마실 것은 뭐로 드릴까요?", "en": "Anything to drink?"}, "mission": {"ko": "마실 것을 부탁해 보세요(예: 물 한 잔).", "en": "Ask for something to drink."}, "hints": ["물", "한 잔", "주세요"], "sample": "물 한 잔 주세요.", "groups": [["물", "차", "주스", "콜라", "맥주", "커피", "소주"]], "next": "a4"}, "a4": {"coach": "네, 잠시만 기다려 주세요. 더 필요하신 건 없으세요?", "reading": "ne, jamsiman gidaryeo juseyo. deo piryohasin geon eopseuseyo?", "tr": {"ko": "네, 잠시만 기다려 주세요. 더 필요하신 건 없으세요?", "en": "One moment. Anything else?"}, "mission": {"ko": "더 없다고 말하고 계산을 부탁해 보세요.", "en": "Say that's all and ask for the bill."}, "hints": ["괜찮아요", "계산", "주세요"], "sample": "괜찮아요. 계산해 주세요.", "groups": [["괜찮", "없어요", "없습니다", "다 됐"], ["계산", "낼게요", "얼마"]], "next": "end"}, "end": {"coach": "네, 잠시만요. 맛있게 드세요!", "reading": "ne, jamsimanyo. masitge deuseyo!", "tr": {"ko": "네, 잠시만요. 맛있게 드세요!", "en": "Okay, one moment. Enjoy your meal!"}, "end": true}}}, {"id": "shopping", "icon": "🛍️", "title": {"ko": "쇼핑", "en": "Shopping for clothes"}, "desc": {"ko": "옷 가게에서 티셔츠를 사는 상황이에요.", "en": "Buying a T-shirt at a clothes shop."}, "start": "a1", "nodes": {"a1": {"coach": "어서 오세요! 뭘 찾으세요?", "reading": "eoseo oseyo! mwol chajeuseyo?", "tr": {"ko": "어서 오세요! 뭘 찾으세요?", "en": "Welcome! What are you looking for?"}, "mission": {"ko": "T셔츠를 찾는다고 말해 보세요.", "en": "Say you're looking for a T-shirt."}, "hints": ["티셔츠", "찾아요", "있어요"], "sample": "티셔츠 찾고 있어요.", "groups": [["찾", "보", "사", "있"], ["티셔츠", "셔츠", "옷", "바지", "신발", "모자", "가방"]], "next": "a2"}, "a2": {"coach": "티셔츠요? 사이즈는 어떻게 되세요?", "reading": "tisyeocheu-yo? saijeu-neun eotteoke doeseyo?", "tr": {"ko": "티셔츠요? 사이즈는 어떻게 되세요?", "en": "A T-shirt? What size do you wear?"}, "mission": {"ko": "사이즈를 말해 보세요.", "en": "Say your size."}, "hints": ["보통", "중간", "큰 사이즈"], "sample": "보통 사이즈요.", "groups": [["보통", "중간", "큰", "작은", "라지", "미디엄", "스몰", "사이즈"]], "next": "a3"}, "a3": {"coach": "이 파란색 어떠세요? 마음에 드세요?", "reading": "i paransaek eotteoseyo? ma-eum-e deuseyo?", "tr": {"ko": "이 파란색 어떠세요? 마음에 드세요?", "en": "How about this blue one? Do you like it?"}, "mission": {"ko": "마음에 든다고 말하고 얼마인지 물어보세요.", "en": "Say you like it and ask the price."}, "hints": ["좋아요", "얼마예요", "이거"], "sample": "좋아요. 이거 얼마예요?", "groups": [["좋아", "마음", "예뻐", "괜찮"], ["얼마", "가격", "원"]], "next": "a4"}, "a4": {"coach": "이만 원입니다. 카드로 계산하시겠어요?", "reading": "iman won-imnida. kadeuro gyesanhasigesseoyo?", "tr": {"ko": "이만 원입니다. 카드로 계산하시겠어요?", "en": "20,000 won. Will you pay by card?"}, "mission": {"ko": "카드로 계산하겠다고 말해 보세요.", "en": "Say you'll pay by card."}, "hints": ["카드", "계산", "할게요"], "sample": "카드로 할게요.", "groups": [["카드", "현금", "페이"]], "next": "end"}, "end": {"coach": "네, 감사합니다! 또 오세요.", "reading": "ne, gamsahamnida! tto oseyo.", "tr": {"ko": "네, 감사합니다! 또 오세요.", "en": "Thank you! Please come again."}, "end": true}}}, {"id": "pharmacy", "icon": "💊", "title": {"ko": "병원·약국", "en": "At the pharmacy"}, "desc": {"ko": "약국에서 두통 약을 사는 상황이에요.", "en": "Getting headache medicine at the pharmacy."}, "start": "a1", "nodes": {"a1": {"coach": "어서 오세요. 어디가 불편하세요?", "reading": "eoseo oseyo. eodiga bulbpyeonhaseyo?", "tr": {"ko": "어서 오세요. 어디가 불편하세요?", "en": "Welcome. What seems to be the problem?"}, "mission": {"ko": "머리가 아프다고 말해 보세요.", "en": "Say you have a headache."}, "hints": ["머리", "아파요", "감기"], "sample": "머리가 아파요.", "groups": [["머리", "두통"], ["아파", "아프", "불편", "열", "감기"]], "next": "a2"}, "a2": {"coach": "언제부터 그러셨어요?", "reading": "eonjebuteo geureosyeosseoyo?", "tr": {"ko": "언제부터 그러셨어요?", "en": "Since when?"}, "mission": {"ko": "이틀 전부터라고 대답해 보세요.", "en": "Say since two days ago."}, "hints": ["이틀", "전부터", "어제"], "sample": "이틀 전부터요.", "groups": [["이틀", "2일", "어제", "사흘", "일주일", "전"]], "next": "a3"}, "a3": {"coach": "약 알레르기가 있으세요?", "reading": "yak allerugi-ga isseuseyo?", "tr": {"ko": "약 알레르기가 있으세요?", "en": "Do you have any medicine allergies?"}, "mission": {"ko": "알레르기가 없다고 대답해 보세요.", "en": "Say you have no allergies."}, "hints": ["없어요", "알레르기", "괜찮아요"], "sample": "아니요, 없어요.", "groups": [["없어", "아니", "괜찮", "안"], ["알레르기"]], "next": "a4"}, "a4": {"coach": "이 약은 하루 세 번, 식후에 드세요.", "reading": "i yageun haru se beon, sikhu-e deuseyo.", "tr": {"ko": "이 약은 하루 세 번, 식후에 드세요.", "en": "Take this three times a day after meals."}, "mission": {"ko": "하루 세 번 식후에 먹는지 확인해 보세요.", "en": "Confirm: three times a day after meals."}, "hints": ["하루", "세 번", "식후"], "sample": "하루 세 번 식후에 먹는 거죠?", "groups": [["하루", "매일"], ["세 번", "3번"], ["식후", "밥"]], "next": "end"}, "end": {"coach": "네, 맞아요. 물을 많이 드시고 푹 쉬세요!", "reading": "ne, majayo. mureul mani deusigo puk swimsyeseyo!", "tr": {"ko": "네, 맞아요. 물을 많이 드시고 푹 쉬세요!", "en": "That's right. Drink plenty of water and rest."}, "end": true}}}, {"id": "hotel", "icon": "🏨", "title": {"ko": "호텔 체크인", "en": "Hotel check-in"}, "desc": {"ko": "호텔 프런트에서 체크인하는 상황이에요.", "en": "Checking in at the hotel front desk."}, "start": "a1", "nodes": {"a1": {"coach": "안녕하세요! 예약하셨나요?", "reading": "annyeonghaseyo! yeyakhasyeonnayo?", "tr": {"ko": "안녕하세요! 예약하셨나요?", "en": "Hello! Do you have a reservation?"}, "mission": {"ko": "예약했다고 말해 보세요.", "en": "Say you have a reservation."}, "hints": ["예약", "했어요", "이름"], "sample": "예약했어요. 김민수입니다.", "groups": [["예약"], ["했어", "있어", "김", "민수", "이름", "입니다"]], "next": "a2"}, "a2": {"coach": "확인했습니다. 이틀 묵으시는 거죠? 신분증 보여 주시겠어요?", "reading": "hwakinhaetseumnida. iteul mukeusineun geojyo? sinbunjeung boyeo jusigesseoyo?", "tr": {"ko": "확인했습니다. 이틀 묵으시는 거죠? 신분증 보여 주시겠어요?", "en": "Confirmed, two nights. May I see your ID?"}, "mission": {"ko": "신분증을 드리겠다고 말해 보세요.", "en": "Hand over your ID."}, "hints": ["여기", "신분증", "여권"], "sample": "여기 신분증이요.", "groups": [["여기", "네", "예"], ["신분증", "여권", "운전면허"]], "next": "a3"}, "a3": {"coach": "감사합니다. 조식은 7시부터 10시까지이고, 방은 305호입니다.", "reading": "gamsahamnida. josik-eun 7sibuteo 10sikkaji-igo, bang-eun 305ho-imnida.", "tr": {"ko": "감사합니다. 조식은 7시부터 10시까지이고, 방은 305호입니다.", "en": "Breakfast is 7 to 10, room 305."}, "mission": {"ko": "와이파이 비밀번호를 물어보세요.", "en": "Ask for the Wi-Fi password."}, "hints": ["와이파이", "비밀번호", "뭐예요"], "sample": "와이파이 비밀번호가 뭐예요?", "groups": [["와이파이", "인터넷"], ["비밀번호"], ["뭐", "어떻게", "몇"]], "next": "a4"}, "a4": {"coach": "비밀번호는 grand2026입니다. 체크아웃은 11시입니다.", "reading": "bimilbeonho-neun grand2026-imnida. chekeuaut-eun 11si-imnida.", "tr": {"ko": "비밀번호는 grand2026입니다. 체크아웃은 11시입니다.", "en": "Password is grand2026. Check-out is at 11."}, "mission": {"ko": "체크아웃 시간을 확인하고 감사 인사를 해 보세요.", "en": "Confirm check-out and thank them."}, "hints": ["11시", "체크아웃", "감사합니다"], "sample": "11시군요. 감사합니다!", "groups": [["열한", "11시", "체크아웃"], ["감사", "고맙", "고마워"]], "next": "end"}, "end": {"coach": "천만에요. 편히 쉬세요!", "reading": "cheonmaneyo. pyeonhi swimsyeseyo!", "tr": {"ko": "천만에요. 편히 쉬세요!", "en": "You're welcome. Rest comfortably!"}, "end": true}}}, {"id": "phone", "icon": "📞", "title": {"ko": "전화·약속", "en": "Making an appointment"}, "desc": {"ko": "전화로 한의원 예약을 잡는 상황이에요.", "en": "Booking a clinic appointment by phone."}, "start": "a1", "nodes": {"a1": {"coach": "여보세요, 김 선생님 한의원입니다.", "reading": "yeoboseyo, gim seonsaengnim hanuiwon-imnida.", "tr": {"ko": "여보세요, 김 선생님 한의원입니다.", "en": "Hello, this is Dr. Kim's clinic."}, "mission": {"ko": "예약하고 싶다고 말해 보세요.", "en": "Say you'd like to make an appointment."}, "hints": ["예약", "하고 싶어요", "가능해요"], "sample": "예약하고 싶어요.", "groups": [["예약"], ["하고", "원해", "싶어", "가능", "할게"]], "next": "a2"}, "a2": {"coach": "네, 금요일 오전 어떠세요?", "reading": "ne, geumyoil ojeon eotteoseyo?", "tr": {"ko": "네, 금요일 오전 어떠세요?", "en": "How about Friday morning?"}, "mission": {"ko": "금요일 오전 10시가 좋다고 말해 보세요.", "en": "Say Friday morning at ten works."}, "hints": ["금요일", "오전", "열 시"], "sample": "금요일 오전 열 시요.", "groups": [["금요일"], ["오전", "아침"], ["열", "10시", "시"]], "next": "a3"}, "a3": {"coach": "네, 성함과 전화번호를 말씀해 주세요.", "reading": "ne, seongham-gwa jeonhwabeonhoreul malsseumhae juseyo.", "tr": {"ko": "네, 성함과 전화번호를 말씀해 주세요.", "en": "Your name and phone number, please."}, "mission": {"ko": "이름과 전화번호를 말해 보세요.", "en": "Give your name and phone number."}, "hints": ["김민수", "전화번호", "010"], "sample": "김민수입니다. 전화번호는 010-1234-5678입니다.", "groups": [["김", "민수", "이름", "입니다"], ["전화", "번호", "010", "휴대폰"]], "next": "a4"}, "a4": {"coach": "네, 금요일 오전 열 시에 뵙겠습니다.", "reading": "ne, geumyoil ojeon yeol si-e boepgetseumnida.", "tr": {"ko": "네, 금요일 오전 열 시에 뵙겠습니다.", "en": "See you Friday at ten."}, "mission": {"ko": "약속을 확인하며 고맙다고 말해 보세요.", "en": "Confirm and thank them."}, "hints": ["금요일", "열 시", "감사합니다"], "sample": "금요일 열 시죠? 감사합니다.", "groups": [["금요일", "열 시", "10시"], ["감사", "고맙", "고마워", "알겠"]], "next": "end"}, "end": {"coach": "네, 감사합니다. 그때 뵙겠습니다!", "reading": "ne, gamsahamnida. geuttae boepgetseumnida!", "tr": {"ko": "네, 감사합니다. 그때 뵙겠습니다!", "en": "Thank you. See you then!"}, "end": true}}}, {"id": "transit", "icon": "🚇", "title": {"ko": "교통·표 사기", "en": "Taking the subway"}, "desc": {"ko": "지하철역에서 시청까지 가는 표를 사는 상황이에요.", "en": "Buying a ticket to City Hall at the subway station."}, "start": "a1", "nodes": {"a1": {"coach": "어디까지 가세요?", "reading": "eodikkaji gaseyo?", "tr": {"ko": "어디까지 가세요?", "en": "Where are you going?"}, "mission": {"ko": "시청에 가고 싶다고 말해 보세요.", "en": "Say you want to go to City Hall."}, "hints": ["시청", "가고 싶어요", "어떻게"], "sample": "시청에 가고 싶어요.", "groups": [["시청", "역", "공항", "터미널", "시내"], ["가", "까지", "어떻게"]], "next": "a2"}, "a2": {"coach": "시청이요? 1호선 타세요. 표부터 사세요.", "reading": "sicheong-iyo? ilhoseon taseyo. pyobuteo saseyo.", "tr": {"ko": "시청이요? 1호선 타세요. 표부터 사세요.", "en": "City Hall? Take line 1. Buy a ticket first."}, "mission": {"ko": "시청까지 표 한 장을 사겠다고 말해 보세요.", "en": "Ask for one ticket to City Hall."}, "hints": ["표", "한 장", "시청"], "sample": "시청까지 표 한 장 주세요.", "groups": [["표"], ["한 장", "하나", "시청", "까지"]], "next": "a3"}, "a3": {"coach": "천오백 원입니다. 몇 정거장인지 아세요?", "reading": "cheonobaek won-imnida. myeot jeonggeojang-inji aseyo?", "tr": {"ko": "천오백 원입니다. 몇 정거장인지 아세요?", "en": "1,500 won. How many stops is it?"}, "mission": {"ko": "몇 정거장인지 물어보세요.", "en": "Ask how many stops it is."}, "hints": ["몇 정거장", "얼마나", "걸려요"], "sample": "시청까지 몇 정거장이에요?", "groups": [["몇 정거장", "몇 개", "얼마나", "시간"], ["시청", "걸려", "걸리"]], "next": "a4"}, "a4": {"coach": "네 정거장이에요. 십 분쯤 걸려요.", "reading": "ne jeonggeojang-ieyo. sip bunjjeum geollyeoyo.", "tr": {"ko": "네 정거장이에요. 십 분쯤 걸려요.", "en": "Four stops, about ten minutes."}, "mission": {"ko": "고맙다고 말해 보세요.", "en": "Thank them."}, "hints": ["감사합니다", "도와주셔서", "고마워요"], "sample": "감사합니다!", "groups": [["감사", "고마워", "고맙"]], "next": "end"}, "end": {"coach": "천만에요. 좋은 여행 되세요!", "reading": "cheonmaneyo. joeun yeohaeng doeseyo!", "tr": {"ko": "천만에요. 좋은 여행 되세요!", "en": "You're welcome. Have a nice trip!"}, "end": true}}}, {"id": "intro", "icon": "👋", "title": {"ko": "첫 만남·자기소개", "en": "First meeting & small talk"}, "desc": {"ko": "처음 만난 민수와 자기소개를 나눠요.", "en": "Introduce yourself to your new friend Minsu."}, "start": "a1", "nodes": {"a1": {"coach": "안녕하세요! 저는 민수예요. 이름이 뭐예요?", "reading": "annyeonghaseyo! jeoneun minsu-yeyo. ireumi mwoyeyo?", "tr": {"ko": "안녕하세요! 저는 민수예요. 이름이 뭐예요?", "en": "Hello! I'm Minsu. What's your name?"}, "mission": {"ko": "이름을 말하며 반가워한다고 해 보세요.", "en": "Say your name and nice to meet you."}, "hints": ["안녕하세요", "저는", "입니다"], "sample": "안녕하세요, 저는 김민수입니다.", "groups": [["안녕", "반가"], ["저는", "제", "이름", "김", "민수", "입니다"]], "next": "a2"}, "a2": {"coach": "반가워요! 어느 나라에서 오셨어요?", "reading": "bangawoyo! eoneu nara-eseo osyeosseoyo?", "tr": {"ko": "반가워요! 어느 나라에서 오셨어요?", "en": "Nice to meet you! Where are you from?"}, "mission": {"ko": "한국에서 왔다고 말해 보세요.", "en": "Say you're from Korea."}, "hints": ["한국", "에서", "왔어요"], "sample": "한국에서 왔어요.", "groups": [["한국"], ["에서", "왔어", "왔습니다", "사는", "출신"]], "next": "a3"}, "a3": {"coach": "한국어를 참 잘하시네요! 취미가 뭐예요?", "reading": "hangugeoreul cham jalhasisineyo! chwimiga mwoyeyo?", "tr": {"ko": "한국어를 참 잘하시네요! 취미가 뭐예요?", "en": "Your Korean is great! What's your hobby?"}, "mission": {"ko": "취미 하나를 말해 보세요.", "en": "Talk about one hobby."}, "hints": ["취미", "기타", "치는 거"], "sample": "제 취미는 기타 치는 거예요.", "groups": [["취미", "좋아", "좋아해요", "해요"], ["기타", "음악", "책", "운동", "요리", "여행", "사진", "노래"]], "next": "a4"}, "a4": {"coach": "멋있어요! 기타는 얼마나 배우셨어요?", "reading": "meosisseoyo! gitaneun eolmana baeusyeosseoyo?", "tr": {"ko": "멋있어요! 기타는 얼마나 배우셨어요?", "en": "Cool! How long have you played guitar?"}, "mission": {"ko": "기타를 배운 지 얼마나 됐는지 말해 보세요.", "en": "Say how long you've played."}, "hints": ["십 년", "고등학교 때부터", "오래"], "sample": "십 년쯤 배웠어요.", "groups": [["년", "해", "고등학교", "오래", "부터", "쯤"]], "next": "end"}, "end": {"coach": "정말 대단해요! 또 이야기해요!", "reading": "jeongmal daedanhae yo! tto iyagihaeyo!", "tr": {"ko": "정말 대단해요! 또 이야기해요!", "en": "Amazing! Let's talk again!"}, "end": true}}}], "tips": {"batchim": {"label": {"ko": "받침", "en": "final consonant (받침)"}, "tip": {"ko": "받침은 소리를 잠깐 붙잡아요. '밥'을 '바'처럼 열지 말고 끝을 꼭 닫아 주세요.", "en": "Stop the sound at the final consonant — don't open 밥 into 바."}}, "yeoneum": {"label": {"ko": "연음", "en": "liaison"}, "tip": {"ko": "받침이 모음으로 이어질 때 소리가 넘어가요. 옷이→[오시], 음악→[으막].", "en": "A final consonant moves onto a following vowel: 옷이 → [오시]."}}, "tense": {"label": {"ko": "된소리", "en": "tense consonants"}, "tip": {"ko": "ㄲ·ㄸ·ㅃ·ㅆ·ㅉ는 목을 살짝 조이고 힘 있게 내요.", "en": "Tense consonants (ㄲ ㄸ ㅃ ㅆ ㅉ) are tighter and stronger."}}, "vowel": {"label": {"ko": "모음 ㅓ/ㅗ/ㅡ", "en": "vowels ㅓ/ㅗ/ㅡ"}, "tip": {"ko": "ㅓ는 입을 세로로, ㅗ는 입술을 둥글게, ㅡ는 입술을 옆으로 당겨요.", "en": "ㅓ opens vertically, ㅗ rounds the lips, ㅡ spreads them."}}}};</script>
+<script id="coach-engine">
+/* ===== 🗣️ 원어민 코치 대화 — 오프라인 스마트 분기 롤플레이 + 선택형 Gemini 자유대화 ===== */
+(function(){
+"use strict";
+var CFG = window.COACH_DATA || {};
+var APP = CFG.app || "eng";
+var PREFIX = CFG.prefix || "epc";
+var FIRST_TAB = CFG.firstTab || "symbols";
+var SC = CFG.scenarios || [];
+var TIPS = CFG.tips || {};
+
+function q(s, root){ return (root || document).querySelector(s); }
+function qa(s, root){ return Array.prototype.slice.call((root || document).querySelectorAll(s)); }
+function cesc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function getLang(){ try{ return (typeof lang !== "undefined" && lang === "en") ? "en" : "ko"; }catch(e){ return "ko"; } }
+function CL(ko, en){ return getLang() === "en" ? en : ko; }
+function T2(o){ return o ? (getLang() === "en" ? (o.en || o.ko || "") : (o.ko || o.en || "")) : ""; }
+function lsGet(k, d){ try{ var v = localStorage.getItem(k); return v == null ? d : v; }catch(e){ return d; } }
+function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
+function lsDel(k){ try{ localStorage.removeItem(k); }catch(e){} }
+
+function coachTab(){
+  try{ return (typeof currentTab !== "undefined") ? currentTab : tab; }catch(e){ return null; }
+}
+function openCoachTab(action){
+  window.__coachPending = action || null;
+  try{
+    if(APP === "kor"){
+      if(typeof setTab === "function") setTab("coach");
+      else { tab = "coach"; render(); }
+    } else {
+      currentTab = "coach"; render();
+    }
+  }catch(e){ if(window.console) console.warn("coach open:", e); }
+}
+
+/* ---------- storage: weaknesses & stats & Gemini key ---------- */
+function weakKey(){ return PREFIX + "_coach_weak"; }
+function statsKey(){ return PREFIX + "_coach_stats"; }
+function gemKeyKey(){ return PREFIX + "_gemini_key"; }
+function gemOnKey(){ return PREFIX + "_gemini_on"; }
+function loadWeak(){ try{ var w = JSON.parse(lsGet(weakKey(), "{}")); return (w && typeof w === "object") ? w : {}; }catch(e){ return {}; } }
+function saveWeak(w){ lsSet(weakKey(), JSON.stringify(w)); }
+function topWeak(){
+  var w = loadWeak(), best = null;
+  Object.keys(w).forEach(function(k){
+    var it = w[k];
+    if(!best || (it.count || 1) > (best.count || 1) || ((it.count || 1) === (best.count || 1) && (it.ts || 0) > (best.ts || 0))) best = it;
+  });
+  return best;
+}
+function recordWeak(id, label, tip, kind, sid, nid, ex){
+  try{
+    var w = loadWeak(), cur = w[id] || {id: id, count: 0};
+    cur.label = label; cur.tip = tip; cur.kind = kind || "pron";
+    cur.count = (cur.count || 0) + 1; cur.ts = Date.now();
+    cur.sid = sid || ""; cur.nid = nid || ""; if(ex) cur.ex = ex;
+    w[id] = cur;
+    var keys = Object.keys(w);
+    if(keys.length > 40){
+      keys.sort(function(a, b){ return (w[a].ts || 0) - (w[b].ts || 0); });
+      keys.slice(0, keys.length - 40).forEach(function(k){ delete w[k]; });
+    }
+    saveWeak(w);
+  }catch(e){}
+}
+function loadStats(){ try{ var s = JSON.parse(lsGet(statsKey(), "{}")); return (s && typeof s === "object") ? s : {}; }catch(e){ return {}; } }
+function bumpStats(patch){
+  try{ var s = loadStats(); Object.keys(patch || {}).forEach(function(k){ s[k] = (s[k] || 0) + patch[k]; }); s.last = Date.now(); lsSet(statsKey(), JSON.stringify(s)); }catch(e){}
+}
+
+/* ---------- avatar ---------- */
+var AVATARS = {
+  eng: {
+    name: "Emma", bg: "#e8f3ff", skin: "#ffe1c8", skinDark: "#f3c9a8", shirt: "#14a5a5", accent: "#3182f6",
+    line: "#3a2a1f", cheek: "#ffb3a0", hair: "#d9a441",
+    hairBack: '<path d="M54 92 C48 118 50 136 58 146 C64 124 62 106 66 90 Z" fill="#d9a441"/><path d="M146 92 C152 118 150 136 142 146 C136 124 138 106 134 90 Z" fill="#d9a441"/>',
+    hairFront: '<path d="M54 94 C52 56 74 36 100 36 C126 36 148 56 146 94 C136 72 122 64 100 64 C78 64 64 72 54 94 Z" fill="#d9a441"/><path d="M68 62 C78 70 92 68 100 60 C110 70 124 70 134 62" stroke="#b8842c" stroke-width="3" fill="none" stroke-linecap="round"/>',
+    accessory: '<g class="coach-pin"><rect x="126" y="138" width="26" height="16" rx="8" fill="#fff" stroke="#14a5a5" stroke-width="2"/><circle cx="139" cy="146" r="4" fill="#14a5a5"/></g>'
+  },
+  chn: {
+    name: "小林", bg: "#fff1ec", skin: "#ffe1c8", skinDark: "#f3c9a8", shirt: "#e5484d", accent: "#e5484d",
+    line: "#2a1f1f", cheek: "#ffab9c", hair: "#26262e",
+    hairBack: '<circle cx="100" cy="32" r="17" fill="#26262e"/><path d="M54 98 C50 118 54 130 60 138 C64 122 62 106 66 94 Z" fill="#26262e"/><path d="M146 98 C150 118 146 130 140 138 C136 122 138 106 134 94 Z" fill="#26262e"/>',
+    hairFront: '<path d="M52 94 C50 54 74 34 100 34 C126 34 148 54 146 94 C136 72 122 62 100 62 C80 62 64 72 52 94 Z" fill="#26262e"/><rect x="82" y="26" width="36" height="5" rx="2.5" fill="#ffd45c"/><circle cx="120" cy="28" r="4" fill="#ffd45c"/>',
+    accessory: '<g class="coach-pin"><path d="M130 148 q12 -8 22 0 v14 h-22z" fill="#fff" opacity=".85"/><text x="141" y="159" font-size="11" text-anchor="middle" fill="#e5484d" font-weight="700">中</text></g>'
+  },
+  jpn: {
+    name: "さくら", bg: "#fdeef5", skin: "#ffe3cf", skinDark: "#f3c9a8", shirt: "#f277a8", accent: "#e95f9a",
+    line: "#2f2638", cheek: "#ffb0c4", hair: "#3a2e44",
+    hairBack: '<path d="M54 88 C42 120 46 152 58 168 C66 142 62 114 68 90 Z" fill="#3a2e44"/><path d="M146 88 C158 120 154 152 142 168 C134 142 138 114 132 90 Z" fill="#3a2e44"/>',
+    hairFront: '<path d="M52 94 C50 54 74 34 100 34 C126 34 148 54 146 94 C136 72 116 62 100 66 C86 70 66 74 52 94 Z" fill="#3a2e44"/><path d="M100 36 C94 54 86 66 74 74" stroke="#2a2034" stroke-width="3" fill="none" stroke-linecap="round"/>',
+    accessory: '<g class="coach-pin"><circle cx="140" cy="52" r="5" fill="#ffb3d1"/><circle cx="147" cy="56" r="5" fill="#ffd1e3"/><circle cx="143" cy="63" r="5" fill="#ff9fc0"/><circle cx="136" cy="59" r="5" fill="#ffc4dc"/><circle cx="141" cy="57" r="3" fill="#ffe58a"/></g>'
+  },
+  kor: {
+    name: "민수", bg: "#eef4ff", skin: "#ffe1c8", skinDark: "#f3c9a8", shirt: "#3b5bdb", accent: "#3b5bdb",
+    line: "#22252d", cheek: "#ffb3a0", hair: "#23262e",
+    hairBack: '<path d="M56 96 C54 112 56 122 60 130 C64 116 62 104 66 94 Z" fill="#23262e"/><path d="M144 96 C146 112 144 122 140 130 C136 116 138 104 134 94 Z" fill="#23262e"/>',
+    hairFront: '<path d="M52 96 C52 56 74 34 100 34 C126 34 148 56 148 96 C140 74 128 64 112 64 C104 72 86 76 66 74 C60 80 56 88 52 96 Z" fill="#23262e"/>',
+    accessory: '<g class="coach-pin"><rect x="118" y="138" width="32" height="16" rx="8" fill="#fff" stroke="#3b5bdb" stroke-width="2"/><text x="134" y="150" font-size="10" text-anchor="middle" fill="#3b5bdb" font-weight="700">한</text></g>'
+  }
+};
+function avatarSVG(){
+  var A = AVATARS[APP] || AVATARS.eng;
+  return '<svg class="coach-svg" viewBox="0 0 200 200" role="img" aria-label="' + cesc(A.name) + '">'
+    + '<circle cx="100" cy="100" r="94" fill="' + A.bg + '"/>'
+    + '<g class="coach-body">'
+    + '<g class="coach-bob">'
+    + '<path d="M34 200 C34 160 62 146 100 146 C138 146 166 160 166 200 Z" fill="' + A.shirt + '"/>'
+    + '<rect x="88" y="126" width="24" height="28" rx="10" fill="' + A.skinDark + '"/>'
+    + A.hairBack
+    + '<ellipse cx="100" cy="96" rx="42" ry="46" fill="' + A.skin + '"/>'
+    + A.hairFront
+    + A.accessory
+    + '<path class="coach-brow" d="M73 79 q10 -6 20 -1" stroke="' + A.line + '" stroke-width="3.6" fill="none" stroke-linecap="round"/>'
+    + '<path class="coach-brow" d="M107 78 q10 -5 20 1" stroke="' + A.line + '" stroke-width="3.6" fill="none" stroke-linecap="round"/>'
+    + '<ellipse class="coach-eye" cx="83" cy="92" rx="5.6" ry="6.6" fill="' + A.line + '"/>'
+    + '<ellipse class="coach-eye" cx="117" cy="92" rx="5.6" ry="6.6" fill="' + A.line + '"/>'
+    + '<circle class="coach-cheek" cx="71" cy="108" r="8" fill="' + A.cheek + '" opacity=".65"/>'
+    + '<circle class="coach-cheek" cx="129" cy="108" r="8" fill="' + A.cheek + '" opacity=".65"/>'
+    + '<g class="coach-mouth">'
+    + '<path class="coach-m-closed" d="M86 112 Q100 123 114 112" stroke="' + A.line + '" stroke-width="4" fill="none" stroke-linecap="round"/>'
+    + '<g class="coach-m-open"><ellipse cx="100" cy="117" rx="10" ry="7.5" fill="#7d2b32"/><ellipse cx="100" cy="121" rx="6" ry="3.6" fill="#e97b8a"/></g>'
+    + '</g>'
+    + '<g class="coach-waves" stroke="' + A.accent + '" stroke-width="4" fill="none" stroke-linecap="round"><path d="M158 86 q9 14 0 28"/><path d="M168 78 q15 22 0 44"/></g>'
+    + '<g class="coach-spark"><path d="M44 42 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4z" fill="#f5b301"/><path d="M160 34 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z" fill="#f5b301"/></g>'
+    + '<g class="coach-bulb"><circle cx="162" cy="46" r="14" fill="#ffe58a"/><rect x="156" y="58" width="12" height="7" rx="3" fill="#9a8c5f"/><path d="M157 44 a5 5 0 1 1 10 0" stroke="#7a6a2e" stroke-width="2.5" fill="none"/></g>'
+    + '</g></g></svg>';
+}
+
+/* ---------- TTS ---------- */
+function sttLang(){ return CFG.sttLang || "en-US"; }
+function ttsLang(){ try{ if(APP === "eng" && typeof accentLang === "function") return accentLang(); }catch(e){} return CFG.ttsLang || "en-US"; }
+function setSpeaking(on){
+  var root = q("#coachRoot"); if(!root) return;
+  qa(".coach-ava", root).forEach(function(el){ el.classList.toggle("speaking", !!on); });
+}
+function coachMood(m){
+  var root = q("#coachRoot"); if(!root) return;
+  qa(".coach-ava", root).forEach(function(el){
+    el.classList.remove("av-praise", "av-encourage", "av-tip", "av-listen");
+    if(m && m !== "idle") el.classList.add("av-" + m);
+  });
+}
+function coachSay(text, rate, cb){
+  if(!text) { if(cb) cb(); return; }
+  try{ stopSpeak(); }catch(e){}
+  setSpeaking(true);
+  var done = false;
+  var finish = function(){ if(done) return; done = true; setSpeaking(false); if(cb) cb(); };
+  var unit = (APP === "eng") ? 58 : 165;
+  var ms = Math.max(1300, Math.min(12000, 800 + String(text).length * unit / (rate || 1)));
+  var timer = setTimeout(finish, ms + 900);
+  try{
+    if(APP === "eng") speak(text, rate || 0.95, ttsLang(), function(){ clearTimeout(timer); finish(); });
+    else speak(text, rate || 0.95, function(){ clearTimeout(timer); finish(); });
+  }catch(e){ clearTimeout(timer); finish(); }
+}
+
+/* ---------- text normalisation & matching ---------- */
+function coachNorm(s){
+  s = String(s == null ? "" : s).toLowerCase().replace(/[\u2019\u2018]/g, "'");
+  if(APP === "eng") s = s.replace(/[^a-z0-9' ]+/g, " ").replace(/\s+/g, " ").trim();
+  else if(APP === "chn") s = s.replace(/[\s\u3000]+/g, "");
+  else if(APP === "jpn") s = s.replace(/[\s\u3000]+/g, "");
+  else s = s.replace(/[^가-힣ㄱ-ㅎㅏ-ㅣ0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+  return s;
+}
+function coachHas(heardN, alt){
+  var a = coachNorm(alt); if(!a) return false;
+  if(APP === "eng") return (" " + heardN + " ").indexOf(" " + a + " ") >= 0;
+  return heardN.indexOf(a) >= 0;
+}
+
+/* ---------- issue detection ---------- */
+function lev(a, b){
+  a = String(a); b = String(b);
+  var m = a.length, n = b.length;
+  if(!m) return n; if(!n) return m;
+  var prev = [], cur = [], i, j;
+  for(j = 0; j <= n; j++) prev[j] = j;
+  for(i = 1; i <= m; i++){
+    cur[0] = i;
+    for(j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1));
+    prev = cur.slice();
+  }
+  return prev[n];
+}
+function engToks(s){ return String(s || "").toLowerCase().replace(/[^a-z' ]/g, " ").split(/\s+/).filter(Boolean); }
+function swapRL(w){ var o = ""; for(var i = 0; i < w.length; i++){ var c = w.charAt(i); o += (c === "r") ? "l" : (c === "l" ? "r" : c); } return o; }
+function detectEng(node, heard, score){
+  var out = [], exp = engToks(node.sample || ""), hw = engToks(heard);
+  if(!exp.length) return out;
+  function findConf(pred, conf){
+    for(var i = 0; i < exp.length; i++){
+      var w = exp[i]; if(!pred(w)) continue;
+      if(hw.indexOf(w) >= 0) continue;
+      for(var j = 0; j < hw.length; j++){ var x = hw[j]; if(x !== w && conf(w, x)) return [w, x]; }
+    }
+    return null;
+  }
+  var r;
+  r = findConf(function(w){ return /th/.test(w); }, function(w, x){ return x.indexOf("th") < 0 && Math.abs(w.length - x.length) <= 1 && lev(w, x) <= 2; });
+  if(r) out.push({id: "th", ex: r[0] + "→" + r[1]});
+  r = findConf(function(w){ return /[rl]/.test(w); }, function(w, x){ var sw = swapRL(w); return lev(sw, x) <= 1 || x === w.replace(/[rl]/g, "") || lev(w, x) <= 1; });
+  if(r) out.push({id: "rl", ex: r[0] + "→" + r[1]});
+  r = findConf(function(w){ return /f/.test(w); }, function(w, x){ var sw = w.replace(/f/g, "p"); return lev(sw, x) <= 1 || lev(w, x) <= 1; });
+  if(r) out.push({id: "fp", ex: r[0] + "→" + r[1]});
+  r = findConf(function(w){ return /v/.test(w); }, function(w, x){ var sw = w.replace(/v/g, "b"); return lev(sw, x) <= 1 || lev(w, x) <= 1; });
+  if(r) out.push({id: "vb", ex: r[0] + "→" + r[1]});
+  if(!out.length && score < 65){
+    var s = exp.join(" ");
+    if(/th/.test(s)) out.push({id: "th"}); else if(/[rl]/.test(s)) out.push({id: "rl"}); else if(/f/.test(s)) out.push({id: "fp"}); else if(/v/.test(s)) out.push({id: "vb"}); else out.push({id: "vowel"});
+  }
+  return out;
+}
+function chnPys(s){ var a = []; for(var i = 0; i < s.length; i++){ var p = (typeof CHAR_PY !== "undefined") ? CHAR_PY[s.charAt(i)] : ""; a.push(p ? String(p).split(" ")[0] : ""); } return a; }
+function detectChn(node, heard, score){
+  var out = [];
+  var exp = (typeof hanziOnly === "function") ? hanziOnly(node.sample || "") : String(node.sample || "").replace(/[^\u4e00-\u9fff]/g, "");
+  var got = (typeof normHanzi === "function") ? normHanzi(heard) : String(heard || "").replace(/[^\u4e00-\u9fff]/g, "");
+  if(!exp) return out;
+  var ep = chnPys(exp), gp = chnPys(got);
+  var toneHit = false, retroHit = false, nngHit = false, uHit = false;
+  for(var i = 0; i < exp.length; i++){
+    if(got.indexOf(exp.charAt(i)) >= 0) continue;
+    var py = ep[i]; if(!py) continue;
+    var A = (typeof pyParts === "function") ? pyParts(py) : {syl: py, tone: 5, ini: "", fin: py};
+    for(var j = 0; j < got.length; j++){
+      var gj = gp[j]; if(!gj) continue;
+      var B = (typeof pyParts === "function") ? pyParts(gj) : {syl: gj, tone: 5, ini: "", fin: gj};
+      if(B.syl === A.syl && B.tone !== A.tone) toneHit = true;
+      if((A.ini === "zh" || A.ini === "ch" || A.ini === "sh") && (B.ini === "z" || B.ini === "c" || B.ini === "s")) retroHit = true;
+      if(/n$/.test(A.fin) !== /n$/.test(B.fin) && A.syl.replace(/ng?$/, "") === B.syl.replace(/ng?$/, "")) nngHit = true;
+      if(/v|\u00fc/.test(A.syl) !== /v|\u00fc/.test(B.syl)) uHit = true;
+    }
+  }
+  if(retroHit) out.push({id: "retroflex"});
+  if(toneHit) out.push({id: "tone"});
+  if(nngHit) out.push({id: "nng"});
+  if(uHit) out.push({id: "\u00fc"});
+  if(!out.length && score < 70){
+    var hasRetro = false, hasU = false;
+    ep.forEach(function(p){ if(/^(zh|ch|sh)/.test(p)) hasRetro = true; if(/v|\u00fc/.test(p)) hasU = true; });
+    if(hasRetro) out.push({id: "retroflex"}); else if(hasU) out.push({id: "\u00fc"}); else out.push({id: "tone"});
+  }
+  return out;
+}
+function toHira(s){
+  if(typeof kataToHira === "function") return kataToHira(String(s || ""));
+  return String(s || "").replace(/[\u30a1-\u30f6]/g, function(c){ return String.fromCharCode(c.charCodeAt(0) - 0x60); });
+}
+function detectJpn(node, heard, score){
+  var out = [];
+  var kana = node.kana || ""; if(!kana) return out;
+  var h = toHira(heard);
+  if(kana.indexOf("\u3063") >= 0 && h.indexOf("\u3063") < 0) out.push({id: "sokuon"});
+  var longRe = /[\u304a\u3053\u305d\u3068\u306e\u307b\u3082\u3088\u308d\u3054\u305e\u3069\u307c\u307d]\u3046|\u304a\u304a|\u3048\u3044|\u3048\u3048|\u3046\u3046|\u3044\u3044|\u30fc/;
+  if(longRe.test(kana) && !longRe.test(h)) out.push({id: "long"});
+  var voiced = /[\u304c\u304e\u3050\u3052\u3054\u3056\u3058\u305a\u305c\u305e\u3060\u3062\u3065\u3067\u3069\u3070\u3073\u3076\u3079\u307c]/;
+  if(voiced.test(kana) && !voiced.test(h)) out.push({id: "dakuon"});
+  var handaku = /[\u3071\u3074\u3077\u307a\u307d]/;
+  if(handaku.test(kana) && !handaku.test(h)) out.push({id: "handaku"});
+  if(!out.length && score < 65){
+    if(voiced.test(kana)) out.push({id: "dakuon"});
+    else if(kana.indexOf("\u3063") >= 0) out.push({id: "sokuon"});
+    else out.push({id: "long"});
+  }
+  return out;
+}
+function detectKor(node, heard, score){
+  var out = [];
+  var exp = (typeof cleanKo === "function") ? cleanKo(node.sample || "") : String(node.sample || "").replace(/[^가-힣]/g, "");
+  var got = (typeof cleanKo === "function") ? cleanKo(heard) : String(heard || "").replace(/[^가-힣]/g, "");
+  if(!exp) return out;
+  function jstr(s){ return (typeof jamoOf === "function") ? jamoOf(s).join("") : s; }
+  function hasJong(s){
+    for(var i = 0; i < s.length; i++){ var c = s.charCodeAt(i); if(c >= 0xAC00 && c <= 0xD7A3 && ((c - 0xAC00) % 28)) return true; }
+    return false;
+  }
+  var ej = jstr(exp), gj = jstr(got);
+  if(hasJong(exp) && !hasJong(got)) out.push({id: "batchim"});
+  if(/[\u3132\u3138\u3143\u3146\u3149]/.test(ej) && !/[\u3132\u3138\u3143\u3146\u3149]/.test(gj)) out.push({id: "tense"});
+  var liai = false;
+  for(var i = 0; i < exp.length - 1; i++){
+    var c = exp.charCodeAt(i);
+    if(c >= 0xAC00 && c <= 0xD7A3 && ((c - 0xAC00) % 28)){
+      var c2 = exp.charCodeAt(i + 1);
+      if(c2 >= 0xAC00 && c2 <= 0xD7A3 && Math.floor((c2 - 0xAC00) / 588) === 11) liai = true;
+    }
+  }
+  if(liai && score < 80 && out.indexOf("yeoneum") < 0 && !out.some(function(o){ return o.id === "yeoneum"; })) out.push({id: "yeoneum"});
+  if(!out.length && score < 65) out.push({id: "vowel"});
+  return out;
+}
+function detectIssues(node, heard, score){
+  try{
+    if(APP === "eng") return detectEng(node, heard, score);
+    if(APP === "chn") return detectChn(node, heard, score);
+    if(APP === "jpn") return detectJpn(node, heard, score);
+    return detectKor(node, heard, score);
+  }catch(e){ return []; }
+}
+
+/* ---------- evaluation ---------- */
+function evalNode(node, heard){
+  var heardN = coachNorm(heard);
+  var groups = node.groups || [];
+  var hit = 0, miss = [];
+  groups.forEach(function(g){
+    var ok = false;
+    for(var i = 0; i < g.length; i++){ if(coachHas(heardN, g[i])){ ok = true; break; } }
+    if(ok) hit++; else miss.push(g[0]);
+  });
+  var ratio = groups.length ? hit / groups.length : 1;
+  var level = ratio >= 1 ? "good" : (ratio >= 0.5 ? "partial" : "off");
+  if(!heardN) level = "off";
+  var score = 0;
+  try{
+    if(APP === "jpn" && typeof scoreCandidates === "function") score = scoreCandidates([node.sample || ""], [heard]).score;
+    else if(typeof scoreText === "function") score = scoreText(node.sample || "", heard).score;
+  }catch(e){}
+  if(heardN && !score) score = Math.round(ratio * 100);
+  var issues = detectIssues(node, heard, score);
+  return {level: level, ratio: ratio, score: score, miss: miss, issues: issues, heard: heard};
+}
+
+/* ---------- state ---------- */
+var ST = null;
+function findScenario(sid){ for(var i = 0; i < SC.length; i++){ if(SC[i].id === sid) return SC[i]; } return null; }
+function scTotal(sc){
+  var memo = {};
+  function L(id){
+    if(memo[id] != null) return memo[id];
+    var nd = sc.nodes[id]; if(!nd || nd.end) return 0;
+    memo[id] = -1;
+    var best = 0, cand = [nd.next];
+    (nd.branches || []).forEach(function(b){ cand.push(b.next); });
+    cand.forEach(function(nx){ if(nx && sc.nodes[nx] && memo[nx] !== -1){ var v = L(nx); if(v > best) best = v; } });
+    memo[id] = 1 + best; return memo[id];
+  }
+  return L(sc.start);
+}
+
+function startScenario(sid, startNode, review){
+  var sc = findScenario(sid); if(!sc) return;
+  var nid = (startNode && sc.nodes[startNode]) ? startNode : sc.start;
+  ST = {view: "talk", sid: sid, nodeId: nid, path: [nid], feedback: null, nextId: null,
+        turnNo: 1, total: scTotal(sc), hintsOpen: !!review, trOpen: false, review: !!review,
+        listening: false, statusMsg: ""};
+  renderCoachStage(true);
+}
+
+/* ---------- rendering ---------- */
+function heroHTML(){
+  var nm = T2(CFG.coachName);
+  var on = lsGet(gemOnKey(), "0") === "1" && !!lsGet(gemKeyKey(), "");
+  var w = Object.keys(loadWeak()).length;
+  return '<div class="card coach-hero">'
+    + '<div class="coach-ava coach-ava-hero" id="coachAva">' + avatarSVG() + '</div>'
+    + '<div class="coach-hero-info">'
+    + '<h2>🗣️ ' + CL("원어민 코치", "Native Coach") + ' ' + cesc(nm) + '</h2>'
+    + '<div class="small">' + cesc(T2(CFG.coachRole)) + ' · ' + CL("오프라인 스마트 분기 롤플레이", "100% offline smart branching role-play") + '</div>'
+    + '<div class="chips coach-modechips">'
+    + '<button class="chip' + ((ST && ST.view !== "gemini" && ST.view !== "geminiPanel") ? " on" : "") + '" data-coach="modeOffline">📱 ' + CL("오프라인 롤플레이", "Offline role-play") + '</button>'
+    + '<button class="chip' + ((on && (ST && (ST.view === "gemini" || ST.view === "geminiPanel"))) ? " on" : "") + '" data-coach="openGemini">🔑 ' + CL("AI 자유대화", "AI free talk") + (on ? " ●" : "") + '</button>'
+    + (w ? '<button class="chip" data-coach="reviewTop">🔁 ' + CL("약점 복습", "Review weak spots") + '</button>' : '')
+    + '</div></div></div>';
+}
+function sceneSVG(sc, idx){
+  return '<div class="coach-scene" aria-hidden="true">'
+    + '<div class="coach-scene-ava coach-ava coach-ava-sm">' + avatarSVG() + '</div>'
+    + '<div class="coach-scene-big">' + cesc(sc.icon) + '</div>'
+    + '<div class="coach-scene-bubble b2">' + cesc(CFG.flag || "") + '</div>'
+    + '</div>';
+}
+function pickCardHTML(i){
+  var sc = SC[i], t = scTotal(sc);
+  return '<div class="card coach-pick" data-coach="pickCard">'
+    + sceneSVG(sc, i)
+    + '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px">'
+    + '<h2 style="margin:0;font-size:17px">' + cesc(sc.icon + " " + T2(sc.title)) + '</h2>'
+    + '<span class="badge">' + CL("시나리오 " + (i + 1) + " · 대화 " + t + "턴", "Scenario " + (i + 1) + " · " + t + " turns") + '</span></div>'
+    + '<div class="muted" style="margin-top:6px">' + cesc(T2(sc.desc)) + '</div>'
+    + '<div class="btnrow"><button class="btn primary" data-coach="startScenario" data-sid="' + cesc(sc.id) + '">▶ ' + CL("대화 시작", "Start talking") + '</button></div>'
+    + '<div class="small" style="margin-top:6px">' + CL("코치가 먼저 말을 걸어요. 미션과 키워드 힌트만 보고 직접 문장을 만들어 말해 보세요.", "Your coach speaks first. Use the mission and keyword hints to build your own sentence.") + '</div>'
+    + '</div>';
+}
+function renderPick(){
+  var st = q("#coachStage"); if(!st) return;
+  var notice = ST && ST.notice ? '<div class="coach-notice" data-coach="fallbackNotice">' + cesc(ST.notice) + '</div>' : '';
+  st.innerHTML = notice
+    + '<div class="card"><h2 style="margin:0 0 4px;font-size:16px">🗣️ ' + CL("원어민 코치 대화", "Native coach talk") + ' · ' + CL("시나리오 " + SC.length + "개", SC.length + " scenarios") + '</h2>'
+    + '<div class="muted">' + CL("상황을 하나 고르면 원어민 코치가 먼저 말을 걸어요. 통문장을 베끼지 말고, 미션과 키워드 힌트만 보고 스스로 문장을 만들어 말해 보세요(마이크 또는 칩·직접 입력).", "Pick a situation and your native coach speaks first. Don't copy a whole sentence — build your own from the mission and keyword hints (mic, chips or typing).") + '</div></div>'
+    + '<div id="pgx-coach"></div>';
+  try{
+    PGX.mount("#pgx-coach", PREFIX + "-coach", {
+      count: SC.length, unit: CL("개", ""),
+      indexTitle: CL("🗣️ 시나리오 목차", "🗣️ Scenario list"),
+      group: function(i){ return (i < 5 ? CL("☀️ 일상·초급", "☀️ Daily · beginner") : CL("✈️ 여행·응대", "✈️ Travel · service")); },
+      title: function(i){ return cesc(SC[i].icon + " " + T2(SC[i].title)); },
+      sub: function(i){ return cesc(T2(SC[i].desc)); },
+      item: function(i){ return pickCardHTML(i); }
+    });
+  }catch(e){ if(window.console) console.warn("coach pgx:", e); }
+}
+function hintsHTML(node){
+  var h = node.hints || [];
+  return h.map(function(x){ return '<button class="btn coach-hchip" data-coach="hintChip" data-text="' + cesc(x) + '">' + cesc(x) + '</button>'; }).join("");
+}
+function feedbackHTML(fb, node){
+  if(!fb) return "";
+  var head = fb.level === "good" ? CL("🎉 훌륭해요! 자연스러워요.", "🎉 Great! That sounds natural.")
+           : fb.level === "partial" ? CL("💪 거의 다 왔어요! 조금만 더.", "💪 Almost there — add the missing part.")
+           : CL("🤔 다시 한 번 해 볼까요?", "🤔 Let's try again.");
+  var out = '<div class="coach-fb fb-' + fb.level + '" data-coach="feedback" data-level="' + fb.level + '">'
+    + '<div class="fb-head">' + head + (fb.score ? ' <span class="badge">' + fb.score + CL("점", " pts") + '</span>' : '') + '</div>'
+    + '<div class="small">' + CL("들은 말", "You said") + ': <b>' + cesc(fb.heard) + '</b></div>';
+  if(fb.level === "good"){
+    out += '<div class="fb-recast" style="margin-top:6px;font-size:15px;font-weight:800">💬 ' + CL("코치의 표현", "Coach's line") + ': ' + cesc(node.sample || "") + '</div>'
+      + '<div class="sayrow"><button class="btn" data-coach="replayFb">🔊 ' + CL("코치 표현 듣기", "Hear the model") + '</button></div>';
+  } else {
+    out += '<div class="fb-recast" style="margin-top:6px;font-size:14px"><b>' + CL("이렇게 말해 보세요", "Try saying") + ':</b> ' + cesc(node.sample || "") + '</div>';
+  }
+  (fb.tips || []).forEach(function(t){
+    out += '<div class="fb-tip"><b>' + (t.kind === "pron" ? "🗣️ " : "💬 ") + cesc(T2(t.label)) + '</b> — ' + cesc(T2(t.tip)) + (t.ex ? ' <span class="small">(' + cesc(t.ex) + ')</span>' : '') + '</div>';
+  });
+  if(fb.level === "good"){
+    out += '<div class="btnrow"><button class="btn primary" data-coach="nextTurn">' + CL("다음 대화 ▶", "Next ▶") + '</button></div>';
+  } else {
+    out += '<div class="btnrow"><button class="btn" data-coach="retry">🔁 ' + CL("다시 말하기", "Try again") + '</button></div>';
+  }
+  out += '</div>';
+  return out;
+}
+function renderTalk(speakNow, statusMsg){
+  var sc = findScenario(ST.sid), node = sc && sc.nodes[ST.nodeId];
+  if(!node || node.end){ renderEnd(); return; }
+  var st = q("#coachStage"); if(!st) return;
+  var nm = T2(CFG.coachName);
+  var hintsOpen = !!ST.hintsOpen;
+  st.innerHTML =
+      '<div class="pgx-bar coach-bar">'
+    + '<button data-coach="prevTurn"' + (ST.path.length <= 1 ? " disabled" : "") + '>◀ ' + CL("이전", "Prev") + '</button>'
+    + '<button class="pgx-idx" disabled>' + CL("대화", "Turn") + ' ' + Math.min(ST.turnNo, ST.total) + ' / ' + ST.total + '</button>'
+    + '<button data-coach="nextTurnTop"' + (ST.feedback && ST.feedback.level === "good" ? "" : " disabled") + '>' + CL("다음", "Next") + ' ▶</button>'
+    + '<button class="pgx-tog" data-coach="exitScenario">📋 ' + CL("시나리오", "Scenarios") + '</button>'
+    + '</div>'
+    + '<div class="card coach-talk">'
+    + '<div class="coach-talk-head">'
+    + '<div class="coach-ava coach-ava-md" id="coachAvaTalk">' + avatarSVG() + '</div>'
+    + '<div class="coach-bubble" aria-live="polite">'
+    + '<div class="coach-line" id="coachLine">' + cesc(node.coach) + '</div>'
+    + (node.reading ? '<div class="coach-reading">' + cesc(node.reading) + '</div>' : '')
+    + '<div class="coach-sayrow"><button class="btn" data-coach="listenCoach">🔊 ' + CL("다시 듣기", "Hear it") + '</button><button class="btn" data-coach="listenSlow">🐢 ' + CL("느리게", "Slow") + '</button><button class="btn" data-coach="trToggle">' + (ST.trOpen ? "🙈 " + CL("뜻 숨기기", "Hide meaning") : "🌐 " + CL("뜻 보기", "Show meaning")) + '</button></div>'
+    + (ST.trOpen ? '<div class="coach-tr">' + cesc(T2(node.tr)) + '</div>' : '')
+    + '</div></div>'
+    + '<div class="coach-mission"><div><b>🎯 ' + CL("미션", "Mission") + '</b> · ' + cesc(T2(node.mission)) + '</div>'
+    + '<div class="btnrow" style="margin-top:8px"><button class="btn" data-coach="hintToggle">' + (hintsOpen ? "🙈 " + CL("힌트 숨기기", "Hide hints") : "💡 " + CL("힌트 보기", "Show hints")) + '</button></div>'
+    + '<div id="coachHints" class="' + (hintsOpen ? "" : "hidden") + '"><div class="coach-hints">' + hintsHTML(node) + '</div>'
+    + '<div class="small" style="margin-top:6px">' + CL("키워드를 누르면 아래 입력칸에 들어가요. 문장을 완성해서 말하거나 입력해 보세요.", "Tap a keyword to add it to the box below, then finish and say or type your sentence.") + '</div></div>'
+    + '</div>'
+    + '<div class="small" style="margin-top:8px">' + (ST.review ? "🔁 " + CL("약점 복습 중이에요. 지난번에 헷갈렸던 부분을 다시 연습해 보세요.", "Reviewing a weak spot — practise the part that tripped you up.") : "👩‍🏫 " + cesc(nm) + " " + CL("코치가 듣고 고쳐 줘요.", "is listening and will fix it.")) + '</div>'
+    + '</div>'
+    + '<div class="card coach-input">'
+    + '<div class="btnrow" style="margin-top:0"><button class="btn primary" data-coach="mic" id="coachMicBtn">🎤 ' + CL("말하기", "Speak") + '</button><button class="btn" data-coach="send" id="coachSendBtn">' + CL("전송", "Send") + '</button></div>'
+    + '<input id="coachInput" class="coach-inputbox" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' + cesc(CL("여기에 답을 써도 돼요 (또는 힌트 칩을 눌러 조합)", "Type your answer here (or tap hint chips)")) + '"' + (ST.feedback ? " disabled" : "") + '>'
+    + '<div id="coachStatus" class="muted" style="margin-top:6px">' + cesc(statusMsg || ST.statusMsg || "") + '</div>'
+    + '<div id="coachFeedback">' + feedbackHTML(ST.feedback, node) + '</div>'
+    + '</div>';
+  ST.statusMsg = "";
+  if(ST.feedback && ST.feedback.level === "good") coachMood("praise");
+  else if(ST.feedback && ST.feedback.level === "partial") coachMood("encourage");
+  else if(ST.feedback) coachMood("tip");
+  var inp = q("#coachInput");
+  if(inp && !inp.disabled) inp.addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); submitAnswer(inp.value); } });
+  if(speakNow) coachSay(node.coach);
+}
+function renderEnd(){
+  var sc = findScenario(ST.sid), node = sc && sc.nodes[ST.nodeId];
+  var st = q("#coachStage"); if(!st) return;
+  var w = topWeak();
+  st.innerHTML = '<div class="card coach-end" data-coach="endCard">'
+    + sceneSVG(sc, 0)
+    + '<h2 style="margin:10px 0 4px">🎉 ' + CL("대화 완성!", "Conversation complete!") + '</h2>'
+    + '<div class="muted">' + cesc(T2(sc.title)) + ' · ' + CL("마지막 한마디", "Last line") + '</div>'
+    + '<div class="coach-bubble" style="margin-top:8px"><div class="coach-line">' + cesc(node ? node.coach : "") + '</div>'
+    + (node && node.reading ? '<div class="coach-reading">' + cesc(node.reading) + '</div>' : '')
+    + '<div class="coach-tr">' + cesc(node ? T2(node.tr) : "") + '</div></div>'
+    + '<div class="sayrow"><button class="btn" data-coach="replayEnd">🔊 ' + CL("마지막 인사 듣기", "Hear it") + '</button></div>'
+    + (w ? '<div class="fb-tip" style="margin-top:8px">💡 ' + CL("다음에 복습할 약점", "Next weak spot to review") + ': <b>' + cesc(T2(w.label)) + '</b></div>' : '')
+    + '<div class="btnrow"><button class="btn primary" data-coach="again">🔄 ' + CL("다시 도전", "Practise again") + '</button><button class="btn" data-coach="other">📋 ' + CL("다른 시나리오", "Other scenarios") + '</button></div>'
+    + '</div>';
+  coachMood("praise");
+  bumpStats({sessions: 1, turns: ST.total || 1});
+  if(node) coachSay(node.coach);
+}
+
+function renderGeminiPanel(msg){
+  var st = q("#coachStage"); if(!st) return;
+  var key = lsGet(gemKeyKey(), "");
+  var on = lsGet(gemOnKey(), "0") === "1" && !!key;
+  st.innerHTML = '<div class="card" data-coach="geminiPanel">'
+    + '<h2 style="margin:0 0 6px;font-size:16px">🔑 ' + CL("AI 자유대화 (선택)", "AI free talk (optional)") + '</h2>'
+    + '<div class="muted">' + CL("본인의 무료 Gemini API 키를 넣으면 정해진 대본 없이 자유롭게 대화하고 자연스럽게 고쳐 줘요. 키는 이 기기(localStorage)에만 저장되고 앱 개발자에게 전송되지 않아요. 키가 없으면 100% 오프라인 스마트 코치로 동작합니다.", "Add your own free Gemini API key to talk freely without a script, with gentle recasts. The key is stored only on this device (localStorage) and is never sent to the developer. Without a key, the app runs 100% offline.") + '</div>'
+    + '<label class="small" for="coachGeminiKey" style="display:block;margin-top:10px">' + CL("Gemini API 키", "Gemini API key") + '</label>'
+    + '<input id="coachGeminiKey" class="coach-inputbox" type="password" autocomplete="off" spellcheck="false" placeholder="AIza… (' + CL("붙여넣기", "paste here") + ')">'
+    + '<div class="btnrow"><button class="btn primary" data-coach="geminiSave">' + CL("저장", "Save") + '</button><button class="btn" data-coach="geminiDelete">' + CL("삭제", "Delete") + '</button></div>'
+    + '<div id="coachGemMsg" class="small" data-coach="geminiMsg">' + (msg ? cesc(msg) : (key ? CL("✓ 키가 이 기기에 저장되어 있어요.", "✓ A key is saved on this device.") : CL("아직 저장된 키가 없어요.", "No key saved yet."))) + '</div>'
+    + '<label class="coach-toggle"><input type="checkbox" id="coachGemOn" data-coach="geminiToggle"' + (on ? " checked" : "") + (key ? "" : " disabled") + '> <span>' + CL("AI 자유대화 사용", "Use AI free talk") + '</span></label>'
+    + '<div class="small">' + CL("모델: gemini-2.5-flash · 무료 한도 안에서 사용해요. 네트워크 오류가 나면 오프라인 코치로 자동 전환해요.", "Model: gemini-2.5-flash, within the free tier. On a network error it switches back to the offline coach automatically.") + '</div>'
+    + '<div class="btnrow"><a class="btn" href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">🔗 ' + CL("무료 키 발급 (Google AI Studio)", "Get a free key (Google AI Studio)") + '</a></div>'
+    + '<div class="btnrow">'
+    + (on ? '<button class="btn primary" data-coach="geminiStart">▶ ' + CL("AI 자유대화 시작", "Start AI free talk") + '</button>' : '')
+    + '<button class="btn" data-coach="geminiClose">← ' + CL("닫기", "Close") + '</button></div>'
+    + '</div>';
+}
+function gemLogHTML(){
+  var msgs = (ST.gem && ST.gem.msgs) || [];
+  if(!msgs.length){
+    var sc = findScenario(ST.gem && ST.gem.sid);
+    var hello = sc ? sc.nodes[sc.start].coach : CL("안녕하세요! 오늘은 무엇을 이야기해 볼까요?", "Hi! What shall we talk about today?");
+    return '<div class="coach-gem-msg co">' + cesc(hello) + '</div>';
+  }
+  return msgs.map(function(m){
+    return '<div class="coach-gem-msg ' + (m.role === "user" ? "me" : "co") + '">' + cesc(m.text) + '</div>';
+  }).join("");
+}
+function renderGeminiChat(){
+  var st = q("#coachStage"); if(!st) return;
+  if(!ST.gem){ ST.gem = {msgs: [], sid: ""}; }
+  var topics = '<button class="chip' + (!ST.gem.sid ? " on" : "") + '" data-coach="gemTopic" data-sid="">' + CL("💬 자유 대화", "💬 Free talk") + '</button>'
+    + SC.map(function(sc){ return '<button class="chip' + (ST.gem.sid === sc.id ? " on" : "") + '" data-coach="gemTopic" data-sid="' + cesc(sc.id) + '">' + cesc(sc.icon + " " + T2(sc.title)) + '</button>'; }).join("");
+  st.innerHTML = '<div class="card" data-coach="geminiChat">'
+    + '<h2 style="margin:0 0 4px;font-size:16px">🔑 ' + CL("AI 자유대화", "AI free talk") + ' <span class="badge">gemini-2.5-flash</span></h2>'
+    + '<div class="small">' + CL("주제를 고르고 하고 싶은 말을 자유롭게 적어 보세요. 코치가 대답하고 자연스럽게 고쳐 줘요.", "Pick a topic and write freely. The coach answers and gently recasts your sentence.") + '</div>'
+    + '<div class="chips" style="margin-top:8px">' + topics + '</div>'
+    + '<div id="coachGemLog" class="coach-gem-log" data-coach="gemLog">' + gemLogHTML() + '</div>'
+    + '<input id="coachGemInput" class="coach-inputbox" type="text" autocomplete="off" placeholder="' + cesc(CL("하고 싶은 말을 적어 보세요", "Write what you want to say")) + '">'
+    + '<div class="btnrow"><button class="btn primary" data-coach="geminiMic">🎤 ' + CL("말하기", "Speak") + '</button><button class="btn" data-coach="geminiSend">' + CL("전송", "Send") + '</button></div>'
+    + '<div id="coachGemStatus" class="small" style="margin-top:6px"></div>'
+    + '<div class="btnrow"><button class="btn" data-coach="openGemini">🔑 ' + CL("키 설정", "Key settings") + '</button><button class="btn" data-coach="modeOffline">📱 ' + CL("오프라인 코치", "Offline coach") + '</button></div>'
+    + '</div>';
+  var inp = q("#coachGemInput");
+  if(inp) inp.addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); sendGemini(inp.value); } });
+  var log = q("#coachGemLog"); if(log) log.scrollTop = log.scrollHeight;
+}
+function gemSystemPrompt(){
+  var topic = "";
+  if(ST.gem && ST.gem.sid){ var sc = findScenario(ST.gem.sid); if(sc) topic = sc.id + " (" + T2(sc.title) + ")"; }
+  var base = CFG.gemSystem || "";
+  return base.replace("{topic}", topic || "free conversation");
+}
+function sendGemini(text){
+  text = String(text || "").trim(); if(!text) return;
+  var key = lsGet(gemKeyKey(), "");
+  if(!key){ coachGeminiFallback("nokey"); return; }
+  if(!ST.gem) ST.gem = {msgs: [], sid: ""};
+  var status = q("#coachGemStatus");
+  ST.gem.msgs.push({role: "user", text: text});
+  if(ST.gem.busy) return;
+  ST.gem.busy = true;
+  if(status) status.textContent = CL("코치가 생각 중…", "The coach is thinking…");
+  renderGeminiChatLog();
+  var contents = ST.gem.msgs.map(function(m){ return {role: m.role === "user" ? "user" : "model", parts: [{text: m.text}]}; });
+  var url = "https://generativelanguage.googleapis.com/v1beta/models/" + (CFG.gemModel || "gemini-2.5-flash") + ":generateContent?key=" + encodeURIComponent(key);
+  var body = {system_instruction: {parts: [{text: gemSystemPrompt()}]}, contents: contents, generationConfig: {temperature: 0.85, maxOutputTokens: 400}};
+  fetch(url, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)})
+    .then(function(r){ return r.json().then(function(j){ return {ok: r.ok, status: r.status, j: j}; }); })
+    .then(function(res){
+      ST.gem.busy = false;
+      if(!res.ok) throw new Error("http " + res.status);
+      var cand = (res.j.candidates || [])[0] || {};
+      var parts = ((cand.content || {}).parts) || [];
+      var out = parts.map(function(p){ return p.text || ""; }).join("").trim();
+      if(!out) throw new Error("empty");
+      ST.gem.msgs.push({role: "model", text: out});
+      renderGeminiChatLog();
+      coachSay(out.split("\n")[0].slice(0, 180));
+    })
+    .catch(function(){ ST.gem.busy = false; coachGeminiFallback("network"); });
+}
+function renderGeminiChatLog(){
+  var log = q("#coachGemLog"); if(log){ log.innerHTML = gemLogHTML(); log.scrollTop = log.scrollHeight; }
+  var inp = q("#coachGemInput"); if(inp && !ST.gem.busy) inp.value = "";
+}
+function coachGeminiFallback(reason){
+  lsSet(gemOnKey(), "0");
+  ST.view = "pick";
+  ST.notice = CL("⚠️ 네트워크 오류로 AI 자유대화에 연결하지 못해 오프라인 스마트 코치로 자동 전환했어요.", "⚠️ Couldn't reach AI free talk — switched to the offline smart coach automatically.");
+  renderCoachStage();
+}
+
+function renderCoachStage(speakNow){
+  if(!ST) ST = {view: "pick"};
+  var stage = q("#coachStage"); if(!stage) return;
+  if(ST.view === "talk"){ if(speakNow) coachMood("idle"); renderTalk(speakNow !== false); return; }
+  if(ST.view === "geminiPanel"){ renderGeminiPanel(ST.gemMsg || ""); ST.gemMsg = ""; return; }
+  if(ST.view === "gemini"){ renderGeminiChat(); return; }
+  renderPick();
+}
+
+function onCoachClick(e){
+  var el = e.target && e.target.closest ? e.target.closest("[data-coach]") : null;
+  if(!el) return;
+  var a = el.getAttribute("data-coach");
+  if(a === "pickCard") return;
+  if(a === "startScenario"){ startScenario(el.getAttribute("data-sid")); return; }
+  if(a === "modeOffline"){ ST.view = "pick"; ST.notice = ""; renderCoachStage(); return; }
+  if(a === "openGemini"){
+    var k = lsGet(gemKeyKey(), "");
+    var on = lsGet(gemOnKey(), "0") === "1" && !!k;
+    if(on){ if(!ST.gem) ST.gem = {msgs: [], sid: ""}; ST.view = "gemini"; renderCoachStage(); }
+    else { ST.view = "geminiPanel"; renderCoachStage(); }
+    return;
+  }
+  if(a === "geminiClose"){ ST.view = "pick"; renderCoachStage(); return; }
+  if(a === "geminiSave"){
+    var inp = q("#coachGeminiKey"); var v = inp ? String(inp.value || "").trim() : "";
+    if(!v){ ST.gemMsg = CL("키를 먼저 입력해 주세요.", "Enter a key first."); renderGeminiPanel(ST.gemMsg); return; }
+    lsSet(gemKeyKey(), v);
+    renderGeminiPanel(CL("✓ 키를 이 기기에 저장했어요. 이제 아래 'AI 자유대화 사용'을 켜 주세요.", "✓ Key saved on this device. Now tick 'Use AI free talk' below."));
+    return;
+  }
+  if(a === "geminiDelete"){ lsDel(gemKeyKey()); lsSet(gemOnKey(), "0"); renderGeminiPanel(CL("저장된 키를 지웠어요.", "The saved key was deleted.")); return; }
+  if(a === "geminiToggle"){
+    var has = !!lsGet(gemKeyKey(), "");
+    if(!has){ renderGeminiPanel(CL("키를 먼저 저장해 주세요.", "Save a key first.")); return; }
+    lsSet(gemOnKey(), el.checked ? "1" : "0");
+    ST.gemMsg = el.checked ? CL("AI 자유대화를 켰어요.", "AI free talk is on.") : CL("오프라인 모드로 돌아왔어요.", "Back to offline mode.");
+    renderGeminiPanel(ST.gemMsg);
+    return;
+  }
+  if(a === "geminiStart"){ if(!ST.gem) ST.gem = {msgs: [], sid: ""}; ST.view = "gemini"; renderCoachStage(); return; }
+  if(a === "gemTopic"){ if(!ST.gem) ST.gem = {msgs: [], sid: ""}; ST.gem.sid = el.getAttribute("data-sid") || ""; renderGeminiChat(); return; }
+  if(a === "geminiSend"){ var gi = q("#coachGemInput"); if(gi) sendGemini(gi.value); return; }
+  if(a === "geminiMic"){
+    var gs = q("#coachGemStatus");
+    if(gs) gs.innerHTML = '<span class="rec-dot"></span>' + CL("듣는 중… 말해 보세요", "Listening… speak now");
+    coachListen(function(ok, results){
+      if(ok && results.length){ sendGemini(results[0]); }
+      else { var gs2 = q("#coachGemStatus"); if(gs2) gs2.textContent = CL("음성인식이 안 됐어요. 아래 입력칸에 직접 써 보세요.", "Speech recognition failed — type in the box below."); }
+    });
+    return;
+  }
+  if(a === "reviewTop"){ var w = topWeak(); if(w && w.sid) startScenario(w.sid, w.nid, true); else { ST.view = "pick"; renderCoachStage(); } return; }
+  /* ----- talk view ----- */
+  if(a === "exitScenario"){ ST.view = "pick"; ST.notice = ""; try{ stopSpeak(); }catch(err){} renderCoachStage(); return; }
+  if(a === "prevTurn"){
+    if(ST.path.length > 1){ ST.path.pop(); ST.nodeId = ST.path[ST.path.length - 1]; ST.feedback = null; ST.turnNo = Math.max(1, ST.turnNo - 1); coachMood("idle"); renderTalk(true); }
+    return;
+  }
+  if(a === "nextTurn" || a === "nextTurnTop"){ advance(); return; }
+  if(a === "retry"){ ST.feedback = null; coachMood("idle"); renderTalk(false); var ci = q("#coachInput"); if(ci) ci.focus(); return; }
+  if(a === "again"){ startScenario(ST.sid); return; }
+  if(a === "other"){ ST.view = "pick"; renderCoachStage(); return; }
+  if(a === "replayEnd"){
+    var scn = findScenario(ST.sid), nd = scn && scn.nodes[ST.nodeId];
+    if(nd) coachSay(nd.coach); return;
+  }
+  if(a === "hintToggle"){ ST.hintsOpen = !ST.hintsOpen; renderTalk(false); return; }
+  if(a === "trToggle"){ ST.trOpen = !ST.trOpen; renderTalk(false); return; }
+  if(a === "hintChip"){
+    var txt = el.getAttribute("data-text") || "";
+    var box = q("#coachInput"); if(!box || box.disabled) return;
+    var cur = String(box.value || "");
+    var sep = (APP === "eng") ? " " : "";
+    if(cur && cur.charAt(cur.length - 1) === " ") sep = "";
+    box.value = cur ? (cur + sep + txt) : txt;
+    box.focus();
+    return;
+  }
+  if(a === "listenCoach"){ var sc1 = findScenario(ST.sid), n1 = sc1.nodes[ST.nodeId]; if(n1) coachSay(n1.coach); return; }
+  if(a === "listenSlow"){ var sc2 = findScenario(ST.sid), n2 = sc2.nodes[ST.nodeId]; if(n2) coachSay(n2.coach, 0.62); return; }
+  if(a === "replayFb"){ var sc3 = findScenario(ST.sid), n3 = sc3.nodes[ST.nodeId]; if(n3) coachSay(n3.sample || n3.coach); return; }
+  if(a === "mic"){ onMic(); return; }
+  if(a === "send"){ var bi = q("#coachInput"); if(bi) submitAnswer(bi.value); return; }
+}
+
+function onMic(){
+  if(ST.listening) return;
+  ST.listening = true;
+  var status = q("#coachStatus");
+  if(status) status.innerHTML = '<span class="rec-dot"></span>' + CL("듣는 중… 말해 보세요", "Listening… speak now");
+  coachMood("listen");
+  coachListen(function(ok, results, code){
+    ST.listening = false;
+    if(ok && results.length){
+      var inp = q("#coachInput"); if(inp) inp.value = results[0];
+      coachMood("idle");
+      submitAnswer(results[0]);
+    } else {
+      ST.hintsOpen = true;
+      var msg = (code === -2) ? CL("이 환경에서는 음성인식을 쓸 수 없어요. 아래 힌트 칩이나 직접 입력으로 답해 보세요.", "Speech recognition isn't available here. Use the hint chips or type your answer below.")
+                              : CL("음성인식이 안 됐어요. 아래 힌트 칩이나 직접 입력으로 답해 보세요.", "Speech recognition failed. Use the hint chips or type your answer below.");
+      coachMood("encourage");
+      renderTalk(false, msg);
+    }
+  }, function(partial){
+    var st = q("#coachStatus");
+    if(st) st.innerHTML = '<span class="rec-dot"></span>' + cesc(partial);
+  });
+}
+
+var sttBusy = false;
+function coachListen(onResult, onPartial){
+  if(sttBusy){ onResult(false, [], 8); return; }
+  sttBusy = true;
+  try{ stopSpeak(); }catch(e){}
+  var done = false;
+  function fin(ok, results, code){ if(done) return; done = true; sttBusy = false; onResult(!!ok, results || [], code); }
+  if(window.AndroidSTT && AndroidSTT.start){
+    sttHandler = function(st, payload){
+      if(st === "partial" && payload.results && payload.results.length){ if(onPartial) onPartial(payload.results[0]); }
+      else if(st === "result") fin(true, payload.results || [], null);
+      else if(st === "error") fin(false, [], payload.code != null ? payload.code : 0);
+    };
+    try{ AndroidSTT.start(sttLang(), ""); }catch(e){ fin(false, [], 0); return; }
+    setTimeout(function(){ if(!done) fin(false, [], 6); }, 12000);
+    return;
+  }
+  if(window.webkitSpeechRecognition || window.SpeechRecognition){
+    var SR = window.webkitSpeechRecognition || window.SpeechRecognition;
+    var rec = new SR();
+    rec.lang = sttLang(); rec.interimResults = true; rec.maxAlternatives = 5;
+    var finalCands = [];
+    rec.onresult = function(e){
+      for(var i = e.resultIndex; i < e.results.length; i++){
+        if(e.results[i].isFinal){ finalCands = []; for(var j = 0; j < e.results[i].length; j++) finalCands.push(e.results[i][j].transcript); }
+        else if(e.results[i][0] && onPartial) onPartial(e.results[i][0].transcript);
+      }
+    };
+    rec.onerror = function(e){ fin(false, [], (e.error === "not-allowed" || e.error === "service-not-allowed") ? -1 : 7); };
+    rec.onend = function(){ if(!done) fin(finalCands.length > 0, finalCands, finalCands.length ? null : 7); };
+    try{ rec.start(); }catch(e){ fin(false, [], 7); return; }
+    setTimeout(function(){ if(!done){ try{ rec.stop(); }catch(e2){} } }, 12000);
+    return;
+  }
+  fin(false, [], -2);
+}
+
+function submitAnswer(text){
+  text = String(text || "").trim();
+  if(!text || !ST || ST.view !== "talk" || ST.feedback) return;
+  var sc = findScenario(ST.sid), node = sc && sc.nodes[ST.nodeId];
+  if(!node || node.end) return;
+  var res = evalNode(node, text);
+  var fb = {level: res.level, score: res.score, heard: text, issues: res.issues, tips: []};
+  res.issues.forEach(function(it){
+    var t = TIPS[it.id] || {label: {ko: it.id, en: it.id}, tip: {ko: "", en: ""}};
+    fb.tips.push({kind: "pron", id: it.id, label: t.label, tip: t.tip, ex: it.ex});
+    recordWeak("p_" + it.id, t.label, t.tip, "pron", ST.sid, ST.nodeId, it.ex || "");
+  });
+  if(res.level !== "good"){
+    var missTxt = (node.hints && node.hints.length ? node.hints[0] : (node.sample || ""));
+    var tipObj = {ko: (res.level === "partial" ? "빠진 표현을 더해 문장을 완성해 보세요: " : "힌트를 보고 문장을 다시 만들어 보세요: ") + (node.sample || ""),
+                  en: (res.level === "partial" ? "Add the missing part: " : "Use the hints and try again: ") + (node.sample || "")};
+    fb.tips.push({kind: "expr", id: "e_" + ST.sid + "_" + ST.nodeId, label: {ko: missTxt, en: missTxt}, tip: tipObj});
+    recordWeak("e_" + ST.sid + "_" + ST.nodeId, {ko: missTxt, en: missTxt}, tipObj, "expr", ST.sid, ST.nodeId, "");
+  }
+  var nextId = null;
+  if(res.level === "good"){
+    nextId = node.next;
+    if(node.branches && node.branches.length){
+      var hn = coachNorm(text);
+      for(var i = 0; i < node.branches.length; i++){
+        var b = node.branches[i], matched = false;
+        for(var j = 0; j < b.when.length; j++){ if(coachHas(hn, b.when[j])){ matched = true; break; } }
+        if(matched){ nextId = b.next; break; }
+      }
+    }
+  }
+  fb.nextId = nextId;
+  ST.feedback = fb;
+  ST.statusMsg = "";
+  coachMood(res.level === "good" ? "praise" : (res.level === "partial" ? "encourage" : "tip"));
+  renderTalk(false);
+  var reaction = res.level === "good" ? CFG.reaction.good : (res.level === "partial" ? CFG.reaction.partial : CFG.reaction.off);
+  coachSay(reaction, 0.95);
+}
+function advance(){
+  if(!ST || !ST.feedback || ST.feedback.level !== "good" || !ST.feedback.nextId) return;
+  var sc = findScenario(ST.sid); if(!sc) return;
+  var next = sc.nodes[ST.feedback.nextId];
+  ST.nodeId = ST.feedback.nextId; ST.path.push(ST.nodeId);
+  ST.feedback = null; ST.hintsOpen = false; ST.trOpen = false; ST.turnNo++;
+  coachMood("idle");
+  if(!next || next.end){ renderEnd(); return; }
+  renderTalk(true);
+}
+
+function renderCoach(){
+  try{ if(typeof stopActiveFollow === "function") stopActiveFollow(); }catch(e){}
+  try{ if(typeof stopMouth === "function") stopMouth(); }catch(e){}
+  try{ stopSpeak(); }catch(e){}
+  var view = q("#view"); if(!view) return;
+  view.innerHTML = '<div id="coachRoot" class="coach-wrap">' + heroHTML() + '<div id="coachStage"></div></div>';
+  var root = q("#coachRoot");
+  root.addEventListener("click", onCoachClick);
+  var pending = window.__coachPending; window.__coachPending = null;
+  if(pending && pending.review && pending.sid){
+    startScenario(pending.sid, pending.nid, true);
+  } else if(pending && pending.sid){
+    startScenario(pending.sid, pending.nid, false);
+  } else if(!ST || ST.view === "pick"){
+    ST = ST || {view: "pick"};
+    renderCoachStage();
+  } else {
+    renderCoachStage(ST.view === "talk");
+  }
+}
+
+/* ---------- home banner ---------- */
+function coachHomeBanner(){
+  if(coachTab() !== FIRST_TAB) return;
+  var view = q("#view"); if(!view) return;
+  var old = q("#coachHomeBanner"); if(old && old.parentNode) old.parentNode.removeChild(old);
+  var best = topWeak();
+  var msg, btn, attrs;
+  if(best){
+    var label = T2(best.label);
+    var noun = best.kind === "pron" ? CL("발음", "sound") : CL("표현", "phrase");
+    var hasKind = /(발음|성조|권설음|받침|촉음|장음|탁음|반탁음|연음|된소리|모음|sound|tone|retroflex|vowel|sokuon|voiced|liaison|consonant)/i.test(label);
+    msg = CL("지난번 헷갈렸던 '" + label + "'" + (hasKind ? "" : " " + noun) + ", 오늘 3분만 복습할까요?",
+             "Last time '" + label + "' was tricky — shall we review it for 3 minutes today?");
+    btn = CL("▶ 3분 복습 시작", "▶ 3-minute review");
+    attrs = ' data-coach="homeReview" data-sid="' + cesc(best.sid || "") + '" data-nid="' + cesc(best.nid || "") + '"';
+  } else {
+    msg = CL("안녕하세요, " + T2(CFG.coachName) + " 원어민 코치예요. 오늘 3분만 대화해 볼까요?",
+             "Hi, I'm " + T2(CFG.coachName) + ", your native coach. Shall we talk for 3 minutes today?");
+    btn = CL("▶ 오늘의 대화 시작", "▶ Start today's talk");
+    attrs = ' data-coach="homeOpen"';
+  }
+  var el = document.createElement("div");
+  el.className = "card coach-home"; el.id = "coachHomeBanner"; el.setAttribute("data-coach", "homeBanner");
+  el.innerHTML = '<div class="coach-home-row"><div class="coach-ava coach-ava-sm" aria-hidden="true">' + avatarSVG() + '</div>'
+    + '<div class="coach-home-body"><div class="coach-home-msg">' + cesc(msg) + '</div>'
+    + '<div class="btnrow"><button class="btn primary"' + attrs + '>' + cesc(btn) + '</button></div></div></div>';
+  view.insertBefore(el, view.firstChild);
+  el.addEventListener("click", function(e){
+    var b = e.target && e.target.closest ? e.target.closest("[data-coach]") : null; if(!b) return;
+    var a = b.getAttribute("data-coach");
+    if(a === "homeOpen") openCoachTab(null);
+    else if(a === "homeReview") openCoachTab({sid: b.getAttribute("data-sid"), nid: b.getAttribute("data-nid"), review: true});
+  });
+}
+function coachAfterRender(){
+  try{
+    if(coachTab() === FIRST_TAB) coachHomeBanner();
+    else { var b = q("#coachHomeBanner"); if(b && b.parentNode) b.parentNode.removeChild(b); }
+  }catch(e){ if(window.console) console.warn("coach banner:", e); }
+}
+function coachStop(){
+  try{ stopSpeak(); }catch(e){}
+  sttBusy = false;
+}
+
+window.renderCoach = renderCoach;
+window.coachAfterRender = coachAfterRender;
+window.coachHomeBanner = coachHomeBanner;
+window.__coach = {state: function(){ return ST; }, start: startScenario, open: openCoachTab, weak: loadWeak};
+
+(function(){
+  try{
+    var prev = render;
+    render = function(){
+      if(coachTab() !== "coach"){ try{ coachStop(); }catch(e){} }
+      var r = prev.apply(this, arguments);
+      try{ coachAfterRender(); }catch(e){}
+      return r;
+    };
+    coachAfterRender();
+  }catch(e){ if(window.console) console.warn("coach wrap:", e); }
+})();
+
+})();
+
 </script>
 </body>
 </html>
