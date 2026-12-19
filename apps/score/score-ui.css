@@ -78,6 +78,18 @@
 #sheetSettings .sheet-row{border-radius:12px}
 
 /* 악기 고르기 */
+/* 1.7.7 — 36악기 악기군 필터 칩 (전체·건반·기타·현악·목관·금관·리드·타악) */
+.ar-groups{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:2px 1px 9px;scrollbar-width:none}
+.ar-groups::-webkit-scrollbar{display:none}
+.ar-group{
+  flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;
+  font-size:11.5px;font-weight:700;padding:6px 11px;border-radius:999px;
+  border:1px solid var(--line);background:var(--card-2);color:var(--ink)
+}
+.ar-group span{font-size:9.5px;font-weight:700;color:var(--muted)}
+.ar-group.on{background:var(--deep);border-color:var(--deep);color:#f6f1e6}
+.ar-group.on span{color:rgba(246,241,230,.78)}
+.ar-instrument .nm .trmini{font-style:normal;font-size:9.5px;font-weight:800;color:var(--deep);margin-left:2px}
 .ar-inst{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px}
 .ar-instrument{
   display:flex;align-items:center;gap:9px;padding:10px 11px;border-radius:13px;

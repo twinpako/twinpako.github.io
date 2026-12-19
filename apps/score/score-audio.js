@@ -285,8 +285,10 @@
   var SM = global.SCORE_SAMPLES || null;
   var SM_SR = SM ? (SM.sr || 24000) : 44100;
   var SM_SEEN = {}, SM_MADE = 0;
-
-  function smHas(inst) { return !!(SM && SM.inst && SM.inst[inst]); }
+  /* 1.7.7 — 새 악기 중 내장 VSCO 녹음이 같은 계열인 것은 빌려 씁니다(음정은 playbackRate 로 맞춤) */
+  var SM_ALIAS = { contrabass: 'bass', piccolo: 'flute', ehorn: 'oboe', bclarinet: 'clarinet', euphonium: 'trombone', tuba: 'trombone' };
+  function smKey(inst) { return (SM && SM.inst && SM.inst[inst]) ? inst : (SM_ALIAS[inst] || inst); }
+  function smHas(inst) { return !!(SM && SM.inst && SM.inst[smKey(inst)]); }
 
   function b64ToBytes(b64) {
     var bin;
@@ -318,7 +320,7 @@
 
   /* 악기 안에서 음높이·세기에 가장 가까운 샘플을 고릅니다 */
   function smPick(inst, midi, vel) {
-    var entry = SM.inst[inst];
+    var entry = SM.inst[smKey(inst)];
     if (!entry) return null;
     var best = null, bs = 1e9, bl = null;
     for (var i = 0; i < entry.L.length; i++) {
@@ -346,7 +348,7 @@
     src.buffer = buf;
     var rate = hz(midi) / (pick.hz || hz(pick.m));
     src.playbackRate.value = clamp(rate, 0.42, 2.6);
-    var kind = SM.inst[inst].k;
+    var kind = SM.inst[smKey(inst)].k;
     var total = buf.duration;
     var g = c.createGain();
     var tail = dest;
@@ -431,12 +433,15 @@
   var SF_BASE = 'https://gleitz.github.io/midi-js-soundfonts/FluidR3_GM/';
   var SF_MAP = {
     piano: 'acoustic_grand_piano', ep: 'electric_piano_1', organ: 'church_organ',
-    harpsi: 'harpsichord', guitar: 'acoustic_guitar_steel',
-    eguitar: 'electric_guitar_clean', harp: 'orchestral_harp',
-    violin: 'violin', viola: 'viola', cello: 'cello', bass: 'acoustic_bass',
-    pad: 'string_ensemble_1', flute: 'flute', oboe: 'oboe', clarinet: 'clarinet',
-    trumpet: 'trumpet', horn: 'french_horn', trombone: 'trombone',
-    marimba: 'marimba', timpani: 'timpani'
+    harpsi: 'harpsichord', cguitar: 'acoustic_guitar_nylon', guitar: 'acoustic_guitar_steel',
+    eguitar: 'electric_guitar_clean', bass: 'electric_bass_finger', ukulele: 'acoustic_guitar_nylon',
+    harp: 'orchestral_harp',
+    violin: 'violin', viola: 'viola', cello: 'cello', contrabass: 'contrabass',
+    pad: 'string_ensemble_1', piccolo: 'piccolo', flute: 'flute', oboe: 'oboe', ehorn: 'english_horn',
+    clarinet: 'clarinet', bclarinet: 'clarinet', bassoon: 'bassoon',
+    ssax: 'soprano_sax', asax: 'alto_sax', tsax: 'tenor_sax', bsax: 'baritone_sax',
+    trumpet: 'trumpet', horn: 'french_horn', trombone: 'trombone', euphonium: 'trombone', tuba: 'tuba',
+    accordion: 'accordion', harmonica: 'harmonica', marimba: 'marimba', timpani: 'timpani'
   };
   var SF = {};                 /* soundfont name -> entry */
   var SF_STATE = { saxType: 'alto', categoryInst: null, writtenTranspose: 0 };
@@ -657,21 +662,35 @@
     ep:       { hp: 60, pres: [3400, 1.4], air: 1.0 },
     organ:    { hp: 40, pres: [2600, 0.8], air: 0.4 },
     harpsi:   { hp: 70, pres: [4200, 1.2], air: 1.4 },
+    cguitar:  { hp: 70, body: [200, 2.0], pres: [3200, 3.0], air: 1.0 },
     guitar:   { hp: 65, body: [180, 2.2], pres: [3400, 3.4], air: 1.2 },
     eguitar:  { hp: 75, pres: [3600, 2.0], air: 0.8 },
+    bass:     { hp: 34, body: [110, 2.2], pres: [2400, 1.4], air: 0.3 },
+    ukulele:  { hp: 110, body: [260, 1.8], pres: [3600, 2.8], air: 1.4 },
     harp:     { hp: 55, pres: [3800, 1.6], air: 1.6 },
     violin:   { hp: 120, pres: [3800, 2.2], air: 1.4 },
     viola:    { hp: 100, pres: [3200, 1.8], air: 1.0 },
     cello:    { hp: 55, body: [160, 1.8], pres: [2800, 1.6], air: 0.8 },
-    bass:     { hp: 32, body: [110, 2.4], pres: [2400, 1.2], air: 0.2 },
+    contrabass: { hp: 30, body: [95, 2.4], pres: [2000, 1.2], air: 0.1 },
     pad:      { hp: 70, pres: [3000, 1.0], air: 1.2 },
+    piccolo:  { hp: 260, pres: [4600, 1.6], air: 1.8 },
     flute:    { hp: 180, pres: [4200, 1.8], air: 1.8 },
     oboe:     { hp: 150, pres: [3400, 1.6], air: 1.0 },
+    ehorn:    { hp: 130, pres: [3000, 1.4], air: 0.8 },
     clarinet: { hp: 110, pres: [3000, 1.4], air: 0.8 },
-    sax:      { hp: 85, body: [220, 1.2], pres: [3300, 2.4], air: 1.2 },
+    bclarinet:{ hp: 60, body: [220, 1.4], pres: [2400, 1.2], air: 0.4 },
+    bassoon:  { hp: 45, body: [200, 1.8], pres: [2200, 1.4], air: 0.4 },
+    ssax:     { hp: 110, pres: [3400, 2.2], air: 1.2 },
+    asax:     { hp: 85, body: [220, 1.2], pres: [3300, 2.4], air: 1.2 },
+    tsax:     { hp: 60, body: [180, 1.4], pres: [2800, 2.2], air: 1.0 },
+    bsax:     { hp: 40, body: [140, 1.6], pres: [2400, 2.0], air: 0.6 },
     trumpet:  { hp: 110, pres: [3600, 2.2], air: 1.2 },
     horn:     { hp: 70, pres: [2600, 1.2], air: 0.6 },
     trombone: { hp: 60, body: [180, 1.4], pres: [3000, 1.8], air: 0.8 },
+    euphonium:{ hp: 52, body: [170, 1.6], pres: [2600, 1.4], air: 0.5 },
+    tuba:     { hp: 30, body: [110, 2.0], pres: [1800, 1.0], air: 0.1 },
+    accordion:{ hp: 80, body: [220, 1.4], pres: [3000, 1.4], air: 0.8 },
+    harmonica:{ hp: 200, pres: [3800, 2.0], air: 1.4 },
     marimba:  { hp: 90, pres: [4000, 1.4], air: 1.2 },
     timpani:  { hp: 35, body: [90, 2.0], pres: [2200, 0.8], air: 0.0 }
   };
@@ -833,7 +852,7 @@
     }
     if (previewCtx.state === 'suspended') previewCtx.resume();
     return loadSoundfont(inst, previewCtx).then(function (st) {
-      var base = inst === 'bass' || inst === 'cello' ? 48 : 60;
+      var base = inst === 'bass' || inst === 'cello' || inst === 'contrabass' || inst === 'tuba' || inst === 'euphonium' || inst === 'bsax' ? 48 : 60;
       var shift = inst === 'sax' ? saxTranspose(SF_STATE.saxType) : 0;
       [0, 4, 7, 12].forEach(function (step, i) {
         voice(previewCtx, previewDest, inst, base + step + shift,
@@ -1336,7 +1355,36 @@
     trombone: { osc: [[1, 0.56, 'sawtooth', 0], [2, 0.1, 'sawtooth', 2]], shaper: 1.7,
       cutMul: 1.6, cutMax: 3800, cutEndMul: 4.2, q: 0.8, vib: 4.2, vibCents: 8, attack: 0.07, release: 0.2, breath: 0.02, breathF: 1900 },
     pad: { osc: [[1, 0.34, 'sawtooth', -7], [0.994, 0.34, 'sawtooth', 6], [1.006, 0.34, 'triangle', 0]],
-      cutMul: 5, cutMax: 3800, cutEndMul: 3, q: 0.6, vib: 3.4, vibCents: 5, attack: 0.4, release: 0.5 }
+      cutMul: 5, cutMax: 3800, cutEndMul: 3, q: 0.6, vib: 3.4, vibCents: 5, attack: 0.4, release: 0.5 },
+    /* 1.7.7 — 36악기 확장: 새 지속음 악기 성격표 */
+    contrabass: { osc: [[1, 0.56, 'sawtooth', -4], [1.003, 0.32, 'sawtooth', 3], [0.5, 0.16, 'triangle', 0]],
+      cutMul: 4, cutMax: 1500, cutEndMul: 2.8, q: 0.8, vib: 4.2, vibCents: 8, attack: 0.14, release: 0.24, breath: 0.04, breathF: 1400 },
+    piccolo: { osc: [[1, 0.86, 'sine', 0], [2, 0.18, 'triangle', 2], [3, 0.08, 'sine', 0]],
+      cutMul: 6.5, cutMax: 8200, cutEndMul: 4.8, q: 0.5, vib: 5.4, vibCents: 10, attack: 0.05, release: 0.14, breath: 0.08, breathF: 3600 },
+    ehorn: { osc: [[1, 0.55, 'sawtooth', 0], [2, 0.16, 'sine', 1], [0.5, 0.1, 'triangle', 0]],
+      cutMul: 4.4, cutMax: 4000, cutEndMul: 3.2, q: 1.1, formant: 2.2, formantQ: 2.2, formantAmt: 0.5,
+      vib: 5.2, vibCents: 8, attack: 0.07, release: 0.2, breath: 0.035, breathF: 2400 },
+    bclarinet: { osc: [[1, 0.52, 'square', 0], [3, 0.14, 'sine', 0], [2, 0.06, 'sine', 1]],
+      cutMul: 3.6, cutMax: 2300, cutEndMul: 2.8, q: 1.2, vib: 4.2, vibCents: 6, attack: 0.08, release: 0.2, breath: 0.035, breathF: 1800 },
+    bassoon: { osc: [[1, 0.55, 'sawtooth', 0], [2, 0.2, 'square', 1], [0.5, 0.14, 'triangle', 0]],
+      cutMul: 3.2, cutMax: 2800, cutEndMul: 2.4, q: 1.1, formant: 1.6, formantQ: 2.0, formantAmt: 0.45,
+      vib: 4.4, vibCents: 6, attack: 0.06, release: 0.2, breath: 0.035, breathF: 2000 },
+    ssax: { osc: [[1, 0.48, 'sawtooth', 0], [1.001, 0.3, 'square', 3]],
+      cutMul: 4.8, cutMax: 5200, cutEndMul: 2.4, q: 1.0, vib: 4.8, vibCents: 11, attack: 0.045, release: 0.16, breath: 0.05, breathF: 2800 },
+    asax: { osc: [[1, 0.48, 'sawtooth', 0], [1.001, 0.3, 'square', 3]],
+      cutMul: 4.2, cutMax: 4400, cutEndMul: 2.2, q: 1.0, vib: 4.6, vibCents: 12, attack: 0.05, release: 0.18, breath: 0.05, breathF: 2400 },
+    tsax: { osc: [[1, 0.5, 'sawtooth', 0], [1.001, 0.3, 'square', 3], [0.5, 0.1, 'triangle', 0]],
+      cutMul: 3.8, cutMax: 3400, cutEndMul: 2.0, q: 1.0, vib: 4.4, vibCents: 12, attack: 0.055, release: 0.2, breath: 0.05, breathF: 2000 },
+    bsax: { osc: [[1, 0.52, 'sawtooth', 0], [1.001, 0.3, 'square', 3], [0.5, 0.14, 'triangle', 0]],
+      cutMul: 3.2, cutMax: 2600, cutEndMul: 1.8, q: 1.0, vib: 4.2, vibCents: 11, attack: 0.07, release: 0.22, breath: 0.05, breathF: 1600 },
+    euphonium: { osc: [[1, 0.54, 'sawtooth', 0], [2, 0.14, 'sawtooth', 1], [0.5, 0.14, 'triangle', 0]], shaper: 1.5,
+      cutMul: 2.2, cutMax: 3400, cutEndMul: 3.6, q: 0.8, vib: 4.4, vibCents: 7, attack: 0.08, release: 0.22, breath: 0.02, breathF: 1800 },
+    tuba: { osc: [[1, 0.6, 'sawtooth', 0], [2, 0.14, 'sawtooth', 1], [0.5, 0.18, 'sine', 0]], shaper: 1.2,
+      cutMul: 2.0, cutMax: 1900, cutEndMul: 3.2, q: 0.7, vib: 4.0, vibCents: 5, attack: 0.09, release: 0.24, breath: 0.02, breathF: 1400 },
+    accordion: { osc: [[1, 0.42, 'sawtooth', -6], [1.004, 0.34, 'square', 5], [2, 0.12, 'sawtooth', 0]],
+      cutMul: 4.4, cutMax: 4200, cutEndMul: 3, q: 0.7, vib: 5.0, vibCents: 4, attack: 0.04, release: 0.14, tremolo: 5.6, tremDepth: 0.12 },
+    harmonica: { osc: [[1, 0.5, 'square', 0], [2, 0.2, 'sawtooth', 2], [3, 0.08, 'sine', 0]],
+      cutMul: 4.6, cutMax: 6200, cutEndMul: 3.4, q: 1.2, vib: 5.8, vibCents: 14, attack: 0.035, release: 0.14, breath: 0.04, breathF: 3000 }
   };
 
   /* ======================================================== 악기 하나 그리기 */
@@ -1371,7 +1419,7 @@
     if (inst === 'bass') return bass(c, dest, f, t, dur, peak, vv, o, reg);
     if (inst === 'timpani') return timpani(c, dest, f, t, dur, peak, vv, o, reg);
 
-    if (inst === 'guitar') return guitarSynth(c, dest, midi, t, dur, peak, o, reg);
+    if (inst === 'guitar' || inst === 'cguitar' || inst === 'ukulele') return guitarSynth(c, dest, midi, t, dur, peak, o, reg);
     if (inst === 'harp') {
       return pluck(c, dest, f, t, dur, peak, vv, o, reg, {
         osc: [[1, 0.7, 'triangle'], [2, 0.24, 'sine'], [3, 0.07, 'sine']],
@@ -1495,6 +1543,12 @@
   function effectiveNote(catInst, writtenTranspose, globalSax, e, p) {
     var partInst = (p && p.inst) || e.inst || 'piano';
     if (partInst === 'drums') return { inst: 'drums', midi: e.midi, saxType: null };
+    if (partInst === 'sax') {
+      /* 1.7.6 이하 단일 색소폰 파트 → 독립 색소폰 악기로 바꿔 연주 */
+      var t0 = e.saxType || globalSax || 'alto';
+      var idOf = { soprano: 'ssax', alto: 'asax', tenor: 'tsax', baritone: 'bsax' }[t0] || 'asax';
+      return { inst: idOf, midi: e.midi + (e.written ? saxTranspose(t0) : 0), saxType: null };
+    }
     if (catInst === 'sax') {
       if (e.grand && e.staff === 2) {
         return { inst: 'sax', saxType: 'alto', midi: trebleFromBass(e.midi) + saxTranspose('alto') };
@@ -1660,8 +1714,8 @@
     Object.keys(groups).forEach(function (k) {
       var grp = groups[k];
       if (grp.length < 2) return;
-      var isPluck = grp[0].inst === 'guitar' || grp[0].inst === 'eguitar' ||
-        grp[0].inst === 'harp' || grp[0].inst === 'harpsi';
+    var isPluck = grp[0].inst === 'guitar' || grp[0].inst === 'cguitar' || grp[0].inst === 'ukulele' ||
+      grp[0].inst === 'eguitar' || grp[0].inst === 'harp' || grp[0].inst === 'harpsi';
       if (!isPluck || grp[0].grand) return;
       var up = grp[0].strum === 'up';
       grp.sort(function (a, b) { return up ? b.midi - a.midi : a.midi - b.midi; });
@@ -1783,20 +1837,32 @@
   /* 파트를 좌우에 조금씩 흩어 놓아 합주가 한 덩어리로 뭉치지 않게 */
   function defPan(inst, i) {
     var base = 0;
-    if (inst === 'guitar') base = -0.34;
+    if (inst === 'cguitar' || inst === 'guitar') base = -0.34;
     else if (inst === 'eguitar') base = 0.32;
+    else if (inst === 'ukulele') base = -0.26;
     else if (inst === 'harp') base = -0.18;
     else if (inst === 'pad') base = 0.38;
     else if (inst === 'violin') base = 0.22;
     else if (inst === 'viola') base = -0.26;
     else if (inst === 'cello') base = -0.38;
+    else if (inst === 'contrabass') base = -0.42;
+    else if (inst === 'piccolo') base = 0.32;
     else if (inst === 'flute') base = 0.28;
     else if (inst === 'oboe') base = -0.14;
+    else if (inst === 'ehorn') base = -0.2;
     else if (inst === 'clarinet') base = -0.28;
-    else if (inst === 'sax') base = 0.2;
+    else if (inst === 'bclarinet') base = -0.32;
+    else if (inst === 'bassoon') base = -0.12;
+    else if (inst === 'sax' || inst === 'asax' || inst === 'tsax') base = 0.2;
+    else if (inst === 'ssax') base = 0.24;
+    else if (inst === 'bsax') base = 0.14;
     else if (inst === 'trumpet') base = 0.24;
     else if (inst === 'horn') base = -0.32;
     else if (inst === 'trombone') base = -0.2;
+    else if (inst === 'euphonium') base = -0.1;
+    else if (inst === 'tuba') base = -0.36;
+    else if (inst === 'accordion') base = 0.12;
+    else if (inst === 'harmonica') base = 0.06;
     var spread = ((i || 0) % 3 - 1) * 0.07;
     return clamp(base + spread, -0.78, 0.78);
   }
@@ -1918,11 +1984,12 @@
       for (var i = 0; i < E.events.length && n < 64; i++) {
         var e = E.events[i];
         var eff = effectiveNote(E.categoryInst, E.writtenTranspose, E.saxType, e, E.parts[e.part]);
-        if (eff.inst !== 'guitar') continue;
+        if (eff.inst !== 'guitar' && eff.inst !== 'cguitar' && eff.inst !== 'ukulele') continue;
         var midi = clamp(Math.round(eff.midi), 12, 120);
         if (seen[midi]) continue;
         seen[midi] = 1;
-        if (soundfontName('guitar') && SF[soundfontName('guitar')] && SF[soundfontName('guitar')].status === 'ready') continue;
+        var sfn = soundfontName(eff.inst);
+        if (sfn && SF[sfn] && SF[sfn].status === 'ready') continue;
         try { ksBuffer(c, midi); n++; } catch (err) {}
       }
       return n;

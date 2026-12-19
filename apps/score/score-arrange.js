@@ -684,31 +684,54 @@
     ep: { easy: '지속 화음', orig: '베이스 + 화음', rich: '아르페지오' },
     organ: { easy: '온음 지속', orig: '반마디 화음', rich: '8분 화음 + 페달' },
     harpsi: { easy: '화음 반주', orig: '고전 아르페지오', rich: '16분 부점 아르페지오' },
+    cguitar: { easy: '나일론 스트로크', orig: '클래식 아르페지오', rich: '16분 아르페지오' },
     guitar: { easy: '코드 스트로크', orig: '아르페지오', rich: '16분 아르페지오' },
     eguitar: { easy: '파워 코드', orig: '8분 리프', rich: '16분 처킹 + 리드' },
+    bass: { easy: '루트', orig: '루트 · 5도', rich: '워킹 베이스' },
+    ukulele: { easy: '스트로크', orig: '4줄 아르페지오', rich: '16분 스트로크' },
     harp: { easy: '넓은 화음', orig: '아르페지오', rich: '3옥타브 글리산도' },
     violin: { easy: '주선율 (단순)', orig: '주선율', rich: '주선율 + 화음' },
     viola: { easy: '두 줄 화음', orig: '알토 화음', rich: '알토 아르페지오' },
     cello: { easy: '낮은 화음', orig: '화음 + 주선율', rich: '저음 아르페지오' },
-    bass: { easy: '루트', orig: '루트 · 5도', rich: '워킹 베이스' },
+    contrabass: { easy: '긴 저음', orig: '루트 · 5도', rich: '저음 아르페지오' },
     pad: { easy: '온음 지속 화음', orig: '2분음표 화음', rich: '넓은 화음 + 9도' },
+    piccolo: { easy: '높은 주선율', orig: '주선율 (한 옥타브 위)', rich: '주선율 + 3도' },
     flute: { easy: '주선율 (단순)', orig: '주선율', rich: '주선율 + 화음' },
     oboe: { easy: '긴 음 주선율', orig: '주선율', rich: '주선율 + 3도' },
+    ehorn: { easy: '긴 음 선율', orig: '주선율·대선율', rich: '주선율 + 3도' },
     clarinet: { easy: '긴 음 선율', orig: '주선율', rich: '주선율 + 화음' },
-    sax: { easy: '긴 음 선율', orig: '주선율', rich: '주선율 + 3도' },
+    bclarinet: { easy: '긴 음 선율', orig: '주선율·내성', rich: '주선율 + 3도' },
+    bassoon: { easy: '긴 저음', orig: '루트 · 5도', rich: '저음 리듬' },
+    ssax: { easy: '긴 음 선율', orig: '주선율', rich: '주선율 + 3도' },
+    asax: { easy: '긴 음 선율', orig: '주선율', rich: '주선율 + 3도' },
+    tsax: { easy: '긴 음 선율', orig: '주선율·화음', rich: '주선율 + 3도' },
+    bsax: { easy: '긴 저음', orig: '루트 · 5도', rich: '저음 리듬' },
     trumpet: { easy: '팡파레', orig: '주선율', rich: '주선율 + 3도 화음' },
     horn: { easy: '화음 지속', orig: '내성 화음', rich: '넓은 내성 + 5도' },
     trombone: { easy: '긴 저음', orig: '루트 · 5도', rich: '저음 리듬 + 글리산도' },
+    euphonium: { easy: '긴 저음', orig: '루트 · 5도', rich: '저음 리듬' },
+    tuba: { easy: '긴 저음', orig: '루트 · 5도', rich: '저음 리듬' },
+    accordion: { easy: '온음 지속 화음', orig: '반마디 화음', rich: '8분 화음' },
+    harmonica: { easy: '긴 음 선율', orig: '주선율', rich: '주선율 + 3도' },
     marimba: { easy: '8분 아르페지오', orig: '16분 오스티나토', rich: '16분 + 멜로디' },
     timpani: { easy: '강박 타격', orig: '루트 · 5도', rich: '타격 + 말림(롤)' },
     drums: { easy: '기본 리듬', orig: '8비트', rich: '16비트 · 필인' }
   };
 
   var PRESETS = [
-    { id: 'full16', name: '16채널 풀 오케스트라', insts: ['piano', 'harp', 'violin', 'viola', 'cello', 'bass', 'flute', 'oboe', 'clarinet', 'trumpet', 'horn', 'trombone', 'timpani', 'marimba', 'pad', 'drums'] },
-    { id: 'band', name: '밴드·재즈 합주', insts: ['piano', 'ep', 'eguitar', 'guitar', 'bass', 'sax', 'trumpet', 'trombone', 'drums'] },
-    { id: 'strings', name: '현악 합주', insts: ['violin', 'viola', 'cello', 'bass', 'pad'] },
-    { id: 'wind', name: '관악 합주', insts: ['flute', 'oboe', 'clarinet', 'sax', 'trumpet', 'horn', 'trombone'] },
+    /* 1.7.7 — 🎻 풀 오케스트라(교향악단): 현악 5부(violin·pad(제2바이올린)·viola·cello·contrabass)
+       + 목관 4(플루트·오보에·클라리넷·바순) + 금관 4(호른·트럼펫·트롬본·튜바) + 팀파니 + 하프 = 15파트
+       (General MIDI 멜로디 15채널에 그대로 담깁니다. 피콜로는 관악 합주 프리셋에) */
+    { id: 'orchestra', name: '🎻 풀 오케스트라(교향악단)', insts: ['flute', 'oboe', 'clarinet', 'bassoon', 'horn', 'trumpet', 'trombone', 'tuba', 'timpani', 'harp', 'violin', 'pad', 'viola', 'cello', 'contrabass'] },
+    { id: 'wwq', name: '목관 5중주', insts: ['flute', 'oboe', 'clarinet', 'bassoon', 'horn'] },
+    { id: 'brassq', name: '금관 5중주', insts: ['trumpet', 'horn', 'trombone', 'euphonium', 'tuba'] },
+    { id: 'saxq', name: '색소폰 4중주', insts: ['ssax', 'asax', 'tsax', 'bsax'] },
+    { id: 'bigband', name: '재즈 빅밴드 섹션', insts: ['piano', 'ep', 'guitar', 'eguitar', 'bass', 'drums', 'ssax', 'asax', 'tsax', 'bsax', 'trumpet', 'trombone'] },
+    { id: 'pluck', name: '기타·하프 앙상블', insts: ['cguitar', 'guitar', 'ukulele', 'harp'] },
+    { id: 'full16', name: '16악기 풀 합주', insts: ['piano', 'harp', 'violin', 'viola', 'cello', 'bass', 'flute', 'oboe', 'clarinet', 'trumpet', 'horn', 'trombone', 'timpani', 'marimba', 'pad', 'drums'] },
+    { id: 'band', name: '밴드·재즈 합주', insts: ['piano', 'ep', 'eguitar', 'guitar', 'bass', 'asax', 'tsax', 'trumpet', 'trombone', 'drums'] },
+    { id: 'strings', name: '현악 합주', insts: ['violin', 'viola', 'cello', 'contrabass', 'pad'] },
+    { id: 'wind', name: '관악 합주', insts: ['piccolo', 'flute', 'oboe', 'clarinet', 'bassoon', 'horn', 'trumpet', 'trombone', 'tuba'] },
     { id: 'quartet', name: '실내악 4중주', insts: ['violin', 'viola', 'cello', 'piano'] },
     { id: 'acoustic', name: '어쿠스틱 트리오', insts: ['guitar', 'flute', 'cello'] },
     { id: 'keys', name: '건반 앙상블', insts: ['piano', 'ep', 'organ', 'harpsi'] },
@@ -718,17 +741,24 @@
 
   /* ------------------------------------------------------------ 앙상블 설계 */
 
-  var MELODIC = ['violin', 'flute', 'oboe', 'clarinet', 'sax', 'trumpet', 'eguitar', 'marimba'];
-  var LEAD_ORDER = ['violin', 'flute', 'oboe', 'clarinet', 'trumpet', 'sax', 'eguitar', 'marimba',
-                    'piano', 'guitar', 'harp', 'harpsi', 'organ', 'ep', 'viola', 'cello', 'pad', 'horn', 'trombone'];
-  var BASS_ORDER = ['bass', 'cello', 'trombone', 'timpani', 'piano'];
-  var INNER_ORDER = ['viola', 'horn', 'pad', 'organ', 'harpsi', 'ep', 'oboe', 'clarinet', 'sax', 'trombone', 'cello'];
+  var MELODIC = ['violin', 'flute', 'oboe', 'clarinet', 'trumpet', 'ssax', 'asax', 'tsax',
+                 'piccolo', 'ehorn', 'harmonica', 'eguitar', 'marimba'];
+  var LEAD_ORDER = ['violin', 'flute', 'oboe', 'clarinet', 'trumpet', 'ssax', 'asax', 'tsax', 'ehorn', 'harmonica',
+                    'piccolo', 'eguitar', 'marimba', 'piano', 'cguitar', 'guitar', 'ukulele', 'harp', 'accordion',
+                    'harpsi', 'organ', 'ep', 'viola', 'cello', 'bassoon', 'horn', 'trombone', 'euphonium',
+                    'bclarinet', 'bsax', 'bass', 'contrabass', 'tuba', 'pad', 'timpani'];
+  var BASS_ORDER = ['contrabass', 'bass', 'cello', 'trombone', 'tuba', 'bassoon', 'euphonium', 'bsax', 'bclarinet', 'timpani', 'piano'];
+  var INNER_ORDER = ['viola', 'horn', 'pad', 'bassoon', 'trombone', 'euphonium', 'accordion', 'oboe', 'clarinet',
+                     'tsax', 'asax', 'cello', 'bclarinet', 'tuba', 'bsax', 'organ', 'harpsi', 'ep'];
 
   var SLOTS = {
-    bass: [28, 48], cello: [38, 57], trombone: [40, 60], timpani: [36, 55],
-    viola: [52, 70], horn: [45, 64], pad: [55, 76], organ: [45, 72], harpsi: [55, 78], ep: [50, 78],
-    piano: [45, 84], guitar: [50, 78], eguitar: [45, 80], harp: [45, 90], marimba: [52, 84],
-    violin: [67, 96], flute: [72, 96], oboe: [65, 88], clarinet: [58, 88], sax: [55, 84], trumpet: [62, 86]
+    piano: [45, 84], ep: [50, 78], organ: [45, 72], harpsi: [55, 78],
+    cguitar: [50, 78], guitar: [50, 78], eguitar: [45, 80], bass: [28, 48], ukulele: [60, 81], harp: [45, 90],
+    violin: [67, 96], viola: [52, 70], cello: [38, 57], contrabass: [28, 48], pad: [55, 76],
+    piccolo: [84, 104], flute: [72, 96], oboe: [65, 88], ehorn: [55, 76], clarinet: [58, 88],
+    bclarinet: [45, 70], bassoon: [40, 62], ssax: [60, 84], asax: [55, 80], tsax: [48, 72], bsax: [38, 58],
+    horn: [45, 64], trumpet: [62, 86], trombone: [40, 60], euphonium: [40, 62], tuba: [30, 52],
+    accordion: [50, 78], harmonica: [65, 90], marimba: [52, 84], timpani: [36, 55], drums: [35, 81]
   };
 
   var TONE_LABEL = { third: '3음', fifth: '5음', seventh: '7음', root: '근음' };
@@ -757,31 +787,55 @@
   };
   var SAX_ORDER = ['soprano', 'alto', 'tenor', 'baritone'];
 
-  /* 악기별 스윗 스팟(가장 잘 울리는 중음역), 호흡, 기보 이조 */
+  /* 악기별 스윗 스팟(가장 잘 울리는 중음역), 호흡, 기보 이조, 악기군, 추천 앙상블 역할 — 36악기
+     role: lead(주선율) · obligato(대선율) · harmony(화음) · rhythm(리듬 반주) · bass(저음) */
   var PRO = {
-    piano:   { sweet: [48, 84], written: 0,  breath: false, group: '건반' },
-    ep:      { sweet: [50, 80], written: 0,  breath: false, group: '건반' },
-    organ:   { sweet: [48, 80], written: 0,  breath: false, group: '건반' },
-    harpsi:  { sweet: [55, 80], written: 0,  breath: false, group: '건반' },
-    guitar:  { sweet: [52, 76], written: 12, breath: false, group: '기타' },
-    eguitar: { sweet: [52, 76], written: 12, breath: false, group: '기타' },
-    harp:    { sweet: [48, 84], written: 0,  breath: false, group: '기타' },
-    violin:  { sweet: [64, 90], written: 0,  breath: false, group: '현악' },
-    viola:   { sweet: [55, 76], written: 0,  breath: false, group: '현악' },
-    cello:   { sweet: [43, 64], written: 0,  breath: false, group: '현악' },
-    bass:    { sweet: [33, 52], written: 0,  breath: false, group: '현악' },
-    pad:     { sweet: [55, 76], written: 0,  breath: false, group: '현악' },
-    flute:   { sweet: [67, 91], written: 0,  breath: true,  group: '목관' },
-    oboe:    { sweet: [62, 84], written: 0,  breath: true,  group: '목관' },
-    clarinet:{ sweet: [58, 84], written: 2,  breath: true,  group: '목관' },
-    sax:     { sweet: [58, 82], written: 'sax', breath: true, group: '목관' },
-    trumpet: { sweet: [62, 82], written: 2,  breath: true,  group: '금관' },
-    horn:    { sweet: [48, 70], written: 7,  breath: true,  group: '금관' },
-    trombone:{ sweet: [43, 62], written: 0,  breath: true,  group: '금관' },
-    marimba: { sweet: [55, 84], written: 0,  breath: false, group: '타악' },
-    timpani: { sweet: [40, 55], written: 0,  breath: false, group: '타악' },
-    drums:   { sweet: [35, 81], written: 0,  breath: false, group: '타악' }
+    /* 건반 (4) */
+    piano:   { sweet: [48, 84], written: 0,  breath: false, group: '건반',      role: 'rhythm' },
+    ep:      { sweet: [50, 80], written: 0,  breath: false, group: '건반',      role: 'harmony' },
+    harpsi:  { sweet: [55, 80], written: 0,  breath: false, group: '건반',      role: 'rhythm' },
+    organ:   { sweet: [48, 80], written: 0,  breath: false, group: '건반',      role: 'harmony' },
+    /* 기타·발현 (6) */
+    cguitar: { sweet: [52, 76], written: 12, breath: false, group: '기타·발현', role: 'rhythm' },
+    guitar:  { sweet: [52, 76], written: 12, breath: false, group: '기타·발현', role: 'rhythm' },
+    eguitar: { sweet: [52, 76], written: 12, breath: false, group: '기타·발현', role: 'rhythm' },
+    bass:    { sweet: [33, 52], written: 12, breath: false, group: '기타·발현', role: 'bass' },
+    ukulele: { sweet: [60, 81], written: 0,  breath: false, group: '기타·발현', role: 'harmony' },
+    harp:    { sweet: [48, 84], written: 0,  breath: false, group: '기타·발현', role: 'harmony' },
+    /* 현악 (5) */
+    violin:  { sweet: [64, 90], written: 0,  breath: false, group: '현악',      role: 'lead' },
+    viola:   { sweet: [55, 76], written: 0,  breath: false, group: '현악',      role: 'harmony' },
+    cello:   { sweet: [43, 64], written: 0,  breath: false, group: '현악',      role: 'harmony' },
+    contrabass:{ sweet: [33, 52], written: 12, breath: false, group: '현악',    role: 'bass' },
+    pad:     { sweet: [55, 76], written: 0,  breath: false, group: '현악',      role: 'harmony' },
+    /* 목관 (11) */
+    piccolo: { sweet: [84, 102], written: -12, breath: true, group: '목관',    role: 'obligato' },
+    flute:   { sweet: [67, 91], written: 0,  breath: true,  group: '목관',      role: 'lead' },
+    oboe:    { sweet: [62, 84], written: 0,  breath: true,  group: '목관',      role: 'lead' },
+    ehorn:   { sweet: [55, 76], written: 7,  breath: true,  group: '목관',      role: 'obligato' },
+    clarinet:{ sweet: [58, 84], written: 2,  breath: true,  group: '목관',      role: 'lead' },
+    bclarinet:{ sweet: [46, 70], written: 14, breath: true, group: '목관',      role: 'harmony' },
+    bassoon: { sweet: [43, 64], written: 0,  breath: true,  group: '목관',      role: 'bass' },
+    ssax:    { sweet: [62, 84], written: 2,  breath: true,  group: '목관',      role: 'lead' },
+    asax:    { sweet: [58, 80], written: 9,  breath: true,  group: '목관',      role: 'lead' },
+    tsax:    { sweet: [50, 72], written: 14, breath: true,  group: '목관',      role: 'harmony' },
+    bsax:    { sweet: [40, 60], written: 21, breath: true,  group: '목관',      role: 'bass' },
+    /* 금관 (5) */
+    horn:    { sweet: [48, 70], written: 7,  breath: true,  group: '금관',      role: 'harmony' },
+    trumpet: { sweet: [62, 82], written: 2,  breath: true,  group: '금관',      role: 'lead' },
+    trombone:{ sweet: [43, 62], written: 0,  breath: true,  group: '금관',      role: 'bass' },
+    euphonium:{ sweet: [43, 64], written: 0, breath: true,  group: '금관',      role: 'bass' },
+    tuba:    { sweet: [33, 50], written: 0,  breath: true,  group: '금관',      role: 'bass' },
+    /* 리드·타악 (5) */
+    accordion:{ sweet: [52, 76], written: 0, breath: false, group: '리드·타악', role: 'harmony' },
+    harmonica:{ sweet: [67, 88], written: 0, breath: true,  group: '리드·타악', role: 'lead' },
+    marimba: { sweet: [55, 84], written: 0,  breath: false, group: '리드·타악', role: 'harmony' },
+    timpani: { sweet: [40, 55], written: 0,  breath: false, group: '리드·타악', role: 'bass' },
+    drums:   { sweet: [35, 81], written: 0,  breath: false, group: '리드·타악', role: 'rhythm' }
   };
+
+  /* 예전 1.7.6 단일 색소폰 인터페이스 호환 — 이제 색소폰 4종은 독립 악기입니다 */
+  var SAX_ID_OF_TYPE = { soprano: 'ssax', alto: 'asax', tenor: 'tsax', baritone: 'bsax' };
 
   var ROLE_OPTIONS = [
     { id: 'lead',     name: '주선율' },
@@ -806,6 +860,16 @@
     var P = PRO[inst];
     if (!P) return 0;
     return P.written === 'sax' ? SAX_TYPES.alto.written : (P.written || 0);
+  }
+  function writtenFamily(off) {
+    var a = Math.abs(off) % 12;
+    if (a === 2) return 'Bb';
+    if (a === 9) return 'Eb';
+    if (a === 7) return 'F';
+    if (a === 5) return 'G';
+    if (a === 0 && off > 0) return '8vb';
+    if (a === 0 && off < 0) return '8va';
+    return 'C';
   }
 
   /* 반음 이조 → 조표(5도권) 변화량. 예: +2(Bb) → +2(샵 2개), +9(Eb) → +3, +7(F) → +1 */
@@ -835,8 +899,9 @@
     var off = writtenOffset(inst, saxType);
     var ck = concertKey || 0;
     var wk = off ? normFifths(ck + fifthsDelta(off)) : ck;
-    var fam = inst === 'sax' ? (SAX_TYPES[saxType || 'alto'] || SAX_TYPES.alto).family :
-      (off === 2 ? 'Bb' : off === 9 ? 'Eb' : off === 7 ? 'F' : off === 12 ? '8vb' : off === 14 ? 'Bb' : off === 21 ? 'Eb' : 'C');
+    var fam = inst === 'sax' ? (SAX_TYPES[saxType || 'alto'] || SAX_TYPES.alto).family : writtenFamily(off);
+    var absOff = Math.abs(off);
+    var upDown = off > 0 ? '높게' : '낮게';
     return {
       inst: inst, saxType: inst === 'sax' ? (saxType || 'alto') : null,
       name: instrumentLabelOf(inst, saxType),
@@ -844,8 +909,8 @@
       transposing: off !== 0,
       concertKey: ck, writtenKey: wk,
       concertKeyName: keyLabelOf(ck), writtenKeyName: keyLabelOf(wk),
-      text: off === 0 ? 'C 실음(이조 없음)' : fam + ' 이조 · 기보 +' + off + '반음 (실음보다 ' +
-        (off >= 12 ? (Math.floor(off / 12) + '옥타브 ' + ((off % 12) ? (off % 12) + '반음 ' : '')) : off + '반음 ') + '높게 기보)'
+      text: off === 0 ? 'C 실음(이조 없음)' : fam + ' 이조 · 기보 ' + (off < 0 ? '-' : '+') + absOff + '반음 (실음보다 ' +
+        (absOff >= 12 ? (Math.floor(absOff / 12) + '옥타브 ' + ((absOff % 12) ? (absOff % 12) + '반음 ' : '')) : absOff + '반음 ') + upDown + ' 기보)'
     };
   }
   function transposeChordName(name, semis) {
@@ -1085,8 +1150,10 @@
             if (typeof n.midi !== 'number' || n.midi >= LOW_LIMIT) return;
             if (allow.indexOf(S.pcOf(n.midi)) >= 0) return;
             /* 3음·7음 등은 한 옥타브 올려 C3 위로 (음역을 넘으면 그대로) */
-            if (n.midi + 12 <= range[1]) {
-              n.midi += 12; n.s = null; n.f = null; changed = true;
+            var raised = n.midi;
+            while (raised < LOW_LIMIT && raised + 12 <= range[1]) raised += 12;
+            if (raised !== n.midi) {
+              n.midi = raised; n.s = null; n.f = null; changed = true;
             }
           });
         });
@@ -1731,9 +1798,47 @@
         out.push(ev(q, unit, [nt(m, unit * 0.92, i === 0 ? 94 : 80)]));
       }
     }
-    assignTab(out, I.strings, I.frets || 17);
+    if (I.strings && I.strings.length) assignTab(out, I.strings, I.frets || 17);
     st.last = root;
     return out;
+  }
+
+  /* --- 우쿨렐레 (4줄: A4·E4·C4·G3 로우-G) --- */
+  function ukuleleBar(diff, len, step, nBeats, ch, mel, I, ctx, mi) {
+    var out = [];
+    var plan = ctx.plan || {};
+    var st = ctx.state();
+    var slot = slotRange(I, plan);
+    if (plan.role === 'lead') {
+      var line = melodyLine(mel, I, diff, 0);
+      if (line.length) {
+        line.forEach(function (n) { out.push(ev(n.q, n.dur, [nt(fit(n.midi, slot), n.dur, 86)])); });
+        assignTab(out, I.strings, I.frets || 15);
+        return out;
+      }
+    }
+    var voice = voiceChord(ch, { range: slot, n: diff === 'rich' ? 4 : 3, prev: st.v, center: (slot[0] + slot[1]) / 2 });
+    st.v = voice;
+    var hits;
+    if (diff === 'easy') hits = nBeats >= 4 ? [0, 2] : [0];
+    else if (diff === 'rich') {
+      hits = [];
+      for (var q4 = 0; q4 < len - 1e-6; q4 += step / 2) hits.push(q4);
+    } else {
+      hits = [];
+      for (var q2 = 0; q2 < len - 1e-6; q2 += step) hits.push(q2);
+    }
+    hits.forEach(function (q, k) {
+      var d = (k + 1 < hits.length ? hits[k + 1] - q : len - q);
+      var notes = voice.map(function (m, j) { return nt(m, d * 0.9, k === 0 ? 88 : 76 - j * 3); });
+      assignTab(notes, I.strings, I.frets || 15);
+      out.push(ev(q, d, notes));
+    });
+    /* 4줄에 실제로 잡히지 않는 음은 덜어 냄 */
+    out.forEach(function (e) {
+      e.notes = (e.notes || []).filter(function (n) { return n.s != null && n.f != null; });
+    });
+    return out.filter(function (e) { return e.notes.length; });
   }
 
   /* --- 드럼 --- */
@@ -2100,18 +2205,35 @@
   function genMeasure(inst, diff, ts, len, step, nBeats, ch, base, mi, I, ctx) {
     var mel = melodyNotes(base.melody, mi);
     var phraseEnd = (mi + 1) % 4 === 0;
+    var planRole = (ctx.plan && ctx.plan.role) || '';
     ctx.chordNext = base.chords[mi + 1] || base.chords[mi] || null;
     if (inst === 'piano' || inst === 'ep') return pianoBar(diff, len, step, nBeats, ch, mel, I, ctx, mi);
-    if (inst === 'organ') return organBar(diff, len, step, nBeats, ch, mel, I, ctx, mi);
+    if (inst === 'organ' || inst === 'accordion') return organBar(diff, len, step, nBeats, ch, mel, I, ctx, mi);
     if (inst === 'harpsi') return harpsiBar(diff, len, step, nBeats, ch, mel, I, ctx, mi);
     if (inst === 'harp') return harpBar(diff, len, step, nBeats, ch, mel, I, ctx, mi);
-    if (inst === 'guitar') return guitarBar(diff, len, step, nBeats, ch, mel, I, ctx, mi);
+    if (inst === 'guitar' || inst === 'cguitar') return guitarBar(diff, len, step, nBeats, ch, mel, I, ctx, mi);
+    if (inst === 'ukulele') return ukuleleBar(diff, len, step, nBeats, ch, mel, I, ctx, mi);
     if (inst === 'eguitar') return eguitarBar(diff, len, step, nBeats, ch, mel, I, ctx, mi);
     if (inst === 'bass') return bassBar(diff, len, step, nBeats, ch, mel, I, ctx, mi);
+    if (inst === 'contrabass') {
+      if (planRole === 'lead') return melodyBar(diff, len, step, nBeats, ch, mel, I, ctx, mi, inst);
+      return bassBar(diff, len, step, nBeats, ch, mel, I, ctx, mi);
+    }
     if (inst === 'drums') return drumBar(diff, len, step, nBeats, phraseEnd, mi);
     if (inst === 'cello') return celloBar(diff, len, step, nBeats, ch, mel, I, ctx, mi);
     if (inst === 'viola') return violaBar(diff, len, step, nBeats, ch, mel, I, ctx, mi);
-    if (inst === 'clarinet' || inst === 'oboe' || inst === 'sax') return clarinetBar(diff, len, step, nBeats, ch, mel, I, ctx, mi, inst);
+    if (inst === 'clarinet' || inst === 'oboe' || inst === 'sax' || inst === 'ehorn' || inst === 'bclarinet' ||
+        inst === 'ssax' || inst === 'asax' || inst === 'tsax' || inst === 'bsax' || inst === 'piccolo' ||
+        inst === 'harmonica' || inst === 'flute') {
+      if (inst === 'flute' && planRole === 'bass') return tromboneBar(diff, len, step, nBeats, ch, mel, I, ctx, mi);
+      return clarinetBar(diff, len, step, nBeats, ch, mel, I, ctx, mi, inst);
+    }
+    if (inst === 'bassoon' || inst === 'euphonium' || inst === 'tuba') {
+      if (planRole === 'lead' || planRole === 'harmony' || planRole === 'obligato') {
+        return melodyBar(diff, len, step, nBeats, ch, mel, I, ctx, mi, inst);
+      }
+      return tromboneBar(diff, len, step, nBeats, ch, mel, I, ctx, mi);
+    }
     if (inst === 'trumpet') return trumpetBar(diff, len, step, nBeats, ch, mel, I, ctx, mi);
     if (inst === 'pad') return padBar(diff, len, step, nBeats, ch, mel, I, ctx, mi);
     if (inst === 'horn') return hornBar(diff, len, step, nBeats, ch, mel, I, ctx, mi);
@@ -2316,7 +2438,7 @@
         else if (plan.role === 'inner' || plan.role === 'comp' || plan.role === 'bass') p.role = plan.role;
         else p.role = item.role || p.role;
       } else p.role = item.role || p.role;
-      if (item.inst === 'sax') p.saxType = item.saxType || opts.saxType || 'alto';
+      if (item.inst === 'sax') { p.inst = 'asax'; p.saxType = item.saxType || 'alto'; }
       if (plan && plan.label) p.name = plan.label;
       return p;
     });
@@ -2352,7 +2474,7 @@
     });
     score.meta.diag = diag;
     score.meta.viewMode = 'concert';
-    score.meta.engine = '1.7.6-pro';
+    score.meta.engine = '1.7.7-pro';
     return S.normalizeGrandStaffParts ? S.normalizeGrandStaffParts(score) : score;
   }
 
@@ -2713,8 +2835,8 @@
     omrPages: omrPages,
     pdfBytes: pdfBytes,
     fit: fit,
-    /* 1.7.6 전문가 편곡 API */
-    PRO: PRO, SAX_TYPES: SAX_TYPES, SAX_ORDER: SAX_ORDER, ROLE_OPTIONS: ROLE_OPTIONS, ROLE_SHORT: ROLE_SHORT,
+    /* 1.7.7 전문가 편곡 API — 36악기 */
+    PRO: PRO, SAX_TYPES: SAX_TYPES, SAX_ORDER: SAX_ORDER, SAX_ID_OF_TYPE: SAX_ID_OF_TYPE, ROLE_OPTIONS: ROLE_OPTIONS, ROLE_SHORT: ROLE_SHORT,
     LOW_LIMIT: LOW_LIMIT,
     proOf: proOf, writtenOffset: writtenOffset, fifthsDelta: fifthsDelta, normFifths: normFifths,
     keyLabelOf: keyLabelOf, transInfo: transInfo, transposeChordName: transposeChordName,

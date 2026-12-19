@@ -698,21 +698,31 @@
            bass: true, flute: false, clarinet: false, trumpet: false, pad: false, drums: true },
     outScore: null, engine: null, tp: null, view: null, only: null, showAll: false, mounted: false, om: null,
     metroOnly: false, preset: null, lead: null,
-    /* 1.7.6 — 실음/이조 보기, 파트별 역할 조정, 색소폰 종류, 편곡 원리 진단 */
-    viewMode: 'concert', roles: {}, saxType: 'alto', check: null
+    /* 1.7.6 — 실음/이조 보기, 파트별 역할 조정, 색소폰 종류, 편곡 원리 진단
+       1.7.7 — 36악기 악기군 필터(group) */
+    viewMode: 'concert', roles: {}, saxType: 'alto', check: null, group: 'all'
   };
 
-  /* 12악기 — 악기 카드·믹서·내보내기가 모두 이 순서를 씁니다 */
-  var INST_ORDER = (Sc.INSTRUMENT_ORDER || ['piano', 'ep', 'organ', 'harpsi', 'guitar', 'eguitar', 'harp',
-    'violin', 'viola', 'cello', 'bass', 'pad', 'flute', 'oboe', 'clarinet', 'sax',
-    'trumpet', 'horn', 'trombone', 'marimba', 'timpani', 'drums']).slice();
+  /* 36악기 — 악기 카드·믹서·내보내기가 모두 이 순서를 씁니다 */
+  var INST_ORDER = (Sc.INSTRUMENT_ORDER || ['piano', 'ep', 'harpsi', 'organ',
+    'cguitar', 'guitar', 'eguitar', 'bass', 'ukulele', 'harp',
+    'violin', 'viola', 'cello', 'contrabass', 'pad',
+    'piccolo', 'flute', 'oboe', 'ehorn', 'clarinet', 'bclarinet', 'bassoon', 'ssax', 'asax', 'tsax', 'bsax',
+    'horn', 'trumpet', 'trombone', 'euphonium', 'tuba',
+    'accordion', 'harmonica', 'marimba', 'timpani', 'drums']).slice();
+  var GROUPS = Sc.INSTRUMENT_GROUPS || [
+    { id: 'all', name: '전체' }, { id: 'keys', name: '건반' }, { id: 'guitar', name: '기타·발현' },
+    { id: 'strings', name: '현악' }, { id: 'woodwind', name: '목관' }, { id: 'brass', name: '금관' },
+    { id: 'reedperc', name: '리드·타악' }
+  ];
   var INST_ICON = {
     piano: '🎹', ep: '🎹', organ: '🎹', harpsi: '🎼',
-    guitar: '🎸', eguitar: '⚡', harp: '🎵',
-    violin: '🎻', viola: '🎼', cello: '🎻', bass: '🎸', pad: '✨',
-    flute: '🪈', oboe: '🎵', clarinet: '🎵', sax: '🎷',
-    trumpet: '🎺', horn: '📯', trombone: '🎺',
-    marimba: '🎶', timpani: '🥁', drums: '🥁'
+    cguitar: '🎸', guitar: '🎸', eguitar: '⚡', bass: '🎸', ukulele: '🪕', harp: '🎵',
+    violin: '🎻', viola: '🎼', cello: '🎻', contrabass: '🎻', pad: '✨',
+    piccolo: '🪈', flute: '🪈', oboe: '🎵', ehorn: '🎵', clarinet: '🎵', bclarinet: '🎵', bassoon: '🎺',
+    ssax: '🎷', asax: '🎷', tsax: '🎷', bsax: '🎷',
+    trumpet: '🎺', horn: '📯', trombone: '🎺', euphonium: '🎺', tuba: '🎺',
+    accordion: '🪗', harmonica: '🎵', marimba: '🎶', timpani: '🥁', drums: '🥁'
   };
 
   /* 1.7.5 — 사진·그림 읽기 카드 아래에 ‘지금 어느 엔진으로 읽는지’를 적어 둡니다 */
@@ -738,6 +748,13 @@
       AR.mounted = true;
       renderInstrumentCards();
       refreshAiWayNote();
+      var gbox = q('#arGroups');
+      if (gbox) gbox.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-group]');
+        if (!b) return;
+        AR.group = b.dataset.group || 'all';
+        renderInstrumentCards();
+      });
       q('#arDiff').addEventListener('click', function (e) {
         var b = e.target.closest('[data-diff]');
         if (!b) return;
@@ -844,7 +861,7 @@
   function transBadgeOf(p) {
     if (!p || p.inst === 'drums') return '';
     var ti = A.transInfo(p.inst, p.saxType, (AR.outScore && AR.outScore.meta && AR.outScore.meta.concertKey) || 0);
-    return ti.offset ? ' +' + ti.offset : '';
+    return ti.offset ? (ti.offset > 0 ? ' +' + ti.offset : ' ' + ti.offset) : '';
   }
 
   /* ---- 곡 바로 아래 재생 막대의 요약 · 악보 아래 작은 재생 막대 ----
@@ -908,15 +925,38 @@
     }
   }
 
+  function renderGroupChips() {
+    var box = q('#arGroups');
+    if (!box) return;
+    var counts = { all: INST_ORDER.length };
+    INST_ORDER.forEach(function (id) {
+      var g = (Sc.instOf(id) || {}).group || 'all';
+      counts[g] = (counts[g] || 0) + 1;
+    });
+    box.innerHTML = GROUPS.map(function (g) {
+      var n = counts[g.id] || 0;
+      return '<button class="ar-group' + (AR.group === g.id ? ' on' : '') + '" data-group="' + g.id + '" aria-pressed="' +
+        (AR.group === g.id ? 'true' : 'false') + '">' + esc(g.name) + ' <span>' + n + '</span></button>';
+    }).join('');
+  }
+
   function renderInstrumentCards() {
+    renderGroupChips();
     var box = q('#arInstruments');
     if (!box) return;
-    box.innerHTML = INST_ORDER.map(function (id) {
+    var list = INST_ORDER.filter(function (id) {
+      if (AR.group === 'all' || !AR.group) return true;
+      return ((Sc.instOf(id) || {}).group || '') === AR.group;
+    });
+    box.innerHTML = list.map(function (id) {
       var I = Sc.instOf(id);
       var tech = A.TECHNIQUE[id] || {};
+      var ti = A.transInfo(id, null, 0);
       return '<button class="ar-instrument ' + (AR.sel[id] ? 'on' : '') + '" data-inst="' + id + '">' +
         '<span class="ic">' + (INST_ICON[id] || '🎵') + '</span>' +
-        '<span class="nm"><b>' + esc(I.name) + '</b><span>' + esc(tech[AR.diff] || '') + '</span></span>' +
+        '<span class="nm"><b>' + esc(I.name) +
+        (ti.offset ? ' <em class="trmini">' + esc(ti.offset > 0 ? '+' + ti.offset : '' + ti.offset) + '</em>' : '') +
+        '</b><span>' + esc(tech[AR.diff] || '') + '</span></span>' +
         '</button>';
     }).join('');
   }
@@ -941,6 +981,7 @@
     AR.preset = p.id;
     AR.lead = null;
     AR.roles = {};
+    AR.group = 'all';
     renderInstrumentCards();
     renderPresets();
     renderLeadRow();
@@ -1031,7 +1072,7 @@
   function makeArrangement() {
     if (!AR.base) { arMsg('먼저 곡을 불러와 주세요.', true); return; }
     var list = INST_ORDER.filter(function (id) { return AR.sel[id]; }).map(function (id) {
-      return { inst: id, diff: AR.diff, saxType: id === 'sax' ? AR.saxType : undefined };
+      return { inst: id, diff: AR.diff };
     });
     if (!list.length) { arMsg('악기를 하나 이상 골라 주세요.', true); return; }
     AR.outScore = A.buildSet(AR.base, list, { lead: AR.lead, roles: AR.roles, saxType: AR.saxType });
@@ -1146,7 +1187,7 @@
     var items = [
       { k: '실음/이조', ok: true, t: (AR.viewMode === 'written' ? '이조 악보 보기' : '실음 보기') +
         ' · 편곡은 C 실음 기준' + (trans.length
-          ? ' · 이조악기 ' + trans.length + '개 (' + trans.map(function (x) { return x.name + ' +' + x.offset; }).join(', ') + ')'
+          ? ' · 이조악기 ' + trans.length + '개 (' + trans.map(function (x) { return x.name + (x.offset < 0 ? '' : '+') + x.offset; }).join(', ') + ')'
           : ' · 이조악기 없음') },
       { k: '음역 적합', ok: chk.range.inRange === chk.range.total,
         t: '연주 가능 음역 ' + chk.range.inRange + '/' + chk.range.total + ' (' + pct + '%) · 스윗 스팟 ' +

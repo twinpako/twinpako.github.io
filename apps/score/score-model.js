@@ -45,44 +45,74 @@
   /* 표시 이름 → 줄임표기
      program 은 미디 프로그램 번호(0부터)입니다. */
   var INSTRUMENTS = {
-    /* 건반 */
-    piano:   { id: 'piano',   name: '피아노',        short: 'Pno.', clef: 'grand',  family: 'piano',   program: 0,  range: [21, 108] },
-    ep:      { id: 'ep',      name: '일렉트릭 피아노', short: 'E.Pno.', clef: 'grand', family: 'piano',  program: 4,  range: [28, 100] },
-    organ:   { id: 'organ',   name: '파이프 오르간', short: 'Org.', clef: 'grand',  family: 'piano',   program: 19, range: [36, 96] },
-    harpsi:  { id: 'harpsi',  name: '하프시코드',    short: 'Hps.', clef: 'grand',  family: 'piano',   program: 6,  range: [36, 96] },
-    /* 기타·발현 */
-    guitar:  { id: 'guitar',  name: '어쿠스틱 기타', short: 'A.Gtr.', clef: 'treble', family: 'guitar',  program: 24, range: [40, 88],
+    /* 건반 (4) */
+    piano:   { id: 'piano',   name: '그랜드 피아노',  short: 'Pno.', clef: 'grand',  family: 'piano',   group: 'keys',     program: 0,  range: [21, 108] },
+    ep:      { id: 'ep',      name: '일렉트릭 피아노', short: 'E.Pno.', clef: 'grand', family: 'piano',  group: 'keys',     program: 4,  range: [28, 100] },
+    harpsi:  { id: 'harpsi',  name: '하프시코드',    short: 'Hps.', clef: 'grand',  family: 'piano',   group: 'keys',     program: 6,  range: [36, 96] },
+    organ:   { id: 'organ',   name: '파이프 오르간', short: 'Org.', clef: 'grand',  family: 'piano',   group: 'keys',     program: 19, range: [36, 96] },
+    /* 기타·발현 (6) */
+    cguitar: { id: 'cguitar', name: '클래식 기타',   short: 'C.Gtr.', clef: 'treble', family: 'guitar',  group: 'guitar',   program: 24, range: [40, 88],
                strings: [64, 59, 55, 50, 45, 40], frets: 19 },
-    eguitar: { id: 'eguitar', name: '일렉트릭 기타', short: 'E.Gtr.', clef: 'treble', family: 'guitar',  program: 27, range: [40, 88],
+    guitar:  { id: 'guitar',  name: '어쿠스틱 기타', short: 'A.Gtr.', clef: 'treble', family: 'guitar',  group: 'guitar',   program: 25, range: [40, 88],
+               strings: [64, 59, 55, 50, 45, 40], frets: 19 },
+    eguitar: { id: 'eguitar', name: '일렉트릭 기타', short: 'E.Gtr.', clef: 'treble', family: 'guitar',  group: 'guitar',   program: 27, range: [40, 88],
                strings: [64, 59, 55, 50, 45, 40], frets: 21 },
-    harp:    { id: 'harp',    name: '하프',          short: 'Hp.',  clef: 'grand',  family: 'guitar',  program: 46, range: [26, 100] },
-    /* 현악 */
-    violin:  { id: 'violin',  name: '바이올린',      short: 'Vln.', clef: 'treble', family: 'strings', program: 40, range: [55, 100] },
-    viola:   { id: 'viola',   name: '비올라',        short: 'Vla.', clef: 'alto',   family: 'strings', program: 41, range: [48, 88] },
-    cello:   { id: 'cello',   name: '첼로',          short: 'Vc.',  clef: 'bass',   family: 'strings', program: 42, range: [36, 76] },
-    bass:    { id: 'bass',    name: '베이스',        short: 'Bass', clef: 'bass',   family: 'bass',    program: 32, range: [28, 67],
+    bass:    { id: 'bass',    name: '베이스 기타',   short: 'E.Bass', clef: 'bass',  family: 'bass',    group: 'guitar',   program: 33, range: [28, 67],
                strings: [43, 38, 33, 28], frets: 17 },
-    pad:     { id: 'pad',     name: '스트링 앙상블', short: 'Str.', clef: 'treble', family: 'strings', program: 48, range: [43, 84] },
-    /* 목관 */
-    flute:   { id: 'flute',   name: '플루트',        short: 'Fl.',  clef: 'treble', family: 'woodwind', program: 73, range: [60, 96] },
-    oboe:    { id: 'oboe',    name: '오보에',        short: 'Ob.',  clef: 'treble', family: 'woodwind', program: 68, range: [58, 91] },
-    clarinet:{ id: 'clarinet', name: '클라리넷',     short: 'Cl.',  clef: 'treble', family: 'woodwind', program: 71, range: [50, 91] },
-    sax:     { id: 'sax',     name: '색소폰',        short: 'Sax.', clef: 'treble', family: 'woodwind', program: 65, range: [49, 84] },
-    /* 금관 */
-    trumpet: { id: 'trumpet', name: '트럼펫',        short: 'Tpt.', clef: 'treble', family: 'brass',   program: 56, range: [55, 84] },
-    horn:    { id: 'horn',    name: '프렌치 호른',   short: 'Hn.',  clef: 'treble', family: 'brass',   program: 60, range: [40, 77] },
-    trombone:{ id: 'trombone', name: '트롬본',       short: 'Trb.', clef: 'bass',   family: 'brass',   program: 57, range: [40, 72] },
-    /* 타악·리듬 */
-    marimba: { id: 'marimba', name: '마림바',        short: 'Mar.', clef: 'treble', family: 'mallet',  program: 12, range: [45, 96] },
-    timpani: { id: 'timpani', name: '팀파니',        short: 'Timp.', clef: 'bass',  family: 'mallet',  program: 47, range: [36, 57] },
-    drums:   { id: 'drums',   name: '드럼·퍼커션',   short: 'Drs.', clef: 'perc',   family: 'drums',   program: 0,  range: [35, 81] }
+    ukulele: { id: 'ukulele', name: '우쿨렐레',      short: 'Uke.',  clef: 'treble', family: 'guitar',  group: 'guitar',   program: 24, range: [55, 84],
+               strings: [69, 64, 60, 55], frets: 15 },
+    harp:    { id: 'harp',    name: '콘서트 하프',   short: 'Hp.',   clef: 'grand',  family: 'guitar',  group: 'guitar',   program: 46, range: [26, 100] },
+    /* 현악 (5) */
+    violin:  { id: 'violin',  name: '바이올린',      short: 'Vln.', clef: 'treble', family: 'strings', group: 'strings',  program: 40, range: [55, 100] },
+    viola:   { id: 'viola',   name: '비올라',        short: 'Vla.', clef: 'alto',   family: 'strings', group: 'strings',  program: 41, range: [48, 88] },
+    cello:   { id: 'cello',   name: '첼로',          short: 'Vc.',  clef: 'bass',   family: 'strings', group: 'strings',  program: 42, range: [36, 76] },
+    contrabass:{ id: 'contrabass', name: '콘트라베이스', short: 'C.B.', clef: 'bass', family: 'strings', group: 'strings', program: 43, range: [28, 57] },
+    pad:     { id: 'pad',     name: '스트링 앙상블', short: 'Str.', clef: 'treble', family: 'strings',group: 'strings',  program: 48, range: [43, 84] },
+    /* 목관 (11) */
+    piccolo: { id: 'piccolo', name: '피콜로',        short: 'Picc.', clef: 'treble', family: 'woodwind', group: 'woodwind', program: 72, range: [74, 108] },
+    flute:   { id: 'flute',   name: '플루트',        short: 'Fl.',  clef: 'treble', family: 'woodwind', group: 'woodwind', program: 73, range: [60, 96] },
+    oboe:    { id: 'oboe',    name: '오보에',        short: 'Ob.',  clef: 'treble', family: 'woodwind', group: 'woodwind', program: 68, range: [58, 91] },
+    ehorn:   { id: 'ehorn',   name: '잉글리시 호른', short: 'E.Hn.', clef: 'treble', family: 'woodwind', group: 'woodwind', program: 69, range: [52, 84] },
+    clarinet:{ id: 'clarinet', name: 'Bb 클라리넷',  short: 'Cl.',  clef: 'treble', family: 'woodwind', group: 'woodwind', program: 71, range: [50, 91] },
+    bclarinet:{ id: 'bclarinet', name: '베이스 클라리넷', short: 'B.Cl.', clef: 'treble', family: 'woodwind', group: 'woodwind', program: 71, range: [38, 79] },
+    bassoon: { id: 'bassoon', name: '바순',          short: 'Bsn.', clef: 'bass',   family: 'woodwind', group: 'woodwind', program: 70, range: [34, 75] },
+    ssax:    { id: 'ssax',    name: '소프라노 색소폰', short: 'S.Sax', clef: 'treble', family: 'woodwind', group: 'woodwind', program: 64, range: [56, 88] },
+    asax:    { id: 'asax',    name: '알토 색소폰',   short: 'A.Sax', clef: 'treble', family: 'woodwind', group: 'woodwind', program: 65, range: [49, 84] },
+    tsax:    { id: 'tsax',    name: '테너 색소폰',   short: 'T.Sax', clef: 'treble', family: 'woodwind', group: 'woodwind', program: 66, range: [44, 79] },
+    bsax:    { id: 'bsax',    name: '바리톤 색소폰', short: 'B.Sax', clef: 'treble', family: 'woodwind', group: 'woodwind', program: 67, range: [36, 67] },
+    /* 금관 (5) */
+    horn:    { id: 'horn',    name: '프렌치 호른',   short: 'Hn.',  clef: 'treble', family: 'brass',   group: 'brass',    program: 60, range: [40, 77] },
+    trumpet: { id: 'trumpet', name: 'Bb 트럼펫',     short: 'Tpt.', clef: 'treble', family: 'brass',   group: 'brass',    program: 56, range: [55, 84] },
+    trombone:{ id: 'trombone', name: '트롬본',       short: 'Trb.', clef: 'bass',   family: 'brass',   group: 'brass',    program: 57, range: [40, 72] },
+    euphonium:{ id: 'euphonium', name: '유포니움',   short: 'Euph.', clef: 'bass',   family: 'brass',   group: 'brass',    program: 58, range: [40, 72] },
+    tuba:    { id: 'tuba',    name: '튜바',          short: 'Tba.', clef: 'bass',   family: 'brass',   group: 'brass',    program: 58, range: [28, 60] },
+    /* 리드·타악 (5) */
+    accordion:{ id: 'accordion', name: '아코디언',   short: 'Acc.', clef: 'treble', family: 'reed',    group: 'reedperc', program: 21, range: [45, 84] },
+    harmonica:{ id: 'harmonica', name: '하모니카',   short: 'Hrm.', clef: 'treble', family: 'reed',    group: 'reedperc', program: 22, range: [60, 96] },
+    marimba: { id: 'marimba', name: '마림바',        short: 'Mar.', clef: 'treble', family: 'mallet',  group: 'reedperc', program: 12, range: [45, 96] },
+    timpani: { id: 'timpani', name: '팀파니',        short: 'Timp.', clef: 'bass',  family: 'mallet',  group: 'reedperc', program: 47, range: [36, 57] },
+    drums:   { id: 'drums',   name: '드럼·퍼커션',   short: 'Drs.', clef: 'perc',   family: 'drums',   group: 'reedperc', program: 0,  range: [35, 81] }
   };
 
-  /* 22악기 순서 — 화면·편곡·내보내기가 같은 순서를 씁니다.
+  /* 36악기 순서 — 화면·편곡·내보내기가 같은 순서를 씁니다(악기군별).
      General MIDI 16채널 표준에 맞춰 한 번에 최대 16파트(드럼 포함)까지 합주합니다. */
-  var INSTRUMENT_ORDER = ['piano', 'ep', 'organ', 'harpsi', 'guitar', 'eguitar', 'harp',
-    'violin', 'viola', 'cello', 'bass', 'pad', 'flute', 'oboe', 'clarinet', 'sax',
-    'trumpet', 'horn', 'trombone', 'marimba', 'timpani', 'drums'];
+  var INSTRUMENT_ORDER = ['piano', 'ep', 'harpsi', 'organ',
+    'cguitar', 'guitar', 'eguitar', 'bass', 'ukulele', 'harp',
+    'violin', 'viola', 'cello', 'contrabass', 'pad',
+    'piccolo', 'flute', 'oboe', 'ehorn', 'clarinet', 'bclarinet', 'bassoon', 'ssax', 'asax', 'tsax', 'bsax',
+    'horn', 'trumpet', 'trombone', 'euphonium', 'tuba',
+    'accordion', 'harmonica', 'marimba', 'timpani', 'drums'];
+
+  /* 악기군 필터 칩 — 편곡 화면이 이 순서로 36악기를 걸러 보여 줍니다 */
+  var INSTRUMENT_GROUPS = [
+    { id: 'all', name: '전체' }, { id: 'keys', name: '건반' },
+    { id: 'guitar', name: '기타·발현' }, { id: 'strings', name: '현악' },
+    { id: 'woodwind', name: '목관' }, { id: 'brass', name: '금관' },
+    { id: 'reedperc', name: '리드·타악' }
+  ];
+
+  /* 예전 1.7.6 이하의 단일 '색소폰' id → 알토 색소폰(기본값) */
+  var INST_ALIAS = { sax: 'asax' };
 
   /* 편곡 총보 파트 상한 — 재생 자체는 파트 수 제한이 없습니다.
      (MIDI 내보내기만 General MIDI 16채널로 접힙니다) */
@@ -90,7 +120,7 @@
   var GM_MELODIC_CH = [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15];  // 9는 드럼
   var GM_DRUM_CH = 9;                                                       // 규격상 10번 채널
 
-  function instOf(id) { return INSTRUMENTS[id] || INSTRUMENTS.piano; }
+  function instOf(id) { return INSTRUMENTS[id] || INSTRUMENTS[INST_ALIAS[id]] || INSTRUMENTS.piano; }
   function midiName(m, flat) {
     m = Math.round(m);
     var pc = ((m % 12) + 12) % 12, oct = Math.floor(m / 12) - 1;
@@ -153,7 +183,7 @@
         id: t.id || ('p' + (ti + 1)),
         name: t.name || (drum ? '드럼' : instOf(inst).name),
         inst: inst,
-        saxType: t.saxType || (inst === 'sax' ? saxTypeOf(t.name) : null),
+        saxType: null,
         role: t.role || (ti === 0 ? 'melody' : 'accompaniment'),
         clef: t.clef || instOf(inst).clef,
         staves: t.staves || (t.clef === 'grand' ? 2 : 1),
@@ -217,23 +247,37 @@
     if (/드럼|drum|percussion|타악/i.test(nm)) return 'drums';
     if (/팀파니|timpani/i.test(nm)) return 'timpani';
     if (/마림바|실로폰|marimba|xylophone|비브라폰/i.test(nm)) return 'marimba';
+    if (/피콜로|piccolo/i.test(nm)) return 'piccolo';
+    if (/잉글리시\s*호른|english\s*horn/i.test(nm)) return 'ehorn';
+    if (/베이스\s*클라리넷|bass\s*clarinet/i.test(nm)) return 'bclarinet';
+    if (/바순|bassoon|파곳/i.test(nm)) return 'bassoon';
+    if (/소프라노\s*색소폰|soprano\s*sax/i.test(nm)) return 'ssax';
+    if (/테너\s*색소폰|tenor\s*sax/i.test(nm)) return 'tsax';
+    if (/바리톤\s*색소폰|baritone\s*sax|bari\s*sax/i.test(nm)) return 'bsax';
+    if (/색소폰|sax/i.test(nm)) return 'asax';
+    if (/유포니움|euphonium/i.test(nm)) return 'euphonium';
+    if (/튜바|tuba/i.test(nm)) return 'tuba';
     if (/트롬본|trombone/i.test(nm)) return 'trombone';
     if (/호른|horn/i.test(nm)) return 'horn';
-    if (/색소폰|sax/i.test(nm)) return 'sax';
     if (/오보에|oboe/i.test(nm)) return 'oboe';
     if (/하프시|harpsichord/i.test(nm)) return 'harpsi';
     if (/오르간|organ|교회|church/i.test(nm)) return 'organ';
+    if (/아코디언|accordion/i.test(nm)) return 'accordion';
+    if (/하모니카|harmonica/i.test(nm)) return 'harmonica';
     if (/일렉\.?\s*피아노|electric piano|e\.?piano|EP/i.test(nm)) return 'ep';
+    if (/콘트라|contrabass|더블\s*베이스|double\s*bass/i.test(nm)) return 'contrabass';
+    if (/우쿨렐레|ukulele/i.test(nm)) return 'ukulele';
+    if (/클래식\s*기타|classical\s*guitar|나일론|nylon/i.test(nm)) return 'cguitar';
     if (/하프|harp/i.test(nm)) return 'harp';
     if (/일렉|이렉|electric/i.test(nm)) return 'eguitar';
     if (/비올라|viola/i.test(nm)) return 'viola';
     if (/첼로|cello/i.test(nm)) return 'cello';
-    if (/더블\s*베이스|콘트라|contra|베이스|bass/i.test(nm)) return 'bass';
+    if (/베이스|bass/i.test(nm)) return 'bass';
     if (/바이올린|violin/i.test(nm)) return 'violin';
     if (/클라리넷|clarinet/i.test(nm)) return 'clarinet';
     if (/트럼펫|trumpet|브라스|brass/i.test(nm)) return 'trumpet';
     if (/패드|pad|신스|synth|스트링|strings/i.test(nm)) return 'pad';
-    if (/플루트|flute|피콜로|piccolo/i.test(nm)) return 'flute';
+    if (/플루트|flute/i.test(nm)) return 'flute';
     if (/기타|guitar/i.test(nm)) return 'guitar';
     if (/피아노|piano|키보드|keyboard/i.test(nm)) return 'piano';
     if (strings && strings.length === 4) return 'bass';
@@ -249,7 +293,7 @@
       id: opts.id || ('p' + Math.random().toString(36).slice(2, 7)),
       name: opts.name || I.name,
       inst: inst,
-      saxType: opts.saxType || (inst === 'sax' ? saxTypeOf(opts.name) : null),
+      saxType: null,
       role: opts.role || 'melody',
       clef: I.clef,
       staves: I.clef === 'grand' ? 2 : 1,
@@ -691,11 +735,9 @@
       part.clef = isGrand ? 'grand' :
         (/F/i.test(clefSign) ? 'bass' : (/C/i.test(clefSign) ? 'alto' : 'treble'));
       part.inst = instFromName((part.name || '') + ' ' + (partInstruments[pid] || ''), null, part.clef);
-      part.saxType = part.inst === 'sax'
-        ? saxTypeOf((part.name || '') + ' ' + (partInstruments[pid] || '')) : null;
+      part.saxType = null;
       if (isGrand && !isGrandInst(part.inst)) part.inst = 'piano';
-      if (part.inst === 'guitar' || part.inst === 'eguitar') part.strings = INSTRUMENTS[part.inst].strings.slice();
-      if (part.inst === 'bass') part.strings = INSTRUMENTS.bass.strings.slice();
+      if (INSTRUMENTS[part.inst].strings && !part.strings) part.strings = INSTRUMENTS[part.inst].strings.slice();
       if (part.measures.length) score.parts.push(part);
     });
     if (!score.parts.length) throw new Error('MusicXML 안에서 파트를 찾지 못했습니다');
@@ -841,13 +883,15 @@
   }
 
   var FAMILY_INST = [
-    [0, 3, 'piano'], [4, 5, 'ep'], [6, 7, 'harpsi'], [8, 15, 'piano'], [16, 23, 'organ'],
-    [24, 24, 'guitar'], [25, 31, 'eguitar'],
+    [0, 3, 'piano'], [4, 5, 'ep'], [6, 7, 'harpsi'], [8, 15, 'piano'], [16, 20, 'organ'],
+    [21, 21, 'accordion'], [22, 22, 'harmonica'], [23, 23, 'accordion'],
+    [24, 24, 'cguitar'], [25, 25, 'guitar'], [26, 31, 'eguitar'],
     [32, 39, 'bass'],
-    [40, 40, 'violin'], [41, 41, 'viola'], [42, 43, 'cello'], [44, 46, 'harp'], [47, 47, 'timpani'],
+    [40, 40, 'violin'], [41, 41, 'viola'], [42, 42, 'cello'], [43, 43, 'contrabass'], [44, 46, 'harp'], [47, 47, 'timpani'],
     [48, 51, 'pad'], [52, 55, 'pad'],
-    [56, 56, 'trumpet'], [57, 57, 'trombone'], [58, 59, 'trumpet'], [60, 60, 'horn'], [61, 63, 'trumpet'],
-    [64, 67, 'sax'], [68, 70, 'oboe'], [71, 71, 'clarinet'], [72, 79, 'flute'],
+    [56, 56, 'trumpet'], [57, 57, 'trombone'], [58, 58, 'tuba'], [59, 59, 'trumpet'], [60, 60, 'horn'], [61, 63, 'trumpet'],
+    [64, 64, 'ssax'], [65, 65, 'asax'], [66, 66, 'tsax'], [67, 67, 'bsax'], [68, 68, 'oboe'], [69, 69, 'ehorn'], [70, 70, 'bassoon'],
+    [71, 71, 'clarinet'], [72, 72, 'piccolo'], [73, 79, 'flute'],
     [80, 103, 'piano'], [104, 127, 'piano']
   ];
   function instOfProgram(p) {
@@ -918,11 +962,15 @@
         var inst = drum ? 'drums' : instOfProgram(programs[ch] || 0);
         /* 이름이 악기를 분명히 말하면 프로그램 번호보다 이름을 우선합니다. */
         if (!drum && tr.name && /피아노|piano|keyboard/i.test(tr.name) && isGrandInst(inst)) inst = 'piano';
+        if (!drum && tr.name && /유포니움|euphonium/i.test(tr.name)) inst = 'euphonium';
+        if (!drum && tr.name && /바리톤\s*색소폰|baritone\s*sax/i.test(tr.name)) inst = 'bsax';
+        if (!drum && tr.name && /테너\s*색소폰|tenor\s*sax/i.test(tr.name)) inst = 'tsax';
+        if (!drum && tr.name && /소프라노\s*색소폰|soprano\s*sax/i.test(tr.name)) inst = 'ssax';
         var part = {
           id: 'p' + (score.parts.length + 1),
           name: tr.name || (drum ? '드럼' : instOf(inst).name),
           inst: inst,
-          saxType: inst === 'sax' ? saxTypeOf(tr.name) : null,
+          saxType: null,
           role: score.parts.length === 0 ? 'melody' : (inst === 'bass' ? 'bass' : 'accompaniment'),
           clef: instOf(inst).clef,
           staves: 1,
@@ -1343,6 +1391,8 @@
   global.Score = {
     INSTRUMENTS: INSTRUMENTS,
     INSTRUMENT_ORDER: INSTRUMENT_ORDER,
+    INSTRUMENT_GROUPS: INSTRUMENT_GROUPS,
+    INST_ALIAS: INST_ALIAS,
     MAX_PARTS_MIDI: MAX_PARTS,
     GM_MELODIC_CH: GM_MELODIC_CH,
     GM_DRUM_CH: GM_DRUM_CH,

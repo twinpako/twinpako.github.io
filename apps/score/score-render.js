@@ -105,7 +105,7 @@
     var clef = clefOf(part);
     var hasTab = o.showTab !== false && part.strings && part.strings.length;
     var staffH = clef === 'grand' ? 10 : 4;       // 줄 사이 4칸(+1)
-    var isGuitarTab = !!(hasTab && (part.inst === 'guitar' || part.inst === 'eguitar'));
+    var isGuitarTab = !!(hasTab && (part.inst === 'guitar' || part.inst === 'eguitar' || part.inst === 'cguitar'));
     var chordLaneH = (isGuitarTab && o.showChords !== false) ? 6.6 : 0;
     var tabOffset = hasTab ? staffH + (chordLaneH ? 1.0 + chordLaneH + 0.7 : 2.0) : 0;
     var h = staffH + 1.2;

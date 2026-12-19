@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<title>악보 서재 1.7.6</title>
+<title>악보 서재 1.7.7</title>
 <meta name="description" content="내 악보(PDF·사진·탭)를 기기에 담아 전체 화면으로 보는 악보 서재">
 <meta name="theme-color" content="#1f3a30">
 <meta name="mobile-web-app-capable" content="yes">
@@ -641,6 +641,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;heigh
           <button data-diff="rich">풍부하게</button>
         </div>
       </div>
+      <div class="ar-groups" id="arGroups" role="group" aria-label="악기군 고르기"></div>
       <div class="ar-inst" id="arInstruments"></div>
       <div class="ar-presets" id="arPresets"></div>
       <div class="ar-leadrow" id="arLeadRow">
@@ -659,7 +660,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;heigh
         <button class="mini" id="arExportMidi" aria-label="MIDI 내보내기" style="width:auto;padding:0 9px;font-size:11px;font-weight:700">MID를</button>
         <button class="mini" id="arSave" aria-label="서재에 저장" style="width:auto;padding:0 9px;font-size:11px;font-weight:700">서재에</button>
       </div>
-      <!-- 1.7.6 — 실음(Concert) ↔ 이조 악보(Transposed) 보기 토글과 편곡 원리 체크 -->
+      <!-- 1.7.6 — 실음(Concert) ↔ 이조 악보(Transposed) 보기 토글과 편곡 원리 체크 / 1.7.7 — 36악기 -->
       <div class="ar-viewbar">
         <div class="seg" id="arViewMode" role="group" aria-label="악보 보기 기준">
           <button data-vm="concert" class="on" aria-pressed="true">🎹 실음 보기</button>
