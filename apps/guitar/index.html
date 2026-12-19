@@ -167,7 +167,7 @@ canvas.chart{width:100%;height:160px;background:#fff;border:1px solid var(--line
 .tun-hint{font-size:15px;font-weight:700;color:var(--mute);margin:0 0 6px;min-height:20px}
 .tun-hint.ok{color:#1d7a46}
 .tun-hold{opacity:.55}
-.tun-ok{font-size:44px;font-weight:900;color:#1d7a46;background:#eaf5ee;border-radius:14px;padding:10px;margin-top:10px}
+.tun-ok{font-size:30px;font-weight:900;color:#1d7a46;background:#eaf5ee;border-radius:14px;padding:10px;margin-top:10px;line-height:1.25}
 .tun-all{font-size:22px;font-weight:800;color:#1d7a46;margin-top:10px}
 .tun-strings{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .tun-str{border:1px solid var(--line);background:#fff;border-radius:12px;padding:12px 6px;font-size:15px;min-height:56px}
@@ -176,9 +176,18 @@ canvas.chart{width:100%;height:160px;background:#fff;border:1px solid var(--line
 /* v1.22: 마이크 입력 세기 막대 — 마이크가 실제로 들리는지 눈으로 확인 */
 .tun-lvl{height:8px;border-radius:5px;background:#ece9e1;overflow:hidden;margin:10px 0 2px}
 .tun-lvl i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8bbfa8,#1f6f5c);transition:width .09s linear}
+/* v1.32 GuitarTuna 스타일 — 0센트 기준선 선형 바 · 실측 Hz · In Tune 배지 */
+.tun-moderow{justify-content:center;margin:0 0 4px}
+.tun-cbar{position:relative;height:16px;border-radius:9px;margin:10px 4px 4px;background:linear-gradient(90deg,#f0c9b8 0%,#f3e3c2 30%,#dcefdf 45%,#dcefdf 55%,#f3e3c2 70%,#cfe0f0 100%);border:1px solid var(--line)}
+.tun-cbar .tun-czero{position:absolute;left:50%;top:-5px;bottom:-5px;width:3px;margin-left:-1.5px;background:#1d1d1b;border-radius:2px}
+.tun-cbar .tun-czone{position:absolute;left:46%;right:46%;top:0;bottom:0;background:rgba(46,125,79,.16);border-radius:8px}
+.tun-cbar i{position:absolute;top:50%;left:50%;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:#c2552d;border:2px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.35);transition:left .1s linear,background .15s}
+.tun-cbar.ok i{background:#1d7a46}
+.tun-hz{font-size:13px;color:var(--mute);margin:4px 0 2px;font-variant-numeric:tabular-nums;min-height:18px}
+.tun-intune{display:inline-block;margin:4px 0 2px;background:#e7f5ec;color:#146c3a;border:1px solid #8ecda6;border-radius:999px;padding:6px 16px;font-weight:900;font-size:16px;letter-spacing:-.2px}
 @media(min-width:768px){
   .tun-note{font-size:120px}
-  .tun-ok{font-size:64px}
+  .tun-ok{font-size:40px}
   .tun-strings{grid-template-columns:repeat(6,1fr)}
   .tun-str{min-height:64px;font-size:17px}
   .tun-gauge{height:32px}
@@ -3604,7 +3613,9 @@ var TUN={running:false,tuning:"standard",sel:null,done:{},beep:true,ctx:null,str
   freq:0,cents:0,rms:0,clarity:0,sr:48000,miss:0,mode:"auto",a4:440,lastNote:"",silent:true,srcInfo:"",
   /* 1.24 GuitarTuna 스타일 안정화 상태 */
   stab:"stable",loud:false,prevRms:0,pluckAt:0,holdoff:false,lostAt:0,outCand:0,outCnt:0,
-  lockIdx:null,lockCnt:0,swIdx:null,swCnt:0,hint:"",skipPluck:0,holdOn:false,lastLoudAt:0,outBase:null,optOpen:false};
+  lockIdx:null,lockCnt:0,swIdx:null,swCnt:0,hint:"",skipPluck:0,holdOn:false,lastLoudAt:0,outBase:null,optOpen:false,
+  /* 1.32 고정밀 튜너: 기준음 합성 상태 · 실측/목표 Hz · In Tune 여부 */
+  refTone:null,refTimer:null,measF:0,targetF:0,inTune:false,detMethod:"",lastInTuneAt:0};
 try{var _tunSaved=localStorage.getItem("gtTuner");if(_tunSaved&&TUNINGS.some(function(t){return t.id===_tunSaved;}))TUN.tuning=_tunSaved;}catch(e){}
 try{var _tunBeep=localStorage.getItem("gtTunerBeep");if(_tunBeep!=null)TUN.beep=_tunBeep==="1";}catch(e){}
 try{var _tunMode=localStorage.getItem("gtTunerMode");if(_tunMode==="auto"||_tunMode==="manual"||_tunMode==="chromatic")TUN.mode=_tunMode;}catch(e){}
@@ -3681,24 +3692,30 @@ function tunHarmScore(buf,sr,f,fmax){
   }
   return score;
 }
-function tunDetect(buf,sr){
-  var out={f:0,rms:0,clarity:0};
+/* 1.32 GuitarTuna 급 검출 — pitch.js v2(MPM 4096샘플 + YIN 폴백 + 포물선 보간 + 옥타브 가드).
+   opt: {minFreq, maxFreq, octaveGuard} — MANUAL 줄 고정에서는 그 줄 주변(±약 250센트)만 본다. */
+function tunDetect(buf,sr,opt){
+  opt=opt||{};
+  var out={f:0,rms:0,clarity:0,method:""};
   var gp=window.GuitarPitch;
+  var fmin=opt.minFreq||TUN_FMIN,fmax=opt.maxFreq||TUN_FMAX;
+  var W=Math.min(TUN_WINDOW,Math.floor(buf.length/2));
   if(gp&&gp.detect){
-    var W=Math.min(TUN_WINDOW,Math.floor(buf.length/2));
-    /* pitch.js 는 {freq, clarity, rms, period} 를 돌려준다 */
-    var g=gp.detect(buf,sr,{window:W,minFreq:TUN_FMIN,maxFreq:TUN_FMAX,threshold:0.15})||{};
-    out={f:+g.freq||0,rms:+g.rms||0,clarity:+g.clarity||0};
-    TUN.srcInfo="pitch.js";
+    /* pitch.js v2 는 {freq, clarity, rms, period, method} 를 돌려준다 */
+    var g=gp.detect(buf,sr,{window:W,minFreq:fmin,maxFreq:fmax,threshold:0.15,octaveGuard:opt.octaveGuard!==false})||{};
+    out={f:+g.freq||0,rms:+g.rms||0,clarity:+g.clarity||0,method:g.method||"mpm"};
+    TUN.srcInfo="pitch.js"+(gp.VERSION?" v"+gp.VERSION:"")+"("+out.method+")";
   }else{
-    out=tunYin(buf,sr);TUN.srcInfo="tunYin";
+    var y=tunYin(buf,sr,{fmin:fmin,fmax:fmax});
+    out={f:y.f,rms:y.rms,clarity:y.clarity,method:"yin"};TUN.srcInfo="tunYin";
   }
   /* 한 옥타브 위(2배음)로 잡히기 쉬워요. 기타 줄은 배음이 촘촘해서, 반으로 내린 음의 배음 합이
      더 잘 맞으면 그쪽이 실제 음이다(1.22 의 옥타브 되돌림을 모든 음역으로 넓힘). */
-  if(out.f>0){
+  if(out.f>0&&opt.octaveGuard!==false){
     var half=out.f/2;
-    if(half>=TUN_FMIN*0.97&&tunHarmScore(buf,sr,half,TUN_FMAX)>tunHarmScore(buf,sr,out.f,TUN_FMAX)*1.18)out.f=half;
+    if(half>=fmin*0.97&&tunHarmScore(buf,sr,half,fmax)>tunHarmScore(buf,sr,out.f,fmax)*1.18)out.f=half;
   }
+  TUN.detMethod=out.method||"";
   return out;
 }
 /* ---------- 옥타브(배음) 오류 보정 · 줄 고르기 (1.22 그대로) ---------- */
@@ -3983,7 +4000,7 @@ async function tunStart(){
     TUN.buf=new Float32Array(TUN.analyser.fftSize);
     TUN.src="web";TUN.running=true;TUN.sr=TUN.ctx.sampleRate;
     tunArmUI(true);
-    if(msg)msg.innerHTML="듣고 있어요. 6번줄(가장 굵은 줄)부터 하나씩 튕겨 보세요.<br><span class=\"mute\">검출: "+(window.GuitarPitch?"pitch.js(YIN)":"YIN")+" · 소리는 이 기기 안에서만 재고 서버로 보내지 않아요.</span>";
+    if(msg)msg.innerHTML="듣고 있어요. 6번줄(가장 굵은 줄)부터 하나씩 튕겨 보세요.<br><span class=\"mute\">검출: "+(window.GuitarPitch?"pitch.js v"+(window.GuitarPitch.VERSION||"2")+" (MPM·4096샘플·"+TUN.sr+"Hz)":"YIN")+" · 소리는 이 기기 안에서만 재고 서버로 보내지 않아요.</span>";
     if(TUN.timer)clearInterval(TUN.timer);
     TUN.timer=setInterval(tunTick,110);
   }catch(e){
@@ -4064,7 +4081,16 @@ function tunTick(){
   }else{
     if(!TUN.analyser)return;
     TUN.analyser.getFloatTimeDomainData(TUN.buf);
-    var r=tunDetect(TUN.buf,TUN.sr);
+    var dopt=null;
+    if(TUN.mode==="manual"&&TUN.sel!=null){
+      /* MANUAL: 선택한 줄 주파수 주변(±약 250센트)만 본다 — 옆 줄·2배음(한 옥타브 위)은
+         후보 주기 범위 밖이라 처음부터 잡히지 않는다. */
+      var bandF=tunFreq(tunCur().notes[TUN.sel].m);
+      dopt={minFreq:bandF*0.86,maxFreq:bandF*1.16,octaveGuard:false};
+    }else if(TUN.mode==="chromatic"){
+      dopt={minFreq:60,maxFreq:1400};
+    }
+    var r=tunDetect(TUN.buf,TUN.sr,dopt);
     f=r.f;rms=r.rms;clarity=r.clarity;
   }
   var noteEl=$("#tunNote"),subEl=$("#tunSub"),centsEl=$("#tunCents"),lvl=$("#tunLevel"),hintEl=$("#tunHint");
@@ -4090,6 +4116,8 @@ function tunTick(){
     noteEl.textContent="—";noteEl.style.color="";
     subEl.textContent=rms<gate?"줄을 튕겨 보세요":"음을 알아듣는 중…";
     centsEl.textContent="";centsEl.style.color="";
+    var hzEl0=$("#tunHz");if(hzEl0)hzEl0.textContent="";
+    var itEl0=$("#tunInTune");if(itEl0)itEl0.style.display="none";
     if(hintEl){hintEl.textContent="";hintEl.className="tun-hint";}
     if(lvl)lvl.style.width=Math.max(0,Math.min(100,rms/0.12*100))+"%";
     var okEl=$("#tunOk");if(okEl)okEl.style.display="none";
@@ -4143,7 +4171,13 @@ function tunTick(){
       idx=TUN.lockIdx;
     }
     var tgt=tu.notes[idx];tf=tunFreq(tgt.m);
-    var fc=tunBestCents(f,tf).fc;
+    var bc=tunBestCents(f,tf);
+    if(TUN.mode==="manual"&&Math.abs(bc.cents)>290){
+      /* MANUAL(네이티브 입력): 선택한 줄 밴드 밖 — 옆 줄·배음이면 이 프레임을 버린다 */
+      if(subEl)subEl.textContent="선택한 "+(6-idx)+"번줄 "+tgt.l+" 소리를 기다리는 중…";
+      return;
+    }
+    var fc=bc.fc;
     var mf=tunSmooth(fc,idx);
     centsRaw=tunCents(mf,tf);
     /* ② 직전에 받아들인 값 대비 40센트 넘게 튀는 단발 프레임은 3프레임 연속 확인 전에는 무시
@@ -4173,19 +4207,29 @@ function tunTick(){
   var cents=snap?0:TUN.cents;
   var inTune=snap&&Math.abs(TUN.cents)<=dz+1.5;
   TUN.lastNote=note;
+  TUN.measF=(typeof mf!=="undefined"&&mf)?mf:f;TUN.targetF=tf;TUN.inTune=!!inTune;
 
   noteEl.textContent=note;
   subEl.textContent=sub;
   if(lvl)lvl.style.width=Math.max(0,Math.min(100,rms/0.12*100))+"%";
-  var dir=cents<0?"조금 낮아요 · 줄을 감아주세요":(cents>0?"조금 높아요 · 줄을 풀어주세요":"딱 맞았어요!");
+  /* GuitarTuna 스타일 안내: 낮음=조이세요 / 높음=푸세요 / ±4센트 안 0.75초=정확함(In Tune) */
+  var dir=cents<-dz?"🔻 낮아요 — 줄을 조이세요 (감아주세요)":(cents>dz?"🔺 높아요 — 줄을 푸세요":"정확함 · In Tune ✓");
   TUN.hint=dir;
   if(hintEl){hintEl.textContent=dir;hintEl.className="tun-hint"+(inTune?" ok":"");}
-  centsEl.textContent=(cents>0?"+":"")+Math.round(cents)+"센트";
+  centsEl.textContent=(cents>0?"+":"")+Math.round(cents)+" cents";
+  var hzEl=$("#tunHz");
+  if(hzEl){
+    if(TUN.mode==="chromatic")hzEl.textContent="실측 "+(TUN.measF).toFixed(2)+" Hz · 목표 "+tf.toFixed(2)+" Hz ("+note+")";
+    else hzEl.textContent="실측 "+(TUN.measF).toFixed(2)+" Hz · 목표 "+tf.toFixed(3)+" Hz ("+note+")";
+  }
+  var itEl=$("#tunInTune");
   if(inTune){
     noteEl.style.color="#1d7a46";centsEl.style.color="#1d7a46";
+    if(itEl){itEl.style.display="inline-block";itEl.textContent="✓ 정확함 (In Tune ✓)";}
   }else{
     noteEl.style.color=Math.abs(cents)<=15?"#b45309":"#c2410c";
     centsEl.style.color=Math.abs(cents)<=15?"#b45309":"#c2410c";
+    if(itEl)itEl.style.display="none";
     TUN.holdAt=0;
     var okEl2=$("#tunOk");if(okEl2)okEl2.style.display="none";
   }
@@ -4199,7 +4243,7 @@ function tunTick(){
       TUN.done[idx]=true;
       tunBeep(idx);
       var okEl=$("#tunOk");
-      if(okEl){okEl.style.display="block";okEl.textContent="✅ "+(6-idx)+"번줄 됐다!";}
+      if(okEl){okEl.style.display="block";okEl.textContent="✅ "+(6-idx)+"번줄 "+(tgt?tgt.l:"")+" 정확함 (In Tune ✓) — 됐다!";}
       TUN.holdAt=0;
       renderTunerStrings();
       if(Object.keys(TUN.done).length>=6){var a=$("#tunAll");if(a)a.style.display="block";}
@@ -4220,10 +4264,16 @@ function tunPaintGauge(cents,inTune,idx,note){
     var nd=$("#tunNeedle");
     if(nd)nd.setAttribute("transform","rotate("+(tunClamp(cents,-50,50)/50*90).toFixed(2)+" 160 182)");
   }
+  /* 0센트 기준선 선형 바 — 실시간 이동 볼 */
+  var bar=$("#tunCbar"),ball=$("#tunBall");
+  if(bar){
+    bar.classList.toggle("ok",!!inTune);
+    if(ball)ball.style.left=(50+tunClamp(cents,-50,50)/50*50).toFixed(1)+"%";
+  }
   var hint=$("#tunTarget");
   if(hint){
     if(TUN.mode==="chromatic")hint.textContent="크로매틱 · 모든 음";
-    else if(idx>=0)hint.textContent=(6-idx)+"번줄 "+tunCur().notes[idx].l;
+    else if(idx>=0)hint.textContent=(6-idx)+"번줄 "+tunCur().notes[idx].l+" · 목표 "+tunFreq(tunCur().notes[idx].m).toFixed(3)+"Hz";
     else hint.textContent="";
   }
 }
@@ -4234,6 +4284,9 @@ function tunPaintIdle(){
     var nd=$("#tunNeedle");
     if(nd)nd.setAttribute("transform","rotate(0 160 182)");
   }
+  var bar=$("#tunCbar"),ball=$("#tunBall");
+  if(bar){bar.classList.remove("ok");if(ball)ball.style.left="50%";}
+  var it=$("#tunInTune");if(it)it.style.display="none";
 }
 function renderTunerStrings(){
   var tu=tunCur();
@@ -4256,39 +4309,71 @@ function renderTunerStrings(){
   });
 }
 
-/* ---------- 기준음: 실제 기타 녹음 ---------- */
-function tunRefPickFor(idx){
-  var tn=tunCur().notes[idx];
-  if(!tn)return null;
-  var pick=TUN_SOUND.pick(tn.m);
-  var rate=pick.rate*(TUN.a4/440);
-  return{note:tn,pick:pick,rate:rate,freq:tunFreq(tn.m),file:pick.file};
+/* ---------- 기준음: 정확한 주파수 합성 (A4=440Hz 12평균율) ----------
+   사용자 요청(2026-12-19): "기준음 재생도 오차 없이 정확한 주파수로".
+   1.31 까지는 실제 기타 녹음 MP3(실측 ±0.5센트)를 playbackRate 로 옮겨 썼지만,
+   이제 Web Audio 오실레이터(사인 + 정수배 배음)로 목표 주파수를 수학적으로 정확히 만듭니다.
+   E2 = 82.406889Hz · A2 = 110.000000Hz · D3 = 146.832384Hz · G3 = 195.997718Hz ·
+   B3 = 246.941651Hz · E4 = 329.627557Hz (A4=440.000Hz 기준 12평균율).
+   opt.ctx 를 넘기면 OfflineAudioContext 로도 렌더해 주파수를 검증할 수 있습니다. */
+function tunRefTone(freq,opt){
+  opt=opt||{};
+  var ctx=opt.ctx||tunRefCtx();
+  if(!ctx||!(freq>0))return null;
+  var t0=(opt.at!=null?opt.at:ctx.currentTime+0.02);
+  var dur=opt.dur||2.4, vol=(opt.vol==null?0.42:opt.vol);
+  var att=0.02, rel=0.32, hold=Math.max(0.2,dur-att-rel);
+  var out=ctx.createGain();
+  out.gain.setValueAtTime(0.0001,t0);
+  out.gain.linearRampToValueAtTime(vol,t0+att);
+  out.gain.setValueAtTime(vol,t0+hold);
+  out.gain.exponentialRampToValueAtTime(0.0001,t0+hold+rel);
+  out.connect(opt.dest||ctx.destination);
+  var parts=[[1,1.0],[2,0.26],[3,0.09],[4,0.035]], oscs=[];
+  parts.forEach(function(p){
+    var o=ctx.createOscillator(),g=ctx.createGain();
+    o.type="sine";
+    o.frequency.setValueAtTime(freq*p[0],t0);
+    g.gain.value=p[1];
+    o.connect(g);g.connect(out);
+    o.start(t0);o.stop(t0+hold+rel+0.05);
+    oscs.push(o);
+  });
+  return {out:out,oscs:oscs,freq:freq,ctx:ctx,t0:t0,until:t0+hold+rel};
 }
+function tunToneStop(){
+  if(TUN.refTone){
+    try{TUN.refTone.oscs.forEach(function(o){try{o.stop();}catch(e){}});}catch(e){}
+    try{TUN.refTone.out.disconnect();}catch(e){}
+    TUN.refTone=null;
+  }
+  if(TUN.refTimer){clearInterval(TUN.refTimer);TUN.refTimer=null;}
+}
+function tunRefFreq(idx){var tn=tunCur().notes[idx];return tn?tunFreq(tn.m):0;}
 function tunRefPlay(idx,dur){
-  var r=tunRefPickFor(idx);
-  if(!r)return false;
-  tunRefCtx();
+  var tn=tunCur().notes[idx];if(!tn)return false;
+  tunToneStop();
+  var f=tunFreq(tn.m);
   TUN.refIdx=idx;TUN.refSeqRun=false;
-  try{TUN_SOUND.preload();}catch(e){}
-  var tail=(dur&&!TUN.refLoop)?Math.min(dur,TUN_SOUND.dur(r.file,r.rate)):0;
-  TUN_SOUND.play(r.file,r.rate,{vol:0.95,loop:TUN.refLoop,tail:tail});
+  var d=(dur&&!TUN.refLoop)?Math.min(dur,2.4):2.4;
+  TUN.refTone=tunRefTone(f,{dur:d,vol:0.42});
+  if(TUN.refLoop)TUN.refTimer=setInterval(function(){if(TUN.refLoop)TUN.refTone=tunRefTone(f,{dur:2.4,vol:0.42});},2550);
   var m=$("#tunRefMsg");
-  var how=r.pick.exact?("실제 녹음 "+r.file+".mp3"):("실제 녹음 "+r.file+".mp3 을 "+(r.pick.semi>0?"+":"")+r.pick.semi+"반음 옮겨 재생");
-  if(m)m.textContent="듣는 중: "+(6-idx)+"번줄 "+r.note.l+" ("+r.freq.toFixed(1)+"Hz) · "+how+(TUN.refLoop?" · 반복":"");
+  if(m)m.textContent="듣는 중: "+(6-idx)+"번줄 "+tn.l+" ("+f.toFixed(3)+"Hz · A4="+TUN.a4+"Hz 12평균율 정확 합성)"+(TUN.refLoop?" · 반복":"");
   $$("#sec-tuner [data-refstr]").forEach(function(b){b.classList.toggle("on",+b.dataset.refstr===idx);});
-  var s=$("#tunRefSrc");if(s)s.textContent=TUN_SOUND.text();
+  var s=$("#tunRefSrc");if(s)s.textContent="기준음: Web Audio 오실레이터 합성(주파수 오차 없음) · "+TUN_SOUND.text();
   return true;
 }
 function tunRefStop(){
   TUN.refSeqRun=false;
+  tunToneStop();
   TUN_SOUND.stop();
   var m=$("#tunRefMsg");if(m)m.textContent="멈췄어요.";
   $$("#sec-tuner [data-refstr]").forEach(function(b){b.classList.remove("on");});
 }
 function tunRefSeq(){
-  tunRefStop();
+  tunToneStop();TUN_SOUND.stop();
   TUN.refSeqRun=true;
-  try{TUN_SOUND.preload();}catch(e){}
   var i=0;
   var step=function(){
     if(!TUN.refSeqRun)return;
@@ -4299,52 +4384,52 @@ function tunRefSeq(){
       $$("#sec-tuner [data-refstr]").forEach(function(b){b.classList.remove("on");});
       return;
     }
-    var r=tunRefPickFor(i);i++;
-    if(!r){setTimeout(step,60);return;}
-    tunRefPlayStill(r,i-1);
-    var ms=Math.round(TUN_SOUND.dur(r.file,r.rate)*1000)+140;
-    setTimeout(step,ms);
+    var idx=i++;
+    var f=tunRefFreq(idx);
+    TUN.refTone=tunRefTone(f,{dur:1.7,vol:0.42});
+    var m=$("#tunRefMsg");
+    var tn=tunCur().notes[idx];
+    if(m)m.textContent="듣는 중: "+(6-idx)+"번줄 "+tn.l+" ("+f.toFixed(3)+"Hz · A4="+TUN.a4+"Hz 정확 합성)";
+    $$("#sec-tuner [data-refstr]").forEach(function(b){b.classList.toggle("on",+b.dataset.refstr===idx);});
+    setTimeout(step,1850);
   };
   step();
 }
-/* 순서 듣기는 앞 줄이 자연스럽게 끝난 뒤 다음 줄 — 중간에 끊지 않는다 */
-function tunRefPlayStill(r,idx){
-  TUN.refIdx=idx;
-  TUN_SOUND.play(r.file,r.rate,{vol:0.95});
-  var m=$("#tunRefMsg");
-  var how=r.pick.exact?("실제 녹음 "+r.file+".mp3"):("실제 녹음 "+r.file+".mp3 "+(r.pick.semi>0?"+":"")+r.pick.semi+"반음");
-  if(m)m.textContent="듣는 중: "+(6-idx)+"번줄 "+r.note.l+" ("+r.freq.toFixed(1)+"Hz) · "+how;
-  $$("#sec-tuner [data-refstr]").forEach(function(b){b.classList.toggle("on",+b.dataset.refstr===idx);});
-}
-/* 맞았을 때 확인음: 그 줄 녹음을 0.95초만 부드럽게 (삐 소리 아님) */
+/* 맞았을 때 확인음: 그 줄 주파수의 정수배(한 옥타브 위)로 맑은 '딩' — 짧고 부드럽게 */
 function tunBeep(idx){
   if(!TUN.beep)return;
-  /* 완료 확인음은 한 줄에 한 번, 앞뒤 1.5초 안에 겹쳐 울리지 않는다 */
   var now=Date.now();if(now-TUN.lastBeep<1500)return;
   TUN.lastBeep=now;
-  var r=tunRefPickFor(idx!=null?idx:(TUN.refIdx||0));
-  if(!r)return;
-  tunRefCtx();
-  TUN_SOUND.play(r.file,r.rate,{vol:0.5,tail:0.95});
+  var tn=tunCur().notes[idx!=null?idx:(TUN.refIdx||0)];if(!tn)return;
+  var f=tunFreq(tn.m)*2;
+  var ctx=tunRefCtx();if(!ctx)return;
+  var t0=ctx.currentTime+0.01;
+  var out=ctx.createGain();
+  out.gain.setValueAtTime(0.0001,t0);
+  out.gain.linearRampToValueAtTime(0.30,t0+0.015);
+  out.gain.exponentialRampToValueAtTime(0.0001,t0+0.55);
+  out.connect(ctx.destination);
+  [[1,1.0],[2,0.25]].forEach(function(p){
+    var o=ctx.createOscillator();o.type="sine";o.frequency.setValueAtTime(f*p[0],t0);
+    var g=ctx.createGain();g.gain.value=p[1];o.connect(g);g.connect(out);
+    o.start(t0);o.stop(t0+0.62);
+  });
 }
 function tunRefCardHtml(){
   var tu=tunCur();
   return '<div class="card refOnly"><h3>🔊 기준음 듣기 <span class="mute">(마이크 없이 귀로 맞추기)</span></h3>'
-  +'<p class="mute">웹앱에 들어 있던 <b>실제 나일론 클래식 기타 녹음</b>을 그대로 들려줘요. 이 조율에 없는 음(C3·F3·B2·E3·G#3)은 가장 가까운 줄 녹음을 반음만큼만 옮겨 정확한 높이로 냅니다. 녹음은 앱 안에 들어 있어 인터넷이 필요 없어요.</p>'
+  +'<p class="mute">A4='+TUN.a4+'Hz <b>12평균율의 정확한 주파수</b>로 합성한 기준음입니다(Web Audio 오실레이터). 6현 주파수: E2 82.407 · A2 110.000 · D3 146.832 · G3 195.998 · B3 246.942 · E4 329.628 Hz. 인터넷이 필요 없어요.</p>'
   +'<div class="tun-strings">'+tu.notes.map(function(nt,i){
       var f=tunFreq(nt.m);
-      return '<button class="tun-str" data-refstr="'+i+'">'+(6-i)+'번줄<br><b>'+esc(nt.l)+'</b><br><span class="mute">'+f.toFixed(1)+'Hz</span></button>';
+      return '<button class="tun-str" data-refstr="'+i+'">'+(6-i)+'번줄<br><b>'+esc(nt.l)+'</b><br><span class="mute">'+f.toFixed(3)+'Hz</span></button>';
     }).join("")+'</div>'
   +'<div class="row" style="margin-top:10px"><button class="btn" id="tunRefAll">▶ 6줄 차례로 듣기</button>'
   +'<button class="btn ghost" id="tunRefStop">■ 멈추기</button>'
   +'<button class="chip '+(TUN.refLoop?"on":"")+'" id="tunRefLoop">반복 '+(TUN.refLoop?"켬":"끔")+'</button></div>'
   +'<div class="mute" id="tunRefMsg" style="margin-top:6px">'+esc(TUN.refMsg||"줄 버튼을 누르면 그 줄의 기준음을 들려줘요.")+'</div>'
-  +'<div class="mute" id="tunRefSrc" style="margin-top:2px">'+esc(TUN_SOUND.text())+'</div></div>';
+  +'<div class="mute" id="tunRefSrc" style="margin-top:2px">'+esc("기준음: Web Audio 오실레이터 합성(주파수 오차 없음) · "+TUN_SOUND.text())+'</div></div>';
 }
-/* 기준음 카드를 열 때 16음 녹음을 미리 디코드해 첫 눌림이 늦지 않게 한다. */
-function tunRefWarm(){
-  try{TUN_SOUND.preload();}catch(e){}
-}
+function tunRefWarm(){}
 function tunWireRef(){
   $$("#sec-tuner [data-refstr]").forEach(function(b){
     b.onclick=function(){tunRefStop();tunRefPlay(+b.dataset.refstr);};
@@ -4355,8 +4440,6 @@ function tunWireRef(){
   if(l)l.onclick=function(){
     TUN.refLoop=!TUN.refLoop;
     try{localStorage.setItem("gtTunerLoop",TUN.refLoop?"1":"0");}catch(e){}
-    var p=TUN_SOUND.playing;
-    if(p&&p.kind==="buf"&&!TUN.refLoop){TUN_SOUND.play(p.file,p.rate,{vol:0.95});}
     renderTuner();
     if(TUN.refIdx!=null&&TUN.refLoop)tunRefPlay(TUN.refIdx);
   };
@@ -4408,7 +4491,7 @@ function renderTuner(){
   var el=$("#sec-tuner");if(!el)return;
   var tu=tunCur();
   var srcTxt=tunNativeOK()?"APK 마이크(AudioRecord) 직접 입력":(location.protocol==="file:"?"":"브라우저 마이크");
-  el.innerHTML='<h2>튜닝</h2><p class="mute">줄을 튕기면 음높이를 재요. 마이크를 켜고 6줄을 하나씩 맞춰 보세요.</p>'
+  el.innerHTML='<h2>튜닝</h2><p class="mute">줄을 튕기면 음높이를 재요. 마이크를 켜고 6줄을 하나씩 맞춰 보세요. <span class="mute small">GuitarTuna 방식 정밀 검출 · A4=440Hz 12평균율</span></p>'
   /* ── 1) 마이크 켜기/끄기 — 맨 위(스크롤 없이 바로) ── */
   +'<div class="card tun-mic micOnly"><button class="btn big" id="tunStart">'+(TUN.running?"■ 마이크 끄기":"🎙 마이크 켜고 조율 시작")+'</button>'
   +'<div class="mute" id="tunMsg">'+(TUN.running?"듣고 있어요. 줄을 하나씩 튕겨 보세요.":"마이크 권한을 물으면 허용해 주세요. 소리는 이 기기 안에서만 재고, 서버로 보내지 않아요.")+'</div></div>'
@@ -4421,8 +4504,8 @@ function renderTuner(){
   +'</select><button class="chip '+(TUN.beep?"on":"")+'" id="tunBeep">확인음 '+(TUN.beep?"켬":"끔")+'</button></div>'
   +'<div class="lbl">방식</div>'
   +'<div class="row">'
-  +'<button class="chip '+(TUN.mode==="auto"?"on":"")+'" data-tmode="auto">자동 줄 찾기</button>'
-  +'<button class="chip '+(TUN.mode==="manual"?"on":"")+'" data-tmode="manual">줄 고정</button>'
+  +'<button class="chip '+(TUN.mode==="auto"?"on":"")+'" data-tmode="auto">🤖 AUTO 자동 줄 찾기</button>'
+  +'<button class="chip '+(TUN.mode==="manual"?"on":"")+'" data-tmode="manual">✋ MANUAL 줄 고정</button>'
   +'<button class="chip '+(TUN.mode==="chromatic"?"on":"")+'" data-tmode="chromatic">크로매틱</button></div>'
   +'<div class="row"><button class="chip '+(!TUN.refMode?"on":"")+'" id="tunModeMic">🎙 마이크 모드</button><button class="chip '+(TUN.refMode?"on":"")+'" id="tunModeRef">🔊 기준음 듣기</button></div>'
   +'<div class="lbl">바늘 반응</div>'
@@ -4432,15 +4515,20 @@ function renderTuner(){
   +'<div class="row"><button class="chip '+(TUN.a4===440?"on":"")+'" data-a4="440">440 Hz</button>'
   +'<button class="chip '+(TUN.a4===442?"on":"")+'" data-a4="442">442 Hz</button></div>'
   +'<div class="mute" id="tunDesc" style="margin-top:8px">'+esc(tu.desc)+(srcTxt?' · <span id="tunSrc">'+esc(srcTxt)+'</span>':'')+'</div>'
-  +'<div class="mute small" style="margin-top:8px">줄 버튼을 누르면 그 줄만 맞춰요. 마이크가 꺼져 있으면 그 줄 기준음도 함께 들려줍니다. "자동으로 찾기"는 튕긴 줄에 가장 가까운 줄을 골라요. <b>±4센트</b> 안에 0.75초쯤 머물면 바늘이 0에 붙고 그 줄은 맞은 것으로 체크해 다음 줄로 넘어가요. 줄을 튕긴 직후 0.15초는 음정이 튀므로 재지 않고, 바늘은 묵직하게 따라오며, 소리가 사라지면 마지막 값을 1.3초쯤 붙잡아 둡니다.</div>'
+  +'<div class="mute small" style="margin-top:8px"><b>GuitarTuna 방식 정밀 검출</b> — 4096샘플 창 · MPM(배음 튐 억제) · 포물선 보간 · 실제 샘플레이트 '+TUN.sr+'Hz 를 그대로 씁니다. <b>AUTO</b>는 튕긴 줄에 가장 가까운 줄을 스스로 고르고, <b>MANUAL</b>은 고른 줄 주변(±약 250센트)만 추적해 옆 줄·배음(한 옥타브 위) 튐을 완전히 막습니다. <b>±4센트</b>(정밀 ±2센트) 안에 0.75초 머물면 초록색 <b>정확함(In Tune ✓)</b>과 확인음. 줄 버튼을 누르면 그 줄만 맞춰요. 마이크가 꺼져 있으면 그 줄 기준음도 함께 들려줍니다.</div>'
   +'</div></div>'
   /* ── 3) 음이름 · 바늘 ── */
   +'<div class="card tun-big micOnly"><div class="tun-note" id="tunNote">—</div>'
   +'<div class="tun-sub" id="tunSub">마이크를 켜고 줄을 튕겨 보세요</div>'
+  +'<div class="row tun-moderow"><button class="chip '+(TUN.mode!=="manual"?"on":"")+'" data-tmode="auto">AUTO 자동</button>'
+  +'<button class="chip '+(TUN.mode==="manual"?"on":"")+'" data-tmode="manual">MANUAL 수동(줄 선택)</button></div>'
   +'<div class="tun-target" id="tunTarget"></div>'
   +tunGaugeHtml()
+  +'<div class="tun-cbar" id="tunCbar" aria-hidden="true"><span class="tun-czone"></span><span class="tun-czero"></span><i id="tunBall"></i></div>'
   +'<div class="tun-cents" id="tunCents"></div>'
+  +'<div class="tun-hz" id="tunHz"></div>'
   +'<div class="tun-hint" id="tunHint"></div>'
+  +'<div class="tun-intune" id="tunInTune" style="display:none">✓ 정확함 (In Tune ✓)</div>'
   +'<div class="tun-lvl"><i id="tunLevel"></i></div>'
   +'<div class="tun-ok" id="tunOk" style="display:none"></div>'
   +'<div class="tun-all" id="tunAll" style="display:none">🎉 조율 완료! 6줄이 다 맞았어요.</div></div>'
@@ -4458,7 +4546,7 @@ function renderTuner(){
     tunRefWarm();
     try{
       TUN_SOUND.preload().then(function(){
-        var s2=$("#tunRefSrc");if(s2)s2.textContent=TUN_SOUND.text();
+        var s2=$("#tunRefSrc");if(s2)s2.textContent="기준음: Web Audio 오실레이터 합성(주파수 오차 없음) · "+TUN_SOUND.text();
       });
     }catch(e){}
   }
@@ -4480,7 +4568,7 @@ function renderTuner(){
   $$("#sec-tuner [data-tmode]").forEach(function(b){
     b.onclick=function(){
       TUN.mode=b.dataset.tmode;TUN.silent=true;tunResetFlow();
-      if(TUN.mode==="manual"&&TUN.sel==null)TUN.sel=5;
+      if(TUN.mode==="manual"&&TUN.sel==null)TUN.sel=0;   /* 수동 기본: 6번줄 E2 */
       try{localStorage.setItem("gtTunerMode",TUN.mode);}catch(e){}
       renderTuner();
     };
@@ -4526,8 +4614,10 @@ function renderTuner(){
 }
 window.GTTuner={render:renderTuner,start:tunStart,stop:tunStop,refPlay:tunRefPlay,refSeq:tunRefSeq,refStop:tunRefStop,
   beep:tunBeep,detect:tunDetect,pick:tunSoundPickProxy,sounds:TUN_SOUND,yin:tunYin,pitch:function(){return window.GuitarPitch||null;},
+  refTone:tunRefTone,refToneStop:tunToneStop,refFreq:tunRefFreq,freq:tunFreq,
   tick:tunTick,tun:TUN,smooth:tunSmooth,tunings:TUNINGS,gauge:function(){return{track:(document.getElementById("tgTrack")||{}).getAttribute&&document.getElementById("tgTrack").getAttribute("d"),needle:(document.getElementById("tunNeedle")||{}).getAttribute&&document.getElementById("tunNeedle").getAttribute("transform")};},
   state:function(){return{running:TUN.running,src:TUN.src,mode:TUN.mode,a4:TUN.a4,freq:TUN.freq,cents:TUN.cents,
+    measF:TUN.measF,targetF:TUN.targetF,inTune:!!TUN.inTune,method:TUN.detMethod,
     rms:TUN.rms,clarity:TUN.clarity,stableMs:TUN.stableMs,done:Object.keys(TUN.done).length,
     soundMode:TUN_SOUND.mode,soundLoaded:TUN_SOUND.loaded,detector:TUN.srcInfo,
     stab:TUN.stab,dz:tunDead(),holdoff:!!TUN.holdoff,lock:TUN.lockIdx,hint:TUN.hint,
