@@ -301,6 +301,31 @@ blockquote{
 .pgx-ar{flex:none;color:var(--pgx-sub);font-size:12px}
 .pgx-empty{padding:26px 12px;text-align:center;color:var(--pgx-sub);font-size:12.5px}
 @media(min-width:600px){.pgx-rows{display:grid;grid-template-columns:1fr 1fr;column-gap:16px}.pgx-grp{grid-column:1/-1}}
+/* ── HSART 1.0.3: 한글맞춤법·표준어사전 O/X 대비·어절 구조·규정 도해 + 부드러운 CSS 애니메이션 ── */
+.hsart{display:block;width:100%;height:auto;margin:0 0 10px;border-radius:12px;background:var(--bg2);border:1px solid var(--line);overflow:hidden}
+.hsart text{font-family:inherit}
+.hsart .hs-ink{fill:var(--ink)}
+.hsart .hs-sub{fill:var(--ink2)}
+.hero .hsart{margin-bottom:10px}
+@keyframes hs-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes hs-pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.12);opacity:.78}}
+@keyframes hs-xshake{0%,100%{transform:translateX(0)}20%{transform:translateX(-2.4px)}40%{transform:translateX(2.4px)}60%{transform:translateX(-1.6px)}80%{transform:translateX(1.6px)}}
+@keyframes hs-flow{to{stroke-dashoffset:-18}}
+@keyframes hs-seq{0%,100%{transform:translateY(0);opacity:.85}50%{transform:translateY(-3px);opacity:1}}
+@keyframes hs-gap{0%,100%{transform:translateX(0)}50%{transform:translateX(7px)}}
+@keyframes hs-bar{0%,100%{transform:scaleY(.45)}50%{transform:scaleY(1.15)}}
+.hs-draw{stroke-dasharray:1;stroke-dashoffset:1;animation:hs-draw .8s ease-out forwards}
+.hs-draw.hs-osp{animation:hs-draw .8s ease-out forwards,hs-pulse 2.6s ease-in-out .8s infinite}
+.hs-l2{animation-delay:.22s}
+.hs-strike{stroke-dasharray:1;stroke-dashoffset:1;animation:hs-draw .5s ease-out .55s forwards}
+.hs-osp,.hs-seq,.hs-bar{transform-box:fill-box;transform-origin:center}
+.hs-xshake{transform-box:fill-box;transform-origin:center;animation:hs-xshake 2.4s ease-in-out infinite}
+.hs-flow{animation:hs-flow 1s linear infinite}
+.hs-seq{animation:hs-seq 2.2s ease-in-out infinite}
+.hs-gap{animation:hs-gap 2s ease-in-out infinite}
+.hs-bar{animation:hs-bar 1s ease-in-out infinite}
+.hs-pulse{transform-box:fill-box;transform-origin:center;animation:hs-pulse 2.4s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.hsart *{animation:none!important}.hs-draw,.hs-strike{stroke-dashoffset:0!important}}
 </style>
 <script>
 /*PGX1 — 목차 + 한 장씩 보기 공통 부품: 화면마다 "목차(index) → 한 장(card) / 전체 보기(all)" */
@@ -538,6 +563,138 @@ function hi(text, q){
 }
 
 /* ── 조각들 ───────────────────────────────── */
+/* HSART — 한글맞춤법·표준어사전 1.0.3 「삽화 먼저 → 설명 아래」 O/X 대비 · 어절 구조 · 규칙 도해 */
+var HSART=(function(){
+  "use strict";
+  function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+  function S(w,h,inner,label,cls){return '<svg class="hsart'+(cls?" "+cls:"")+'" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+esc(label)+'" xmlns="http://www.w3.org/2000/svg">'+inner+'</svg>';}
+  function clip(s,n){s=String(s||"");return s.length>n?s.slice(0,n)+"…":s;}
+  function syls(w){var a=[];String(w||"").split("").forEach(function(c){if(c.trim()!=="")a.push(c);});return a;}
+
+  /* ── ① O/X 대비 + 어절 구조: ox(it) 360×122 ── */
+  function ox(it){
+    it=it||{};
+    var ok=(it.ok&&it.ok[0])||it.head||"";
+    var bad=(it.bad&&it.bad[0])||"";
+    var w=360,h=122,o='';
+    // 왼쪽: ○ 올바른 표기
+    o+='<rect x="6" y="6" width="168" height="62" rx="14" fill="var(--chip)"/>';
+    o+='<circle class="hs-draw hs-osp" cx="38" cy="37" r="15" fill="none" stroke="var(--blue)" stroke-width="4.4" pathLength="1"/>';
+    o+='<text class="hs-ink" x="64" y="43" font-size="19" font-weight="800">'+esc(clip(ok,7))+'</text>';
+    o+='<text class="hs-sub" x="64" y="58" font-size="9" font-weight="700">○ 올바른 표기</text>';
+    // 가운데 화살표
+    o+='<path class="hs-flow" d="M180 37 H190" stroke="var(--sub,var(--ink2))" stroke-width="2.4" stroke-dasharray="3 4" stroke-linecap="round"/>';
+    // 오른쪽: ✕ 틀린 표기
+    o+='<rect x="190" y="6" width="164" height="62" rx="14" fill="var(--chip)"/>';
+    if(bad){
+      o+='<g class="hs-xshake"><g class="hs-xsp"><line class="hs-draw hs-l1" x1="211" y1="24" x2="233" y2="50" stroke="var(--red)" stroke-width="4.8" stroke-linecap="round" pathLength="1"/><line class="hs-draw hs-l2" x1="233" y1="24" x2="211" y2="50" stroke="var(--red)" stroke-width="4.8" stroke-linecap="round" pathLength="1"/></g></g>';
+      o+='<text class="hs-ink" x="246" y="43" font-size="19" font-weight="800" opacity=".72">'+esc(clip(bad,7))+'</text>';
+      o+='<line class="hs-strike" x1="244" y1="38" x2="'+(244+Math.min(120,Math.max(30,bad.length*17)))+'" y2="38" stroke="var(--red)" stroke-width="2.6" stroke-linecap="round" pathLength="1"/>';
+      o+='<text class="hs-sub" x="246" y="58" font-size="9" font-weight="700">✕ 틀린 표기</text>';
+    } else {
+      o+='<circle cx="222" cy="37" r="15" fill="none" stroke="var(--blue)" stroke-width="4" opacity=".8"/>';
+      o+='<path class="hs-draw" d="M215 37 l5 6 10 -12" fill="none" stroke="var(--blue)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" pathLength="1"/>';
+      o+='<text class="hs-ink" x="246" y="43" font-size="14" font-weight="800">이대로 써요</text>';
+      o+='<text class="hs-sub" x="246" y="58" font-size="9" font-weight="700">틀린 표기 없음</text>';
+    }
+    // 아래: 어절(음절) 구조
+    o+='<text class="hs-sub" x="10" y="86" font-size="9.5" font-weight="700">어절 구조 (한 글자씩 또박또박)</text>';
+    var ss=syls(ok).slice(0,9), bx=12, bw=28, gap=6;
+    for(var i=0;i<ss.length;i++){
+      var x=bx+i*(bw+gap);
+      o+='<g class="hs-seq" style="animation-delay:'+(i*0.22).toFixed(2)+'s"><rect x="'+x+'" y="92" width="'+bw+'" height="26" rx="8" fill="var(--chip)" stroke="var(--line)" stroke-width="1.5"/>'
+        +'<text class="hs-ink" x="'+(x+bw/2)+'" y="110" text-anchor="middle" font-size="15" font-weight="800">'+esc(ss[i])+'</text></g>';
+    }
+    if(ss.length>1){
+      o+='<path class="hs-flow" d="M'+(bx+ss.length*(bw+gap)+2)+' 105 h18" stroke="var(--blue)" stroke-width="2" stroke-dasharray="3 4" stroke-linecap="round"/>';
+      o+='<text class="hs-sub" x="'+(bx+ss.length*(bw+gap)+24)+'" y="108" font-size="9" font-weight="700">'+ss.length+'음절 · '+esc(clip(ok,6))+'</text>';
+    }
+    return S(w,h,o,esc(ok)+" 올바른 표기와 어절 구조 도해");
+  }
+
+  /* ── ② 규정 목차 머리 삽화: rulesHeader() 360×86 ── */
+  function rulesHeader(){
+    var w=360,h=86,o='';
+    var tiles=[
+      {x:6,label:'한글 맞춤법',c:'var(--blue)',ic:'book'},
+      {x:92,label:'표준어 규정',c:'var(--red)',ic:'dic'},
+      {x:178,label:'띄어쓰기',c:'var(--blue)',ic:'space'},
+      {x:264,label:'표준 발음법',c:'var(--red)',ic:'sound'}
+    ];
+    tiles.forEach(function(t,i){
+      o+='<rect x="'+t.x+'" y="6" width="90" height="74" rx="12" fill="var(--chip)"/>';
+      var cx=t.x+45;
+      if(t.ic==='book'){
+        o+='<g transform="translate('+cx+',34)"><path d="M-20 -12 Q-10 -16 0 -11 Q10 -16 20 -12 V13 Q10 9 0 14 Q-10 9 -20 13Z" fill="none" stroke="'+t.c+'" stroke-width="2.4"/><path d="M0 -11 V14" stroke="'+t.c+'" stroke-width="2"/><path class="hs-flow" d="M-14 -4 H-6 M4 -4 H12" stroke="'+t.c+'" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 3"/></g>';
+      } else if(t.ic==='dic'){
+        o+='<g transform="translate('+cx+',34)"><rect x="-18" y="-13" width="36" height="26" rx="5" fill="none" stroke="'+t.c+'" stroke-width="2.4"/><path d="M-8 -13 V13" stroke="'+t.c+'" stroke-width="2"/><path class="hs-pulse" d="M-2 0 h12" stroke="'+t.c+'" stroke-width="2.4" stroke-linecap="round"/></g>';
+      } else if(t.ic==='space'){
+        o+='<g transform="translate('+cx+',34)"><g class="hs-gap"><rect class="hs-pulse" x="-24" y="-9" width="17" height="18" rx="4" fill="none" stroke="'+t.c+'" stroke-width="2.4"/></g><rect x="7" y="-9" width="17" height="18" rx="4" fill="none" stroke="'+t.c+'" stroke-width="2.4"/></g>';
+      } else {
+        o+='<g transform="translate('+cx+',34)"><circle cx="-14" cy="0" r="9" fill="none" stroke="'+t.c+'" stroke-width="2.4"/><path d="M2 -9 v6 M8 -13 v14 M14 -10 v8 M20 -6 v4" stroke="'+t.c+'" stroke-width="2.6" stroke-linecap="round" class="hs-bar"/></g>';
+      }
+      o+='<text class="hs-ink" x="'+cx+'" y="70" text-anchor="middle" font-size="9.5" font-weight="800">'+t.label+'</text>';
+    });
+    return S(w,h,o,"규정 네 갈래 도해 — 한글 맞춤법·표준어 규정·띄어쓰기·표준 발음법");
+  }
+
+  /* ── ③ 규정 상세 도해: ruleDiagram(d) 360×92 ── */
+  function kindOf(d){
+    var t=(d.cat||"")+" "+(d.txt||"")+" "+(d.short||"");
+    if(/표준 발음법|발음/.test(t)) return 'sound';
+    if(/표준어/.test(t)) return 'standard';
+    if(/띄어|제5장|붙여\s*씀|붙여\s*씀|제4[1-9]항|제50항/.test(t)) return 'space';
+    return 'spell';
+  }
+  function ruleDiagram(d){
+    d=d||{};
+    var k=kindOf(d), w=360,h=92,o='';
+    if(k==='space'){
+      o+='<text class="hs-ink" x="10" y="18" font-size="11" font-weight="800">띄어쓰기 도해 — 낱말은 띄어 써요</text>';
+      // 올바른: 낱말 두 블록 사이 띄어쓰기
+      o+='<rect x="8" y="28" width="168" height="54" rx="12" fill="var(--chip)"/>';
+      o+='<g class="hs-gap"><rect x="20" y="40" width="56" height="30" rx="7" fill="var(--bg2,#fffdf6)" stroke="var(--blue)" stroke-width="2.4"/><text class="hs-ink" x="48" y="60" text-anchor="middle" font-size="13" font-weight="800">띄어</text></g>';
+      o+='<rect x="100" y="40" width="56" height="30" rx="7" fill="var(--bg2,#fffdf6)" stroke="var(--blue)" stroke-width="2.4"/><text class="hs-ink" x="128" y="60" text-anchor="middle" font-size="13" font-weight="800">쓰기</text>';
+      o+='<text class="hs-sub" x="92" y="76" text-anchor="middle" font-size="8.5" font-weight="700">○ 사이를 띄운다</text>';
+      // 틀린: 붙여 씀
+      o+='<rect x="184" y="28" width="168" height="54" rx="12" fill="var(--chip)"/>';
+      o+='<rect x="206" y="40" width="122" height="30" rx="7" fill="var(--bg2,#fffdf6)" stroke="var(--red)" stroke-width="2.4"/>';
+      o+='<text class="hs-ink" x="267" y="60" text-anchor="middle" font-size="13" font-weight="800" opacity=".7">띄어쓰기</text>';
+      o+='<line class="hs-strike" x1="210" y1="55" x2="324" y2="55" stroke="var(--red)" stroke-width="2.4" stroke-linecap="round" pathLength="1"/>';
+      o+='<text class="hs-sub" x="268" y="76" text-anchor="middle" font-size="8.5" font-weight="700">✕ 붙여 쓰면 안 돼요</text>';
+    } else if(k==='sound'){
+      o+='<text class="hs-ink" x="10" y="18" font-size="11" font-weight="800">표준 발음 도해 — 소리 내어 읽어요</text>';
+      o+='<rect x="8" y="28" width="114" height="54" rx="12" fill="var(--chip)"/><rect x="20" y="40" width="38" height="30" rx="7" fill="var(--bg2,#fffdf6)" stroke="var(--red)" stroke-width="2.4"/><text class="hs-ink" x="39" y="60" text-anchor="middle" font-size="14" font-weight="800">글</text><text class="hs-sub" x="65" y="59" font-size="12">→</text><rect x="76" y="40" width="38" height="30" rx="7" fill="var(--bg2,#fffdf6)" stroke="var(--blue)" stroke-width="2.4"/><text class="hs-ink" x="95" y="60" text-anchor="middle" font-size="14" font-weight="800">소리</text>';
+      o+='<g transform="translate(160,55)"><circle cx="0" cy="0" r="13" fill="none" stroke="var(--red)" stroke-width="2.8"/><path d="M4 -4 q8 4 0 8" fill="none" stroke="var(--red)" stroke-width="2.2" stroke-linecap="round"/></g>';
+      var hs=[10,18,12,22,14,20,9];
+      for(var i=0;i<hs.length;i++){ o+='<g class="hs-bar" style="animation-delay:'+(i*0.1).toFixed(2)+'s"><rect x="'+(190+i*15)+'" y="'+(55-hs[i]/2)+'" width="8" height="'+hs[i]+'" rx="4" fill="var(--blue)"/></g>'; }
+      o+='<text class="hs-sub" x="270" y="40" font-size="9.5" font-weight="700">소리를 글로 적을 때는</text>';
+      o+='<text class="hs-ink" x="270" y="56" font-size="11.5" font-weight="800">표준 발음법</text>';
+      o+='<text class="hs-sub" x="270" y="70" font-size="9" font-weight="700">대로 읽어요</text>';
+    } else if(k==='standard'){
+      o+='<text class="hs-ink" x="10" y="18" font-size="11" font-weight="800">표준어 도해 — 표준어는 하나로</text>';
+      o+='<rect x="8" y="28" width="168" height="54" rx="12" fill="var(--chip)"/>';
+      o+='<path class="hs-draw hs-osp" d="M36 40 a15 15 0 1 0 0.1 0Z" fill="none" stroke="var(--blue)" stroke-width="4.2" pathLength="1"/>';
+      o+='<text class="hs-ink" x="64" y="64" font-size="17" font-weight="800">표준어</text>';
+      o+='<rect x="184" y="28" width="168" height="54" rx="12" fill="var(--chip)"/>';
+      o+='<g class="hs-xshake"><path class="hs-draw" d="M204 42 L226 68 M226 42 L204 68" fill="none" stroke="var(--red)" stroke-width="4.6" stroke-linecap="round" pathLength="1"/></g>';
+      o+='<text class="hs-ink" x="240" y="64" font-size="17" font-weight="800" opacity=".7">비표준어</text>';
+      o+='<line class="hs-strike" x1="238" y1="58" x2="330" y2="58" stroke="var(--red)" stroke-width="2.6" stroke-linecap="round" pathLength="1"/>';
+    } else {
+      o+='<text class="hs-ink" x="10" y="18" font-size="11" font-weight="800">한글 맞춤법 도해 — 원칙과 용례</text>';
+      o+='<rect x="8" y="28" width="168" height="54" rx="12" fill="var(--chip)"/>';
+      o+='<circle class="hs-draw hs-osp" cx="36" cy="55" r="14" fill="none" stroke="var(--blue)" stroke-width="4.2" pathLength="1"/>';
+      o+='<text class="hs-ink" x="62" y="60" font-size="15" font-weight="800">원칙에 맞게</text>';
+      o+='<rect x="184" y="28" width="168" height="54" rx="12" fill="var(--chip)"/>';
+      var bx=200;
+      for(var j=0;j<4;j++){ o+='<g class="hs-seq" style="animation-delay:'+(j*0.22).toFixed(2)+'s"><rect x="'+(bx+j*34)+'" y="40" width="28" height="30" rx="7" fill="var(--bg2,#fffdf6)" stroke="var(--line)" stroke-width="1.5"/><rect x="'+(bx+j*34+6)+'" y="49" width="16" height="12" rx="3" fill="var(--blue)" opacity=".3"/></g>'; }
+    }
+    return S(w,h,o,k==='space'?"띄어쓰기 규정 도해":k==='sound'?"표준 발음 규정 도해":k==='standard'?"표준어 규정 도해":"한글 맞춤법 규정 도해");
+  }
+
+  return {ox:ox, rulesHeader:rulesHeader, ruleDiagram:ruleDiagram};
+})();
+
 function formsInner(it){
   var parts = [];
   (it.ok||[]).forEach(function(f){
@@ -569,7 +726,7 @@ function rowHTML(it, q, seq){
 /* ── 자료 출처·앱 정보 ─────────────────── */
 function appVersion(){
   try { if (window.AndroidApp && window.AndroidApp.version) return window.AndroidApp.version(); } catch(e){}
-  return '1.0.1';
+  return '1.0.3';
 }
 function srcBoxHTML(d){
   d = d || {};
@@ -590,6 +747,7 @@ function renderHome(){
   if (d.today){
     var t = d.today;
     h += '<button class="hero" data-id="'+t.id+'">'
+      + HSART.ox(t)
       + '<div class="lab">오늘의 맞춤법</div>'
       + '<div class="word">'+esc(t.head)+'</div>'
       + formsHTML(t)
@@ -690,7 +848,7 @@ function drawRules(){
     h += '</div>';
   });
   main.innerHTML = '<div class="bar"><button id="back">← 처음으로</button><span class="fmt">규정 목차 '+fmt(total)+'</span></div>'
-    + '<div class="hint" style="margin:2px 0 6px">번호나 규정을 누르면 그 규정의 항목을 <b>한 장씩</b> 넘겨 볼 수 있습니다.</div>' + h;
+    + '<div class="hint" style="margin:2px 0 6px">번호나 규정을 누르면 그 규정의 항목을 <b>한 장씩</b> 넘겨 볼 수 있습니다.</div>' + HSART.rulesHeader() + h;
   $('#back').onclick = renderHome;
 }
 
@@ -702,6 +860,7 @@ function openRule(rid){
     state.rule = d; state.items = d.items;
     var h = '<div class="bar"><button id="back">← 규정 목록</button><span class="fmt">'+esc(d.art || d.cat)+'</span></div>'
       + '<div class="rulebox"><span class="cat">'+esc(d.cat)+'</span><span class="txt">'+esc(d.short || d.txt)+'</span></div>'
+      + HSART.ruleDiagram(d)
       + '<div class="sec-title"><span>이 규정의 항목 '+fmt(d.n)+'</span></div>'
       + '<div class="list" id="rlist">'+(LIST = d.items, LISTI = -1, d.items.map(function(it, k){ return rowHTML(it,'', k + 1); })).join('')+'</div>'
       + '<div id="rmore"></div>';
@@ -806,6 +965,7 @@ function drawEntry(d){
   var h = '<div class="bar"><button id="sclose">← 닫기</button>' + flipBarHTML() + '<span class="sp"></span>'
     + '<button class="star '+(fav?'on':'')+'" id="sstar" aria-label="즐겨찾기" aria-pressed="'+(fav?'true':'false')+'">'+(fav?'★':'☆')+'</button></div>'
     + '<div class="sbody"><div class="wrap">'
+    + HSART.ox(d)
     + '<span class="stamp">校正</span>'
     + '<div class="wordrow"><h2 class="word">'+esc(d.head)+'</h2>'
     + '<button class="spk" id="spk" type="button" aria-label="읽어 주기" title="읽어 주기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.2v5.6h3.1L12 18.6V5.4L7.1 9.2H4z" fill="currentColor"/><path d="M15 8.6a4.8 4.8 0 0 1 0 6.8" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round"/><path d="M17.5 6.1a8.2 8.2 0 0 1 0 11.8" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round"/></svg></button></div>'

@@ -3,9 +3,6 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#f7f5fb">
-<title>모두의 꾸미커</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -14,6 +11,9 @@
 <link rel="apple-touch-icon" sizes="512x512" href="icon-512.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f7f5fb">
+<title>모두의 꾸미커</title>
 <style>
 @font-face{
   font-family:"KkumikerKid";
@@ -1037,6 +1037,46 @@ body[data-kid="1"] .pace{font-size:12.5px;height:26px}
 .cnet-meta{display:flex;flex-wrap:wrap;gap:4px 8px;font-size:10.5px;font-weight:700;color:var(--ink)}
 .cnet-sum{margin:5px 0 0;font-size:11px;line-height:1.5;color:var(--muted)}
 .cnet-kv{margin:4px 0 0;font-size:11px;line-height:1.5}
+/* ── KKART 1.0.4: 모두의 꾸미커 삽화 도해 + 부드러운 CSS 애니메이션 ── */
+.kkart{display:block;width:100%;height:auto;margin:0 0 8px;border-radius:14px;border:1px solid var(--line);background:linear-gradient(135deg,var(--hero-a),var(--hero-b) 55%,var(--hero-c));overflow:hidden}
+.kkart-em{width:56px;height:auto;margin:0 0 4px;border-radius:10px}
+.stage-c .kkart-em + em{display:none}
+.kkart-ink{fill:var(--ink)}
+.kkart-sub{fill:var(--muted)}
+.kkart text{font-family:inherit}
+@keyframes kk-flow{to{stroke-dashoffset:-24}}
+@keyframes kk-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes kk-pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.25);opacity:.72}}
+@keyframes kk-ring{0%{transform:scale(.8);opacity:.95}100%{transform:scale(1.55);opacity:0}}
+@keyframes kk-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes kk-wave{0%,100%{opacity:.28;transform:translateX(0)}50%{opacity:1;transform:translateX(3px)}}
+@keyframes kk-growv{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes kk-growh{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes kk-slide{0%{transform:translateX(0);opacity:0}15%{opacity:1}85%{opacity:1}100%{transform:translateX(126px);opacity:0}}
+@keyframes kk-sweep{to{transform:rotate(360deg)}}
+@keyframes kk-spin{to{transform:rotate(360deg)}}
+@keyframes kk-spark{0%,100%{transform:scale(.7);opacity:.45}50%{transform:scale(1.15);opacity:1}}
+@keyframes kk-tilt{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+@keyframes kk-waveflag{0%,100%{transform:skewY(0deg)}50%{transform:skewY(4deg)}}
+@keyframes kk-tick{0%,100%{transform:rotate(-32deg)}50%{transform:rotate(32deg)}}
+@keyframes kk-check{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.kk-flow{animation:kk-flow 1.1s linear infinite}
+.kk-draw{stroke-dasharray:1;stroke-dashoffset:1;animation:kk-draw 1.1s ease-out forwards}
+.kk-pulse{transform-box:fill-box;transform-origin:center;animation:kk-pulse 2.2s ease-in-out infinite}
+.kk-ring{transform-box:fill-box;transform-origin:center;animation:kk-ring 1.8s ease-out infinite}
+.kk-bob{animation:kk-bob 2.4s ease-in-out infinite}
+.kk-wave{transform-box:fill-box;transform-origin:left center;animation:kk-wave 1.1s ease-in-out infinite}
+.kk-growv{transform-box:fill-box;transform-origin:50% 100%;animation:kk-growv .8s cubic-bezier(.2,.8,.3,1) both}
+.kk-growh{transform-box:fill-box;transform-origin:0% 50%;animation:kk-growh .9s ease-out both}
+.kk-slide{animation:kk-slide 2.2s linear infinite}
+.kk-sweep{transform-box:fill-box;transform-origin:50% 100%;animation:kk-sweep 3.6s linear infinite}
+.kk-spin{transform-box:fill-box;transform-origin:center;animation:kk-spin 6s linear infinite}
+.kk-spark{transform-box:fill-box;transform-origin:center;animation:kk-spark 1.6s ease-in-out infinite}
+.kk-tilt{transform-box:fill-box;transform-origin:center;animation:kk-tilt 2.6s ease-in-out infinite}
+.kk-waveflag{transform-box:fill-box;transform-origin:0% 50%;animation:kk-waveflag 1.4s ease-in-out infinite}
+.kk-tick{transform-box:fill-box;transform-origin:50% 100%;animation:kk-tick 1.2s ease-in-out infinite}
+.kk-check{stroke-dasharray:1;stroke-dashoffset:1;animation:kk-check .5s ease-out forwards}
+@media (prefers-reduced-motion:reduce){.kkart *{animation:none!important}.kk-check,.kk-draw{stroke-dashoffset:0!important}.kk-growv,.kk-growh{transform:none!important}}
 </style>
 </head>
 <body>
@@ -1083,11 +1123,13 @@ body[data-kid="1"] .pace{font-size:12.5px;height:26px}
         </div>
         <div class="card briefcard" id="briefHome">
           <div class="card-h"><h3>📈 오늘의 진척 브리핑</h3><span class="pace ok" id="briefPaceHome">정상</span></div>
+          <div id="artBriefHome"></div>
           <div id="briefHomeBody"></div>
           <div class="btnrow"><button class="btn ghost" data-act="report-share">📤 부모님·선생님께 보내기</button></div>
         </div>
           <div class="card whiplite" id="whipHome">
             <div class="card-h"><h3>🔥 오늘의 잔소리</h3><span class="pill" id="whipHomeLvl">매운맛</span></div>
+            <div id="artWhipHome"></div>
             <p class="q" id="whipHomeMsg">—</p>
             <div class="facts" id="whipHomeFacts"></div>
             <div class="btnrow">
@@ -1098,6 +1140,7 @@ body[data-kid="1"] .pace{font-size:12.5px;height:26px}
 
           <div class="card" id="careerHome">
             <div class="card-h"><h3>🧭 진로 × 오늘 할 일</h3><button class="mini" data-act="go" data-tab="coach" data-page="1">AI 코치 ›</button></div>
+            <div id="artCareerHome"></div>
             <div id="careerHomeBody"></div>
           </div>
 
@@ -1388,6 +1431,7 @@ body[data-kid="1"] .pace{font-size:12.5px;height:26px}
     <section class="tab" data-tab="coach">
       <div class="page on" data-page="0">
         <div class="card whip" id="whipCard">
+          <div id="artWhip"></div>
           <div class="whip-top"><span class="wlvl" id="whipBigLvl">🌶️ 매운맛 채찍</span><span class="when" id="whipBigWhen">—</span></div>
           <p class="msg" id="whipBigMsg">—</p>
           <div class="facts" id="whipBigFacts"></div>
@@ -1399,6 +1443,7 @@ body[data-kid="1"] .pace{font-size:12.5px;height:26px}
         </div>
         <div class="card briefcard" id="briefCoach">
           <div class="card-h"><h3>📈 오늘의 진척 브리핑</h3><span class="pace ok" id="briefPaceCoach">정상</span></div>
+          <div id="artBriefCoach"></div>
           <div id="briefCoachBody"></div>
         </div>
         <div class="card">
@@ -1433,6 +1478,7 @@ body[data-kid="1"] .pace{font-size:12.5px;height:26px}
         </div>
         <div class="card" id="anaCard">
           <div class="card-h"><h3>🎯 오늘 할 일 × 진로</h3><span class="pill" id="anaSrc">—</span></div>
+          <div id="artAI"></div>
           <p class="ana-head" id="anaHead">진로를 적으면 오늘 할 일이 어떤 핵심 역량에 붙는지, 전문가 기준 산출물 규격까지 짚어 줘요.</p>
           <div id="anaComp"></div>
           <div class="ana-listh" id="anaListH">② 오늘 할 일 정밀 매칭</div>
@@ -1465,6 +1511,7 @@ body[data-kid="1"] .pace{font-size:12.5px;height:26px}
         </div>
         <div class="card" id="cnetCard">
           <div class="card-h"><h3>📡 커리어넷 Open API 실시간 정보</h3><span class="pill" id="cnetState">키 없음</span></div>
+          <div id="artCnet"></div>
           <div class="field"><label for="cnetKey">커리어넷 Open API 인증키 (선택 · 무료 발급)</label>
             <input id="cnetKey" type="password" maxlength="80" placeholder="발급받은 인증키 (비우면 내장 엔진만)" autocomplete="off"></div>
           <div class="btnrow">
@@ -1632,6 +1679,275 @@ function clockOf(ts){const d=new Date(ts||Date.now());return pad(d.getHours())+'
 
 /* ================= 상수 ================= */
 /* ---------- 단계(라이프 스테이지) ---------- */
+/* KKART — 모두의 꾸미커 1.0.4 「삽화 먼저 → 설명 아래」 SVG 도해 + 부드러운 애니메이션 */
+var KKART=(function(){
+  "use strict";
+  function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+  function S(w,h,inner,label,cls){return '<svg class="kkart'+(cls?" "+cls:"")+'" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+esc(label)+'" xmlns="http://www.w3.org/2000/svg">'+inner+'</svg>';}
+  var SC=['#4d6cf5','#19bfa3','#f5a524','#9b6bff','#ff6b8b','#4d6cf5','#f5a524'];
+  var SN=['초등','중학','고등','대학','취준','직장','인생2막'];
+  var KEYS=['elem','mid','high','univ','job','work','life'];
+
+  /* 단계별 글리프 (원점 중심, 대략 -10..10) */
+  function glyph(k,cx,cy,s,col){
+    var g='<g transform="translate('+cx+','+cy+') scale('+s+')">';
+    if(k==="elem"){ // 책가방
+      g+='<rect x="-8" y="-5" width="16" height="13" rx="4" fill="'+col+'"/><path d="M-4 -5 q4 -6 8 0" fill="none" stroke="'+col+'" stroke-width="2.4"/>'
+        +'<rect x="-4" y="1" width="8" height="5" rx="2" fill="#ffffff" opacity=".85"/>';
+    } else if(k==="mid"){ // 새싹
+      g+='<path d="M0 8 V-2" stroke="'+col+'" stroke-width="2.6" stroke-linecap="round"/>'
+        +'<path d="M0 -1 C-9 -2 -10 -10 -1 -9 C0 -5 0 -3 1 -1 Z" fill="'+col+'"/>'
+        +'<path d="M1 -3 C9 -5 11 -12 2 -11 C1 -7 1 -5 0 -3 Z" fill="'+col+'" opacity=".78"/>';
+    } else if(k==="high"){ // 불꽃
+      g+='<path d="M0 9 C-8 9 -10 2 -6 -3 C-4 0 -2 0 -2 -6 C0 -4 2 -6 2 -10 C8 -4 10 3 6 7 C4 9 2 9 0 9Z" fill="'+col+'"/>'
+        +'<path d="M0 8 C-3 8 -4 4 -2 1 C-1 3 1 3 1 -1 C4 2 4 6 2 8Z" fill="#ffe08a"/>';
+    } else if(k==="univ"){ // 학사모
+      g+='<path d="M-11 -2 L0 -8 L11 -2 L0 4Z" fill="'+col+'"/><path d="M-6 2 V7 Q0 10 6 7 V2" fill="none" stroke="'+col+'" stroke-width="2.4"/>'
+        +'<path d="M9 -2 V5" stroke="'+col+'" stroke-width="1.8"/><circle cx="9" cy="6.5" r="1.8" fill="'+col+'"/>';
+    } else if(k==="job"){ // 과녁
+      g+='<circle cx="0" cy="1" r="9" fill="none" stroke="'+col+'" stroke-width="2.6"/><circle cx="0" cy="1" r="4.6" fill="none" stroke="'+col+'" stroke-width="2.2"/><circle cx="0" cy="1" r="1.6" fill="'+col+'"/>'
+        +'<path d="M0 1 L8 -7 M5 -8 L9 -8 L9 -4" fill="none" stroke="'+col+'" stroke-width="1.8" stroke-linecap="round"/>';
+    } else if(k==="work"){ // 서류가방
+      g+='<rect x="-10" y="-4" width="20" height="13" rx="4" fill="'+col+'"/><path d="M-4 -4 V-6 q0 -3 4 -3 q4 0 4 3 V-4" fill="none" stroke="'+col+'" stroke-width="2.4"/>'
+        +'<rect x="-3" y="1" width="6" height="4" rx="1.5" fill="#ffffff" opacity=".9"/>';
+    } else { // 인생 2막 — 떠오르는 해
+      g+='<path d="M-9 5 A9 9 0 0 1 9 5Z" fill="'+col+'"/><path d="M-12 5 H12" stroke="'+col+'" stroke-width="2.2" stroke-linecap="round"/>'
+        +'<path d="M0 -9 V-12 M-8 -5 L-10 -8 M8 -5 L10 -8" stroke="'+col+'" stroke-width="2" stroke-linecap="round"/>';
+    }
+    return g+'</g>';
+  }
+
+  /* ── ① 7단계 생애주기 지도: lifecycle(curIdx) 360×128 ── */
+  function lifecycle(cur){
+    var w=360,h=128,o='',i,x,y,pts=[];
+    cur=Math.max(0,Math.min(6,cur==null?1:cur));
+    for(i=0;i<7;i++){ x=30+i*50; y=98-i*9; pts.push(x+','+y); }
+    o+='<text class="kkart-ink" x="12" y="17" font-size="11" font-weight="800">7단계 생애주기</text>';
+    o+='<text class="kkart-sub" x="348" y="17" text-anchor="end" font-size="9.5" font-weight="700">지금은 '+esc(SN[cur])+' 단계!</text>';
+    o+='<polyline class="kk-flow" points="'+pts.join(' ')+'" fill="none" stroke="#9b6bff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 7" opacity=".85"/>';
+    for(i=0;i<7;i++){
+      x=30+i*50; y=98-i*9;
+      if(i===cur){
+        o+='<circle class="kk-ring" cx="'+x+'" cy="'+y+'" r="17" fill="none" stroke="#9b6bff" stroke-width="2.4"/>';
+        o+='<circle cx="'+x+'" cy="'+y+'" r="15" fill="'+SC[i]+'" opacity=".16"/>';
+      }
+      o+='<circle cx="'+x+'" cy="'+y+'" r="'+(i===cur?14:11)+'" fill="#ffffff" stroke="'+(i<=cur?SC[i]:"#c8c3dc")+'" stroke-width="'+(i===cur?2.6:1.8)+'"/>';
+      o+=glyph(KEYS[i],x,y,i===cur?0.95:0.72,i<=cur?SC[i]:"#b3adc9");
+      o+='<text class="'+(i===cur?'kkart-ink':'kkart-sub')+'" x="'+x+'" y="'+(y+26)+'" text-anchor="middle" font-size="'+(i===cur?10:9)+'" font-weight="'+(i===cur?800:600)+'">'+esc(SN[i])+'</text>';
+    }
+    // 지금 단계 위 포인터 (알 캐릭터)
+    var mx=30+cur*50, my=98-cur*9-30;
+    o+='<g class="kk-bob"><ellipse cx="'+mx+'" cy="'+my+'" rx="7" ry="8.5" fill="#fff8e6" stroke="#f5a524" stroke-width="2"/><circle cx="'+(mx-2.4)+'" cy="'+(my-1)+'" r="1.2" fill="#5b4a2f"/><circle cx="'+(mx+2.4)+'" cy="'+(my-1)+'" r="1.2" fill="#5b4a2f"/><path class="kk-spark" d="M'+(mx+9)+' '+(my-8)+' l1.5 3.5 3.5 1.5 -3.5 1.5 -1.5 3.5 -1.5 -3.5 -3.5 -1.5 3.5 -1.5Z" fill="#f5a524"/></g>';
+    return S(w,h,o,"7단계 생애주기 지도 — 지금은 "+SN[cur]+" 단계");
+  }
+
+  /* ── ② 단계 카드 미니 삽화: stageEmblem(k) 64×44 ── */
+  function stageEmblem(k){
+    var i=KEYS.indexOf(k); if(i<0) i=1;
+    var o='';
+    o+='<circle cx="32" cy="19" r="12" fill="'+SC[i]+'" opacity=".16"/>';
+    o+=glyph(k,32,19,1.05,SC[i]);
+    for(var d=0;d<7;d++){ o+='<circle cx="'+(13+d*6.3)+'" cy="38" r="'+(d===i?2.4:1.5)+'" fill="'+(d<=i?SC[i]:"#cfc9de")+'"/>'; }
+    return S(64,44,o,SN[i]+" 단계 삽화","kkart-em");
+  }
+
+  /* ── ③ 홀랜드 6유형(RIASEC) 육각형: holland(scores|null) 360×162 ── */
+  var HOL=[['R','현실','#4d6cf5'],['I','탐구','#19bfa3'],['A','예술','#ff6b8b'],['S','사회','#f5a524'],['E','진취','#9b6bff'],['C','관습','#4d90c2']];
+  function holPts(cx,cy,R,f){ var a=[]; for(var i=0;i<6;i++){ var ang=(-90+i*60)*Math.PI/180; a.push([cx+Math.cos(ang)*R*f, cy+Math.sin(ang)*R*f]); } return a; }
+  function holland(sc){
+    var w=360,h=162,o='',cx=88,cy=91,R=46;
+    var outer=holPts(cx,cy,R,1), mid=holPts(cx,cy,R,.66), inner=holPts(cx,cy,R,.33);
+    function poly(p,at){ return p.map(function(q){return q[0].toFixed(1)+','+q[1].toFixed(1);}).join(' '); }
+    o+='<text class="kkart-ink" x="12" y="17" font-size="11" font-weight="800">홀랜드 6유형 (RIASEC)</text>';
+    // 격자
+    o+='<polygon points="'+poly(outer)+'" fill="#ffffff" fill-opacity=".55" stroke="#b9aee8" stroke-width="1.8"/>';
+    o+='<polygon points="'+poly(mid)+'" fill="none" stroke="#cfc7ee" stroke-width="1.2"/>';
+    o+='<polygon points="'+poly(inner)+'" fill="none" stroke="#cfc7ee" stroke-width="1.2"/>';
+    for(var i=0;i<6;i++) o+='<line x1="'+cx+'" y1="'+cy+'" x2="'+outer[i][0].toFixed(1)+'" y2="'+outer[i][1].toFixed(1)+'" stroke="#cfc7ee" stroke-width="1.2"/>';
+    if(sc){
+      var vp=HOL.map(function(t,i){ var v=Math.max(0,Math.min(6,+sc[t[0]]||0)); var ang=(-90+i*60)*Math.PI/180; return [cx+Math.cos(ang)*R*v/6, cy+Math.sin(ang)*R*v/6]; });
+      o+='<polygon class="kk-draw" pathLength="1" points="'+poly(vp)+'" fill="rgba(155,107,255,.26)" stroke="#9b6bff" stroke-width="2.6" stroke-linejoin="round"/>';
+      vp.forEach(function(p,i){ o+='<circle class="kk-pulse" style="animation-delay:'+(i*0.16).toFixed(2)+'s" cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="3.6" fill="'+HOL[i][2]+'" stroke="#fff" stroke-width="1.4"/>'; });
+    } else {
+      o+='<polygon points="'+poly(holPts(cx,cy,R,.72))+' " fill="none" stroke="#9b6bff" stroke-width="1.6" stroke-dasharray="4 5" class="kk-flow" opacity=".8"/>';
+      o+='<g class="kk-sweep"><line x1="'+cx+'" y1="'+cy+'" x2="'+cx+'" y2="'+(cy-R)+'" stroke="#9b6bff" stroke-width="3" stroke-linecap="round" opacity=".8"/></g>';
+      o+='<circle cx="'+cx+'" cy="'+cy+'" r="4" fill="#9b6bff"/>';
+    }
+    // 6 꼭짓점 라벨
+    for(i=0;i<6;i++){
+      var ang=(-90+i*60)*Math.PI/180, lx=cx+Math.cos(ang)*(R+16), ly=cy+Math.sin(ang)*(R+13);
+      o+='<g class="kk-pulse" style="animation-delay:'+(i*0.2).toFixed(2)+'s"><circle cx="'+(cx+Math.cos(ang)*R).toFixed(1)+'" cy="'+(cy+Math.sin(ang)*R).toFixed(1)+'" r="4.6" fill="'+HOL[i][2]+'"/></g>';
+      o+='<text x="'+lx.toFixed(1)+'" y="'+(ly+3).toFixed(1)+'" text-anchor="middle" font-size="9.5" font-weight="800" class="kkart-ink">'+HOL[i][0]+' '+HOL[i][1]+'</text>';
+    }
+    // 오른쪽: 6유형 점수 막대(또는 안내)
+    o+='<text class="kkart-sub" x="176" y="20" font-size="9.5" font-weight="700">'+(sc?'유형별 점수 (0~6)':'12문항 자가진단으로 내 유형 찾기')+'</text>';
+    for(i=0;i<6;i++){
+      var y=32+i*20.5, v=sc?Math.max(0,Math.min(6,+sc[HOL[i][0]]||0)):0;
+      o+='<circle cx="182" cy="'+(y+6)+'" r="5.5" fill="'+HOL[i][2]+'"/>';
+      o+='<text class="kkart-ink" x="193" y="'+(y+10)+'" font-size="10" font-weight="800">'+HOL[i][0]+'</text>';
+      o+='<text class="kkart-sub" x="207" y="'+(y+10)+'" font-size="9.5" font-weight="600">'+HOL[i][1]+'</text>';
+      o+='<rect x="236" y="'+(y+2)+'" width="90" height="8" rx="4" fill="#e9e4f6"/>';
+      if(sc&&v>0) o+='<g class="kk-growh" style="animation-delay:'+(i*0.1).toFixed(2)+'s"><rect x="236" y="'+(y+2)+'" width="'+(90*v/6).toFixed(1)+'" height="8" rx="4" fill="'+HOL[i][2]+'"/></g>';
+      if(sc) o+='<text class="kkart-ink" x="348" y="'+(y+10)+'" text-anchor="end" font-size="9.5" font-weight="800">'+v+'</text>';
+    }
+    return S(w,h,o,"홀랜드 6유형 RIASEC 도해");
+  }
+
+  /* ── ④ 진로 체크리스트: checklist() 360×102 ── */
+  function checklist(){
+    var w=360,h=102,o='';
+    o+='<text class="kkart-ink" x="12" y="16" font-size="11" font-weight="800">진로 체크리스트</text>';
+    o+='<rect x="14" y="24" width="164" height="70" rx="10" fill="#ffffff" stroke="#cfc7ee" stroke-width="2"/>';
+    o+='<rect x="70" y="19" width="52" height="12" rx="5" fill="#9b6bff"/><rect x="84" y="23" width="24" height="4" rx="2" fill="#fff" opacity=".8"/>';
+    var rows=['추천 선택과목','관련 대학 전공','국가자격·증빙','탐색 키워드'];
+    for(var i=0;i<4;i++){
+      var y=34+i*15;
+      o+='<rect x="24" y="'+(y-4)+'" width="13" height="13" rx="3.5" fill="#f3efff" stroke="#9b6bff" stroke-width="1.6"/>';
+      o+='<path class="kk-check" style="animation-delay:'+(0.25+i*0.35).toFixed(2)+'s" pathLength="1" d="M27 '+(y+2.5)+' l3.2 3.4 5.6 -6.6" fill="none" stroke="#19bfa3" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>';
+      o+='<text class="kkart-ink" x="44" y="'+(y+6)+'" font-size="9.5" font-weight="700">'+rows[i]+'</text>';
+    }
+    // 오른쪽: 목표 깃발로 흐르는 점선 화살표
+    o+='<path class="kk-flow" d="M186 64 C 224 64 238 40 268 36" fill="none" stroke="#9b6bff" stroke-width="2.6" stroke-dasharray="5 6" stroke-linecap="round"/>';
+    o+='<path d="M258 30 L270 35 L259 42" fill="none" stroke="#9b6bff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>';
+    o+='<g class="kk-bob"><rect x="284" y="22" width="4" height="60" rx="2" fill="#7b74a0"/><path class="kk-waveflag" d="M288 26 L336 34 L288 46Z" fill="#ff6b8b"/></g>';
+    o+='<text class="kkart-sub" x="312" y="86" text-anchor="middle" font-size="9.5" font-weight="700">목표 진로</text>';
+    return S(w,h,o,"진로 체크리스트 도해");
+  }
+
+  /* ── ⑤ 코치 카드: coachWhip() 360×80 ── */
+  function coachWhip(){
+    var w=360,h=80,o='';
+    // 확성기
+    o+='<g transform="translate(16,20)">'
+      +'<path d="M6 16 L62 2 L62 42 L6 28 Z" fill="#ff8a4c"/>'
+      +'<rect x="-4" y="14" width="14" height="16" rx="5" fill="#d1522a"/>'
+      +'<rect x="16" y="28" width="14" height="22" rx="5" fill="#d1522a"/>'
+      +'<ellipse cx="62" cy="22" rx="5" ry="20" fill="#ffd3ad"/>'
+      +'</g>';
+    // 소리 파형
+    o+='<g fill="none" stroke="#ff6b8b" stroke-width="3" stroke-linecap="round">'
+      +'<path class="kk-wave" d="M94 24 q8 18 0 36"/><path class="kk-wave" style="animation-delay:.25s" d="M106 18 q12 24 0 48"/><path class="kk-wave" style="animation-delay:.5s" d="M118 12 q16 30 0 60"/></g>';
+    // 10분 스톱워치
+    o+='<g transform="translate(176,14)"><circle cx="0" cy="26" r="22" fill="#ffffff" stroke="#f5a524" stroke-width="3"/>'
+      +'<rect x="-7" y="-2" width="14" height="6" rx="3" fill="#f5a524"/>'
+      +'<g class="kk-tick"><line x1="0" y1="26" x2="0" y2="12" stroke="#f5a524" stroke-width="3" stroke-linecap="round"/></g>'
+      +'<circle cx="0" cy="26" r="2.6" fill="#f5a524"/></g>';
+    o+='<text class="kkart-ink" x="176" y="74" text-anchor="middle" font-size="9.5" font-weight="800">10분 착수</text>';
+    // 상승 막대 + 화살표
+    o+='<g>';
+    var hs=[14,22,18,30,38,48];
+    for(var i=0;i<hs.length;i++){
+      o+='<g class="kk-growv" style="animation-delay:'+(i*0.1).toFixed(2)+'s"><rect x="'+(228+i*18)+'" y="'+(62-hs[i])+'" width="12" height="'+hs[i]+'" rx="4" fill="'+(i<3?"#8aa4ff":"#ff8fa6")+'"/></g>';
+    }
+    o+='<path class="kk-flow" d="M226 52 L342 18" fill="none" stroke="#9b6bff" stroke-width="2.6" stroke-dasharray="5 6" stroke-linecap="round"/>';
+    o+='<path d="M332 14 L344 17 L337 27" fill="none" stroke="#9b6bff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>';
+    o+='<text class="kkart-sub" x="286" y="74" text-anchor="middle" font-size="9.5" font-weight="700">기록이 쌓이면 오르는 그래프</text>';
+    o+='</g>';
+    return S(w,h,o,"코치 삽화 — 10분 착수와 성장 그래프");
+  }
+
+  /* ── ⑥ 진척 브리핑: brief() 360×76 ── */
+  function brief(){
+    var w=360,h=76,o='',hs=[16,28,22,38,30,46,54];
+    o+='<rect x="14" y="54" width="214" height="3" rx="1.5" fill="#cfc7ee"/>';
+    for(var i=0;i<7;i++){
+      o+='<g class="kk-growv" style="animation-delay:'+(i*0.08).toFixed(2)+'s"><rect x="'+(22+i*29)+'" y="'+(55-hs[i])+'" width="18" height="'+hs[i]+'" rx="5" fill="'+(i%2?"#4d6cf5":"#ff6b8b")+'"/></g>';
+    }
+    o+='<path class="kk-flow" d="M20 44 L62 30 L92 36 L122 20 L152 26 L182 12 L214 6" fill="none" stroke="#19bfa3" stroke-width="3" stroke-dasharray="6 6" stroke-linecap="round" stroke-linejoin="round"/>';
+    o+='<circle class="kk-pulse" cx="214" cy="6" r="4.5" fill="#19bfa3"/>';
+    // 저울(균형)
+    o+='<g transform="translate(286,38)"><path d="M0 -22 V16" stroke="#7b74a0" stroke-width="3" stroke-linecap="round"/><path d="M-24 -12 H24" stroke="#7b74a0" stroke-width="3" stroke-linecap="round"/>'
+      +'<g class="kk-tilt"><path d="M-24 -12 L-34 6 H-14 Z" fill="#4d6cf5"/><path d="M24 -12 L14 6 H34 Z" fill="#ff6b8b"/></g>'
+      +'<rect x="-12" y="16" width="24" height="5" rx="2.5" fill="#7b74a0"/></g>';
+    o+='<text class="kkart-sub" x="286" y="72" text-anchor="middle" font-size="9.5" font-weight="700">공부·꿈의 균형</text>';
+    return S(w,h,o,"오늘의 진척 브리핑 도해");
+  }
+
+  /* ── ⑦ AI 진로 분석 흐름: aiFlow() 360×76 ── */
+  function aiFlow(){
+    var w=360,h=76,o='';
+    // 왼쪽: 머리/톱니 (분석)
+    o+='<circle cx="46" cy="36" r="24" fill="#9b6bff" opacity=".16"/><circle cx="46" cy="36" r="17" fill="#9b6bff"/>';
+    o+='<g class="kk-spin"><path d="M46 12 v6 M46 54 v6 M22 36 h6 M64 36 h6 M29 19 l4 4 M59 49 l4 4 M63 19 l-4 4 M33 49 l-4 4" stroke="#9b6bff" stroke-width="4" stroke-linecap="round"/></g>';
+    o+='<path d="M39 36 l5 5 9 -10" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>';
+    // 흐르는 화살표
+    o+='<path class="kk-flow" d="M76 36 H150" fill="none" stroke="#4d6cf5" stroke-width="3" stroke-dasharray="6 6" stroke-linecap="round"/>';
+    o+='<path d="M142 29 L154 36 L142 43" fill="none" stroke="#4d6cf5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>';
+    o+='<circle class="kk-slide" cx="78" cy="36" r="4" fill="#4d6cf5"/>';
+    // 가운데: 오늘 할 일 카드 3장
+    o+='<g transform="translate(162,16)">'
+      +'<rect x="0" y="0" width="18" height="40" rx="5" fill="#eef1ff" stroke="#4d6cf5" stroke-width="1.8"/>'
+      +'<rect x="24" y="6" width="18" height="34" rx="5" fill="#eafaf6" stroke="#19bfa3" stroke-width="1.8"/>'
+      +'<rect x="48" y="12" width="18" height="28" rx="5" fill="#fff1f5" stroke="#ff6b8b" stroke-width="1.8"/>'
+      +'<path d="M5 10 h8 M5 15 h8 M29 16 h8 M29 21 h8 M53 22 h8 M53 27 h8" stroke="#7b74a0" stroke-width="1.8" stroke-linecap="round"/></g>';
+    o+='<path class="kk-flow" d="M240 36 H300" fill="none" stroke="#ff6b8b" stroke-width="3" stroke-dasharray="6 6" stroke-linecap="round"/>';
+    o+='<path d="M292 29 L304 36 L292 43" fill="none" stroke="#ff6b8b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>';
+    // 오른쪽: 목표(별/과녁)
+    o+='<g transform="translate(322,36)"><circle r="20" fill="#ff6b8b" opacity=".16"/><circle r="13" fill="none" stroke="#ff6b8b" stroke-width="3"/><circle r="5" fill="#ff6b8b"/><path class="kk-spark" d="M14 -16 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2Z" fill="#f5a524"/></g>';
+    o+='<text class="kkart-sub" x="20" y="72" font-size="9" font-weight="700">진단</text>';
+    o+='<text class="kkart-sub" x="186" y="72" text-anchor="middle" font-size="9" font-weight="700">오늘 할 일</text>';
+    o+='<text class="kkart-sub" x="322" y="72" text-anchor="middle" font-size="9" font-weight="700">목표 진로</text>';
+    return S(w,h,o,"AI 진로 분석 흐름 도해 — 진단에서 목표 진로까지");
+  }
+
+  /* ── ⑧ 공신력 있는 진로 서비스 연결: svcBridge() 360×72 ── */
+  function svcBridge(){
+    var w=360,h=72,o='',xs=[42,132,222,312],lab=['커리어넷','고용24','어디가','큐넷'],col=['#4d6cf5','#19bfa3','#f5a524','#9b6bff'];
+    o+='<path class="kk-flow" d="M24 52 H336" fill="none" stroke="#9b6bff" stroke-width="2.6" stroke-dasharray="5 6" stroke-linecap="round"/>';
+    for(var i=0;i<4;i++){
+      var x=xs[i], c=col[i];
+      o+='<g class="kk-bob" style="animation-delay:'+(i*0.3).toFixed(2)+'s">'
+        +'<rect x="'+(x-15)+'" y="26" width="30" height="26" rx="4" fill="'+c+'" opacity=".18"/>'
+        +'<path d="M'+(x-17)+' 26 L'+x+' 12 L'+(x+17)+' 26Z" fill="'+c+'"/>'
+        +'<rect x="'+(x-9)+'" y="32" width="6" height="6" fill="'+c+'"/><rect x="'+(x+3)+'" y="32" width="6" height="6" fill="'+c+'"/>'
+        +'<rect x="'+(x-3)+'" y="42" width="6" height="10" fill="'+c+'"/>'
+        +'<text class="kkart-ink" x="'+x+'" y="64" text-anchor="middle" font-size="9.5" font-weight="800">'+lab[i]+'</text></g>';
+    }
+    o+='<text class="kkart-sub" x="12" y="12" font-size="9.5" font-weight="700">교육부·고용노동부 공식 진로 서비스로 바로 연결</text>';
+    return S(w,h,o,"공식 진로 서비스 연결 도해 — 커리어넷·고용24·어디가·큐넷");
+  }
+
+  /* ── ⑨ 커리어넷 Open API 실시간 정보: cnetSignal() 360×64 ── */
+  function cnetSignal(){
+    var w=360,h=64,o='';
+    // 지구본
+    o+='<g transform="translate(42,32)"><circle r="21" fill="#4d6cf5" opacity=".16"/><circle r="16" fill="none" stroke="#4d6cf5" stroke-width="2.4"/>'
+      +'<ellipse rx="7" ry="16" fill="none" stroke="#4d6cf5" stroke-width="1.8"/><path d="M-16 0 H16 M-13 -8 H13 M-13 8 H13" stroke="#4d6cf5" stroke-width="1.6" fill="none"/></g>';
+    // 전파
+    o+='<g fill="none" stroke="#19bfa3" stroke-width="2.8" stroke-linecap="round">'
+      +'<path class="kk-wave" d="M66 24 q8 8 0 16"/><path class="kk-wave" style="animation-delay:.25s" d="M76 18 q12 14 0 28"/><path class="kk-wave" style="animation-delay:.5s" d="M86 12 q16 20 0 40"/></g>';
+    // 안테나/위성
+    o+='<g class="kk-bob"><path d="M112 18 L150 30 L112 44Z" fill="#f5a524"/><rect x="106" y="28" width="8" height="6" rx="2" fill="#d18a0c"/></g>';
+    // 문서/데이터 카드
+    o+='<g transform="translate(180,12)"><rect x="0" y="0" width="52" height="40" rx="7" fill="#ffffff" stroke="#cfc7ee" stroke-width="2"/>'
+      +'<path d="M9 11 h22 M9 18 h34 M9 25 h30 M9 32 h18" stroke="#9b6bff" stroke-width="2.6" stroke-linecap="round"/></g>';
+    // 흐름
+    o+='<path class="kk-flow" d="M242 32 H300" fill="none" stroke="#9b6bff" stroke-width="2.6" stroke-dasharray="5 6" stroke-linecap="round"/>';
+    o+='<path d="M292 26 L304 32 L292 38" fill="none" stroke="#9b6bff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>';
+    // 결과 카드 (직업·학과)
+    o+='<g transform="translate(312,14)"><rect x="0" y="0" width="36" height="36" rx="7" fill="#eafaf6" stroke="#19bfa3" stroke-width="2"/>'
+      +'<circle cx="18" cy="14" r="6" fill="#19bfa3"/><path d="M9 28 q9 -8 18 0" fill="#19bfa3"/></g>';
+    o+='<text class="kkart-sub" x="42" y="60" text-anchor="middle" font-size="9" font-weight="700">커리어넷</text>';
+    o+='<text class="kkart-sub" x="206" y="60" text-anchor="middle" font-size="9" font-weight="700">직업·학과 정보</text>';
+    return S(w,h,o,"커리어넷 Open API 실시간 조회 도해");
+  }
+
+  return {lifecycle:lifecycle, stageEmblem:stageEmblem, holland:holland, checklist:checklist,
+          coachWhip:coachWhip, brief:brief, aiFlow:aiFlow, svcBridge:svcBridge, cnetSignal:cnetSignal};
+})();
+
+/* 정적 카드(코치·브리핑·AI 분석·커리어넷) 삽화 슬롯 채우기 — 같은 그림은 다시 그리지 않음 */
+function injectKKArt(){
+  function put(id,sig,html){var e=document.getElementById(id);if(!e)return;if(e.dataset.kkSig===sig)return;e.dataset.kkSig=sig;e.innerHTML=html;}
+  put('artWhip','w',KKART.coachWhip());
+  put('artWhipHome','w',KKART.coachWhip());
+  put('artBriefCoach','b',KKART.brief());
+  put('artBriefHome','b',KKART.brief());
+  put('artAI','a',KKART.aiFlow());
+  put('artCareerHome','a',KKART.aiFlow());
+  put('artCnet','c',KKART.cnetSignal());
+}
+
 const STAGES=[
   {k:'elem', e:'🎒', n:'초등학생', d:'학교 공부 · 독서 · 줄넘기 · 만들기',   tag:'기초를 심는 중'},
   {k:'mid', e:'🌱', n:'중학생',   d:'기초 학업 · 학교 시간표 · 꿈·끼 탐색',        tag:'기초를 다지는 중'},
@@ -2630,6 +2946,7 @@ function renderPager(){
 }
 function renderAll(){
   applyStageText();renderHeader();renderHope();renderHome();renderTOC();renderTT();renderAF();renderTasks();renderDDay();renderTimer();renderTimerLog();renderDream();renderDreamPage2();renderReport();renderRevList();renderCoach();renderCareer();renderChar();renderStamp();renderPager();
+  try{injectKKArt();}catch(e){}
 }
 
 /* ================= 이동 ================= */
@@ -2738,7 +3055,8 @@ function renderStageSheet(){
   const cur=stageOf(p.stage),sel=stageOf(d.stage);
   let html=sheetHead('🚀 나의 단계 · 진화');
   html+='<div class="stage-now"><em>'+cur.e+'</em><b>지금은 '+esc(stageLabel(p))+'</b><span>'+esc(cur.tag)+'</span></div>';
-  html+='<div class="stages">'+STAGES.map(s=>'<button class="stage-c '+(d.stage===s.k?'on':'')+'" data-act="stage-pick" data-v="'+s.k+'">'+(p.stage===s.k?'<span class="now">지금</span>':'')+'<em>'+s.e+'</em><b>'+esc(s.n)+'</b><span>'+esc(s.d)+'</span></button>').join('')+'</div>';
+  html+=KKART.lifecycle(Math.max(0,STAGES.map(function(x){return x.k;}).indexOf(d.stage)));
+  html+='<div class="stages">'+STAGES.map(s=>'<button class="stage-c '+(d.stage===s.k?'on':'')+'" data-act="stage-pick" data-v="'+s.k+'">'+(p.stage===s.k?'<span class="now">지금</span>':'')+KKART.stageEmblem(s.k)+'<em>'+s.e+'</em><b>'+esc(s.n)+'</b><span>'+esc(s.d)+'</span></button>').join('')+'</div>';
   if(d.stage==='high'){
     html+='<div class="field" style="margin-top:12px"><label>계열</label><div class="chips">'+Object.keys(HIGH).map(k=>'<button class="chip '+(d.track===k?'on':'')+'" data-act="stage-track" data-v="'+k+'">'+esc(HIGH[k].n)+'</button>').join('')+'</div><p class="set-desc">'+esc(highOf(d.track).d)+'</p></div>';
   }
@@ -2931,7 +3249,7 @@ function bkEntries(){
 }
 function bkText(){
   const keys=bkEntries();
-  return JSON.stringify({app:BK_APP,appId:BK_ID,format:'kkumiker-backup',formatVersion:1,appVersion:'1.0.3',exportedAt:new Date().toISOString(),count:Object.keys(keys).length,keys:keys});
+  return JSON.stringify({app:BK_APP,appId:BK_ID,format:'kkumiker-backup',formatVersion:1,appVersion:'1.0.4',exportedAt:new Date().toISOString(),count:Object.keys(keys).length,keys:keys});
 }
 function bkFileName(){return 'kkumiker-backup-'+ymd(new Date())+'.json';}
 function b64utf8(str){
@@ -4459,14 +4777,14 @@ function renderHolland(){
   const btn=document.getElementById('holStart');if(btn)btn.textContent=h?'🧪 다시 진단하기 · 12문항':'🧪 진단 시작 · 12문항 (약 3분)';
   const clr=document.getElementById('holClear');if(clr)clr.hidden=!h;
   if(stEl)stEl.textContent=h?h.code:'미진단';
-  if(!h){body.innerHTML='<p class="hint" style="margin:0">아직 진단 전이에요. 12문항·약 3분이면 홀랜드 6유형(R·I·A·S·E·C) 점수와 추천 직군, 오늘 해 볼 10분 미션까지 바로 나와요.</p>';return;}
+  if(!h){body.innerHTML=KKART.holland(null)+'<p class="hint" style="margin:0">아직 진단 전이에요. 12문항·약 3분이면 홀랜드 6유형(R·I·A·S·E·C) 점수와 추천 직군, 오늘 해 볼 10분 미션까지 바로 나와요.</p>';return;}
   const sc=h.scores||{};
   const r=holRank(sc);
   const top=r.slice(0,3);
   const jobs=holJobs(sc);
   const ty=holType(r[0].k);
   const ts=holTest(profile().stage);
-  let html='<div class="hol-top"><span class="hol-code">'+top.map(function(x){return x.k;}).join('·')+'</span>'
+  let html=KKART.holland(sc)+'<div class="hol-top"><span class="hol-code">'+top.map(function(x){return x.k;}).join('·')+'</span>'
     +'<div class="hol-sum"><b>'+top.map(function(x){return holType(x.k).n;}).join(' · ')+'</b>'
     +'<span>'+esc(ymd(new Date(h.at||Date.now())))+' 진단 · 12문항</span></div></div>';
   html+='<p class="hol-read">'+esc(ty.n+'의 '+ty.tag+'과 '+holType(r[1].k).n+'의 '+holType(r[1].k).tag+'이 함께 강한 유형이에요. '+ty.desc)+'</p>';
@@ -4550,7 +4868,7 @@ function renderSvc(){
     const ia=cfg.pick.indexOf(a.k), ib=cfg.pick.indexOf(b.k);
     return (ia<0?99:ia)-(ib<0?99:ib);
   });
-  let html='<p class="svc-note">'+esc(cfg.note)+'</p>';
+  let html=KKART.svcBridge()+'<p class="svc-note">'+esc(cfg.note)+'</p>';
   html+='<div class="svc-kwrow"><input id="svcKw" maxlength="24" placeholder="찾아볼 직업·분야 (예: 간호사)" value="'+esc(kw)+'"><button data-act="svc-kw-save">검색어 적용</button></div>';
   if(kw)html+='<p class="svc-kwnow">지금 검색어 <b>'+esc(kw)+'</b> — 커리어넷·어디가 링크 주소에 담겼어요. 고용24·큐넷에서는 <button class="mini" data-act="svc-copy-kw">검색어 복사</button> 뒤 붙여넣으세요.</p>';
   else html+='<p class="svc-kwnow">진로를 적거나 검색어를 넣으면 커리어넷·어디가 통합검색 링크가 생겨요.</p>';
@@ -4621,7 +4939,7 @@ function renderCheck(){
   if(stgEl)stgEl.textContent=stg.e+' '+stg.n;
   const c=career();
   if(!c.dream){
-    el.innerHTML='<div class="empty">진로를 적으면 7단계에 맞춰 <b>2022 개정 추천 선택과목 · 관련 대학 전공 · 대표 국가자격증 · 커리어넷·고용24 탐색 키워드</b>를 정리해 드려요.</div>';
+    el.innerHTML=KKART.checklist()+'<div class="empty">진로를 적으면 7단계에 맞춰 <b>2022 개정 추천 선택과목 · 관련 대학 전공 · 대표 국가자격증 · 커리어넷·고용24 탐색 키워드</b>를 정리해 드려요.</div>';
     return;
   }
   const m=careerInfo(c.dream);
@@ -4634,7 +4952,7 @@ function renderCheck(){
     else if(tr==='art')note='🔥 고등학생(예체능): 실기·작품·콩쿠르 일정과 교과 선택 과목을 함께 챙기세요.';
   }
   const chips=function(a){return a.map(function(t){return '<span class="cl-chip">'+esc(t)+'</span>';}).join('');};
-  let html='<p class="cl-head">🎯 <b>'+esc(m.name||c.dream)+'</b> 기준 · '+esc(stg.n)+' 단계</p>';
+  let html=KKART.checklist()+'<p class="cl-head">🎯 <b>'+esc(m.name||c.dream)+'</b> 기준 · '+esc(stg.n)+' 단계</p>';
   html+='<div class="cl-sec"><b class="ana-sh">📚 추천 고교 선택과목 (2022 개정 교육과정)</b><div class="cl-chips">'+chips(x.h22)+'</div></div>';
   html+='<div class="cl-sec"><b class="ana-sh">🎓 관련 대학 전공</b><div class="cl-chips">'+chips(x.maj)+'</div></div>';
   html+='<div class="cl-sec"><b class="ana-sh">🪪 대표 국가자격증·증빙</b><div class="cl-chips">'+chips(x.cert)+'</div></div>';

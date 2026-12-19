@@ -94,6 +94,30 @@ h2.sec{font-size:18px;margin:18px 2px 10px}
 .pgx-ar{flex:none;color:var(--pgx-sub);font-size:12px}
 .pgx-empty{padding:26px 12px;text-align:center;color:var(--pgx-sub);font-size:12.5px}
 @media(min-width:600px){.pgx-rows{display:grid;grid-template-columns:1fr 1fr;column-gap:16px}.pgx-grp{grid-column:1/-1}}
+/* ── GBART 1.0.2: 국보·보물검색기 유형·시대 대표 형태 도해 + 부드러운 CSS 애니메이션 ── */
+.gbart{display:block;width:100%;height:auto;margin:0 0 10px;border-radius:14px;overflow:hidden;border:1px solid #e6d6bd;background:#fbf6ea}
+.gbart text{font-family:inherit}
+@keyframes gb-seq{0%,100%{transform:scale(1);opacity:.9}50%{transform:scale(1.06);opacity:1}}
+@keyframes gb-spark{0%,100%{transform:scale(.6);opacity:.35}50%{transform:scale(1.2);opacity:1}}
+@keyframes gb-ray{to{transform:rotate(360deg)}}
+@keyframes gb-swing{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+@keyframes gb-wave{0%,100%{opacity:.3;transform:translateX(0)}50%{opacity:1;transform:translateX(3px)}}
+@keyframes gb-flow{to{stroke-dashoffset:-16}}
+@keyframes gb-shine{0%,100%{opacity:.25}50%{opacity:.95}}
+@keyframes gb-page{0%,100%{transform:skewY(0deg)}50%{transform:skewY(-2.5deg)}}
+@keyframes gb-ink{0%,100%{opacity:.5}50%{opacity:.95}}
+@keyframes gb-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.gb-seq{transform-box:fill-box;transform-origin:50% 100%;animation:gb-seq 2.4s ease-in-out infinite}
+.gb-spark{transform-box:fill-box;transform-origin:center;animation:gb-spark 1.8s ease-in-out infinite}
+.gb-ray{transform-box:fill-box;transform-origin:center;animation:gb-ray 14s linear infinite}
+.gb-swing{transform-box:fill-box;transform-origin:50% 0%;animation:gb-swing 2.6s ease-in-out infinite}
+.gb-wave{animation:gb-wave 1.3s ease-in-out infinite}
+.gb-flow{animation:gb-flow 1s linear infinite}
+.gb-shine{animation:gb-shine 2.2s ease-in-out infinite}
+.gb-page{transform-box:fill-box;transform-origin:0% 50%;animation:gb-page 1.8s ease-in-out infinite}
+.gb-ink{animation:gb-ink 2.4s ease-in-out infinite}
+.gb-bob{animation:gb-bob 2.4s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.gbart *{animation:none!important}}
 </style>
 <script>
 /*PGX1 — 목차 + 한 장씩 보기 공통 부품: 화면마다 "목차(index) → 한 장(card) / 전체 보기(all)" */
@@ -275,6 +299,204 @@ function filtered(){
     (!f.kw || it.name.includes(f.kw) || (it.hanja||"").includes(f.kw) || String(it.no)===f.kw)
   );
 }
+/* GBART — 국보·보물검색기 1.0.2 「삽화 먼저 → 설명 아래」 유형·시대 대표 형태 도해 */
+var GBART=(function(){
+  "use strict";
+  function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+  function S(w,h,inner,label,cls){return '<svg class="gbart'+(cls?" "+cls:"")+'" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+esc(label)+'" xmlns="http://www.w3.org/2000/svg">'+inner+'</svg>';}
+  var ERA={
+    '신라':['#F7E9BE','#B98A1E','금빛 금속공예와 토기의 화려한 나라'],
+    '통일신라':['#F3E2C4','#A86A2A','석탑·불상 종교 미술의 절정'],
+    '고려':['#E1EFE6','#4E8672','청자·나전·금속공예의 황금기'],
+    '조선':['#E2E9F5','#36557F','담백하고 단정한 유교 문화의 조형'],
+    '백제':['#F5E6C8','#A47E3A','세련된 곡선과 부드러운 미'],
+    '고구려':['#EBD9C7','#84553A','힘찬 기상과 역동적인 조형'],
+    '삼국시대':['#EFDFC9','#8C6239','불교 전래와 고분 문화의 시대'],
+    '가야':['#F0DFCD','#9A6A45','철기와 토기로 남긴 고대 연맹체'],
+    '대한제국':['#E8E0F3','#654C97','근대 황실의 공예와 기록'],
+    '근대':['#DFE9EB','#3F7382','근대적 기록과 인쇄 문화'],
+    '선사':['#EDE6D6','#77674C','빗살무늬토기와 고인돌의 시대'],
+    '':['#EFE6D4','#8A6B4A','시대를 이어 온 우리 유산']
+  };
+  function eraC(era){ return ERA[era]||ERA['']; }
+
+  function subCraft(name){
+    var n=String(name||"");
+    if(/청자|백자|분청|도자|자기|토기|옹|접시|접시|병|항아리|단지|잔|사발|요/.test(n)) return 'vase';
+    if(/동종|종|범종|금동|향로|사리|거울|안경|주전자|뚜껑|장신구|관|반지|팔찌|칼|검|창|화살|마구|말/.test(n)) return 'metal';
+    return 'vase';
+  }
+
+  /* ── 유형별 대표 형태 (중심 x,y, 스케일) ── */
+  function artTap(x,y,s,c1,c2){
+    var o='<g transform="translate('+x+','+y+') scale('+s+')">';
+    o+='<rect x="-46" y="-8" width="92" height="14" rx="3" fill="'+c2+'" opacity=".85"/>';
+    o+='<rect x="-38" y="-18" width="76" height="10" rx="2" fill="#C9BBA0"/>';
+    var tiers=[0,1,2,3];
+    for(var i=0;i<tiers.length;i++){
+      var w=56-i*9, yy=-30-i*24;
+      o+='<g class="gb-seq" style="animation-delay:'+(i*0.18).toFixed(2)+'s">'
+        +'<rect x="'+(-w/2+8)+'" y="'+(yy-14)+'" width="'+(w-16)+'" height="14" fill="#EFE7D6" stroke="#BFB39A" stroke-width="1.4"/>'
+        +'<path d="M'+(-w/2)+' '+yy+' H'+(w/2)+' l-6 -7 h-'+ (w-12) +' Z" fill="'+c2+'" opacity=".9"/>'
+        +'<rect x="'+(-w/2)+'" y="'+yy+'" width="'+w+'" height="5" rx="2" fill="'+c1+'"/>'
+        +'<path d="M'+(-w/2+6)+' '+(yy+5)+' H'+(w/2-6)+'" stroke="'+c2+'" stroke-width="1.2" opacity=".55"/></g>';
+    }
+    o+='<path d="M0 -122 L-5 -132 L0 -145 L5 -132Z" fill="'+c2+'"/><circle class="gb-spark" cx="0" cy="-150" r="4" fill="'+c2+'"/>';
+    o+='</g>';
+    return o;
+  }
+  function artBuddha(x,y,s,c1,c2){
+    var o='<g transform="translate('+x+','+y+') scale('+s+')">';
+    o+='<g class="gb-ray"><circle cx="0" cy="-48" r="44" fill="none" stroke="'+c2+'" stroke-width="2" stroke-dasharray="5 7" opacity=".7"/></g>';
+    o+='<circle cx="0" cy="-48" r="34" fill="'+c1+'" opacity=".55" stroke="'+c2+'" stroke-width="2.2"/>';
+    o+='<path d="M0 -80 q10 6 10 18 q0 10 -10 14 q-10 -4 -10 -14 q0 -12 10 -18Z" fill="'+c2+'"/>'; // 머리·복발
+    o+='<circle cx="0" cy="-46" r="12" fill="'+c2+'"/><circle cx="0" cy="-52" r="3" fill="'+c1+'"/>'; // 얼굴
+    o+='<path d="M-26 -14 q6 -26 26 -26 q20 0 26 26 q-12 10 -26 10 q-14 0 -26 -10Z" fill="'+c2+'"/>'; // 어깨
+    o+='<path d="M-30 -6 q30 16 60 0 q-6 -8 -12 -10 q-18 8 -36 0 q-6 2 -12 10Z" fill="'+c2+'" opacity=".92"/>'; // 무릎
+    o+='<ellipse cx="0" cy="8" rx="38" ry="9" fill="'+c1+'" stroke="'+c2+'" stroke-width="1.8"/>'; // 연화대좌
+    o+='<path d="M-24 8 q6 -8 12 0 q6 -8 12 0 q6 -8 12 0 q6 -8 12 0" fill="none" stroke="'+c2+'" stroke-width="1.4"/>';
+    o+='<circle class="gb-spark" cx="24" cy="-70" r="3" fill="'+c2+'"/><circle class="gb-spark" style="animation-delay:.7s" cx="-26" cy="-62" r="2.4" fill="'+c2+'"/>';
+    o+='</g>';
+    return o;
+  }
+  function artVase(x,y,s,c1,c2){
+    var o='<g transform="translate('+x+','+y+') scale('+s+')">';
+    o+='<path d="M-10 -58 h20 l4 8 q26 12 26 34 q0 20 -22 24 h-36 q-22 -4 -22 -24 q0 -22 26 -34Z" fill="'+c1+'" stroke="'+c2+'" stroke-width="2.4"/>';
+    o+='<ellipse cx="0" cy="-58" rx="11" ry="4" fill="'+c2+'"/>';
+    o+='<path d="M-30 -22 q14 -12 28 0 q12 10 26 -2 q4 10 -4 18 q-18 10 -34 0 q-14 -8 -16 -16Z" fill="'+c2+'" opacity=".55" class="gb-wave"/>';
+    o+='<path class="gb-shine" d="M-22 -26 q-6 14 2 28" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity=".7"/>';
+    o+='<circle class="gb-spark" cx="30" cy="-46" r="3" fill="'+c2+'"/>';
+    o+='</g>';
+    return o;
+  }
+  function artBell(x,y,s,c1,c2){
+    return '<g transform="translate('+x+','+y+') scale('+s+')"><rect x="-6" y="-64" width="12" height="10" rx="3" fill="'+c2+'"/>'
+      +'<g class="gb-swing"><path d="M-32 6 q0 -54 32 -58 q32 4 32 58 q0 6 -8 6 h-48 q-8 0 -8 -6Z" fill="'+c2+'"/>'
+      +'<path d="M-20 -20 q20 -10 40 0" fill="none" stroke="'+c1+'" stroke-width="2.4" opacity=".7"/>'
+      +'<circle cx="0" cy="12" r="6" fill="'+c1+'"/><path class="gb-flow" d="M-16 -30 q16 -8 32 0" fill="none" stroke="'+c1+'" stroke-width="2" stroke-dasharray="4 4"/></g>'
+      +'<g fill="none" stroke="'+c2+'" stroke-width="2.6" stroke-linecap="round"><path class="gb-wave" d="M46 -20 q10 12 0 24"/><path class="gb-wave" style="animation-delay:.25s" d="M58 -30 q14 18 0 38"/></g></g>';
+  }
+  function artScroll(x,y,s,c1,c2){
+    var o='<g transform="translate('+x+','+y+') scale('+s+')">';
+    o+='<rect x="-12" y="-56" width="24" height="8" rx="4" fill="'+c2+'"/><rect x="-12" y="48" width="24" height="8" rx="4" fill="'+c2+'"/>';
+    o+='<rect x="-34" y="-48" width="68" height="96" fill="#FBF6E8" stroke="'+c2+'" stroke-width="1.8"/>';
+    o+='<path class="gb-ink" d="M-24 16 L-12 -6 L-2 10 L8 -14 L22 -2 L28 16Z" fill="'+c2+'" opacity=".55"/>';
+    o+='<circle class="gb-spark" cx="16" cy="-24" r="5" fill="'+c2+'" opacity=".7"/>';
+    o+='<path class="gb-ink" d="M-22 26 q18 -6 44 0" fill="none" stroke="'+c2+'" stroke-width="2.4" stroke-linecap="round"/>';
+    o+='</g>';
+    return o;
+  }
+  function artBook(x,y,s,c1,c2){
+    var o='<g transform="translate('+x+','+y+') scale('+s+')">';
+    o+='<path d="M-42 -26 q22 -12 42 -2 q20 -10 42 2 v52 q-22 -10 -42 0 q-20 -10 -42 0Z" fill="'+c1+'" stroke="'+c2+'" stroke-width="2.4"/>';
+    o+='<path d="M0 -28 V26" stroke="'+c2+'" stroke-width="2.2"/>';
+    o+='<path d="M-32 -12 h22 M-32 -2 h22 M-32 8 h18 M10 -12 h22 M10 -2 h22 M10 8 h18" stroke="'+c2+'" stroke-width="2" stroke-linecap="round" opacity=".7"/>';
+    o+='<path class="gb-page" d="M2 -26 q20 -9 38 1 v44 q-18 -9 -38 1Z" fill="#FFFDF4" stroke="'+c2+'" stroke-width="1.6"/>';
+    o+='</g>';
+    return o;
+  }
+  function artBuild(x,y,s,c1,c2){
+    var o='<g transform="translate('+x+','+y+') scale('+s+')">';
+    o+='<rect x="-52" y="8" width="104" height="10" rx="2" fill="#C9BBA0"/>';
+    o+='<rect x="-42" y="-30" width="84" height="40" fill="'+c1+'" stroke="'+c2+'" stroke-width="2"/>';
+    o+='<rect x="-36" y="-26" width="12" height="34" fill="'+c2+'"/><rect x="-12" y="-26" width="12" height="34" fill="'+c2+'"/><rect x="12" y="-26" width="12" height="34" fill="'+c2+'"/><rect x="30" y="-26" width="8" height="34" fill="'+c2+'"/>';
+    o+='<path d="M-68 -30 Q-30 -54 0 -62 Q30 -54 68 -30Z" fill="'+c2+'"/>';
+    o+='<path d="M-68 -30 q-6 -4 -8 -10 M68 -30 q6 -4 8 -10" stroke="'+c2+'" stroke-width="3.4" fill="none" stroke-linecap="round"/>';
+    o+='<rect x="-58" y="-32" width="116" height="6" rx="2" fill="'+c1+'" opacity=".9"/>';
+    o+='<circle class="gb-spark" cx="0" cy="-64" r="3.4" fill="'+c2+'"/>';
+    o+='</g>';
+    return o;
+  }
+  function artStele(x,y,s,c1,c2){
+    var o='<g transform="translate('+x+','+y+') scale('+s+')">';
+    o+='<path d="M-36 16 q0 -14 20 -14 h32 q20 0 20 14Z" fill="'+c1+'" stroke="'+c2+'" stroke-width="2"/>';
+    o+='<path d="M-16 -60 q2 -14 16 -14 q14 0 16 14 V-6 h-32Z" fill="'+c1+'" stroke="'+c2+'" stroke-width="2.4"/>';
+    o+='<path d="M-10 -52 h20 M-10 -42 h20 M-10 -32 h20 M-10 -22 h14" stroke="'+c2+'" stroke-width="2" stroke-linecap="round" opacity=".75"/>';
+    o+='<rect x="-34" y="-4" width="68" height="10" rx="3" fill="'+c2+'" opacity=".8"/>';
+    o+='</g>';
+    return o;
+  }
+  function artOther(x,y,s,c1,c2){
+    var o='<g transform="translate('+x+','+y+') scale('+s+')">';
+    o+='<g class="gb-bob"><path d="M-40 8 L-30 -10 L-14 -4 L0 -26 L14 -4 L30 -10 L40 8Z" fill="'+c2+'" opacity=".9"/><circle cx="0" cy="-2" r="7" fill="'+c1+'"/></g>';
+    o+='<path class="gb-spark" d="M34 -40 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3Z" fill="'+c2+'"/>';
+    o+='</g>';
+    return o;
+  }
+
+  function typeKey(it){
+    var t=it.type||"";
+    if(t==='탑') return 'tower';
+    if(t==='불상') return 'buddha';
+    if(t==='공예') return subCraft(it.name);
+    if(t==='서화') return 'scroll';
+    if(t==='문서·전적') return 'book';
+    if(t==='건축') return 'build';
+    if(t==='비석') return 'stele';
+    if(t==='종') return 'bell';
+    return 'other';
+  }
+
+  /* ── ① 유물 상세 삽화: item(it) 360×132 ── */
+  function item(it){
+    it=it||{};
+    var w=360,h=132,e=eraC(it.era),c1=e[0],c2=e[1],o='',gid='gbg'+(Math.random()*1e9|0);
+    var k=typeKey(it);
+    o+='<defs><radialGradient id="'+gid+'" cx="50%" cy="45%" r="70%"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="'+c1+'"/></radialGradient></defs>';
+    o+='<rect width="'+w+'" height="'+h+'" rx="14" fill="url(#'+gid+')"/>';
+    o+='<path d="M0 '+(h-18)+' q90 -14 180 0 q90 14 180 0 V'+h+' H0Z" fill="'+c2+'" opacity=".12"/>';
+    // 유형별 그림
+    var ax=180, ay=104, sc=0.82;
+    if(k==='tower') o+=artTap(ax,ay,sc,c1,c2);
+    else if(k==='buddha') o+=artBuddha(ax,ay,sc,c1,c2);
+    else if(k==='vase') o+=artVase(ax,ay-8,0.95,c1,c2);
+    else if(k==='metal') o+=artBell(ax,ay,0.82,c1,c2);
+    else if(k==='scroll') o+=artScroll(ax,ay-10,0.86,c1,c2);
+    else if(k==='book') o+=artBook(ax,ay-18,0.92,c1,c2);
+    else if(k==='build') o+=artBuild(ax,ay-4,0.86,c1,c2);
+    else if(k==='stele') o+=artStele(ax,ay,0.95,c1,c2);
+    else if(k==='bell') o+=artBell(ax,ay,0.86,c1,c2);
+    else o+=artOther(ax,ay-16,0.9,c1,c2);
+    // 좌상단 시대·유형 배지
+    var lab=(it.kd===11?"국보 제":"보물 제")+it.no+"호";
+    o+='<rect x="10" y="8" width="'+(18+lab.length*10.5)+'" height="22" rx="11" fill="'+c2+'"/>';
+    o+='<text x="'+(19+lab.length*5.25)+'" y="23" text-anchor="middle" font-size="10.5" font-weight="800" fill="#ffffff">'+esc(lab)+'</text>';
+    var typ=(it.era?it.era+" ":"")+(it.type||"");
+    if(typ){ o+='<rect x="'+(16+lab.length*10.5)+'" y="8" width="'+(16+typ.length*10.5)+'" height="22" rx="11" fill="var(--chip,rgba(150,120,80,.14))"/>';
+      o+='<text x="'+(24+lab.length*10.5+typ.length*5.25)+'" y="23" text-anchor="middle" font-size="10.5" font-weight="800" fill="'+c2+'">'+esc(typ)+'</text>'; }
+    // 아래: 시대 특징 한 줄
+    o+='<rect x="10" y="'+(h-26)+'" width="'+(w-20)+'" height="18" rx="9" fill="#ffffff" opacity=".78"/>';
+    o+='<text x="20" y="'+(h-13)+'" font-size="9.5" font-weight="700" fill="'+c2+'">'+esc((it.era||"시대 미상")+" · "+e[2])+'</text>';
+    return S(w,h,o,esc(it.name||"")+" "+esc(it.era||"")+" "+esc(it.type||"")+" 도해");
+  }
+
+  /* ── ② 목록 머리 유형 안내: typeGallery() 360×128 ── */
+  var GAL=[['탑','tower'],['불상','buddha'],['공예','vase'],['서화','scroll'],['문서·전적','book'],['건축','build'],['비석','stele'],['종','bell']];
+  function typeGallery(){
+    var w=360,h=136,o='';
+    o+='<text x="10" y="16" font-size="11" font-weight="800" fill="var(--ink,#3b2e1f)">유형별 대표 형태 도해</text>';
+    for(var i=0;i<GAL.length;i++){
+      var col=i%4, row=(i/4|0), x=8+col*87, y=22+row*56;
+      var c1='#EFE3CC', c2=['#3B5B8C','#A86A2A','#4E8672','#84553A','#36557F','#8C6239','#77674C','#654C97'][i];
+      o+='<g class="gb-bob" style="animation-delay:'+(i*0.15).toFixed(2)+'s"><rect x="'+x+'" y="'+y+'" width="83" height="54" rx="10" fill="#ffffff" opacity=".8" stroke="var(--line,#e6d6bd)" stroke-width="1.2"/>';
+      var cx=x+42, cy=y+17;
+      var kind=GAL[i][1];
+      if(kind==='tower') o+=artTap(cx, cy+19, 0.12, c1, c2);
+      else if(kind==='buddha') o+=artBuddha(cx, cy+22, 0.11, c1, c2);
+      else if(kind==='vase') o+=artVase(cx, cy+13, 0.105, c1, c2);
+      else if(kind==='scroll') o+=artScroll(cx, cy, 0.095, c1, c2);
+      else if(kind==='book') o+=artBook(cx, cy+7, 0.1, c1, c2);
+      else if(kind==='build') o+=artBuild(cx, cy+22, 0.115, c1, c2);
+      else if(kind==='stele') o+=artStele(cx, cy+16, 0.115, c1, c2);
+      else o+=artBell(cx, cy+17, 0.115, c1, c2);
+      o+='<text x="'+(x+42)+'" y="'+(y+47)+'" text-anchor="middle" font-size="9.5" font-weight="800" fill="var(--ink,#3b2e1f)">'+GAL[i][0]+'</text></g>';
+    }
+    return S(w,h,o,"유형별 대표 형태 도해 — 탑·불상·공예·서화·문서·건축·비석·종");
+  }
+
+  return {item:item, typeGallery:typeGallery};
+})();
+
 function itemRow(it, no){
   const fav = favs.has(it.cpno);
   return `<div class="item" onclick="openDetail('${it.cpno}')">
@@ -297,6 +519,7 @@ function chipsHTML(){
 function viewSearch(){
   const list = filtered();
   return `<div class="card">
+    ${GBART.typeGallery()}
     <input type="search" placeholder="${T("ph")}" value="${esc(f.kw)}" oninput="f.kw=this.value.trim();f.page=0;renderList()">
     ${chipsHTML()}
     <div class="notice">${T("eraNote")}</div>
@@ -451,6 +674,7 @@ function openDetail(cpno){
   const fav=favs.has(it.cpno);
   document.getElementById("sheetbox").setAttribute("data-cpno", cpno);
   document.getElementById("sheetbox").innerHTML=detailNavHTML(cpno)+`
+    ${GBART.item(it)}
     <button class="close" onclick="closeSheet()">✕</button>
     <span class="badge ${it.kd===11?"g":"b"}">${esc(label(it))}</span>
     <h2 style="margin-top:10px">${esc(it.name)}</h2>
