@@ -825,7 +825,11 @@ footer.foot b{color:var(--ink)}
       '<button class="shortcut" data-go="know"><span class="ico">📖</span>빵·커피 지식<small>' + KNOW.length + '장</small></button>' +
       '<button class="shortcut" data-go="baking"><span class="ico">👩‍🍳</span>홈베이킹<small>레시피·타이머</small></button>' +
       '<button class="shortcut" data-go="stamp"><span class="ico">🏅</span>내 도장<small>' + nStamp + '곳</small></button>' +
-      '</div></section>';
+      '</div>' +
+      '<div class="crumb" style="display:flex;gap:6px;margin:12px 0 4px"><span class="pill">📍 지역 바로가기</span></div>' +
+      '<div class="chips" style="margin:2px 0 0">' + REGIONS.map(function (r) {
+        return '<button class="chip" data-mapgo="' + r.id + '">' + esc(r.name) + '</button>';
+      }).join('') + '</div></section>';
     h += '</div></div>';
     root.innerHTML = h;
   }
@@ -964,6 +968,7 @@ footer.foot b{color:var(--ink)}
     var el;
     if ((el = e.target.closest('nav.tabs button[data-nav]'))) { go(el.dataset.nav); return; }
     if ((el = e.target.closest('[data-go]'))) { go(el.dataset.go); return; }
+    if ((el = e.target.closest('[data-mapgo]'))) { state.mapRegion = el.dataset.mapgo; go('map'); return; }
     if ((el = e.target.closest('[data-open]'))) { openShop(el.dataset.open); return; }
     if ((el = e.target.closest('[data-openknow]'))) {
       var kid = el.dataset.openknow; state.knowGroup = 'all';
