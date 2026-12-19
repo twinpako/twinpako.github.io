@@ -1505,6 +1505,7 @@ return {
   art:art, artKind:artKind, recommend:recommend, recommendDays:recommendDays, guessCategory:guessCategory,
   ddayInfo:ddayInfo, slotList:slotList, slotMeta:slotMeta, TYPES:TYPES, CATS:CATS, DAYS:DAYS, GUIDES:GUIDES,
   demo:loadDemo, state:function(){return S.data;}, setTab:setTab,
+  toast:toast, confirm:function(msg,ok,cb){askConfirm(msg,ok,cb,true);},
   _debug:{todayStr:todayStr,addDays:addDays,dayDiff:dayDiff,S:S}
 };
 })();

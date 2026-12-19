@@ -2392,6 +2392,7 @@ return {
   art:art, artKind:artKind, recommend:recommend, recommendDays:recommendDays, guessCategory:guessCategory,
   ddayInfo:ddayInfo, slotList:slotList, slotMeta:slotMeta, TYPES:TYPES, CATS:CATS, DAYS:DAYS, GUIDES:GUIDES,
   demo:loadDemo, state:function(){return S.data;}, setTab:setTab,
+  toast:toast, confirm:function(msg,ok,cb){askConfirm(msg,ok,cb,true);},
   _debug:{todayStr:todayStr,addDays:addDays,dayDiff:dayDiff,S:S}
 };
 })();
@@ -2723,11 +2724,14 @@ function renderPantry(){
   $("#pantry-list").querySelectorAll("[data-del]").forEach(b => {
     b.addEventListener("click", () => {
       const item = pantry.find(i => String(i.id) === String(b.dataset.del));
-      if (item && !confirm("‘" + item.name + "’을(를) 목록에서 지울까요?")) return;
-      pantry = pantry.filter(i => String(i.id) !== String(b.dataset.del));
-      save("yoribaekgwa_pantry", pantry);
-      resetPantryForm();
-      renderPantry();
+      const doDel = () => {
+        pantry = pantry.filter(i => String(i.id) !== String(b.dataset.del));
+        save("yoribaekgwa_pantry", pantry);
+        resetPantryForm();
+        renderPantry();
+      };
+      if (item) { FRIDGE.confirm("‘" + item.name + "’을(를) 목록에서 지울까요?", "삭제", doDel); return; }
+      doDel();
     });
   });
 }
@@ -2758,7 +2762,7 @@ $("#p-cancel").addEventListener("click", resetPantryForm);
 $("#pantry-form").addEventListener("submit", (e) => {
   e.preventDefault();
   const name = $("#p-name").value.trim();
-  if (!name) { alert("재료 이름을 적어 주세요."); $("#p-name").focus(); return; }
+  if (!name) { FRIDGE.toast("재료 이름을 적어 주세요."); $("#p-name").focus(); return; }
   const data = {
     name: name,
     qty: $("#p-qty").value.trim(),
