@@ -4,8 +4,9 @@
 <script>window.__errs=[];window.addEventListener('error',function(e){try{window.__errs.push((e.message||'')+' @'+String(e.filename||'').split('/').pop()+':'+e.lineno+':'+e.colno);}catch(x){}});window.addEventListener('unhandledrejection',function(e){try{var r=e.reason;window.__errs.push('reject: '+((r&&(r.stack||r.message))||r));}catch(x){}});</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, viewport-fit=cover">
+<meta name="format-detection" content="telephone=no">
 <meta name="color-scheme" content="light dark">
-<title>악보 서재 1.7.7</title>
+<title>악보 서재 1.7.8</title>
 <meta name="description" content="내 악보(PDF·사진·탭)를 기기에 담아 전체 화면으로 보는 악보 서재">
 <meta name="theme-color" content="#1f3a30">
 <meta name="mobile-web-app-capable" content="yes">
@@ -465,6 +466,26 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;heigh
   font-family:"JetBrains Mono",monospace;font-size:12.5px;color:var(--deep);
   background:var(--deep-soft);padding:4px 9px;border-radius:8px
 }
+
+/* ===== v1.7.8 삽화 가이드 (설명 전 움직이는 SVG 도해) ===== */
+.illus{margin:6px 0 10px;background:linear-gradient(160deg,#f3faf7 0%,#eef5f2 55%,#f8faf9 100%);border:1px solid #d5e5de;border-radius:12px;padding:8px 8px 2px;overflow:hidden}
+.illus svg{display:block;width:100%;height:auto}
+.illus .illus-cap{font-size:11px;line-height:1.35;color:#466055;font-weight:700;padding:2px 2px 5px;text-align:center}
+.sc-guide-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:2px 2px 8px;font-size:13px;color:#1f6f5c}
+.sc-guide-h span{font-size:10.5px;color:#6b6a65;font-weight:700;background:#e8f2ee;border-radius:999px;padding:2px 8px;white-space:nowrap}
+.sc-guide-card{padding:12px 12px 8px}
+.sc-guide-txt p{margin:0 0 6px;font-size:12.5px;line-height:1.55;color:#3a3a36}
+.sc-guide-txt b{color:#1f6f5c}
+#scGuideArrange,#scGuidePerform{margin:0 0 12px}
+@keyframes il-dash{to{stroke-dashoffset:-24}}
+@keyframes il-flow{to{stroke-dashoffset:-22}}
+@keyframes il-pulse{0%,100%{opacity:.35}50%{opacity:1}}
+@keyframes il-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+.il-dash{animation:il-dash 1.6s linear infinite}
+.il-flow{animation:il-flow 1.3s linear infinite}
+.il-pulse{animation:il-pulse 2s ease-in-out infinite}
+.il-breathe{animation:il-breathe 3.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@media (prefers-reduced-motion: reduce){.illus *{animation:none !important}}
 </style>
 <link rel="stylesheet" href="score-ui.css?v=1750">
 <link rel="stylesheet" href="app-enhancements.css?v=1750">
@@ -542,11 +563,11 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;heigh
   </button>
   <button id="tbPerform">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v11.5"/><circle cx="6.8" cy="18" r="2.6"/><circle cx="16.8" cy="15.5" r="2.6"/><path d="M9 9.2l10-2"/></svg>
-    <span data-i18n="tab.perform">연주</span>
+    <span data-i18n="tab.perform">원곡 연주</span>
   </button>
   <button id="tbScore">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17V9M7.5 20V5M12 17v-6M16.5 20V7M21 17V11"/><path d="M2 21.5h20"/></svg>
-    <span data-i18n="tab.arrange">편곡합주</span>
+    <span data-i18n="tab.arrange">편곡·연주</span>
   </button>
 </nav>
 
@@ -555,8 +576,8 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;heigh
   <div class="perform-pane">
     <div class="perform-head">
       <div>
-        <h1>연주</h1>
-        <p>읽고 분류해서 모아 둔 악보입니다. 악기를 고르고 곡을 누르면 실제로 연주합니다.</p>
+        <h1>원곡 연주</h1>
+        <p>읽고 분류해서 모아 둔 악보입니다. 악기를 고르고 곡을 누르면 원곡 그대로 실제로 연주합니다.</p>
       </div>
       <div class="spacer"></div>
       <button class="icon-btn" id="btnPerformSettings" aria-label="설정">
@@ -564,6 +585,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;heigh
       </button>
     </div>
     <div id="performHeroMount"></div>
+    <div id="scGuidePerform"></div>
     <div class="perform-filter"><span>지금 분류</span><b id="performFilterLabel">전체</b><div class="spacer"></div><button class="btn small ghost" id="performAll">전체 보기</button></div>
     <div id="performList"></div>
   </div>
@@ -573,10 +595,11 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;heigh
 <div class="pane" id="paneScore" hidden>
   <div class="ar-wrap">
     <div class="ar-head">
-      <h1>편곡합주</h1>
+      <h1>편곡·연주</h1>
       <p>서재의 악보(사진·PDF·Guitar Pro·MusicXML·미디)를 불러와 악기별로 편곡하고, 여러 악기를 함께 연주합니다.</p>
     </div>
 
+    <div id="scGuideArrange"></div>
     <section class="ar-card">
       <div class="ar-cardhead"><b>1. 곡</b><span class="grow"></span><span class="ar-badge warn" id="arSrcBadge">아직 없음</span></div>
       <div class="ar-srcrow">
@@ -3347,5 +3370,6 @@ async function renderStorage(){
 })();
 </script>
 <script src="app-enhancements.js?v=1750"></script>
+<script src="illus.js?v=178"></script>
 </body>
 </html>

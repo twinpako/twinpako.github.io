@@ -11,7 +11,7 @@
   var STR = {
     ko: {
       'app.title': '악보 서재',
-      'tab.library': '서재', 'tab.perform': '연주', 'tab.arrange': '편곡합주', 'tab.settings': '설정',
+      'tab.library': '서재', 'tab.perform': '원곡 연주', 'tab.arrange': '편곡·연주', 'tab.settings': '설정',
       'hero.badge': '22개 악기',
       'hero.title': '악기 골라 바로 듣기',
       'hero.desc': '악기를 한 번 누르면 그 악기 소리로 바뀌고 짧게 들려줍니다. 서재 분류가 있으면 함께 골라줍니다.',
@@ -35,11 +35,11 @@
       'settings.preview': '미리듣기',
       'settings.creditTitle': '악기 음원과 저작권',
       'settings.credit': '악기 샘플은 FluidR3_GM(Frank Wen)을 Benjamin Gleitzman의 midi-js-soundfonts가 음별 MP3로 만든 것으로, CC BY 3.0 조건으로 사용합니다. 드럼은 합성음입니다. 이 앱은 저작권 악보를 제공·배포하지 않으며, 사용자가 가져온 악보만 다룹니다.',
-      'settings.version': '악보 서재 1.7.7',
+      'settings.version': '악보 서재 1.7.8',
     },
     en: {
       'app.title': 'Score Library',
-      'tab.library': 'Library', 'tab.perform': 'Perform', 'tab.arrange': 'Arrange', 'tab.settings': 'Settings',
+      'tab.library': 'Library', 'tab.perform': 'Play Original', 'tab.arrange': 'Arrange & Play', 'tab.settings': 'Settings',
       'hero.badge': '22 instruments',
       'hero.title': 'Pick an instrument, hear it now',
       'hero.desc': 'Tap an instrument to switch the playback sound and hear a short preview. A matching library category is selected too.',
@@ -63,7 +63,7 @@
       'settings.preview': 'Preview',
       'settings.creditTitle': 'Instrument sounds and copyright',
       'settings.credit': 'Instrument samples are FluidR3_GM by Frank Wen, rendered as per-note MP3 files by Benjamin Gleitzman (midi-js-soundfonts), used under CC BY 3.0. Drums are synthesized. This app does not provide or distribute copyrighted sheet music; it only handles scores you bring in.',
-      'settings.version': 'Score Library 1.7.7',
+      'settings.version': 'Score Library 1.7.8',
     }
   };
 
@@ -99,7 +99,7 @@
     '전체 화면':'Full screen', '설정':'Settings', '곡 제목 · 작곡가로 찾기':'Search by title or composer',
     '최근 본 악보':'Recently viewed', '모든 악보':'All scores', '최근':'Recent', '가나다':'Title', '추가순':'Added',
     '아직 악보가 없어요':'No scores yet', '첫 악보 올리기':'Add your first score',
-    '서재':'Library', '연주':'Perform', '편곡합주':'Arrange', '편곡 · 합주':'Arrange & Ensemble', '편곡·합주':'Arrange',
+    '서재':'Library', '연주':'Perform', '편곡합주':'Arrange', '원곡 연주':'Play Original', '편곡·연주':'Arrange & Play', '편곡 · 합주':'Arrange & Ensemble', '편곡·합주':'Arrange',
     '읽고 분류해서 모아 둔 악보입니다. 악기를 고르고 곡을 누르면 실제로 연주합니다.':'Scores you imported, grouped by category. Pick an instrument and tap a piece to play it.', '지금 분류':'Category', '전체 보기':'Show all', '눌러서 연주':'Tap to play', '아직 연주할 악보가 없어요':'No scores to perform yet', '서재에 악보를 올리면 분류별로 여기에 모입니다.':'Add scores in the library and they will be grouped here.', '서재에서 악보 올리기':'Add a score in the library', '이 분류에는 악보가 없어요':'No scores in this category', '다른 악기를 고르거나 전체 보기를 눌러 주세요.':'Pick another instrument or show all.', '← 서재':'← Library',
     '편곡 · 합주':'Arrange & Ensemble', '1. 곡':'1. Piece', '아직 없음':'None yet',
     '서재에서 고르기':'Choose from library', '📂 파일':'📂 File', '🖼 사진·PDF':'🖼 Photo · PDF', '예제 곡':'Demo piece',
@@ -526,7 +526,7 @@
   }
   function applyLanguage() {
     document.documentElement.lang = state.lang;
-    document.title = t('app.title') + ' 1.7.7';
+    document.title = t('app.title') + ' 1.7.8';
     applyI18n(document);
     renderInstrumentHero();
     syncSettingsControls();

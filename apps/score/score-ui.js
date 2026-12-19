@@ -1202,6 +1202,7 @@
     var allOk = items.every(function (x) { return x.ok; });
     box.hidden = false;
     box.innerHTML = '<div class="ar-checkhead"><b>🔎 편곡 원리 체크</b>' +
+      (window.SCILLUS ? SCILLUS.check() : '') +
       '<span class="ar-checkstate ' + (allOk ? 'ok' : 'warn') + '">' + (allOk ? '모든 원리 통과' : '확인 필요') + '</span></div>' +
       '<div class="ar-checkgrid">' + items.map(function (it) {
         return '<div class="ar-checkitem ' + (it.ok ? 'ok' : 'warn') + '"><b>' + (it.ok ? '✓ ' : '! ') +

@@ -6,6 +6,7 @@
   'use strict';
 
   var I = window.INSTR;
+  var ILL = window.SXILLUS || { get: function () { return ''; } };
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   function esc(s) {
@@ -489,7 +490,7 @@
     var el = $('#sec-basics');
     var trans = '';
     if (I.horns) {
-      trans = '<div class="card"><h3>이조 악기 한눈에 보기</h3>' +
+      trans = '<div class="card"><h3>이조 악기 한눈에 보기</h3>' + ILL.get('basic', '이조 악기 한눈에 보기') +
         '<p class="mute">색소폰은 같은 운지로 악기마다 다른 높이의 소리가 납니다. 악보에 적힌 음(기보음)은 같고, 실제 소리(실음)만 달라요.</p>' +
         '<table class="ktable"><tr><th>악기</th><th>조</th><th>기보 C4는</th><th>실음(콘서트)</th><th>전체 실음역</th></tr>' +
         I.horns.map(function (h) {
@@ -500,7 +501,7 @@
     }
     var items = [{
       t: '이 악기의 기본', s: '음역 · 기준음 · 악보 · 튜닝', k: '음역 기준음 악보 튜닝 A4 440 442',
-      h: '<div class="card"><h3>이 악기의 기본</h3><ul class="mute small">' +
+      h: '<div class="card"><h3>이 악기의 기본</h3>' + ILL.get('basic', '이 악기의 기본') + '<ul class="mute small">' +
         '<li><b>음역:</b> ' + esc(I.rangeLabel) + '</li>' +
         '<li><b>기준음:</b> A4 = 440Hz(또는 442Hz). 튜너에서 바꿀 수 있어요.</li>' +
         '<li><b>악보:</b> 높은음자리표, 이 앱의 악보는 모두 ' + esc(I.written) + ' 기준.</li>' +
@@ -511,12 +512,12 @@
     I.glossary.forEach(function (g) {
       items.push({
         t: g[0], s: g[1], k: g[1],
-        h: '<div class="card"><h3>' + esc(g[0]) + '</h3><p>' + esc(g[1]) + '</p></div>'
+        h: '<div class="card"><h3>' + esc(g[0]) + '</h3>' + ILL.get('gloss', g[0]) + '<p>' + esc(g[1]) + '</p></div>'
       });
     });
     items.push({
       t: '연습을 오래 하는 법', s: '20분이 2시간보다 낫습니다', k: '연습 시간 자세 통증 습관',
-      h: '<div class="card"><h3>연습을 오래 하는 법</h3><ol class="steps">' +
+      h: '<div class="card"><h3>연습을 오래 하는 법</h3>' + ILL.get('basic', '연습을 오래 하는 법') + '<ol class="steps">' +
         '<li>매일 같은 시간, 짧게라도 — 20분이 2시간보다 낫습니다.</li>' +
         '<li>어려운 부분은 4마디만 떼어 내어 60% 속도로 반복.</li>' +
         '<li>연습 시작 전 튜너로 기준음 확인, 끝나면 오늘 배운 것을 1분 롱톤으로 정리.</li>' +
@@ -545,7 +546,7 @@
     var items = L.map(function (c, i) {
       return {
         t: c.t, s: c.goal,
-        h: '<div class="card"><h3><span class="badge">' + (i + 1) + '</span> ' + esc(c.t) + '</h3>' +
+        h: '<div class="card"><h3><span class="badge">' + (i + 1) + '</span> ' + esc(c.t) + '</h3>' + ILL.get('level', c.t) +
           '<div class="lbl">목표</div><div>' + esc(c.goal) + '</div>' +
           '<div class="lbl">이렇게 하세요</div><ol class="steps">' + c.steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol>' +
           '<div class="lbl">흔한 실수</div><div>' + c.mistakes.map(function (m) { return '<span class="fb">' + esc(m) + '</span>'; }).join('') + '</div>' +
@@ -581,7 +582,7 @@
     });
     items.push({
       t: '스케일 연습 방법', s: '60부터, 틀리면 10% 느리게', k: '스케일 연습 방법 아르페지오',
-      h: '<div class="card"><h3>스케일 연습 방법</h3><ol class="steps">' +
+      h: '<div class="card"><h3>스케일 연습 방법</h3>' + ILL.get('scale', '스케일 연습 방법') + '<ol class="steps">' +
         '<li>한 조를 ♩=60에서 8분음표로 상행·하행. 틀리면 10% 느리게.</li>' +
         '<li>같은 조의 아르페지오(1-3-5-8)를 이어서.</li>' +
         '<li>소리가 고른지 녹음해 듣고, 손가락 소리(키 소리)가 크면 천천히.</li>' +
