@@ -1954,6 +1954,7 @@
         var old = keep[p.id];
         return {
           id: p.id, name: p.name, inst: p.inst, saxType: p.saxType || null, role: p.role || null,
+          planRole: p.planRole || null,
           mute: old ? old.mute : (opts.muteAll && i > 0),
           solo: old ? old.solo : false,
           volume: old ? old.volume : (opts.volumes && opts.volumes[i] != null ? opts.volumes[i]
