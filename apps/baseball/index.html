@@ -1,0 +1,1336 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="야구">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#5f779d">
+<link rel="apple-touch-icon" sizes="512x512" href="icon-512.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest"><title>야구 마스터 코치</title><style>
+:root{--bg:#f7f5f0;--card:#fff;--ink:#1d1d1b;--mute:#6b6a65;--line:#e4e1d9;--acc:#1f4e8c;--acc2:#e8f0fa;--warn:#c2552d;--ok:#2e7d4f;--mid:#c9962b}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;font-size:16px;line-height:1.55}
+header.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top h1{font-size:18px;margin:0;padding:12px 16px 4px;letter-spacing:-.3px;display:flex;justify-content:space-between;align-items:center;gap:6px}
+#langTop{flex:none;font-size:13px;border:1px solid #ccc;border-radius:14px;background:#fff;padding:4px 10px;color:var(--ink)}
+nav.tabs{display:flex;overflow-x:auto;gap:6px;padding:6px 12px 10px;scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs button{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font-size:14px;color:var(--ink)}
+nav.tabs button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+main{max-width:760px;margin:0 auto;padding:16px 14px 80px}
+section.tab{display:none}section.tab.on{display:block}
+h2{font-size:22px;margin:4px 0 12px;letter-spacing:-.4px}
+h3{font-size:17px;margin:0 0 6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 12px}
+.card.done{opacity:.65}
+.mute{color:var(--mute);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:13px;color:var(--ink)}
+.chip.on{background:var(--acc2);border-color:var(--acc);color:var(--acc);font-weight:600}
+.btn{border:0;background:var(--acc);color:#fff;border-radius:10px;padding:10px 14px;font-size:14px;font-weight:600}
+.btn.ghost{background:#fff;color:var(--acc);border:1px solid var(--acc)}
+.btn.sm{padding:6px 10px;font-size:13px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+ol.steps{padding-left:20px;margin:6px 0}
+ul{padding-left:20px;margin:6px 0}
+.lbl{font-size:12px;font-weight:700;color:var(--acc);margin-top:8px}
+.badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:999px;background:var(--acc2);color:var(--acc);margin-right:4px}
+details.acc{background:#fff;border:1px solid var(--line);border-radius:12px;margin-bottom:8px}
+details.acc summary{padding:12px 14px;font-weight:600;cursor:pointer;min-height:44px;display:flex;align-items:center}
+details.acc div{padding:0 14px 12px}
+input[type=search],input[type=text],select,textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:15px;background:#fff;color:var(--ink)}
+.gl .it{padding:10px 0;border-bottom:1px solid var(--line)}
+.path .card{display:flex;gap:12px;align-items:center;cursor:pointer}
+.path .n{width:30px;height:30px;border-radius:50%;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex:0 0 auto}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:0 0 12px}
+.stat{background:var(--acc2);border-radius:10px;padding:8px 10px}
+.stat b{display:block;font-size:20px}
+.ck{border-bottom:1px solid var(--line);padding:10px 0}
+.ck .row button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;font-size:14px;color:var(--ink)}
+.ck .row button.s-ok{background:var(--ok);color:#fff;border-color:var(--ok)}
+.ck .row button.s-mid{background:var(--mid);color:#fff;border-color:var(--mid)}
+.ck .row button.s-bad{background:var(--warn);color:#fff;border-color:var(--warn)}
+.prog{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:6px 0 2px}
+.prog>i{display:block;height:100%;background:var(--acc);border-radius:99px}
+footer{font-size:12px;color:var(--mute);text-align:center;padding:20px}
+.tiny{font-size:12px;color:var(--mute)}
+
+</style><style id="sptIllusCss">
+/* ── SPTIllus 공용 스타일 · 삽화 박스 + 가벼운 애니메이션 ───────────────── */
+.spIll{margin:10px 0 12px;border:1px solid var(--line,#e4e1d9);border-radius:12px;overflow:hidden;background:#fff}
+.spIll>svg{display:block;width:100%;height:auto}
+.spIll .spCap{font-size:12px;line-height:1.45;color:var(--mute,#6b6a65);padding:6px 10px 8px;background:#fafbf8;border-top:1px dashed var(--line,#e4e1d9)}
+.spIll .spCap b{color:var(--acc,#1f6f5c)}
+.spIll.card svg.court{max-width:100%}
+@keyframes spDash{to{stroke-dashoffset:-26}}
+@keyframes spPulse{0%,100%{opacity:.25}50%{opacity:1}}
+@keyframes spSpark{0%,72%,100%{opacity:0;transform:scale(.35)}78%{opacity:1;transform:scale(1.25)}86%{opacity:.85;transform:scale(1)}}
+@keyframes spBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes spFlash{0%,100%{opacity:.25}50%{opacity:.95}}
+.spTr{animation:spDash 1.1s linear infinite}
+.spPulse{animation:spPulse 1.4s ease-in-out infinite}
+.spSpark{animation:spSpark 2.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.spBob{animation:spBob 1.2s ease-in-out infinite}
+.spFlash{animation:spFlash 1.5s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.spIll *{animation:none!important}}
+
+</style><style id="sgPagerCss">
+/* ── 한 장씩 보기 공통 모듈 (스포츠 5종) ─────────────────────────────
+   · .sgHide : 페이지에 속하지 않은 항목을 확실히 감춘다(!important 로 앱 코드의
+     인라인 display 조작보다 우선). 클래스만 떼면 원래대로 돌아온다.
+   · .sgBar  : 화면 아래에 붙는 아주 얇은 이동 바(높이 30px, 글자 11px).
+   · .sgToc  : 탭 첫 장에 놓이는 목차.
+   앱마다 :root 변수(--line,--acc,--acc2,--ink,--mute)를 이미 쓰고 있어 그대로 쓴다. */
+.sgHide{display:none!important}
+
+body{padding-bottom:32px}
+section.tab.on{padding-bottom:34px}
+
+.sgBar{position:fixed;left:0;right:0;bottom:0;z-index:60;height:30px;display:flex;align-items:center;gap:4px;
+  padding:0 6px;background:rgba(255,255,255,.96);border-top:1px solid var(--line,#e4e1d9);
+  font-size:11px;line-height:1;color:var(--mute,#6b6a65);-webkit-tap-highlight-color:transparent}
+.sgBar button{flex:none;height:22px;display:flex;align-items:center;justify-content:center;gap:3px;
+  min-width:24px;padding:0 6px;border:1px solid var(--line,#e4e1d9);border-radius:6px;background:#fff;
+  color:var(--ink,#1d1d1b);font-size:11px;font-weight:600;line-height:1}
+.sgBar button:disabled{opacity:.3}
+.sgBar button:active{background:var(--acc2,#e8f2ee)}
+.sgBar .sgC{flex:1 1 auto;min-width:0;justify-content:center;overflow:hidden;white-space:nowrap;font-weight:600;background:transparent;border-color:transparent}
+.sgBar .sgN{flex:none;font-weight:800;font-variant-numeric:tabular-nums;color:var(--acc,#1f6f5c)}
+.sgBar .sgT{min-width:0;overflow:hidden;text-overflow:ellipsis;color:var(--mute,#6b6a65);font-weight:500}
+.sgBar .sgAll{font-weight:500;color:var(--mute,#6b6a65);padding:0 5px}
+.sgBar .sgTocB.on{background:var(--acc2,#e8f2ee);color:var(--acc,#1f6f5c);border-color:var(--acc,#1f6f5c)}
+.sgBar .sgTocB{font-weight:500;color:var(--mute,#6b6a65);font-size:11px;padding:0 5px}
+.sgBar .sgProg{position:absolute;left:0;top:-1px;height:2px;width:0;background:var(--acc,#1f6f5c);opacity:.55;transition:width .18s}
+.sgBar .sgProg2{display:none}
+
+.sgToc{margin:2px 0 6px}
+.sgTocH{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin:0 0 8px;font-size:13px;color:var(--mute,#6b6a65)}
+.sgTocH b{font-size:14px;color:var(--ink,#1d1d1b)}
+.sgTocH .sgHint{margin-left:auto;font-size:11px;opacity:.8}
+.sgToc ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+.sgToc li{margin:0;min-width:0}
+.sgToc li button{width:100%;max-width:100%;box-sizing:border-box;display:flex;align-items:center;gap:8px;text-align:left;
+  border:1px solid var(--line,#e4e1d9);background:#fff;border-radius:9px;padding:8px 9px;
+  font-size:13px;line-height:1.3;color:var(--ink,#1d1d1b)}
+.sgToc li button:active{background:var(--acc2,#e8f2ee)}
+.sgToc .n{flex:none;width:20px;height:20px;border-radius:50%;background:var(--acc2,#e8f2ee);
+  color:var(--acc,#1f6f5c);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.sgToc .t{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sgToc .ar{flex:none;opacity:.35;font-size:13px}
+.sgToc .sgTocAll{margin-top:8px;width:100%;border:1px dashed var(--line,#e4e1d9);background:transparent;
+  border-radius:9px;padding:7px;font-size:12px;color:var(--mute,#6b6a65)}
+
+/* ── 영상 분석실: 핵심 버튼 아래 접히는 「⚙️ 옵션」 ── */
+#tab-video details#vopt{margin:10px 0 0;border:1px solid var(--line,#e4e1d9);border-radius:11px;background:#fbfaf7}
+#tab-video details#vopt summary{padding:10px 12px;font-size:13px;font-weight:700;color:var(--acc,#1f6f5c);
+  cursor:pointer;min-height:44px;display:flex;align-items:center;gap:6px}
+#tab-video details#vopt[open] summary{border-bottom:1px solid var(--line,#e4e1d9)}
+#tab-video details#vopt > h3{margin:10px 0 6px;padding:0 12px;font-size:14px}
+#tab-video details#vopt > .ctl,#tab-video details#vopt > .mute,
+#tab-video details#vopt > .row{padding:0 12px;margin-left:0;margin-right:0}
+#tab-video details#vopt > .mute:last-child{padding-bottom:10px}
+/* 개인정보 안내는 접힌 카드로 — 버튼을 가리지 않는다 */
+#tab-video details.card.privacy{border-color:var(--line,#e4e1d9)}
+#tab-video details.card.privacy summary{font-size:13px;color:var(--mute,#6b6a65)}
+/* 체크리스트 한 장씩 보기 — 지금 보는 항목만 크게 */
+#tab-video #cklist > h3, #tab-video #cklist > .row{margin-top:0}
+
+</style></head><body><header class="top"><h1><span id="hTitle">⚾ 야구 마스터 코치</span><button id="langTop">🌐 English</button></h1><nav class="tabs" id="tabs"></nav></header><main id="app"><section class="tab on" id="tab-home"></section><section class="tab" id="tab-cal"></section><section class="tab" id="tab-rules"></section><section class="tab" id="tab-terms"></section><section class="tab" id="tab-기본기"></section><section class="tab" id="tab-중급기"></section><section class="tab" id="tab-고급기"></section><section class="tab" id="tab-tactics"></section><section class="tab" id="tab-mine"></section></main><footer id="foot"></footer><script id="sptIllusJs">
+/* ── SPTIllus · 종목별 맞춤형 움직이는 SVG 도해 공용 엔진 ─────────────────
+   모든 카드 맨 위에 삽화(.spIll)를 넣고, 그 아래에 설명을 둔다.
+   공·라켓·몸·화살표는 가볍게 움직이며 prefers-reduced-motion 이면 정지한다. */
+(function () {
+  if (window.SPTG) return;
+  var RMQ = false;
+  try { RMQ = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+  var uid = 0;
+  function nid(p) { uid++; return (p || "sp") + uid; }
+  function isEn() { return /^en/i.test(document.documentElement.lang || ""); }
+  function L(a, b) { return isEn() ? (b || a) : a; }
+  function es(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  function T(x, y, s, o) {
+    o = o || {};
+    return '<text x="' + x + '" y="' + y + '" font-size="' + (o.s || 11) + '" font-weight="' + (o.w || 700) +
+      '" fill="' + (o.c || "#1d1d1b") + '" text-anchor="' + (o.a || "start") + '"' +
+      (o.halo !== false ? ' paint-order="stroke" stroke="#fff" stroke-width="' + (o.hw || 3) + '" stroke-linejoin="round"' : '') +
+      (o.op ? ' opacity="' + o.op + '"' : '') + (o.cls ? ' class="' + o.cls + '"' : '') + '>' + es(s) + '</text>';
+  }
+  function arrowDef(id, color) {
+    return '<defs><marker id="' + id + '" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">' +
+      '<path d="M0,0 L8,4 L0,8 Z" fill="' + color + '"/></marker></defs>';
+  }
+  function grad(id, c1, c2) {
+    return '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0" stop-color="' + c1 + '"/><stop offset="1" stop-color="' + c2 + '"/></linearGradient></defs>';
+  }
+  function bg(id, c1, c2, w, h) {
+    w = w || 340; h = h || 190;
+    return grad(id, c1, c2) + '<rect x="0" y="0" width="' + w + '" height="' + h + '" fill="url(#' + id + ')"/>';
+  }
+  function box(inner, cap) {
+    var label = String(cap || "Sport illustration").replace(/<[^>]+>/g, " ");
+    return '<div class="spIll" data-notr><svg viewBox="0 0 340 190" role="img" aria-label="' + es(label) + '" xmlns="http://www.w3.org/2000/svg">' +
+      inner + '</svg>' + (cap ? '<div class="spCap">' + cap + '</div>' : '') + '</div>';
+  }
+  /* 경로를 따라 움직이는 공 */
+  function ball(d, o) {
+    o = o || {};
+    var r = o.r || 5.5, fill = o.fill || "#ffffff", stroke = o.stroke || "#2b2b2b", dur = o.dur || 2.2;
+    var ring = o.ring === false ? "" : '';
+    if (RMQ) {
+      return '<g><circle cx="' + (o.x != null ? o.x : 0) + '" cy="' + (o.y != null ? o.y : 0) + '" r="' + r + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="1.4"/>' + ring + '</g>';
+    }
+    return '<g><circle r="' + r + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="1.4">' +
+      '<animateMotion dur="' + dur + 's" repeatCount="indefinite" path="' + d + '"/></circle>' +
+      (o.glow ? '<circle r="' + (r + 2.4) + '" fill="none" stroke="' + (o.flash || fill) + '" stroke-width="1.4" opacity=".55">' +
+        '<animateMotion dur="' + dur + 's" repeatCount="indefinite" path="' + d + '"/></circle>' : '') +
+      (o.seam ? '<circle r="' + (r - 1.6) + '" fill="none" stroke="' + stroke + '" stroke-width="1" opacity=".5"><animateMotion dur="' + dur + 's" repeatCount="indefinite" path="' + d + '"/></circle>' : '') +
+      '</g>';
+  }
+  function trail(d, o) {
+    o = o || {};
+    return '<path d="' + d + '" fill="none" stroke="' + (o.c || "#ffd23f") + '" stroke-width="' + (o.w || 3) +
+      '" stroke-linecap="round" stroke-dasharray="' + (o.dash || "7 6") + '"' + (o.marker ? ' marker-end="url(#' + o.marker + ')"' : '') +
+      (o.cls === false ? "" : ' class="spTr"') + ' opacity="' + (o.op == null ? 0.95 : o.op) + '"/>';
+  }
+  function dashLine(d, o) {
+    o = o || {};
+    return '<path d="' + d + '" fill="none" stroke="' + (o.c || "#ffffff") + '" stroke-width="' + (o.w || 2) +
+      '" stroke-dasharray="' + (o.dash || "5 5") + '"' + (o.marker ? ' marker-end="url(#' + o.marker + ')"' : '') + ' opacity="' + (o.op == null ? 0.8 : o.op) + '"/>';
+  }
+  function arrow(d, color, w, markerId) {
+    var mid = markerId || nid("mk");
+    return arrowDef(mid, color) + '<path d="' + d + '" fill="none" stroke="' + color + '" stroke-width="' + (w || 3) +
+      '" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#' + mid + ')" class="spPulse"/>';
+  }
+  function spark(x, y, color, sc) {
+    sc = sc || 1;
+    return '<g class="spSpark" transform="translate(' + x + ',' + y + ') scale(' + sc + ')">' +
+      '<path d="M0,-10 L2.6,-2.6 L10,0 L2.6,2.6 L0,10 L-2.6,2.6 L-10,0 L-2.6,-2.6 Z" fill="' + (color || "#ffe14d") + '"/>' +
+      '<circle r="3" fill="#fff"/></g>';
+  }
+  function ring(cx, cy, r, color, w) {
+    return '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="' + color + '" stroke-width="' + (w || 3) + '" class="spPulse"/>';
+  }
+  function dot(x, y, color, r, label, o) {
+    o = o || {};
+    var s = '<circle cx="' + x + '" cy="' + y + '" r="' + (r || 10) + '" fill="' + color + '" stroke="#fff" stroke-width="2"/>';
+    if (label) s += T(x, y + 3.5, label, { s: o.s || 10, w: 800, c: "#fff", a: "middle", halo: false });
+    if (o.ring) s += ring(x, y, (r || 10) + 4, o.ring, 2.5);
+    return s;
+  }
+  function figure(x, floorY, o) {
+    o = o || {};
+    var s = o.s || 1, col = o.c || "#1b2a33", arm = o.arm || "down";
+    var y = floorY;
+    var g = '<g fill="' + col + '" opacity="' + (o.op == null ? 0.95 : o.op) + '">' +
+      '<circle cx="' + x + '" cy="' + (y - 102 * s) + '" r="' + (13 * s) + '"/>' +
+      '<path d="M' + (x - 11 * s) + ' ' + (y - 86 * s) + ' Q' + x + ' ' + (y - 90 * s) + ' ' + (x + 11 * s) + ' ' + (y - 86 * s) +
+      ' L' + (x + 8 * s) + ' ' + (y - 46 * s) + ' L' + (x - 8 * s) + ' ' + (y - 46 * s) + ' Z"/>' +
+      '<path d="M' + (x - 6 * s) + ' ' + (y - 48 * s) + ' L' + (x - 17 * s) + ' ' + y + ' M' + (x + 6 * s) + ' ' + (y - 48 * s) + ' L' + (x + 19 * s) + ' ' + y +
+      '" stroke="' + col + '" stroke-width="' + (10 * s) + '" stroke-linecap="round" fill="none"/>' +
+      '<path d="M' + (x - 24 * s) + ' ' + y + ' L' + (x - 4 * s) + ' ' + y + ' M' + (x + 10 * s) + ' ' + y + ' L' + (x + 32 * s) + ' ' + y +
+      '" stroke="' + col + '" stroke-width="' + (6 * s) + '" stroke-linecap="round" fill="none"/>';
+    if (arm === "up") {
+      g += '<path d="M' + (x + 10 * s) + ' ' + (y - 80 * s) + ' L' + (x + 26 * s) + ' ' + (y - 122 * s) + '" stroke="' + col + '" stroke-width="' + (8 * s) + '" stroke-linecap="round"/>' +
+        '<circle cx="' + (x + 27 * s) + '" cy="' + (y - 124 * s) + '" r="' + (5 * s) + '" fill="' + col + '"/>';
+    } else if (arm === "fwd") {
+      g += '<path d="M' + (x + 8 * s) + ' ' + (y - 80 * s) + ' L' + (x + 42 * s) + ' ' + (y - 94 * s) + '" stroke="' + col + '" stroke-width="' + (8 * s) + '" stroke-linecap="round"/>' +
+        '<circle cx="' + (x + 44 * s) + '" cy="' + (y - 95 * s) + '" r="' + (5 * s) + '" fill="' + col + '"/>';
+    } else if (arm === "wide") {
+      g += '<path d="M' + (x - 9 * s) + ' ' + (y - 80 * s) + ' L' + (x - 40 * s) + ' ' + (y - 92 * s) + ' M' + (x + 9 * s) + ' ' + (y - 80 * s) + ' L' + (x + 40 * s) + ' ' + (y - 92 * s) +
+        '" stroke="' + col + '" stroke-width="' + (8 * s) + '" stroke-linecap="round"/>';
+    } else {
+      g += '<path d="M' + (x - 9 * s) + ' ' + (y - 80 * s) + ' L' + (x - 18 * s) + ' ' + (y - 50 * s) + ' M' + (x + 9 * s) + ' ' + (y - 80 * s) + ' L' + (x + 18 * s) + ' ' + (y - 50 * s) +
+        '" stroke="' + col + '" stroke-width="' + (8 * s) + '" stroke-linecap="round"/>';
+    }
+    g += '</g>';
+    return g;
+  }
+  /* 물결 (수영·물 배경) */
+  function wave(x1, y, x2, color, w) {
+    var d = "M" + x1 + "," + y;
+    for (var x = x1; x < x2; x += 24) d += " q6,-6 12,0 t12,0";
+    return '<path d="' + d + '" fill="none" stroke="' + color + '" stroke-width="' + (w || 2) + '" stroke-linecap="round" class="spTr" opacity=".8"/>';
+  }
+  /* 라벨 배지 (삽화 왼쪽 위) */
+  function badge(txt, color) {
+    var w = Math.max(64, String(txt).length * 7.4 + 18);
+    return '<rect x="10" y="8" width="' + w + '" height="20" rx="10" fill="' + color + '"/>' +
+      T(19, 22, txt, { s: 10.5, w: 800, c: "#fff", halo: false });
+  }
+  window.SPTG = {
+    W: 340, H: 190, RM: function () { return RMQ; }, nid: nid, isEn: isEn, L: L, es: es,
+    T: T, arrowDef: arrowDef, grad: grad, bg: bg, box: box, ball: ball, trail: trail,
+    dashLine: dashLine, arrow: arrow, spark: spark, ring: ring, dot: dot, figure: figure, wave: wave, badge: badge
+  };
+  window.SPTIllus = {
+    v: 2,
+    level: function (x, k) { try { return window.SPTArt.level(x, k); } catch (e) { return ""; } },
+    tactic: function (t) { try { return window.SPTArt.tactic(t); } catch (e) { return ""; } },
+    rule: function (r) { try { return window.SPTArt.rule(r); } catch (e) { return ""; } }
+  };
+})();
+
+/* ── ⚾ 야구 맞춤형 삽화 (움직이는 SVG) ─────────────────────────────── */
+(function () {
+  var G = window.SPTG, L = G.L, T = G.T, nid = G.nid;
+  var C = { ink: "#10243d", acc: "#1f4e8c", me: "#2b6fd6", opp: "#e8862a", ball: "#ffffff", hi: "#ffd23f", red: "#d64545",
+            grass: "#8bc27a", dirt: "#e6c28f", dirt2: "#d9ad73", line: "#ffffff", wood: "#c99a5e" };
+
+  function diamondBg(badge) {
+    var id = nid("g");
+    var s = G.bg(id, "#eaf3fb", "#d8e9f6");
+    s += '<rect x="12" y="20" width="316" height="150" rx="8" fill="' + C.grass + '" stroke="#fff" stroke-width="2"/>';
+    s += '<path d="M 170,168 L 300,95 L 170,26 L 40,95 Z" fill="' + C.dirt + '" stroke="' + C.line + '" stroke-width="2"/>';
+    s += '<path d="M 170,150 L 264,98 L 170,48 L 76,98 Z" fill="' + C.grass + '" stroke="' + C.line + '" stroke-width="1.6"/>';
+    /* bases */
+    s += '<rect x="166" y="144" width="8" height="8" fill="#fff" stroke="' + C.ink + '" stroke-width="1" transform="rotate(45 170 148)"/>';
+    s += '<rect x="260" y="94" width="8" height="8" fill="#fff" stroke="' + C.ink + '" stroke-width="1" transform="rotate(45 264 98)"/>';
+    s += '<rect x="166" y="44" width="8" height="8" fill="#fff" stroke="' + C.ink + '" stroke-width="1" transform="rotate(45 170 48)"/>';
+    s += '<rect x="72" y="94" width="8" height="8" fill="#fff" stroke="' + C.ink + '" stroke-width="1" transform="rotate(45 76 98)"/>';
+    s += '<circle cx="170" cy="96" r="6" fill="' + C.dirt2 + '" stroke="#fff" stroke-width="1.5"/>';
+    if (badge) s += G.badge(badge, C.acc);
+    return s;
+  }
+  function sideField(badge) {
+    var id = nid("g");
+    var s = G.bg(id, "#eaf3fb", "#d8e9f6");
+    s += '<rect x="0" y="156" width="340" height="34" fill="' + C.dirt + '"/>';
+    s += '<line x1="0" y1="156" x2="340" y2="156" stroke="#fff" stroke-width="2" opacity=".7"/>';
+    s += '<path d="M 60,156 q 30,-10 60,0 q 30,10 60,0 q 30,-10 60,0 q 30,10 60,0" fill="none" stroke="' + C.grass + '" stroke-width="4" opacity=".5"/>';
+    if (badge) s += G.badge(badge, C.acc);
+    return s;
+  }
+  function baseball(x, y, r) {
+    r = r || 5.5;
+    return '<g><circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + C.ball + '" stroke="#8a97a8" stroke-width="1.2"/>' +
+      '<path d="M' + (x - r * .55) + ',' + (y - r * .8) + ' q' + r * .5 + ',' + r * .8 + ' 0,' + r * 1.6 + ' M' + (x + r * .55) + ',' + (y - r * .8) + ' q-' + r * .5 + ',' + r * .8 + ' 0,' + r * 1.6 + '" fill="none" stroke="' + C.red + '" stroke-width="1"/></g>';
+  }
+
+  function artPitch(badge, o) {
+    o = o || {};
+    var s = sideField(badge || L("피칭", "Pitching"));
+    s += G.figure(96, 158, { s: 0.88, arm: "up" });
+    s += '<circle cx="96" cy="158" r="26" fill="' + C.dirt2 + '" opacity=".55"/>';
+    s += '<rect x="276" y="96" width="26" height="46" rx="4" fill="none" stroke="' + C.acc + '" stroke-width="2.5" stroke-dasharray="4 3"/>';
+    var p = o.path || "M 128,82 Q 206,68 272,112";
+    s += G.trail(p, { c: C.hi, w: 2.4 });
+    s += G.ball(p, { x: 128, y: 82, r: 5.5, dur: 1.3, fill: C.ball, flash: C.hi });
+    s += G.spark(274, 110, C.hi, 0.8);
+    s += T(170, 182, L("같은 릴리스 포인트에서", "Same release point every pitch"), { s: 10.5, a: "middle", c: C.acc });
+    return G.box(s, L("<b>피칭</b> 밸런스를 잡고 앞발을 스트라이드한 뒤 가슴 높이에서 일정하게 릴리스합니다.", "<b>Pitching</b> Balance, stride and release at the same chest-height slot."));
+  }
+  function artBat(badge, o) {
+    o = o || {};
+    var s = sideField(badge || L("배팅", "Batting"));
+    s += G.figure(118, 158, { s: 0.9, arm: "fwd" });
+    var rot = G.RM() ? '' : '<animateTransform attributeName="transform" type="rotate" values="-42;-42;65;65" keyTimes="0;.25;.55;1" dur="1.8s" repeatCount="indefinite"/>';
+    s += '<g transform="translate(142,102) rotate(-42)"><g>' + rot +
+      '<line x1="0" y1="0" x2="0" y2="-62" stroke="' + C.wood + '" stroke-width="6" stroke-linecap="round"/>' +
+      '<line x1="0" y1="-40" x2="0" y2="-66" stroke="' + C.ink + '" stroke-width="8" stroke-linecap="round"/></g></g>';
+    var p = o.path || "M 300,86 Q 240,74 168,112";
+    s += G.trail(p, { c: C.hi, w: 2.2, dash: "6 5" });
+    s += G.ball(p, { x: 300, y: 86, r: 5.5, dur: 1.3, fill: C.ball, flash: C.hi });
+    s += G.spark(170, 112, C.hi, 0.9);
+    s += T(236, 140, L("배럴이 공 궤도에 수평으로", "Barrel level through the ball"), { s: 10.5, w: 800, c: C.acc });
+    return G.box(s, L("<b>배팅</b> 스탠스에서 배트를 어깨 뒤 위로 들고, 엉덩이와 허리를 돌려 배트를 공 궤도에 수평으로 보냅니다.", "<b>Batting</b> Start with the bat above the back shoulder and rotate the hips to drive the barrel level through the ball."));
+  }
+  function artBunt(badge, o) {
+    o = o || {};
+    var s = diamondBg(badge || L("번트", "Bunt"));
+    s += G.dot(170, 148, C.me, 8, "") + G.ball("M 180,140 Q 132,118 96,100", { x: 180, y: 140, r: 5.5, dur: 1.8, fill: C.ball });
+    s += G.trail("M 180,140 Q 132,118 96,100", { c: C.hi, w: 2.6 });
+    s += G.arrow("M 170,140 Q 130,120 92,102", C.acc, 2.2);
+    s += T(170, 182, L("3루 선으로 부드럽게 흘려보내기", "Push it softly toward third"), { s: 10.5, a: "middle", c: C.acc });
+    return G.box(s, L("<b>번트</b> 투구 동작에 맞춰 발을 평행하게 돌리고 배트를 앞으로 내밀어 공을 부드럽게 맞힙니다.", "<b>Bunt</b> Square late, slide the top hand up and give softly toward the line."));
+  }
+  function artRun() {
+    var s = diamondBg(L("주루", "Baserunning"));
+    var p = "M 170,148 L 264,98 L 170,48 L 76,98";
+    s += G.trail(p, { c: C.hi, w: 2.6 });
+    s += '<circle r="6" fill="' + C.me + '" stroke="#fff" stroke-width="2"><animateMotion dur="2.8s" repeatCount="indefinite" path="' + p + '"/></circle>';
+    s += G.dot(170, 148, C.me, 9, "") + G.arrow("M 184,136 Q 204,118 220,110", C.acc, 2.4);
+    s += T(170, 182, L("베이스를 차례로 밟고 코너링은 짧게", "Touch every base and take a tight turn"), { s: 10.5, a: "middle", c: C.acc });
+    return G.box(s, L("<b>주루</b> 리드를 잡고 투수의 첫 동작에 출발해 베이스를 차례로 밟습니다.", "<b>Baserunning</b> Take a lead, break on the pitcher's first move and touch every base."));
+  }
+  function artSlide() {
+    var s = sideField(L("슬라이딩", "Sliding"));
+    s += '<rect x="250" y="126" width="34" height="10" rx="2" fill="#fff" stroke="' + C.ink + '" stroke-width="1.5"/>';
+    s += '<path d="M 84,140 L 170,140 L 196,150 L 162,160 L 84,160 Z" fill="' + C.me + '" opacity=".9"/>';
+    s += '<circle cx="200" cy="146" r="11" fill="' + C.me + '" stroke="#fff" stroke-width="2"/>';
+    s += G.arrow("M 94,146 Q 140,146 170,146", C.hi, 3);
+    s += G.spark(250, 130, C.hi, 0.9);
+    s += G.ball("M 74,120 Q 110,100 140,150", { x: 74, y: 120, r: 5, dur: 1.6, fill: C.ball });
+    s += T(170, 182, L("다리를 앞세워 엉덩이·허벅지 바깥으로", "Feet first, slide on the hip and thigh"), { s: 10.5, a: "middle", c: C.acc });
+    return G.box(s, L("<b>슬라이딩</b> 베이스 3~4m 앞에서 엉덩이와 허벅지 바깥쪽으로 낮게 미끄러져 손으로 베이스를 잡습니다.", "<b>Sliding</b> Drop onto the hip and outer thigh 3–4 m out and grab the base."));
+  }
+  function artField(badge) {
+    var s = diamondBg(badge || L("수비", "Fielding"));
+    s += G.dot(242, 104, C.me, 10, "") + G.ring(242, 104, 15, C.hi);
+    var p = "M 172,146 Q 210,132 240,108";
+    s += G.trail(p, { c: C.hi, w: 2.4 });
+    s += G.ball(p, { x: 172, y: 146, r: 5.5, dur: 1.5, fill: C.ball });
+    s += G.arrow("M 254,92 L 266,74", C.acc, 2.4);
+    s += T(120, 178, L("땅볼은 낮게 들어가 공 앞에서 잡는다", "Charge low and field out front"), { s: 10.5, a: "middle", c: C.acc });
+    return G.box(s, L("<b>수비</b> 땅볼은 낮은 자세로 공 앞에서 양손으로 잡고 빠르게 송구 자세로 전환합니다.", "<b>Fielding</b> Field ground balls out front with two hands and transfer quickly to throw."));
+  }
+  function artThrow() {
+    var s = diamondBg(L("송구", "Throwing"));
+    s += G.dot(78, 98, C.me, 10, "") + G.dot(264, 98, C.me, 10, "1B");
+    var p = "M 90,96 Q 176,50 256,92";
+    s += G.trail(p, { c: C.hi, w: 2.4 });
+    s += G.ball(p, { x: 90, y: 96, r: 5.5, dur: 1.5, fill: C.ball });
+    s += G.spark(264, 98, C.hi, 0.9);
+    s += T(170, 182, L("발을 목표로 딛고 팔로스루", "Step to the target and follow through"), { s: 10.5, a: "middle", c: C.acc });
+    return G.box(s, L("<b>송구</b> 공을 잡으면 오른발을 목표 쪽에 딛고 엉덩이·어깨를 함께 돌려 정확하게 송구합니다.", "<b>Throwing</b> Step toward the target and rotate hips and shoulders together."));
+  }
+  function artSteal() {
+    var s = diamondBg(L("도루", "Steal"));
+    s += G.arrow("M 184,142 L 250,104", C.hi, 3);
+    s += '<circle r="6" fill="' + C.me + '" stroke="#fff" stroke-width="2"><animateMotion dur="1.4s" repeatCount="indefinite" path="M 170,148 L 264,98"/></circle>';
+    s += G.dot(160, 128, C.opp, 8, "") + G.arrow("M 164,122 L 176,112", C.acc, 2.2);
+    s += T(170, 182, L("투수의 첫 동작에 출발", "Break on the pitcher's first move"), { s: 10.5, a: "middle", c: C.acc });
+    return G.box(s, L("<b>도루</b> 투수의 앞발과 어깨 동작을 읽고, 투구가 시작되는 순간 낮게 가속해 다음 베이스로 갑니다.", "<b>Steal</b> Read the pitcher and explode low on his first move."));
+  }
+  function artPickoff() {
+    var s = diamondBg(L("견제", "Pickoff"));
+    s += G.dot(264, 98, C.opp, 9, "R") + G.dot(170, 96, C.me, 10, "P");
+    var p = "M 178,96 L 254,100";
+    s += G.trail(p, { c: C.hi, w: 2.6 });
+    s += G.ball(p, { x: 178, y: 96, r: 5, dur: 1.2, fill: C.ball });
+    s += G.arrow("M 286,108 Q 278,120 264,110", C.acc, 2.4);
+    s += T(170, 182, L("빠르되 정확하게 글러브에", "Quick but accurate to the glove"), { s: 10.5, a: "middle", c: C.acc });
+    return G.box(s, L("<b>견제</b> 주자의 리드를 확인하고 빠른 동작으로 1루에 정확히 송구해 리드를 줄입니다.", "<b>Pickoff</b> Check the lead and throw quickly and accurately to first."));
+  }
+  function artShift() {
+    var s = diamondBg(L("수비 시프트", "Defensive shift"));
+    s += G.dot(210, 92, C.me, 9, "SS") + G.dot(248, 108, C.me, 9, "2B") + G.dot(116, 106, C.me, 9, "3B") + G.dot(214, 148, C.me, 9, "1B");
+    s += G.arrow("M 150,148 L 196,120", C.hi, 2.4);
+    s += G.ball("M 176,146 Q 220,120 250,108", { x: 176, y: 146, r: 5.5, dur: 1.8, fill: C.ball });
+    s += G.trail("M 176,146 Q 220,120 250,108", { c: C.hi, w: 2.2 });
+    s += T(170, 182, L("당겨 치는 타자의 방향으로 이동", "Shift toward the pull hitter"), { s: 10.5, a: "middle", c: C.acc });
+    return G.box(s, L("<b>수비 시프트</b> 타자의 타구 분포에 맞춰 내야수 위치를 옮기고, 번트와 반대 방향을 조심합니다.", "<b>Shift</b> Reposition infielders to the spray chart while watching bunts."));
+  }
+  function artCutoff() {
+    var s = diamondBg(L("컷오프", "Cut-off"));
+    s += G.dot(300, 60, C.me, 9, "CF") + G.dot(224, 96, C.me, 9, "SS") + G.dot(264, 98, C.acc, 9, "2B");
+    s += G.arrow("M 292,68 Q 246,84 228,94", C.hi, 2.4) + G.arrow("M 236,100 Q 252,100 258,98", C.acc, 2.2);
+    s += G.ball("M 296,64 Q 250,82 228,92", { x: 296, y: 64, r: 5, dur: 1.6, fill: C.ball });
+    s += T(170, 182, L("외야수와 베이스 사이 일직선", "In line between outfielder and base"), { s: 10.5, a: "middle", c: C.acc });
+    return G.box(s, L("<b>컷오프</b> 외야 타구가 나오면 중계수가 베이스와 외야수 사이에 서서 송구를 받아 목표 베이스로 보냅니다.", "<b>Cut-off</b> The relay man lines up between the outfielder and the base."));
+  }
+  function artTag() {
+    var s = sideField(L("태그", "Tag play"));
+    s += G.dot(150, 132, C.me, 10, "C") + G.dot(96, 142, C.opp, 10, "R");
+    s += G.ball("M 250,80 Q 200,96 158,124", { x: 250, y: 80, r: 5.5, dur: 1.5, fill: C.ball });
+    s += G.trail("M 250,80 Q 200,96 158,124", { c: C.hi, w: 2.4 });
+    s += G.ring(150, 132, 20, C.hi, 2.5);
+    s += T(170, 182, L("낮게 태그하고 다음 베이스 확인", "Tag low, then check the next base"), { s: 10.5, a: "middle", c: C.acc });
+    return G.box(s, L("<b>태그 플레이</b> 베이스 앞에서 공을 받아 글러브를 낮게 두고 주자의 발에 대며 공을 몸 쪽으로 당깁니다.", "<b>Tag play</b> Set up in front of the base, sweep the glove low across the runner."));
+  }
+  function artCurve(badge) {
+    var s = sideField(badge || L("변화구", "Breaking ball"));
+    s += G.figure(96, 158, { s: 0.88, arm: "up" });
+    s += '<rect x="276" y="96" width="26" height="46" rx="4" fill="none" stroke="' + C.acc + '" stroke-width="2.5" stroke-dasharray="4 3"/>';
+    var p = "M 128,82 Q 206,30 272,114";
+    s += G.trail(p, { c: C.hi, w: 2.6 });
+    s += G.ball(p, { x: 128, y: 82, r: 5.5, dur: 1.5, fill: C.ball, flash: C.hi });
+    s += '<path d="M 196,42 A 18 18 0 1 1 224,60" fill="none" stroke="' + C.acc + '" stroke-width="2.2" class="spPulse"/>';
+    s += T(212, 82, L("회전을 살려 떨어뜨린다", "Spin it down late"), { s: 10.5, w: 800, c: C.acc });
+    return G.box(s, L("<b>변화구</b> 직구와 같은 팔 동작에서 손목·손가락으로 회전을 바꿔 타자의 타이밍을 빼앗습니다.", "<b>Breaking ball</b> Keep the fastball arm action and change the spin at release."));
+  }
+  function tactic(t) {
+    switch (t.m) {
+      case "shift": return artShift();
+      case "bullpen": return artPitch(L("불펜 운영", "Bullpen"));
+      case "batting": return artBat(L("타순", "Batting order"));
+      case "bunt": return artBunt(L("번트 작전", "Bunt play"));
+      case "run": return artRun();
+      case "pickoff": return artPickoff();
+      case "cutoff": return artCutoff();
+      case "pitch": return artPitch(L("투구 운영", "Pitch plan"));
+      default: return artShift();
+    }
+  }
+  function ruleArt(r) {
+    var s;
+    switch (r.m) {
+      case "inning":
+        s = G.bg(nid("g"), "#eaf3fb", "#d8e9f6") + G.badge(L("9이닝", "Nine innings"), C.acc);
+        for (var i = 0; i < 3; i++) { s += '<circle cx="' + (86 + i * 84) + '" cy="98" r="26" fill="#fff" stroke="' + C.acc + '" stroke-width="4" class="spPulse"/>' + T(86 + i * 84, 104, i + 1, { s: 20, w: 900, a: "middle", c: C.acc }); }
+        s += T(170, 158, L("3아웃이면 공격과 수비 교대", "Three outs switch offence and defence"), { s: 11, w: 700, a: "middle", c: C.ink });
+        return G.box(s, L("<b>경기 구성</b> 9이닝 동안 각 팀이 공격과 수비를 한 번씩 하고, 3아웃이면 공수가 바뀝니다.", "<b>Innings</b> Nine innings, each team bats and fields once per inning; three outs end the half."));
+      case "zone":
+        s = sideField(L("스트라이크 존", "Strike zone"));
+        s += '<rect x="246" y="78" width="44" height="66" fill="rgba(255,210,63,.22)" stroke="' + C.acc + '" stroke-width="3" class="spPulse"/>';
+        s += G.ball("M 300,74 Q 276,110 268,112", { x: 300, y: 74, r: 5.5, dur: 1.5, fill: C.ball });
+        s += T(150, 128, L("어깨와 무릎 사이, 홈 플레이트 위", "Between shoulders and knees over home plate"), { s: 10.5, w: 800, c: C.acc });
+        return G.box(s, L("<b>스트라이크 존</b> 홈 플레이트 위 타자의 어깨와 무릎 사이를 통과하면 스트라이크입니다.", "<b>Strike zone</b> The area over home plate between the letters and the knees."));
+      case "fair":
+        s = diamondBg(L("페어·파울", "Fair and foul"));
+        s += '<path d="M 170,148 L 330,148 M 170,148 L 330,18" stroke="' + C.hi + '" stroke-width="2.5" stroke-dasharray="6 5"/>';
+        s += G.ball("M 170,140 Q 220,90 286,44", { x: 170, y: 140, r: 5.5, dur: 1.8, fill: C.ball });
+        s += T(170, 182, L("파울 라인 위에 떨어지면 파울", "A ball on the line is foul"), { s: 10.5, a: "middle", c: C.acc });
+        return G.box(s, L("<b>페어·파울</b> 홈에서 1루·3루로 뻗은 선이 경계이고, 라인 위에 떨어진 공은 파울입니다.", "<b>Fair and foul</b> The foul lines are the boundary; a ball on the line is foul."));
+      case "out":
+        s = diamondBg(L("아웃", "Outs"));
+        s += G.dot(170, 148, C.me, 10, "") + G.dot(264, 98, C.acc, 10, "1B");
+        s += G.arrow("M 180,144 Q 222,124 254,104", C.hi, 2.6);
+        s += G.ball("M 180,144 Q 222,124 254,104", { x: 180, y: 144, r: 5.5, dur: 1.4, fill: C.ball });
+        s += G.spark(264, 98, C.hi, 0.9);
+        s += T(170, 182, L("공이 타자보다 먼저 1루에 도착", "The ball beats the batter to first"), { s: 10.5, a: "middle", c: C.acc });
+        return G.box(s, L("<b>아웃</b> 삼진, 플라이 아웃, 태그 아웃, 포스 아웃으로 아웃이 됩니다.", "<b>Outs</b> Strikeout, fly out, tag out and force out."));
+      case "tag":
+        return artTag();
+      case "balk":
+        s = sideField(L("보크", "Balk"));
+        s += G.figure(120, 158, { s: 0.9, arm: "fwd" });
+        s += G.dot(260, 126, C.me, 10, "R") + G.arrow("M 248,124 L 200,118", C.hi, 2.8);
+        s += G.ring(120, 112, 20, C.red, 3);
+        s += T(170, 182, L("주자가 있을 때 속임 동작은 보크", "A deceptive move with runners is a balk"), { s: 10.5, a: "middle", c: C.acc });
+        return G.box(s, L("<b>보크</b> 주자가 있을 때 규정에 어긋나게 동작을 멈추거나 속이면 보크이고 모든 주자가 한 베이스 진루합니다.", "<b>Balk</b> A deceptive stop with runners advances everyone one base."));
+      case "diamond":
+        s = diamondBg(L("경기장 규격", "Field"));
+        s += T(170, 18, "90 ft = 27.43 m", { s: 10, a: "middle", w: 800, c: C.ink });
+        s += T(170, 128, L("투수판 18.44 m", "Mound 18.44 m"), { s: 10, a: "middle", w: 800, c: C.ink });
+        s += T(170, 182, L("홈 플레이트 폭 43 cm", "Home plate 43 cm"), { s: 10.5, a: "middle", c: C.acc });
+        s += G.trail("M 170,148 L 264,98 L 170,48 L 76,98 Z", { c: C.hi, w: 2.4 });
+        s += '<circle r="5.5" fill="' + C.ball + '" stroke="#8a97a8" stroke-width="1.2"><animateMotion dur="3.2s" repeatCount="indefinite" path="M 170,148 L 264,98 L 170,48 L 76,98 Z"/></circle>';
+        s += G.ring(264, 98, 11, C.hi, 2.2);
+        return G.box(s, L("<b>경기장 규격</b> 베이스 간 90피트(27.43m), 투수판은 홈에서 18.44m, 홈 플레이트 폭은 43cm입니다.", "<b>Field</b> Bases 90 ft (27.43 m) apart, mound 18.44 m, home plate 43 cm wide."));
+      default: return artPitch();
+    }
+  }
+  function level(x) {
+    switch (x.m) {
+      case "throw": return artThrow();
+      case "pitch": return artPitch();
+      case "stance": return artBat(L("배팅 스탠스", "Batting stance"));
+      case "bat": return artBat();
+      case "bunt": return artBunt();
+      case "run": return artRun();
+      case "slide": return artSlide();
+      case "field": return artField();
+      case "cutoff": return artCutoff();
+      case "curve": return artCurve();
+      case "tag": return artTag();
+      case "steal": return artSteal();
+      case "pickoff": return artPickoff();
+      case "shift": return artShift();
+      default: return artPitch();
+    }
+  }
+  window.SPTArt = { level: level, tactic: tactic, rule: ruleArt };
+})();
+
+</script><script id="sportData">window.SPORT = {"meta": {"slug": "baseball", "pkg": "kr.baseballcoach", "emoji": "⚾", "name": "야구 마스터 코치", "name_en": "Baseball Master Coach", "short": "야구", "short_en": "Baseball", "app_name": "야구 마스터 코치", "app_title": "⚾ 야구 마스터 코치", "desc": "투구·타격·수비 기본기와 작전·수비 시프트 12선, 규칙, 2027 KBO 일정까지 담은 야구 교과서.", "desc_en": "Baseball textbook: pitching, hitting, fielding, 12 tactics and shifts, rules and 2027 KBO fixtures.", "tagline": "투구·타격·주루 기본기부터 작전과 수비 시프트, 대회 일정까지 한 곳에서.", "tagline_en": "From pitching, hitting and baserunning to tactics, shifts and the fixture list.", "tactic_tab": ["전술·작전", "Tactics"], "tactic_title": ["전술·작전 12선", "12 tactics & plays"], "tactic_sing": ["전술", "Tactic"], "level_names": ["초", "중", "고"], "acc": "#1f4e8c", "acc2": "#e8f0fa", "acc_dark": "#0f2038", "rules_source": "규칙 출처: KBO 야구규약·WBSC 공식 야구규칙 2026 요약. 메이저리그(MLB)와 세부 규정이 다를 수 있습니다.", "rules_source_en": "Rules source: summary of the KBO rules and WBSC Official Baseball Rules 2026. Some details differ from MLB.", "updated": "2026년 12월 20일", "updated_en": "20 Dec 2026", "routine": [["5분 캐치볼 — 어깨 돌리기와 짧은 송구", "5-min catch — arm circles and short throws"], ["배팅 스탠스·스윙 20회 — 거울 또는 티", "20 batting stance swings — mirror or tee"], ["주루 베이스 러닝 5회", "5 base-running reps"], ["내야 땅볼 캐치 20회 — 양손 글러브", "20 infield ground-ball reps with two hands"]], "checklist": [["송구 시 목표 쪽 어깨 정렬", "Glove shoulder aligned to the target on throws"], ["피칭 밸런스 1초 유지", "Hold pitching balance for a second"], ["배팅 스탠스에서 시선 고정", "Eyes fixed on release from the stance"], ["티 스윙 임팩트 소리 일정", "Consistent solid sound on tee swings"], ["번트 3루 선 8/10 이상", "Bunt to the third-base line 8/10"], ["주루 리드와 출발 타이밍", "Lead and break timing on the bases"], ["땅볼 잡고 2초 안에 송구", "Field a grounder and throw within 2 s"], ["외야 타구 중계 위치 이해", "Know the cut-off position by hit location"], ["카운트별 스윙 결정", "Swing decisions by count"], ["경기 전 캐치볼과 스트레칭", "Pre-game catch and stretching"]], "checklist_en": ["Glove shoulder aligned to the target on throws", "Hold pitching balance for a second", "Eyes fixed on release from the stance", "Consistent solid sound on tee swings", "Bunt to the third-base line 8/10", "Lead and break timing on the bases", "Field a grounder and throw within 2 s", "Know the cut-off position by hit location", "Swing decisions by count", "Pre-game catch and stretching"], "routine_en": ["5-min catch — arm circles and short throws", "20 batting stance swings — mirror or tee", "5 base-running reps", "20 infield ground-ball reps with two hands"]}, "levels": {"기본기": [{"n": "그립과 송구", "ne": "Grip and throwing", "goal": "정확하고 빠른 송구를 위한 그립과 팔 동작", "ge": "Grip and arm action for an accurate throw", "steps": [["공을 손가락 두 개 반으로 잡고 엄지가 아래를 받친다", "Grip with two and a half fingers, thumb underneath"], ["글러브 쪽 어깨를 목표로 향하고 팔꿈치는 어깨보다 높게", "Point the glove shoulder at the target, elbow above the shoulder"], ["손목을 뒤에서 앞으로 넘기며 팔로스루", "Snap the wrist through and follow across the body"]], "key": [["송구는 팔이 아니라 발과 몸통 회전으로 힘을 만든다", "Power comes from feet and hips, not just the arm"]], "mistakes": [["공을 손바닥에 쥐어 손끝이 덜 써지고 공이 흔들린다", "Palming the ball loses fingertip control"]], "drill": "파트너와 10m에서 송구 20회, 가슴 높이 목표 15회", "drill_en": "20 throws to a partner at 10 m, 15 on the chest target", "check": [["송구 후 엄지가 허벅지 쪽으로 향하는가", "Does the thumb finish toward the thigh?"]], "m": "throw"}, {"n": "피칭 폼", "ne": "Pitching mechanics", "goal": "반복 가능한 밸런스와 릴리스 포인트를 만든다", "ge": "Build balanced, repeatable mechanics", "steps": [["마운드에 발을 고정하고 글러브를 가슴에 모은다", "Set on the rubber and bring the glove to the chest"], ["자유발을 들어 무릎 높이에서 균형을 1초 잡는다", "Lift the free leg to knee height and balance for a second"], ["몸통을 열며 앞발을 스트라이드하고 팔을 체스트 높이에서 릴리스", "Open the hips, stride and release at chest height"]], "key": [["머리와 가슴이 목표를 향한 채로 끝까지", "Keep head and chest aimed at the target"]], "mistakes": [["상체가 빨리 열리면 공이 바깥으로 흐른다", "Opening early sends the pitch outside"]], "drill": "타깃 5m 앞에서 밸런스-릴리스 피칭 20회", "drill_en": "20 balance-and-release pitches at a target 5 m away", "check": [["릴리스 순간 머리가 오른쪽(또는 왼쪽)으로 기울지 않는가", "Does your head stay steady at release?"]], "m": "pitch"}, {"n": "배팅 스탠스", "ne": "Batting stance", "goal": "편안하고 균형 잡힌 타격 준비 자세", "ge": "A relaxed, balanced hitting base", "steps": [["발을 어깨너비보다 조금 넓게, 무릎을 살짝 굽힌다", "Feet slightly wider than shoulders, knees soft"], ["배트를 어깨 뒤 위로 들고 손목은 편하게", "Hold the bat above the back shoulder, wrists relaxed"], ["시선은 투수의 릴리스 포인트에 고정한다", "Lock your eyes on the release point"]], "key": [["체중은 양발 중앙에 고르게, 발 뒤꿈치에 힘을 빼지 않는다", "Weight centred, not on the heels"]], "mistakes": [["배트를 너무 세게 쥐어 어깨가 굳는다", "Gripping too tight tenses the shoulders"]], "drill": "거울 앞에서 스탠스 유지 30초×3, 배트 흔들기 20회", "drill_en": "3 × 30 s stance holds in a mirror, 20 bat waggles", "check": [["어깨와 손목에 힘이 빠져 있는가", "Are your shoulders and wrists loose?"]], "m": "stance"}, {"n": "스윙 기초", "ne": "Basic swing", "goal": "배럴이 공의 궤도에 맞게 수평으로 지나간다", "ge": "Swing the barrel on the ball's plane", "steps": [["손을 먼저 움직이지 말고 배트를 뒤에서 몸 앞으로", "Start the bat back and bring it through the zone"], ["앞발을 딛고 엉덩이와 허리를 돌려 배트를 끌고 나온다", "Stride, rotate hips and carry the barrel through"], ["임팩트 후 배트를 어깨 뒤로 팔로스루", "Finish with the bat over the back shoulder"]], "key": [["배트가 공에 닿는 구간이 가장 길어야 한다", "The barrel should stay in the zone as long as possible"]], "mistakes": [["팔 힘으로만 휘둘러 배트가 아래로 떨어진다", "Arm-only swings drop the barrel"]], "drill": "티에 공을 올리고 스윙 30회, 배트가 공을 맞히는 소리 확인", "drill_en": "30 tee swings, listening for solid contact", "check": [["임팩트 때 배트가 수평으로 지나가는가", "Is the bat level through impact?"]], "m": "bat"}, {"n": "번트", "ne": "Bunt", "goal": "배트를 앞으로 내밀어 공을 부드럽게 흘려보낸다", "ge": "Square up and deaden the ball", "steps": [["투수가 투구 동작에 들어가면 발을 평행하게 돌린다", "Square the feet as the pitcher starts"], ["배트를 그립 위를 잡고 공 높이에 맞춘다", "Slide the top hand up the barrel and match the pitch height"], ["공을 앞 발 쪽으로 밀듯 부드럽게 맞힌다", "Give with the bat to push the ball toward the lead foot"]], "key": [["공을 치지 말고 배트에 살짝 맞혀 3루 선으로", "Catch it softly toward the third-base line"]], "mistakes": [["배트를 뒤로 당기면 파울 팁이 되거나 공이 강하게 맞는다", "Pulling back pops it up or fouls"]], "drill": "토스된 공을 3루 선 3m 구역에 번트 20회, 12회 성공", "drill_en": "20 bunts from a toss toward the third-base line, 12 good", "check": [["공이 배트에 맞는 순간 손이 뒤로 부드럽게 빠지는가", "Do the hands give softly at contact?"]], "m": "bunt"}, {"n": "주루와 리드", "ne": "Baserunning lead", "goal": "투수의 동작을 읽고 한 걸음 더 앞서 출발한다", "ge": "Read the pitcher and take an extra step", "steps": [["베이스에서 한 걸음 반 앞으로 리드를 잡는다", "Take a one-and-a-half step lead"], ["투수가 홈으로 던지는 동작에 들어가면 두 번째 걸음", "Take the second step as the pitcher turns to the plate"], ["공이 홈을 통과하면 바로 다음 베이스로 달린다", "Break for the next base once the ball crosses home"]], "key": [["투수의 앞발이 홈 쪽으로 움직이면 출발 신호", "The front foot turning to home is the green light"]], "mistakes": [["투수가 견제할 때 베이스에서 너무 멀어 잡힌다", "A lead that is too big gets picked off"]], "drill": "1루 리드 후 2루 출발 10회, 견제 동작 체크", "drill_en": "Ten leads and breaks from first to second, with pickoff checks", "check": [["투수가 견제를 하지 않을 때 리드가 조금씩 늘어나는가", "Does your lead grow when the pitcher ignores you?"]], "m": "run"}, {"n": "슬라이딩", "ne": "Sliding", "goal": "베이스에 다리를 앞세워 안전하게 미끄러져 들어간다", "ge": "Slide feet-first into the base safely", "steps": [["3~4m 앞에서 엉덩이와 허벅지 바깥쪽으로 내려간다", "Drop onto the hip and outer thigh 3–4 m out"], ["한 다리를 펴고 다른 다리는 접어 베이스에 뻗는다", "Extend one leg and tuck the other under"], ["상체를 살짝 일으켜 손으로 베이스를 잡는다", "Sit up slightly and grab the base"]], "key": [["베이스에 닿는 순간 다리가 높이 들리지 않게", "Keep the foot from popping up over the base"]], "mistakes": [["손부터 먼저 짚으면 얼굴과 손목 부상 위험", "Diving head-first risks face and wrist injuries"]], "drill": "잔디에서 낮은 자세로 슬라이딩 10회", "drill_en": "Ten low slides on grass", "check": [["무릎과 발목이 땅에 끌리지 않는가", "Are knees and ankles clear of the ground?"]], "m": "slide"}, {"n": "캐치와 글러브", "ne": "Catching and glove work", "goal": "공을 양손으로 잡고 빠르게 송구 자세로 전환", "ge": "Catch with two hands and transfer quickly", "steps": [["공이 오는 줄에 글러브를 세우고 몸을 정렬한다", "Line up the body and offer the glove to the ball"], ["글러브 안에서 공을 제자리에 잡고 덮는 손을 바로 올린다", "Catch in the pocket and cover with the throwing hand"], ["발을 목표로 향하며 송구 자세로 전환", "Turn the feet toward the target into throwing position"]], "key": [["타구는 낮게 들어가 공 앞에서 잡는다", "Charge low and field the ball out front"]], "mistakes": [["글러브만 내밀고 덮는 손을 쓰지 않아 공이 튀어 나간다", "One-handed stabs drop the ball"]], "drill": "벽에 공을 던져 리바운드 캐치 30회, 글러브→송구 전환까지", "drill_en": "30 wall rebound catches, glove to throw", "check": [["공을 잡은 뒤 송구까지 2초 안에 되는가", "Do you get from catch to throw in under 2 seconds?"]], "m": "field"}, {"n": "송구 발놀림", "ne": "Throwing footwork", "goal": "어느 방향으로 공이 오든 빠르게 송구 준비를 만든다", "ge": "Set the feet quickly no matter the angle", "steps": [["땅볼을 잡으면 오른발을 목표 쪽에 딛는다", "On a grounder, step the right foot toward the target"], ["엉덩이와 어깨를 함께 돌린다", "Rotate hips and shoulders together"], ["한 걸음 앞으로 나가며 송구한다", "Step through toward the target as you throw"]], "key": [["공을 잡기 전에 발을 미리 움직여 준비한다", "Move the feet before the ball arrives"]], "mistakes": [["발이 고정된 채 상체만 돌리면 송구가 약해진다", "Upper-body-only throws lose power"]], "drill": "좌우로 굴러오는 땅볼 20개 잡아 1루 송구", "drill_en": "20 grounders rolled left and right, throw to first", "check": [["송구 전 발이 목표를 향해 있는가", "Are your feet aligned to the target before release?"]], "m": "throw"}, {"n": "수비 위치와 컷오프", "ne": "Defensive positioning and cut-off", "goal": "타구와 주자 상황에 맞게 자리를 잡고 중계한다", "ge": "Align with the hitter and relay the throw", "steps": [["타자의 스윙과 주자 위치를 보고 수비 위치를 조정한다", "Adjust depth and angle from the hitter and runners"], ["외야 타구가 나오면 중계수가 베이스와 외야수 사이에 선다", "The cut-off man lines up between the base and outfielder"], ["송구가 오면 목표 베이스에 서서 공을 받아 태그", "Receive the relay and tag the runner"]], "key": [["공보다 베이스에 공을 먼저 보내는 것이 우선", "Getting the ball to the right base comes first"]], "mistakes": [["모두 같은 곳으로 뭉쳐 중계가 끊긴다", "Everyone chasing the same ball breaks the relay"]], "drill": "외야 타구 상황별 중계 위치 연습 10회", "drill_en": "Ten reps of cut-off positioning by hit location", "check": [["송구가 오기 전에 목표 베이스와 일직선에 서 있는가", "Are you in line with the base before the throw?"]], "m": "cutoff"}], "중급기": [{"n": "커브볼", "ne": "Curveball", "goal": "12시에서 6시 방향으로 떨어지는 변화구", "ge": "A pitch that drops from 12 to 6", "steps": [["공을 검지와 중지 사이에 끼우듯 잡는다", "Grip the ball between index and middle finger"], ["팔을 위에서 아래로 감아 손목을 바깥으로 꺾는다", "Throw over the top and snap the wrist outward"], ["릴리스 포인트를 직구보다 살짝 앞에 둔다", "Release slightly in front of the fastball point"]], "key": [["팔을 세게 휘두르지 말고 회전을 살린다", "Spin it, don't muscle it"]], "mistakes": [["팔꿈치가 먼저 떨어지면 높게 뜬다", "A dropped elbow leaves it high"]], "drill": "10m 타깃에 커브 15개, 9개 이상 스트라이크", "drill_en": "15 curveballs to a target at 10 m, 9 or more strikes", "check": [["릴리스 때 손목이 바깥으로 꺾이는가", "Does the wrist snap outward at release?"]], "m": "curve"}, {"n": "체인지업", "ne": "Changeup", "goal": "직구와 같은 팔 동작으로 속도만 떨어뜨린다", "ge": "Same arm speed, less velocity", "steps": [["공을 손바닥 깊숙이·손가락에 힘을 빼고 잡는다", "Grip deep in the palm with a loose grip"], ["직구와 똑같은 팔 스윙을 한다", "Use the exact same arm swing as the fastball"], ["팔로스루를 살짝 짧게 해 속도를 줄인다", "Finish slightly shorter to kill speed"]], "key": [["타자에게 직구처럼 보이는 것이 목표", "It must look like the fastball out of the hand"]], "mistakes": [["팔이 느려지면 타자가 바로 알아본다", "A slower arm lets the hitter recognize it"]], "drill": "직구·체인지업 번갈아 20개, 속도 차 10~15%", "drill_en": "20 alternating fastballs and changeups, 10–15 % speed gap", "check": [["체인지업 릴리스 때 팔 스윙이 직구와 같은가", "Is the arm speed identical to the fastball?"]], "m": "pitch"}, {"n": "슬라이더", "ne": "Slider", "goal": "옆으로 휘어 떨어지며 빠르게 지나간다", "ge": "A hard pitch that sweeps away", "steps": [["검지·중지를 공 옆면에 대고 손목은 중립", "Grip the side of the ball with fingers together"], ["릴리스 때 손가락이 공 옆을 스치듯 비틀어 던진다", "Flick the fingers around the side at release"], ["직구와 비슷한 팔 속도로 던진다", "Throw with fastball-like arm speed"]], "key": [["슬라이더는 커브보다 빠르고 각이 작다", "Faster and tighter than a curve"]], "mistakes": [["손목을 너무 꺾어 팔꿈치 부상 위험", "Over-snapping strains the elbow"]], "drill": "슬라이더 15개, 바깥쪽 낮은 코스 8개", "drill_en": "15 sliders, 8 at the low outside corner", "check": [["공이 오른손 타자 바깥쪽으로 휘어지는가(우투수)", "Does it sweep away from a right-handed hitter?"]], "m": "curve"}, {"n": "직구 제구", "ne": "Fastball command", "goal": "코스와 높이를 정확히 컨트롤한다", "ge": "Hit your spots and heights", "steps": [["타자의 약점 코스를 먼저 정한다", "Pick the hitter's weak zone first"], ["릴리스 포인트를 고정하고 무릎과 허리로 방향을 만든다", "Lock the release point and drive with legs and hips"], ["타깃보다 낮게 던지려는 마음으로 팔로스루", "Aim low and follow through"]], "key": [["힘을 빼고 정확한 곳에 던지는 것이 우선", "Command beats velocity"]], "mistakes": [["마운드에서 목표를 매번 바꾸면 제구가 흔들린다", "Changing targets every pitch hurts command"]], "drill": "4개 코스(안·밖·높·낮)에 직구 5개씩", "drill_en": "Five fastballs to each of four zones", "check": [["10개 중 6개 이상이 목표에서 30cm 안에 들어오는가", "Are 6 of 10 within 30 cm of target?"]], "m": "pitch"}, {"n": "히팅 존과 타이밍", "ne": "Strike zone and timing", "goal": "좋은 공만 골라 강하게 치는 결정을 한다", "ge": "Swing only at pitches you can drive", "steps": [["투수의 릴리스에서 공이 존에 들어오는 궤적을 본다", "Track the ball from release into the zone"], ["존 가운데 높은 공을 가장 강하게 칠 수 있다고 기억", "Remember the belt-high middle is your best pitch"], ["2스트라이크 전에는 좁게, 후에는 넓게", "Be selective early, protect with two strikes"]], "key": [["스윙은 공이 배트 앞에 오기 전에 결정한다", "Decide early on whether to swing"]], "mistakes": [["존 밖 공을 억지로 쳐서 땅볼·팝업이 된다", "Chasing outside produces weak contact"]], "drill": "티 위 공을 높낮이 4개 위치에 놓고 20스윙, 강한 타구 12개", "drill_en": "20 tee swings at 4 heights, 12 solid contacts", "check": [["존 가운데 높은 공을 놓치지 않는가", "Do you drive the pitch belt-high middle?"]], "m": "bat"}, {"n": "카운트 어프로치", "ne": "Count approach", "goal": "볼카운트에 따라 공격적인 스윙을 선택한다", "ge": "Choose your aggressiveness by the count", "steps": [["0-0에는 빠른 공을 노리고 스윙을 준비", "At 0-0 look for a first-pitch fastball"], ["1-1·2-1에는 존 안쪽 경계까지 공격", "At 1-1 and 2-1 attack the edges of the zone"], ["2스트라이크에는 배트를 짧게 잡고 공에 닿게", "With two strikes choke up and protect"]], "key": [["카운트가 불리하면 타격보다 볼을 고르는 인내", "Behind in the count, make the pitcher work"]], "mistakes": [["매 타석 같은 공만 노리면 투수가 쉽게 유인한다", "Same approach every time lets the pitcher set you up"]], "drill": "카운트별 시뮬레이션 10타석(투구는 코치가 토스)", "drill_en": "Ten simulated at-bats by count with coach tosses", "check": [["2스트라이크에서 파울로 공을 커트할 수 있는가", "Can you foul off borderline pitches with two strikes?"]], "m": "bat"}, {"n": "태그 플레이", "ne": "Tag play", "goal": "송구가 높거나 늦을 때도 주자를 안전하게 아웃시킨다", "ge": "Tag the runner cleanly on a close play", "steps": [["베이스를 밟지 못하는 상황이면 베이스 앞에 서서 공을 받는다", "If you can't hold the base, set up in front to catch"], ["글러브를 낮게 두고 주자가 들어오면 공을 몸 쪽으로 당기며 태그", "Keep the glove low and sweep across the runner"], ["공보다 주자의 발이 먼저 오면 빠르게 2루·3루로", "If the runner beats the ball, look for the next out"]], "key": [["주자와 충돌하지 말고 글러브로 몸을 막는다", "Block with the glove, not a collision"]], "mistakes": [["공을 기다리며 서 있으면 주자가 슬라이딩으로 들어온다", "Standing flat-footed gets slid under"]], "drill": "홈 송구 태그 10회, 좌우 슬라이딩 대응", "drill_en": "Ten home-plate tag reps against both sides", "check": [["공을 받은 뒤 태그 동작이 1초 안에 나오는가", "Is the tag applied within a second of the catch?"]], "m": "tag"}, {"n": "외야 수비", "ne": "Outfield play", "goal": "타구를 읽고 정확한 위치에서 잡아 중계로 보낸다", "ge": "Read the ball, catch at the right spot and hit the relay", "steps": [["투구 전 타자의 스윙에 맞춰 한 걸음씩 뒤로", "Drop back a step as the pitcher winds up"], ["타구가 나오면 옆으로 크게 돌지 말고 바로 뒤로 달린다", "On a hit, turn your back and run directly"], ["달리며 공 잡고 목표 베이스와 일직선으로 송구", "Catch on the run and throw in line with the base"]], "key": [["원바운드로 잡으면 더 빠르게 중계할 수 있다", "A one-hop play can be faster to the relay"]], "mistakes": [["다이빙을 남발하다 공을 놓치고 주자에게 여유를 준다", "Unnecessary dives turn singles into triples"]], "drill": "플라이 타구 좌우로 15개 추격 후 중계 송구", "drill_en": "15 fly balls left and right, then throw to the relay", "check": [["타구가 떨어지는 지점에 미리 도착하는가", "Do you reach the drop point early?"]], "m": "field"}], "고급기": [{"n": "컷패스트볼", "ne": "Cutter", "goal": "직구처럼 오다가 타자 안쪽으로 살짝 꺾인다", "ge": "Looks like a fastball until it cuts in", "steps": [["검지와 중지에 공을 긴장감 있게 잡는다", "Grip firmly with index and middle fingers"], ["손목을 조금 일찍 세우고 팔을 바깥으로 스친다", "Set the wrist early and brush outside the ball"], ["직구와 같은 팔 속도로 던진다", "Use fastball arm speed"]], "key": [["공이 손가락에서 빠질 때 회전축을 살짝 바꾼다", "Tilt the spin axis slightly at release"]], "mistakes": [["손목을 너무 꺾으면 슬라이더처럼 크게 휜다", "Over-snapping turns it into a slider"]], "drill": "컷패스트볼 15개, 타자 안쪽 코스 10개", "drill_en": "15 cutters, 10 on the inside corner", "check": [["릴리스 때 팔이 직구와 같은가", "Does the arm path match the fastball?"]], "m": "curve"}, {"n": "스플리터·포크볼", "ne": "Splitter", "goal": "직구처럼 오다가 타석 앞에서 아래로 떨어진다", "ge": "Drops sharply as it reaches the plate", "steps": [["검지와 중지를 벌려 공을 끼워 잡는다", "Split the index and middle fingers around the ball"], ["손가락에 힘을 주지 않고 직구와 같은 팔 스윙", "Keep the fingers relaxed and swing like a fastball"], ["릴리스 때 손가락을 위로 스쳐 회전을 줄인다", "Brush up to reduce backspin"]], "key": [["회전이 적어 타자가 타석 앞에서 위로 느낀다", "Low spin makes it drop late"]], "mistakes": [["손이 벌어져 공이 가운데로 몰리면 홈런 위험", "Hanging it in the middle is a home-run risk"]], "drill": "스플리터 15개, 낮은 코스 9개 이상", "drill_en": "15 splitters, 9 or more low", "check": [["손가락을 벌려 잡았을 때 공이 손에 안정되는가", "Does the ball sit stable in the split grip?"]], "m": "curve"}, {"n": "릴리스 포인트 고정", "ne": "Release point consistency", "goal": "모든 구종을 같은 손 위치에서 던진다", "ge": "Release every pitch from the same slot", "steps": [["동영상이나 거울로 릴리스 손 높이를 확인한다", "Check release height on video or in a mirror"], ["앞발 착지 후 머리와 가슴을 고정한다", "Land and keep head and chest steady"], ["팔꿈치를 어깨 선에 맞춰 똑같이 뻗는다", "Extend the elbow along the shoulder line every time"]], "key": [["변화구도 직구와 같은 손 위치에서 나와야 타자가 속는다", "All pitches must come from the fastball slot"]], "mistakes": [["구종마다 팔 위치가 달라 타자가 미리 안다", "Different slots tip the pitch"]], "drill": "4개 구종을 각 5개씩 던지며 릴리스 위치 일치 확인", "drill_en": "Five of each of four pitches, checking slot consistency", "check": [["변화구 릴리스가 직구보다 높거나 낮지 않은가", "Is the changeup slot the same as the fastball?"]], "m": "pitch"}, {"n": "스퀴즈 번트", "ne": "Squeeze bunt", "goal": "3루 주자를 홈으로 불러들이는 번트", "ge": "Score the runner from third with a bunt", "steps": [["3루 주자는 투수가 투구를 시작할 때 리드를 크게", "The runner at third takes an aggressive lead on the wind-up"], ["타자는 주자가 출발하는 즉시 배트를 앞으로", "Show the bunt as the runner breaks"], ["공이 홈 앞에 떨어지게 부드럽게 맞힌다", "Dead the ball in front of home plate"]], "key": [["미리 번트 자세를 보이면 수비가 알 수 있으니 늦게", "Square late so the defence can't adjust"]], "mistakes": [["공이 공중으로 뜨면 주자가 아웃된다", "Popping it up turns into a double play"]], "drill": "토스 10개로 스퀴즈 번트, 공이 홈 앞 1m 안에 떨어지면 성공", "drill_en": "10 squeeze bunts from a toss, success if within 1 m of home", "check": [["공이 땅에 먼저 닿는가", "Does the ball hit the ground first?"]], "m": "bunt"}, {"n": "히트 앤 런", "ne": "Hit and run", "goal": "주자가 뛰는 동시에 타자가 공을 골라 밀어 친다", "ge": "Runner breaks as the hitter puts the ball in play", "steps": [["투수가 투구를 시작하면 1루 주자가 전력으로 출발", "The runner breaks at the pitcher's first move"], ["타자는 공을 배트로 맞추기 위해 짧게 잡고 스윙", "The hitter shortens up to make contact"], ["공이 오는 방향으로 밀어 쳐 빈 자리를 노린다", "Drive the ball to the vacated area"]], "key": [["타자는 반드시 공을 맞혀야 한다", "The hitter must make contact"]], "mistakes": [["공을 놓치면 주자가 2루에서 아웃된다", "A miss gets the runner thrown out"]], "drill": "히트 앤 런 10회, 주자 출발과 타격 타이밍 맞추기", "drill_en": "Ten hit-and-run reps, timing the break and the swing", "check": [["타자가 공을 맞히는 순간 주자가 이미 2루로 가고 있는가", "Is the runner well on the way as the ball is hit?"]], "m": "bat"}, {"n": "도루", "ne": "Steal", "goal": "투수의 동작을 읽고 2루를 안전하게 훔친다", "ge": "Read the pitcher and steal safely", "steps": [["투수의 앞발과 어깨 움직임을 반복해서 본다", "Study the front foot and shoulder routine"], ["견제 동작과 투구 동작을 구별한다", "Tell the pick-off move from the delivery"], ["투구의 첫 동작에 2~3걸음 리드를 두고 정면으로 돌아 출발", "With 2–3 steps of lead, turn and explode on the first move"]], "key": [["첫 걸음이 크고 빠르게, 상체는 낮게", "Big, explosive first step with a low chest"]], "mistakes": [["투수가 베이스를 보고 있을 때 뛰면 견제에 걸린다", "Breaking while he stares at you gets you picked off"]], "drill": "투수 동작 구분 후 2루 도루 10회, 7회 성공", "drill_en": "Ten steals of second, recognizing the move; 7 successful", "check": [["투구 동작이 시작되기 전에 출발하지 않는가", "Do you leave before his delivery starts?"]], "m": "steal"}, {"n": "픽오프", "ne": "Pickoff", "goal": "주자의 리드를 줄여 견제와 도루 차단", "ge": "Shrink the lead and prevent the steal", "steps": [["1루에 송구하기 전에 주자와 베이스 거리를 확인한다", "Check the runner's lead before throwing over"], ["견제 동작을 빠르게 하고 정확히 글러브에", "Make a quick, accurate throw to the glove"], ["주자가 돌아올 때 태그할 수 있게 발을 베이스에", "Keep a foot on the base for the tag"]], "key": [["견제는 빠르게 하지만 송구는 정확하게", "Quick, not wild"]], "mistakes": [["악송구가 되면 주자가 진루한다", "A throwing error advances the runner"]], "drill": "1루 견제 20회, 18회 정확 송구", "drill_en": "20 pickoff throws to first, 18 accurate", "check": [["견제 동작이 투구 동작과 구별되지 않는가", "Is your pickoff move distinguishable from the delivery?"]], "m": "pickoff"}, {"n": "수비 시프트", "ne": "Defensive shift", "goal": "타자의 타구 방향에 맞춰 수비 위치를 바꾼다", "ge": "Reposition defenders to the hitter's spray chart", "steps": [["타자의 강한 타구 방향 데이터를 확인한다", "Check the hitter's spray chart"], ["내야수는 당겨 칠 타자의 방향으로 이동한다", "Shift infielders toward the pull side"], ["외야수는 한 발씩 이동하고 라인은 비우지 않는다", "Outfielders shade over but keep the line covered"]], "key": [["시프트 중에도 베이스 송구와 기본 수비를 유지한다", "Keep basic cover and throws intact"]], "mistakes": [["시프트 후 빈 자리로 번트를 대면 내야 안타를 준다", "A bunt into the vacated spot gives a hit"]], "drill": "시프트 상황별 땅볼 15개 처리", "drill_en": "15 grounders from shifted positions", "check": [["시프트 후 1루·2루 커버가 제대로 되는가", "Is first and second still covered after the shift?"]], "m": "shift"}]}, "tactics": [{"id": 1, "t": "수비 시프트", "te": "Defensive shift", "c": "수비", "ce": "Defence", "lv": "중", "s": "당겨 치는 타자가 타석에 들어설 때.", "se": "When a pull hitter steps up.", "p": "2루수·유격수가 유격수 쪽으로 당겨 서고 3루수·1루수는 라인을 지킨다.", "pe": "Second baseman and shortstop shade toward the pull side while corners hold the lines.", "w": "타자가 좋아하는 방향에 수비수를 배치해 안타 확률을 낮춘다.", "we": "Puts defenders where he hits the ball most.", "x": "번트나 반대 방향 타구는 빈 공간으로 빠진다.", "xe": "Bunts and opposite-field hits find open space.", "d": "타자의 타구 분포대로 시프트 후 15개 땅볼 연습", "de": "Shift per spray chart and field 15 grounders.", "m": "shift", "form": null}, {"id": 2, "t": "내야 수비 위치 — 1루 주자 있을 때", "te": "Infield positioning with a runner on first", "c": "수비", "ce": "Defence", "lv": "초", "s": "1루에 주자가 있고 노아웃 또는 1아웃.", "se": "Runner on first with zero or one out.", "p": "유격수·2루수가 더블플레이를 위해 2루 베이스 근처에 자리 잡는다.", "pe": "Shortstop and second baseman play closer to second for a double play.", "w": "땅볼이 오면 가까운 야수가 2루에 송구해 더블플레이를 노린다.", "we": "Feed the nearest fielder at second to turn two.", "x": "타구가 느리면 무리하게 더블플레이를 노리지 말고 한 아웃을 잡는다.", "xe": "On slow rollers take the sure out at first.", "d": "땅볼 송구 후 2루 태그 10회", "de": "Ten reps of field, feed second, turn the double play.", "m": "shift", "form": null}, {"id": 3, "t": "투수 교체", "te": "Pitcher change", "c": "경기 운영", "ce": "Game management", "lv": "중", "s": "선발 투수가 3바퀴를 돌았거나 80~100구를 넘겼을 때.", "se": "When the starter has gone through the order three times or thrown 80–100 pitches.", "p": "다음 타자 좌우와 구종에 맞춰 불펜 투수를 준비한다.", "pe": "Warm up a reliever whose handedness and stuff fit the next hitters.", "w": "교체 후 첫 타자에게 볼넷을 주지 않도록 스트라이크를 던지게 한다.", "we": "Tell him to attack the first hitter and avoid walks.", "x": "불펜 소모가 크면 연투를 피하고 이닝을 나눠 쓴다.", "xe": "Avoid back-to-back days and share the innings to save arms.", "d": "시뮬레이션: 6회부터 불펜 3명으로 3이닝 막기", "de": "Simulation: cover the last three innings with three relievers.", "m": "bullpen", "form": null}, {"id": 4, "t": "불펜 운영 — 승리조", "te": "Bullpen roles", "c": "경기 운영", "ce": "Game management", "lv": "초", "s": "7회부터 리드를 지켜야 할 때.", "se": "Protecting a lead from the seventh inning.", "p": "7회는 셋업맨, 8회는 필승조, 9회는 마무리로 이닝을 나눈다.", "pe": "Seventh: setup man; eighth: setup crew; ninth: closer.", "w": "각 투수가 편한 이닝과 타자 유형을 정해 두면 경기 후반 흐름이 안정된다.", "we": "Fixed roles and matchups keep the late innings calm.", "x": "연투가 이어지면 구위가 떨어지고 부상 위험이 커진다.", "xe": "Overwork drops velocity and raises injury risk.", "d": "이닝별 투수 배정표 작성 후 9이닝 시뮬레이션", "de": "Write an inning-by-inning plan and simulate nine innings.", "m": "bullpen", "form": null}, {"id": 5, "t": "타순 구성", "te": "Batting order", "c": "공격", "ce": "Offence", "lv": "초", "s": "라인업을 짜기 전.", "se": "Before setting the lineup.", "p": "1번 출루·2번 작전·3·4번 해결사·5번 보호 타자 순으로 배치한다.", "pe": "Leadoff on-base, second for small ball, three-four run producers, fifth protection.", "w": "상위 타순이 자주 타석에 들어오도록 출루율 높은 선수를 앞에 둔다.", "we": "Put high on-base players up top for more plate appearances.", "x": "슬로우 스타터를 1·2번에 두면 초반 득점력이 떨어진다.", "xe": "Slow starters at the top stall early scoring.", "d": "팀 타율·출루율로 1~9번 타순 3가지 안 작성", "de": "Build three lineup options from team OBP.", "m": "batting", "form": null}, {"id": 6, "t": "희생 번트", "te": "Sacrifice bunt", "c": "작전", "ce": "Play", "lv": "초", "s": "노아웃이나 1아웃에 1루에 주자가 있을 때.", "se": "Runner on first with fewer than two outs.", "p": "타자는 3루 선 쪽으로 공을 흘려 주자를 2루로 보낸다.", "pe": "Push the bunt toward third to move the runner to second.", "w": "한 아웃을 내주고 득점권 주자를 만든다.", "we": "Trades an out for a runner in scoring position.", "x": "공이 뜨거나 파울이 되면 주자를 잃을 수 있다.", "xe": "A pop-up or foul can lose the runner.", "d": "번트 10회 중 8회 3루 선 3m 안에 성공", "de": "8 of 10 bunts inside the 3 m third-base lane.", "m": "bunt", "form": null}, {"id": 7, "t": "히트 앤 런", "te": "Hit and run", "c": "작전", "ce": "Play", "lv": "중", "s": "1루 주자 발이 빠르고 타자가 공을 맞힐 수 있을 때.", "se": "A fast runner on first and a contact hitter up.", "p": "주자가 투구와 동시에 출발하고 타자는 공을 맞혀 빈 자리로 보낸다.", "pe": "Runner steals on the pitch; hitter slaps the ball into the hole.", "w": "수비가 2루 커버에 신경 쓰면 내야 빈 자리가 생긴다.", "we": "The defence is distracted by the runner, opening holes.", "x": "타자가 공을 놓치면 주자가 아웃된다.", "xe": "A swing and miss gets the runner thrown out.", "d": "히트 앤 런 10회, 주자 2루 도달 7회", "de": "Ten hit-and-run plays, runner reaches second 7 times.", "m": "run", "form": null}, {"id": 8, "t": "스퀴즈 작전", "te": "Squeeze play", "c": "작전", "ce": "Play", "lv": "고", "s": "3루 주자와 1아웃 이하, 점수가 절실할 때.", "se": "Runner on third with fewer than two outs, a run needed.", "p": "주자는 투구 동시에 홈으로 달리고 타자는 공을 부드럽게 번트한다.", "pe": "Runner breaks on the pitch; hitter deadens a bunt.", "w": "공을 땅에 떨어뜨리면 주자가 안전하게 홈을 밟는다.", "we": "If the ball stays down the runner scores.", "x": "공이 뜨면 주자·타자 모두 아웃되는 더블플레이가 된다.", "xe": "A pop-up becomes a double play.", "d": "스퀴즈 번트 10회, 공중으로 뜬 공 0개", "de": "10 squeeze bunts with zero pop-ups.", "m": "bunt", "form": null}, {"id": 9, "t": "주자 견제와 퀵 리턴", "te": "Pickoffs and quick returns", "c": "수비", "ce": "Defence", "lv": "중", "s": "주자가 리드를 크게 잡거나 도루를 노릴 때.", "se": "When a runner takes a big lead or threatens to steal.", "p": "투수가 견제를 자주 섞어 리드를 묶고, 포수는 송구 후 바로 커버.", "pe": "Mix pickoffs to shrink the lead; the catcher covers after the throw.", "w": "주자가 압박을 받으면 도루 타이밍을 놓친다.", "we": "Pressure makes runners mistime their jumps.", "x": "견제가 지나치면 투구 리듬이 무너진다.", "xe": "Too many pickoffs disrupt the pitcher's rhythm.", "d": "견제 후 도루 저지 10회", "de": "Ten reps of steal attempts after a pickoff.", "m": "pickoff", "form": null}, {"id": 10, "t": "외야 컷오프·중계", "te": "Cut-off and relay", "c": "수비", "ce": "Defence", "lv": "중", "s": "외야 깊은 타구나 좌우 중간으로 타구가 갔을 때.", "se": "A deep drive or a ball into the gap.", "p": "가장 가까운 내야수가 베이스와 외야수 사이에 서서 중계를 받는다.", "pe": "Nearest infielder lines up between the outfielder and the base.", "w": "송구를 두 번에 걸쳐 목표 베이스로 보내 주자의 진루를 막는다.", "we": "Two throws reach the base and hold the runners.", "x": "중계수가 엉뚱한 위치에 서면 송구가 끊긴다.", "xe": "A cut-off man out of line breaks the relay.", "d": "타구 위치별 컷오프 배치 후 10회 중계", "de": "Ten relays from correct cut-off alignments.", "m": "cutoff", "form": null}, {"id": 11, "t": "번트 수비", "te": "Bunt defence", "c": "수비", "ce": "Defence", "lv": "중", "s": "번트가 예상되는 타석이나 스퀴즈 상황.", "se": "When a bunt or squeeze is likely.", "p": "3루수·1루수가 베이스 라인으로 달려 들어오고 2루수는 1루를 커버한다.", "pe": "Corners charge the lines; second baseman covers first.", "w": "공을 잡으면 가장 안전한 베이스로 먼저 송구한다.", "we": "Take the surest out first.", "x": "모두 달려들면 베이스가 비어 송구할 곳이 없다.", "xe": "Empty bases leave nowhere to throw.", "d": "번트 상황별 커버 배치 10회", "de": "Ten bunt defence cover reps.", "m": "bunt", "form": null}, {"id": 12, "t": "투구 카운트 싸움", "te": "Pitch count battle", "c": "경기 운영", "ce": "Game management", "lv": "중", "s": "유리한 카운트를 만들고 싶을 때.", "se": "To get ahead in the count.", "p": "첫 타자에게 스트라이크를 던지고, 0-2 후에는 유인구로 삼진을 노린다.", "pe": "Strike one to the first hitter; with two strikes expand the zone.", "w": "유리한 카운트에서 다양한 구종을 던지면 타자의 스윙이 흔들린다.", "we": "Pitching ahead opens all your weapons.", "x": "볼이 앞서면 타자가 직구를 노리고 강하게 친다.", "xe": "Falling behind lets hitters sit on the fastball.", "d": "카운트별 시뮬레이션 10타석", "de": "Ten simulated at-bats by count.", "m": "pitch", "form": null}], "rules": [{"t": "경기 구성", "te": "Structure of a game", "b": [["9이닝으로 진행되고, 동점이면 연장전을 합니다.", "Nine innings; ties go to extra innings."], ["이닝은 초·말로 나뉘고 각 팀이 공격과 수비를 한 번씩 합니다.", "Each inning has a top and bottom, one turn at bat and in the field."], ["3아웃이 되면 공격이 끝납니다.", "Three outs end the half-inning."]], "m": "inning"}, {"t": "스트라이크·볼", "te": "Strikes and balls", "b": [["스트라이크 존 안을 통과하면 스트라이크입니다.", "A pitch through the strike zone is a strike."], ["볼 4개면 타자가 1루로 나갑니다(볼넷).", "Four balls award first base."], ["스트라이크 3개면 삼진 아웃입니다.", "Three strikes is a strikeout."]], "m": "zone"}, {"t": "파울", "te": "Foul ball", "b": [["파울 라인 밖으로 나간 타구는 파울입니다.", "A batted ball outside the foul lines is foul."], ["2스트라이크 이후 파울은 아웃이 되지 않습니다(파울 팁 제외).", "A foul with two strikes is not an out (except a foul tip)."], ["파울 타구를 수비수가 잡으면 아웃입니다.", "A foul fly caught in play is an out."]], "m": "fair"}, {"t": "아웃되는 방법", "te": "How outs happen", "b": [["삼진, 땅볼·플라이 아웃, 태그 아웃, 포스 아웃이 기본입니다.", "Strikeout, catch on the fly, tag out and force out."], ["주자는 공을 잡은 수비수가 베이스를 밟거나 태그해야 아웃입니다.", "Runners are out when a fielder with the ball touches the base or tags them."], ["타자가 1루로 가기 전에 공이 1루에 먼저 도착하면 아웃입니다.", "The batter is out if the ball beats him to first."]], "m": "out"}, {"t": "안타와 진루", "te": "Hits and advancement", "b": [["타구가 페어 지역에 떨어지고 수비수가 잡기 전에는 안타입니다.", "A fair ball that lands safely in play is a hit."], ["주자는 다음 베이스를 차례로 밟아야 합니다.", "Runners must touch each base in order."], ["수비수가 공을 던져 주자가 아웃되면 그 공은 인플레이입니다.", "A live ball remains in play unless ruled dead."]], "m": "fair"}, {"t": "페어·파울 지역", "te": "Fair and foul territory", "b": [["홈에서 1루·3루로 뻗은 파울 라인과 그 수직 연장선이 경계입니다.", "The foul lines and their extensions are the boundary."], ["파울 라인 위에 떨어진 공은 파울입니다.", "A ball landing on the foul line is foul."], ["외야 펜스를 넘는 페어 타구는 홈런입니다.", "A fair ball over the outfield fence is a home run."]], "m": "fair"}, {"t": "포스 아웃·태그 아웃", "te": "Force out and tag out", "b": [["주자가 다음 베이스로 갈 의무가 있을 때 수비수가 베이스를 밟으면 포스 아웃.", "A fielder touching the base beats a forced runner."], ["주자가 베이스 사이에 있을 때 몸에 태그하면 아웃입니다.", "Tagging a runner between bases makes an out."], ["주자가 베이스에 없는 공을 태그하면 아웃입니다.", "Tagging a runner off the base is an out."]], "m": "tag"}, {"t": "보크", "te": "Balk", "b": [["투수가 주자가 있을 때 규정에 어긋나게 투구 동작을 멈추거나 속이면 보크입니다.", "A deceptive stop or motion with runners on is a balk."], ["보크 때 모든 주자는 한 베이스씩 진루합니다.", "Every runner advances one base on a balk."], ["타자에게는 볼도 스트라이크도 주어지지 않습니다.", "The batter gets neither a ball nor a strike."]], "m": "balk"}, {"t": "낫아웃", "te": "Dropped third strike", "b": [["2스트라이크에서 포수가 스트라이크를 놓치면 타자는 1루로 달릴 수 있습니다.", "With two strikes a dropped third strike lets the batter run to first."], ["1루에 주자가 있거나 1아웃일 때는 적용되지 않습니다.", "It does not apply with a runner on first or with one out."], ["수비가 1루에 송구하면 아웃입니다.", "A throw to first still beats the batter."]], "m": "out"}, {"t": "경기장 규격", "te": "Field dimensions", "b": [["베이스 간 거리는 90피트(27.43m)입니다.", "Bases are 90 feet (27.43 m) apart."], ["투수판은 홈에서 60피트 6인치(18.44m)입니다.", "The pitcher's plate is 60 ft 6 in (18.44 m) from home."], ["홈 플레이트는 폭 17인치(43cm)입니다.", "Home plate is 17 inches (43 cm) wide."]], "m": "diamond"}], "terms": [["스트라이크 존", "Strike zone", "홈 플레이트 위 타자의 어깨와 무릎 사이 공간.", "The area over home plate between the letters and knees."], ["타율", "Batting average", "안타 수를 타수로 나눈 비율.", "Hits divided by at-bats."], ["출루율", "On-base percentage", "타자가 얼마나 자주 1루에 나가는지.", "How often a hitter reaches base."], ["OPS", "OPS", "출루율과 장타율을 더한 공격 지표.", "On-base percentage plus slugging."], ["ERA", "ERA", "투수가 9이닝당 평균 자책점.", "Earned runs allowed per nine innings."], ["WHIP", "WHIP", "이닝당 허용 안타와 볼넷의 합.", "Walks and hits per inning pitched."], ["포스 아웃", "Force out", "주자가 다음 베이스로 밀려 갈 때 베이스를 밟아 아웃.", "An out at a base when the runner is forced to advance."], ["태그 아웃", "Tag out", "공을 쥔 수비수가 주자 몸을 터치해 아웃.", "Touching a runner with the ball for an out."], ["희생 플라이", "Sacrifice fly", "외야 플라이로 주자를 득점시키고 타자가 아웃되는 것.", "A fly out that scores a runner."], ["보크", "Balk", "투수의 속임 동작으로 주자가 한 베이스 진루.", "A deceptive move that advances runners."], ["사이클링 히트", "Cycle", "한 경기에서 단타·2루타·3루타·홈런을 모두 치는 것.", "A single, double, triple and homer in one game."], ["수비 시프트", "Shift", "타자의 타구 경향에 맞춰 수비 위치를 옮기는 것.", "Moving defenders to the hitter's tendencies."]]};</script><script id="sgPagerJs">
+/* ── SGPager : "한 장씩 보기" 공통 모듈 ──────────────────────────────
+   스포츠 5종 앱(배드민턴·탁구·테니스·골프·피클볼)의 각 탭을 이렇게 바꾼다.
+
+     ① 탭을 열면 첫 장이 「📋 목차」 — 그 탭의 모든 장이 list 로 정리된다.
+     ② 목차에서 한 장을 누르면 그 장만 화면에 나온다(위아래로 이어지지 않음).
+     ③ 화면 아래 30px 짜리 얇은 바에서 ◀ / N / M / ▶ 로 넘기고,
+        ☰(목차)·전체 로 목록으로 돌아가거나 전부 펼칠 수 있다.
+     ④ 필터·검색을 쓰면 걸러진 결과 안에서 1 / K 로 다시 매겨진다.
+
+   앱 코드는 건드리지 않는다. 탭 내용이 다시 그려지면(innerHTML) MutationObserver 가
+   알아채고 목차·페이지를 다시 만든다. 숨김은 .sgHide 클래스만 쓰므로 앱의 기존 기능
+   (체크리스트·코트 도해·영상 분석·골프장 지도 등)은 그대로 살아 있다. */
+(function () {
+  "use strict";
+  if (window.SGPager) return;
+
+  var MIN_PAGES = 2;      /* 이보다 적으면 굳이 나누지 않는다 */
+  var ACTIVE = null;      /* 지금 보이는 탭 section */
+  /* 조작 탭(영상 분석)은 열자마자 목차 대신 첫 장(핵심 버튼)부터 보여 준다 */
+  var OPEN_AT = { video: 1 };
+
+  function EN() { return /^en/i.test(document.documentElement.lang || ""); }
+  function L(ko, en) { return EN() ? en : ko; }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+    });
+  }
+  function txt(el) { return (el.textContent || "").replace(/\s+/g, " ").trim(); }
+  function arr(list) { return Array.prototype.slice.call(list); }
+
+  /* ── 요소 분류 ───────────────────────────────────────────────── */
+  function visible(el) {
+    if (el.classList.contains("sgHide")) return true;  /* 숨김 해제 뒤에 잰다 */
+    try { return getComputedStyle(el).display !== "none"; } catch (e) { return true; }
+  }
+  function interactive(el) {
+    return !!el.querySelector("button,input,select,textarea,video,audio,canvas,svg,details,a,[contenteditable]");
+  }
+  function kind(el) {
+    var cl = el.classList;
+    if (cl.contains("sgBar") || cl.contains("sgToc")) return "skip";
+    var t = el.tagName;
+    if (!visible(el)) return "chrome";                 /* 앱이 숨겨 둔 위젯은 앱이 관리 */
+    if (t === "H2" || t === "H3" || t === "H4" || t === "H5") return "head";
+    if (t === "INPUT" || t === "SELECT" || t === "TEXTAREA") return "chrome";
+    if (cl.contains("chips") || cl.contains("row")) return "chrome";
+    return "item";
+  }
+
+  /* 화면 이름표 — 제목이 없고 컨트롤만 늘어선 장은 이 이름을 쓴다 */
+  var NAMES = {
+    stage: ["영상 화면", "Video screen"],
+    cue: ["코칭 안내", "Coaching cue"],
+    easyRes: ["연습 결과", "Practice result"],
+    cklist: ["체크리스트", "Checklist"],
+    adv: ["고급 도구", "Advanced tools"],
+    rep: ["분석 리포트", "Analysis report"],
+    mapwrap: ["지도에서 찾기", "Find on map"],
+    favcard: ["내 관심 골프장", "My courses"],
+    path: ["학습 경로", "Learning path"],
+    stats: ["학습 현황", "Progress"],
+    levels: ["레벨 안내", "Levels"]
+  };
+
+  function titleOf(el) {
+    var nm = (el.id && NAMES[el.id]) || null;
+    if (!nm) { for (var k in NAMES) { if (el.classList && el.classList.contains(k)) { nm = NAMES[k]; break; } } }
+    if (nm) return L(nm[0], nm[1]);
+    if (el.tagName === "SVG") return L("코트 도해", "Court diagram");
+    if (el.matches && el.matches("details")) {
+      var sm = el.querySelector("summary");
+      if (sm) return clip(txt(sm));
+    }
+    var h = el.querySelector("h2,h3,h4,summary,.nm,b,strong");
+    var s = h ? txt(h) : txt(el);
+    if (!s && el.getAttribute) s = el.getAttribute("aria-label") || "";
+    return clip(s);
+  }
+  function clip(s) {
+    s = String(s || "").replace(/^[•·\-\s]+/, "");
+    var cut = s.search(/[.。!?]\s/);
+    if (cut > 5) s = s.slice(0, cut + 1);
+    return s.length > 44 ? s.slice(0, 42) + "…" : s;
+  }
+
+  /* 안이 길게 이어지는 목록(용어 사전)은 그 목록의 항목 하나하나를 장으로 쪼갠다 */
+  function expandList(el) {
+    if (el.id === "gl" || el.classList.contains("gl")) {
+      var kids = arr(el.children).filter(function (c) { return txt(c); });
+      if (kids.length < 4) return null;
+      return kids.map(function (c) { return { title: titleOf(c), host: el, child: c }; });
+    }
+    /* 체크리스트(#cklist) — 항목 하나가 한 장. 제목(h3)·되돌리기 단추는 늘 보인다 */
+    if (el.id === "cklist") {
+      var cks = arr(el.children).filter(function (c) { return c.classList && c.classList.contains("ck"); });
+      if (cks.length < 3) return null;
+      return cks.map(function (c) {
+        var first = c.querySelector("div");
+        var head = clip(txt(first || c));
+        return { title: head, host: el, child: c, only: "ck" };
+      });
+    }
+    return null;
+  }
+
+  /* ── 목차·페이지 만들기 ──────────────────────────────────────── */
+  function build(sec, mutTarget) {
+    var st = sec.__sg || (sec.__sg = { idx: 0, mode: "paged", sig: "" });
+    if (st.busy) return;
+    st.busy = true;
+    try {
+      /* 이전 흔적 지우기 */
+      arr(sec.querySelectorAll(":scope > .sgBar, :scope > .sgToc")).forEach(function (n) { n.parentNode.removeChild(n); });
+      arr(sec.querySelectorAll(".sgHide")).forEach(function (n) { n.classList.remove("sgHide"); });
+      st.bar = st.toc = null; st.pages = null; st.allNodes = []; st.focusHosts = [];
+
+      var kids = arr(sec.children);
+      var titleEl = null, chrome = [], heads = [], pages = [];
+
+      kids.forEach(function (el) {
+        var k = kind(el);
+        if (k === "skip") return;
+        if (k === "head") {
+          if (!titleEl && !pages.length && !chrome.length) { titleEl = el; return; }  /* 탭 제목은 늘 보이게 */
+          heads.push(el); return;
+        }
+        if (k === "chrome") { chrome.push(el); return; }
+
+        var nodes = heads.length ? heads.concat([el]) : [el];
+        heads = [];
+        var subs = expandList(el);
+        if (subs) {
+          subs.forEach(function (s) { pages.push({ title: s.title, nodes: [el], focus: s }); });
+          return;
+        }
+        /* 아주 짧은 설명 한 줄(범례 등)은 앞 장에 붙인다 */
+        if (!el.id && !el.classList.contains("card") && !el.classList.contains("course") &&
+            txt(el).length < 90 && !interactive(el) && pages.length) {
+          pages[pages.length - 1].nodes.push(el);
+          return;
+        }
+        pages.push({ title: titleOf(el), nodes: nodes });
+      });
+      heads.forEach(function (h) { pages.push({ title: titleOf(h), nodes: [h] }); });
+
+      if (pages.length < MIN_PAGES) return;      /* 나눌 것이 없으면 원래대로 */
+
+      var sig = pages.map(function (p) { return p.title; }).join("\u0001");
+      var changed = sig !== st.sig;
+      st.sig = sig;
+      st.pages = pages;
+      st.tabName = tabName(sec);
+
+      var all = [];
+      pages.forEach(function (p) {
+        p.nodes.forEach(function (n) { if (all.indexOf(n) < 0) all.push(n); });
+        if (p.focus) st.focusHosts.push(p.focus.host);
+      });
+      st.allNodes = all;
+      st.focusHosts = st.focusHosts.filter(function (h, i, a) { return a.indexOf(h) === i; });
+
+      st.toc = buildToc(st, sec, pages.length);
+      var anchor = pages[0].nodes[0];
+      sec.insertBefore(st.toc, anchor && anchor.parentNode === sec ? anchor : null);
+      st.bar = buildBar(st, sec);
+      sec.appendChild(st.bar);
+      st.allBtn = st.bar.querySelector(".sgAll");
+      st.allBtn.onclick = function () {
+        st.mode = st.mode === "all" ? "paged" : "all";
+        apply(sec, true);
+      };
+      st.toc.querySelector(".sgTocAll").onclick = function () {
+        st.mode = st.mode === "all" ? "paged" : "all";
+        apply(sec, true);
+      };
+      bindSwipe(sec, st);
+
+      /* 어느 장을 보여 줄까 */
+      var host = pageIndexOf(st, mutTarget);
+      if (changed) {
+        var want = st.want;
+        st.want = null;
+        st.idx = (want != null) ? Math.min(want, st.pages.length) : (host > 0 ? host : 0);
+      } else {
+        st.idx = clampIdx(st, st.idx);
+        if (st.idx === 0 && host > 0) st.idx = host;
+      }
+      apply(sec, false);
+    } finally {
+      st.busy = false;
+    }
+  }
+
+  function clampIdx(st, i) { return Math.max(0, Math.min(i | 0, st.pages.length)); }
+
+  function pageIndexOf(st, el) {
+    if (!el || !st.pages) return -1;
+    for (var i = 0; i < st.pages.length; i++) {
+      var ns = st.pages[i].nodes;
+      for (var j = 0; j < ns.length; j++) if (ns[j] === el || ns[j].contains(el)) return i + 1;
+    }
+    return -1;
+  }
+
+  function tabName(sec) {
+    var t = sec.id.replace(/^tab-/, "");
+    var b = document.querySelector('nav.tabs button[data-t="' + t + '"]');
+    return b ? txt(b) : "";
+  }
+
+  function buildToc(st, sec, n) {
+    var box = document.createElement("div");
+    box.className = "sgToc";
+    var html = '<div class="sgTocH"><b>📋 ' + L("목차", "Contents") + "</b><span>" +
+      esc(st.tabName) + " · " + n + L("장", n === 1 ? " page" : " pages") + "</span>" +
+      '<span class="sgHint">' + L("장을 누르면 바로 펼쳐져요", "Tap a page to open it") + "</span></div><ol>";
+    st.pages.forEach(function (p, i) {
+      html += '<li><button data-i="' + (i + 1) + '"><span class="n">' + (i + 1) + "</span>" +
+        '<span class="t">' + esc(p.title || L("장 ", "Page ") + (i + 1)) + '</span><span class="ar">›</span></button></li>';
+    });
+    html += "</ol><button class=\"sgTocAll\">" + L("전체 보기", "Show all pages") + "</button>";
+    box.innerHTML = html;
+    box.querySelectorAll("button[data-i]").forEach(function (b) {
+      b.onclick = function () { go(sec, +b.dataset.i); };
+    });
+    return box;
+  }
+
+  function buildBar(st, sec) {
+    var bar = document.createElement("div");
+    bar.className = "sgBar";
+    bar.innerHTML =
+      '<button class="sgP" aria-label="' + L("이전 장", "Previous page") + '">◀</button>' +
+      '<button class="sgC" aria-label="' + L("목차 열기", "Open contents") + '"><span class="sgN">1 / 1</span><span class="sgT"></span></button>' +
+      '<button class="sgX" aria-label="' + L("다음 장", "Next page") + '">▶</button>' +
+      '<button class="sgTocB" aria-label="' + L("목차 열기", "Open contents") + '">' + L("목차", "Contents") + '</button>' +
+      '<button class="sgAll">' + L("전체", "All") + "</button>" +
+      '<i class="sgProg"></i>';
+    bar.querySelector(".sgP").onclick = function () { go(sec, (st.idx || 0) - 1); };
+    bar.querySelector(".sgX").onclick = function () { go(sec, (st.idx || 0) + 1); };
+    bar.querySelector(".sgC").onclick = function () { go(sec, 0); };
+    bar.querySelector(".sgTocB").onclick = function () { go(sec, 0); };
+    return bar;
+  }
+
+  /* ── 보여 주기 ──────────────────────────────────────────────── */
+  function hideMedia(sec) {
+    arr(sec.querySelectorAll("video,audio")).forEach(function (m) {
+      if (m.closest(".sgHide") && !m.paused) { try { m.pause(); } catch (e) {} }
+    });
+  }
+
+  function apply(sec, scroll) {
+    var st = sec.__sg;
+    if (!st || !st.pages || !st.bar) return;
+    var n = st.pages.length;
+
+    st.allNodes.forEach(function (el) { el.classList.add("sgHide"); });
+    st.focusHosts.forEach(function (h) {
+      arr(h.children).forEach(function (c) { c.classList.remove("sgHide"); });
+    });
+
+    var nb = st.bar.querySelector(".sgN"), tb = st.bar.querySelector(".sgT");
+    var prev = st.bar.querySelector(".sgP"), next = st.bar.querySelector(".sgX");
+    var prog = st.bar.querySelector(".sgProg");
+
+    if (st.mode === "all") {
+      st.allNodes.forEach(function (el) { el.classList.remove("sgHide"); });
+      st.toc.classList.remove("sgHide");
+      nb.textContent = L("전체", "All");
+      tb.textContent = n + L("장 이어 보기", " pages");
+      prev.disabled = next.disabled = true;
+      st.allBtn.textContent = L("1장씩", "1 page");
+      prog.style.width = "100%";
+    } else {
+      var i = clampIdx(st, st.idx);
+      st.idx = i;
+      var p = i > 0 ? st.pages[i - 1] : null;
+      if (p) {
+        p.nodes.forEach(function (el) { el.classList.remove("sgHide"); });
+        if (p.focus) {
+          arr(p.focus.host.children).forEach(function (c) {
+            if (p.focus.only && !(c.classList && c.classList.contains(p.focus.only))) {
+              c.classList.remove("sgHide");            /* 항목이 아닌 제목·단추 줄은 그대로 둔다 */
+              return;
+            }
+            c.classList.toggle("sgHide", c !== p.focus.child);
+          });
+        }
+      }
+      st.toc.classList.toggle("sgHide", i !== 0);
+      nb.textContent = i === 0 ? "" : i + " / " + n;
+      tb.textContent = i === 0 ? "" : (p.title || "");
+      st.bar.querySelector(".sgTocB").classList.toggle("on", i === 0);
+      prev.disabled = i === 0;
+      next.disabled = i >= n;
+      st.allBtn.textContent = L("전체", "All");
+      prog.style.width = (i / n * 100) + "%";
+    }
+    if (scroll) {
+      var target = null;
+      if (st.mode !== "all") {
+        var cur = st.idx > 0 ? st.pages[st.idx - 1] : null;
+        target = cur ? cur.nodes[0] : st.toc;
+      }
+      scrollToNode(target);
+      hideMedia(sec);
+    }
+  }
+
+  /* 머리글(고정 탭 바) 높이만큼 빼고 그 장의 첫 요소를 화면 위쪽에 맞춘다 */
+  function scrollToNode(node) {
+    try {
+      if (!node) { window.scrollTo(0, 0); return; }
+      var head = document.querySelector("header.top");
+      var hh = head ? Math.min(head.getBoundingClientRect().height, 150) : 0;
+      var y = node.getBoundingClientRect().top + (window.pageYOffset || 0) - hh - 6;
+      window.scrollTo(0, Math.max(0, y));
+    } catch (e) {}
+  }
+
+  function go(sec, i) {
+    var st = sec.__sg;
+    if (!st || !st.pages) return;
+    st.mode = "paged";
+    st.idx = clampIdx(st, i);
+    apply(sec, true);
+  }
+
+  /* ── 손가락으로 넘기기 ──────────────────────────────────────── */
+  function bindSwipe(sec, st) {
+    if (st.swipe) return;
+    st.swipe = true;
+    var sx = 0, sy = 0, t0 = 0;
+    sec.addEventListener("touchstart", function (e) {
+      if (e.touches.length !== 1) { sx = null; return; }
+      sx = e.touches[0].clientX; sy = e.touches[0].clientY; t0 = Date.now();
+    }, { passive: true });
+    sec.addEventListener("touchend", function (e) {
+      if (sx == null || st.mode !== "paged" || !st.pages) return;
+      var t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+      sx = null;
+      if (Date.now() - t0 > 900) return;
+      if (Math.abs(dx) < 70 || Math.abs(dy) > 55) return;
+      var tg = e.target;
+      if (tg && tg.closest && tg.closest(".chips,input,select,textarea,svg,video,audio,.mapwrap,details,a,.sgBar,.sgToc,#stage,[data-noselect]")) return;
+      go(sec, (st.idx || 0) + (dx < 0 ? 1 : -1));
+    }, { passive: true });
+  }
+
+  /* ── 탭 내용이 다시 그려지면 다시 만든다 ─────────────────────── */
+  function own(node) {
+    return !node || (node.nodeType === 1 && node.classList &&
+      (node.classList.contains("sgBar") || node.classList.contains("sgToc")));
+  }
+  var dirty = {}, timer = 0;
+  function flush() {
+    timer = 0;
+    var d = dirty; dirty = {};
+    Object.keys(d).forEach(function (k) { build(d[k].sec, d[k].target); });
+  }
+  var mo = new MutationObserver(function (muts) {
+    for (var i = 0; i < muts.length; i++) {
+      var m = muts[i];
+      if (m.type === "childList") {
+        var added = arr(m.addedNodes), removed = arr(m.removedNodes);
+        if (added.length && removed.length === 0 && added.every(own)) continue;
+        if (removed.length && added.length === 0 && removed.every(own)) continue;
+      }
+      var t = m.target.nodeType === 1 ? m.target : m.target.parentElement;
+      if (!t || !t.closest) continue;
+      if (t.closest(".sgBar,.sgToc")) continue;
+      var sec = t.closest("section.tab");
+      if (!sec || !sec.id) continue;
+      /* 탭 전체가 다시 그려진 경우에는 안쪽 요소보다 section 을 기준으로 삼는다
+         (renderMine 처럼 통째로 그린 뒤 내부를 채우는 경우 페이지가 튀지 않게) */
+      if (t === sec) { dirty[sec.id] = { sec: sec, target: sec, whole: true }; continue; }
+      if (dirty[sec.id] && dirty[sec.id].whole) continue;
+      dirty[sec.id] = { sec: sec, target: t, whole: false };
+    }
+    if (!timer && Object.keys(dirty).length) timer = setTimeout(flush, 30);
+  });
+
+  /* ── 시작 ──────────────────────────────────────────────────── */
+  function boot() {
+    var secs = arr(document.querySelectorAll("section.tab"));
+    secs.forEach(function (s) {
+      if (!s.__sg) s.__sg = { idx: 0, mode: "paged", sig: "" };
+    });
+    secs.forEach(function (s) { build(s, s); });
+
+    /* 탭을 새로 열면 그 탭의 목차부터 */
+    document.addEventListener("click", function (e) {
+      var el = e.target;
+      if (!el || !el.closest) return;
+      var hit = el.closest("nav.tabs button,[data-go]");
+      if (!hit) return;
+      var t = hit.dataset.t || hit.dataset.go;
+      var s = document.getElementById("tab-" + t);
+      if (!s || !s.__sg) return;
+      s.__sg.idx = OPEN_AT[t] || 0;
+      s.__sg.want = OPEN_AT[t] || 0;      /* 탭 내용이 처음 그려질 때도 이 장부터 */
+      s.__sg.mode = "paged";
+      setTimeout(function () { if (s.__sg.pages) apply(s, true); }, 0);
+    }, true);
+
+    /* 좌우 화살표 키(태블릿·PC) */
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      var tag = (e.target.tagName || "").toLowerCase();
+      if (tag === "input" || tag === "textarea" || tag === "select") return;
+      var sec = document.querySelector("section.tab.on");
+      if (!sec || !sec.__sg || !sec.__sg.pages) return;
+      go(sec, (sec.__sg.idx || 0) + (e.key === "ArrowRight" ? 1 : -1));
+    });
+
+    mo.observe(document.body || document.documentElement, { childList: true, subtree: true });
+    ACTIVE = document.querySelector("section.tab.on");
+  }
+
+  window.SGPager = {
+    build: build, apply: apply, go: go,
+    state: function (id) { var s = document.getElementById("tab-" + id); return s && s.__sg; },
+    chips: function (id) {
+      var s = document.getElementById("tab-" + id), st = s && s.__sg;
+      if (!st || !st.pages) return null;
+      return { n: st.pages.length, idx: st.idx, mode: st.mode, titles: st.pages.map(function (p) { return p.title; }) };
+    }
+  };
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+})();
+
+</script><script id="sptCalJs">
+/* ── 🏆 대회 개최 일정 (SPTCal) ─────────────────────────────────────
+   「한 장씩 보기」 규칙에 맞춰 대회 하나가 한 장이다.
+   탭을 열면 목차 → 대회를 누르면 그 대회 한 장, 아래 30px 바에서 ◀ ▶ 로 넘긴다. */
+(function () {
+  if (window.SPTCal) return;
+  var UPDATED = "2026년 12월 20일";
+  var UPDATED_EN = "20 Dec 2026";
+  var ITEMS = [{"c": "KR", "s": "확정", "n": "2027 KBO 정규시즌 개막", "ne": "2027 KBO regular season opens", "d": "2027. 3. 20(토) ~ 21(일)", "de": "20–21 Mar 2027", "p": "대구·수원·광주·잠실·문학", "pe": "Daegu, Suwon, Gwangju, Jamsil, Munhak", "m": "KBO가 2026년 12월 18일 발표한 2027 정규시즌 일정입니다. 개막 2연전은 NC-삼성(대구), 두산-kt(수원), 키움-KIA(광주), 한화-LG(잠실), 롯데-SSG(문학). 팀당 144경기·총 720경기.", "me": "Released by KBO on 18 Dec 2026. Opening series: NC-Samsung, Doosan-KT, Kiwoom-KIA, Hanwha-LG, Lotte-SSG. 144 games per team.", "u": "https://www.kbo.co.kr/"}, {"c": "KR", "s": "확정", "n": "2027 KBO 올스타전", "ne": "2027 KBO All-Star Game", "d": "2027. 7. 3(토)", "de": "3 Jul 2027", "p": "장소 미정", "pe": "Venue TBA", "m": "올스타 휴식기는 7월 2~7일이며 후반기는 7월 8일 4연전으로 시작합니다.", "me": "All-Star break 2–7 July; the second half starts with four-game series on 8 July.", "u": "https://www.kbo.co.kr/"}, {"c": "IN", "s": "확정", "n": "2027 WBSC 프리미어12", "ne": "2027 WBSC Premier12", "d": "2027. 11. 8 ~ 11. 21", "de": "8–21 Nov 2027", "p": "타이베이·도쿄 등", "pe": "Taipei, Tokyo and others", "m": "16개국으로 확대됩니다. 대만 타이베이돔 개막 라운드(11.8~12), 슈퍼 라운드(11.18~20)와 결승전(11.21)은 도쿄돔. 2028 LA 올림픽 야구 예선을 겸합니다.", "me": "Expanded to 16 teams. Opening round at Taipei Dome (8–12 Nov), Super Round and final at Tokyo Dome (18–21 Nov). Also an LA 2028 qualifier.", "u": "https://www.wbsc.org/"}, {"c": "KR", "s": "예정", "n": "2027 KBO 포스트시즌·한국시리즈", "ne": "2027 KBO postseason & Korean Series", "d": "2027. 10월 ~ 11월 (예정)", "de": "Oct–Nov 2027 (expected)", "p": "상위 5개 팀 홈구장", "pe": "Top five clubs' ballparks", "m": "정규시즌 상위 5개 팀이 포스트시즌에 진출해 한국시리즈 우승팀을 가립니다.", "me": "The top five clubs contest the Korean Series.", "u": "https://www.kbo.co.kr/"}, {"c": "KR", "s": "확정", "n": "제108회 전국체육대회 야구", "ne": "108th National Sports Festival – baseball", "d": "2027. 10. 8(금) ~ 10. 14(목)", "de": "8–14 Oct 2027", "p": "경기 화성특례시", "pe": "Hwaseong, Gyeonggi", "m": "전국체육대회 야구 종목이 경기도 화성에서 열립니다.", "me": "The festival's baseball tournament in Hwaseong.", "u": "https://www.yna.co.kr/view/AKR20260320132700061"}, {"c": "KR", "s": "연례", "n": "2027 KBO 신인 드래프트", "ne": "2027 KBO Rookie Draft", "d": "2027. 9월 (예정)", "de": "September 2027 (expected)", "p": "서울", "pe": "Seoul", "m": "고교·대학 선수들이 KBO 구단 지명을 받는 드래프트입니다.", "me": "High-school and college players are drafted by KBO clubs.", "u": "https://www.kbo.co.kr/"}, {"c": "KR", "s": "연례", "n": "2027 KBO 퓨처스리그", "ne": "2027 KBO Futures League", "d": "2027. 3월 ~ 9월 (예정)", "de": "Mar–Sep 2027 (expected)", "p": "전국 2군 구장", "pe": "Korea", "m": "구단 2군 선수들이 참가하는 퓨처스리그가 정규시즌과 함께 진행됩니다.", "me": "The reserve league runs alongside the regular season.", "u": "https://www.kbo.co.kr/"}, {"c": "IN", "s": "연례", "n": "2027 MLB 정규시즌", "ne": "2027 MLB regular season", "d": "2027. 3월 말 ~ 10월 (예정)", "de": "Late Mar – Oct 2027 (expected)", "p": "미국·캐나다", "pe": "USA and Canada", "m": "메이저리그 30개 구단이 162경기씩 치릅니다. 개막전 일정은 MLB 발표에 따릅니다.", "me": "Thirty MLB clubs play 162 games each; check MLB for the opening day.", "u": "https://www.mlb.com/"}, {"c": "CLUB", "s": "연례", "n": "2027 전국 사회인 야구 대회", "ne": "2027 amateur baseball tournaments", "d": "연중 주말 (지역별)", "de": "Weekends year-round by region", "p": "전국 야구장", "pe": "Korea", "m": "대한야구소프트볼협회와 지자체 주최 동호인·직장인 야구 대회가 전국에서 열립니다.", "me": "Lifestyle and company baseball tournaments run nationwide.", "u": "https://www.korea-baseball.com/"}, {"c": "CLUB", "s": "연례", "n": "전북 생활체육 야구 리그", "ne": "Jeonbuk amateur baseball leagues", "d": "연중 (봄·가을)", "de": "Spring and autumn", "p": "전북 전주·장수 등", "pe": "Jeonbuk", "m": "전북 지역 사회인 야구 리그가 봄·가을 시즌에 열립니다.", "me": "Regional amateur leagues in spring and autumn across Jeonbuk.", "u": "https://www.jeonbuk.kr/"}];
+  var SOURCES = [["KBO 한국야구위원회", "https://www.kbo.co.kr/"], ["WBSC Premier12", "https://www.wbsc.org/"], ["대한야구소프트볼협회", "https://www.korea-baseball.com/"], ["제108회 전국체육대회", "https://www.yna.co.kr/view/AKR20260320132700061"]];
+  var CNAME = { KR: ["국내", "Korea"], IN: ["해외", "Intl"], CLUB: ["동호인", "Club"] };
+  var SNAME = { "확정": ["확정", "Confirmed"], "예정": ["예정", "Expected"], "연례": ["연례", "Annual"] };
+  var CCOL = { KR: ["#eef6ff", "#1f5da0"], IN: ["#f3eefc", "#5b3fa0"], CLUB: ["#eef8f6", "#12665a"] };
+  var SCOL = { "확정": ["#e8f2ee", "#1a6b52"], "예정": ["#fff6dd", "#8a6512"], "연례": ["#f1f1ee", "#61615c"] };
+  var ACC = "#1f4e8c", LINE = "#e4e1d9", MUTE = "#6b6a65", ACC2 = "#e8f0fa";
+  var filter = "all";
+
+  function EN() { return /^en/i.test(document.documentElement.lang || ""); }
+  function L(a, b) { return EN() ? (b || a) : a; }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+    });
+  }
+  function br(s) { return esc(s).replace(/\n/g, "<br>"); }
+  function pill(t, col) {
+    return '<span style="display:inline-block;font-size:11px;line-height:1.45;padding:1px 7px;border-radius:999px;background:' + col[0] +
+      ";color:" + col[1] + ';font-weight:700;letter-spacing:-.2px">' + esc(t) + "</span>";
+  }
+  function card(it) {
+    var tags = pill(L(CNAME[it.c][0], CNAME[it.c][1]), CCOL[it.c]) + pill(L(SNAME[it.s][0], SNAME[it.s][1]), SCOL[it.s]);
+    // 일정 카드에도 맨 위에 움직이는 삽화(달력/트로피 모티프)를 둔다
+    var d = (EN() && it.de) ? it.de : it.d;
+    var p = (EN() && it.pe) ? it.pe : (it.p || it.pe || "");
+    var m = (EN() && it.me) ? it.me : (EN() ? "" : it.m);
+    var o = ['<div class="card">'];
+    o.push('<div style="display:flex;gap:5px;flex-wrap:wrap;margin:0 0 6px">' + tags + "</div>");
+    o.push('<h3 style="margin:0 0 5px;font-size:16px;line-height:1.35">' + esc(EN() && it.ne ? it.ne : it.n) + "</h3>");
+    o.push('<div class="mute" style="font-size:13px;line-height:1.5">📅 ' + br(d) + (p ? " · " + esc(p) : "") + "</div>");
+    if (m) o.push('<div style="font-size:13px;margin-top:6px;line-height:1.55">' + br(m) + "</div>");
+    if (it.u) o.push('<div style="margin-top:8px"><a href="' + esc(it.u) + '" target="_blank" rel="noopener" style="font-size:12px;color:' + ACC + '">' + L("공식 안내 열기", "Open official page") + " ↗</a></div>");
+    o.push("</div>");
+    return o.join("");
+  }
+  function infoCard() {
+    var li = SOURCES.map(function (x) {
+      return '<li style="margin:2px 0"><a href="' + esc(x[1]) + '" target="_blank" rel="noopener" style="color:' + ACC + '">' + esc(x[0]) + "</a></li>";
+    }).join("");
+    return '<div class="card"><h3 style="margin:0 0 6px;font-size:16px">ℹ️ ' + L("일정 확인 안내", "How to check") + "</h3>" +
+      '<div style="font-size:13px;line-height:1.6">' +
+      L("국내·해외 주요 대회를 한 장씩 넘겨 보세요. 위 칩으로 국내/해외/동호인만 걸러 볼 수 있습니다.<br><br>기준일 " + UPDATED + ". <b>확정</b>은 주최 측이 날짜를 발표한 대회, <b>예정</b>은 공고·일정안 단계, <b>연례</b>는 다음 회차 일정이 아직 나오지 않은 해마다 열리는 대회입니다. 일정과 장소는 주최 사정으로 바뀔 수 있으니 참가 전에 공식 안내를 꼭 확인하세요.",
+        "Page through the major events; the chips filter Korea, international and club events.<br><br>As of " + UPDATED_EN + ". <b>Confirmed</b>: dates published by the organiser. <b>Expected</b>: provisional. <b>Annual</b>: the next edition is not announced yet. Dates and venues can change — check the official page before entering.") +
+      '</div><div style="font-size:12px;color:' + MUTE + ';margin-top:9px">' + L("공식 일정 출처", "Official sources") + "</div>" +
+      '<ul style="font-size:13px;margin:4px 0 0 18px;padding:0">' + li + "</ul></div>";
+  }
+  function render() {
+    var sec = document.getElementById("tab-cal");
+    if (!sec) return;
+    sec.setAttribute("data-notr", "");
+    var list = ITEMS.filter(function (it) { return filter === "all" || it.c === filter; });
+    var chips = [["all", L("전체", "All")], ["KR", L("국내", "Korea")], ["IN", L("해외", "Intl")], ["CLUB", L("동호인", "Club")]];
+    var h = ['<h2 style="margin:4px 0 6px">' + L("🏆 대회 개최 일정", "🏆 Tournament calendar") + "</h2>"];
+    h.push('<div class="chips" style="display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px">' +
+      chips.map(function (c) {
+        var on = c[0] === filter;
+        return '<button class="chip' + (on ? " on" : "") + '" data-cal="' + c[0] + '" style="border:1px solid ' +
+          (on ? ACC : LINE) + ";background:" + (on ? ACC2 : "#fff") + ";color:" + (on ? ACC : "inherit") +
+          ';border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600">' + esc(c[1]) + "</button>";
+      }).join("") + "</div>");
+    list.forEach(function (it) { h.push(card(it)); });
+    h.push(infoCard());
+    sec.innerHTML = h.join("");
+    Array.prototype.forEach.call(sec.querySelectorAll("[data-cal]"), function (b) {
+      b.onclick = function () { filter = b.getAttribute("data-cal"); render(); };
+    });
+  }
+  window.SPTCal = { render: render, count: ITEMS.length, updated: UPDATED };
+})();
+
+</script><script id="appJs">
+/* 공용 앱 스크립트 — window.SPORT 데이터를 한/영으로 그린다 */
+(function () {
+  "use strict";
+  var S = window.SPORT, M = S.meta;
+  var SLUG = M.slug, LKEY = SLUG + "Lang";
+  var lang = "ko";
+  try { if (localStorage.getItem(LKEY) === "en") lang = "en"; } catch (e) {}
+  document.documentElement.lang = lang;
+
+  var learned = {}, status = {};
+  try { learned = JSON.parse(localStorage.getItem(SLUG + ":learned") || "{}") || {}; } catch (e) {}
+  try { status = JSON.parse(localStorage.getItem(SLUG + ":checks") || "{}") || {}; } catch (e) {}
+  function saveL() { try { localStorage.setItem(SLUG + ":learned", JSON.stringify(learned)); } catch (e) {} }
+  function saveC() { try { localStorage.setItem(SLUG + ":checks", JSON.stringify(status)); } catch (e) {} }
+  function EN() { return /^en/i.test(document.documentElement.lang || ""); }
+  function T(a, b) { return EN() ? (b || a) : a; }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]; }); }
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+
+  var TABS = [
+    ["home", "홈", "Home"],
+    ["cal", "🏆 대회 일정", "🏆 Events"],
+    ["rules", "규칙", "Rules"],
+    ["terms", "용어", "Terms"],
+    ["기본기", "기본기", "Basics"],
+    ["중급기", "중급기", "Intermediate"],
+    ["고급기", "고급기", "Advanced"],
+    ["tactics", M.tactic_tab[0], M.tactic_tab[1]],
+    ["mine", "내 점검표", "My checklist"]
+  ];
+  var LVEN = { "기본기": "Basics", "중급기": "Intermediate", "고급기": "Advanced" };
+  var LVBADGE = { "초": ["초급", "Basic"], "중": ["중급", "Intermediate"], "고": ["고급", "Advanced"] };
+
+  function renderChrome() {
+    $("#hTitle").textContent = T(M.app_title, M.name_en);
+    $("#langTop").textContent = "🌐 " + (EN() ? "한국어" : "English");
+    $("#tabs").innerHTML = TABS.map(function (t) {
+      return '<button data-t="' + esc(t[0]) + '">' + esc(T(t[1], t[2])) + "</button>";
+    }).join("");
+    $("#foot").textContent = T(
+      "학습 내용과 점검표는 기기 안에만 저장되며 서버로 전송되지 않습니다. " + M.rules_source,
+      "Lessons and checklists stay on your device and are never sent to a server. " + M.rules_source_en);
+  }
+
+  var cur = "home";
+  function go(t) {
+    cur = t;
+    $$("nav.tabs button").forEach(function (b) { b.classList.toggle("on", b.dataset.t === t); });
+    $$("section.tab").forEach(function (s) { s.classList.toggle("on", s.id === "tab-" + t); });
+    window.scrollTo(0, 0);
+    if (t === "cal" && window.SPTCal) SPTCal.render();
+    if (t === "mine") renderMine();
+    if (t === "home") renderHome();
+  }
+  window.SPORTgo = go;
+
+  function renderHome() {
+    var el = $("#tab-home");
+    var lv = ["기본기", "중급기", "고급기"].map(function (k) {
+      var arr = S.levels[k], d = arr.filter(function (x) { return learned[k + "|" + x.n]; }).length;
+      return '<span class="chip">' + esc(T(k, LVEN[k])) + " " + d + "/" + arr.length + "</span>";
+    }).join("");
+    var steps = [
+      ["rules", T("규칙·용어 익히기", "Learn the rules and terms")],
+      ["기본기", T("기본기 " + S.levels["기본기"].length + "가지", "Basics: " + S.levels["기본기"].length)],
+      ["중급기", T("중급기 " + S.levels["중급기"].length + "가지", "Intermediate: " + S.levels["중급기"].length)],
+      ["고급기", T("고급기 " + S.levels["고급기"].length + "가지", "Advanced: " + S.levels["고급기"].length)],
+      ["tactics", T(M.tactic_title[0], M.tactic_title[1])],
+      ["cal", T("🏆 2027 대회 일정", "🏆 2027 events")],
+      ["mine", T("내 점검표로 약점 관리", "Track with my checklist")]
+    ];
+    var routine = (EN() ? (M.routine_en || M.routine.map(function (r) { return r[1]; })) : M.routine.map(function (r) { return r[0]; }));
+    el.innerHTML = '<h2>' + esc(T(M.tagline, M.tagline_en)) + "</h2>" +
+      '<div class="chips">' + lv + "</div>" +
+      '<div class="path">' + steps.map(function (s, i) {
+        return '<div class="card" data-go="' + esc(s[0]) + '"><div class="n">' + (i + 1) + "</div><div><b>" + esc(s[1]) + "</b></div></div>";
+      }).join("") + "</div>" +
+      '<div class="card"><h3>' + T("📋 오늘의 30분 루틴", "📋 Today's 30-minute routine") + '</h3><ol class="steps">' +
+      routine.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ol></div>" +
+      '<div class="card"><h3>🌐 ' + T("언어 / Language", "Language") + '</h3><div class="chips">' +
+      [["ko", "한국어"], ["en", "English"]].map(function (o) {
+        return '<button class="chip ' + (lang === o[0] ? "on" : "") + '" data-lang="' + o[0] + '">' + esc(o[1]) + "</button>";
+      }).join("") + "</div></div>" +
+      '<div class="card mute tiny">' + T("ℹ️ 이 앱은 로그인·회원가입이 없고 개인정보를 수집하지 않습니다. 외부 링크는 기본 브라우저에서 열립니다.", "ℹ️ No sign-in, no data collection. External links open in your browser.") + "</div>";
+    $$("#tab-home [data-go]").forEach(function (c) { c.onclick = function () { go(c.dataset.go); }; });
+    $$("#tab-home [data-lang]").forEach(function (b) { b.onclick = function () { setLang(b.dataset.lang); }; });
+  }
+
+  function renderRules() {
+    var el = $("#tab-rules");
+    el.innerHTML = "<h2>" + T("규칙", "Rules") + '</h2><p class="mute">' + esc(T(M.rules_source, M.rules_source_en)) + "</p>" +
+      S.rules.map(function (r) {
+        return '<details class="acc"><summary>' + esc(T(r.t, r.te)) + "</summary><div>" +
+          (window.SPTIllus ? SPTIllus.rule(r) : "") + "<ul>" +
+          r.b.map(function (p) { return "<li>" + esc(T(p[0], p[1])) + "</li>"; }).join("") + "</ul></div></details>";
+      }).join("");
+  }
+
+  function renderTerms() {
+    var el = $("#tab-terms");
+    el.innerHTML = "<h2>" + T("용어 사전", "Glossary") + '</h2><input type="search" id="gq" placeholder="' +
+      esc(T("용어 검색 (예: " + S.terms[0][0] + ", " + S.terms[0][1] + ")", "Search terms (e.g. " + S.terms[0][1] + ")")) +
+      '"><div class="card gl" id="gl" style="margin-top:10px"></div>';
+    var draw = function () {
+      var q = ($("#gq").value || "").trim().toLowerCase();
+      var list = S.terms.filter(function (g) {
+        var txt = [g[0], g[1], g[2], g[3]].join(" ").toLowerCase();
+        return !q || txt.indexOf(q) >= 0;
+      });
+      $("#gl").innerHTML = list.map(function (g) {
+        return '<div class="it"><b>' + esc(EN() ? g[1] : g[0]) + '</b> <span class="mute">' + esc(EN() ? g[0] : g[1]) + "</span><div>" + esc(T(g[2], g[3])) + "</div></div>";
+      }).join("") || '<div class="mute">' + T("검색 결과 없음", "No results") + "</div>";
+    };
+    $("#gq").oninput = draw;
+    draw();
+  }
+
+  function renderLevel(k) {
+    var el = $("#tab-" + k);
+    el.innerHTML = "<h2>" + esc(T(k, LVEN[k])) + "</h2>" + S.levels[k].map(function (x, i) {
+      var key = k + "|" + x.n, on = !!learned[key];
+      return '<div class="card' + (on ? " done" : "") + '">' +
+        "<h3>" + esc(T(x.n, x.ne)) + "</h3>" + (window.SPTIllus ? SPTIllus.level(x, k) : "") +
+        '<div class="mute">🎯 ' + esc(T(x.goal, x.ge)) + "</div>" +
+        '<div class="lbl">' + T("핵심 동작", "Key moves") + '</div><ol class="steps">' +
+        x.steps.map(function (p) { return "<li>" + esc(T(p[0], p[1])) + "</li>"; }).join("") + "</ol>" +
+        '<div class="lbl">' + T("핵심 포인트", "Key points") + '</div><ul>' +
+        x.key.map(function (p) { return "<li>" + esc(T(p[0], p[1])) + "</li>"; }).join("") + "</ul>" +
+        '<div class="lbl">' + T("흔한 실수", "Common mistakes") + '</div><ul>' +
+        x.mistakes.map(function (p) { return "<li>" + esc(T(p[0], p[1])) + "</li>"; }).join("") + "</ul>" +
+        '<div class="lbl">' + T("드릴", "Drill") + "</div><div>" + esc(T(x.drill, x.drill_en)) + "</div>" +
+        (x.check.length ? '<div class="lbl">' + T("셀프 점검 포인트", "Self-check points") + '</div><ul>' +
+          x.check.map(function (p) { return "<li>" + esc(T(p[0], p[1])) + "</li>"; }).join("") + "</ul>" : "") +
+        '<div class="row" style="margin-top:10px"><button class="btn ghost sm" data-l="' + i + '">' +
+        (on ? T("✓ 익힘", "✓ Learned") : T("익힘 표시", "Mark as learned")) +
+        '</button><button class="btn sm" data-add="' + i + '">' + T("점검표에 추가", "Add to checklist") + "</button></div></div>";
+    }).join("");
+    $$("[data-l]", el).forEach(function (b) {
+      b.onclick = function () {
+        var x = S.levels[k][+b.dataset.l], key = k + "|" + x.n;
+        learned[key] = !learned[key]; saveL(); renderLevel(k);
+      };
+    });
+    $$("[data-add]", el).forEach(function (b) {
+      b.onclick = function () {
+        var x = S.levels[k][+b.dataset.add], txt = T(x.n, x.ne);
+        if (!status[txt]) status[txt] = { s: null, def: false };
+        saveC(); go("mine");
+      };
+    });
+  }
+
+  var tCat = "all", tLv = "all";
+  function renderTactics() {
+    var el = $("#tab-tactics");
+    var cats = [];
+    S.tactics.forEach(function (t) { if (cats.indexOf(t.c) < 0) cats.push(t.c); });
+    var list = S.tactics.filter(function (t) { return (tCat === "all" || t.c === tCat) && (tLv === "all" || t.lv === tLv); });
+    el.innerHTML = "<h2>" + esc(T(M.tactic_title[0], M.tactic_title[1])) + "</h2>" +
+      '<div class="chips">' + [["all", T("전체", "All")]].concat(cats.map(function (c) {
+        var en = (S.tactics.filter(function (t) { return t.c === c; })[0] || {}).ce || c;
+        return [c, T(c, en)];
+      })).map(function (c) {
+        return '<button class="chip' + (c[0] === tCat ? " on" : "") + '" data-c="' + esc(c[0]) + '">' + esc(c[1]) + "</button>";
+      }).join("") + "</div>" +
+      '<div class="chips">' + [["all", T("모든 난이도", "All levels")], ["초", T("초급", "Basic")], ["중", T("중급", "Intermediate")], ["고", T("고급", "Advanced")]].map(function (c) {
+        return '<button class="chip' + (c[0] === tLv ? " on" : "") + '" data-lv="' + esc(c[0]) + '">' + esc(c[1]) + "</button>";
+      }).join("") + "</div>" +
+      (list.map(function (t) {
+        return '<div class="card"><span class="badge">' + esc(T(t.c, t.ce)) + '</span><span class="badge">' + esc(T(LVBADGE[t.lv][0], LVBADGE[t.lv][1])) + "</span>" +
+          '<h3 style="margin-top:6px">' + t.id + ". " + esc(T(t.t, t.te)) + "</h3>" +
+          (window.SPTIllus ? SPTIllus.tactic(t) : "") +
+          '<div class="lbl">' + T("상황", "Situation") + "</div><div>" + esc(T(t.s, t.se)) + "</div>" +
+          '<div class="lbl">' + T("정답 플레이", "Right play") + "</div><div>" + esc(T(t.p, t.pe)) + "</div>" +
+          '<div class="lbl">' + T("이유", "Why") + "</div><div>" + esc(T(t.w, t.we)) + "</div>" +
+          '<div class="lbl">' + T("피할 것", "Avoid") + "</div><div>" + esc(T(t.x, t.xe)) + "</div>" +
+          '<div class="lbl">' + T("드릴", "Drill") + "</div><div>" + esc(T(t.d, t.de)) + "</div>" +
+          '<div class="row" style="margin-top:10px"><button class="btn sm" data-tadd="' + t.id + '">' + T("점검표에 추가", "Add to checklist") + "</button></div></div>";
+      }).join("") || '<div class="mute">' + T("해당 조건의 전술이 없어요.", "No tactics match that filter.") + "</div>");
+    $$("[data-c]", el).forEach(function (b) { b.onclick = function () { tCat = b.dataset.c; renderTactics(); }; });
+    $$("[data-lv]", el).forEach(function (b) { b.onclick = function () { tLv = b.dataset.lv; renderTactics(); }; });
+    $$("[data-tadd]", el).forEach(function (b) {
+      b.onclick = function () {
+        var t = S.tactics.filter(function (x) { return String(x.id) === b.dataset.tadd; })[0];
+        if (!t) return;
+        var txt = t.id + ". " + T(t.t, t.te);
+        if (!status[txt]) status[txt] = { s: null, def: false };
+        saveC(); go("mine");
+      };
+    });
+  }
+
+  function allCheckKeys() {
+    var keys = (EN() && M.checklist_en ? M.checklist_en : M.checklist.map(function (c) { return c[0]; })).slice();
+    Object.keys(status).forEach(function (k) { if (keys.indexOf(k) < 0) keys.push(k); });
+    return keys;
+  }
+  function isDefault(k) {
+    var base = M.checklist.map(function (c) { return c[0]; });
+    var baseEn = M.checklist_en || [];
+    return base.indexOf(k) >= 0 || baseEn.indexOf(k) >= 0;
+  }
+  function renderMine() {
+    var el = $("#tab-mine");
+    var keys = allCheckKeys();
+    var cnt = { ok: 0, mid: 0, bad: 0 };
+    keys.forEach(function (k) { var v = status[k]; if (v && v.s) cnt[v.s]++; });
+    var done = cnt.ok + cnt.mid + cnt.bad, pct = keys.length ? Math.round(done / keys.length * 100) : 0;
+    el.innerHTML = "<h2>" + T("내 점검표", "My checklist") + "</h2>" +
+      '<div class="stats"><div class="stat">' + T("✓ 잘됨", "✓ Good") + "<b>" + cnt.ok + '</b></div><div class="stat">' + T("△ 보통", "△ OK") + "<b>" + cnt.mid + '</b></div><div class="stat">' + T("✗ 연습 필요", "✗ Needs work") + "<b>" + cnt.bad + "</b></div></div>" +
+      '<div class="card"><h3>' + T("진행률", "Progress") + " " + pct + '%</h3><div class="prog"><i style="width:' + pct + '%"></i></div>' +
+      '<div class="row" style="margin-top:8px"><button class="btn ghost sm" id="ckReset">' + T("기본 체크리스트로 되돌리기", "Reset to default checklist") + "</button></div></div>" +
+      "<h3>✅ " + T("체크리스트", "Checklist") + '</h3><div id="cklist">' +
+      keys.map(function (k) {
+        var v = status[k] || { s: null };
+        return '<div class="ck"><div>' + esc(k) + '</div><div class="row" style="margin-top:6px">' +
+          '<button class="' + (v.s === "ok" ? "s-ok" : "") + '" data-k="' + esc(k) + '" data-s="ok">' + T("✓ 잘됨", "✓ Good") + "</button>" +
+          '<button class="' + (v.s === "mid" ? "s-mid" : "") + '" data-k="' + esc(k) + '" data-s="mid">' + T("△ 보통", "△ OK") + "</button>" +
+          '<button class="' + (v.s === "bad" ? "s-bad" : "") + '" data-k="' + esc(k) + '" data-s="bad">' + T("✗ 연습 필요", "✗ Needs work") + "</button></div></div>";
+      }).join("") + "</div>";
+    $$("[data-k]", el).forEach(function (b) {
+      b.onclick = function () {
+        var k = b.dataset.k, cur = status[k] ? status[k].s : null;
+        status[k] = { s: cur === b.dataset.s ? null : b.dataset.s, def: isDefault(k) };
+        saveC(); renderMine();
+      };
+    });
+    var rst = $("#ckReset");
+    if (rst) rst.onclick = function () {
+      var keep = {};
+      Object.keys(status).forEach(function (k) { if (!isDefault(k)) keep[k] = { s: null, def: false }; });
+      status = keep; saveC(); renderMine();
+    };
+  }
+
+  function renderAll() {
+    renderChrome();
+    renderHome();
+    renderRules();
+    renderTerms();
+    ["기본기", "중급기", "고급기"].forEach(renderLevel);
+    renderTactics();
+    renderMine();
+    if (window.SPTCal) SPTCal.render();
+    $$("nav.tabs button").forEach(function (b) { b.classList.toggle("on", b.dataset.t === cur); });
+    $$("section.tab").forEach(function (s) { s.classList.toggle("on", s.id === "tab-" + cur); });
+  }
+
+  function setLang(l) {
+    lang = (l === "en") ? "en" : "ko";
+    try { localStorage.setItem(LKEY, lang); } catch (e) {}
+    document.documentElement.lang = lang;
+    renderAll();
+    if (window.SGPager) {
+      // 페이지 상태 초기화 — 언어가 바뀌면 탭 제목도 새로 만든다
+      $$("section.tab").forEach(function (s) {
+        if (s.__sg) { s.__sg.sig = ""; s.__sg.idx = 0; s.__sg.want = 0; s.__sg.mode = "paged"; }
+        if (window.SGPager && SGPager.build) SGPager.build(s, s);
+      });
+    }
+    if (cur === "cal" && window.SPTCal) SPTCal.render();
+  }
+  window.SPORTsetLang = setLang;
+  window.SPORTgo = go;
+
+  document.addEventListener("click", function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var hit = t.closest("nav.tabs button");
+    if (hit && hit.dataset.t) { go(hit.dataset.t); return; }
+    var lt = t.closest("#langTop");
+    if (lt) setLang(EN() ? "ko" : "en");
+  });
+
+  var boot = function () {
+    var active = $$("section.tab").filter(function (s) { return s.classList.contains("on"); })[0];
+    cur = active ? active.id.replace(/^tab-/, "") : "home";
+    renderAll();
+    if (window.SPTCal) SPTCal.render();
+    if (window.SGPager && SGPager.build) {
+      $$("section.tab").forEach(function (s) {
+        if (s.__sg) { s.__sg.sig = ""; s.__sg.idx = 0; s.__sg.want = 0; s.__sg.mode = "paged"; }
+        SGPager.build(s, s);
+      });
+    }
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+})();
+
+</script></body></html>

@@ -1,0 +1,1325 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="수영">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#357f94">
+<link rel="apple-touch-icon" sizes="512x512" href="icon-512.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest"><title>수영 마스터 코치</title><style>
+:root{--bg:#f7f5f0;--card:#fff;--ink:#1d1d1b;--mute:#6b6a65;--line:#e4e1d9;--acc:#0f7f9a;--acc2:#e4f4f8;--warn:#c2552d;--ok:#2e7d4f;--mid:#c9962b}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;font-size:16px;line-height:1.55}
+header.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top h1{font-size:18px;margin:0;padding:12px 16px 4px;letter-spacing:-.3px;display:flex;justify-content:space-between;align-items:center;gap:6px}
+#langTop{flex:none;font-size:13px;border:1px solid #ccc;border-radius:14px;background:#fff;padding:4px 10px;color:var(--ink)}
+nav.tabs{display:flex;overflow-x:auto;gap:6px;padding:6px 12px 10px;scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs button{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font-size:14px;color:var(--ink)}
+nav.tabs button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+main{max-width:760px;margin:0 auto;padding:16px 14px 80px}
+section.tab{display:none}section.tab.on{display:block}
+h2{font-size:22px;margin:4px 0 12px;letter-spacing:-.4px}
+h3{font-size:17px;margin:0 0 6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 12px}
+.card.done{opacity:.65}
+.mute{color:var(--mute);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:13px;color:var(--ink)}
+.chip.on{background:var(--acc2);border-color:var(--acc);color:var(--acc);font-weight:600}
+.btn{border:0;background:var(--acc);color:#fff;border-radius:10px;padding:10px 14px;font-size:14px;font-weight:600}
+.btn.ghost{background:#fff;color:var(--acc);border:1px solid var(--acc)}
+.btn.sm{padding:6px 10px;font-size:13px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+ol.steps{padding-left:20px;margin:6px 0}
+ul{padding-left:20px;margin:6px 0}
+.lbl{font-size:12px;font-weight:700;color:var(--acc);margin-top:8px}
+.badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:999px;background:var(--acc2);color:var(--acc);margin-right:4px}
+details.acc{background:#fff;border:1px solid var(--line);border-radius:12px;margin-bottom:8px}
+details.acc summary{padding:12px 14px;font-weight:600;cursor:pointer;min-height:44px;display:flex;align-items:center}
+details.acc div{padding:0 14px 12px}
+input[type=search],input[type=text],select,textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:15px;background:#fff;color:var(--ink)}
+.gl .it{padding:10px 0;border-bottom:1px solid var(--line)}
+.path .card{display:flex;gap:12px;align-items:center;cursor:pointer}
+.path .n{width:30px;height:30px;border-radius:50%;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex:0 0 auto}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:0 0 12px}
+.stat{background:var(--acc2);border-radius:10px;padding:8px 10px}
+.stat b{display:block;font-size:20px}
+.ck{border-bottom:1px solid var(--line);padding:10px 0}
+.ck .row button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;font-size:14px;color:var(--ink)}
+.ck .row button.s-ok{background:var(--ok);color:#fff;border-color:var(--ok)}
+.ck .row button.s-mid{background:var(--mid);color:#fff;border-color:var(--mid)}
+.ck .row button.s-bad{background:var(--warn);color:#fff;border-color:var(--warn)}
+.prog{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:6px 0 2px}
+.prog>i{display:block;height:100%;background:var(--acc);border-radius:99px}
+footer{font-size:12px;color:var(--mute);text-align:center;padding:20px}
+.tiny{font-size:12px;color:var(--mute)}
+
+</style><style id="sptIllusCss">
+/* ── SPTIllus 공용 스타일 · 삽화 박스 + 가벼운 애니메이션 ───────────────── */
+.spIll{margin:10px 0 12px;border:1px solid var(--line,#e4e1d9);border-radius:12px;overflow:hidden;background:#fff}
+.spIll>svg{display:block;width:100%;height:auto}
+.spIll .spCap{font-size:12px;line-height:1.45;color:var(--mute,#6b6a65);padding:6px 10px 8px;background:#fafbf8;border-top:1px dashed var(--line,#e4e1d9)}
+.spIll .spCap b{color:var(--acc,#1f6f5c)}
+.spIll.card svg.court{max-width:100%}
+@keyframes spDash{to{stroke-dashoffset:-26}}
+@keyframes spPulse{0%,100%{opacity:.25}50%{opacity:1}}
+@keyframes spSpark{0%,72%,100%{opacity:0;transform:scale(.35)}78%{opacity:1;transform:scale(1.25)}86%{opacity:.85;transform:scale(1)}}
+@keyframes spBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes spFlash{0%,100%{opacity:.25}50%{opacity:.95}}
+.spTr{animation:spDash 1.1s linear infinite}
+.spPulse{animation:spPulse 1.4s ease-in-out infinite}
+.spSpark{animation:spSpark 2.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.spBob{animation:spBob 1.2s ease-in-out infinite}
+.spFlash{animation:spFlash 1.5s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.spIll *{animation:none!important}}
+
+</style><style id="sgPagerCss">
+/* ── 한 장씩 보기 공통 모듈 (스포츠 5종) ─────────────────────────────
+   · .sgHide : 페이지에 속하지 않은 항목을 확실히 감춘다(!important 로 앱 코드의
+     인라인 display 조작보다 우선). 클래스만 떼면 원래대로 돌아온다.
+   · .sgBar  : 화면 아래에 붙는 아주 얇은 이동 바(높이 30px, 글자 11px).
+   · .sgToc  : 탭 첫 장에 놓이는 목차.
+   앱마다 :root 변수(--line,--acc,--acc2,--ink,--mute)를 이미 쓰고 있어 그대로 쓴다. */
+.sgHide{display:none!important}
+
+body{padding-bottom:32px}
+section.tab.on{padding-bottom:34px}
+
+.sgBar{position:fixed;left:0;right:0;bottom:0;z-index:60;height:30px;display:flex;align-items:center;gap:4px;
+  padding:0 6px;background:rgba(255,255,255,.96);border-top:1px solid var(--line,#e4e1d9);
+  font-size:11px;line-height:1;color:var(--mute,#6b6a65);-webkit-tap-highlight-color:transparent}
+.sgBar button{flex:none;height:22px;display:flex;align-items:center;justify-content:center;gap:3px;
+  min-width:24px;padding:0 6px;border:1px solid var(--line,#e4e1d9);border-radius:6px;background:#fff;
+  color:var(--ink,#1d1d1b);font-size:11px;font-weight:600;line-height:1}
+.sgBar button:disabled{opacity:.3}
+.sgBar button:active{background:var(--acc2,#e8f2ee)}
+.sgBar .sgC{flex:1 1 auto;min-width:0;justify-content:center;overflow:hidden;white-space:nowrap;font-weight:600;background:transparent;border-color:transparent}
+.sgBar .sgN{flex:none;font-weight:800;font-variant-numeric:tabular-nums;color:var(--acc,#1f6f5c)}
+.sgBar .sgT{min-width:0;overflow:hidden;text-overflow:ellipsis;color:var(--mute,#6b6a65);font-weight:500}
+.sgBar .sgAll{font-weight:500;color:var(--mute,#6b6a65);padding:0 5px}
+.sgBar .sgTocB.on{background:var(--acc2,#e8f2ee);color:var(--acc,#1f6f5c);border-color:var(--acc,#1f6f5c)}
+.sgBar .sgTocB{font-weight:500;color:var(--mute,#6b6a65);font-size:11px;padding:0 5px}
+.sgBar .sgProg{position:absolute;left:0;top:-1px;height:2px;width:0;background:var(--acc,#1f6f5c);opacity:.55;transition:width .18s}
+.sgBar .sgProg2{display:none}
+
+.sgToc{margin:2px 0 6px}
+.sgTocH{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin:0 0 8px;font-size:13px;color:var(--mute,#6b6a65)}
+.sgTocH b{font-size:14px;color:var(--ink,#1d1d1b)}
+.sgTocH .sgHint{margin-left:auto;font-size:11px;opacity:.8}
+.sgToc ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+.sgToc li{margin:0;min-width:0}
+.sgToc li button{width:100%;max-width:100%;box-sizing:border-box;display:flex;align-items:center;gap:8px;text-align:left;
+  border:1px solid var(--line,#e4e1d9);background:#fff;border-radius:9px;padding:8px 9px;
+  font-size:13px;line-height:1.3;color:var(--ink,#1d1d1b)}
+.sgToc li button:active{background:var(--acc2,#e8f2ee)}
+.sgToc .n{flex:none;width:20px;height:20px;border-radius:50%;background:var(--acc2,#e8f2ee);
+  color:var(--acc,#1f6f5c);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.sgToc .t{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sgToc .ar{flex:none;opacity:.35;font-size:13px}
+.sgToc .sgTocAll{margin-top:8px;width:100%;border:1px dashed var(--line,#e4e1d9);background:transparent;
+  border-radius:9px;padding:7px;font-size:12px;color:var(--mute,#6b6a65)}
+
+/* ── 영상 분석실: 핵심 버튼 아래 접히는 「⚙️ 옵션」 ── */
+#tab-video details#vopt{margin:10px 0 0;border:1px solid var(--line,#e4e1d9);border-radius:11px;background:#fbfaf7}
+#tab-video details#vopt summary{padding:10px 12px;font-size:13px;font-weight:700;color:var(--acc,#1f6f5c);
+  cursor:pointer;min-height:44px;display:flex;align-items:center;gap:6px}
+#tab-video details#vopt[open] summary{border-bottom:1px solid var(--line,#e4e1d9)}
+#tab-video details#vopt > h3{margin:10px 0 6px;padding:0 12px;font-size:14px}
+#tab-video details#vopt > .ctl,#tab-video details#vopt > .mute,
+#tab-video details#vopt > .row{padding:0 12px;margin-left:0;margin-right:0}
+#tab-video details#vopt > .mute:last-child{padding-bottom:10px}
+/* 개인정보 안내는 접힌 카드로 — 버튼을 가리지 않는다 */
+#tab-video details.card.privacy{border-color:var(--line,#e4e1d9)}
+#tab-video details.card.privacy summary{font-size:13px;color:var(--mute,#6b6a65)}
+/* 체크리스트 한 장씩 보기 — 지금 보는 항목만 크게 */
+#tab-video #cklist > h3, #tab-video #cklist > .row{margin-top:0}
+
+</style></head><body><header class="top"><h1><span id="hTitle">🏊 수영 마스터 코치</span><button id="langTop">🌐 English</button></h1><nav class="tabs" id="tabs"></nav></header><main id="app"><section class="tab on" id="tab-home"></section><section class="tab" id="tab-cal"></section><section class="tab" id="tab-rules"></section><section class="tab" id="tab-terms"></section><section class="tab" id="tab-기본기"></section><section class="tab" id="tab-중급기"></section><section class="tab" id="tab-고급기"></section><section class="tab" id="tab-tactics"></section><section class="tab" id="tab-mine"></section></main><footer id="foot"></footer><script id="sptIllusJs">
+/* ── SPTIllus · 종목별 맞춤형 움직이는 SVG 도해 공용 엔진 ─────────────────
+   모든 카드 맨 위에 삽화(.spIll)를 넣고, 그 아래에 설명을 둔다.
+   공·라켓·몸·화살표는 가볍게 움직이며 prefers-reduced-motion 이면 정지한다. */
+(function () {
+  if (window.SPTG) return;
+  var RMQ = false;
+  try { RMQ = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+  var uid = 0;
+  function nid(p) { uid++; return (p || "sp") + uid; }
+  function isEn() { return /^en/i.test(document.documentElement.lang || ""); }
+  function L(a, b) { return isEn() ? (b || a) : a; }
+  function es(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  function T(x, y, s, o) {
+    o = o || {};
+    return '<text x="' + x + '" y="' + y + '" font-size="' + (o.s || 11) + '" font-weight="' + (o.w || 700) +
+      '" fill="' + (o.c || "#1d1d1b") + '" text-anchor="' + (o.a || "start") + '"' +
+      (o.halo !== false ? ' paint-order="stroke" stroke="#fff" stroke-width="' + (o.hw || 3) + '" stroke-linejoin="round"' : '') +
+      (o.op ? ' opacity="' + o.op + '"' : '') + (o.cls ? ' class="' + o.cls + '"' : '') + '>' + es(s) + '</text>';
+  }
+  function arrowDef(id, color) {
+    return '<defs><marker id="' + id + '" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">' +
+      '<path d="M0,0 L8,4 L0,8 Z" fill="' + color + '"/></marker></defs>';
+  }
+  function grad(id, c1, c2) {
+    return '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0" stop-color="' + c1 + '"/><stop offset="1" stop-color="' + c2 + '"/></linearGradient></defs>';
+  }
+  function bg(id, c1, c2, w, h) {
+    w = w || 340; h = h || 190;
+    return grad(id, c1, c2) + '<rect x="0" y="0" width="' + w + '" height="' + h + '" fill="url(#' + id + ')"/>';
+  }
+  function box(inner, cap) {
+    var label = String(cap || "Sport illustration").replace(/<[^>]+>/g, " ");
+    return '<div class="spIll" data-notr><svg viewBox="0 0 340 190" role="img" aria-label="' + es(label) + '" xmlns="http://www.w3.org/2000/svg">' +
+      inner + '</svg>' + (cap ? '<div class="spCap">' + cap + '</div>' : '') + '</div>';
+  }
+  /* 경로를 따라 움직이는 공 */
+  function ball(d, o) {
+    o = o || {};
+    var r = o.r || 5.5, fill = o.fill || "#ffffff", stroke = o.stroke || "#2b2b2b", dur = o.dur || 2.2;
+    var ring = o.ring === false ? "" : '';
+    if (RMQ) {
+      return '<g><circle cx="' + (o.x != null ? o.x : 0) + '" cy="' + (o.y != null ? o.y : 0) + '" r="' + r + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="1.4"/>' + ring + '</g>';
+    }
+    return '<g><circle r="' + r + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="1.4">' +
+      '<animateMotion dur="' + dur + 's" repeatCount="indefinite" path="' + d + '"/></circle>' +
+      (o.glow ? '<circle r="' + (r + 2.4) + '" fill="none" stroke="' + (o.flash || fill) + '" stroke-width="1.4" opacity=".55">' +
+        '<animateMotion dur="' + dur + 's" repeatCount="indefinite" path="' + d + '"/></circle>' : '') +
+      (o.seam ? '<circle r="' + (r - 1.6) + '" fill="none" stroke="' + stroke + '" stroke-width="1" opacity=".5"><animateMotion dur="' + dur + 's" repeatCount="indefinite" path="' + d + '"/></circle>' : '') +
+      '</g>';
+  }
+  function trail(d, o) {
+    o = o || {};
+    return '<path d="' + d + '" fill="none" stroke="' + (o.c || "#ffd23f") + '" stroke-width="' + (o.w || 3) +
+      '" stroke-linecap="round" stroke-dasharray="' + (o.dash || "7 6") + '"' + (o.marker ? ' marker-end="url(#' + o.marker + ')"' : '') +
+      (o.cls === false ? "" : ' class="spTr"') + ' opacity="' + (o.op == null ? 0.95 : o.op) + '"/>';
+  }
+  function dashLine(d, o) {
+    o = o || {};
+    return '<path d="' + d + '" fill="none" stroke="' + (o.c || "#ffffff") + '" stroke-width="' + (o.w || 2) +
+      '" stroke-dasharray="' + (o.dash || "5 5") + '"' + (o.marker ? ' marker-end="url(#' + o.marker + ')"' : '') + ' opacity="' + (o.op == null ? 0.8 : o.op) + '"/>';
+  }
+  function arrow(d, color, w, markerId) {
+    var mid = markerId || nid("mk");
+    return arrowDef(mid, color) + '<path d="' + d + '" fill="none" stroke="' + color + '" stroke-width="' + (w || 3) +
+      '" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#' + mid + ')" class="spPulse"/>';
+  }
+  function spark(x, y, color, sc) {
+    sc = sc || 1;
+    return '<g class="spSpark" transform="translate(' + x + ',' + y + ') scale(' + sc + ')">' +
+      '<path d="M0,-10 L2.6,-2.6 L10,0 L2.6,2.6 L0,10 L-2.6,2.6 L-10,0 L-2.6,-2.6 Z" fill="' + (color || "#ffe14d") + '"/>' +
+      '<circle r="3" fill="#fff"/></g>';
+  }
+  function ring(cx, cy, r, color, w) {
+    return '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="' + color + '" stroke-width="' + (w || 3) + '" class="spPulse"/>';
+  }
+  function dot(x, y, color, r, label, o) {
+    o = o || {};
+    var s = '<circle cx="' + x + '" cy="' + y + '" r="' + (r || 10) + '" fill="' + color + '" stroke="#fff" stroke-width="2"/>';
+    if (label) s += T(x, y + 3.5, label, { s: o.s || 10, w: 800, c: "#fff", a: "middle", halo: false });
+    if (o.ring) s += ring(x, y, (r || 10) + 4, o.ring, 2.5);
+    return s;
+  }
+  function figure(x, floorY, o) {
+    o = o || {};
+    var s = o.s || 1, col = o.c || "#1b2a33", arm = o.arm || "down";
+    var y = floorY;
+    var g = '<g fill="' + col + '" opacity="' + (o.op == null ? 0.95 : o.op) + '">' +
+      '<circle cx="' + x + '" cy="' + (y - 102 * s) + '" r="' + (13 * s) + '"/>' +
+      '<path d="M' + (x - 11 * s) + ' ' + (y - 86 * s) + ' Q' + x + ' ' + (y - 90 * s) + ' ' + (x + 11 * s) + ' ' + (y - 86 * s) +
+      ' L' + (x + 8 * s) + ' ' + (y - 46 * s) + ' L' + (x - 8 * s) + ' ' + (y - 46 * s) + ' Z"/>' +
+      '<path d="M' + (x - 6 * s) + ' ' + (y - 48 * s) + ' L' + (x - 17 * s) + ' ' + y + ' M' + (x + 6 * s) + ' ' + (y - 48 * s) + ' L' + (x + 19 * s) + ' ' + y +
+      '" stroke="' + col + '" stroke-width="' + (10 * s) + '" stroke-linecap="round" fill="none"/>' +
+      '<path d="M' + (x - 24 * s) + ' ' + y + ' L' + (x - 4 * s) + ' ' + y + ' M' + (x + 10 * s) + ' ' + y + ' L' + (x + 32 * s) + ' ' + y +
+      '" stroke="' + col + '" stroke-width="' + (6 * s) + '" stroke-linecap="round" fill="none"/>';
+    if (arm === "up") {
+      g += '<path d="M' + (x + 10 * s) + ' ' + (y - 80 * s) + ' L' + (x + 26 * s) + ' ' + (y - 122 * s) + '" stroke="' + col + '" stroke-width="' + (8 * s) + '" stroke-linecap="round"/>' +
+        '<circle cx="' + (x + 27 * s) + '" cy="' + (y - 124 * s) + '" r="' + (5 * s) + '" fill="' + col + '"/>';
+    } else if (arm === "fwd") {
+      g += '<path d="M' + (x + 8 * s) + ' ' + (y - 80 * s) + ' L' + (x + 42 * s) + ' ' + (y - 94 * s) + '" stroke="' + col + '" stroke-width="' + (8 * s) + '" stroke-linecap="round"/>' +
+        '<circle cx="' + (x + 44 * s) + '" cy="' + (y - 95 * s) + '" r="' + (5 * s) + '" fill="' + col + '"/>';
+    } else if (arm === "wide") {
+      g += '<path d="M' + (x - 9 * s) + ' ' + (y - 80 * s) + ' L' + (x - 40 * s) + ' ' + (y - 92 * s) + ' M' + (x + 9 * s) + ' ' + (y - 80 * s) + ' L' + (x + 40 * s) + ' ' + (y - 92 * s) +
+        '" stroke="' + col + '" stroke-width="' + (8 * s) + '" stroke-linecap="round"/>';
+    } else {
+      g += '<path d="M' + (x - 9 * s) + ' ' + (y - 80 * s) + ' L' + (x - 18 * s) + ' ' + (y - 50 * s) + ' M' + (x + 9 * s) + ' ' + (y - 80 * s) + ' L' + (x + 18 * s) + ' ' + (y - 50 * s) +
+        '" stroke="' + col + '" stroke-width="' + (8 * s) + '" stroke-linecap="round"/>';
+    }
+    g += '</g>';
+    return g;
+  }
+  /* 물결 (수영·물 배경) */
+  function wave(x1, y, x2, color, w) {
+    var d = "M" + x1 + "," + y;
+    for (var x = x1; x < x2; x += 24) d += " q6,-6 12,0 t12,0";
+    return '<path d="' + d + '" fill="none" stroke="' + color + '" stroke-width="' + (w || 2) + '" stroke-linecap="round" class="spTr" opacity=".8"/>';
+  }
+  /* 라벨 배지 (삽화 왼쪽 위) */
+  function badge(txt, color) {
+    var w = Math.max(64, String(txt).length * 7.4 + 18);
+    return '<rect x="10" y="8" width="' + w + '" height="20" rx="10" fill="' + color + '"/>' +
+      T(19, 22, txt, { s: 10.5, w: 800, c: "#fff", halo: false });
+  }
+  window.SPTG = {
+    W: 340, H: 190, RM: function () { return RMQ; }, nid: nid, isEn: isEn, L: L, es: es,
+    T: T, arrowDef: arrowDef, grad: grad, bg: bg, box: box, ball: ball, trail: trail,
+    dashLine: dashLine, arrow: arrow, spark: spark, ring: ring, dot: dot, figure: figure, wave: wave, badge: badge
+  };
+  window.SPTIllus = {
+    v: 2,
+    level: function (x, k) { try { return window.SPTArt.level(x, k); } catch (e) { return ""; } },
+    tactic: function (t) { try { return window.SPTArt.tactic(t); } catch (e) { return ""; } },
+    rule: function (r) { try { return window.SPTArt.rule(r); } catch (e) { return ""; } }
+  };
+})();
+
+/* ── 🏊 수영 맞춤형 삽화 (움직이는 SVG) ─────────────────────────────── */
+(function () {
+  var G = window.SPTG, L = G.L, T = G.T, nid = G.nid;
+  var C = { ink: "#0a2c38", acc: "#0f7f9a", me: "#2b6fd6", opp: "#e8862a", skin: "#f0c49a", suit: "#1b4f8a", hi: "#ffd23f",
+            water: "#9fd8ea", water2: "#6fbdd6", deep: "#3f9fc0", white: "#fff", red: "#d64545", line: "#1a5c72" };
+
+  function poolSide(badge, o) {
+    o = o || {};
+    var id = nid("g");
+    var s = G.bg(id, "#effbfd", "#d9f0f6");
+    s += '<rect x="0" y="0" width="340" height="' + (o.waterY || 128) + '" fill="none"/>';
+    s += '<rect x="0" y="' + (o.waterY || 128) + '" width="340" height="' + (190 - (o.waterY || 128)) + '" fill="' + C.water + '"/>';
+    s += G.wave(0, (o.waterY || 128) + 6, 340, "#ffffff", 2);
+    s += G.wave(0, (o.waterY || 128) + 24, 340, C.water2, 2);
+    if (badge) s += G.badge(badge, C.acc);
+    return s;
+  }
+  function poolTop(badge) {
+    var id = nid("g");
+    var s = G.bg(id, "#effbfd", "#d9f0f6");
+    s += '<rect x="24" y="24" width="292" height="142" rx="10" fill="' + C.water + '" stroke="' + C.acc + '" stroke-width="3"/>';
+    for (var i = 1; i < 5; i++) s += '<line x1="24" y1="' + (24 + i * 28.4) + '" x2="316" y2="' + (24 + i * 28.4) + '" stroke="' + C.deep + '" stroke-width="1.5" stroke-dasharray="6 5"/>';
+    s += '<line x1="52" y1="24" x2="52" y2="166" stroke="' + C.white + '" stroke-width="1.5" stroke-dasharray="4 4" opacity=".7"/>';
+    s += '<line x1="288" y1="24" x2="288" y2="166" stroke="' + C.white + '" stroke-width="1.5" stroke-dasharray="4 4" opacity=".7"/>';
+    if (badge) s += G.badge(badge, C.acc);
+    return s;
+  }
+  function bubble(x, y, r) {
+    return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="#fff" opacity=".7" class="spBob"/>';
+  }
+  function swimmerFree(badge, o) {
+    o = o || {};
+    var s = poolSide(badge || L("자유형", "Freestyle"), { waterY: 116 });
+    s += '<g>' + (G.RM() ? '' : '<animateTransform attributeName="transform" type="rotate" values="-24;22;-24" dur="1.3s" repeatCount="indefinite" transform-origin="160 112"/>') +
+      '<line x1="160" y1="112" x2="222" y2="104" stroke="' + C.suit + '" stroke-width="9" stroke-linecap="round"/>' +
+      '<circle cx="228" cy="102" r="11" fill="' + C.skin + '"/>' +
+      '<line x1="160" y1="112" x2="96" y2="118" stroke="' + C.suit + '" stroke-width="7" stroke-linecap="round" opacity=".9"/></g>';
+    s += G.arrow("M 250,112 Q 310,104 286,66", C.hi, 2.6);
+    s += bubble(270, 98, 3) + bubble(284, 86, 2.2) + bubble(262, 112, 2);
+    s += T(160, 178, L("팔과 다리를 6박자 리듬으로", "Six-beat rhythm of arms and legs"), { s: 10.5, a: "middle", c: C.acc });
+    return G.box(s, L("<b>자유형</b> 한 팔이 들어오면 다른 팔이 물을 밀고, 다리는 엉덩이에서 가볍게 6박자로 찹니다.", "<b>Freestyle</b> One arm recovers as the other pulls, with a light six-beat kick from the hips."));
+  }
+  function swimmerBack() {
+    var s = poolSide(L("배영", "Backstroke"), { waterY: 116 });
+    s += '<g>' + (G.RM() ? '' : '<animateTransform attributeName="transform" type="rotate" values="22;-22;22" dur="1.3s" repeatCount="indefinite" transform-origin="160 116"/>') +
+      '<line x1="160" y1="116" x2="226" y2="118" stroke="' + C.suit + '" stroke-width="9" stroke-linecap="round"/>' +
+      '<circle cx="234" cy="116" r="11" fill="' + C.skin + '" transform="rotate(15 234 116)"/>' +
+      '<line x1="160" y1="116" x2="94" y2="110" stroke="' + C.suit + '" stroke-width="7" stroke-linecap="round" opacity=".9"/></g>';
+    s += G.arrow("M 252,124 Q 304,118 296,78", C.hi, 2.6);
+    s += bubble(272, 104, 3) + bubble(286, 92, 2);
+    s += T(160, 178, L("귀는 물속에, 시선은 하늘로", "Ears in the water, eyes to the sky"), { s: 10.5, a: "middle", c: C.acc });
+    return G.box(s, L("<b>배영</b> 몸을 뒤로 눕혀 수면과 평행하게 두고, 어깨를 굴리며 팔을 번갈아 돌립니다.", "<b>Backstroke</b> Stay flat on your back and roll the shoulders as the arms circle."));
+  }
+  function swimmerBreast() {
+    var s = poolSide(L("평영", "Breaststroke"), { waterY: 116 });
+    s += '<line x1="150" y1="112" x2="222" y2="112" stroke="' + C.suit + '" stroke-width="9" stroke-linecap="round"/>';
+    s += '<circle cx="230" cy="102" r="11" fill="' + C.skin + '"/>';
+    s += '<line x1="150" y1="112" x2="100" y2="126" stroke="' + C.suit + '" stroke-width="6" stroke-linecap="round"/>';
+    s += '<line x1="150" y1="112" x2="100" y2="98" stroke="' + C.suit + '" stroke-width="6" stroke-linecap="round"/>';
+    s += G.arrow("M 96,98 Q 76,112 96,126", C.hi, 2.4) + G.arrow("M 96,98 Q 120,112 96,126", C.acc, 2.2);
+    s += bubble(252, 88, 3);
+    s += T(160, 178, L("당기기 → 차기 → 미끄러지기", "Pull → kick → glide"), { s: 10.5, a: "middle", c: C.acc });
+    return G.box(s, L("<b>평영</b> 양팔을 바깥으로 밀며 숨을 들이마시고, 손을 앞으로 모으며 양다리를 대칭으로 차고 미끄러집니다.", "<b>Breaststroke</b> Pull and breathe, recover, kick symmetrically and glide."));
+  }
+  function swimmerFly() {
+    var s = poolSide(L("접영", "Butterfly"), { waterY: 116 });
+    s += '<g>' + (G.RM() ? '' : '<animateTransform attributeName="transform" type="translate" values="0 0;0 6;0 0" dur="1.1s" repeatCount="indefinite"/>') +
+      '<path d="M 100,120 Q 150,100 200,116 Q 240,128 280,112" fill="none" stroke="' + C.suit + '" stroke-width="10" stroke-linecap="round"/>' +
+      '<circle cx="284" cy="108" r="11" fill="' + C.skin + '"/>' +
+      '<path d="M 176,108 Q 132,58 96,74" fill="none" stroke="' + C.suit + '" stroke-width="7" stroke-linecap="round"/>' +
+      '<path d="M 176,108 Q 140,54 108,86" fill="none" stroke="' + C.suit + '" stroke-width="7" stroke-linecap="round" opacity=".75"/></g>';
+    s += G.arrow("M 120,138 Q 170,152 220,138", C.hi, 2.4);
+    s += bubble(300, 96, 3) + bubble(312, 86, 2);
+    s += T(160, 178, L("양팔 동시에, 돌핀 킥으로 파동", "Both arms together, dolphin kick"), { s: 10.5, a: "middle", c: C.acc });
+    return G.box(s, L("<b>접영</b> 양팔을 함께 돌리고 가슴과 엉덩이의 파동으로 돌핀 킥을 차며 호흡합니다.", "<b>Butterfly</b> Both arms recover together over a dolphin-kick body wave."));
+  }
+  function artBreath() {
+    var s = poolSide(L("호흡", "Breathing"), { waterY: 120 });
+    s += '<circle cx="170" cy="96" r="22" fill="' + C.skin + '" stroke="' + C.ink + '" stroke-width="2"/>';
+    s += '<path d="M 192,96 q 26,-6 40,-2" stroke="' + C.suit + '" stroke-width="8" stroke-linecap="round"/>';
+    s += G.arrow("M 176,72 Q 196,66 208,78", C.hi, 2.4);
+    s += bubble(214, 96, 4) + bubble(226, 84, 3) + bubble(236, 104, 2.5);
+    s += T(160, 178, L("고개는 옆으로, 입만 물 밖으로", "Turn sideways, mouth just clear"), { s: 10.5, a: "middle", c: C.acc });
+    return G.box(s, L("<b>호흡</b> 물속에서는 코와 입으로 꾸준히 내뱉고, 어깨와 함께 고개를 옆으로 돌려 입만 빠르게 들이마십니다.", "<b>Breathing</b> Exhale steadily under water and turn with the shoulder to inhale."));
+  }
+  function artGlide() {
+    var s = poolSide(L("글라이드", "Glide"), { waterY: 120 });
+    s += '<line x1="120" y1="108" x2="258" y2="108" stroke="' + C.suit + '" stroke-width="12" stroke-linecap="round"/>';
+    s += '<circle cx="266" cy="108" r="10" fill="' + C.skin + '"/>';
+    s += '<path d="M 118,108 L 94,104 M 118,108 L 94,112" stroke="' + C.suit + '" stroke-width="6" stroke-linecap="round"/>';
+    s += G.arrow("M 62,108 L 190,108", C.hi, 3);
+    s += T(160, 178, L("머리·엉덩이·발끝을 일직선으로", "Head, hips and toes in one line"), { s: 10.5, a: "middle", c: C.acc });
+    return G.box(s, L("<b>글라이드</b> 양손을 겹쳐 머리 위로 뻗고 팔꿈치를 귀에 붙여 몸을 일직선으로 길게 폅니다.", "<b>Glide</b> Streamline overhead with a straight line from fingertips to toes."));
+  }
+  function artKick() {
+    var s = poolSide(L("자유형 킥", "Flutter kick"), { waterY: 112 });
+    s += '<line x1="96" y1="104" x2="252" y2="104" stroke="' + C.suit + '" stroke-width="12" stroke-linecap="round"/>';
+    s += '<circle cx="260" cy="100" r="10" fill="' + C.skin + '"/>';
+    s += '<path d="M 98,104 Q 70,98 56,108 M 98,104 Q 70,110 58,122" fill="none" stroke="' + C.suit + '" stroke-width="6" stroke-linecap="round" class="spPulse"/>';
+    s += bubble(56, 96, 3) + bubble(44, 84, 2);
+    s += T(160, 178, L("엉덩이에서 물을 가볍게 차기", "Light kicks from the hips"), { s: 10.5, a: "middle", c: C.acc });
+    return G.box(s, L("<b>킥</b> 다리를 길게 펴고 엉덩이를 축으로 번갈아 가볍게 차, 몸을 수평으로 유지합니다.", "<b>Kick</b> Kick lightly from the hips with long legs to keep the body level."));
+  }
+  function artFlip() {
+    var s = poolSide(L("플립 턴", "Flip turn"), { waterY: 120 });
+    s += '<rect x="296" y="52" width="34" height="110" fill="#d7e6ec" stroke="' + C.acc + '" stroke-width="2"/>';
+    s += '<line x1="80" y1="108" x2="212" y2="108" stroke="' + C.suit + '" stroke-width="11" stroke-linecap="round"/>';
+    s += '<circle cx="220" cy="104" r="10" fill="' + C.skin + '"/>';
+    s += '<path d="M 236,96 Q 286,142 276,100 Q 290,64 252,72" fill="none" stroke="' + C.hi + '" stroke-width="3" class="spTr"/>';
+    s += G.arrow("M 60,108 L 160,108", C.acc, 2.6);
+    s += G.ring(280, 104, 16, C.hi, 2.4);
+    s += T(150, 178, L("벽 3m 앞에서 접고, 찬 뒤 5m 스트림라인", "Tuck 3 m out, push and streamline 5 m"), { s: 10.5, a: "middle", c: C.acc });
+    return G.box(s, L("<b>턴</b> 벽 앞에서 몸을 접어 돌아 두 발로 벽을 차고, 스트림라인으로 5m까지 활공합니다.", "<b>Turn</b> Tuck, rotate, push off with both feet and streamline to 5 m."));
+  }
+  function artOpen() {
+    var s = poolSide(L("오픈 턴", "Open turn"), { waterY: 120 });
+    s += '<rect x="296" y="52" width="34" height="110" fill="#d7e6ec" stroke="' + C.acc + '" stroke-width="2"/>';
+    s += '<line x1="110" y1="108" x2="230" y2="108" stroke="' + C.suit + '" stroke-width="11" stroke-linecap="round"/>';
+    s += '<circle cx="238" cy="104" r="10" fill="' + C.skin + '"/>';
+    s += '<line x1="256" y1="104" x2="298" y2="112" stroke="' + C.suit + '" stroke-width="8" stroke-linecap="round"/>';
+    s += G.arrow("M 276,94 Q 288,150 236,142", C.hi, 2.4);
+    s += G.ring(296, 112, 12, C.hi, 2.4);
+    s += T(150, 178, L("양손 동시 터치가 필수", "Two-hand touch is required"), { s: 10.5, a: "middle", c: C.acc });
+    return G.box(s, L("<b>오픈 턴</b> 벽에 양손을 동시에 짚고 무릎을 접어 발을 벽에 붙인 뒤 몸을 펴고 나갑니다.", "<b>Open turn</b> Touch with both hands, tuck, place the feet and push off."));
+  }
+  function artDive() {
+    var s = poolSide(L("스타트", "Start"), { waterY: 128 });
+    s += '<rect x="26" y="66" width="46" height="62" rx="4" fill="#c8dce4" stroke="' + C.acc + '" stroke-width="2"/>';
+    s += '<circle cx="82" cy="74" r="10" fill="' + C.skin + '"/>';
+    s += '<path d="M 76,80 Q 116,62 150,96" fill="none" stroke="' + C.suit + '" stroke-width="10" stroke-linecap="round"/>';
+    var p = "M 96,84 Q 190,40 244,134";
+    s += G.trail(p, { c: C.hi, w: 2.6 });
+    s += '<circle r="10" fill="' + C.skin + '"><animateMotion dur="1.5s" repeatCount="indefinite" path="' + p + '"/></circle>';
+    s += G.spark(244, 134, C.hi, 0.9) + G.ring(244, 136, 14, C.hi, 2.4);
+    s += T(160, 178, L("손끝부터 얕게 입수해 5m 돌핀 킥", "Fingertips first, shallow entry, 5 m dolphin"), { s: 10.5, a: "middle", c: C.acc });
+    return G.box(s, L("<b>스타트</b> 출발대에서 엉덩이를 높이고 신호에 맞춰 앞으로 나아가 손끝부터 얕게 입수합니다.", "<b>Start</b> Hips high on the block, drive forward on the signal and enter fingertips first."));
+  }
+  function artPacing() {
+    var s = poolTop(L("레이스 페이싱", "Race pacing"));
+    for (var i = 0; i < 4; i++) s += G.dot(70 + i * 66, 96, i < 2 ? C.acc : C.me, 10, (i + 1) * 25 + "m");
+    s += G.trail("M 70,96 L 268,96", { c: C.hi, w: 2.8 });
+    s += '<circle r="9" fill="' + C.me + '" stroke="#fff" stroke-width="2"><animateMotion dur="3s" repeatCount="indefinite" path="M 70,96 L 268,96"/></circle>';
+    s += T(170, 182, L("50m 스플릿을 목표 기록으로 나눈다", "Split 50 m targets for the race"), { s: 10.5, a: "middle", c: C.acc });
+    return G.box(s, L("<b>페이싱</b> 목표 기록을 25m·50m 스플릿으로 나워 초반·중반·후반 속도를 계획합니다.", "<b>Pacing</b> Break your target into 25 m and 50 m splits."));
+  }
+  function artIm() {
+    var s = poolTop(L("개인혼영", "Individual medley"));
+    var st = ["접", "배", "평", "자"];
+    var en = ["Fly", "Back", "Brst", "Free"];
+    for (var i = 0; i < 4; i++) s += G.dot(70 + i * 66, 96, i % 2 ? C.me : C.acc, 11, L(st[i], en[i]));
+    s += G.arrow("M 70,116 Q 130,140 200,118", C.hi, 2.4);
+    s += T(170, 182, L("접영→배영→평영→자유형 순서", "Fly → back → breast → free"), { s: 10.5, a: "middle", c: C.acc });
+    return G.box(s, L("<b>개인혼영</b> 접영·배영·평영·자유형 순서로 각 거리를 헤엄치며 영법 전환 턴을 빠르게 합니다.", "<b>IM</b> Swim fly, back, breast and free in order with quick transition turns."));
+  }
+  function artRelay() {
+    var s = poolTop(L("계영 인계", "Relay take-off"));
+    s += G.dot(160, 96, C.me, 11, "A") + G.dot(230, 96, C.me, 11, "B");
+    s += G.arrow("M 172,96 L 216,96", C.hi, 3);
+    s += G.ring(236, 96, 16, C.hi, 2.4);
+    s += G.ratio ? "" : "";
+    s += T(170, 182, L("앞 주자 손이 벽에 닿을 때 발이 벽을 떠난다", "Take off as the incoming swimmer touches"), { s: 10.5, a: "middle", c: C.acc });
+    return G.box(s, L("<b>계영</b> 앞 주자가 벽에 닿기 직전에 출발 동작을 시작해, 손끝이 닿을 때 발이 벽을 떠나야 실격을 피합니다.", "<b>Relay</b> Time the take-off so the feet leave the block as the incoming swimmer touches."));
+  }
+  function tactic(t) {
+    switch (t.m) {
+      case "pacing": return artPacing();
+      case "im": return artIm();
+      case "relay": return artRelay();
+      case "dive": return artDive();
+      case "fly": return swimmerFly();
+      case "free": return swimmerFree(L("스트로크 수", "Stroke count"));
+      case "breath": return artBreath();
+      case "flip": return artFlip();
+      case "dry": return artKick();
+      default: return artPacing();
+    }
+  }
+  function ruleArt(r) {
+    switch (r.m) {
+      case "events":
+        var s = G.bg(nid("g"), "#effbfd", "#d9f0f6") + G.badge(L("경기 종목", "Events"), C.acc);
+        s += T(170, 56, L("자유형 50 ~ 1500m", "Freestyle 50–1500 m"), { s: 12, w: 800, a: "middle", c: C.ink });
+        s += T(170, 82, L("배영·평영·접영 50 ~ 200m", "Back, breast, fly 50–200 m"), { s: 12, w: 800, a: "middle", c: C.ink });
+        s += T(170, 108, L("개인혼영 200·400m · 계영 4종", "IM 200/400 m · four relays"), { s: 12, w: 800, a: "middle", c: C.acc });
+        s += G.wave(20, 146, 320, C.water2, 3);
+        return G.box(s, L("<b>종목</b> 자유형 50~1500m, 배영·평영·접영 50~200m, 개인혼영 200·400m와 계영 종목이 있습니다.", "<b>Events</b> Freestyle 50–1500 m, strokes 50–200 m, IM 200/400 m and four relays."));
+      case "start":
+        return artDive();
+      case "free":
+        return swimmerFree(L("자유형 규정", "Freestyle rules"));
+      case "back":
+        return swimmerBack();
+      case "breast":
+        return swimmerBreast();
+      case "fly":
+        return swimmerFly();
+      case "turn":
+        return artFlip();
+      case "dq":
+        var s2 = G.bg(nid("g"), "#effbfd", "#d9f0f6") + G.badge("DQ", C.red);
+        s2 += '<circle cx="150" cy="100" r="42" fill="#fff" stroke="' + C.red + '" stroke-width="6"/><path d="M 122,72 L 178,128" stroke="' + C.red + '" stroke-width="7" stroke-linecap="round" class="spPulse"/>';
+        s2 += T(240, 82, L("한 손 터치", "One-hand touch"), { s: 11, w: 800, c: C.ink }) + T(240, 106, L("비대칭 동작", "Asymmetry"), { s: 11, w: 800, c: C.ink }) + T(240, 130, L("조기 출발", "Early take-off"), { s: 11, w: 800, c: C.ink });
+        return G.box(s2, L("<b>실격</b> 한 손 터치, 비대칭 동작, 계영 조기 출발, 줄 잡기 등은 실격입니다.", "<b>DQ</b> One-hand touch, asymmetric strokes, early relay take-off and rope pulling are disqualifications."));
+      case "gear":
+        var s3 = G.bg(nid("g"), "#effbfd", "#d9f0f6") + G.badge(L("수영복·장비", "Swimwear"), C.acc);
+        s3 += '<path d="M 96,58 q 40,-16 80,0 l 16,58 q -22,16 -46,0 q -8,-16 -10,-16 q -2,0 -10,16 q -24,16 -46,0 Z" fill="' + C.suit + '" stroke="#fff" stroke-width="2"/>';
+        s3 += '<circle cx="238" cy="96" r="30" fill="none" stroke="' + C.acc + '" stroke-width="6"/><circle cx="238" cy="96" r="22" fill="rgba(159,216,234,.4)"/>';
+        s3 += T(238, 152, L("승인 수영복·물안경·수모", "Approved suit, goggles and cap"), { s: 10.5, w: 800, a: "middle", c: C.acc });
+        s3 += G.wave(30, 152, 310, C.water2, 2.4);
+        s3 += G.ring(238, 96, 38, C.hi, 2.4) + bubble(276, 80, 3) + bubble(288, 66, 2);
+        return G.box(s3, L("<b>장비</b> 수영복은 World Aquatics 승인 제품만 쓰고, 테이핑은 심판 승인이 필요합니다.", "<b>Equipment</b> Only approved suits; taping needs referee approval."));
+      case "pool":
+        var s4 = poolTop(L("풀 규격", "Pool"));
+        s4 += T(170, 16, "50 m", { s: 10, a: "middle", w: 800, c: C.ink }) + T(12, 100, "25 m", { s: 10, w: 800, c: C.ink });
+        s4 += T(170, 182, L("레인 2.5m · 플래그 15m · 출발대 0.5~0.75m", "Lane 2.5 m · flags 15 m · blocks 0.5–0.75 m"), { s: 10, a: "middle", c: C.acc });
+        s4 += G.trail("M 70,60 Q 170,150 280,110", { c: C.hi, w: 2.4 });
+        s4 += '<circle r="8" fill="' + C.skin + '"><animateMotion dur="2.4s" repeatCount="indefinite" path="M 70,60 Q 170,150 280,110"/></circle>';
+        s4 += G.ring(280, 110, 14, C.hi, 2.4);
+        return G.box(s4, L("<b>풀 규격</b> 올림픽 풀은 50m×25m, 레인 10개(폭 2.5m), 수심 3m이며 플래그는 15m 지점에 있습니다.", "<b>Pool</b> Olympic pool 50 m × 25 m, ten 2.5 m lanes, 3 m deep, flags at 15 m."));
+      default: return swimmerFree();
+    }
+  }
+  function level(x) {
+    switch (x.m) {
+      case "breath": return artBreath();
+      case "glide": return artGlide();
+      case "kick": return artKick();
+      case "free": return swimmerFree();
+      case "back": return swimmerBack();
+      case "breast": return swimmerBreast();
+      case "fly": return swimmerFly();
+      case "flip": return artFlip();
+      case "open": return artOpen();
+      case "dive": return artDive();
+      case "pacing": return artPacing();
+      default: return swimmerFree();
+    }
+  }
+  window.SPTArt = { level: level, tactic: tactic, rule: ruleArt };
+})();
+
+</script><script id="sportData">window.SPORT = {"meta": {"slug": "swimming", "pkg": "kr.swimmingcoach", "emoji": "🏊", "name": "수영 마스터 코치", "name_en": "Swimming Master Coach", "short": "수영", "short_en": "Swimming", "app_name": "수영 마스터 코치", "app_title": "🏊 수영 마스터 코치", "desc": "자유형·배영·평영·접영과 턴·스타트, 레이스 운영 12선, 규칙, 2027 대회 일정까지 담은 수영 교과서.", "desc_en": "Swimming textbook: freestyle, backstroke, breaststroke, butterfly, turns, starts, 12 race tactics, rules and 2027 fixtures.", "tagline": "네 영법과 호흡·턴·스타트부터 레이스 운영과 대회 일정까지 한 곳에서.", "tagline_en": "Four strokes, breathing, turns and starts, race tactics and the fixture list.", "tactic_tab": ["전술·레이스 운영", "Tactics"], "tactic_title": ["전술·레이스 운영 12선", "12 race tactics"], "tactic_sing": ["전술", "Tactic"], "level_names": ["초", "중", "고"], "acc": "#0f7f9a", "acc2": "#e4f4f8", "acc_dark": "#0a2c38", "rules_source": "규칙 출처: World Aquatics(구 FINA) 2025-2029 경기 규칙 요약. 풀(50m) 경기 기준입니다.", "rules_source_en": "Rules source: summary of the World Aquatics (FINA) 2025-2029 competition rules. Long-course 50 m pool.", "updated": "2026년 12월 20일", "updated_en": "20 Dec 2026", "routine": [["5분 준비운동 — 어깨·목·허리 돌리기", "5-min dry warm-up — shoulders, neck and hips"], ["물 적응 100m — 호흡과 스트림라인", "100 m water adaptation — breathing and streamline"], ["자유형 킥 4×25m — 보드 또는 벽 잡기", "4 × 25 m freestyle kick"], ["영법 스윕 4×25m 각 영법별 드릴", "4 × 25 m stroke drills"]], "checklist": [["물속에서 코로 호흡 내뱉기", "Exhale through the nose under water"], ["스트림라인 10m 활공", "10 m streamline glide"], ["자유형 6박자 킥 25m", "25 m freestyle six-beat kick"], ["자유형 옆 호흡 고개 고정", "Side breathing with a stable head"], ["배영 귀 담그고 수평 뜨기", "Backstroke ears submerged and flat"], ["평영 양발 대칭 차기", "Symmetric breaststroke kick"], ["접영 양팔 동시 회수", "Butterfly double-arm recovery"], ["플립 턴 후 5m 스트림라인", "5 m streamline after a flip turn"], ["스타트 입수 지점 일정", "Consistent dive entry point"], ["레이스 전 워밍업·후 쿨다운", "Warm-up before and cool-down after races"]], "checklist_en": ["Exhale through the nose under water", "10 m streamline glide", "25 m freestyle six-beat kick", "Side breathing with a stable head", "Backstroke ears submerged and flat", "Symmetric breaststroke kick", "Butterfly double-arm recovery", "5 m streamline after a flip turn", "Consistent dive entry point", "Warm-up before and cool-down after races"], "routine_en": ["5-min dry warm-up — shoulders, neck and hips", "100 m water adaptation — breathing and streamline", "4 × 25 m freestyle kick", "4 × 25 m stroke drills"]}, "levels": {"기본기": [{"n": "물 적응과 호흡", "ne": "Water adaptation and breathing", "goal": "물에 얼굴을 담그고 코로 내뱉으며 편안해진다", "ge": "Put your face in the water and breathe out through the nose", "steps": [["얕은 물에서 얼굴을 담그고 코로 규칙적으로 숨을 내뱉는다", "Submerge the face and exhale steadily through the nose"], ["머리를 물 밖으로 들고 입으로 빠르게 들이마신다", "Lift the head and inhale quickly through the mouth"], ["숨을 내쉬는 시간이 들이마시는 시간보다 길게", "Exhale longer than you inhale"]], "key": [["코로 숨을 내뱉지 않으면 물이 들어와 당황한다", "Not exhaling lets water in and causes panic"]], "mistakes": [["볼을 부풀리고 숨을 참으면 금세 지친다", "Puffed cheeks and breath-holding tire you quickly"]], "drill": "얕은 물에서 얼굴 담그기-호흡 30초×3", "drill_en": "Face-in breathing 3 × 30 s in shallow water", "check": [["물속에서 코로 거품이 나오는가", "Are bubbles coming from your nose under water?"]], "m": "breath"}, {"n": "부력과 뜨기", "ne": "Floating", "goal": "몸을 수평으로 눕히고 숨을 길게 내쉬며 뜬다", "ge": "Lie flat and float on a long exhale", "steps": [["물에 들어가 어깨까지 잠기고 팔을 앞으로 뻗는다", "Stand chest-deep and extend the arms forward"], ["가슴의 공기를 살짝 유지하고 몸을 뒤로 눕혀 수평", "Keep a little air and lean back to horizontal"], ["다리를 가볍게 차며 숨을 내쉬어 뜬다", "Kick lightly and exhale to float"]], "key": [["몸을 일자로 길게 펴는 것이 뜨는 비결", "A long, straight body floats best"]], "mistakes": [["허리를 꺾어 앉은 자세가 되면 가라앉는다", "Bending at the hips makes the legs sink"]], "drill": "엎드려 뜨기·누워 뜨기 각 30초", "drill_en": "Float face down and on your back, 30 s each", "check": [["배와 다리가 수면에 가까이 떠 있는가", "Are your stomach and legs near the surface?"]], "m": "glide"}, {"n": "글라이드·스트림라인", "ne": "Glide and streamline", "goal": "팔을 머리 위로 모아 물살을 가르며 길게 나아간다", "ge": "Streamline overhead and glide", "steps": [["양손을 겹쳐 머리 위로 뻗고 팔꿈치를 귀에 붙인다", "Overlap hands overhead with elbows by the ears"], ["허리를 곧게 펴고 발끝을 뻗어 일직선", "Keep a straight line to pointed toes"], ["벽을 차고 나간 뒤 공기를 조금씩 내뱉으며 활공", "Push off and glide while exhaling slowly"]], "key": [["머리를 숙여 시선은 바닥을 향한다", "Tuck the chin and look at the pool floor"]], "mistakes": [["머리를 들어 시선이 앞을 보면 몸이 가라앉는다", "Lifting the head sinks the legs"]], "drill": "벽 차고 스트림라인 활공 10m ×5", "drill_en": "Five streamline glides of 10 m from the wall", "check": [["활공 중 머리·엉덩이·발이 일직선인가", "Are head, hips and feet in one line?"]], "m": "glide"}, {"n": "자유형 킥", "ne": "Freestyle kick", "goal": "엉덩이에서 시작하는 가볍고 빠른 발차기", "ge": "Quick kick from the hips", "steps": [["다리를 길게 펴고 발끝을 뻗는다", "Keep legs long with pointed toes"], ["엉덩이를 축으로 왼발-오른발을 번갈아 위아래로", "Alternate legs from the hips"], ["무릎은 살짝 굽되 물을 크게 밀지 않는다", "Slight knee bend without splashing"]], "key": [["킥은 추진력보다 균형과 수평을 위한 것", "The kick is for balance more than propulsion"]], "mistakes": [["무릎을 크게 굽히고 위로 차면 저항이 크다", "Bending the knees builds drag"]], "drill": "킥보드 잡고 25m 6회, 30초 이하", "drill_en": "Six 25 m kickboard lengths, under 30 s each", "check": [["발이 수면 아래 30cm 안에서 움직이는가", "Do the feet stay within 30 cm below the surface?"]], "m": "kick"}, {"n": "자유형 팔 동작", "ne": "Freestyle arm stroke", "goal": "머리 앞으로 손을 뻗고 팔꿈치를 높여 물을 밀어낸다", "ge": "Reach forward and pull with a high elbow", "steps": [["팔을 머리 앞으로 길게 뻗어 물에 넣는다", "Enter the water in front of the head"], ["팔꿈치를 높게 유지하며 손바닥으로 물을 뒤로 민다", "Pull back with the palm, elbow high"], ["엉덩이 옆에서 손을 빼 빠르게 앞으로 회수한다", "Exit by the hip and recover forward quickly"]], "key": [["손은 뻗을 때보다 밀 때 더 중요한 추진력을 만든다", "The pull powers you more than the reach"]], "mistakes": [["팔을 옆으로 벌려 넓게 돌리면 어깨가 아프고 느리다", "Wide side circles strain shoulders and slow you"]], "drill": "한 팔씩 25m 드릴 6회", "drill_en": "Six 25 m single-arm drills", "check": [["팔꿈치가 손보다 높은 상태로 물을 미는가", "Is the elbow higher than the hand during the pull?"]], "m": "free"}, {"n": "자유형 호흡", "ne": "Side breathing", "goal": "한쪽으로 고개를 돌려 빠르게 들이마시고 물속에서 내뱉는다", "ge": "Turn to the side to inhale and exhale under water", "steps": [["물속에서 코와 입으로 꾸준히 내뱉는다", "Exhale steadily under water"], ["리커버리할 때 어깨와 함께 고개를 옆으로 돌린다", "Turn the head with the shoulder during recovery"], ["입이 물 밖으로 나오면 빠르게 들이마시고 바로 담근다", "Inhale quickly and return the face to the water"]], "key": [["한쪽 눈과 입만 물 밖에 나오게", "Only one eye and the mouth clear the water"]], "mistakes": [["고개를 앞으로 들어 숨 쉬면 몸이 수직이 된다", "Lifting the head forward turns the body upright"]], "drill": "3스트로크 1호흡으로 25m 6회", "drill_en": "Six 25 m lengths breathing every three strokes", "check": [["호흡 때 고개가 앞이 아니라 옆으로 돌아가는가", "Does the head turn sideways, not forward?"]], "m": "breath"}, {"n": "배영 기본", "ne": "Backstroke basics", "goal": "누워서 번갈아 팔을 돌리며 진행 방향을 본다", "ge": "Lie on your back and alternate arm circles", "steps": [["몸을 뒤로 눕혀 수면과 평행하게, 귀는 물속에", "Float on the back parallel to the surface, ears in the water"], ["한 팔을 머리 위로 뻗어 물에 넣고 뒤로 밀어낸다", "Reach overhead, enter and push back"], ["무릎을 살짝 굽혀 발등으로 아래-위로 차기", "Kick up and down from the hips"]], "key": [["시선은 하늘을 향하고 머리 위치를 고정", "Keep your face up and head still"]], "mistakes": [["머리를 들고 앉으면 엉덩이가 가라앉는다", "Lifting the head sinks the hips"]], "drill": "배영 킥보드 25m 6회, 팔 번갈아 25m 4회", "drill_en": "Six 25 m back kick lengths and four full lengths", "check": [["귀가 물에 잠기고 턱이 살짝 들어 올려져 있는가", "Are your ears submerged and chin slightly lifted?"]], "m": "back"}, {"n": "평영 기본", "ne": "Breaststroke basics", "goal": "양팔과 양다리를 대칭으로 움직여 미끄러진다", "ge": "Symmetric arms and legs with a glide", "steps": [["엎드려 양팔을 앞으로 뻗고 양다리를 모은다", "Face down, arms extended and legs together"], ["양팔을 바깥으로 밀며 고개를 들어 숨을 들이마신다", "Pull both arms outward and lift the head to breathe"], ["무릎을 굽혀 발을 바깥으로 돌리고 차며 손을 앞으로", "Bend the knees, turn feet out, kick and shoot hands forward"]], "key": [["평영은 미끄러지는 시간이 가장 긴 영법", "Breaststroke spends the most time gliding"]], "mistakes": [["다리 차기가 늦으면 추진력이 사라진다", "A late kick loses all glide"]], "drill": "평영 킥 25m 6회, 타이밍 드릴 4회", "drill_en": "Six 25 m breaststroke kick lengths and four timing drills", "check": [["양발이 항상 대칭으로 차지는가", "Do both feet kick symmetrically?"]], "m": "breast"}, {"n": "접영 기본", "ne": "Butterfly basics", "goal": "양팔을 함께 돌리고 돌핀 킥으로 물결을 만든다", "ge": "Double-arm recovery with a dolphin kick", "steps": [["엎드려 양팔을 앞으로 뻗고 몸을 길게", "Face down with both arms extended"], ["양팔을 동시에 바깥으로 당기며 고개를 들어 숨", "Pull both arms together and lift to breathe"], ["양손을 앞으로 회수하며 엉덩이로 돌핀 킥", "Recover both arms forward with a dolphin kick"]], "key": [["가슴이 물결을 타고 엉덩이가 위아래로 움직여야 한다", "The chest and hips must wave together"]], "mistakes": [["팔을 따로 움직이거나 무릎만 차면 접영이 아니다", "Separate arms or knee-only kick breaks the stroke"]], "drill": "돌핀 킥 25m 6회, 접영 드릴 4회", "drill_en": "Six 25 m dolphin kick lengths and four butterfly drills", "check": [["양손이 동시에 입수하고 동시에 빠져나오는가", "Do both hands enter and exit together?"]], "m": "fly"}, {"n": "턴 기초", "ne": "Basic turn", "goal": "벽을 향해 다가가 몸을 돌려 다시 나아간다", "ge": "Approach the wall, turn and push off", "steps": [["벽 2m 앞에서 속도를 줄이지 않고 다가간다", "Approach the wall without slowing"], ["손으로 벽을 살짝 짚고 무릎을 접어 몸을 돌린다", "Touch the wall and tuck the knees to rotate"], ["발로 벽을 차고 스트림라인 자세로 활공", "Push off in streamline"]], "key": [["턴은 벽을 찰 때 발이 수면 아래에 있게", "Feet should be under the surface on the push-off"]], "mistakes": [["벽을 멀리서 차거나 머리를 들면 속도가 죽는다", "Pushing off too far or lifting the head kills speed"]], "drill": "오픈 턴 25m 8회", "drill_en": "Eight 25 m open turns", "check": [["벽을 찬 뒤 5m까지 스트림라인을 유지하는가", "Do you hold streamline for 5 m after the push?"]], "m": "flip"}], "중급기": [{"n": "자유형 리듬 잡기", "ne": "Freestyle rhythm", "goal": "팔과 킥, 호흡을 하나의 리듬으로 연결한다", "ge": "Connect arms, kick and breathing into one rhythm", "steps": [["한 팔이 들어올 때 다른 팔이 물을 민다", "One arm recovers while the other pulls"], ["킥은 6박자로 일정하게", "Kick a steady six-beat rhythm"], ["호흡은 매번 같은 스트로크에 맞춘다", "Breathe on the same stroke each cycle"]], "key": [["긴 스트로크와 일정한 템포가 속도를 만든다", "Long strokes at a steady tempo build speed"]], "mistakes": [["급하게 팔을 돌리면 물을 잡지 못한다", "Rushing the arms loses the catch"]], "drill": "25m 자유형 8회, 스트로크 수 기록", "drill_en": "Eight 25 m freestyle lengths, counting strokes", "check": [["25m 스트로크 수가 일정한가", "Is your stroke count per 25 m consistent?"]], "m": "free"}, {"n": "배영 롤과 팔 회전", "ne": "Backstroke roll and rotation", "goal": "어깨를 좌우로 굴리며 팔이 깊게 들어가게 한다", "ge": "Roll the shoulders so each arm reaches deep", "steps": [["한 팔이 들어갈 때 반대쪽 어깨가 물 위로 올라온다", "As one arm enters, the opposite shoulder rises"], ["엉덩이와 함께 몸을 45도 정도 굴린다", "Roll the body about 45 degrees with the hips"], ["손은 새끼손가락부터 물에 넣는다", "Enter little-finger first"]], "key": [["롤을 쓰면 팔이 더 깊고 길게 물을 잡는다", "Rolling lets the arm catch deeper and longer"]], "mistakes": [["몸을 평평하게 고정하면 팔이 짧게 움직인다", "A flat body shortens the pull"]], "drill": "배영 25m 롤 드릴 6회", "drill_en": "Six 25 m backstroke roll drills", "check": [["팔이 들어갈 때 반대쪽 어깨가 올라와 있는가", "Does the opposite shoulder rise on entry?"]], "m": "back"}, {"n": "평영 타이밍", "ne": "Breaststroke timing", "goal": "당기기-차기-미끄러지기의 순서를 정확히 지킨다", "ge": "Get pull, kick and glide in the right order", "steps": [["팔로 당기며 고개를 들어 숨을 쉽다", "Pull and breathe as the hands sweep out"], ["팔을 앞으로 뻗는 동안 다리를 접는다", "Tuck the legs as the arms recover"], ["손이 앞으로 모일 때 다리를 차고 미끄러진다", "Kick as the hands come together, then glide"]], "key": [["차기와 당기기를 동시에 하면 저항이 커진다", "Pulling and kicking together adds drag"]], "mistakes": [["차기 후 미끄러지지 않고 바로 다음 당기기", "Skipping the glide wastes the kick"]], "drill": "평영 25m 8회, 미끄러짐 1초 유지", "drill_en": "Eight 25 m breaststroke lengths with a one-second glide", "check": [["손이 앞으로 나간 뒤에 발차기가 나오는가", "Does the kick follow the hand recovery?"]], "m": "breast"}, {"n": "돌핀 킥", "ne": "Dolphin kick", "goal": "배와 엉덩이의 파동으로 두 다리를 함께 차른다", "ge": "Wave the torso and kick both legs together", "steps": [["가슴을 살짝 눌러 엉덩이를 올리고", "Press the chest and lift the hips"], ["엉덩이를 내리며 무릎을 살짝 굽혀 발을 차내린다", "Drop the hips and snap the feet down"], ["발목을 부드럽게 이어 물을 밀어낸다", "Keep the ankles loose to push water"]], "key": [["파동은 발이 아니라 몸통에서 시작된다", "The wave starts at the chest, not the feet"]], "mistakes": [["무릎만 접었다 펴면 돌핀 킥이 아니라 배영 킥처럼 된다", "Knee-bending alone turns it into a flutter"]], "drill": "돌핀 킥 25m 8회, 30초 이하", "drill_en": "Eight 25 m dolphin kicks, under 30 s", "check": [["엉덩이가 위아래로 부드럽게 파동치는가", "Do the hips ripple smoothly?"]], "m": "fly"}, {"n": "턴 강화", "ne": "Flip turn speed", "goal": "빠르게 벽을 돌아 즉시 스트림라인으로 나간다", "ge": "Fast rotation into a strong streamline", "steps": [["벽 3m 앞에서 마지막 스트로크를 세고 몸을 접는다", "Take one last stroke and tuck 3 m out"], ["두 발을 벽에 붙이고 강하게 차며 몸을 펴기", "Plant both feet, drive off and straighten"], ["5m까지 돌핀 킥 후 브레이크아웃", "Dolphin kick to 5 m, then break out"]], "key": [["회전 속도를 높이려면 턱을 가슴에 붙인다", "Tuck the chin to rotate faster"]], "mistakes": [["벽에 닿기 전에 몸을 펴면 회전이 느려진다", "Opening early slows the turn"]], "drill": "플립 턴 25m 10회, 벽 차기 후 5m 유지", "drill_en": "Ten 25 m flip turns holding streamline to 5 m", "check": [["턴 후 5m 지점까지 머리가 물속에 있는가", "Is the head underwater 5 m after the turn?"]], "m": "flip"}, {"n": "오픈 턴", "ne": "Open turn", "goal": "평영·접영에서 벽을 양손으로 짚고 빠르게 돌아선다", "ge": "Two-hand open turn for breast and fly", "steps": [["벽에 양손을 동시에 짚는다", "Touch the wall with both hands"], ["한 손으로 벽을 잡고 무릎을 접어 옆으로 돌며 발을 붙인다", "Hold the wall, tuck and swing the feet up"], ["벽을 차며 몸을 펴고 앞으로 나간다", "Push off and streamline forward"]], "key": [["양손 동시 터치는 평영·접영 규정 필수", "Simultaneous two-hand touch is required in breast and fly"]], "mistakes": [["한 손만 짚거나 손을 놓고 돌면 실격", "One-hand touch or letting go early is a disqualification"]], "drill": "평영 오픈 턴 25m 8회", "drill_en": "Eight 25 m breaststroke open turns", "check": [["양손이 동시에 벽에 닿았는가", "Did both hands touch together?"]], "m": "open"}, {"n": "스타트 다이브", "ne": "Dive start", "goal": "출발대에서 멀리 부드럽게 입수해 빠르게 활공한다", "ge": "Dive cleanly for a fast, deep entry", "steps": [["출발대 끝에 발을 어깨너비로 딛고 엉덩이를 들어 올린다", "Grip the block, hips up, feet shoulder-width"], ["신호에 맞춰 앞으로 무게를 옮기고 팔을 앞으로", "Shift forward on the signal and reach"], ["손끝부터 물에 입수해 5m까지 돌핀 킥", "Enter fingertips first and dolphin kick to 5 m"]], "key": [["입수는 가능한 한 같은 지점에, 각도는 얕게", "Aim for the same entry spot with a shallow angle"]], "mistakes": [["배로 착수하거나 너무 깊으면 속도가 죽는다", "Belly-flopping or diving too deep kills speed"]], "drill": "출발대 다이브 10회, 입수 지점 1m 안에 모으기", "drill_en": "Ten block dives landing within 1 m", "check": [["입수 후 5m까지 스트림라인과 돌핀 킥이 나오는가", "Do you streamline and dolphin kick to 5 m?"]], "m": "dive"}, {"n": "드릴로 영법 다듬기", "ne": "Stroke drills", "goal": "한 가지 동작만 집중해 자세를 고친다", "ge": "Isolate one part of the stroke to fix technique", "steps": [["자유형은 캐치업·한팔·주먹 드릴을 번갈아", "Use catch-up, single-arm and fist drills"], ["배영은 한팔·더블암 드릴로 롤을 확인", "Backstroke single and double-arm drills for roll"], ["평영·접영은 킥 드릴과 타이밍 드릴로 나눠 연습", "Split breast and fly into kick and timing drills"]], "key": [["한 번에 한 가지 자세만 바꾼다", "Change one thing at a time"]], "mistakes": [["드릴만 오래 하면 속도 감각을 잃는다", "Too many drills dull your pace sense"]], "drill": "드릴 4종 × 25m 4회 후 본영법 50m", "drill_en": "Four drills × 25 m then 50 m full stroke", "check": [["드릴에서 고친 자세가 본영법에서 유지되는가", "Does the fix carry into the full stroke?"]], "m": "free"}], "고급기": [{"n": "하이 엘보 캐치", "ne": "High-elbow catch", "goal": "팔꿈치를 높게 유지하며 앞팔로 물을 깊게 잡는다", "ge": "Catch water with the forearm and a high elbow", "steps": [["손이 입수한 뒤 팔꿈치를 먼저 바깥으로 올린다", "After entry, lift the elbow outward first"], ["앞팔을 아래로 향하게 해 물을 누른다", "Point the forearm down to press the water"], ["손바닥은 뒤가 아니라 아래를 향한다", "The palm faces down, not back"]], "key": [["손보다 팔꿈치가 먼저 앞으로 나가야 한다", "Lead with the elbow before the hand"]], "mistakes": [["팔을 곧게 뻗은 채 뒤로 당기면 어깨만 아프다", "A straight-arm pull strains the shoulder"]], "drill": "한팔 캐치 드릴 25m 6회, 그 후 자유형 50m", "drill_en": "Six 25 m single-arm catch drills then 50 m freestyle", "check": [["캐치 순간 팔꿈치가 손보다 높은가", "Is the elbow higher than the hand at the catch?"]], "m": "free"}, {"n": "자유형 스트로크 수", "ne": "Freestyle stroke count", "goal": "적은 스트로크로 길게 나아간다", "ge": "Cover more distance with fewer strokes", "steps": [["입수 후 충분히 길게 물을 잡고 민다", "Catch and push with a long stroke"], ["팔로스루를 엉덩이까지 완성한다", "Finish the stroke past the hip"], ["킥과 롤을 이용해 몸을 길게 유지한다", "Use the kick and roll to stay long"]], "key": [["25m 스트로크 수를 1개씩 줄이는 목표를 세운다", "Aim to shave one stroke per 25 m"]], "mistakes": [["무리하게 줄이면 팔이 끌려 어깨가 아프다", "Over-gliding strains the shoulder"]], "drill": "25m 스트로크 수 3세트 기록, 매번 1개 감소 목표", "drill_en": "Three 25 m sets counting strokes, aiming one fewer each", "check": [["스트로크를 줄이면서도 속도가 유지되는가", "Does your speed hold as strokes drop?"]], "m": "free"}, {"n": "배영 언더워터 돌핀", "ne": "Backstroke underwater dolphin", "goal": "벽 차기 후 돌핀 킥으로 빠르게 나아간다", "ge": "Use underwater dolphin kicks off the wall", "steps": [["벽을 차고 배영 스트림라인으로 5m까지", "Push off in backstroke streamline to 5 m"], ["2~3회 돌핀 킥으로 추진한다", "Use two or three dolphin kicks"], ["15m 플래그 안에서 첫 스트로크를 나온다", "Break out before the 15 m flags"]], "key": [["언더워터 돌핀은 배영에서도 허용된다", "Underwater dolphin kicks are legal in backstroke"]], "mistakes": [["15m를 넘어 머리를 내밀면 실격", "Surfacing past 15 m is a disqualification"]], "drill": "배영 턴 후 언더워터 돌핀 10회", "drill_en": "Ten backstroke turns with underwater dolphin kicks", "check": [["머리가 15m 이전에 물 밖으로 나오는가", "Does the head surface before 15 m?"]], "m": "back"}, {"n": "평영 풀아웃", "ne": "Breaststroke pullout", "goal": "스타트·턴 후 한 번의 팔 당기기와 차기로 길게 활공한다", "ge": "One long pull, kick and glid after the start", "steps": [["벽을 차고 스트림라인으로 활공", "Glide off the wall in streamline"], ["한 번의 팔 당기기로 chin까지 올린 뒤 앞으로", "One arm pull lifting the chin, then reach forward"], ["한 번의 평영 차기 후 수면 아래로 활공", "One breaststroke kick and glide underwater"]], "key": [["풀아웃은 한 번만 허용된다", "Only one pullout is allowed"]], "mistakes": [["두 번째 당기기를 하면 실격", "A second pull is a disqualification"]], "drill": "스타트·턴 후 풀아웃 10회", "drill_en": "Ten pullouts from starts and turns", "check": [["머리가 물 밖으로 나오기 전에 팔을 앞으로 뻗었는가", "Are the arms extended before the head surfaces?"]], "m": "breast"}, {"n": "접영 타이밍과 호흡", "ne": "Butterfly timing and breathing", "goal": "두 번의 킥 중 한 번에 호흡하고 리듬을 유지한다", "ge": "Breathe on one of the two kicks", "steps": [["두 번의 돌핀 킥 중 첫 번째에 고개를 들어 호흡", "Breathe on the first of two dolphin kicks"], ["호흡은 가능한 한 낮게, 턱을 물 가까이", "Keep the breath low, chin near the water"], ["손이 앞으로 나가면 두 번째 킥으로 추진", "Recover the arms and use the second kick"]], "key": [["호흡을 참는 것보다 낮게 빠르게 쉬는 것이 낫다", "A low, quick breath beats breath-holding"]], "mistakes": [["고개를 매번 높이 들면 허리와 엉덩이 파동이 끊긴다", "Lifting high breaks the body wave"]], "drill": "접영 25m 8회, 호흡 2스트로크마다 1회", "drill_en": "Eight 25 m fly lengths breathing every two strokes", "check": [["호흡 때 턱이 물 위로 조금만 나오는가", "Does only the chin clear the water when breathing?"]], "m": "fly"}, {"n": "턴 아웃·브레이크아웃", "ne": "Turn and breakout", "goal": "벽을 찬 뒤 스트림라인과 첫 스트로크로 속도를 살린다", "ge": "Carry speed from the push into the first stroke", "steps": [["벽을 차고 5m까지 스트림라인 유지", "Hold streamline for 5 m off the wall"], ["5m에서 첫 번째 스트로크를 크게 잡는다", "Take the first stroke at 5 m"], ["머리를 숙이고 첫 킥으로 빠르게 나온다", "Head down, first kick brings you out fast"]], "key": [["브레이크아웃에서 첫 사이클을 가장 크게", "Make the first cycle after the breakout the biggest"]], "mistakes": [["바로 호흡하려고 고개를 들면 속도가 떨어진다", "Breathing on the breakout loses speed"]], "drill": "턴 후 브레이크아웃 10회, 15m 시간 기록", "drill_en": "Ten turns and breakouts with 15 m times", "check": [["브레이크아웃 첫 스트로크에서 호흡하지 않는가", "Do you avoid breathing on the first stroke?"]], "m": "flip"}, {"n": "레이스 페이싱", "ne": "Race pacing", "goal": "거리에 맞춰 초반·중반·후반 속도를 배분한다", "ge": "Distribute speed across short, middle and long races", "steps": [["50m는 전력으로, 100m는 전반 48%·후반 52%", "All out for 50 m; 48 % first half, 52 % second for 100 m"], ["200m는 4구간을 나눠 기록 목표를 세운다", "Split 200 m into four lengths with target times"], ["중거리는 일정한 스트로크 수와 템포를 유지", "Hold stroke count and tempo in distance events"]], "key": [["목표 기록을 25m 스플릿으로 나눠 벽시계로 확인", "Check 25 m splits against your targets"]], "mistakes": [["초반에 너무 앞서가면 후반 50m에서 속도가 급락한다", "Starting too fast collapses the last 50 m"]], "drill": "100m 레이스 4회, 스플릿 기록 비교", "drill_en": "Four 100 m races comparing splits", "check": [["후반 50m가 전반보다 1~2초 이내인가", "Is the second 50 within 1–2 s of the first?"]], "m": "pacing"}, {"n": "호흡 패턴", "ne": "Breathing pattern", "goal": "양쪽 호흡(3스트로크)으로 균형을 맞춘다", "ge": "Breathe every three strokes to balance the stroke", "steps": [["매 3스트로크마다 좌우를 번갈아 호흡한다", "Breathe alternately left and right every three strokes"], ["호흡하지 않는 스트로크에서는 고개를 고정", "Keep the head still on the non-breathing strokes"], ["레이스에서 필요할 때만 양쪽 호흡으로 전환", "Switch only when needed in a race"]], "key": [["양쪽 호흡은 좌우 롤을 대칭으로 만든다", "Bilateral breathing evens out the roll"]], "mistakes": [["한쪽 숨쉬기만 하면 반대쪽 어깨가 굳는다", "One-sided breathing tightens the other shoulder"]], "drill": "3스트로크 호흡 50m 6회", "drill_en": "Six 50 m lengths breathing every three strokes", "check": [["왼쪽과 오른쪽 호흡 자세가 같은가", "Are the left and right breathing positions identical?"]], "m": "breath"}]}, "tactics": [{"id": 1, "t": "50m 스프린트 전략", "te": "50 m sprint strategy", "c": "레이스", "ce": "Race", "lv": "초", "s": "짧은 50m 경기에서 최고 속도를 낼 때.", "se": "To hit top speed in a 50 m sprint.", "p": "출발 후 10m까지 돌핀 킥으로 나오고, 스트로크를 길고 빠르게 유지한다.", "pe": "Dolphin kick to 10 m, then keep long, fast strokes.", "w": "호흡 횟수를 줄여 저항을 줄이고 마지막 5m는 호흡 없이 스퍼트.", "we": "Breathe less to cut drag and sprint the last 5 m.", "x": "초반에 긴장해 스트로크가 짧아지면 속도가 떨어진다.", "xe": "Tense, short strokes early lose speed.", "d": "50m 전력 4회, 15m·35m·50m 구간 기록", "de": "Four all-out 50 m races with 15 m, 35 m and 50 m splits.", "m": "pacing", "form": null}, {"id": 2, "t": "100m 페이싱", "te": "100 m pacing", "c": "레이스", "ce": "Race", "lv": "중", "s": "100m에서 후반까지 속도를 지킬 때.", "se": "To hold speed through the second 50.", "p": "전반 50m는 목표의 48%, 후반 50m는 52%로 배분한다.", "pe": "Take the first 50 at 48 % effort and the second at 52 %.", "w": "후반 스트로크 수가 초반보다 1개 이상 늘지 않게 한다.", "we": "Keep second-half stroke count within one stroke of the first.", "x": "전반에 너무 빨라 후반 25m에서 처진다.", "xe": "Going out too fast fades on the last 25 m.", "d": "100m 4회, 전·후반 스플릿이 1~2초 차이", "de": "Four 100 m races with halves within 1–2 s.", "m": "pacing", "form": null}, {"id": 3, "t": "200m 페이싱", "te": "200 m pacing", "c": "레이스", "ce": "Race", "lv": "중", "s": "200m에서 4구간을 균등하게 분배할 때.", "se": "To split 200 m evenly over four lengths.", "p": "1·2구간은 목표 페이스 유지, 3구간에서 리듬을 지키고 4구간에서 전력.", "pe": "Hold pace for two lengths, keep rhythm on the third, all-out on the fourth.", "w": "호흡 패턴을 3스트로크로 유지해 자세가 무너지지 않게 한다.", "we": "Keep three-stroke breathing so technique holds.", "x": "세 번째 50m에서 호흡이 흐트러지면 마지막이 무너진다.", "xe": "Broken breathing on the third length ruins the finish.", "d": "200m 3회, 50m 스플릿 오차 1초 이내", "de": "Three 200 m swims with splits within 1 s.", "m": "pacing", "form": null}, {"id": 4, "t": "400m·중거리 분배", "te": "400 m distribution", "c": "레이스", "ce": "Race", "lv": "고", "s": "400m 이상 중거리에서 기록을 안정적으로 낼 때.", "se": "To hold a steady pace in 400 m and up.", "p": "첫 100m를 목표보다 느리게 시작하고 300m부터 점점 올린다.", "pe": "Start the first 100 slower than target and build from 300 m.", "w": "스트로크 수와 템포를 일정하게 유지해 피로를 늦춘다.", "we": "Keep stroke count and tempo steady to delay fatigue.", "x": "초반에 기록을 의식해 무리하면 후반이 급격히 느려진다.", "xe": "Racing the clock early fades badly.", "d": "400m 2회, 100m 스플릿 기록 비교", "de": "Two 400 m swims comparing 100 m splits.", "m": "pacing", "form": null}, {"id": 5, "t": "개인혼영 운영", "te": "Individual medley management", "c": "레이스", "ce": "Race", "lv": "고", "s": "개인혼영(IM)에서 네 영법을 연결할 때.", "se": "Managing the four strokes of an IM.", "p": "접영은 힘을 아끼고 배영·평영에서 리듬을 만들고 자유형에서 승부한다.", "pe": "Save energy in fly and back, build in breast, finish in free.", "w": "영법 전환 턴에서 오픈 턴을 빠르게 해 흐름을 끊지 않는다.", "we": "Use quick open turns between strokes.", "x": "접영에서 전력질주하면 평영에서 팔이 무거워진다.", "xe": "All-out fly makes the breaststroke heavy.", "d": "IM 200m 2회, 영법별 50m 기록", "de": "Two 200 m IM swims with 50 m stroke splits.", "m": "im", "form": null}, {"id": 6, "t": "계영 인계 타이밍", "te": "Relay takeoff timing", "c": "레이스", "ce": "Race", "lv": "중", "s": "계영에서 다음 주자가 출발할 때.", "se": "When the next relay swimmer starts.", "p": "앞 주자가 벽에 닿기 직전에 출발 동작을 시작해 손끝이 닿을 때 발이 떠난다.", "pe": "Start the take-off as the incoming swimmer reaches the wall.", "w": "출발 반응을 조금 늦추는 대신 실격을 피한다.", "we": "A slightly cautious take-off avoids disqualification.", "x": "너무 일찍 출발하면 계영 실격이 된다.", "xe": "Leaving early disqualifies the relay.", "d": "벽 터치와 도약 타이밍 10회 연습", "de": "Ten reps of touch-and-go timing.", "m": "relay", "form": null}, {"id": 7, "t": "스타트 반응", "te": "Start reaction", "c": "레이스", "ce": "Race", "lv": "초", "s": "출발 신호에 가장 빠르게 반응할 때.", "se": "Reacting fastest to the start signal.", "p": "출발대에서 엉덩이를 높이고 소리 신호에 반사적으로 민다.", "pe": "Hips high, drive on the signal.", "w": "반응 속도는 0.1초 차이가 1m 차이를 만든다.", "we": "A tenth of a second is a metre at the finish.", "x": "신호 전에 몸이 움직이면 부정출발로 실격.", "xe": "Moving before the signal is a false start.", "d": "출발 반응 10회, 반응 시간 기록", "de": "Ten starts recording reaction time.", "m": "dive", "form": null}, {"id": 8, "t": "언더워터 돌핀 활용", "te": "Using underwater dolphin", "c": "레이스", "ce": "Race", "lv": "고", "s": "벽 차기 후 가장 빠르게 나아갈 때.", "se": "To maximise speed off every wall.", "p": "벽을 차고 10~15m까지 돌핀 킥으로 추진한다.", "pe": "Dolphin kick 10–15 m off the wall.", "w": "수면 아래 돌핀 킥은 스트로크보다 빠르게 추진할 수 있다.", "we": "Underwater dolphin is faster than stroking.", "x": "15m를 넘으면 실격이고 산소가 부족하면 속도가 떨어진다.", "xe": "Past 15 m is a disqualification; lack of air slows you.", "d": "언더워터 돌핀 15m 8회, 15m 시간 기록", "de": "Eight 15 m underwater kicks with times.", "m": "fly", "form": null}, {"id": 9, "t": "턴 전 5m 작전", "te": "Final 5 m before the turn", "c": "레이스", "ce": "Race", "lv": "중", "s": "벽에 다가가는 마지막 5m에서 속도를 유지할 때.", "se": "Holding speed in the last 5 m into a turn.", "p": "호흡을 참고 스트로크를 길게 유지하며 벽을 정확히 짚는다.", "pe": "Hold the breath, keep strokes long, touch exactly.", "w": "벽에 닿은 뒤 무릎을 빠르게 접고 발을 벽에 붙인다.", "we": "Tuck fast and plant both feet.", "x": "벽을 너무 일찍 차면 스트림라인 거리가 짧아진다.", "xe": "Pushing off too shallow shortens the streamline.", "d": "턴 전 5m 드릴 10회", "de": "Ten turn-approach reps.", "m": "flip", "form": null}, {"id": 10, "t": "스트로크 수 줄이기", "te": "Cutting stroke count", "c": "전술", "ce": "Tactic", "lv": "중", "s": "같은 속도에서 더 적은 스트로크로 나아갈 때.", "se": "To go the same speed with fewer strokes.", "p": "물을 깊게 잡고 팔로스루를 엉덩이까지 길게 한다.", "pe": "Catch deep and finish the stroke past the hip.", "w": "킥과 롤을 이용해 몸을 길게 유지한다.", "we": "Use kick and roll to stay long.", "x": "무리하게 스트로크를 줄이면 팔이 끌려 어깨가 다친다.", "xe": "Over-gliding strains the shoulder.", "d": "25m 스트로크 수 세트 3회, 1개씩 감소", "de": "Three 25 m sets cutting one stroke each time.", "m": "free", "form": null}, {"id": 11, "t": "호흡 패턴 운영", "te": "Breathing pattern management", "c": "전술", "ce": "Tactic", "lv": "초", "s": "레이스 중 호흡 횟수와 방향을 조절할 때.", "se": "Controlling how often and which way you breathe.", "p": "평소에는 3스트로크 호흡, 스퍼트에서는 양쪽 호흡을 유지하되 횟수를 줄인다.", "pe": "Breathe every three strokes normally; cut the frequency in sprints.", "w": "한쪽만 숨 쉬면 반대쪽 어깨가 굳고 방향이 흔들린다.", "we": "One-sided breathing tightens the shoulder and drifts the line.", "x": "호흡을 완전히 참으면 산소 부족으로 후반이 무너진다.", "xe": "Holding your breath wrecks the finish.", "d": "3스트로크 호흡 50m 6회", "de": "Six 50 m lengths breathing every three strokes.", "m": "breath", "form": null}, {"id": 12, "t": "레이스 전 워밍업·쿨다운", "te": "Race warm-up and cool-down", "c": "경기 운영", "ce": "Game management", "lv": "초", "s": "대회 당일 컨디션을 끌어올리고 회복할 때.", "se": "To prime the body and recover on meet day.", "p": "경기 40분 전 물속 400m 가볍게 ＋ 출발·턴 각 4회.", "pe": "Easy 400 m 40 minutes before, plus four starts and turns.", "w": "경기 후 200m 가볍게 풀어주고 스트레칭.", "we": "Cool down 200 m and stretch after the race.", "x": "준비운동 없이 바로 전력질주하면 경기 중 근육 경련 위험이 높다.", "xe": "Sprinting cold raises cramp risk.", "d": "대회 루틴 전체를 1회 시뮬레이션", "de": "Simulate the full meet routine once.", "m": "dry", "form": null}], "rules": [{"t": "경기 종목", "te": "Events", "b": [["50m·100m·200m·400m·800m·1500m 자유형, 50~200m 배영·평영·접영, 200·400m 개인혼영.", "Freestyle 50–1500 m, backstroke, breaststroke and butterfly 50–200 m, IM 200/400 m."], ["계영은 4×100m·4×200m 자유형과 4×100m 혼영입니다.", "Relays are 4×100 free, 4×200 free and 4×100 medley."], ["한 선수는 정해진 거리를 다 채워야 기록이 인정됩니다.", "A swimmer must complete the full distance."]], "m": "events"}, {"t": "출발 규정", "te": "Start rules", "b": [["출발 신호 전에 몸이 움직이면 부정출발로 실격입니다.", "Moving before the signal is a false start and disqualification."], ["출발대에서 손이 떨어지고 발이 벽을 떠날 때 시작입니다.", "The start is when the hands leave and feet leave the block."], ["계영은 앞 주자가 벽에 닿기 전에 다음 주자가 떠나면 실격입니다.", "In relays, leaving before the incoming swimmer touches is a disqualification."]], "m": "start"}, {"t": "자유형 규정", "te": "Freestyle rules", "b": [["자유형은 어떤 영법으로도 헤엄쳐도 됩니다.", "You may swim freestyle any way you like."], ["벽 터치는 손이든 발이든 닿으면 됩니다.", "Either hand or foot may touch the wall."], ["15m 지점까지 머리가 물 밖으로 나와야 합니다.", "The head must surface by 15 m."]], "m": "free"}, {"t": "배영 규정", "te": "Backstroke rules", "b": [["출발과 턴 후 등이 수면에 닿은 상태로 나아가야 합니다.", "Swimmers must stay on their back after the start and turns."], ["벽은 손이나 발 어느 쪽으로 터치해도 됩니다.", "Either hand or foot may touch the wall."], ["15m를 지나 머리가 나오면 실격입니다.", "Surfacing past 15 m is a disqualification."]], "m": "back"}, {"t": "평영 규정", "te": "Breaststroke rules", "b": [["양손이 동시에 벽에 닿아야 합니다.", "Both hands must touch the wall simultaneously."], ["팔과 다리는 항상 대칭으로 움직여야 합니다.", "Arms and legs must move symmetrically."], ["풀아웃은 한 번만 허용됩니다.", "Only one pullout is allowed after a start or turn."]], "m": "breast"}, {"t": "접영 규정", "te": "Butterfly rules", "b": [["양팔이 동시에 물을 당기고 동시에 앞으로 나와야 합니다.", "Both arms pull and recover together."], ["양다리는 동시에 차야 합니다.", "Both legs must kick together."], ["벽은 양손으로 동시에 터치해야 합니다.", "Both hands must touch the wall together."]], "m": "fly"}, {"t": "턴 규정", "te": "Turn rules", "b": [["벽에 닿기 전 마지막 스트로크 후 턴을 해야 합니다.", "You must touch before turning."], ["자유형·배영은 턴 후 15m 안에 머리를 내밀어야 합니다.", "In free and back, surface within 15 m of the turn."], ["정해진 터치 규정을 어기면 실격입니다.", "Wrong touches lead to disqualification."]], "m": "turn"}, {"t": "실격 사유", "te": "Disqualifications", "b": [["한 손 터치(평영·접영), 비대칭 동작, 계영 조기 출발.", "One-hand touch, asymmetric stroke, early relay take-off."], ["벽을 밟거나 줄을 잡는 것도 실격입니다.", "Pulling on the lane rope or standing on the bottom is a fault."], ["심판이 레인에서 바깥으로 나오면 실격입니다.", "Entering another lane disqualifies the swimmer."]], "m": "dq"}, {"t": "수영복·장비", "te": "Swimwear and equipment", "b": [["수영복은 World Aquatics 승인 제품만 허용됩니다.", "Only World Aquatics approved suits are allowed."], ["테이핑은 심판 승인을 받아야 합니다.", "Taping requires referee approval."], ["물안경과 수모는 자유롭게 착용할 수 있습니다.", "Goggles and caps are freely allowed."]], "m": "gear"}, {"t": "풀 규격", "te": "Pool specifications", "b": [["올림픽·세계선수권은 50m 길이, 25m 폭, 수심 3m 풀에서 열립니다.", "Olympic pools are 50 m long, 25 m wide, 3 m deep."], ["레인은 10개이며 폭은 2.5m입니다.", "There are ten lanes, 2.5 m wide."], ["출발대 높이는 0.5~0.75m, 플래그는 15m 지점입니다.", "Blocks are 0.5–0.75 m high; flags sit at 15 m."]], "m": "pool"}], "terms": [["캐치", "Catch", "입수 후 손과 팔로 물을 잡는 순간.", "The moment the hand and forearm grip the water after entry."], ["스트로크 레이트", "Stroke rate", "1분당 스트로크 횟수.", "Strokes per minute."], ["DPS", "Distance per stroke", "한 번의 스트로크로 나아가는 거리.", "Distance covered per stroke."], ["플립 턴", "Flip turn", "자유형·배영에서 몸을 접어 돌아서는 턴.", "The tumbling turn used in free and back."], ["오픈 턴", "Open turn", "평영·접영에서 벽을 짚고 돌아서는 턴.", "The two-hand turn used in breast and fly."], ["브레이크아웃", "Breakout", "턴 후 수면 아래에서 첫 스트로크로 나오는 동작.", "The first stroke after surfacing from a turn."], ["풀아웃", "Pullout", "평영 스타트·턴 후 한 번의 당기기와 차기.", "One long pull and kick after a breaststroke start or turn."], ["언더워터", "Underwater", "수면 아래에서 돌핀 킥으로 추진하는 구간.", "Dolphin kicking underwater after a push-off."], ["네거티브 스플릿", "Negative split", "후반이 전반보다 빠른 레이스 운영.", "Swimming the second half faster than the first."], ["스플릿 타임", "Split time", "구간별 기록.", "Time for each segment of a race."], ["터치아웃", "Touch-out", "결승에서 손끝 차이로 승부가 나는 것.", "A finish decided by the touch at the wall."], ["레인 로프", "Lane rope", "레인을 구분하는 부표 줄.", "The lane divider line."]]};</script><script id="sgPagerJs">
+/* ── SGPager : "한 장씩 보기" 공통 모듈 ──────────────────────────────
+   스포츠 5종 앱(배드민턴·탁구·테니스·골프·피클볼)의 각 탭을 이렇게 바꾼다.
+
+     ① 탭을 열면 첫 장이 「📋 목차」 — 그 탭의 모든 장이 list 로 정리된다.
+     ② 목차에서 한 장을 누르면 그 장만 화면에 나온다(위아래로 이어지지 않음).
+     ③ 화면 아래 30px 짜리 얇은 바에서 ◀ / N / M / ▶ 로 넘기고,
+        ☰(목차)·전체 로 목록으로 돌아가거나 전부 펼칠 수 있다.
+     ④ 필터·검색을 쓰면 걸러진 결과 안에서 1 / K 로 다시 매겨진다.
+
+   앱 코드는 건드리지 않는다. 탭 내용이 다시 그려지면(innerHTML) MutationObserver 가
+   알아채고 목차·페이지를 다시 만든다. 숨김은 .sgHide 클래스만 쓰므로 앱의 기존 기능
+   (체크리스트·코트 도해·영상 분석·골프장 지도 등)은 그대로 살아 있다. */
+(function () {
+  "use strict";
+  if (window.SGPager) return;
+
+  var MIN_PAGES = 2;      /* 이보다 적으면 굳이 나누지 않는다 */
+  var ACTIVE = null;      /* 지금 보이는 탭 section */
+  /* 조작 탭(영상 분석)은 열자마자 목차 대신 첫 장(핵심 버튼)부터 보여 준다 */
+  var OPEN_AT = { video: 1 };
+
+  function EN() { return /^en/i.test(document.documentElement.lang || ""); }
+  function L(ko, en) { return EN() ? en : ko; }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+    });
+  }
+  function txt(el) { return (el.textContent || "").replace(/\s+/g, " ").trim(); }
+  function arr(list) { return Array.prototype.slice.call(list); }
+
+  /* ── 요소 분류 ───────────────────────────────────────────────── */
+  function visible(el) {
+    if (el.classList.contains("sgHide")) return true;  /* 숨김 해제 뒤에 잰다 */
+    try { return getComputedStyle(el).display !== "none"; } catch (e) { return true; }
+  }
+  function interactive(el) {
+    return !!el.querySelector("button,input,select,textarea,video,audio,canvas,svg,details,a,[contenteditable]");
+  }
+  function kind(el) {
+    var cl = el.classList;
+    if (cl.contains("sgBar") || cl.contains("sgToc")) return "skip";
+    var t = el.tagName;
+    if (!visible(el)) return "chrome";                 /* 앱이 숨겨 둔 위젯은 앱이 관리 */
+    if (t === "H2" || t === "H3" || t === "H4" || t === "H5") return "head";
+    if (t === "INPUT" || t === "SELECT" || t === "TEXTAREA") return "chrome";
+    if (cl.contains("chips") || cl.contains("row")) return "chrome";
+    return "item";
+  }
+
+  /* 화면 이름표 — 제목이 없고 컨트롤만 늘어선 장은 이 이름을 쓴다 */
+  var NAMES = {
+    stage: ["영상 화면", "Video screen"],
+    cue: ["코칭 안내", "Coaching cue"],
+    easyRes: ["연습 결과", "Practice result"],
+    cklist: ["체크리스트", "Checklist"],
+    adv: ["고급 도구", "Advanced tools"],
+    rep: ["분석 리포트", "Analysis report"],
+    mapwrap: ["지도에서 찾기", "Find on map"],
+    favcard: ["내 관심 골프장", "My courses"],
+    path: ["학습 경로", "Learning path"],
+    stats: ["학습 현황", "Progress"],
+    levels: ["레벨 안내", "Levels"]
+  };
+
+  function titleOf(el) {
+    var nm = (el.id && NAMES[el.id]) || null;
+    if (!nm) { for (var k in NAMES) { if (el.classList && el.classList.contains(k)) { nm = NAMES[k]; break; } } }
+    if (nm) return L(nm[0], nm[1]);
+    if (el.tagName === "SVG") return L("코트 도해", "Court diagram");
+    if (el.matches && el.matches("details")) {
+      var sm = el.querySelector("summary");
+      if (sm) return clip(txt(sm));
+    }
+    var h = el.querySelector("h2,h3,h4,summary,.nm,b,strong");
+    var s = h ? txt(h) : txt(el);
+    if (!s && el.getAttribute) s = el.getAttribute("aria-label") || "";
+    return clip(s);
+  }
+  function clip(s) {
+    s = String(s || "").replace(/^[•·\-\s]+/, "");
+    var cut = s.search(/[.。!?]\s/);
+    if (cut > 5) s = s.slice(0, cut + 1);
+    return s.length > 44 ? s.slice(0, 42) + "…" : s;
+  }
+
+  /* 안이 길게 이어지는 목록(용어 사전)은 그 목록의 항목 하나하나를 장으로 쪼갠다 */
+  function expandList(el) {
+    if (el.id === "gl" || el.classList.contains("gl")) {
+      var kids = arr(el.children).filter(function (c) { return txt(c); });
+      if (kids.length < 4) return null;
+      return kids.map(function (c) { return { title: titleOf(c), host: el, child: c }; });
+    }
+    /* 체크리스트(#cklist) — 항목 하나가 한 장. 제목(h3)·되돌리기 단추는 늘 보인다 */
+    if (el.id === "cklist") {
+      var cks = arr(el.children).filter(function (c) { return c.classList && c.classList.contains("ck"); });
+      if (cks.length < 3) return null;
+      return cks.map(function (c) {
+        var first = c.querySelector("div");
+        var head = clip(txt(first || c));
+        return { title: head, host: el, child: c, only: "ck" };
+      });
+    }
+    return null;
+  }
+
+  /* ── 목차·페이지 만들기 ──────────────────────────────────────── */
+  function build(sec, mutTarget) {
+    var st = sec.__sg || (sec.__sg = { idx: 0, mode: "paged", sig: "" });
+    if (st.busy) return;
+    st.busy = true;
+    try {
+      /* 이전 흔적 지우기 */
+      arr(sec.querySelectorAll(":scope > .sgBar, :scope > .sgToc")).forEach(function (n) { n.parentNode.removeChild(n); });
+      arr(sec.querySelectorAll(".sgHide")).forEach(function (n) { n.classList.remove("sgHide"); });
+      st.bar = st.toc = null; st.pages = null; st.allNodes = []; st.focusHosts = [];
+
+      var kids = arr(sec.children);
+      var titleEl = null, chrome = [], heads = [], pages = [];
+
+      kids.forEach(function (el) {
+        var k = kind(el);
+        if (k === "skip") return;
+        if (k === "head") {
+          if (!titleEl && !pages.length && !chrome.length) { titleEl = el; return; }  /* 탭 제목은 늘 보이게 */
+          heads.push(el); return;
+        }
+        if (k === "chrome") { chrome.push(el); return; }
+
+        var nodes = heads.length ? heads.concat([el]) : [el];
+        heads = [];
+        var subs = expandList(el);
+        if (subs) {
+          subs.forEach(function (s) { pages.push({ title: s.title, nodes: [el], focus: s }); });
+          return;
+        }
+        /* 아주 짧은 설명 한 줄(범례 등)은 앞 장에 붙인다 */
+        if (!el.id && !el.classList.contains("card") && !el.classList.contains("course") &&
+            txt(el).length < 90 && !interactive(el) && pages.length) {
+          pages[pages.length - 1].nodes.push(el);
+          return;
+        }
+        pages.push({ title: titleOf(el), nodes: nodes });
+      });
+      heads.forEach(function (h) { pages.push({ title: titleOf(h), nodes: [h] }); });
+
+      if (pages.length < MIN_PAGES) return;      /* 나눌 것이 없으면 원래대로 */
+
+      var sig = pages.map(function (p) { return p.title; }).join("\u0001");
+      var changed = sig !== st.sig;
+      st.sig = sig;
+      st.pages = pages;
+      st.tabName = tabName(sec);
+
+      var all = [];
+      pages.forEach(function (p) {
+        p.nodes.forEach(function (n) { if (all.indexOf(n) < 0) all.push(n); });
+        if (p.focus) st.focusHosts.push(p.focus.host);
+      });
+      st.allNodes = all;
+      st.focusHosts = st.focusHosts.filter(function (h, i, a) { return a.indexOf(h) === i; });
+
+      st.toc = buildToc(st, sec, pages.length);
+      var anchor = pages[0].nodes[0];
+      sec.insertBefore(st.toc, anchor && anchor.parentNode === sec ? anchor : null);
+      st.bar = buildBar(st, sec);
+      sec.appendChild(st.bar);
+      st.allBtn = st.bar.querySelector(".sgAll");
+      st.allBtn.onclick = function () {
+        st.mode = st.mode === "all" ? "paged" : "all";
+        apply(sec, true);
+      };
+      st.toc.querySelector(".sgTocAll").onclick = function () {
+        st.mode = st.mode === "all" ? "paged" : "all";
+        apply(sec, true);
+      };
+      bindSwipe(sec, st);
+
+      /* 어느 장을 보여 줄까 */
+      var host = pageIndexOf(st, mutTarget);
+      if (changed) {
+        var want = st.want;
+        st.want = null;
+        st.idx = (want != null) ? Math.min(want, st.pages.length) : (host > 0 ? host : 0);
+      } else {
+        st.idx = clampIdx(st, st.idx);
+        if (st.idx === 0 && host > 0) st.idx = host;
+      }
+      apply(sec, false);
+    } finally {
+      st.busy = false;
+    }
+  }
+
+  function clampIdx(st, i) { return Math.max(0, Math.min(i | 0, st.pages.length)); }
+
+  function pageIndexOf(st, el) {
+    if (!el || !st.pages) return -1;
+    for (var i = 0; i < st.pages.length; i++) {
+      var ns = st.pages[i].nodes;
+      for (var j = 0; j < ns.length; j++) if (ns[j] === el || ns[j].contains(el)) return i + 1;
+    }
+    return -1;
+  }
+
+  function tabName(sec) {
+    var t = sec.id.replace(/^tab-/, "");
+    var b = document.querySelector('nav.tabs button[data-t="' + t + '"]');
+    return b ? txt(b) : "";
+  }
+
+  function buildToc(st, sec, n) {
+    var box = document.createElement("div");
+    box.className = "sgToc";
+    var html = '<div class="sgTocH"><b>📋 ' + L("목차", "Contents") + "</b><span>" +
+      esc(st.tabName) + " · " + n + L("장", n === 1 ? " page" : " pages") + "</span>" +
+      '<span class="sgHint">' + L("장을 누르면 바로 펼쳐져요", "Tap a page to open it") + "</span></div><ol>";
+    st.pages.forEach(function (p, i) {
+      html += '<li><button data-i="' + (i + 1) + '"><span class="n">' + (i + 1) + "</span>" +
+        '<span class="t">' + esc(p.title || L("장 ", "Page ") + (i + 1)) + '</span><span class="ar">›</span></button></li>';
+    });
+    html += "</ol><button class=\"sgTocAll\">" + L("전체 보기", "Show all pages") + "</button>";
+    box.innerHTML = html;
+    box.querySelectorAll("button[data-i]").forEach(function (b) {
+      b.onclick = function () { go(sec, +b.dataset.i); };
+    });
+    return box;
+  }
+
+  function buildBar(st, sec) {
+    var bar = document.createElement("div");
+    bar.className = "sgBar";
+    bar.innerHTML =
+      '<button class="sgP" aria-label="' + L("이전 장", "Previous page") + '">◀</button>' +
+      '<button class="sgC" aria-label="' + L("목차 열기", "Open contents") + '"><span class="sgN">1 / 1</span><span class="sgT"></span></button>' +
+      '<button class="sgX" aria-label="' + L("다음 장", "Next page") + '">▶</button>' +
+      '<button class="sgTocB" aria-label="' + L("목차 열기", "Open contents") + '">' + L("목차", "Contents") + '</button>' +
+      '<button class="sgAll">' + L("전체", "All") + "</button>" +
+      '<i class="sgProg"></i>';
+    bar.querySelector(".sgP").onclick = function () { go(sec, (st.idx || 0) - 1); };
+    bar.querySelector(".sgX").onclick = function () { go(sec, (st.idx || 0) + 1); };
+    bar.querySelector(".sgC").onclick = function () { go(sec, 0); };
+    bar.querySelector(".sgTocB").onclick = function () { go(sec, 0); };
+    return bar;
+  }
+
+  /* ── 보여 주기 ──────────────────────────────────────────────── */
+  function hideMedia(sec) {
+    arr(sec.querySelectorAll("video,audio")).forEach(function (m) {
+      if (m.closest(".sgHide") && !m.paused) { try { m.pause(); } catch (e) {} }
+    });
+  }
+
+  function apply(sec, scroll) {
+    var st = sec.__sg;
+    if (!st || !st.pages || !st.bar) return;
+    var n = st.pages.length;
+
+    st.allNodes.forEach(function (el) { el.classList.add("sgHide"); });
+    st.focusHosts.forEach(function (h) {
+      arr(h.children).forEach(function (c) { c.classList.remove("sgHide"); });
+    });
+
+    var nb = st.bar.querySelector(".sgN"), tb = st.bar.querySelector(".sgT");
+    var prev = st.bar.querySelector(".sgP"), next = st.bar.querySelector(".sgX");
+    var prog = st.bar.querySelector(".sgProg");
+
+    if (st.mode === "all") {
+      st.allNodes.forEach(function (el) { el.classList.remove("sgHide"); });
+      st.toc.classList.remove("sgHide");
+      nb.textContent = L("전체", "All");
+      tb.textContent = n + L("장 이어 보기", " pages");
+      prev.disabled = next.disabled = true;
+      st.allBtn.textContent = L("1장씩", "1 page");
+      prog.style.width = "100%";
+    } else {
+      var i = clampIdx(st, st.idx);
+      st.idx = i;
+      var p = i > 0 ? st.pages[i - 1] : null;
+      if (p) {
+        p.nodes.forEach(function (el) { el.classList.remove("sgHide"); });
+        if (p.focus) {
+          arr(p.focus.host.children).forEach(function (c) {
+            if (p.focus.only && !(c.classList && c.classList.contains(p.focus.only))) {
+              c.classList.remove("sgHide");            /* 항목이 아닌 제목·단추 줄은 그대로 둔다 */
+              return;
+            }
+            c.classList.toggle("sgHide", c !== p.focus.child);
+          });
+        }
+      }
+      st.toc.classList.toggle("sgHide", i !== 0);
+      nb.textContent = i === 0 ? "" : i + " / " + n;
+      tb.textContent = i === 0 ? "" : (p.title || "");
+      st.bar.querySelector(".sgTocB").classList.toggle("on", i === 0);
+      prev.disabled = i === 0;
+      next.disabled = i >= n;
+      st.allBtn.textContent = L("전체", "All");
+      prog.style.width = (i / n * 100) + "%";
+    }
+    if (scroll) {
+      var target = null;
+      if (st.mode !== "all") {
+        var cur = st.idx > 0 ? st.pages[st.idx - 1] : null;
+        target = cur ? cur.nodes[0] : st.toc;
+      }
+      scrollToNode(target);
+      hideMedia(sec);
+    }
+  }
+
+  /* 머리글(고정 탭 바) 높이만큼 빼고 그 장의 첫 요소를 화면 위쪽에 맞춘다 */
+  function scrollToNode(node) {
+    try {
+      if (!node) { window.scrollTo(0, 0); return; }
+      var head = document.querySelector("header.top");
+      var hh = head ? Math.min(head.getBoundingClientRect().height, 150) : 0;
+      var y = node.getBoundingClientRect().top + (window.pageYOffset || 0) - hh - 6;
+      window.scrollTo(0, Math.max(0, y));
+    } catch (e) {}
+  }
+
+  function go(sec, i) {
+    var st = sec.__sg;
+    if (!st || !st.pages) return;
+    st.mode = "paged";
+    st.idx = clampIdx(st, i);
+    apply(sec, true);
+  }
+
+  /* ── 손가락으로 넘기기 ──────────────────────────────────────── */
+  function bindSwipe(sec, st) {
+    if (st.swipe) return;
+    st.swipe = true;
+    var sx = 0, sy = 0, t0 = 0;
+    sec.addEventListener("touchstart", function (e) {
+      if (e.touches.length !== 1) { sx = null; return; }
+      sx = e.touches[0].clientX; sy = e.touches[0].clientY; t0 = Date.now();
+    }, { passive: true });
+    sec.addEventListener("touchend", function (e) {
+      if (sx == null || st.mode !== "paged" || !st.pages) return;
+      var t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+      sx = null;
+      if (Date.now() - t0 > 900) return;
+      if (Math.abs(dx) < 70 || Math.abs(dy) > 55) return;
+      var tg = e.target;
+      if (tg && tg.closest && tg.closest(".chips,input,select,textarea,svg,video,audio,.mapwrap,details,a,.sgBar,.sgToc,#stage,[data-noselect]")) return;
+      go(sec, (st.idx || 0) + (dx < 0 ? 1 : -1));
+    }, { passive: true });
+  }
+
+  /* ── 탭 내용이 다시 그려지면 다시 만든다 ─────────────────────── */
+  function own(node) {
+    return !node || (node.nodeType === 1 && node.classList &&
+      (node.classList.contains("sgBar") || node.classList.contains("sgToc")));
+  }
+  var dirty = {}, timer = 0;
+  function flush() {
+    timer = 0;
+    var d = dirty; dirty = {};
+    Object.keys(d).forEach(function (k) { build(d[k].sec, d[k].target); });
+  }
+  var mo = new MutationObserver(function (muts) {
+    for (var i = 0; i < muts.length; i++) {
+      var m = muts[i];
+      if (m.type === "childList") {
+        var added = arr(m.addedNodes), removed = arr(m.removedNodes);
+        if (added.length && removed.length === 0 && added.every(own)) continue;
+        if (removed.length && added.length === 0 && removed.every(own)) continue;
+      }
+      var t = m.target.nodeType === 1 ? m.target : m.target.parentElement;
+      if (!t || !t.closest) continue;
+      if (t.closest(".sgBar,.sgToc")) continue;
+      var sec = t.closest("section.tab");
+      if (!sec || !sec.id) continue;
+      /* 탭 전체가 다시 그려진 경우에는 안쪽 요소보다 section 을 기준으로 삼는다
+         (renderMine 처럼 통째로 그린 뒤 내부를 채우는 경우 페이지가 튀지 않게) */
+      if (t === sec) { dirty[sec.id] = { sec: sec, target: sec, whole: true }; continue; }
+      if (dirty[sec.id] && dirty[sec.id].whole) continue;
+      dirty[sec.id] = { sec: sec, target: t, whole: false };
+    }
+    if (!timer && Object.keys(dirty).length) timer = setTimeout(flush, 30);
+  });
+
+  /* ── 시작 ──────────────────────────────────────────────────── */
+  function boot() {
+    var secs = arr(document.querySelectorAll("section.tab"));
+    secs.forEach(function (s) {
+      if (!s.__sg) s.__sg = { idx: 0, mode: "paged", sig: "" };
+    });
+    secs.forEach(function (s) { build(s, s); });
+
+    /* 탭을 새로 열면 그 탭의 목차부터 */
+    document.addEventListener("click", function (e) {
+      var el = e.target;
+      if (!el || !el.closest) return;
+      var hit = el.closest("nav.tabs button,[data-go]");
+      if (!hit) return;
+      var t = hit.dataset.t || hit.dataset.go;
+      var s = document.getElementById("tab-" + t);
+      if (!s || !s.__sg) return;
+      s.__sg.idx = OPEN_AT[t] || 0;
+      s.__sg.want = OPEN_AT[t] || 0;      /* 탭 내용이 처음 그려질 때도 이 장부터 */
+      s.__sg.mode = "paged";
+      setTimeout(function () { if (s.__sg.pages) apply(s, true); }, 0);
+    }, true);
+
+    /* 좌우 화살표 키(태블릿·PC) */
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      var tag = (e.target.tagName || "").toLowerCase();
+      if (tag === "input" || tag === "textarea" || tag === "select") return;
+      var sec = document.querySelector("section.tab.on");
+      if (!sec || !sec.__sg || !sec.__sg.pages) return;
+      go(sec, (sec.__sg.idx || 0) + (e.key === "ArrowRight" ? 1 : -1));
+    });
+
+    mo.observe(document.body || document.documentElement, { childList: true, subtree: true });
+    ACTIVE = document.querySelector("section.tab.on");
+  }
+
+  window.SGPager = {
+    build: build, apply: apply, go: go,
+    state: function (id) { var s = document.getElementById("tab-" + id); return s && s.__sg; },
+    chips: function (id) {
+      var s = document.getElementById("tab-" + id), st = s && s.__sg;
+      if (!st || !st.pages) return null;
+      return { n: st.pages.length, idx: st.idx, mode: st.mode, titles: st.pages.map(function (p) { return p.title; }) };
+    }
+  };
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+})();
+
+</script><script id="sptCalJs">
+/* ── 🏆 대회 개최 일정 (SPTCal) ─────────────────────────────────────
+   「한 장씩 보기」 규칙에 맞춰 대회 하나가 한 장이다.
+   탭을 열면 목차 → 대회를 누르면 그 대회 한 장, 아래 30px 바에서 ◀ ▶ 로 넘긴다. */
+(function () {
+  if (window.SPTCal) return;
+  var UPDATED = "2026년 12월 20일";
+  var UPDATED_EN = "20 Dec 2026";
+  var ITEMS = [{"c": "IN", "s": "확정", "n": "World Aquatics 세계선수권 부다페스트 2027", "ne": "World Aquatics Championships Budapest 2027", "d": "2027. 6. 26 ~ 7. 18", "de": "26 Jun – 18 Jul 2027", "p": "헝가리 부다페스트", "pe": "Budapest, Hungary", "m": "수영 종목은 7.10~18일 열립니다. 오픈워터 7.3~8, 다이빙 6.26~7.4, 수구 6.26~7.9, 아티스틱 7.10~17. 2028 LA 올림픽 예선도 겸합니다.", "me": "Swimming 10–18 Jul; open water 3–8 Jul, diving 26 Jun–4 Jul, water polo 26 Jun–9 Jul. Also an LA 2028 qualifier.", "u": "https://www.worldaquatics.com/competitions/5546/world-aquatics-championships-budapest-2027/"}, {"c": "KR", "s": "확정", "n": "제108회 전국체육대회 수영", "ne": "108th National Sports Festival – swimming", "d": "2027. 10. 8(금) ~ 10. 14(목)", "de": "8–14 Oct 2027", "p": "경기 화성특례시", "pe": "Hwaseong, Gyeonggi", "m": "전국체육대회 수영 종목이 화성에서 열립니다. 세부 일정은 대한체육회 공지에 따릅니다.", "me": "Swimming at the national festival in Hwaseong.", "u": "https://www.yna.co.kr/view/AKR20260320132700061"}, {"c": "KR", "s": "예정", "n": "2027 전국 수영선수권대회", "ne": "2027 Korean national swimming championships", "d": "2027. 봄 (예정)", "de": "Spring 2027 (expected)", "p": "개최지 미정", "pe": "Venue TBA", "m": "대한수영연맹이 주최하는 국내 최고 권위의 수영 대회입니다. 정확한 일정은 연맹 공지에 따릅니다.", "me": "The national federation's flagship meet; check its calendar for dates.", "u": "https://www.swimming.or.kr/"}, {"c": "KR", "s": "예정", "n": "2027 국가대표 선발전", "ne": "2027 national team selection", "d": "2027. 상반기 (예정)", "de": "First half 2027 (expected)", "p": "개최지 미정", "pe": "Venue TBA", "m": "국제대회 파견을 위한 국가대표 선발전입니다. 시즌 일정에 따라 날짜가 정해집니다.", "me": "Selection for the national team; dates follow the season calendar.", "u": "https://www.swimming.or.kr/"}, {"c": "KR", "s": "연례", "n": "2027 마스터즈 수영대회", "ne": "2027 masters swimming events", "d": "연중 지역별 (예정)", "de": "Year-round by region", "p": "전국 수영장", "pe": "Korea", "m": "동호인·마스터즈 선수를 위한 수영 대회와 페스티벌이 연중 열립니다.", "me": "Masters and club events run throughout the year.", "u": "https://www.swimming.or.kr/"}, {"c": "KR", "s": "연례", "n": "2027 전국 생활체육 수영대회", "ne": "2027 amateur swimming festivals", "d": "연중 (예정)", "de": "Through 2027", "p": "전국", "pe": "Korea", "m": "대한체육회와 지자체가 주최하는 생활체육 수영 대회가 열립니다.", "me": "Lifestyle swimming events nationwide.", "u": "https://www.sports.or.kr/"}, {"c": "KR", "s": "연례", "n": "2027 전국 초·중·고등학교 수영대회", "ne": "2027 school swimming championships", "d": "2027. 봄·가을 (예정)", "de": "Spring and autumn 2027", "p": "전국 수영장", "pe": "Korea", "m": "대한수영연맹 주최 학교부 수영 대회가 시즌별로 열립니다.", "me": "School championships each season.", "u": "https://www.swimming.or.kr/"}, {"c": "IN", "s": "연례", "n": "2027 아시아 수영선수권", "ne": "2027 Asian Swimming Championships", "d": "2027. (예정)", "de": "2027 (expected)", "p": "개최지 미정", "pe": "Venue TBA", "m": "아시아수영연맹 주최 대회의 일정은 발표 예정입니다.", "me": "Asian federation championships; schedule to be announced.", "u": "https://www.swimming.or.kr/"}, {"c": "IN", "s": "연례", "n": "2027 FINA 월드컵 시리즈", "ne": "World Aquatics Swimming World Cup 2027", "d": "2027. 가을 (예정)", "de": "Autumn 2027 (expected)", "p": "아시아·유럽·북미", "pe": "Asia, Europe, North America", "m": "세계 최상위 선수들이 참가하는 쇼트코스 월드컵 시리즈입니다.", "me": "The short-course World Cup series.", "u": "https://www.worldaquatics.com/"}, {"c": "CLUB", "s": "연례", "n": "전북 생활체육 수영 교실·대회", "ne": "Jeonbuk amateur swimming", "d": "연중 (예정)", "de": "Through 2027", "p": "전북 전주·장수 등", "pe": "Jeonbuk", "m": "전북 지역 수영 동호회와 생활체육 교실·대회가 열립니다.", "me": "Regional clubs and amateur events in Jeonbuk.", "u": "https://www.jeonbuk.kr/"}];
+  var SOURCES = [["World Aquatics", "https://www.worldaquatics.com/"], ["World Aquatics Championships Budapest 2027", "https://www.worldaquatics.com/competitions/5546/world-aquatics-championships-budapest-2027/"], ["대한수영연맹", "https://www.swimming.or.kr/"], ["제108회 전국체육대회", "https://www.yna.co.kr/view/AKR20260320132700061"]];
+  var CNAME = { KR: ["국내", "Korea"], IN: ["해외", "Intl"], CLUB: ["동호인", "Club"] };
+  var SNAME = { "확정": ["확정", "Confirmed"], "예정": ["예정", "Expected"], "연례": ["연례", "Annual"] };
+  var CCOL = { KR: ["#eef6ff", "#1f5da0"], IN: ["#f3eefc", "#5b3fa0"], CLUB: ["#eef8f6", "#12665a"] };
+  var SCOL = { "확정": ["#e8f2ee", "#1a6b52"], "예정": ["#fff6dd", "#8a6512"], "연례": ["#f1f1ee", "#61615c"] };
+  var ACC = "#0f7f9a", LINE = "#e4e1d9", MUTE = "#6b6a65", ACC2 = "#e4f4f8";
+  var filter = "all";
+
+  function EN() { return /^en/i.test(document.documentElement.lang || ""); }
+  function L(a, b) { return EN() ? (b || a) : a; }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+    });
+  }
+  function br(s) { return esc(s).replace(/\n/g, "<br>"); }
+  function pill(t, col) {
+    return '<span style="display:inline-block;font-size:11px;line-height:1.45;padding:1px 7px;border-radius:999px;background:' + col[0] +
+      ";color:" + col[1] + ';font-weight:700;letter-spacing:-.2px">' + esc(t) + "</span>";
+  }
+  function card(it) {
+    var tags = pill(L(CNAME[it.c][0], CNAME[it.c][1]), CCOL[it.c]) + pill(L(SNAME[it.s][0], SNAME[it.s][1]), SCOL[it.s]);
+    // 일정 카드에도 맨 위에 움직이는 삽화(달력/트로피 모티프)를 둔다
+    var d = (EN() && it.de) ? it.de : it.d;
+    var p = (EN() && it.pe) ? it.pe : (it.p || it.pe || "");
+    var m = (EN() && it.me) ? it.me : (EN() ? "" : it.m);
+    var o = ['<div class="card">'];
+    o.push('<div style="display:flex;gap:5px;flex-wrap:wrap;margin:0 0 6px">' + tags + "</div>");
+    o.push('<h3 style="margin:0 0 5px;font-size:16px;line-height:1.35">' + esc(EN() && it.ne ? it.ne : it.n) + "</h3>");
+    o.push('<div class="mute" style="font-size:13px;line-height:1.5">📅 ' + br(d) + (p ? " · " + esc(p) : "") + "</div>");
+    if (m) o.push('<div style="font-size:13px;margin-top:6px;line-height:1.55">' + br(m) + "</div>");
+    if (it.u) o.push('<div style="margin-top:8px"><a href="' + esc(it.u) + '" target="_blank" rel="noopener" style="font-size:12px;color:' + ACC + '">' + L("공식 안내 열기", "Open official page") + " ↗</a></div>");
+    o.push("</div>");
+    return o.join("");
+  }
+  function infoCard() {
+    var li = SOURCES.map(function (x) {
+      return '<li style="margin:2px 0"><a href="' + esc(x[1]) + '" target="_blank" rel="noopener" style="color:' + ACC + '">' + esc(x[0]) + "</a></li>";
+    }).join("");
+    return '<div class="card"><h3 style="margin:0 0 6px;font-size:16px">ℹ️ ' + L("일정 확인 안내", "How to check") + "</h3>" +
+      '<div style="font-size:13px;line-height:1.6">' +
+      L("국내·해외 주요 대회를 한 장씩 넘겨 보세요. 위 칩으로 국내/해외/동호인만 걸러 볼 수 있습니다.<br><br>기준일 " + UPDATED + ". <b>확정</b>은 주최 측이 날짜를 발표한 대회, <b>예정</b>은 공고·일정안 단계, <b>연례</b>는 다음 회차 일정이 아직 나오지 않은 해마다 열리는 대회입니다. 일정과 장소는 주최 사정으로 바뀔 수 있으니 참가 전에 공식 안내를 꼭 확인하세요.",
+        "Page through the major events; the chips filter Korea, international and club events.<br><br>As of " + UPDATED_EN + ". <b>Confirmed</b>: dates published by the organiser. <b>Expected</b>: provisional. <b>Annual</b>: the next edition is not announced yet. Dates and venues can change — check the official page before entering.") +
+      '</div><div style="font-size:12px;color:' + MUTE + ';margin-top:9px">' + L("공식 일정 출처", "Official sources") + "</div>" +
+      '<ul style="font-size:13px;margin:4px 0 0 18px;padding:0">' + li + "</ul></div>";
+  }
+  function render() {
+    var sec = document.getElementById("tab-cal");
+    if (!sec) return;
+    sec.setAttribute("data-notr", "");
+    var list = ITEMS.filter(function (it) { return filter === "all" || it.c === filter; });
+    var chips = [["all", L("전체", "All")], ["KR", L("국내", "Korea")], ["IN", L("해외", "Intl")], ["CLUB", L("동호인", "Club")]];
+    var h = ['<h2 style="margin:4px 0 6px">' + L("🏆 대회 개최 일정", "🏆 Tournament calendar") + "</h2>"];
+    h.push('<div class="chips" style="display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px">' +
+      chips.map(function (c) {
+        var on = c[0] === filter;
+        return '<button class="chip' + (on ? " on" : "") + '" data-cal="' + c[0] + '" style="border:1px solid ' +
+          (on ? ACC : LINE) + ";background:" + (on ? ACC2 : "#fff") + ";color:" + (on ? ACC : "inherit") +
+          ';border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600">' + esc(c[1]) + "</button>";
+      }).join("") + "</div>");
+    list.forEach(function (it) { h.push(card(it)); });
+    h.push(infoCard());
+    sec.innerHTML = h.join("");
+    Array.prototype.forEach.call(sec.querySelectorAll("[data-cal]"), function (b) {
+      b.onclick = function () { filter = b.getAttribute("data-cal"); render(); };
+    });
+  }
+  window.SPTCal = { render: render, count: ITEMS.length, updated: UPDATED };
+})();
+
+</script><script id="appJs">
+/* 공용 앱 스크립트 — window.SPORT 데이터를 한/영으로 그린다 */
+(function () {
+  "use strict";
+  var S = window.SPORT, M = S.meta;
+  var SLUG = M.slug, LKEY = SLUG + "Lang";
+  var lang = "ko";
+  try { if (localStorage.getItem(LKEY) === "en") lang = "en"; } catch (e) {}
+  document.documentElement.lang = lang;
+
+  var learned = {}, status = {};
+  try { learned = JSON.parse(localStorage.getItem(SLUG + ":learned") || "{}") || {}; } catch (e) {}
+  try { status = JSON.parse(localStorage.getItem(SLUG + ":checks") || "{}") || {}; } catch (e) {}
+  function saveL() { try { localStorage.setItem(SLUG + ":learned", JSON.stringify(learned)); } catch (e) {} }
+  function saveC() { try { localStorage.setItem(SLUG + ":checks", JSON.stringify(status)); } catch (e) {} }
+  function EN() { return /^en/i.test(document.documentElement.lang || ""); }
+  function T(a, b) { return EN() ? (b || a) : a; }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]; }); }
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+
+  var TABS = [
+    ["home", "홈", "Home"],
+    ["cal", "🏆 대회 일정", "🏆 Events"],
+    ["rules", "규칙", "Rules"],
+    ["terms", "용어", "Terms"],
+    ["기본기", "기본기", "Basics"],
+    ["중급기", "중급기", "Intermediate"],
+    ["고급기", "고급기", "Advanced"],
+    ["tactics", M.tactic_tab[0], M.tactic_tab[1]],
+    ["mine", "내 점검표", "My checklist"]
+  ];
+  var LVEN = { "기본기": "Basics", "중급기": "Intermediate", "고급기": "Advanced" };
+  var LVBADGE = { "초": ["초급", "Basic"], "중": ["중급", "Intermediate"], "고": ["고급", "Advanced"] };
+
+  function renderChrome() {
+    $("#hTitle").textContent = T(M.app_title, M.name_en);
+    $("#langTop").textContent = "🌐 " + (EN() ? "한국어" : "English");
+    $("#tabs").innerHTML = TABS.map(function (t) {
+      return '<button data-t="' + esc(t[0]) + '">' + esc(T(t[1], t[2])) + "</button>";
+    }).join("");
+    $("#foot").textContent = T(
+      "학습 내용과 점검표는 기기 안에만 저장되며 서버로 전송되지 않습니다. " + M.rules_source,
+      "Lessons and checklists stay on your device and are never sent to a server. " + M.rules_source_en);
+  }
+
+  var cur = "home";
+  function go(t) {
+    cur = t;
+    $$("nav.tabs button").forEach(function (b) { b.classList.toggle("on", b.dataset.t === t); });
+    $$("section.tab").forEach(function (s) { s.classList.toggle("on", s.id === "tab-" + t); });
+    window.scrollTo(0, 0);
+    if (t === "cal" && window.SPTCal) SPTCal.render();
+    if (t === "mine") renderMine();
+    if (t === "home") renderHome();
+  }
+  window.SPORTgo = go;
+
+  function renderHome() {
+    var el = $("#tab-home");
+    var lv = ["기본기", "중급기", "고급기"].map(function (k) {
+      var arr = S.levels[k], d = arr.filter(function (x) { return learned[k + "|" + x.n]; }).length;
+      return '<span class="chip">' + esc(T(k, LVEN[k])) + " " + d + "/" + arr.length + "</span>";
+    }).join("");
+    var steps = [
+      ["rules", T("규칙·용어 익히기", "Learn the rules and terms")],
+      ["기본기", T("기본기 " + S.levels["기본기"].length + "가지", "Basics: " + S.levels["기본기"].length)],
+      ["중급기", T("중급기 " + S.levels["중급기"].length + "가지", "Intermediate: " + S.levels["중급기"].length)],
+      ["고급기", T("고급기 " + S.levels["고급기"].length + "가지", "Advanced: " + S.levels["고급기"].length)],
+      ["tactics", T(M.tactic_title[0], M.tactic_title[1])],
+      ["cal", T("🏆 2027 대회 일정", "🏆 2027 events")],
+      ["mine", T("내 점검표로 약점 관리", "Track with my checklist")]
+    ];
+    var routine = (EN() ? (M.routine_en || M.routine.map(function (r) { return r[1]; })) : M.routine.map(function (r) { return r[0]; }));
+    el.innerHTML = '<h2>' + esc(T(M.tagline, M.tagline_en)) + "</h2>" +
+      '<div class="chips">' + lv + "</div>" +
+      '<div class="path">' + steps.map(function (s, i) {
+        return '<div class="card" data-go="' + esc(s[0]) + '"><div class="n">' + (i + 1) + "</div><div><b>" + esc(s[1]) + "</b></div></div>";
+      }).join("") + "</div>" +
+      '<div class="card"><h3>' + T("📋 오늘의 30분 루틴", "📋 Today's 30-minute routine") + '</h3><ol class="steps">' +
+      routine.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ol></div>" +
+      '<div class="card"><h3>🌐 ' + T("언어 / Language", "Language") + '</h3><div class="chips">' +
+      [["ko", "한국어"], ["en", "English"]].map(function (o) {
+        return '<button class="chip ' + (lang === o[0] ? "on" : "") + '" data-lang="' + o[0] + '">' + esc(o[1]) + "</button>";
+      }).join("") + "</div></div>" +
+      '<div class="card mute tiny">' + T("ℹ️ 이 앱은 로그인·회원가입이 없고 개인정보를 수집하지 않습니다. 외부 링크는 기본 브라우저에서 열립니다.", "ℹ️ No sign-in, no data collection. External links open in your browser.") + "</div>";
+    $$("#tab-home [data-go]").forEach(function (c) { c.onclick = function () { go(c.dataset.go); }; });
+    $$("#tab-home [data-lang]").forEach(function (b) { b.onclick = function () { setLang(b.dataset.lang); }; });
+  }
+
+  function renderRules() {
+    var el = $("#tab-rules");
+    el.innerHTML = "<h2>" + T("규칙", "Rules") + '</h2><p class="mute">' + esc(T(M.rules_source, M.rules_source_en)) + "</p>" +
+      S.rules.map(function (r) {
+        return '<details class="acc"><summary>' + esc(T(r.t, r.te)) + "</summary><div>" +
+          (window.SPTIllus ? SPTIllus.rule(r) : "") + "<ul>" +
+          r.b.map(function (p) { return "<li>" + esc(T(p[0], p[1])) + "</li>"; }).join("") + "</ul></div></details>";
+      }).join("");
+  }
+
+  function renderTerms() {
+    var el = $("#tab-terms");
+    el.innerHTML = "<h2>" + T("용어 사전", "Glossary") + '</h2><input type="search" id="gq" placeholder="' +
+      esc(T("용어 검색 (예: " + S.terms[0][0] + ", " + S.terms[0][1] + ")", "Search terms (e.g. " + S.terms[0][1] + ")")) +
+      '"><div class="card gl" id="gl" style="margin-top:10px"></div>';
+    var draw = function () {
+      var q = ($("#gq").value || "").trim().toLowerCase();
+      var list = S.terms.filter(function (g) {
+        var txt = [g[0], g[1], g[2], g[3]].join(" ").toLowerCase();
+        return !q || txt.indexOf(q) >= 0;
+      });
+      $("#gl").innerHTML = list.map(function (g) {
+        return '<div class="it"><b>' + esc(EN() ? g[1] : g[0]) + '</b> <span class="mute">' + esc(EN() ? g[0] : g[1]) + "</span><div>" + esc(T(g[2], g[3])) + "</div></div>";
+      }).join("") || '<div class="mute">' + T("검색 결과 없음", "No results") + "</div>";
+    };
+    $("#gq").oninput = draw;
+    draw();
+  }
+
+  function renderLevel(k) {
+    var el = $("#tab-" + k);
+    el.innerHTML = "<h2>" + esc(T(k, LVEN[k])) + "</h2>" + S.levels[k].map(function (x, i) {
+      var key = k + "|" + x.n, on = !!learned[key];
+      return '<div class="card' + (on ? " done" : "") + '">' +
+        "<h3>" + esc(T(x.n, x.ne)) + "</h3>" + (window.SPTIllus ? SPTIllus.level(x, k) : "") +
+        '<div class="mute">🎯 ' + esc(T(x.goal, x.ge)) + "</div>" +
+        '<div class="lbl">' + T("핵심 동작", "Key moves") + '</div><ol class="steps">' +
+        x.steps.map(function (p) { return "<li>" + esc(T(p[0], p[1])) + "</li>"; }).join("") + "</ol>" +
+        '<div class="lbl">' + T("핵심 포인트", "Key points") + '</div><ul>' +
+        x.key.map(function (p) { return "<li>" + esc(T(p[0], p[1])) + "</li>"; }).join("") + "</ul>" +
+        '<div class="lbl">' + T("흔한 실수", "Common mistakes") + '</div><ul>' +
+        x.mistakes.map(function (p) { return "<li>" + esc(T(p[0], p[1])) + "</li>"; }).join("") + "</ul>" +
+        '<div class="lbl">' + T("드릴", "Drill") + "</div><div>" + esc(T(x.drill, x.drill_en)) + "</div>" +
+        (x.check.length ? '<div class="lbl">' + T("셀프 점검 포인트", "Self-check points") + '</div><ul>' +
+          x.check.map(function (p) { return "<li>" + esc(T(p[0], p[1])) + "</li>"; }).join("") + "</ul>" : "") +
+        '<div class="row" style="margin-top:10px"><button class="btn ghost sm" data-l="' + i + '">' +
+        (on ? T("✓ 익힘", "✓ Learned") : T("익힘 표시", "Mark as learned")) +
+        '</button><button class="btn sm" data-add="' + i + '">' + T("점검표에 추가", "Add to checklist") + "</button></div></div>";
+    }).join("");
+    $$("[data-l]", el).forEach(function (b) {
+      b.onclick = function () {
+        var x = S.levels[k][+b.dataset.l], key = k + "|" + x.n;
+        learned[key] = !learned[key]; saveL(); renderLevel(k);
+      };
+    });
+    $$("[data-add]", el).forEach(function (b) {
+      b.onclick = function () {
+        var x = S.levels[k][+b.dataset.add], txt = T(x.n, x.ne);
+        if (!status[txt]) status[txt] = { s: null, def: false };
+        saveC(); go("mine");
+      };
+    });
+  }
+
+  var tCat = "all", tLv = "all";
+  function renderTactics() {
+    var el = $("#tab-tactics");
+    var cats = [];
+    S.tactics.forEach(function (t) { if (cats.indexOf(t.c) < 0) cats.push(t.c); });
+    var list = S.tactics.filter(function (t) { return (tCat === "all" || t.c === tCat) && (tLv === "all" || t.lv === tLv); });
+    el.innerHTML = "<h2>" + esc(T(M.tactic_title[0], M.tactic_title[1])) + "</h2>" +
+      '<div class="chips">' + [["all", T("전체", "All")]].concat(cats.map(function (c) {
+        var en = (S.tactics.filter(function (t) { return t.c === c; })[0] || {}).ce || c;
+        return [c, T(c, en)];
+      })).map(function (c) {
+        return '<button class="chip' + (c[0] === tCat ? " on" : "") + '" data-c="' + esc(c[0]) + '">' + esc(c[1]) + "</button>";
+      }).join("") + "</div>" +
+      '<div class="chips">' + [["all", T("모든 난이도", "All levels")], ["초", T("초급", "Basic")], ["중", T("중급", "Intermediate")], ["고", T("고급", "Advanced")]].map(function (c) {
+        return '<button class="chip' + (c[0] === tLv ? " on" : "") + '" data-lv="' + esc(c[0]) + '">' + esc(c[1]) + "</button>";
+      }).join("") + "</div>" +
+      (list.map(function (t) {
+        return '<div class="card"><span class="badge">' + esc(T(t.c, t.ce)) + '</span><span class="badge">' + esc(T(LVBADGE[t.lv][0], LVBADGE[t.lv][1])) + "</span>" +
+          '<h3 style="margin-top:6px">' + t.id + ". " + esc(T(t.t, t.te)) + "</h3>" +
+          (window.SPTIllus ? SPTIllus.tactic(t) : "") +
+          '<div class="lbl">' + T("상황", "Situation") + "</div><div>" + esc(T(t.s, t.se)) + "</div>" +
+          '<div class="lbl">' + T("정답 플레이", "Right play") + "</div><div>" + esc(T(t.p, t.pe)) + "</div>" +
+          '<div class="lbl">' + T("이유", "Why") + "</div><div>" + esc(T(t.w, t.we)) + "</div>" +
+          '<div class="lbl">' + T("피할 것", "Avoid") + "</div><div>" + esc(T(t.x, t.xe)) + "</div>" +
+          '<div class="lbl">' + T("드릴", "Drill") + "</div><div>" + esc(T(t.d, t.de)) + "</div>" +
+          '<div class="row" style="margin-top:10px"><button class="btn sm" data-tadd="' + t.id + '">' + T("점검표에 추가", "Add to checklist") + "</button></div></div>";
+      }).join("") || '<div class="mute">' + T("해당 조건의 전술이 없어요.", "No tactics match that filter.") + "</div>");
+    $$("[data-c]", el).forEach(function (b) { b.onclick = function () { tCat = b.dataset.c; renderTactics(); }; });
+    $$("[data-lv]", el).forEach(function (b) { b.onclick = function () { tLv = b.dataset.lv; renderTactics(); }; });
+    $$("[data-tadd]", el).forEach(function (b) {
+      b.onclick = function () {
+        var t = S.tactics.filter(function (x) { return String(x.id) === b.dataset.tadd; })[0];
+        if (!t) return;
+        var txt = t.id + ". " + T(t.t, t.te);
+        if (!status[txt]) status[txt] = { s: null, def: false };
+        saveC(); go("mine");
+      };
+    });
+  }
+
+  function allCheckKeys() {
+    var keys = (EN() && M.checklist_en ? M.checklist_en : M.checklist.map(function (c) { return c[0]; })).slice();
+    Object.keys(status).forEach(function (k) { if (keys.indexOf(k) < 0) keys.push(k); });
+    return keys;
+  }
+  function isDefault(k) {
+    var base = M.checklist.map(function (c) { return c[0]; });
+    var baseEn = M.checklist_en || [];
+    return base.indexOf(k) >= 0 || baseEn.indexOf(k) >= 0;
+  }
+  function renderMine() {
+    var el = $("#tab-mine");
+    var keys = allCheckKeys();
+    var cnt = { ok: 0, mid: 0, bad: 0 };
+    keys.forEach(function (k) { var v = status[k]; if (v && v.s) cnt[v.s]++; });
+    var done = cnt.ok + cnt.mid + cnt.bad, pct = keys.length ? Math.round(done / keys.length * 100) : 0;
+    el.innerHTML = "<h2>" + T("내 점검표", "My checklist") + "</h2>" +
+      '<div class="stats"><div class="stat">' + T("✓ 잘됨", "✓ Good") + "<b>" + cnt.ok + '</b></div><div class="stat">' + T("△ 보통", "△ OK") + "<b>" + cnt.mid + '</b></div><div class="stat">' + T("✗ 연습 필요", "✗ Needs work") + "<b>" + cnt.bad + "</b></div></div>" +
+      '<div class="card"><h3>' + T("진행률", "Progress") + " " + pct + '%</h3><div class="prog"><i style="width:' + pct + '%"></i></div>' +
+      '<div class="row" style="margin-top:8px"><button class="btn ghost sm" id="ckReset">' + T("기본 체크리스트로 되돌리기", "Reset to default checklist") + "</button></div></div>" +
+      "<h3>✅ " + T("체크리스트", "Checklist") + '</h3><div id="cklist">' +
+      keys.map(function (k) {
+        var v = status[k] || { s: null };
+        return '<div class="ck"><div>' + esc(k) + '</div><div class="row" style="margin-top:6px">' +
+          '<button class="' + (v.s === "ok" ? "s-ok" : "") + '" data-k="' + esc(k) + '" data-s="ok">' + T("✓ 잘됨", "✓ Good") + "</button>" +
+          '<button class="' + (v.s === "mid" ? "s-mid" : "") + '" data-k="' + esc(k) + '" data-s="mid">' + T("△ 보통", "△ OK") + "</button>" +
+          '<button class="' + (v.s === "bad" ? "s-bad" : "") + '" data-k="' + esc(k) + '" data-s="bad">' + T("✗ 연습 필요", "✗ Needs work") + "</button></div></div>";
+      }).join("") + "</div>";
+    $$("[data-k]", el).forEach(function (b) {
+      b.onclick = function () {
+        var k = b.dataset.k, cur = status[k] ? status[k].s : null;
+        status[k] = { s: cur === b.dataset.s ? null : b.dataset.s, def: isDefault(k) };
+        saveC(); renderMine();
+      };
+    });
+    var rst = $("#ckReset");
+    if (rst) rst.onclick = function () {
+      var keep = {};
+      Object.keys(status).forEach(function (k) { if (!isDefault(k)) keep[k] = { s: null, def: false }; });
+      status = keep; saveC(); renderMine();
+    };
+  }
+
+  function renderAll() {
+    renderChrome();
+    renderHome();
+    renderRules();
+    renderTerms();
+    ["기본기", "중급기", "고급기"].forEach(renderLevel);
+    renderTactics();
+    renderMine();
+    if (window.SPTCal) SPTCal.render();
+    $$("nav.tabs button").forEach(function (b) { b.classList.toggle("on", b.dataset.t === cur); });
+    $$("section.tab").forEach(function (s) { s.classList.toggle("on", s.id === "tab-" + cur); });
+  }
+
+  function setLang(l) {
+    lang = (l === "en") ? "en" : "ko";
+    try { localStorage.setItem(LKEY, lang); } catch (e) {}
+    document.documentElement.lang = lang;
+    renderAll();
+    if (window.SGPager) {
+      // 페이지 상태 초기화 — 언어가 바뀌면 탭 제목도 새로 만든다
+      $$("section.tab").forEach(function (s) {
+        if (s.__sg) { s.__sg.sig = ""; s.__sg.idx = 0; s.__sg.want = 0; s.__sg.mode = "paged"; }
+        if (window.SGPager && SGPager.build) SGPager.build(s, s);
+      });
+    }
+    if (cur === "cal" && window.SPTCal) SPTCal.render();
+  }
+  window.SPORTsetLang = setLang;
+  window.SPORTgo = go;
+
+  document.addEventListener("click", function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var hit = t.closest("nav.tabs button");
+    if (hit && hit.dataset.t) { go(hit.dataset.t); return; }
+    var lt = t.closest("#langTop");
+    if (lt) setLang(EN() ? "ko" : "en");
+  });
+
+  var boot = function () {
+    var active = $$("section.tab").filter(function (s) { return s.classList.contains("on"); })[0];
+    cur = active ? active.id.replace(/^tab-/, "") : "home";
+    renderAll();
+    if (window.SPTCal) SPTCal.render();
+    if (window.SGPager && SGPager.build) {
+      $$("section.tab").forEach(function (s) {
+        if (s.__sg) { s.__sg.sig = ""; s.__sg.idx = 0; s.__sg.want = 0; s.__sg.mode = "paged"; }
+        SGPager.build(s, s);
+      });
+    }
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+})();
+
+</script></body></html>
