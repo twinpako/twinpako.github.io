@@ -507,13 +507,13 @@
     ['lv2', I.lv2Label || '중급기'],
     ['lv3', I.lv3Label || '고급기술'],
     ['scales', '음계'],
-    ['practice', '실전 연주'],
-    ['check', '내 점검표'],
     ['contest', '🏆 대회'],
     ['ensemble', '🎻 합주·편곡'],
+    ['practice', '실전 연주'],
     ['metro', '메트로놈'],
     ['mine', '내 악보'],
-    ['log', '내 기록']
+    ['log', '내 기록'],
+    ['check', '내 점검표']
   ];
   function fingerName() { return I.fingerName || '운지법'; }
   function checkTotal() { var n = 0; (I.checklist || []).forEach(function (g) { n += (g.items || []).length; }); return n; }
