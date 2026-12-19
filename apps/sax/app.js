@@ -313,6 +313,7 @@
     ['lv3', I.id === 'sax' ? '재즈·고급' : '고급'],
     ['scales', '음계'],
     ['contest', '🏆 대회'],
+    ['ensemble', '🎻 합주·편곡'],
     ['practice', '연습곡'],
     ['metro', '메트로놈'],
     ['mine', '내 악보'],
@@ -360,6 +361,7 @@
     else if (sec === 'lv3') renderLevel('adv');
     else if (sec === 'scales') renderScales();
     else if (sec === 'contest') renderContest();
+    else if (sec === 'ensemble') renderEnsemble();
     else if (sec === 'practice') renderPractice();
     else if (sec === 'metro') renderMetro();
     else if (sec === 'mine') renderMine();
@@ -372,6 +374,14 @@
     if (!el) return;
     if (window.Contest) Contest.mount(el);
     else el.innerHTML = '<div class="card"><p class="mute">대회 일정을 불러오지 못했어요.</p></div>';
+  }
+
+  /* ---------- 🎻 합주·편곡 (악보 서재 1.7.7 편곡 엔진 이식) ---------- */
+  function renderEnsemble() {
+    var el = $('#sec-ensemble');
+    if (!el) return;
+    if (window.Ensemble) { try { window.Ensemble.mount(el, { app: I.id }); } catch (e) { console.error('Ensemble', e); } }
+    else el.innerHTML = '<div class="card"><p class="mute">합주·편곡 엔진을 불러오지 못했어요.</p></div>';
   }
 
   /* ---------- 홈 ---------- */

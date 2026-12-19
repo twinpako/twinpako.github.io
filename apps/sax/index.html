@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" sizes="512x512" href="icon-512.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<title>색소폰 홈티처 v1.0.6</title>
+<title>색소폰 홈티처 v1.0.7</title>
 <style>
 :root{--bg:#f7f5f0;--card:#fff;--ink:#1d1d1b;--mute:#6b6a65;--line:#e4e1d9;--acc:#1f6f5c;--acc2:#e8f2ee;--warn:#c2552d;--ok:#2e7d4f;--mid:#c9962b}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -211,10 +211,11 @@ body.fs-lock{overflow:hidden}
 .pgqk small{font-size:11.5px;color:var(--mute);font-weight:600}
 @media(min-width:768px){.pgquick{grid-template-columns:repeat(4,1fr)}}
 </style>
+<link rel="stylesheet" href="ensemble/ensemble.css">
 </head>
 <body>
 <header class="top">
-  <h1 id="appTitle">🎷 색소폰 홈티처 <span class="ver">v1.0.6</span></h1>
+  <h1 id="appTitle">🎷 색소폰 홈티처 <span class="ver">v1.0.7</span></h1>
   <nav class="jump" id="navJump"></nav>
 </header>
 <main id="app"></main>
@@ -239,6 +240,14 @@ body.fs-lock{overflow:hidden}
 <script src="pitch.js"></script>
 <script src="pager.js"></script>
 <script src="contest.js"></script>
+<!-- 🎻 합주·편곡 — 악보 서재 1.7.7 편곡 엔진 이식 -->
+<script src="ensemble/score-model.js"></script>
+<script src="ensemble/score-render.js"></script>
+<script src="ensemble/samples/samples-data.js"></script>
+<script src="ensemble/score-audio.js"></script>
+<script src="ensemble/score-arrange.js"></script>
+<script src="ensemble/ensemble-songs.js"></script>
+<script src="ensemble/ensemble.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
