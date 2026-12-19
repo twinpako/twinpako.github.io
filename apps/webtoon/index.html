@@ -1,0 +1,2041 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="웹툰·애니">
+<meta name="format-detection" content="telephone=no">
+<link rel="apple-touch-icon" sizes="512x512" href="icon-512.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4f46b8"><title>웹툰·애니 작가 코치</title><style>
+:root{--bg:#f7f5f0;--card:#fff;--ink:#1d1d1b;--mute:#6b6a65;--line:#e4e1d9;--acc:#4f46b8;--acc2:#ecebfb;--warn:#c2552d;--ok:#2e7d4f;--mid:#c9962b}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;font-size:16px;line-height:1.55}
+header.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top h1{font-size:18px;margin:0;padding:12px 16px 4px;letter-spacing:-.3px;display:flex;justify-content:space-between;align-items:center;gap:6px}
+#langTop{flex:none;font-size:13px;border:1px solid #ccc;border-radius:14px;background:#fff;padding:4px 10px;color:var(--ink)}
+nav.tabs{display:flex;overflow-x:auto;gap:6px;padding:6px 12px 10px;scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs button{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font-size:14px;color:var(--ink)}
+nav.tabs button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+main{max-width:760px;margin:0 auto;padding:16px 14px 80px}
+section.tab{display:none}section.tab.on{display:block}
+h2{font-size:22px;margin:4px 0 12px;letter-spacing:-.4px}
+h3{font-size:17px;margin:0 0 6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 12px}
+.card.done{opacity:.65}
+.mute{color:var(--mute);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:13px;color:var(--ink)}
+.chip.on{background:var(--acc2);border-color:var(--acc);color:var(--acc);font-weight:600}
+.btn{border:0;background:var(--acc);color:#fff;border-radius:10px;padding:10px 14px;font-size:14px;font-weight:600}
+.btn.ghost{background:#fff;color:var(--acc);border:1px solid var(--acc)}
+.btn.sm{padding:6px 10px;font-size:13px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+ol.steps{padding-left:20px;margin:6px 0}
+ul{padding-left:20px;margin:6px 0}
+.lbl{font-size:12px;font-weight:700;color:var(--acc);margin-top:8px}
+.badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:999px;background:var(--acc2);color:var(--acc);margin-right:4px;margin-bottom:4px;font-weight:700}
+details.acc{background:#fff;border:1px solid var(--line);border-radius:12px;margin-bottom:8px}
+details.acc summary{padding:12px 14px;font-weight:600;cursor:pointer;min-height:44px;display:flex;align-items:center}
+details.acc div{padding:0 14px 12px}
+input[type=search],input[type=text],select,textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:15px;background:#fff;color:var(--ink);font-family:inherit}
+textarea{min-height:84px;resize:vertical}
+.path .card{display:flex;gap:12px;align-items:center;cursor:pointer}
+.path .n{width:30px;height:30px;border-radius:50%;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex:0 0 auto}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:0 0 12px}
+.stat{background:var(--acc2);border-radius:10px;padding:8px 10px}
+.stat b{display:block;font-size:20px}
+.ck{border-bottom:1px solid var(--line);padding:10px 0}
+.ck .row button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;font-size:14px;color:var(--ink)}
+.ck .row button.s-ok{background:var(--ok);color:#fff;border-color:var(--ok)}
+.ck .row button.s-mid{background:var(--mid);color:#fff;border-color:var(--mid)}
+.ck .row button.s-bad{background:var(--warn);color:#fff;border-color:var(--warn)}
+.prog{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:6px 0 2px}
+.prog>i{display:block;height:100%;background:var(--acc);border-radius:99px}
+footer{font-size:12px;color:var(--mute);text-align:center;padding:20px}
+.tiny{font-size:12px;color:var(--mute)}
+/* ── 진로 코칭 앱 추가 요소 ── */
+.swatches{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}
+.sw{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;color:var(--mute)}
+.sw i{display:block;width:38px;height:26px;border-radius:7px;border:1px solid rgba(0,0,0,.12)}
+table.tbl{width:100%;border-collapse:collapse;font-size:13.5px;margin:8px 0 2px}
+table.tbl th,table.tbl td{border-bottom:1px solid var(--line);text-align:left;padding:6px 4px;vertical-align:top}
+table.tbl th{font-size:12px;color:var(--acc);font-weight:700}
+table.tbl td:first-child{font-weight:600;white-space:nowrap;padding-right:8px}
+.stage{margin:0 0 10px}
+.stage .stTop{display:flex;justify-content:space-between;font-size:13.5px;gap:8px}
+.stage .stTop b{font-weight:700}
+.stage .prog{margin-top:4px}
+.stage .stSub{font-size:11.5px;color:var(--mute)}
+.mission{background:var(--acc2);border:1px solid var(--acc);border-radius:14px;padding:14px;margin:0 0 12px}
+.mission .mtag{font-size:11.5px;font-weight:700;color:var(--acc);letter-spacing:.2px}
+.mission .mtxt{font-size:17px;font-weight:700;line-height:1.45;margin-top:4px}
+.q{padding:10px 0;border-bottom:1px solid var(--line)}
+.q:last-child{border-bottom:0}
+.q .qt{font-weight:700;font-size:14.5px;margin-bottom:6px}
+.q .opts{display:flex;flex-direction:column;gap:6px}
+.q .opts button{text-align:left;border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 10px;font-size:14px;color:var(--ink);min-height:40px}
+.q .opts button.sel{border-color:var(--acc);background:var(--acc2)}
+.q .opts button.right{border-color:var(--ok);background:#e7f4ec;color:#1c5a37;font-weight:700}
+.q .opts button.wrong{border-color:var(--warn);background:#fbeae2;color:#8a3413}
+.q .fb{font-size:12.5px;color:var(--mute);margin-top:6px;line-height:1.5}
+.q .fb.on{color:var(--ink)}
+.wf{margin:0 0 10px}
+.wf label{display:block;font-size:12.5px;font-weight:700;color:var(--acc);margin:0 0 4px}
+.savedItem{border:1px solid var(--line);border-radius:11px;padding:10px 12px;margin:0 0 8px;background:#fff}
+.savedItem b{font-size:15px}
+.savedItem .sm{font-size:12.5px;color:var(--mute);margin-top:3px;white-space:pre-wrap}
+.savedItem .row{margin-top:7px}
+.saveNote{font-size:12px;color:var(--ok);margin-left:8px}
+
+</style><style id="sptIllusCss">
+/* ── SPTIllus 공용 스타일 · 삽화 박스 + 가벼운 애니메이션 ───────────────── */
+.spIll{margin:10px 0 12px;border:1px solid var(--line,#e4e1d9);border-radius:12px;overflow:hidden;background:#fff}
+.spIll>svg{display:block;width:100%;height:auto}
+.spIll .spCap{font-size:12px;line-height:1.45;color:var(--mute,#6b6a65);padding:6px 10px 8px;background:#fafbf8;border-top:1px dashed var(--line,#e4e1d9)}
+.spIll .spCap b{color:var(--acc,#1f6f5c)}
+.spIll.card svg.court{max-width:100%}
+@keyframes spDash{to{stroke-dashoffset:-26}}
+@keyframes spPulse{0%,100%{opacity:.25}50%{opacity:1}}
+@keyframes spSpark{0%,72%,100%{opacity:0;transform:scale(.35)}78%{opacity:1;transform:scale(1.25)}86%{opacity:.85;transform:scale(1)}}
+@keyframes spBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes spFlash{0%,100%{opacity:.25}50%{opacity:.95}}
+.spTr{animation:spDash 1.1s linear infinite}
+.spPulse{animation:spPulse 1.4s ease-in-out infinite}
+.spSpark{animation:spSpark 2.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.spBob{animation:spBob 1.2s ease-in-out infinite}
+.spFlash{animation:spFlash 1.5s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.spIll *{animation:none!important}}
+
+</style><style id="sgPagerCss">
+/* ── 한 장씩 보기 공통 모듈 (스포츠 5종) ─────────────────────────────
+   · .sgHide : 페이지에 속하지 않은 항목을 확실히 감춘다(!important 로 앱 코드의
+     인라인 display 조작보다 우선). 클래스만 떼면 원래대로 돌아온다.
+   · .sgBar  : 화면 아래에 붙는 아주 얇은 이동 바(높이 30px, 글자 11px).
+   · .sgToc  : 탭 첫 장에 놓이는 목차.
+   앱마다 :root 변수(--line,--acc,--acc2,--ink,--mute)를 이미 쓰고 있어 그대로 쓴다. */
+.sgHide{display:none!important}
+
+body{padding-bottom:32px}
+section.tab.on{padding-bottom:34px}
+
+.sgBar{position:fixed;left:0;right:0;bottom:0;z-index:60;height:30px;display:flex;align-items:center;gap:4px;
+  padding:0 6px;background:rgba(255,255,255,.96);border-top:1px solid var(--line,#e4e1d9);
+  font-size:11px;line-height:1;color:var(--mute,#6b6a65);-webkit-tap-highlight-color:transparent}
+.sgBar button{flex:none;height:22px;display:flex;align-items:center;justify-content:center;gap:3px;
+  min-width:24px;padding:0 6px;border:1px solid var(--line,#e4e1d9);border-radius:6px;background:#fff;
+  color:var(--ink,#1d1d1b);font-size:11px;font-weight:600;line-height:1}
+.sgBar button:disabled{opacity:.3}
+.sgBar button:active{background:var(--acc2,#e8f2ee)}
+.sgBar .sgC{flex:1 1 auto;min-width:0;justify-content:center;overflow:hidden;white-space:nowrap;font-weight:600;background:transparent;border-color:transparent}
+.sgBar .sgN{flex:none;font-weight:800;font-variant-numeric:tabular-nums;color:var(--acc,#1f6f5c)}
+.sgBar .sgT{min-width:0;overflow:hidden;text-overflow:ellipsis;color:var(--mute,#6b6a65);font-weight:500}
+.sgBar .sgAll{font-weight:500;color:var(--mute,#6b6a65);padding:0 5px}
+.sgBar .sgTocB.on{background:var(--acc2,#e8f2ee);color:var(--acc,#1f6f5c);border-color:var(--acc,#1f6f5c)}
+.sgBar .sgTocB{font-weight:500;color:var(--mute,#6b6a65);font-size:11px;padding:0 5px}
+.sgBar .sgProg{position:absolute;left:0;top:-1px;height:2px;width:0;background:var(--acc,#1f6f5c);opacity:.55;transition:width .18s}
+.sgBar .sgProg2{display:none}
+
+.sgToc{margin:2px 0 6px}
+.sgTocH{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin:0 0 8px;font-size:13px;color:var(--mute,#6b6a65)}
+.sgTocH b{font-size:14px;color:var(--ink,#1d1d1b)}
+.sgTocH .sgHint{margin-left:auto;font-size:11px;opacity:.8}
+.sgToc ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+.sgToc li{margin:0;min-width:0}
+.sgToc li button{width:100%;max-width:100%;box-sizing:border-box;display:flex;align-items:center;gap:8px;text-align:left;
+  border:1px solid var(--line,#e4e1d9);background:#fff;border-radius:9px;padding:8px 9px;
+  font-size:13px;line-height:1.3;color:var(--ink,#1d1d1b)}
+.sgToc li button:active{background:var(--acc2,#e8f2ee)}
+.sgToc .n{flex:none;width:20px;height:20px;border-radius:50%;background:var(--acc2,#e8f2ee);
+  color:var(--acc,#1f6f5c);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.sgToc .t{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sgToc .ar{flex:none;opacity:.35;font-size:13px}
+.sgToc .sgTocAll{margin-top:8px;width:100%;border:1px dashed var(--line,#e4e1d9);background:transparent;
+  border-radius:9px;padding:7px;font-size:12px;color:var(--mute,#6b6a65)}
+
+/* ── 영상 분석실: 핵심 버튼 아래 접히는 「⚙️ 옵션」 ── */
+#tab-video details#vopt{margin:10px 0 0;border:1px solid var(--line,#e4e1d9);border-radius:11px;background:#fbfaf7}
+#tab-video details#vopt summary{padding:10px 12px;font-size:13px;font-weight:700;color:var(--acc,#1f6f5c);
+  cursor:pointer;min-height:44px;display:flex;align-items:center;gap:6px}
+#tab-video details#vopt[open] summary{border-bottom:1px solid var(--line,#e4e1d9)}
+#tab-video details#vopt > h3{margin:10px 0 6px;padding:0 12px;font-size:14px}
+#tab-video details#vopt > .ctl,#tab-video details#vopt > .mute,
+#tab-video details#vopt > .row{padding:0 12px;margin-left:0;margin-right:0}
+#tab-video details#vopt > .mute:last-child{padding-bottom:10px}
+/* 개인정보 안내는 접힌 카드로 — 버튼을 가리지 않는다 */
+#tab-video details.card.privacy{border-color:var(--line,#e4e1d9)}
+#tab-video details.card.privacy summary{font-size:13px;color:var(--mute,#6b6a65)}
+/* 체크리스트 한 장씩 보기 — 지금 보는 항목만 크게 */
+#tab-video #cklist > h3, #tab-video #cklist > .row{margin-top:0}
+
+</style></head><body><header class="top"><h1><span id="hTitle">🎨 웹툰·애니 작가 코치</span><button id="langTop">🌐 English</button></h1><nav class="tabs" id="tabs"></nav></header><main id="app"><section class="tab on" id="tab-home"></section><section class="tab" id="tab-drawing"></section><section class="tab" id="tab-comic"></section><section class="tab" id="tab-anim"></section><section class="tab" id="tab-career"></section><section class="tab" id="tab-mine"></section></main><footer id="foot"></footer><script id="sptIllusJs">
+/* ── SPTIllus · 종목별 맞춤형 움직이는 SVG 도해 공용 엔진 ─────────────────
+   모든 카드 맨 위에 삽화(.spIll)를 넣고, 그 아래에 설명을 둔다.
+   공·라켓·몸·화살표는 가볍게 움직이며 prefers-reduced-motion 이면 정지한다. */
+(function () {
+  if (window.SPTG) return;
+  var RMQ = false;
+  try { RMQ = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+  var uid = 0;
+  function nid(p) { uid++; return (p || "sp") + uid; }
+  function isEn() { return /^en/i.test(document.documentElement.lang || ""); }
+  function L(a, b) { return isEn() ? (b || a) : a; }
+  function es(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  function T(x, y, s, o) {
+    o = o || {};
+    var lines = String(s == null ? "" : s).split("\n");
+    var attrs = 'font-size="' + (o.s || 11) + '" font-weight="' + (o.w || 700) +
+      '" fill="' + (o.c || "#1d1d1b") + '" text-anchor="' + (o.a || "start") + '"' +
+      (o.halo !== false ? ' paint-order="stroke" stroke="#fff" stroke-width="' + (o.hw || 3) + '" stroke-linejoin="round"' : '') +
+      (o.op ? ' opacity="' + o.op + '"' : '') + (o.cls ? ' class="' + o.cls + '"' : '');
+    if (lines.length === 1) return '<text x="' + x + '" y="' + y + '" ' + attrs + '>' + es(lines[0]) + '</text>';
+    var lh = o.lh || Math.round((o.s || 11) * 1.28 * 10) / 10;
+    var out = '<text x="' + x + '" y="' + y + '" ' + attrs + '>';
+    for (var i = 0; i < lines.length; i++) out += '<tspan x="' + x + '"' + (i ? ' dy="' + lh + '"' : '') + '>' + es(lines[i]) + '</tspan>';
+    return out + '</text>';
+  }
+  function arrowDef(id, color) {
+    return '<defs><marker id="' + id + '" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">' +
+      '<path d="M0,0 L8,4 L0,8 Z" fill="' + color + '"/></marker></defs>';
+  }
+  function grad(id, c1, c2) {
+    return '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0" stop-color="' + c1 + '"/><stop offset="1" stop-color="' + c2 + '"/></linearGradient></defs>';
+  }
+  function bg(id, c1, c2, w, h) {
+    w = w || 340; h = h || 190;
+    return grad(id, c1, c2) + '<rect x="0" y="0" width="' + w + '" height="' + h + '" fill="url(#' + id + ')"/>';
+  }
+  function box(inner, cap) {
+    var label = String(cap || "Sport illustration").replace(/<[^>]+>/g, " ");
+    return '<div class="spIll" data-notr><svg viewBox="0 0 340 190" role="img" aria-label="' + es(label) + '" xmlns="http://www.w3.org/2000/svg">' +
+      inner + '</svg>' + (cap ? '<div class="spCap">' + cap + '</div>' : '') + '</div>';
+  }
+  /* 경로를 따라 움직이는 공 */
+  function ball(d, o) {
+    o = o || {};
+    var r = o.r || 5.5, fill = o.fill || "#ffffff", stroke = o.stroke || "#2b2b2b", dur = o.dur || 2.2;
+    var ring = o.ring === false ? "" : '';
+    if (RMQ) {
+      return '<g><circle cx="' + (o.x != null ? o.x : 0) + '" cy="' + (o.y != null ? o.y : 0) + '" r="' + r + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="1.4"/>' + ring + '</g>';
+    }
+    return '<g><circle r="' + r + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="1.4">' +
+      '<animateMotion dur="' + dur + 's" repeatCount="indefinite" path="' + d + '"/></circle>' +
+      (o.glow ? '<circle r="' + (r + 2.4) + '" fill="none" stroke="' + (o.flash || fill) + '" stroke-width="1.4" opacity=".55">' +
+        '<animateMotion dur="' + dur + 's" repeatCount="indefinite" path="' + d + '"/></circle>' : '') +
+      (o.seam ? '<circle r="' + (r - 1.6) + '" fill="none" stroke="' + stroke + '" stroke-width="1" opacity=".5"><animateMotion dur="' + dur + 's" repeatCount="indefinite" path="' + d + '"/></circle>' : '') +
+      '</g>';
+  }
+  function trail(d, o) {
+    o = o || {};
+    return '<path d="' + d + '" fill="none" stroke="' + (o.c || "#ffd23f") + '" stroke-width="' + (o.w || 3) +
+      '" stroke-linecap="round" stroke-dasharray="' + (o.dash || "7 6") + '"' + (o.marker ? ' marker-end="url(#' + o.marker + ')"' : '') +
+      (o.cls === false ? "" : ' class="spTr"') + ' opacity="' + (o.op == null ? 0.95 : o.op) + '"/>';
+  }
+  function dashLine(d, o) {
+    o = o || {};
+    return '<path d="' + d + '" fill="none" stroke="' + (o.c || "#ffffff") + '" stroke-width="' + (o.w || 2) +
+      '" stroke-dasharray="' + (o.dash || "5 5") + '"' + (o.marker ? ' marker-end="url(#' + o.marker + ')"' : '') + ' opacity="' + (o.op == null ? 0.8 : o.op) + '"/>';
+  }
+  function arrow(d, color, w, markerId) {
+    var mid = markerId || nid("mk");
+    return arrowDef(mid, color) + '<path d="' + d + '" fill="none" stroke="' + color + '" stroke-width="' + (w || 3) +
+      '" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#' + mid + ')" class="spPulse"/>';
+  }
+  function spark(x, y, color, sc) {
+    sc = sc || 1;
+    return '<g class="spSpark" transform="translate(' + x + ',' + y + ') scale(' + sc + ')">' +
+      '<path d="M0,-10 L2.6,-2.6 L10,0 L2.6,2.6 L0,10 L-2.6,2.6 L-10,0 L-2.6,-2.6 Z" fill="' + (color || "#ffe14d") + '"/>' +
+      '<circle r="3" fill="#fff"/></g>';
+  }
+  function ring(cx, cy, r, color, w) {
+    return '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="' + color + '" stroke-width="' + (w || 3) + '" class="spPulse"/>';
+  }
+  function dot(x, y, color, r, label, o) {
+    o = o || {};
+    var s = '<circle cx="' + x + '" cy="' + y + '" r="' + (r || 10) + '" fill="' + color + '" stroke="#fff" stroke-width="2"/>';
+    if (label) s += T(x, y + 3.5, label, { s: o.s || 10, w: 800, c: "#fff", a: "middle", halo: false });
+    if (o.ring) s += ring(x, y, (r || 10) + 4, o.ring, 2.5);
+    return s;
+  }
+  function figure(x, floorY, o) {
+    o = o || {};
+    var s = o.s || 1, col = o.c || "#1b2a33", arm = o.arm || "down";
+    var y = floorY;
+    var g = '<g fill="' + col + '" opacity="' + (o.op == null ? 0.95 : o.op) + '">' +
+      '<circle cx="' + x + '" cy="' + (y - 102 * s) + '" r="' + (13 * s) + '"/>' +
+      '<path d="M' + (x - 11 * s) + ' ' + (y - 86 * s) + ' Q' + x + ' ' + (y - 90 * s) + ' ' + (x + 11 * s) + ' ' + (y - 86 * s) +
+      ' L' + (x + 8 * s) + ' ' + (y - 46 * s) + ' L' + (x - 8 * s) + ' ' + (y - 46 * s) + ' Z"/>' +
+      '<path d="M' + (x - 6 * s) + ' ' + (y - 48 * s) + ' L' + (x - 17 * s) + ' ' + y + ' M' + (x + 6 * s) + ' ' + (y - 48 * s) + ' L' + (x + 19 * s) + ' ' + y +
+      '" stroke="' + col + '" stroke-width="' + (10 * s) + '" stroke-linecap="round" fill="none"/>' +
+      '<path d="M' + (x - 24 * s) + ' ' + y + ' L' + (x - 4 * s) + ' ' + y + ' M' + (x + 10 * s) + ' ' + y + ' L' + (x + 32 * s) + ' ' + y +
+      '" stroke="' + col + '" stroke-width="' + (6 * s) + '" stroke-linecap="round" fill="none"/>';
+    if (arm === "up") {
+      g += '<path d="M' + (x + 10 * s) + ' ' + (y - 80 * s) + ' L' + (x + 26 * s) + ' ' + (y - 122 * s) + '" stroke="' + col + '" stroke-width="' + (8 * s) + '" stroke-linecap="round"/>' +
+        '<circle cx="' + (x + 27 * s) + '" cy="' + (y - 124 * s) + '" r="' + (5 * s) + '" fill="' + col + '"/>';
+    } else if (arm === "fwd") {
+      g += '<path d="M' + (x + 8 * s) + ' ' + (y - 80 * s) + ' L' + (x + 42 * s) + ' ' + (y - 94 * s) + '" stroke="' + col + '" stroke-width="' + (8 * s) + '" stroke-linecap="round"/>' +
+        '<circle cx="' + (x + 44 * s) + '" cy="' + (y - 95 * s) + '" r="' + (5 * s) + '" fill="' + col + '"/>';
+    } else if (arm === "wide") {
+      g += '<path d="M' + (x - 9 * s) + ' ' + (y - 80 * s) + ' L' + (x - 40 * s) + ' ' + (y - 92 * s) + ' M' + (x + 9 * s) + ' ' + (y - 80 * s) + ' L' + (x + 40 * s) + ' ' + (y - 92 * s) +
+        '" stroke="' + col + '" stroke-width="' + (8 * s) + '" stroke-linecap="round"/>';
+    } else {
+      g += '<path d="M' + (x - 9 * s) + ' ' + (y - 80 * s) + ' L' + (x - 18 * s) + ' ' + (y - 50 * s) + ' M' + (x + 9 * s) + ' ' + (y - 80 * s) + ' L' + (x + 18 * s) + ' ' + (y - 50 * s) +
+        '" stroke="' + col + '" stroke-width="' + (8 * s) + '" stroke-linecap="round"/>';
+    }
+    g += '</g>';
+    return g;
+  }
+  /* 물결 (수영·물 배경) */
+  function wave(x1, y, x2, color, w) {
+    var d = "M" + x1 + "," + y;
+    for (var x = x1; x < x2; x += 24) d += " q6,-6 12,0 t12,0";
+    return '<path d="' + d + '" fill="none" stroke="' + color + '" stroke-width="' + (w || 2) + '" stroke-linecap="round" class="spTr" opacity=".8"/>';
+  }
+  /* 라벨 배지 (삽화 왼쪽 위) */
+  function badge(txt, color) {
+    var w = Math.max(56, String(txt).length * 9.7 + 18);
+    return '<rect x="10" y="8" width="' + w + '" height="20" rx="10" fill="' + color + '"/>' +
+      T(19, 22, txt, { s: 10.5, w: 800, c: "#fff", halo: false });
+  }
+
+  /* ── 추가 도형 도우미 (진로·코칭 앱) ─────────────────────────── */
+  function rr(x, y, w, h, r, fill, stroke, sw, cls) {
+    return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + (r || 0) + '" fill="' + (fill || "none") +
+      '"' + (stroke ? ' stroke="' + stroke + '" stroke-width="' + (sw || 1.5) + '"' : '') + (cls ? ' class="' + cls + '"' : '') + '/>';
+  }
+  function circ(cx, cy, r, fill, stroke, sw, cls) {
+    return '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="' + (fill || "none") +
+      '"' + (stroke ? ' stroke="' + stroke + '" stroke-width="' + (sw || 1.5) + '"' : '') + (cls ? ' class="' + cls + '"' : '') + '/>';
+  }
+  function ln(x1, y1, x2, y2, stroke, sw, dash, cls) {
+    return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + (stroke || "#333") +
+      '" stroke-width="' + (sw || 1.5) + '" stroke-linecap="round"' + (dash ? ' stroke-dasharray="' + dash + '"' : '') +
+      (cls ? ' class="' + cls + '"' : '') + '/>';
+  }
+  function poly(pts, fill, stroke, sw, cls) {
+    return '<polygon points="' + pts + '" fill="' + (fill || "none") +
+      '"' + (stroke ? ' stroke="' + stroke + '" stroke-width="' + (sw || 1.5) + '" stroke-linejoin="round"' : '') +
+      (cls ? ' class="' + cls + '"' : '') + '/>';
+  }
+  function pth(d, fill, stroke, sw, cls, extra) {
+    return '<path d="' + d + '" fill="' + (fill || "none") +
+      '"' + (stroke ? ' stroke="' + stroke + '" stroke-width="' + (sw || 1.5) + '" stroke-linejoin="round" stroke-linecap="round"' : '') +
+      (cls ? ' class="' + cls + '"' : '') + (extra || '') + '/>';
+  }
+  /* 점선 원 (강조 영역) */
+  function zone(cx, cy, r, color, op) {
+    return '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="' + color + '" opacity="' + (op == null ? 0.22 : op) +
+      '" class="spPulse"/>';
+  }
+  function swatch(x, y, w, h, color, label, o) {
+    o = o || {};
+    var s = '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + (o.r || 6) + '" fill="' + color +
+      '" stroke="rgba(0,0,0,.12)" stroke-width="1"' + (o.cls ? ' class="' + o.cls + '"' : '') + '/>';
+    if (label) s += T(x + w / 2, y + h + 12, label, { s: 9.5, w: 700, c: o.c || "#333", a: "middle" });
+    return s;
+  }
+  window.SPTG = {
+    W: 340, H: 190, RM: function () { return RMQ; }, nid: nid, isEn: isEn, L: L, es: es,
+    T: T, arrowDef: arrowDef, grad: grad, bg: bg, box: box, ball: ball, trail: trail,
+    dashLine: dashLine, arrow: arrow, spark: spark, ring: ring, dot: dot, figure: figure, wave: wave, badge: badge,
+    rr: rr, circ: circ, ln: ln, poly: poly, pth: pth, zone: zone, swatch: swatch
+  };
+  window.SPTIllus = {
+    v: 3,
+    card: function (x, tab) { try { return window.SPTArt.card(x, tab); } catch (e) { return ""; } }
+  };
+})();
+
+/* ── 🎨 웹툰·애니 작가 코치 맞춤형 삽화 (움직이는 SVG) ─────────────────── */
+(function () {
+  var G = window.SPTG, T = G.T, L = G.L, nid = G.nid;
+  var C = { ink: "#23263a", acc: "#4f46b8", acc2: "#ecebfb", line: "#4a4f7a", skin: "#f4d3bd", skinD: "#dcb199",
+            hair: "#2f2a3a", hi: "#ffd23f", white: "#ffffff", red: "#e05a5a", teal: "#2f9a8a", pink: "#e88ab0", paper: "#fffdf8", grey: "#c9c5d6" };
+
+  function ell(cx, cy, rx, ry, fill, stroke, sw, cls, op) {
+    return '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + rx + '" ry="' + ry + '" fill="' + fill + '"' +
+      (stroke ? ' stroke="' + stroke + '" stroke-width="' + (sw || 1.5) + '"' : '') +
+      (cls ? ' class="' + cls + '"' : '') + (op != null ? ' opacity="' + op + '"' : '') + '/>';
+  }
+  function bgp(c1, c2) { var id = nid("g"); return G.bg(id, c1 || "#f4f3fc", c2 || "#e4e1f7"); }
+  function badge(txt, color) { return G.badge(txt, color || C.acc); }
+  function pill(txt, x, y, color, w) {
+    w = w || Math.max(46, String(txt).length * 9.7 + 16);
+    return G.rr(x, y, w, 19, 9.5, color || C.acc) + T(x + w / 2, y + 13.2, txt, { s: 9.5, w: 800, c: "#fff", a: "middle", halo: false });
+  }
+  /* 미니 얼굴 (화면용) */
+  function miniFace(cx, cy, r, o) {
+    o = o || {};
+    var s = "";
+    s += G.circ(cx, cy, r, o.skin || C.skin, C.line, 1.8);
+    if (o.hair !== false) s += '<path d="M' + (cx - r) + ',' + (cy - r * 0.15) + ' C' + (cx - r) + ',' + (cy - r * 1.15) + ' ' + (cx + r) + ',' + (cy - r * 1.15) + ' ' + (cx + r) + ',' + (cy - r * 0.15) +
+      ' C' + (cx + r * 0.6) + ',' + (cy - r * 0.62) + ' ' + (cx - r * 0.6) + ',' + (cy - r * 0.62) + ' ' + (cx - r) + ',' + (cy - r * 0.15) + ' Z" fill="' + (o.hairC || C.hair) + '"/>';
+    var ey = cy - r * 0.08, ex = r * 0.38, ly = cy + r * 0.42, lx = r * 0.32;
+    var ew = o.eyeW != null ? o.eyeW : r * 0.2, eh = o.eyeH != null ? o.eyeH : r * 0.13;
+    if (o.far) { s += ell(cx + ex * 0.55, ey, ew * 0.6, eh, C.ink); s += ell(cx - ex, ey, ew, eh, C.ink); }
+    else { s += ell(cx - ex, ey, ew, eh, C.ink) + ell(cx + ex, ey, ew, eh, C.ink); }
+    var m = o.mouth || "smile";
+    if (m === "smile") s += '<path d="M' + (cx - lx) + ',' + ly + ' Q' + cx + ',' + (ly + r * 0.24) + ' ' + (cx + lx) + ',' + ly + '" fill="none" stroke="' + C.line + '" stroke-width="2" stroke-linecap="round"/>';
+    else if (m === "flat") s += G.ln(cx - lx, ly, cx + lx, ly, C.line, 2.2);
+    else if (m === "open") s += ell(cx, ly + 1, lx * 0.7, r * 0.16, "#8a3a4a");
+    else if (m === "frown") s += '<path d="M' + (cx - lx) + ',' + (ly + 3) + ' Q' + cx + ',' + (ly - r * 0.16) + ' ' + (cx + lx) + ',' + (ly + 3) + '" fill="none" stroke="' + C.line + '" stroke-width="2" stroke-linecap="round"/>';
+    return s;
+  }
+  function stick(cx, topY, h, color, pose) {
+    /* 간단한 인체 선 골격: topY = 머리 꼭대기, h = 전체 키 */
+    var r = h * 0.07, hy = topY + r, neck = topY + 2 * r;
+    var hip = topY + h * 0.52, foot = topY + h;
+    var s = "";
+    var col = color || C.acc, sw = 3;
+    s += G.circ(cx, hy, r, C.skin, col, 2);
+    s += G.ln(cx, neck, cx, hip, col, sw);
+    if (pose === "action") {
+      s += G.ln(cx, neck + h * 0.06, cx + h * 0.26, neck + h * 0.16, col, sw) + G.ln(cx, neck + h * 0.06, cx - h * 0.16, neck + h * 0.26, col, sw);
+      s += G.ln(cx, hip, cx + h * 0.24, hip + h * 0.3, col, sw) + G.ln(cx + h * 0.24, hip + h * 0.3, cx + h * 0.3, foot, col, sw);
+      s += G.ln(cx, hip, cx - h * 0.2, hip + h * 0.26, col, sw) + G.ln(cx - h * 0.2, hip + h * 0.26, cx - h * 0.3, foot - h * 0.06, col, sw);
+    } else {
+      s += G.ln(cx, neck + h * 0.06, cx - h * 0.16, neck + h * 0.3, col, sw) + G.ln(cx, neck + h * 0.06, cx + h * 0.16, neck + h * 0.3, col, sw);
+      s += G.ln(cx - h * 0.1, hip, cx - h * 0.12, foot, col, sw) + G.ln(cx + h * 0.1, hip, cx + h * 0.12, foot, col, sw);
+    }
+    return s;
+  }
+
+  /* ── ✏️ 드로잉·인체·구도 ───────────────────────────── */
+  function artProp8() {
+    var s = bgp();
+    s += badge(L("8등신 비율", "8-head proportion"));
+    var top = 16, h = 162, seg = h / 8, i;
+    s += G.ln(196, top, 196, top + h, C.acc, 1.6, "5 4");
+    for (i = 0; i <= 8; i++) {
+      var y = top + i * seg;
+      s += G.ln(190, y, 202, y, C.acc, 1.6);
+      s += T(210, y + 4, String(i), { s: 9, w: 800, c: C.acc });
+    }
+    s += stick(110, top, h, C.acc);
+    // 머리 8개 크기 원 표시
+    for (i = 0; i < 8; i++) s += G.circ(110, top + i * seg + seg / 2, seg * 0.32, "none", "#b9b4e0", 1, "spPulse");
+    s += '<rect x="192" y="' + top + '" width="8" height="' + seg + '" rx="3" fill="' + C.hi + '"><animate attributeName="y" values="' + top + ';' + (top + h - seg) + ';' + top + '" dur="4.4s" repeatCount="indefinite"/></rect>';
+    s += T(46, 100, L("1등신 = 머리", "1 head"), { s: 9.5, w: 800, c: C.acc, a: "middle" });
+    s += T(266, 48, L("2 가슴", "2 chest"), { s: 9.5, w: 800, c: C.ink }) + T(266, 86, L("3 허리", "3 waist"), { s: 9.5, w: 800, c: C.ink }) + T(266, 106, L("4 골반", "4 pelvis"), { s: 9.5, w: 800, c: C.ink }) + T(266, 130, L("6 무릎", "6 knee"), { s: 9.5, w: 800, c: C.ink }) + T(266, 176, L("8 발", "8 feet"), { s: 9.5, w: 800, c: C.ink });
+    return G.box(s, L("<b>8등신 비율</b> 머리 크기를 1등신으로 세어 2=가슴, 3=허리, 4=골반 아래, 6=무릎, 8=발에 오도록 잡습니다.",
+      "<b>8-head proportion</b> Count the head as one unit: 2 = chest, 3 = waist, 4 = below the pelvis, 6 = knee, 8 = feet."));
+  }
+  function artSD() {
+    var s = bgp();
+    s += badge(L("SD·데포르메", "SD & chibi"));
+    // SD: 큰 머리 + 짧은 몸
+    var sx = 100, sy = 56;
+    s += '<g><animateTransform attributeName="transform" type="translate" values="0,0; 0,-5; 0,0" dur="1.6s" repeatCount="indefinite"/>' +
+      G.circ(sx, sy, 34, C.skin, C.line, 2) +
+      '<path d="M' + (sx - 34) + ',' + (sy - 4) + ' C' + (sx - 34) + ',' + (sy - 46) + ' ' + (sx + 34) + ',' + (sy - 46) + ' ' + (sx + 34) + ',' + (sy - 4) + ' C' + (sx + 18) + ',' + (sy - 24) + ' ' + (sx - 18) + ',' + (sy - 24) + ' ' + (sx - 34) + ',' + (sy - 4) + ' Z" fill="' + C.hair + '"/>' +
+      ell(sx - 13, sy + 2, 6, 8, C.ink) + ell(sx + 13, sy + 2, 6, 8, C.ink) + G.circ(sx - 15, sy, 2, "#fff") + G.circ(sx + 11, sy, 2, "#fff") +
+      '<path d="M' + (sx - 8) + ',' + (sy + 16) + ' Q' + sx + ',' + (sy + 24) + ' ' + (sx + 8) + ',' + (sy + 16) + '" fill="none" stroke="' + C.line + '" stroke-width="2.2"/>' +
+      G.rr(sx - 18, sy + 34, 36, 34, 12, C.acc) +
+      G.rr(sx - 22, sy + 70, 16, 26, 7, C.acc) + G.rr(sx + 6, sy + 70, 16, 26, 7, C.acc) + '</g>';
+    s += T(sx, 172, L("SD 2~3등신", "SD 2–3 heads"), { s: 10, w: 800, c: C.acc, a: "middle" });
+    // 일반 8등신 (작게)
+    s += '<g opacity=".9">' + stick(236, 46, 118, C.line) + '</g>';
+    s += T(236, 172, L("일반 8등신", "Regular 8 heads"), { s: 10, w: 800, c: C.line, a: "middle" });
+    s += G.arrow("M 160,110 L 196,110", C.acc, 2.4);
+    s += G.spark(292, 50, C.hi, 0.9) + G.spark(46, 152, C.hi, 0.7);
+    return G.box(s, L("<b>SD·데포르메</b> 머리를 전체의 1/2~1/3로 키우고 몸을 짧게 줄여 표정과 동작을 과장합니다. 관절 위치는 그대로 두고 비율만 바꿉니다.",
+      "<b>SD & deformation</b> Make the head half to a third of the height and shorten the body so expressions and poses can be exaggerated."));
+  }
+  function artFaceFront() {
+    var s = bgp();
+    s += badge(L("얼굴 정면", "Front face"));
+    var cx = 170, cy = 96;
+    s += G.circ(cx, cy, 56, C.skin, C.line, 2.2);
+    s += G.ln(cx, cy - 60, cx, cy + 58, C.acc, 1.8, "5 5", "spTr");
+    s += G.ln(cx - 56, cy, cx + 56, cy, C.acc, 1.8, "5 5", "spTr");
+    s += ell(cx - 22, cy, 11, 7, "#fff", C.line, 1.4) + ell(cx + 22, cy, 11, 7, "#fff", C.line, 1.4) + G.circ(cx - 22, cy, 4, C.ink) + G.circ(cx + 22, cy, 4, C.ink);
+    s += '<path d="M' + (cx - 34) + ',' + (cy - 16) + ' Q' + (cx - 22) + ',' + (cy - 24) + ' ' + (cx - 10) + ',' + (cy - 16) + ' M' + (cx + 10) + ',' + (cy - 16) + ' Q' + (cx + 22) + ',' + (cy - 24) + ' ' + (cx + 34) + ',' + (cy - 16) + '" fill="none" stroke="' + C.hair + '" stroke-width="3" stroke-linecap="round"/>';
+    s += '<path d="M' + cx + ',' + (cy + 6) + ' Q' + (cx - 4) + ',' + (cy + 22) + ' ' + (cx + 4) + ',' + (cy + 24) + '" fill="none" stroke="' + C.skinD + '" stroke-width="2" stroke-linecap="round"/>';
+    s += '<path d="M' + (cx - 16) + ',' + (cy + 36) + ' Q' + cx + ',' + (cy + 46) + ' ' + (cx + 16) + ',' + (cy + 36) + '" fill="none" stroke="' + C.line + '" stroke-width="2.4" stroke-linecap="round"/>';
+    // 눈 간격 표시
+    s += G.ln(cx - 11, cy + 18, cx - 11, cy + 26, C.acc, 1.4) + G.ln(cx + 11, cy + 18, cx + 11, cy + 26, C.acc, 1.4) + G.ln(cx - 11, cy + 22, cx + 11, cy + 22, C.acc, 1.4);
+    s += G.ring(cx - 22, cy, 16, C.hi, 2);
+    s += T(170, 178, L("눈 사이 = 눈 하나", "Gap between eyes = one eye"), { s: 10, w: 800, c: C.acc, a: "middle" });
+    s += T(270, 100, L("눈높이", "Eye line"), { s: 9.5, w: 800, c: C.acc }) + T(270, 122, L("코 중간", "Nose mid"), { s: 9.5, w: 800, c: C.acc }) + T(270, 138, L("입", "Mouth"), { s: 9.5, w: 800, c: C.acc });
+    return G.box(s, L("<b>얼굴 정면</b> 원과 십자선으로 눈·코·입 위치를 잡습니다. 눈은 가로선 위, 눈 사이 간격은 눈 하나, 코는 눈~턱의 절반입니다.",
+      "<b>Front face</b> Use a circle and cross guidelines. Eyes on the horizontal line, one eye apart; nose at the midpoint to the chin."));
+  }
+  function artFace3Q() {
+    var s = bgp();
+    s += badge(L("얼굴 반측면", "Three-quarter face"));
+    var cx = 170, cy = 96;
+    // 반측면 윤곽
+    s += '<path d="M' + cx + ',' + (cy - 58) + ' C' + (cx + 30) + ',' + (cy - 58) + ' ' + (cx + 46) + ',' + (cy - 32) + ' ' + (cx + 46) + ',' + (cy - 2) +
+      ' C' + (cx + 46) + ',' + (cy + 28) + ' ' + (cx + 30) + ',' + (cy + 54) + ' ' + (cx + 4) + ',' + (cy + 56) +
+      ' C' + (cx - 28) + ',' + (cy + 58) + ' ' + (cx - 44) + ',' + (cy + 34) + ' ' + (cx - 44) + ',' + (cy) +
+      ' C' + (cx - 44) + ',' + (cy - 34) + ' ' + (cx - 26) + ',' + (cy - 58) + ' ' + cx + ',' + (cy - 58) + ' Z" fill="' + C.skin + '" stroke="' + C.line + '" stroke-width="2.2"/>';
+    // 중심선 옆으로 이동
+    s += G.ln(cx + 8, cy - 58, cx + 8, cy + 56, C.acc, 1.8, "5 5", "spTr");
+    s += G.ln(cx - 46, cy, cx + 46, cy, C.acc, 1.8, "5 5", "spTr");
+    // 되면 쪽 눈 (큰) / 먼 쪽 눈 (작은)
+    s += ell(cx - 18, cy, 12, 7, "#fff", C.line, 1.4) + G.circ(cx - 16, cy, 4, C.ink);
+    s += ell(cx + 30, cy, 7, 6, "#fff", C.line, 1.4) + G.circ(cx + 29, cy, 3.4, C.ink);
+    // 코
+    s += '<path d="M' + (cx + 10) + ',' + (cy + 2) + ' Q' + (cx + 20) + ',' + (cy + 20) + ' ' + (cx + 8) + ',' + (cy + 22) + '" fill="none" stroke="' + C.skinD + '" stroke-width="2" stroke-linecap="round"/>';
+    // 입
+    s += '<path d="M' + (cx - 8) + ',' + (cy + 38) + ' Q' + (cx + 8) + ',' + (cy + 44) + ' ' + (cx + 20) + ',' + (cy + 36) + '" fill="none" stroke="' + C.line + '" stroke-width="2.4" stroke-linecap="round"/>';
+    // 귀
+    s += ell(cx - 40, cy + 6, 7, 12, C.skin, C.line, 1.6);
+    s += T(170, 178, L("중심선을 옆으로 옮기면 각도가 바뀐다", "Shift the centre line and the angle changes"), { s: 10, w: 800, c: C.acc, a: "middle" });
+    s += T(70, 60, L("되면 쪽", "Near"), { s: 9.5, w: 800, c: C.acc }) + T(246, 60, L("먼 쪽 = 좁게", "Far = narrower"), { s: 9.5, w: 800, c: C.acc });
+    return G.box(s, L("<b>얼굴 반측면</b> 세로 중심선을 옆으로 옮기고, 먼 쪽 눈과 얼굴 폭을 좁게 그립니다. 코는 중심선에서 튀어나오고 귀는 뒤쪽에 둡니다.",
+      "<b>Three-quarter face</b> Shift the centre line sideways; the far eye and far side narrow. The nose projects and the ear sits behind."));
+  }
+  function artFaceSide() {
+    var s = bgp();
+    s += badge(L("얼굴 측면", "Side face"));
+    // 프로필 S 곡선
+    var d = "M 190,40 C 222,42 236,62 232,80 C 229,92 244,100 242,108 C 240,114 228,116 230,122 C 232,130 226,136 220,138 C 214,146 210,156 196,160";
+    s += '<path d="M 196,40 C 150,40 132,78 138,112 C 144,146 168,162 196,160 C 206,158 210,150 212,140 L 190,40 Z" fill="' + C.skin + '" stroke="' + C.line + '" stroke-width="2.2"/>';
+    s += '<path d="' + d + '" fill="none" stroke="' + C.acc + '" stroke-width="3" stroke-linecap="round" class="spTr" stroke-dasharray="6 5"/>';
+    // 눈·귀·목
+    s += ell(206, 92, 5, 8, C.ink);
+    s += ell(164, 102, 8, 13, C.skin, C.line, 1.6) + '<path d="M162,98 Q168,102 162,108" fill="none" stroke="' + C.line + '" stroke-width="1.6"/>';
+    s += '<path d="M154,158 L150,182 L186,182 L182,160 Z" fill="' + C.skinD + '" stroke="' + C.line + '" stroke-width="1.8"/>';
+    s += G.arrow("M 256,58 Q 244,96 254,150", C.acc, 2.6);
+    s += T(282, 104, L("흐름선", "Flow line"), { s: 9.8, w: 800, c: C.acc, a: "middle" });
+    s += T(170, 178, L("목은 턱이 아니라 뒤쪽에서 이어진다", "The neck continues from the back, not under the chin"), { s: 9.6, w: 800, c: C.acc, a: "middle" });
+    return G.box(s, L("<b>얼굴 측면</b> 이마에서 코끝·입술·턱으로 이어지는 한 줄의 흐름을 먼저 긋고, 눈은 코 뿌리 뒤에 세로로 길게, 귀는 중심선 뒤에 둡니다.",
+      "<b>Side face</b> Draw the single flowing line from forehead to nose, lips and chin first; the eye sits back from the nose bridge and the ear behind the centre."));
+  }
+  function artExpression() {
+    var s = bgp();
+    s += badge(L("표정 6가지", "Six expressions"));
+    var kinds = [["smile", L("기쁨", "Joy")], ["frown", L("화남", "Anger")], ["frown", L("슬픔", "Sad")], ["open", L("놀람", "Surprise")], ["flat", L("지침", "Tired")], ["smile", L("의심", "Suspicion")]];
+    var brow = [[-5, 1], [6, -4], [-4, 5], [-8, 3], [-2, 2], [5, -3]];
+    for (var i = 0; i < 6; i++) {
+      var x = 42 + (i % 3) * 100, y = 60 + Math.floor(i / 3) * 62, r = 22;
+      s += miniFace(x, y, r, { mouth: kinds[i][0], eyeH: kinds[i][0] === "open" ? 8 : 4, eyeW: kinds[i][0] === "open" ? 5.5 : 4.6 });
+      s += G.ln(x - 12, y - 14 + brow[i][0] * 0.6, x - 4, y - 16 + brow[i][1] * 0.6, C.hair, 2.2) + G.ln(x + 4, y - 16 + brow[i][1] * 0.6, x + 12, y - 14 + brow[i][0] * 0.6, C.hair, 2.2);
+      s += T(x + 30, y + 4, kinds[i][1], { s: 9.5, w: 800, c: C.ink });
+    }
+    s += '<rect x="24" y="32" width="76" height="58" rx="10" fill="none" stroke="' + C.acc + '" stroke-width="2.4" class="spPulse"/>';
+    s += T(170, 184, L("같은 얼굴, 눈썹·눈·입만 바꾸기", "Same face — change only brows, eyes and mouth"), { s: 9.6, w: 800, c: C.acc, a: "middle" });
+    return G.box(s, L("<b>표정</b> 눈썹·눈·입의 모양만 바꿔도 6가지 표정이 만들어집니다. 기쁨은 입이 옆으로, 놀람은 세로로 커지고, 화남은 눈썹이 안쪽으로 내려갑니다.",
+      "<b>Expressions</b> Changing only brows, eyes and mouth makes six expressions: joy opens the mouth wide, surprise stretches tall, anger pulls brows down."));
+  }
+  function artHand() {
+    var s = bgp();
+    s += badge(L("손 그리기", "Drawing hands"));
+    // 손바닥 상자
+    s += G.poly("92,96 176,84 196,150 112,164", "#fff", C.acc, 2.4);
+    s += G.ln(92, 96, 196, 150, C.acc, 1.2, "4 4") + G.ln(176, 84, 112, 164, C.acc, 1.2, "4 4");
+    // 엄지
+    s += '<path d="M 96,104 Q 62,86 58,64 Q 60,52 74,58 Q 92,70 106,88" fill="' + C.skin + '" stroke="' + C.line + '" stroke-width="2"/>';
+    // 손가락 4개 (관절 표시)
+    var fx = [118, 140, 162, 184], fy = [82, 76, 74, 80], len = [64, 74, 70, 56];
+    for (var i = 0; i < 4; i++) {
+      var x = fx[i], y = fy[i], l = len[i];
+      s += G.rr(x - 8, y - l, 16, l, 8, C.skin, C.line, 1.8);
+      s += G.circ(x, y - l * 0.38, 2.6, C.acc) + G.circ(x, y - l * 0.72, 2.6, C.acc);
+    }
+    s += G.circ(170 - 30, 120, 4, "none", C.hi, 2, "spPulse");
+    s += G.arrow("M 232,60 Q 216,94 232,128", C.acc, 2.4);
+    s += T(262, 96, L("상자 +\n엄지 +\n관절 3개", "Box +\nthumb +\n3 joints"), { s: 9.6, w: 800, c: C.acc, a: "middle" });
+    s += T(170, 182, L("손가락을 한 번에 세지 않는다", "Never draw all fingers at once"), { s: 9.6, w: 800, c: C.acc, a: "middle" });
+    return G.box(s, L("<b>손 그리기</b> 손바닥을 납작한 상자로 잡고, 엄지는 옆에서 따로 붙이고, 손가락 네 개는 길이를 다르게 해 관절 세 마디를 표시합니다.",
+      "<b>Hands</b> Block the palm as a flat box, attach the thumb separately at the side, and give the four fingers different lengths with three joints each."));
+  }
+  function artGesture() {
+    var s = bgp();
+    s += badge(L("동세 크로키", "Gesture croquis"));
+    s += stick(88, 30, 138, C.acc, "action");
+    s += stick(176, 42, 122, C.line, "action");
+    s += stick(258, 36, 132, C.teal, "action");
+    // 액션 라인 (점선 흐름)
+    s += '<path d="M 54,170 C 110,40 180,190 240,40 C 266,90 286,130 304,158" fill="none" stroke="' + C.acc + '" stroke-width="2.4" stroke-dasharray="7 6" class="spTr"/>';
+    s += G.spark(304, 44, C.hi, 0.8);
+    s += T(170, 182, L("30초 = 흐름선 + 어깨·골반 기울기 + 무게 중심", "30 seconds = flow line + shoulder/hip tilt + centre of gravity"), { s: 9.4, w: 800, c: C.acc, a: "middle" });
+    return G.box(s, L("<b>동세 크로키</b> 30초 안에 머리부터 발까지 한 줄의 흐름선을 긋고, 어깨선과 골반선의 기울기, 발 사이의 무게 중심만 빠르게 잡습니다.",
+      "<b>Gesture croquis</b> In 30 seconds draw one flow line from head to feet, mark shoulder and hip tilt, and drop the centre of gravity between the feet."));
+  }
+  function artPersp(n) {
+    var s = bgp();
+    var H = 96;
+    s += badge(L(n + "점 투시", n + "-point perspective"));
+    s += G.ln(10, H, 330, H, C.line, 2);
+    if (n === 1) {
+      var vx = 170, vy = H;
+      s += G.circ(vx, vy, 5, C.acc);
+      // 복도 벽·바닥
+      s += G.poly("40,26 300,26 190,90 150,90", "#ffffff", "#cdc9e4", 1.4);
+      s += G.poly("40,26 150,90 150,142 40,170", "#f1effc", "#cdc9e4", 1.4);
+      s += G.poly("300,26 190,90 190,142 300,170", "#e9e6f8", "#cdc9e4", 1.4);
+      s += G.poly("150,90 190,90 190,142 150,142", "#ffffff", C.acc, 1.4);
+      for (var i = 1; i <= 3; i++) {
+        s += G.ln(40 - i * 6 + i * 8, 170 - i * 0, vx, vy, "#b9b4e0", 1, "3 4");
+      }
+      s += G.ln(40, 170, vx, vy, "#b9b4e0", 1.2, "4 4") + G.ln(300, 170, vx, vy, "#b9b4e0", 1.2, "4 4");
+      s += '<rect x="-9" y="-9" width="18" height="18" rx="3" fill="' + C.hi + '" opacity=".9"><animateMotion dur="3.4s" repeatCount="indefinite" path="M 170,176 L 170,104"/></rect>';
+      s += T(236, 78, L("소실점 1개", "One vanishing point"), { s: 9.6, w: 800, c: C.acc });
+    } else if (n === 2) {
+      var v1 = 22, v2 = 318;
+      s += G.circ(v1, H, 5, C.acc) + G.circ(v2, H, 5, C.acc) + G.ring(v1, H, 12, C.acc, 2) + G.ring(v2, H, 12, C.acc, 2);
+      // 상자 (세로 모서리)
+      var bx = 150, bw = 44, by1 = 54, by3 = 148;
+      s += G.ln(bx, by1, bx, by3, C.ink, 2.6);
+      s += G.ln(bx + bw, by1 + 10, bx + bw, by3 - 10, C.ink, 2.6);
+      s += G.ln(bx, by1, v1, H, C.acc, 1.4, "4 4") + G.ln(bx, by3, v1, H, C.acc, 1.4, "4 4");
+      s += G.ln(bx + bw, by1 + 10, v2, H, C.acc, 1.4, "4 4") + G.ln(bx + bw, by3 - 10, v2, H, C.acc, 1.4, "4 4");
+      s += G.poly(bx + "," + by1 + " " + (bx + bw) + "," + (by1 + 10) + " " + (bx + bw) + "," + (by3 - 10) + " " + bx + "," + by3, "#ffffff", C.ink, 2.2);
+      s += G.ln(bx, by1, 96, 68, C.acc, 1.6) + G.ln(bx, by3, 96, 136, C.acc, 1.6) + G.ln(96, 68, 96, 136, C.acc, 1.8);
+      s += G.poly("96,68 " + (bx + bw) + "," + (by1 + 10) + " " + (bx + bw) + "," + (by3 - 10) + " 96,136", "#e9e6f8", C.acc, 1.8, "spPulse");
+      s += '<circle r="7" fill="' + C.hi + '" stroke="#fff" stroke-width="1.4"><animateMotion dur="3s" repeatCount="indefinite" path="M ' + (bx + 12) + ',' + (by1 + 10) + ' L ' + (bx + 12) + ',' + (by3 - 6) + ' L ' + (bx + 12) + ',' + (by1 + 10) + '"/></circle>';
+      s += T(170, 182, L("세로 모서리는 반듯하게", "Keep vertical edges vertical"), { s: 9.6, w: 800, c: C.acc, a: "middle" });
+    } else {
+      var vL = 20, vR = 320, vT = 170;
+      s += G.ln(10, H, 330, H, "#b9b4e0", 1.4);
+      s += G.circ(vL, H, 5, C.acc) + G.circ(vR, H, 5, C.acc) + G.circ(170, 184, 5, C.acc) + G.ring(vL, H, 12, C.acc, 2) + G.ring(vR, H, 12, C.acc, 2) + G.ring(170, 184, 12, C.acc, 2);
+      // 위로 솟는 타워
+      var xm = 170, tw = 34, ty = 30, byy = 150;
+      s += G.ln(xm, ty, xm, byy, C.ink, 2.6) + G.ln(xm + tw, ty + 22, xm + tw, byy - 14, C.ink, 2.6) + G.ln(xm - tw, ty + 22, xm - tw, byy - 14, C.ink, 2.6);
+      s += G.ln(xm, ty, 170, 184, C.acc, 1.6, "4 4") + G.ln(xm + tw, ty + 22, 170, 184, C.acc, 1.4, "4 4") + G.ln(xm - tw, ty + 22, 170, 184, C.acc, 1.4, "4 4");
+      s += G.poly(xm + "," + ty + " " + (xm + tw) + "," + (ty + 22) + " " + (xm + tw) + "," + (byy - 14) + " " + xm + "," + byy, "#ffffff", C.ink, 2);
+      s += G.poly((xm - tw) + "," + (ty + 22) + " " + xm + "," + ty + " " + xm + "," + byy + " " + (xm - tw) + "," + (byy - 14), "#e9e6f8", C.acc, 1.8);
+      s += G.ln(xm + tw, ty + 22, vR, H, C.acc, 1.4, "4 4") + G.ln(xm + tw, byy - 14, vR, H, C.acc, 1.4, "4 4");
+      s += '<circle r="7" fill="' + C.hi + '" stroke="#fff" stroke-width="1.4"><animateMotion dur="3s" repeatCount="indefinite" path="M 170,' + byy + ' L 170,' + ty + ' L 170,' + byy + '"/></circle>';
+      s += T(170, 182, L("세로선도 세 번째 소실점으로", "Verticals meet the third point too"), { s: 9.6, w: 800, c: C.acc, a: "middle" });
+    }
+    return G.box(s, L("<b>" + n + "점 투시</b> " + (n === 1 ? "앞면은 반듯하게 두고 모든 깊이선을 한 소실점으로 모읍니다." : n === 2 ? "지평선 위 두 소실점으로 좌우 면을 그리고 세로 모서리는 수직으로 둡니다." : "세로선까지 위(또는 아래)의 세 번째 소실점으로 모아 높이감과 웅장함을 만듭니다."),
+      "<b>" + n + "-point perspective</b> " + (n === 1 ? "Keep front faces square and send all depth lines to one vanishing point." : n === 2 ? "Send left and right faces to two points on the horizon and keep verticals upright." : "Send even verticals to a third point above or below for height and drama.")));
+  }
+
+  /* ── 📱 웹툰 연출·스토리 ───────────────────────────── */
+  function artLogline() {
+    var s = bgp();
+    s += badge(L("로그라인", "Logline"));
+    s += G.rr(22, 46, 296, 96, 14, "#fff", C.acc, 2);
+    s += pill(L("주인공", "Hero"), 34, 58, C.acc, 56);
+    s += T(98, 72, L("달빛 소녀가", "a moonlit girl"), { s: 11, w: 800, c: C.ink });
+    s += pill(L("목표", "Goal"), 34, 84, C.teal, 56);
+    s += T(98, 98, L("잃어버린 별을 찾으려 하고", "sets out to find a lost star"), { s: 11, w: 800, c: C.ink });
+    s += pill(L("장애물", "Obstacle"), 34, 110, C.red, 56);
+    s += T(98, 124, L("어둠의 마왕이 막아선다", "but the lord of darkness blocks her"), { s: 11, w: 800, c: C.ink });
+    s += G.ln(30, 150, 310, 150, C.acc, 2.4, "6 6", "spTr");
+    s += G.spark(298, 44, C.hi, 0.9);
+    s += T(170, 176, L("한 줄에 주인공 + 목표 + 장애물", "One line: hero + goal + obstacle"), { s: 9.8, w: 800, c: C.acc, a: "middle" });
+    return G.box(s, L("<b>로그라인</b> '주인공이 무엇을 원하고 무엇에 막히는가'를 한 문장으로 정리하면 이야기의 뼈대가 보입니다.",
+      "<b>Logline</b> Who the hero is, what they want and what stops them — in one sentence — reveals the spine of the story."));
+  }
+  function artThreeAct() {
+    var s = bgp();
+    s += badge(L("3막 구조", "Three-act structure"));
+    var path = "M 30,150 C 90,150 100,54 170,54 C 240,54 250,150 310,150";
+    s += G.pth(path, "none", "#d9d6ef", 12);
+    s += G.trail(path, { c: C.acc, w: 2.6, dash: "7 6" });
+    var marks = [[30, 150, L("1막 발단", "Act 1"), 26], [170, 54, L("2막 위기", "Act 2"), 30], [310, 150, L("3막 결말", "Act 3"), 26]];
+    for (var i = 0; i < marks.length; i++) {
+      s += G.circ(marks[i][0], marks[i][1], 10, "#fff", C.acc, 3) + T(marks[i][0], marks[i][1] + 3.5, String(i + 1), { s: 10, w: 800, c: C.acc, a: "middle", halo: false });
+      s += T(marks[i][0], marks[i][1] - 22, marks[i][2], { s: 9.8, w: 800, c: C.acc, a: "middle" });
+    }
+    s += G.circ(96, 104, 4, C.hi) + G.circ(246, 104, 4, C.hi);
+    s += T(96, 92, L("자극제", "Inciting"), { s: 8.6, w: 800, c: C.ink, a: "middle" }) + T(246, 92, L("전환점", "Turn"), { s: 8.6, w: 800, c: C.ink, a: "middle" });
+    s += G.arrow("M 60,176 L 280,176", C.acc, 1.8);
+    s += T(170, 184, L("시간의 흐름 →", "Time →"), { s: 9, w: 800, c: C.acc, a: "middle" });
+    s += '<circle r="6" fill="' + C.hi + '"><animateMotion dur="5s" repeatCount="indefinite" path="' + path + '"/></circle>';
+    return G.box(s, L("<b>3막 구조</b> 1막(발단·자극제) → 2막(전개·위기·전환점) → 3막(절정·결말). 2막 중간에 모든 것이 뒤집히는 순간을 넣습니다.",
+      "<b>Three-act structure</b> Act 1 (setup, inciting incident) → Act 2 (confrontation, midpoint turn) → Act 3 (climax, resolution)."));
+  }
+  function artCharsheet() {
+    var s = bgp();
+    s += badge(L("캐릭터 시트", "Character sheet"));
+    s += G.ln(24, 62, 316, 62, "#c9c5e0", 1.2, "4 4") + G.ln(24, 110, 316, 110, "#c9c5e0", 1.2, "4 4") + G.ln(24, 150, 316, 150, "#c9c5e0", 1.2, "4 4");
+    s += miniFace(72, 86, 26);
+    s += miniFace(170, 86, 26, { far: true });
+    s += '<g transform="translate(268,86)"><ellipse cx="0" cy="0" rx="18" ry="26" fill="' + C.skin + '" stroke="' + C.line + '" stroke-width="1.8"/><path d="M-2,-8 C 10,-12 16,-2 14,4 L 6,2 C 8,-2 4,-6 -2,-6 Z" fill="' + C.skin + '" stroke="' + C.line + '" stroke-width="1.4"/><circle cx="4" cy="-2" r="2.4" fill="' + C.ink + '"/><path d="M12,-14 C 18,-10 16,2 13,6" fill="none" stroke="' + C.line + '" stroke-width="1.4"/><ellipse cx="-8" cy="2" rx="4" ry="7" fill="' + C.skin + '" stroke="' + C.line + '" stroke-width="1.4"/></g>';
+    s += T(72, 52, L("정면", "Front"), { s: 9.6, w: 800, c: C.acc, a: "middle" }) + T(170, 52, L("반측면", "3/4"), { s: 9.6, w: 800, c: C.acc, a: "middle" }) + T(268, 52, L("측면", "Side"), { s: 9.6, w: 800, c: C.acc, a: "middle" });
+    var pal = [C.hair, C.acc, C.pink, C.hi, C.teal];
+    for (var i = 0; i < 5; i++) s += G.rr(60 + i * 46, 160, 38, 18, 6, pal[i], "rgba(0,0,0,.1)", 1);
+    s += T(170, 158, L("상징색·소품 메모", "Signature colours & props"), { s: 9, w: 800, c: C.acc, a: "middle" });
+    s += G.ring(72, 86, 34, C.acc, 2.2);
+    return G.box(s, L("<b>캐릭터 시트</b> 정면·반측면·측면을 같은 높이선에 맞춰 그리고, 대표 표정과 상징색·소품을 함께 적어 일관성을 지킵니다.",
+      "<b>Character sheet</b> Keep front, three-quarter and side views on the same height lines, with key expressions and signature colours noted."));
+  }
+  function artVScroll() {
+    var s = bgp();
+    s += badge(L("세로 스크롤 컷", "Vertical-scroll panels"));
+    var cid = nid("cp");
+    s += '<defs><clipPath id="' + cid + '"><rect x="110" y="34" width="120" height="126" rx="12"/></clipPath></defs>';
+    s += G.rr(104, 28, 132, 138, 16, "#fff", C.acc, 2.6);
+    s += '<g clip-path="url(#' + cid + ')"><g><animateTransform attributeName="transform" type="translate" values="0,0; 0,-62; 0,0" dur="6s" repeatCount="indefinite"/>';
+    var cols = ["#e9e6fb", "#d8d4f5", "#f6e3ee", "#dff1ee", "#fdf1d6"];
+    for (var i = 0; i < 5; i++) {
+      var y = 40 + i * 56;
+      s += G.rr(118, y, 104, 44, 8, cols[i], "#b9b4e0", 1.4);
+      if (i % 2 === 0) s += miniFace(140, y + 24, 12, { hair: false });
+      else s += G.pth("M 128," + (y + 30) + " Q 148," + (y + 6) + " 168," + (y + 30) + " T 208," + (y + 26), "none", C.acc, 2);
+    }
+    s += '</g></g>';
+    s += G.poly("226,100 246,100 236,126", C.acc);
+    s += T(286, 80, L("큰 컷 →\n작은 컷 →\n큰 컷", "big →\nsmall →\nbig"), { s: 9.6, w: 800, c: C.acc, a: "middle" });
+    s += T(62, 80, L("위에서\n아래로", "Top to\nbottom"), { s: 9.6, w: 800, c: C.acc, a: "middle" });
+    s += G.arrow("M 48,110 L 48,150", C.acc, 2.4);
+    s += T(170, 182, L("스크롤을 멈추는 '보여주는 컷'을 한 화에 2~3개", "Two or three 'stopper' panels per episode"), { s: 9.4, w: 800, c: C.acc, a: "middle" });
+    return G.box(s, L("<b>세로 스크롤 컷</b> 한 화를 세로로 길게 잡고 위에서 아래로 컷을 나눕니다. 큰 컷과 작은 컷을 번갈아 리듬을 만들고, 장면 전환은 넓은 여백으로.",
+      "<b>Vertical-scroll panels</b> Split a tall episode from top to bottom, alternate big and small panels for rhythm, and use wide gaps at scene changes."));
+  }
+  function artGutter() {
+    var s = bgp();
+    s += badge(L("여백 호흡", "Gutter rhythm"));
+    s += G.rr(60, 26, 180, 44, 8, "#fff", "#b9b4e0", 1.6);
+    s += G.rr(60, 80, 84, 50, 8, "#e9e6fb", "#b9b4e0", 1.6) + G.rr(156, 80, 84, 50, 8, "#d8d4f5", "#b9b4e0", 1.6);
+    s += G.rr(60, 152, 180, 26, 8, "#fff", "#b9b4e0", 1.6);
+    s += '<rect x="50" y="70" width="200" height="6" rx="3" fill="' + C.acc + '" opacity=".75"><animate attributeName="height" values="6;16;6" dur="2.4s" repeatCount="indefinite"/></rect>';
+    s += '<rect x="50" y="134" width="200" height="14" rx="7" fill="' + C.hi + '" opacity=".8"><animate attributeName="height" values="14;4;14" dur="3s" repeatCount="indefinite"/></rect>';
+    s += T(268, 82, L("같은 장면\n= 좁게", "Same scene\n= tight"), { s: 9.4, w: 800, c: C.acc }) + T(268, 146, L("장면 전환\n= 넓게", "Scene change\n= wide"), { s: 9.4, w: 800, c: C.acc });
+    s += T(170, 186, L("여백이 길수록 시간이 느리게 흐른다", "Longer gaps slow time down"), { s: 9.4, w: 800, c: C.acc, a: "middle" });
+    return G.box(s, L("<b>여백 호흡</b> 같은 장면 안의 컷은 좁게 붙여 속도를 내고, 장소·시간이 바뀌는 곳과 결정적 컷 앞에는 넓은 여백을 두어 호흡을 만듭니다.",
+      "<b>Gutter rhythm</b> Keep gaps tight inside a scene for speed and widen them at scene changes and before key panels."));
+  }
+  function artBubble() {
+    var s = bgp();
+    s += badge(L("말풍선 배치", "Speech bubbles"));
+    s += G.rr(24, 34, 140, 72, 9, "#fff", "#b9b4e0", 1.6) + G.rr(176, 34, 140, 72, 9, "#fff", "#b9b4e0", 1.6);
+    s += G.rr(24, 116, 292, 44, 9, "#fff", "#b9b4e0", 1.6);
+    function bub(x, y, w, h, txt) {
+      return G.rr(x, y, w, h, h / 2, "#fff", C.acc, 1.8) + G.poly((x + w * 0.5 - 5) + "," + (y + h - 2) + " " + (x + w * 0.5 + 5) + "," + (y + h - 2) + " " + (x + w * 0.5 - 2) + "," + (y + h + 8), "#fff", C.acc, 1.8) + T(x + w / 2, y + h / 2 + 3.5, txt, { s: 9.2, w: 800, c: C.ink, a: "middle", halo: false });
+    }
+    s += '<g opacity="0"><animate attributeName="opacity" values="0;1;1" dur="8s" begin="0.2s" repeatCount="indefinite"/>' + bub(34, 44, 64, 22, L("먼저", "First")) + '</g>';
+    s += '<g opacity="0"><animate attributeName="opacity" values="0;1;1" dur="8s" begin="1.4s" repeatCount="indefinite"/>' + bub(186, 44, 64, 22, L("그다음", "Next")) + '</g>';
+    s += '<g opacity="0"><animate attributeName="opacity" values="0;1;1" dur="8s" begin="2.6s" repeatCount="indefinite"/>' + bub(40, 126, 92, 24, L("마지막", "Last")) + '</g>';
+    s += G.arrow("M 82,88 L 82,104 L 190,104 L 190,110", C.acc, 1.8, undefined);
+    s += G.arrow("M 190,88 L 190,120 L 60,120 L 60,126", C.acc, 1.8);
+    s += T(170, 182, L("위→아래, 왼쪽→오른쪽 순서로 읽히게", "Reads top-to-bottom, left-to-right"), { s: 9.4, w: 800, c: C.acc, a: "middle" });
+    return G.box(s, L("<b>말풍선 배치</b> 말풍선은 위에서 아래, 왼쪽에서 오른쪽으로 읽히게 놓고 꼬리는 말하는 사람의 입 쪽을 향하게 합니다. 혼잣말은 점선 풍선, 내레이션은 네모 상자입니다.",
+      "<b>Speech bubbles</b> Place bubbles so they read top-to-bottom and left-to-right, tails toward the speaker's mouth. Thoughts use dotted bubbles; narration uses boxes."));
+  }
+  function artSfx() {
+    var s = bgp("#fff6e3", "#ffe6c8");
+    s += badge(L("효과음 SFX", "Sound effects"));
+    // 번쩍이는 터짐
+    s += G.poly("170,40 190,74 228,62 210,96 252,108 212,124 226,160 188,142 170,178 152,142 114,160 128,124 88,108 130,96 112,62 150,74", "#ffd23f", "#e0a800", 2.4, "spPulse");
+    s += '<g><animateTransform attributeName="transform" type="scale" values="1;1.07;1" additive="sum" dur="1.2s" repeatCount="indefinite" transform-origin="170 104"/></g>';
+    s += '<text x="170" y="120" font-size="44" font-weight="900" fill="' + C.ink + '" stroke="#fff" stroke-width="6" paint-order="stroke" text-anchor="middle" transform="rotate(-8 170 104)">' + (G.isEn() ? "BAM!" : "쿵!") + '</text>';
+    s += '<text x="282" y="64" font-size="18" font-weight="900" fill="' + C.acc + '" stroke="#fff" stroke-width="4" paint-order="stroke" text-anchor="middle" transform="rotate(12 282 64)">' + (G.isEn() ? "THUD" : "짝!") + '</text>';
+    s += T(170, 184, L("글자를 손으로 그리듯 변형하고 컷 밖으로 튀어나가게", "Shape the letters by hand and break past the panel"), { s: 9.2, w: 800, c: C.acc, a: "middle" });
+    return G.box(s, L("<b>효과음(SFX)</b> 소리의 크기와 질감을 정해 글자를 그림처럼 변형합니다. 강조 글자를 크게, 선 밖으로 살짝 튀어나가게 그립니다.",
+      "<b>Sound effects</b> Shape the lettering like a picture — one key letter big, breaking slightly out of the panel."));
+  }
+  function artFinish() {
+    var s = bgp();
+    s += badge(L("선화 · 명암 · 보정", "Line, tone, finish"));
+    var xs = [20, 126, 232], lbl = [L("밑그림", "Sketch"), L("선화", "Line"), L("명암·보정", "Tone·finish")];
+    for (var i = 0; i < 3; i++) {
+      var x = xs[i];
+      s += G.rr(x, 36, 88, 98, 10, "#fff", i === 2 ? C.acc : "#b9b4e0", i === 2 ? 2.6 : 1.6);
+      if (i === 0) {
+        s += miniFace(x + 44, 80, 24, { hair: false });
+        s += G.ln(x + 22, 118, x + 66, 118, "#c9c5d6", 1.4, "3 3") + G.ln(x + 30, 40, x + 50, 130, "#d6d2e4", 1.2, "3 3");
+      } else if (i === 1) {
+        s += miniFace(x + 44, 80, 24);
+        s += G.ln(x + 20, 118, x + 68, 118, C.ink, 2.2) + G.ln(x + 24, 124, x + 64, 124, C.ink, 1.4);
+      } else {
+        s += miniFace(x + 44, 80, 24, { skin: "#f7dcc8" });
+        s += ell(x + 36, 74, 6, 3, "#ffffff", null, 0, null, 0.6);
+        s += G.pth("M " + (x + 20) + "," + (106) + " L " + (x + 60) + "," + (132) + " L " + (x + 68) + "," + (106) + " Z", "#6c63d8", null, 0, null, ' opacity=".45"');
+        s += G.spark(x + 70, 48, C.hi, 0.8);
+      }
+      s += T(x + 44, 152, lbl[i], { s: 9.8, w: 800, c: i === 2 ? C.acc : C.ink, a: "middle" });
+      if (i < 2) s += G.arrow("M " + (x + 90) + ",86 L " + (x + 104) + ",86", C.acc, 2.4);
+    }
+    s += G.rr(20, 36, 88, 98, 10, "none", C.acc, 2.4, "spPulse");
+    s += T(170, 178, L("빛의 방향은 하나 — 스케치 → 선화 → 명암 → 보정", "One light direction — sketch → line → tone → finish"), { s: 9.2, w: 800, c: C.acc, a: "middle" });
+    return G.box(s, L("<b>마무리 공정</b> 밑그림에서 구도를 확정하고 → 선화로 정리 → 빛의 방향 하나로 명암·채색 → 대비·채도를 조정해 마무리합니다.",
+      "<b>Finishing</b> Lock the sketch → clean line art → shade and colour with one light direction → adjust contrast and saturation."));
+  }
+
+  /* ── 🎬 애니메이션 원리 ────────────────────────────── */
+  function artP12() {
+    var s = bgp();
+    s += badge(L("디즈니 12원칙", "Disney's 12 principles"));
+    var names = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"];
+    for (var i = 0; i < 12; i++) {
+      var x = 36 + (i % 4) * 72, y = 52 + Math.floor(i / 4) * 42;
+      s += '<g><circle cx="' + (x + 14) + '" cy="' + (y + 10) + '" r="15" fill="' + (i % 3 === 0 ? C.acc : i % 3 === 1 ? "#6c63d8" : C.teal) + '">' +
+        '<animate attributeName="opacity" values=".35;1;.35" dur="3.6s" begin="' + (i * 0.3) + 's" repeatCount="indefinite"/></circle>' +
+        T(x + 14, y + 14.5, names[i], { s: 9.5, w: 800, c: "#fff", a: "middle", halo: false }) + '</g>';
+      s += T(x + 36, y + 14, [L("스쿼시", "Squash"), L("예비", "Anticip."), L("스테이징", "Staging"), L("스트레이트", "Straight"), L("팔로우", "Follow"), L("이징", "Ease"), L("아크", "Arcs"), L("세컨더리", "Second."), L("타이밍", "Timing"), L("과장", "Exagg."), L("솔리드", "Solid"), L("어필", "Appeal")][i], { s: 8.2, w: 700, c: C.ink });
+    }
+    s += T(170, 184, L("공 하나로 직접 움직여 보며 익히기", "Learn by animating one ball"), { s: 9.6, w: 800, c: C.acc, a: "middle" });
+    return G.box(s, L("<b>디즈니 12원칙</b> 스쿼시&스트레치, 예비동작, 스테이징, 스트레이트/포즈투포즈, 팔로우 스루, 슬로우 인&아웃, 아크, 세컨더리 액션, 타이밍, 과장, 솔리드 드로잉, 어필.",
+      "<b>Disney's 12 principles</b> Squash & stretch, anticipation, staging, straight ahead/pose to pose, follow through, slow in & out, arcs, secondary action, timing, exaggeration, solid drawing, appeal."));
+  }
+  function artSquash() {
+    var s = bgp();
+    s += badge(L("스쿼시 & 스트레치", "Squash & stretch"));
+    s += G.rr(30, 158, 280, 6, 3, "#8f88c8");
+    // 떨어지는 공: translate + scale(squash)
+    s += '<g><animateTransform attributeName="transform" type="translate" values="0,0; 0,84; 0,0" dur="1.3s" repeatCount="indefinite"/>' +
+      '<ellipse cx="170" cy="62" rx="20" ry="20" fill="' + C.hi + '" stroke="#c99a00" stroke-width="2">' +
+      '<animate attributeName="ry" values="20;26;20;11;20;20" keyTimes="0;0.25;0.45;0.55;0.7;1" dur="1.3s" repeatCount="indefinite"/>' +
+      '<animate attributeName="rx" values="20;15;20;27;20;20" keyTimes="0;0.25;0.45;0.55;0.7;1" dur="1.3s" repeatCount="indefinite"/></ellipse></g>';
+    // 유령 궤적
+    s += G.ln(170, 40, 170, 150, "#b9b4e0", 1.6, "4 6");
+    s += G.ring(170, 156, 26, C.acc, 2.4);
+    s += T(250, 54, L("빠르면\n길게 ↑", "fast:\nstretch ↑"), { s: 9.4, w: 800, c: C.acc, a: "middle" });
+    s += T(250, 130, L("닿으면\n납작 ↓", "impact:\nsquash ↓"), { s: 9.4, w: 800, c: C.acc, a: "middle" });
+    s += T(60, 100, L("부피 유지 —\n길어지면 얇게", "Keep volume —\ntaller = thinner"), { s: 9.2, w: 800, c: C.ink, a: "middle" });
+    return G.box(s, L("<b>스쿼시 & 스트레치</b> 공은 빠르게 떨어질 때 세로로 늘고, 바닥에 닿는 순간 납작해지며, 튀어 오르면 다시 늘어납니다. 늘어난 만큼 가로는 얇아져 부피를 지킵니다.",
+      "<b>Squash & stretch</b> The ball stretches as it falls, squashes flat on impact and stretches again as it rises — taller always means thinner to keep volume."));
+  }
+  function artAnticipation() {
+    var s = bgp();
+    s += badge(L("예비동작", "Anticipation"));
+    s += G.rr(30, 164, 280, 5, 2.5, "#8f88c8");
+    s += '<g><animateTransform attributeName="transform" type="translate" values="0,0; -30,4; -30,4; 40,-6; 0,0" keyTimes="0;0.3;0.45;0.75;1" dur="2.4s" repeatCount="indefinite"/>' +
+      stick(150, 28, 132, C.acc, "action") + '</g>';
+    s += G.arrow("M 150,96 L 116,100", C.acc, 2.4) + T(84, 92, L("뒤로 당김", "Wind up"), { s: 9.4, w: 800, c: C.acc, a: "middle" });
+    s += G.arrow("M 190,96 L 232,88", C.teal, 2.6) + T(268, 82, L("앞으로!", "Go!"), { s: 9.8, w: 800, c: C.teal, a: "middle" });
+    s += G.spark(268, 52, C.hi, 0.9);
+    s += T(170, 182, L("작게 뒤로 → 크게 앞으로", "Small back → big forward"), { s: 9.6, w: 800, c: C.acc, a: "middle" });
+    return G.box(s, L("<b>예비동작</b> 큰 동작 전에 반대 방향으로 살짝 움직여 다음 동작을 예고합니다. 점프 전에 무릎을 굽히고, 던지기 전에 팔을 뒤로 당깁니다.",
+      "<b>Anticipation</b> A small move in the opposite direction predicts the big action — bend the knees before a jump, pull the arm back before a throw."));
+  }
+  function artStaging() {
+    var s = bgp("#eef0fa", "#dfe2f5");
+    s += badge(L("스테이징", "Staging"));
+    s += G.poly("170,20 60,186 280,186", "#ffffff", null, 0, null, ' opacity=".55" class="spPulse"');
+    s += G.circ(76, 140, 22, "#c9c5dc") + G.rr(240, 100, 44, 62, 6, "#c9c5dc");
+    s += miniFace(170, 100, 26);
+    s += G.rr(150, 124, 40, 50, 12, C.acc);
+    s += G.ring(170, 100, 40, C.acc, 2.4);
+    s += T(316, 66, L("시선은\n한 곳으로", "Eye goes\nto one place"), { s: 9.2, w: 800, c: C.acc, a: "end" });
+    s += T(170, 182, L("실루엣만 봐도 자세가 읽히게", "Pose reads even as a silhouette"), { s: 9.4, w: 800, c: C.acc, a: "middle" });
+    return G.box(s, L("<b>스테이징</b> 장면에서 가장 중요한 것 한 가지를 정하고, 시선·카메라·명암이 모두 그곳을 향하게 합니다. 배경은 단순하게, 실루엣만으로 동작이 읽히게 그립니다.",
+      "<b>Staging</b> Pick the single most important thing in the shot and aim eyeline, camera and light at it. Keep the background simple so the silhouette reads."));
+  }
+  function artStraight() {
+    var s = bgp();
+    s += badge(L("스트레이트 어헤드 · 포즈 투 포즈", "Straight ahead · pose to pose"));
+    s += pill(L("스트레이트 어헤드", "Straight ahead"), 20, 28, C.acc, 128);
+    var xs = [40, 78, 116, 154, 192, 230, 268, 300];
+    for (var i = 0; i < xs.length; i++) s += G.circ(xs[i], 62, 4.5, i === 4 ? C.hi : C.acc, "#fff", 1.2);
+    s += G.ln(34, 62, 306, 62, "#c9c5e0", 1.4, "3 3");
+    s += '<circle cx="40" cy="62" r="5" fill="' + C.hi + '"><animateMotion dur="3s" repeatCount="indefinite" path="M 0,0 L 266,0"/></circle>';
+    s += T(312, 68, "1→8", { s: 8.6, w: 800, c: C.acc });
+    s += pill(L("포즈 투 포즈", "Pose to pose"), 20, 106, C.teal, 104);
+    var kx = [44, 170, 296];
+    for (var k = 0; k < 3; k++) s += G.circ(kx[k], 140, 7, C.teal, "#fff", 1.5) + T(kx[k], 144, String(k + 1), { s: 8.5, w: 800, c: "#fff", a: "middle", halo: false });
+    s += G.circ(86, 140, 3.5, "#8fd0c4") + G.circ(128, 140, 3.5, "#8fd0c4") + G.circ(212, 140, 3.5, "#8fd0c4") + G.circ(254, 140, 3.5, "#8fd0c4");
+    s += G.ln(38, 140, 302, 140, "#b9d8d2", 1.4, "3 3");
+    s += T(170, 180, L("키 포즈를 먼저, 사이를 채우기", "Set key poses first, then fill between"), { s: 9.4, w: 800, c: C.acc, a: "middle" });
+    return G.box(s, L("<b>두 가지 작업법</b> 스트레이트 어헤드는 1프레임씩 이어 그려 자연스러운 흐름을, 포즈 투 포즈는 키 포즈를 먼저 잡고 사이를 채워 정확한 타이밍을 만듭니다.",
+      "<b>Two working methods</b> Straight ahead draws frame after frame for natural flow; pose to pose sets key poses first and fills in-betweens for precise timing."));
+  }
+  function artFollow() {
+    var s = bgp();
+    s += badge(L("팔로우 스루 · 오버래핑", "Follow through & overlapping"));
+    s += stick(140, 34, 126, C.acc, "action");
+    // 머리카락/옷자락이 늦게 따라오는 궤적
+    s += '<path d="M 150,40 C 190,30 216,64 200,94" fill="none" stroke="' + C.teal + '" stroke-width="5" stroke-linecap="round" class="spTr" stroke-dasharray="10 8"/>';
+    s += '<path d="M 150,40 C 205,44 236,84 220,120" fill="none" stroke="' + C.pink + '" stroke-width="4" stroke-linecap="round" opacity=".8">' +
+      '<animate attributeName="stroke-dashoffset" values="0;-60" dur="1.6s" repeatCount="indefinite"/></path>';
+    s += G.circ(200, 94, 6, C.teal) + G.circ(220, 120, 5, C.pink);
+    s += G.arrow("M 96,70 Q 70,96 100,128", C.acc, 2.2);
+    s += T(262, 60, L("주 동작이\n멈춘 뒤에도", "Still moving\nafter the body"), { s: 9.2, w: 800, c: C.acc, a: "middle" });
+    s += T(170, 182, L("주 동작 → 늦게 멈추는 부위 순서로 시간차", "Stagger timing: main action first, trailing parts last"), { s: 9.2, w: 800, c: C.acc, a: "middle" });
+    return G.box(s, L("<b>팔로우 스루 & 오버래핑</b> 몸이 멈춘 뒤에도 머리카락·옷자락·팔이 조금 늦게 따라와 여운을 줍니다. 긴 천은 더 늦게, 더 크게 흔들립니다.",
+      "<b>Follow through & overlapping</b> Hair, cloth and arms settle slightly after the body stops. Long cloth swings later and wider."));
+  }
+  function artEase() {
+    var s = bgp();
+    s += badge(L("슬로우 인 & 슬로우 아웃", "Slow in & slow out"));
+    s += G.ln(40, 100, 300, 100, "#c9c5e0", 1.6);
+    // 간격: 촘촘-넓음-촘촘
+    var xs = [40, 52, 68, 92, 124, 160, 196, 228, 252, 268, 284, 300];
+    for (var i = 0; i < xs.length; i++) s += G.circ(xs[i], 100, 4, i % 3 === 0 ? C.acc : "#9a94d0");
+    s += '<circle cx="40" cy="100" r="9" fill="' + C.hi + '" stroke="#c99a00" stroke-width="1.5"><animateMotion dur="3s" repeatCount="indefinite" path="M 0,0 L 260,0" keyPoints="0;0.16;0.5;0.84;1" keyTimes="0;0.3;0.5;0.7;1" calcMode="spline" keySplines=".42 0 .58 1;.42 0 .58 1;.42 0 .58 1;.42 0 .58 1"/></circle>';
+    s += T(60, 64, L("느린 출발", "Slow start"), { s: 9.2, w: 800, c: C.acc, a: "middle" }) + T(170, 64, L("가운데 빠름", "Fast middle"), { s: 9.2, w: 800, c: C.acc, a: "middle" }) + T(276, 64, L("느린 정지", "Slow end"), { s: 9.2, w: 800, c: C.acc, a: "middle" });
+    s += T(170, 152, L("프레임 간격: 촘촘 → 넓게 → 촘촘", "Spacing: tight → wide → tight"), { s: 9.6, w: 800, c: C.ink, a: "middle" });
+    s += T(170, 176, L("가운데가 가장 빠르다", "Fastest in the middle"), { s: 9.6, w: 800, c: C.acc, a: "middle" });
+    return G.box(s, L("<b>슬로우 인 & 슬로우 아웃</b> 움직임의 시작과 끝은 느리고 가운데는 빠릅니다. 프레임 간격이 촘촘하다가 넓어지고 다시 촘촘해지면 로봇 같지 않은 자연스러운 움직임이 됩니다.",
+      "<b>Slow in & slow out</b> Movement starts and ends slowly and is fastest in the middle — tight, wide, tight frame spacing."));
+  }
+  function artArc() {
+    var s = bgp();
+    s += badge(L("아크", "Arcs"));
+    var d = "M 44,150 C 110,20 230,20 296,150";
+    s += G.ln(20, 168, 320, 168, "#8f88c8", 3);
+    s += '<path d="' + d + '" fill="none" stroke="' + C.acc + '" stroke-width="2.4" stroke-dasharray="6 6" class="spTr"/>';
+    for (var i = 0; i <= 6; i++) {
+      var t = i / 6, x = (1 - t) * (1 - t) * 44 + 2 * (1 - t) * t * 170 + t * t * 296, y = (1 - t) * (1 - t) * 150 + 2 * (1 - t) * t * 20 + t * t * 150;
+      s += G.circ(x, y, 4, "#fff", C.acc, 1.8);
+    }
+    s += '<circle r="8" fill="' + C.hi + '" stroke="#c99a00" stroke-width="1.5"><animateMotion dur="2.4s" repeatCount="indefinite" path="' + d + '"/></circle>';
+    s += T(170, 52, L("궤적은 곡선 — 먼저 점선으로 긋고 포즈를 얹는다", "Curved path — draw the dotted arc, then place poses"), { s: 9.2, w: 800, c: C.acc, a: "middle" });
+    s += T(170, 184, L("직선은 기계·총알처럼 힘이 특별할 때만", "Straight lines only for machines or bullets"), { s: 9.2, w: 800, c: C.ink, a: "middle" });
+    return G.box(s, L("<b>아크</b> 살아 있는 움직임은 대부분 직선이 아니라 호를 그립니다. 궤적을 점선으로 먼저 그려 두고 그 위에 포즈를 얹습니다.",
+      "<b>Arcs</b> Living motion follows curves. Draw the path as a dotted arc first, then place the poses on it."));
+  }
+  function artSecondary() {
+    var s = bgp();
+    s += badge(L("세컨더리 액션", "Secondary action"));
+    s += stick(170, 34, 128, C.acc, "normal");
+    // 흔들리는 스카프(주 동작 아님)
+    s += '<g><animateTransform attributeName="transform" type="rotate" values="-14 170 70; 14 170 70; -14 170 70" dur="1.4s" repeatCount="indefinite"/>' +
+      '<path d="M 178,66 C 214,60 236,74 250,92" fill="none" stroke="' + C.pink + '" stroke-width="9" stroke-linecap="round"/></g>';
+    s += G.arrow("M 100,90 L 100,130", C.acc, 2.2) + T(74, 112, L("주 동작", "Main"), { s: 9.4, w: 800, c: C.acc, a: "middle" });
+    s += T(262, 120, L("작은 보조\n= 성격", "Small extra\n= character"), { s: 9.2, w: 800, c: C.pink, a: "middle" });
+    s += T(170, 182, L("주 동작보다 작게, 눈에 띄지 않게", "Smaller than the main action"), { s: 9.4, w: 800, c: C.acc, a: "middle" });
+    return G.box(s, L("<b>세컨더리 액션</b> 주 동작을 방해하지 않으면서 성격과 감정을 더하는 작은 움직임입니다. 크기와 타이밍을 주 동작보다 작게 조절해 시선을 뺏지 않게 합니다.",
+      "<b>Secondary action</b> A small move that adds personality without competing with the main action — keep it smaller and subtler."));
+  }
+  function artTiming() {
+    var s = bgp();
+    s += badge(L("타이밍", "Timing"));
+    s += G.ln(30, 74, 310, 74, "#c9c5e0", 1.4, "3 3") + G.ln(30, 146, 310, 146, "#c9c5e0", 1.4, "3 3");
+    s += '<circle cx="44" cy="74" r="11" fill="' + C.hi + '" stroke="#c99a00" stroke-width="1.5"><animateMotion dur="0.9s" repeatCount="indefinite" path="M 0,0 L 252,0"/></circle>';
+    s += '<circle cx="44" cy="146" r="15" fill="' + "#8f88c8" + '" stroke="#5f58a0" stroke-width="1.5"><animateMotion dur="2.7s" repeatCount="indefinite" path="M 0,0 L 248,0"/></circle>';
+    s += T(310, 78, L("가벼움", "Light"), { s: 9.4, w: 800, c: C.acc }) + T(310, 150, L("무거움", "Heavy"), { s: 9.4, w: 800, c: "#5f58a0" });
+    for (var i = 0; i < 12; i++) s += G.ln(36 + i * 23, 106, 36 + i * 23, 114, "#c9c5e0", 1.2);
+    s += T(170, 112, L("같은 거리, 다른 프레임 수", "Same distance, different frames"), { s: 8.8, w: 800, c: C.ink, a: "middle" });
+    s += T(170, 182, L("24fps = 1초에 24프레임 · 12fps = 12프레임", "24 fps = 24 frames/s · 12 fps = 12 frames/s"), { s: 9.2, w: 800, c: C.acc, a: "middle" });
+    return G.box(s, L("<b>타이밍</b> 같은 움직임도 몇 프레임에 걸치느냐에 따라 무겁고 가볍게 보입니다. 빠른 동작은 프레임이 적고, 무거운 동작은 프레임이 많습니다.",
+      "<b>Timing</b> The same action feels heavy or light depending on frame count — fast actions use few frames, heavy ones many."));
+  }
+  function artExagg() {
+    var s = bgp("#fff6e3", "#ffe6c8");
+    s += badge(L("과장", "Exaggeration"));
+    s += G.poly("170,26 182,62 220,50 198,82 236,100 196,110 210,148 180,128 170,164 160,128 130,148 144,110 104,100 142,82 120,50 158,62", "#ffd23f", "#e0a800", 2, "spPulse");
+    s += '<g><animateTransform attributeName="transform" type="translate" values="0,0; 0,-4; 0,0" dur="1.2s" repeatCount="indefinite"/>' +
+      miniFace(170, 96, 34, { mouth: "open", eyeW: 8, eyeH: 11 }) + '</g>';
+    s += G.ln(70, 150, 92, 132, C.acc, 2.6) + G.ln(270, 150, 248, 132, C.acc, 2.6);
+    s += T(170, 182, L("120%로 강조 — 왜곡이 아니라 강조", "Push to 120% — emphasis, not distortion"), { s: 9.4, w: 800, c: C.acc, a: "middle" });
+    return G.box(s, L("<b>과장</b> 감정의 핵심을 정해 표정·포즈·효과를 120%로 키웁니다. 단, 캐릭터가 누구인지 알아볼 만큼 리듬과 비율은 지킵니다.",
+      "<b>Exaggeration</b> Push the core emotion to 120% while keeping rhythm and proportion so the character still reads."));
+  }
+  function artSolid() {
+    var s = bgp();
+    s += badge(L("솔리드 드로잉", "Solid drawing"));
+    var gid = nid("sg");
+    s += '<defs><radialGradient id="' + gid + '" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#6c63d8"/></radialGradient></defs>';
+    s += '<g><animateTransform attributeName="transform" type="rotate" values="-6 88 104; 6 88 104; -6 88 104" dur="3.4s" repeatCount="indefinite"/>' + G.circ(88, 104, 36, "url(#" + gid + ")", C.line, 2) + '</g>';
+    // 상자 (윗면·옆면 보이게)
+    s += G.poly("140,84 194,70 218,84 164,98", "#e9e6fb", C.line, 2) + G.poly("140,84 164,98 164,150 140,134", "#fff", C.line, 2) + G.poly("164,98 218,84 218,136 164,150", "#d8d4f5", C.line, 2);
+    // 원기둥
+    s += '<path d="M 236,84 L 236,140 A 22 8 0 0 0 280,140 L 280,84" fill="#ffffff" stroke="' + C.line + '" stroke-width="2"/><ellipse cx="258" cy="84" rx="22" ry="8" fill="#e9e6fb" stroke="' + C.line + '" stroke-width="2"/>';
+    s += G.ln(62, 64, 100, 64, C.hi, 2.6) + G.poly("104,64 96,58 96,70", C.hi);
+    s += T(170, 178, L("구 · 상자 · 원기둥 — 앞뒤와 빛의 방향을 그린다", "Sphere, box, cylinder — draw depth and light"), { s: 9.2, w: 800, c: C.acc, a: "middle" });
+    return G.box(s, L("<b>솔리드 드로잉</b> 모든 사물을 구·상자·원기둥으로 보고 앞면·옆면·뒷면의 방향과 무게, 빛의 방향을 그립니다. 2D로 보여도 머릿속에는 3D로 그립니다.",
+      "<b>Solid drawing</b> See everything as spheres, boxes and cylinders with front, side and back planes, weight and one light direction."));
+  }
+  function artAppeal() {
+    var s = bgp("#fff6fb", "#f3e6f8");
+    s += badge(L("어필", "Appeal"));
+    var pts = "";
+    for (var i = 0; i < 10; i++) {
+      var a = (i * 36 - 90) * Math.PI / 180, r = i % 2 === 0 ? 40 : 18;
+      pts += (170 + r * Math.cos(a)).toFixed(1) + "," + (98 + r * Math.sin(a)).toFixed(1) + " ";
+    }
+    s += '<g><animateTransform attributeName="transform" type="translate" values="0,0; 0,-6; 0,0" dur="1.6s" repeatCount="indefinite"/>' +
+      G.poly(pts, C.hi, "#d9a400", 2.4) + G.circ(160, 96, 4.4, C.ink) + G.circ(180, 96, 4.4, C.ink) + G.circ(158, 94, 1.5, "#fff") + G.circ(178, 94, 1.5, "#fff") +
+      '<path d="M 162,106 Q 170,114 178,106" fill="none" stroke="' + C.ink + '" stroke-width="2.4" stroke-linecap="round"/>' +
+      G.circ(148, 106, 5, C.pink, null, 0, null, 0.6) + G.circ(192, 106, 5, C.pink, null, 0, null, 0.6) + '</g>';
+    s += G.spark(238, 54, "#ffd23f", 1) + G.spark(98, 56, "#ffd23f", 0.8) + G.spark(250, 130, "#ffd23f", 0.7);
+    s += T(170, 170, L("실루엣만 봐도 구분되는 캐릭터", "A character that reads by silhouette"), { s: 9.4, w: 800, c: C.acc, a: "middle" });
+    return G.box(s, L("<b>어필</b> 단순한 실루엣, 과감히 과장한 한 가지 특징, 크고 읽기 쉬운 표정으로 사람을 끄는 매력을 만듭니다. 예쁨보다 기억에 남음이 중요합니다.",
+      "<b>Appeal</b> Simple silhouettes, one boldly exaggerated feature and readable expressions create charm — memorable beats pretty."));
+  }
+  function artFps() {
+    var s = bgp();
+    s += badge(L("12fps · 24fps", "12 fps · 24 fps"));
+    s += pill("24fps", 20, 32, C.acc, 56) + pill("12fps", 20, 104, C.teal, 56);
+    for (var i = 0; i < 12; i++) {
+      var x = 92 + i * 18;
+      s += '<rect x="' + x + '" y="34" width="14" height="24" rx="3" fill="' + C.acc + '"><animate attributeName="opacity" values=".2;1;.2" dur="1.2s" begin="' + (i * 0.05) + 's" repeatCount="indefinite"/></rect>';
+      if (i % 2 === 0) s += G.rr(x, 106, 14, 24, 3, C.teal, null, 0, "spPulse");
+      else s += G.rr(x, 106, 14, 24, 3, "#e3e0f3");
+    }
+    s += T(170, 74, L("1초 = 24장 (영화·애니 기본)", "1 s = 24 frames (film standard)"), { s: 9, w: 800, c: C.ink, a: "middle" });
+    s += T(170, 148, L("2프레임마다 1장 — 손맛 있는 '온 투스'", "One drawing every 2 frames — 'on twos'"), { s: 9, w: 800, c: C.teal, a: "middle" });
+    s += T(170, 180, L("홀드(정지)도 타이밍의 일부", "Holds are part of timing"), { s: 9.2, w: 800, c: C.acc, a: "middle" });
+    return G.box(s, L("<b>12fps · 24fps</b> 24fps는 1초에 24장으로 영화·애니메이션의 기본이고, 12fps는 2프레임마다 한 장으로 손맛이 살아 있습니다. 부드러움보다 느낌에 맞는 fps를 고릅니다.",
+      "<b>12 fps · 24 fps</b> 24 fps draws 24 frames a second (the film standard); 12 fps draws one every two frames for a hand-made feel. Pick the fps that fits the feeling."));
+  }
+  function artPipeline() {
+    var s = bgp();
+    s += badge(L("제작 파이프라인", "Production pipeline"));
+    var steps = [[L("스토리보드", "Storyboard"), C.acc], [L("원화", "Key frame"), "#6c63d8"], [L("동화", "In-between"), C.teal], [L("배경·촬영", "BG·camera"), "#9a6ad8"]];
+    for (var i = 0; i < 4; i++) {
+      var x = 12 + i * 80;
+      s += G.rr(x, 58, 70, 68, 10, "#fff", steps[i][1], 2.2);
+      s += G.rr(x, 58, 70, 20, 10, steps[i][1]);
+      s += T(x + 35, 72, String(i + 1), { s: 10.5, w: 800, c: "#fff", a: "middle", halo: false });
+      if (i === 0) { s += G.rr(x + 12, 84, 20, 14, 2, "#e9e6fb") + G.rr(x + 38, 84, 20, 14, 2, "#e9e6fb") + G.rr(x + 12, 102, 46, 14, 2, "#e9e6fb"); }
+      if (i === 1) { s += stick(x + 35, 82, 38, steps[i][1]); }
+      if (i === 2) { s += G.circ(x + 24, 108, 7, "#d8d4f5") + G.circ(x + 44, 108, 7, "#d8d4f5") + G.pth("M " + (x + 14) + ",104 Q " + (x + 35) + ",90 " + (x + 56) + ",104", "none", steps[i][1], 1.6, "spTr"); }
+      if (i === 3) { s += G.poly((x + 8) + ",116 " + (x + 30) + ",86 " + (x + 52) + ",116", "#d8f0ea", steps[i][1], 1.6) + G.circ(x + 56, 78, 4, C.hi); }
+      s += T(x + 35, 146, steps[i][0], { s: 9, w: 800, c: C.ink, a: "middle" });
+      if (i < 3) s += G.arrow("M " + (x + 72) + ",92 L " + (x + 80) + ",92", C.acc, 2.2);
+    }
+    s += '<rect x="12" y="172" width="12" height="12" rx="4" fill="' + C.hi + '"><animate attributeName="x" values="12;242;12" dur="4.4s" repeatCount="indefinite"/></rect>';
+    s += T(170, 184, L("앞 단계가 부실하면 뒤에서 시간이 몇 배로 든다", "A weak early stage multiplies the work later"), { s: 9, w: 800, c: C.acc, a: "middle" });
+    return G.box(s, L("<b>제작 파이프라인</b> 스토리보드(콘티) → 원화(키 포즈) → 동화(인비트윈) → 배경·촬영·음향 순서로 진행합니다.",
+      "<b>Production pipeline</b> Storyboard → key frames → in-betweens → background, camera and sound."));
+  }
+
+  /* ── 🎓 툴·연재·진학 ───────────────────────────────── */
+  function artTool(kind) {
+    var s = bgp();
+    if (kind === "tool_csp") {
+      s += badge(L("클립스튜디오", "Clip Studio"));
+      s += G.rr(28, 30, 220, 130, 10, "#fff", C.acc, 2.2) + G.rr(28, 30, 220, 18, 10, C.acc);
+      s += '<path d="M 56,126 C 84,64 120,132 150,82 C 170,52 196,84 224,60" fill="none" stroke="' + C.ink + '" stroke-width="3.4" stroke-linecap="round"/>';
+      s += '<path d="M 56,126 C 84,64 120,132 150,82 C 170,52 196,84 224,60" fill="none" stroke="' + C.hi + '" stroke-width="1.6" stroke-dasharray="4 8" class="spTr"/>';
+      s += G.ln(178, 70, 214, 130, C.acc, 3) + G.poly("214,130 220,144 206,138", C.skin, C.line, 1.4);
+      s += G.rr(258, 46, 66, 96, 8, "#fff", "#b9b4e0", 1.6);
+      for (var i = 0; i < 4; i++) s += G.rr(266, 56 + i * 20, 50, 14, 4, ["#e9e6fb", "#d8d4f5", "#f6e3ee", "#dff1ee"][i]);
+      s += T(170, 180, L("선화·컷 분할·3D 소재·스크린톤", "Line art, panel cutting, 3D materials, screentone"), { s: 9.4, w: 800, c: C.acc, a: "middle" });
+      return G.box(s, L("<b>클립스튜디오</b> 벡터 선·스냅·컷 분할·3D 소재·스크린톤까지 웹툰 제작 기능이 모여 있는 표준 툴입니다. 무료 체험판과 정식 라이선스를 확인하세요.",
+        "<b>Clip Studio</b> Vector lines, snapping, panel cutting, 3D materials and screentones — the standard webtoon tool. Check the trial and official licence."));
+    }
+    if (kind === "tool_pro") {
+      s += badge(L("프로크리에이트", "Procreate"));
+      s += G.rr(56, 46, 228, 108, 16, C.ink) + G.rr(68, 58, 204, 84, 8, "#fff");
+      s += G.pth("M 84,124 C 112,72 140,120 168,86 C 190,60 214,104 252,78", "none", C.acc, 4, "spPulse");
+      s += G.ln(222, 30, 282, 58, "#e8e8ee", 7) + G.poly("278,56 296,64 282,72 272,64", C.ink);
+      s += G.rr(66, 154, 208, 8, 4, "#b9b4e0");
+      s += T(170, 180, L("아이패드 + 애플펜슬 — 필압과 레이어", "iPad + Apple Pencil — pressure and layers"), { s: 9.4, w: 800, c: C.acc, a: "middle" });
+      return G.box(s, L("<b>프로크리에이트</b> 아이패드와 애플펜슬로 스케치·채색·애니메이션 어시스트까지 한 기기에서 합니다. 아이패드 전용이며 유료 앱입니다.",
+        "<b>Procreate</b> Sketch, colour and animate on an iPad with Apple Pencil. iPad only and a paid app."));
+    }
+    if (kind === "tool_blender") {
+      s += badge(L("블렌더", "Blender"));
+      var gid = nid("bg");
+      s += '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb15a"/><stop offset="1" stop-color="#e06a1a"/></linearGradient></defs>';
+      s += G.poly("170,50 226,82 226,146 170,178 114,146 114,82", "url(#" + gid + ")", C.line, 2.2);
+      s += G.poly("170,50 226,82 170,114 114,82", "#ffd08a", C.line, 1.8) + G.ln(170, 114, 170, 178, C.line, 1.8) + G.ln(114, 82, 170, 114, C.line, 1.8) + G.ln(226, 82, 170, 114, C.line, 1.8);
+      // 축 기즈모
+      s += G.ln(282, 60, 310, 60, "#e05a5a", 2.6) + G.ln(282, 60, 282, 30, "#2f9a8a", 2.6) + G.ln(282, 60, 262, 76, "#4f46b8", 2.6);
+      s += T(316, 64, "X", { s: 9, w: 800, c: "#e05a5a", a: "end" }) + T(286, 30, "Y", { s: 9, w: 800, c: "#2f9a8a" }) + T(254, 86, "Z", { s: 9, w: 800, c: "#4f46b8" });
+      s += '<g><animateTransform attributeName="transform" type="rotate" values="-5 170 114; 5 170 114; -5 170 114" dur="3.2s" repeatCount="indefinite"/>' + G.spark(170, 44, C.hi, 0.8) + '</g>';
+      s += T(170, 184, L("무료 3D — 모델링·재질·조명·렌더", "Free 3D — model, material, light, render"), { s: 9.2, w: 800, c: C.acc, a: "middle" });
+      return G.box(s, L("<b>블렌더</b> 무료 오픈소스 3D 프로그램으로 배경·소품·캐릭터 모델링과 렌더링을 합니다. 소품부터 시작하면 배우기 쉽습니다.",
+        "<b>Blender</b> Free open-source 3D software for modelling, materials, lighting and rendering backgrounds and props."));
+    }
+    if (kind === "tool_ae") {
+      s += badge(L("애프터이펙트 · 편집", "After Effects & editing"));
+      s += G.rr(28, 34, 284, 118, 10, "#fff", C.acc, 2.2) + G.rr(28, 34, 284, 18, 10, C.acc);
+      for (var j = 0; j < 3; j++) {
+        s += G.rr(40, 62 + j * 26, 80, 16, 4, ["#e9e6fb", "#d8d4f5", "#f6e3ee"][j]);
+        s += G.ln(130, 70 + j * 26, 300, 70 + j * 26, "#d9d6ef", 2);
+        for (var k = 0; k < 4; k++) s += '<rect x="' + (146 + k * 40) + '" y="' + (64 + j * 26) + '" width="12" height="12" transform="rotate(45 ' + (152 + k * 40) + ' ' + (70 + j * 26) + ')" fill="' + (j === 0 ? C.hi : C.acc) + '"/>';
+      }
+      s += '<rect x="176" y="34" width="3" height="118" fill="' + C.red + '"><animate attributeName="x" values="176;292;176" dur="3.6s" repeatCount="indefinite"/></rect>';
+      s += T(170, 178, L("키프레임 · 이징 · 합성으로 움직임 만들기", "Keyframes, easing and compositing"), { s: 9.4, w: 800, c: C.acc, a: "middle" });
+      return G.box(s, L("<b>애프터이펙트와 편집 툴</b> 키프레임·이징·이펙트로 모션 그래픽을 만들고, 프리미어·다빈치 리졸브로 편집·색 보정을 합니다. 쓰는 툴 하나를 깊게 익히세요.",
+        "<b>After Effects & editing</b> Keyframes, easing and effects for motion graphics; Premiere or DaVinci Resolve for editing and grading. Master one tool deeply."));
+    }
+    return G.box(s, "—");
+  }
+  function artNaver() {
+    var s = bgp("#effaf3", "#dcf3e6");
+    s += badge(L("네이버 도전만화", "Challenge Comics"), "#2f9a5a");
+    s += G.rr(40, 30, 260, 132, 12, "#fff", "#2f9a5a", 2.2) + G.rr(40, 30, 260, 22, 12, "#2f9a5a");
+    s += T(52, 46, L("도전만화 · 첫 화 올리기", "Challenge · post your first episode"), { s: 9.6, w: 800, c: "#fff" });
+    var cols = ["#e9e6fb", "#f6e3ee", "#dff1ee"];
+    for (var i = 0; i < 3; i++) s += G.rr(56 + i * 80, 62, 70, 54, 6, cols[i], "#b9b4e0", 1.4) + miniFace(91 + i * 80, 88, 13, { hair: i % 2 === 0 });
+    s += G.arrow("M 170,150 L 170,124", "#2f9a5a", 3);
+    s += G.rr(110, 148, 120, 16, 8, "#2f9a5a") + T(170, 160, L("올리기", "Upload"), { s: 9.4, w: 800, c: "#fff", a: "middle", halo: false });
+    s += G.spark(300, 40, C.hi, 0.8);
+    s += T(170, 182, L("무료로 누구나 연재 — 댓글 반응을 보며 고치기", "Free for anyone — refine with reader feedback"), { s: 9.2, w: 800, c: "#2f9a5a", a: "middle" });
+    return G.box(s, L("<b>네이버 도전만화</b> 누구나 무료로 연재하는 신인 공개 코너입니다. 정해진 이미지 규격에 맞춰 세로 스크롤로 올리고, 반응을 보며 연출을 다듬습니다.",
+      "<b>Naver Challenge Comics</b> An open corner where anyone can serialise for free. Upload vertical-scroll episodes in the required size and refine with feedback."));
+  }
+  function artRoute() {
+    var s = bgp();
+    s += badge(L("공모전 · 지망생 루트", "Contests & rookie routes"));
+    var path = "M 34,150 C 100,150 90,60 170,64 C 250,68 240,150 306,116";
+    s += G.pth(path, "none", "#ddd9f5", 12) + G.trail(path, { c: C.acc, w: 2.6, dash: "6 6" });
+    var pts = [[34, 150, L("지망생", "Rookie")], [110, 96, L("공모전", "Contest")], [208, 76, L("신인상", "Newcomer")], [306, 116, L("데뷔", "Debut")]];
+    for (var i = 0; i < pts.length; i++) {
+      s += G.ln(pts[i][0], pts[i][1] - 8, pts[i][0], pts[i][1] - 34, C.acc, 2) + G.poly(pts[i][0] + "," + (pts[i][1] - 34) + " " + (pts[i][0] + 20) + "," + (pts[i][1] - 28) + " " + pts[i][0] + "," + (pts[i][1] - 22), C.acc);
+      s += G.circ(pts[i][0], pts[i][1], 8, "#fff", C.acc, 3);
+      s += T(pts[i][0], pts[i][1] + 24, pts[i][2], { s: 9.2, w: 800, c: C.ink, a: "middle" });
+    }
+    s += '<circle r="6" fill="' + C.hi + '"><animateMotion dur="5s" repeatCount="indefinite" path="' + path + '"/></circle>';
+    s += T(170, 182, L("마감일은 달력에 적고, 최소 2주 전에 완성본 만들기", "Mark deadlines; finish two weeks early"), { s: 9.2, w: 800, c: C.acc, a: "middle" });
+    return G.box(s, L("<b>공모전과 지망생 루트</b> 지망생 → 공모전·도전만화 → 신인상·정식 연재, 또는 애니메이션 스튜디오·대학으로 이어집니다. 공모전 요강의 주제·분량·마감을 꼭 확인하세요.",
+      "<b>Contests and rookie routes</b> Rookie → contests and Challenge → newcomer awards or serialisation, or studio and university routes. Always check theme, length and deadline."));
+  }
+  function artAnigo() {
+    var s = bgp("#eef6ff", "#dcebff");
+    s += badge(L("한국애니메이션고", "Korea Animation High"), "#2f6fa0");
+    s += G.rr(64, 88, 212, 70, 8, "#fff", "#2f6fa0", 2.2) + G.poly("42,88 170,42 298,88", "#7fb0d8", "#2f6fa0", 2.2);
+    s += G.rr(156, 112, 28, 46, 5, "#2f6fa0");
+    for (var i = 0; i < 4; i++) s += G.rr(78 + i * 46, 102, 30, 22, 4, ["#e9e6fb", "#f6e3ee", "#dff1ee", "#fdf1d6"][i], "#b9b4e0", 1.2);
+    var tr = [L("만화창작", "Comics"), L("애니", "Anim"), L("영상연출", "Film"), L("게임", "Game")];
+    for (var j = 0; j < 4; j++) s += T(93 + j * 46 + 0, 166, tr[j], { s: 8.4, w: 800, c: "#2f6fa0", a: "middle" });
+    s += T(170, 182, L("실기 4시간 · 내신 100점 + 실기 100점", "4-hour practical · grades 100 + practical 100"), { s: 9.2, w: 800, c: "#2f6fa0", a: "middle" });
+    s += G.spark(292, 50, C.hi, 0.8);
+    return G.box(s, L("<b>한국애니메이션고</b> 만화창작·애니메이션·영상연출·컴퓨터게임제작 4개 과. 일반전형은 1단계 내신 100점(6배수) → 2단계 실기 100점(4시간)입니다. 학과마다 실기 종목이 다릅니다.",
+      "<b>Korea Animation High School</b> Four tracks: Comics, Animation, Film Direction and Game Production. General track: grades (6x shortlist) then a 100-point, four-hour practical."));
+  }
+  function artUniv() {
+    var s = bgp("#f3f0ff", "#e2dcf8");
+    s += badge(L("대학 만화애니학과", "University comics & animation"), "#5a4a9a");
+    s += G.poly("170,44 250,74 170,104 90,74", "#4a3a8a") + G.pth("M 132,90 L 132,124 Q 170,142 208,124 L 208,90", "#5a4a9a", "#3a2a6a", 2);
+    s += G.ln(250, 74, 250, 114, C.gold || "#e6b325", 2.4) + G.circ(250, 118, 5, "#e6b325");
+    s += G.rr(38, 128, 124, 42, 8, "#fff", "#5a4a9a", 1.8) + T(100, 146, L("실기 중심", "Practical"), { s: 9.6, w: 800, c: "#4a3a8a", a: "middle" }) + T(100, 160, L("상황표현·칸만화", "Situation·panel"), { s: 8.4, w: 700, c: C.ink, a: "middle" });
+    s += G.rr(180, 128, 124, 42, 8, "#fff", "#5a4a9a", 1.8) + T(242, 146, L("서류·포트폴리오", "Records·portfolio"), { s: 9.6, w: 800, c: "#4a3a8a", a: "middle" }) + T(242, 160, L("내신+자소서+면접", "Grades+essay+interview"), { s: 8.4, w: 700, c: C.ink, a: "middle" });
+    s += T(170, 184, L("대학마다 요강이 달라 3곳 이상 비교", "Guides differ — compare three or more"), { s: 9.2, w: 800, c: "#5a4a9a", a: "middle" });
+    s += G.spark(292, 46, C.hi, 0.8);
+    return G.box(s, L("<b>대학 만화애니학과</b> 대학마다 실기(상황표현·칸만화·기초 조형)와 학생부·포트폴리오 비중이 다릅니다. 목표 대학의 기출 주제와 평가 기준을 먼저 확인하세요.",
+      "<b>University comics & animation</b> Universities weigh practicals (situation drawing, panel comic, basic modelling), school records and portfolios differently — check past topics and criteria first."));
+  }
+  function artSituation() {
+    var s = bgp("#fffaf0", "#ffeede");
+    s += badge(L("입시 실기 — 상황표현", "Practical — situation drawing"));
+    s += G.rr(22, 30, 296, 124, 10, "#fff", C.acc, 2.2);
+    s += G.circ(272, 60, 16, C.hi, null, 0, "spPulse");
+    s += G.ln(22, 128, 318, 128, C.acc, 2);
+    s += miniFace(96, 96, 20, { mouth: "smile" }) + G.rr(80, 116, 32, 30, 8, C.acc);
+    s += miniFace(176, 102, 18, { mouth: "open", hair: false }) + G.rr(162, 120, 28, 26, 8, C.teal);
+    s += G.poly("208,126 236,126 222,102", "#e9e6fb", C.acc, 1.8) + G.rr(220, 104, 6, 18, 2, C.acc);
+    s += G.rr(120, 50, 60, 24, 12, "#fff", C.acc, 1.6) + T(150, 66, L("첫 등교", "First day"), { s: 9, w: 800, c: C.acc, a: "middle", halo: false });
+    s += T(170, 172, L("주제 + 인물 + 장소 + 행동 3요소", "Theme + who, where, action"), { s: 9.4, w: 800, c: C.acc, a: "middle" });
+    return G.box(s, L("<b>상황표현</b> 주어진 주제를 한 장면으로 표현합니다. 인물·장소·행동 세 요소를 먼저 정하고, 구도와 표정으로 이야기가 읽히게 그립니다.",
+      "<b>Situation drawing</b> Express a given theme in one scene. Fix who, where and the action first; make the story read through composition and expressions."));
+  }
+  function artPortfolio() {
+    var s = bgp();
+    s += badge(L("포트폴리오", "Portfolio"));
+    s += G.rr(36, 44, 268, 122, 12, "#fff", C.acc, 2.4) + G.poly("36,60 36,44 120,44 136,60", "#e9e6fb", C.acc, 2);
+    var cols = ["#e9e6fb", "#f6e3ee", "#dff1ee"];
+    for (var i = 0; i < 3; i++) {
+      var x = 52 + i * 80;
+      s += G.rr(x, 72, 68, 66, 6, cols[i], "#b9b4e0", 1.4);
+      if (i === 0) s += miniFace(x + 34, 100, 18);
+      if (i === 1) s += stick(x + 34, 80, 50, C.acc);
+      if (i === 2) s += G.poly((x + 8) + ",130 " + (x + 34) + ",84 " + (x + 60) + ",130", "#fff", C.acc, 1.8) + G.circ(x + 52, 88, 6, C.hi);
+      s += T(x + 34, 150, String(i + 1), { s: 9, w: 800, c: C.acc, a: "middle" });
+    }
+    s += G.ring(52, 72, 0.1, C.hi, 1);
+    s += '<rect x="48" y="68" width="76" height="74" rx="8" fill="none" stroke="' + C.acc + '" stroke-width="2.4"><animate attributeName="x" values="48;128;208;48" dur="5s" repeatCount="indefinite"/></rect>';
+    s += T(170, 182, L("대표작 10~15점 · 첫 3장이 가장 중요", "10–15 best pieces · the first three matter most"), { s: 9.2, w: 800, c: C.acc, a: "middle" });
+    return G.box(s, L("<b>포트폴리오</b> 완성작 10~15점과 과정 2~3컷을 골라 강점이 보이게 구성합니다. 표지에 이름·분야·연락처를 적고 온라인에도 올려 둡니다.",
+      "<b>Portfolio</b> Choose 10–15 finished pieces plus a few process shots that show your strengths. Put your name, field and contact on the cover and host it online."));
+  }
+  function artRoadmapW() {
+    var s = bgp();
+    s += badge(L("연재·데뷔 로드맵", "Serialisation roadmap"));
+    var path = "M 34,140 C 88,60 132,166 180,96 C 222,36 258,140 306,66";
+    s += G.pth(path, "none", "#ddd9f5", 20) + G.trail(path, { c: C.acc, w: 3, dash: "6 6" });
+    var pts = [[34, 140, L("중학: 크로키·이야기", "Middle: croquis")], [106, 112, L("고교: 동아리·실기", "High: club·exam")], [180, 96, L("대학·공모전", "Univ·contests")], [254, 86, L("도전만화", "Challenge")], [306, 66, L("데뷔", "Debut")]];
+    for (var i = 0; i < pts.length; i++) {
+      s += G.circ(pts[i][0], pts[i][1], 11, "#fff", C.acc, 3.4) + T(pts[i][0], pts[i][1] + 3.6, String(i + 1), { s: 10, w: 800, c: C.acc, a: "middle", halo: false });
+      var ty = i % 2 === 0 ? pts[i][1] + 28 : pts[i][1] - 20;
+      s += T(pts[i][0], ty, pts[i][2], { s: 8.4, w: 800, c: C.ink, a: "middle" });
+    }
+    s += '<circle r="6" fill="' + C.hi + '" stroke="#fff" stroke-width="1.5"><animateMotion dur="6s" repeatCount="indefinite" path="' + path + '"/></circle>';
+    s += G.poly("300,54 322,50 314,72", C.acc);
+    return G.box(s, L("<b>연재·데뷔 로드맵</b> 중학생은 크로키·이야기 쓰기 → 고교 동아리·실기 → 대학·공모전 → 도전만화 → 데뷔 순서로 준비합니다. 매일 30분을 지키는 것이 가장 큰 무기입니다.",
+      "<b>Serialisation & debut roadmap</b> Middle school croquis and stories → high school clubs and practicals → university and contests → Challenge serials → debut. A daily 30 minutes is your biggest asset."));
+  }
+
+  /* ── 디스패치 ───────────────────────────────────────── */
+  function cardArt(x, tab) {
+    var m = x.m, out;
+    switch (m) {
+      case "prop8": out = artProp8(); break;
+      case "sd": out = artSD(); break;
+      case "face_front": out = artFaceFront(); break;
+      case "face_3q": out = artFace3Q(); break;
+      case "face_side": out = artFaceSide(); break;
+      case "expression": out = artExpression(); break;
+      case "hand": out = artHand(); break;
+      case "gesture": out = artGesture(); break;
+      case "persp1": out = artPersp(1); break;
+      case "persp2": out = artPersp(2); break;
+      case "persp3": out = artPersp(3); break;
+      case "logline": out = artLogline(); break;
+      case "threeact": out = artThreeAct(); break;
+      case "charsheet": out = artCharsheet(); break;
+      case "vscroll": out = artVScroll(); break;
+      case "gutter": out = artGutter(); break;
+      case "bubble": out = artBubble(); break;
+      case "sfx": out = artSfx(); break;
+      case "finish": out = artFinish(); break;
+      case "p12": out = artP12(); break;
+      case "squash": out = artSquash(); break;
+      case "anticipation": out = artAnticipation(); break;
+      case "staging": out = artStaging(); break;
+      case "straight": out = artStraight(); break;
+      case "follow": out = artFollow(); break;
+      case "ease": out = artEase(); break;
+      case "arc": out = artArc(); break;
+      case "secondary": out = artSecondary(); break;
+      case "timing": out = artTiming(); break;
+      case "exagg": out = artExagg(); break;
+      case "solid": out = artSolid(); break;
+      case "appeal": out = artAppeal(); break;
+      case "fps": out = artFps(); break;
+      case "pipeline": out = artPipeline(); break;
+      case "tool_csp": case "tool_pro": case "tool_blender": case "tool_ae": out = artTool(m); break;
+      case "naver_challenge": out = artNaver(); break;
+      case "route": out = artRoute(); break;
+      case "anigo": out = artAnigo(); break;
+      case "univ": out = artUniv(); break;
+      case "situation": out = artSituation(); break;
+      case "portfolio": out = artPortfolio(); break;
+      case "roadmap": out = artRoadmapW(); break;
+      default: out = artProp8();
+    }
+    return out;
+  }
+  window.SPTArt = { card: cardArt };
+})();
+
+</script><script id="careerData">window.CAREER = {"meta": {"slug": "webtoon", "pkg": "kr.webtooncoach", "emoji": "🎨", "name": "웹툰·애니 작가 코치", "name_en": "Webtoon & Animation Coach", "short": "웹툰·애니", "short_en": "Webtoon", "app_name": "웹툰·애니 작가 코치", "app_title": "🎨 웹툰·애니 작가 코치", "app_title_en": "🎨 Webtoon & Animation Coach", "desc": "인체·투시 드로잉, 세로 스크롤 웹툰 연출, 디즈니 12원칙 애니메이션, 툴·공모전·입시까지 담은 웹툰·애니 작가 진로 코치.", "desc_en": "Webtoon and animation career coach: figure drawing and perspective, vertical-scroll staging, Disney's 12 principles, tools, contests and entrance exams.", "tagline": "8등신 비율부터 세로 스크롤 연출, 디즈니 12원칙과 입시까지 — 웹툰·애니 작가의 길을 한 장씩.", "tagline_en": "From 8-head proportions to vertical-scroll staging, Disney's 12 principles and entrance exams — one page at a time.", "acc": "#4f46b8", "acc2": "#ecebfb", "acc_dark": "#231d5a", "updated": "2026년 12월 20일", "updated_en": "20 Dec 2026", "routine": [["5분 워밍업 크로키 — 직선·곡선·동그라미 3장", "5-min warm-up croquis — 3 sheets of lines, curves and circles"], ["오늘의 미션 1개 (드로잉 또는 스토리)", "One mission of the day (drawing or story)"], ["연출·애니 원칙 카드 1장 복습하며 따라 그리기", "Review one staging or animation-principle card and draw along"], ["점검표에 기록하고 퀴즈 1문제 풀기", "Log it in the checklist and answer one quiz question"]], "missions": [["손 10개 그리기 — 손바닥 상자로 5분씩", "Draw 10 hands — 5 minutes each starting from a palm box"], ["1점 투시 복도 스케치 — 소실점 하나로", "Sketch a one-point perspective corridor with a single vanishing point"], ["표정 6가지 — 화남·슬픔·놀람·기쁨·지침·의심", "Six expressions: anger, sadness, surprise, joy, tiredness, suspicion"], ["세로 스크롤 3컷으로 짧은 장면 연출하기", "Stage a short scene in three vertical-scroll panels"], ["디즈니 12원칙 중 1개를 공 노트로 그려 보기", "Animate one of Disney's 12 principles with a bouncing ball"], ["로그라인 한 줄로 내 이야기 정리하기", "Write your story in one logline"], ["30초 동세 크로키 6장", "Six 30-second gesture croquis"], ["내 캐릭터 정면·반측면·측면 3면 그리기", "Draw your character front, three-quarter and side"], ["상황표현 1장 — 주제와 3요소 정해 그리기", "One situation drawing: pick a theme and three elements"], ["좋아하는 웹툰 1컷을 보고 컷 배치를 따라 그려 보기", "Study a panel from a webtoon you like and copy its layout"]], "stages": [{"n": "드로잉 기초 — 인체·얼굴·투시", "ne": "Drawing basics — figure, face, perspective", "kind": "learned", "tabs": ["drawing"], "hint": ["카드 익힘 표시로 올라가요", "Grows as you mark cards learned"]}, {"n": "웹툰 연출 — 스토리·컷·말풍선", "ne": "Webtoon staging — story, panels, bubbles", "kind": "learned", "tabs": ["comic"], "hint": ["연출 카드 익힘", "Mark staging cards learned"]}, {"n": "애니메이션 원리 — 12원칙·프레임", "ne": "Animation principles — 12 rules and frames", "kind": "learned", "tabs": ["anim"], "hint": ["원리 카드 익힘", "Mark principle cards learned"]}, {"n": "툴·연재·진학 — 툴·공모전·입시", "ne": "Tools, serialisation and entrance exams", "kind": "learned", "tabs": ["career"], "hint": ["진로 카드 익힘", "Mark career cards learned"]}, {"n": "데일리 크로키 점검표", "ne": "Daily croquis checklist", "kind": "check", "hint": ["점검표 기록으로 올라가요", "Grows with checklist entries"]}, {"n": "기초 이론 퀴즈", "ne": "Basics quiz", "kind": "quiz", "hint": ["퀴즈 정답률", "Quiz score"]}], "source": ["입시 정보 출처: 한국애니메이션고등학교 2027학년도 입학전형 요항, 대학 만화애니메이션학과 모집요강(2026.12 확인). 해마다 바뀌니 지원 전 최신 요강을 확인하세요.", "Admissions info: Korea Animation High School 2027 admission guide and university comics & animation department guides (checked Dec 2026). They change every year — confirm the latest guide before applying."], "note": ["ℹ️ 이 앱은 로그인·회원가입이 없고 개인정보를 수집하지 않습니다. 학습 기록·기획서·점검표는 기기 안에만 저장됩니다. 다른 사람의 작품은 베끼지 말고, 연습에 참고한 자료는 출처를 밝히세요.", "ℹ️ No sign-in and no data collection. Progress, plans and checklists stay on your device. Never copy others' work, and credit your references."]}, "tabs": [["home", "홈", "Home"], ["drawing", "✏️ 드로잉·인체·구도", "✏️ Drawing & Figure"], ["comic", "📱 웹툰 연출·스토리", "📱 Webtoon Staging"], ["anim", "🎬 애니메이션 원리", "🎬 Animation Principles"], ["career", "🎓 툴·연재·진학 로드맵", "🎓 Tools & Career"], ["mine", "📋 내 작품 기획서·점검표·퀴즈", "📋 Planner & Checklist"]], "sections": {"drawing": [{"n": "8등신 비율 — 성인 인체의 기본", "ne": "8-head proportions — the adult figure", "goal": "머리 크기를 1등신으로 잡고 8등신까지 몸의 관절 위치를 외운다", "ge": "Use the head as one unit and learn where each joint falls up to eight heads", "steps": [["머리통(턱 끝까지)을 1등신으로 정하고 세로 선을 긋는다", "Set the head (to the chin) as one unit and draw a vertical line"], ["2등신 = 가슴선, 3등신 = 허리, 4등신 = 골반 아래", "2 = chest line, 3 = waist, 4 = below the pelvis"], ["5등신 = 무릎 위, 6등신 = 무릎 아래, 7~8등신 = 발", "5 = above the knee, 6 = below the knee, 7–8 = feet"], ["어깨 너비는 약 2등신, 팔꿈치는 3등신 근처", "Shoulders are about 2 heads wide; elbows sit near 3"]], "key": [["비율은 '머리 몇 개'로 세는 것이 가장 빠르다", "Counting in heads is the fastest way to check proportion"]], "mistakes": [["머리를 작게 그려 9~10등신 이상으로 길어지고 만다", "A head drawn too small stretches the body past 9–10 heads"]], "drill": "머리 1개 크기의 막대를 만들어 화면에 대 보고 8등신 인체를 한 장 그려 보기", "drill_en": "Make a head-sized measuring stick and draw an 8-head figure", "check": [["발이 8등신 선에 닿는가", "Do the feet reach the 8-head line?"]], "m": "prop8", "tag": null, "palette": [], "table": []}, {"n": "SD·데포르메 — 2~3등신의 귀여운 비율", "ne": "SD & deformation — cute 2–3 head proportions", "goal": "머리를 크게, 몸을 짧게 줄여 표정과 동작이 과장되는 캐릭터 비율을 만든다", "ge": "Enlarge the head and shorten the body so expressions and poses can be exaggerated", "steps": [["머리를 전체 키의 1/2~1/3 크기로 크게 잡는다", "Make the head half to a third of the total height"], ["몸통은 짧고 둥글게, 팔다리는 짧고 굵게", "Keep the torso short and round, limbs short and chunky"], ["눈은 얼굴의 절반 크기로, 손발은 동그랗게 단순화", "Eyes take up half the face; hands and feet become round and simple"], ["관절 위치는 그대로 — 크기만 줄인 것이 아니다", "Keep the joint logic — it is not just shrinking a figure"]], "key": [["SD는 '비율을 바꾼 것'이지 '작게 그린 것'이 아니다", "SD changes proportions rather than just drawing smaller"]], "mistakes": [["머리만 크게 하고 몸은 성인 비율로 두면 어색하다", "A big head on an adult body looks awkward"]], "drill": "좋아하는 SD 캐릭터를 보고 머리·몸 비율을 등신으로 재어 보기", "drill_en": "Measure the head-to-body ratio of an SD character you like", "check": [["표정이 얼굴 절반을 넘게 차지하는가", "Do the eyes fill about half the face?"]], "m": "sd", "tag": null, "palette": [], "table": []}, {"n": "얼굴 정면 — 십자선으로 균형 잡기", "ne": "Front face — balance with cross guidelines", "goal": "원 안에 십자선을 그어 눈·코·입 위치를 잡고 좌우 대칭을 맞춘다", "ge": "Draw cross guidelines in a circle to place eyes, nose and mouth and keep symmetry", "steps": [["얼굴 바깥 윤곽을 원과 턱선으로 잡는다", "Block the face with a circle and the jaw line"], ["세로 중심선과 눈높이 가로선(십자)을 긋는다", "Draw a vertical centre line and a horizontal eye line"], ["눈은 가로선 위에, 눈 사이 간격은 '눈 하나'만큼", "Eyes sit on the horizontal line, one eye-width apart"], ["코는 눈~턱의 절반, 입은 그 아래에", "Nose at the midpoint between eyes and chin; mouth below it"], ["귀는 눈높이에서 코 밑 사이에 걸친다", "Ears span from the eye line to the base of the nose"]], "key": [["십자선이 얼굴의 '지도' — 대칭이 쉬워진다", "The cross is the face's map — symmetry becomes easy"]], "mistakes": [["눈을 너무 높게 그려 이마가 좁아지고 어려 보이지 않게 주의", "Eyes drawn too high shrink the forehead and look off"]], "drill": "십자선만 그려 놓고 얼굴을 5개 그려 보기 (디테일 없이)", "drill_en": "Draw five faces with only cross guidelines and basic shapes", "check": [["두 눈의 높이가 같은가", "Are both eyes at the same height?"]], "m": "face_front", "tag": null, "palette": [], "table": []}, {"n": "얼굴 반측면 — 3/4 각도", "ne": "Three-quarter face — the 3/4 angle", "goal": "얼굴을 돌린 만큼 가로 비율이 줄고, 먼 쪽 눈이 좁아진다", "ge": "As the face turns, the horizontal width shrinks and the far eye narrows", "steps": [["구를 그리고 세로 중심선을 옆으로 옮긴다", "Draw a sphere and shift the centre line sideways"], ["먼 쪽 얼굴 윤곽은 코·입·턱 순서로 휘어 나간다", "The far contour curves around the nose, lips and chin"], ["되면 쪽 눈은 정면과 비슷하고 먼 쪽 눈은 좁아진다", "The near eye stays similar to front view; the far eye narrows"], ["귀는 중심선 뒤쪽에, 코는 중심선에서 튀어나오게", "The ear sits behind the centre line; the nose projects from it"]], "key": [["중심선을 옮기는 것만으로 각도가 바뀐다", "Shifting the centre line alone changes the angle"]], "mistakes": [["먼 쪽 눈을 정면과 같은 크기로 그려 얼굴이 부풀어 보인다", "Drawing the far eye full width makes the face look swollen"]], "drill": "같은 캐릭터를 정면 → 반측면 순서로 나란히 그려 보기", "drill_en": "Draw the same character front, then three-quarter, side by side", "check": [["먼 쪽 얼굴 폭이 좁아졌는가", "Is the far side of the face narrower?"]], "m": "face_3q", "tag": null, "palette": [], "table": []}, {"n": "얼굴 측면 — 프로필의 흐름", "ne": "Side face — the profile line", "goal": "이마·코·입·턱을 한 줄의 흐름으로 그리고, 귀·눈·목의 위치를 잡는다", "ge": "Draw forehead, nose, lips and chin as one flowing line, then place ear, eye and neck", "steps": [["이마에서 코끝, 입술, 턱으로 이어지는 완만한 S 곡선을 먼저 긋는다", "Draw the flowing S-curve from forehead to nose, lips and chin"], ["눈은 코 뿌리 뒤쪽에 세로로 긴 모양으로", "The eye is set back from the nose bridge, taller than wide"], ["귀는 중심선 뒤에, 눈~코 사이 높이에", "The ear sits behind the centre line at eye-to-nose height"], ["목은 턱 아래가 아니라 머리 뒤쪽에서 이어진다", "The neck comes from the back of the skull, not under the chin"]], "key": [["측면은 '한 줄'의 흐름이 닮은꼴을 만든다", "In profile, the single flowing line gives likeness"]], "mistakes": [["눈을 코 끝까지 앞으로 보내 얼굴이 납작해 보인다", "Pushing the eye toward the nose flattens the face"]], "drill": "거울로 내 얼굴 측면을 보고 흐름선만 3번 따라 그려 보기", "drill_en": "Using a mirror, trace your own profile line three times", "check": [["목이 턱보다 뒤에서 시작하는가", "Does the neck start behind the chin?"]], "m": "face_side", "tag": null, "palette": [], "table": []}, {"n": "표정 — 눈썹·눈·입 3요소로", "ne": "Expressions — brows, eyes and mouth", "goal": "눈썹·눈·입의 모양만 바꿔도 6가지 표정을 만들 수 있다", "ge": "Changing only brows, eyes and mouth creates six different expressions", "steps": [["기쁨: 눈썹은 올라가고 입은 옆으로 커진다", "Joy: brows up, mouth wide"], ["화남: 눈썹이 안쪽으로 내려가고 입은 다문다", "Anger: brows down inward, mouth tight"], ["슬픔: 눈썹이 바깥으로 처지고 입은 내려간다", "Sadness: brows lift at the outer ends, mouth turns down"], ["놀람: 눈썹·눈·입 모두 세로로 커진다", "Surprise: brows, eyes and mouth all stretch tall"], ["지침: 눈꺼풀이 처지고 입은 살짝 벌어진다", "Tired: eyelids droop, mouth slightly open"]], "key": [["기본 얼굴 하나를 그려 놓고 눈썹·눈·입만 바꿔 6장 만들기", "Draw one base face and swap only brows, eyes and mouth for six sheets"]], "mistakes": [["표정마다 얼굴형을 새로 그리면 캐릭터가 달라져 보인다", "Redrawing the head shape per expression breaks the character"]], "drill": "같은 얼굴에 6가지 표정을 그려 한 장으로 비교하기", "drill_en": "Draw six expressions on the same face and compare", "check": [["눈썹·눈·입이 모두 표정에 맞게 바뀌었는가", "Did brows, eyes and mouth all change with the expression?"]], "m": "expression", "tag": null, "palette": [], "table": []}, {"n": "손 그리기 — 상자에서 시작", "ne": "Drawing hands — start from a box", "goal": "손바닥을 상자로 보고 손가락을 마디가 있는 원기둥으로 그린다", "ge": "Treat the palm as a box and the fingers as jointed cylinders", "steps": [["손바닥을 납작한 상자(사다리꼴)로 잡는다", "Block the palm as a flat box or trapezoid"], ["엄지는 손바닥 옆에 따로 붙는다 — 각도가 다르다", "The thumb attaches to the side at a different angle"], ["손가락 4개는 3마디 관절을 표시하고 길이를 다르게", "Mark three joints on the four fingers with varying lengths"], ["손등 쪽은 뼈와 힘줄, 손바닥 쪽은 살집을 두껍게", "Back of hand: tendons and bones; palm: thicker flesh"]], "key": [["손은 '상자 + 엄지' — 손가락을 한 번에 세지 않는다", "Hands = box + thumb — never draw all fingers at once"]], "mistakes": [["손가락을 모두 같은 길이로 그려 빗처럼 보인다", "Equal-length fingers look like a comb"]], "drill": "상자 손 5개를 서로 다른 각도로 그려 보기", "drill_en": "Draw five box hands at different angles", "check": [["엄지가 손바닥 옆에서 시작하는가", "Does the thumb start from the side of the palm?"]], "m": "hand", "tag": null, "palette": [], "table": []}, {"n": "동세 크로키 — 30초에 선 하나", "ne": "Gesture croquis — one line in 30 seconds", "goal": "짧은 시간 안에 몸의 흐름선(액션 라인)과 무게 중심만 빠르게 잡는다", "ge": "In seconds, capture the action line and centre of gravity", "steps": [["30초를 재고 먼저 머리~발까지 한 줄의 흐름선을 긋는다", "Set 30 seconds and draw one flowing line from head to feet"], ["어깨선과 골반선의 기울기를 표시한다", "Mark the tilt of the shoulder and hip lines"], ["무게 중심을 발 사이로 내려 확인한다", "Drop the centre of gravity between the feet"], ["관절을 점으로 찍고 몸통을 덩어리로 정리한다", "Mark joints with dots and block the torso"]], "key": [["디테일은 버리고 '기울기와 흐름'만 잡는다", "Drop details — keep only tilt and flow"]], "mistakes": [["30초에 얼굴부터 그리면 몸이 안 나온다", "Starting with the face leaves no time for the body"]], "drill": "30초 크로키 10장을 이어 붙여 한 장으로 보기", "drill_en": "Do ten 30-second croquis and put them on one sheet", "check": [["어깨선과 골반선이 반대 방향으로 기울었는가", "Do shoulder and hip lines tilt in opposite directions?"]], "m": "gesture", "tag": null, "palette": [], "table": []}, {"n": "1점 투시 — 소실점 하나", "ne": "One-point perspective — a single vanishing point", "goal": "모든 깊이 선이 한 점으로 모이는 가장 단순한 원근법", "ge": "The simplest perspective: every depth line meets at one point", "steps": [["지평선을 그리고 그 위에 소실점을 하나 찍는다", "Draw a horizon and put one vanishing point on it"], ["앞면(정면)은 수평·수직 그대로, 옆면은 소실점으로", "Front faces stay square; side faces recede to the vanishing point"], ["상자·복도·책상을 앞면이 보이게 그린다", "Draw boxes, corridors and desks showing their front face"], ["멀어질수록 크기가 작아지고 간격이 좁아진다", "Farther objects get smaller and closer together"]], "key": [["정면은 반듯하게, 깊이선만 소실점으로 — 이게 전부다", "Squares stay square, depth lines go to the point — that is all"]], "mistakes": [["정면까지 소실점으로 모으면 상자가 일그러진다", "Angling the front face as well distorts the box"]], "drill": "복도 1점 투시를 그리고 바닥 타일을 5줄 그려 보기", "drill_en": "Draw a one-point corridor with five rows of floor tiles", "check": [["모든 깊이선이 한 점에서 만나는가", "Do all depth lines meet at one point?"]], "m": "persp1", "tag": null, "palette": [], "table": []}, {"n": "2점 투시 — 소실점 둘", "ne": "Two-point perspective — two vanishing points", "goal": "상자의 모서리를 세우고 양옆 두 소실점으로 좌우 면을 그린다", "ge": "Keep vertical edges upright and send left and right faces to two vanishing points", "steps": [["지평선 위에 좌우로 소실점 두 개를 멀리 찍는다", "Place two vanishing points far apart on the horizon"], ["세로 모서리 하나를 그리고 위아래 끝을 각 소실점과 잇는다", "Draw one vertical edge and connect its ends to both points"], ["건물·상자를 위에서 또는 아래에서 보며 그린다", "Draw buildings and boxes seen from above or below"], ["카메라 높이(지평선)를 바꾸면 보는 각도가 바뀐다", "Changing the horizon height changes the viewing angle"]], "key": [["2점 투시는 '세로선이 세로' — 기울이지 않는다", "In two-point perspective verticals stay vertical"]], "mistakes": [["소실점을 너무 가깝게 잡아 건물이 왜곡된다", "Vanishing points too close distort the building"]], "drill": "블록 하나를 2점 투시로 3개 각도(눈높이 위·같음·아래)로 그려 보기", "drill_en": "Draw one block in two-point perspective at three eye levels", "check": [["세로 모서리가 모두 수직인가", "Are all vertical edges vertical?"]], "m": "persp2", "tag": null, "palette": [], "table": []}, {"n": "3점 투시 — 위로 또는 아래로 보기", "ne": "Three-point perspective — looking up or down", "goal": "세로선까지 세 번째 소실점으로 모여 높이감과 웅장함을 만든다", "ge": "Vertical edges also converge on a third point for height and drama", "steps": [["지평선 위 좌우 소실점 + 위(또는 아래) 세 번째 소실점", "Two vanishing points on the horizon plus a third above or below"], ["위에서 내려다보면 아래 소실점, 올려다보면 위 소실점", "Looking down: third point below; looking up: third point above"], ["건물 모서리가 위로 갈수록 좁아진다", "Building edges narrow toward the top"], ["웅장한 장면·고층 빌딩·낙하 장면에 쓴다", "Use it for dramatic scenes, towers and falling shots"]], "key": [["세 번째 소실점은 '멀리' 둘수록 자연스럽다", "The farther the third point, the more natural it looks"]], "mistakes": [["세 번째 소실점을 너무 가까이 둬 건물이 뾰족해진다", "Too close makes buildings look spiky"]], "drill": "같은 건물을 2점과 3점 투시로 각각 그려 비교해 보기", "drill_en": "Draw the same building in two- and three-point perspective", "check": [["세로선이 위(또는 아래) 한 점으로 모이는가", "Do vertical lines converge to one point above or below?"]], "m": "persp3", "tag": null, "palette": [], "table": []}], "comic": [{"n": "로그라인 — 한 문장으로 이야기", "ne": "Logline — your story in one sentence", "goal": "주인공 + 목표 + 장애물을 한 문장으로 정리하면 이야기의 뼈대가 보인다", "ge": "Character + goal + obstacle in one sentence reveals your story's spine", "steps": [["주인공이 누구인지 한 단어로 정한다", "Decide who the protagonist is in one word"], ["주인공이 원하는 것(목표)을 적는다", "Write what they want (the goal)"], ["그것을 막는 장애물/적을 적는다", "Write the obstacle or antagonist in the way"], ["'~하려는 ~가 ~에 맞서 ~한다'로 한 줄로 만든다", "Combine into one line: 'A ___ who wants ___ must overcome ___'"]], "key": [["좋은 로그라인은 한 줄 안에 긴장이 들어 있다", "A good logline packs tension into one line"]], "mistakes": [["설정과 배경 설명만 늘어놓고 주인공의 목표가 빠진다", "Listing settings without the protagonist's goal is not a logline"]], "drill": "내 웹툰/애니 이야기를 로그라인 한 줄로 적어 보기", "drill_en": "Write a one-line logline for your own webtoon or anime", "check": [["주인공·목표·장애물이 모두 들어 있는가", "Are character, goal and obstacle all present?"]], "m": "logline", "tag": null, "palette": [], "table": []}, {"n": "3막 구조 — 발단·전개·결말", "ne": "Three-act structure — setup, confrontation, resolution", "goal": "1막(발단) → 2막(전개·위기) → 3막(결말)로 사건의 흐름을 설계한다", "ge": "Plan the flow in Act 1 (setup), Act 2 (confrontation) and Act 3 (resolution)", "steps": [["1막: 주인공과 세계, 그리고 사건을 일으키는 '자극제'", "Act 1: the hero, the world and the inciting incident"], ["2막: 목표를 향해 노력하고 점점 커지는 장애물·중간 전환점", "Act 2: pursuing the goal, growing obstacles, a midpoint turn"], ["3막: 절정의 대결과 해결, 달라진 주인공", "Act 3: the climax, the resolution and a changed hero"], ["웹툰은 회차가 짧으니 한 화 안에도 작은 3막을 넣는다", "Webtoon episodes are short — put a small 3-act arc inside each chapter"]], "key": [["2막 중간에 '모든 것이 뒤집히는 순간'을 꼭 넣는다", "Make sure Act 2 has a moment where everything flips"]], "mistakes": [["3막에서 갑자기 새로운 인물이 나타나 문제를 해결한다", "A brand-new character solving the problem in Act 3 feels cheap"]], "drill": "내 이야기 3막을 각 3줄로 적어 표로 만들기", "drill_en": "Write three lines for each act of your story in a table", "check": [["1막에 사건을 일으키는 자극제가 있는가", "Does Act 1 have an inciting incident?"]], "m": "threeact", "tag": null, "palette": [], "table": []}, {"n": "캐릭터 시트 — 정면·반측면·측면", "ne": "Character sheet — front, 3/4, side", "goal": "같은 캐릭터를 여러 각도와 표정으로 그려 일관성을 지킨다", "ge": "Draw the same character from several angles and expressions for consistency", "steps": [["정면 얼굴로 머리형·눈썹·눈·입·머리색을 정한다", "Fix hair shape, brows, eyes, mouth and hair colour on the front view"], ["반측면·측면을 나란히 놓고 같은 높이선을 맞춘다", "Place 3/4 and side views beside it on the same height lines"], ["전신 3면과 대표 표정 3~4개를 함께 그린다", "Add full-body turnaround views and 3–4 key expressions"], ["의상·소품·상징 색을 메모해 둔다", "Note clothing, props and signature colours"]], "key": [["캐릭터 시트는 '표정과 포즈를 지정받는 시험'과도 같다", "A character sheet is like an exam that specifies expressions and poses"]], "mistakes": [["각도마다 머리 모양과 눈매가 달라져 다른 사람이 된다", "Hair and eyes changing per angle makes a different person"]], "drill": "내 캐릭터 시트를 A4 한 장에 정면·반측면·측면으로 완성해 보기", "drill_en": "Make a one-page character sheet with front, 3/4 and side", "check": [["세 각도의 눈높이와 머리 높이가 같은가", "Are eye and head heights consistent across the three views?"]], "m": "charsheet", "tag": null, "palette": [], "table": []}, {"n": "세로 스크롤 컷 배치 — 아래로 읽는 흐름", "ne": "Vertical-scroll panel layout — reading downward", "goal": "위에서 아래로 시선이 이어지도록 컷 크기와 간격을 설계한다", "ge": "Design panel sizes and gaps so the eye flows from top to bottom", "steps": [["한 화를 세로로 길게 잡고 컷을 위에서 아래로 나눈다", "Set a tall vertical page and split panels from top to bottom"], ["큰 컷 → 작은 컷 → 큰 컷처럼 리듬을 만든다", "Create rhythm: big → small → big"], ["컷 경계(거터)는 좁게, 장면 전환에는 넓게", "Gutters narrow inside a scene, wide at scene changes"], ["스크롤을 멈추는 '보여주는 컷'을 한 화에 2~3개 둔다", "Place two to three 'stopper' panels per episode"]], "key": [["웹툰은 '세로로 흐르는 영화' — 컷 사이의 간격이 곧 호흡", "A webtoon is a film flowing downward — gaps are its breath"]], "mistakes": [["같은 크기의 네모 컷만 반복해 지루해진다", "Repeating identical square panels gets boring"]], "drill": "A4 세로에 3컷 짜리 장면을 리듬감 있게 배치해 보기", "drill_en": "Lay out a three-panel scene on a portrait page with rhythm", "check": [["큰 컷과 작은 컷이 번갈아 나오는가", "Do big and small panels alternate?"]], "m": "vscroll", "tag": null, "palette": [], "table": []}, {"n": "여백 호흡 — 거터와 침묵의 간격", "ne": "Gutter rhythm — space and silence", "goal": "컷 사이의 여백을 넓히거나 좁히며 속도와 감정을 조절한다", "ge": "Widen or tighten the gaps between panels to control pace and emotion", "steps": [["한 장면 안의 컷 사이는 좁게 붙여 속도를 낸다", "Tight gaps inside a scene speed it up"], ["장소·시간이 바뀌는 곳은 넓은 여백으로 쉬게 한다", "Wide gaps at a change of place or time let the reader breathe"], ["결정적 한 컷 앞에는 빈 공간을 길게 둔다", "Leave a long empty space before a key panel"], ["여백도 '내용' — 아무것도 없는 곳에서 시선이 머문다", "Empty space is content — the eye rests in it"]], "key": [["웹툰은 여백이 길수록 시간이 느리게 흐른다", "In webtoons, longer blank space makes time slow down"]], "mistakes": [["모든 컷을 촘촘히 붙여 눈이 쉴 곳이 없다", "Packing every panel tightly leaves no rest for the eye"]], "drill": "같은 3컷 장면을 '촘촘히'와 '여백 넓게' 두 장으로 만들어 비교", "drill_en": "Redraw a three-panel scene tight and airy, and compare", "check": [["장면 전환에 넓은 여백을 넣었는가", "Did you put a wide gap at the scene change?"]], "m": "gutter", "tag": null, "palette": [], "table": []}, {"n": "말풍선 배치 — 읽는 순서를 만든다", "ne": "Speech bubbles — guiding reading order", "goal": "말풍선은 위에서 아래, 왼쪽에서 오른쪽 순으로 읽히게 배치한다", "ge": "Place bubbles so they read top to bottom, left to right", "steps": [["대화는 위에서 아래, 왼쪽에서 오른쪽 순서로 놓는다", "Dialogue runs top-to-bottom, left-to-right"], ["말풍선 꼬리는 말하는 사람의 입 쪽을 향하게", "Point the tail toward the speaker's mouth"], ["작은 말풍선은 낮은 목소리, 뾰족한 풍선은 외침", "Small bubbles whisper; jagged ones shout"], ["혼잣말은 점선 풍선, 내레이션은 네모 상자로", "Thoughts use dotted bubbles; narration uses boxes"]], "key": [["말풍선이 시선의 '화살표' 역할을 한다", "Bubbles act as arrows for the reader's eye"]], "mistakes": [["말풍선을 컷 아래쪽에 놓아 위에서 아래로 읽는 흐름이 끊긴다", "Bubbles at the bottom of a panel break the downward flow"]], "drill": "3컷 대화 장면에 말풍선을 알맞은 순서로 배치해 보기", "drill_en": "Add bubbles to a three-panel dialogue in the right order", "check": [["말풍선이 먼저 읽히는 순서대로 놓였는가", "Are bubbles placed in reading order?"]], "m": "bubble", "tag": null, "palette": [], "table": []}, {"n": "효과음(SFX) — 글자로 그리는 소리", "ne": "Sound effects — drawing sound with letters", "goal": "효과음 글자를 그림처럼 변형해 크기·기울기·굵기로 소리를 표현한다", "ge": "Shape sound-effect lettering with size, tilt and weight to draw the sound", "steps": [["소리의 크기와 질감을 먼저 정한다 — 쿵, 째깍, 번쩍", "Decide size and texture of the sound — thud, tick, flash"], ["글자를 손으로 그리듯 변형하고 기울인다", "Draw the letters by hand and tilt them"], ["강조하는 한 글자를 크게, 나머지는 작게", "Make one key letter big and the rest small"], ["선 밖으로 튀어나가게 그려 컷에 박혀 보이기", "Break past the panel border so it feels alive"]], "key": [["효과음은 '읽는 글자'가 아니라 '보는 그림'이다", "Sound effects are pictures to see, not words to read"]], "mistakes": [["컴퓨터 폰트를 그대로 써서 밋밋해 보인다", "Plain computer fonts look flat"]], "drill": "좋아하는 효과음 글자 하나를 따라 그려 보기", "drill_en": "Copy one sound-effect lettering you like", "check": [["효과음이 컷 밖으로 살짝 튀어나왔는가", "Does the SFX break slightly out of the panel?"]], "m": "sfx", "tag": null, "palette": [], "table": []}, {"n": "선화·명암·보정 — 마무리 공정", "ne": "Line, tone and finishing — the final pass", "goal": "아이디어 스케치 → 선화 → 명암(톤) → 채색·보정 순서로 완성도를 높인다", "ge": "Raise the finish through sketch → line art → tone → colour and retouch", "steps": [["밑그림(스케치)에서 구도와 포즈를 확정한다", "Lock composition and pose in the sketch"], ["선화: 주선은 굵게, 디테일은 얇게, 교차점은 정리", "Line art: bold main lines, thin details, clean crossings"], ["명암: 빛의 방향 하나를 정해 그림자와 하이라이트를 넣는다", "Tone: pick one light direction for shadows and highlights"], ["보정: 대비·채도를 조정하고 초점을 확인한다", "Finish: adjust contrast and saturation, check the focal point"]], "key": [["빛의 방향이 하나면 명암이 자연스럽다", "One light direction makes shading natural"]], "mistakes": [["빛이 여러 군데에서 오면 그림자가 엉킨다", "Shadows tangle when light comes from several places"]], "drill": "같은 그림을 '선화만'과 '명암까지' 두 장으로 만들어 비교", "drill_en": "Make line-only and toned versions of one drawing and compare", "check": [["빛의 방향을 한 곳으로 정했는가", "Did you fix a single light direction?"]], "m": "finish", "tag": null, "palette": [], "table": []}], "anim": [{"n": "디즈니 12원칙 — 한눈에 보기", "ne": "Disney's 12 principles — at a glance", "goal": "움직임이 살아 있게 보이는 12가지 기본 원칙을 이름으로 익힌다", "ge": "Learn the twelve rules that make motion feel alive by name", "steps": [["1 스쿼시&스트레치 · 2 예비동작 · 3 스테이징 · 4 스트레이트/포즈투포즈", "1 Squash & stretch · 2 Anticipation · 3 Staging · 4 Straight ahead / pose to pose"], ["5 팔로우 스루&오버래핑 · 6 슬로우 인&아웃 · 7 아크 · 8 세컨더리 액션", "5 Follow through & overlapping · 6 Slow in & out · 7 Arcs · 8 Secondary action"], ["9 타이밍 · 10 과장 · 11 솔리드 드로잉 · 12 어필", "9 Timing · 10 Exaggeration · 11 Solid drawing · 12 Appeal"], ["모든 원칙은 '무게'와 '시간'을 설득력 있게 보여 주기 위한 것", "Every principle exists to make weight and time believable"]], "key": [["12원칙은 외우기보다 '공 하나'로 직접 움직여 보며 익힌다", "Learn them by animating a single ball, not by memorising"]], "mistakes": [["원칙을 몰라도 그릴 수 있지만, 움직임이 어색한 이유는 대개 이 중 하나가 빠져 있다", "You can draw without them, but stiff motion usually misses one of these"]], "drill": "12원칙 이름을 소리 내어 3번 말해 보기", "drill_en": "Say the twelve names out loud three times", "check": [["12가지 이름을 순서대로 말할 수 있는가", "Can you name all twelve in order?"]], "m": "p12", "tag": ["애니 원리", "Principle"], "palette": [], "table": []}, {"n": "스쿼시 & 스트레치 — 무게와 탄성", "ne": "Squash & stretch — weight and spring", "goal": "공이 부딪칠 때 납작해지고 빠르게 움직일 때 길어지며 부피는 그대로 유지된다", "ge": "A ball flattens on impact and stretches when moving fast, keeping its volume", "steps": [["공이 떨어질 때는 세로로 길게 늘어난다", "Stretch vertically as the ball falls"], ["바닥에 닿는 순간 납작하게 눌린다", "Squash flat at the moment of contact"], ["튀어 오르며 다시 길게 늘어나고 정점에서 동그래진다", "Stretch again on the way up and round out at the top"], ["늘어난 만큼 가로로 얇아져 부피를 유지한다", "Stretching taller means getting thinner — keep the volume"]], "key": [["부피 유지가 핵심 — 길어지면 반드시 얇아진다", "Volume is key — taller always means thinner"]], "mistakes": [["공의 모양을 바꾸지 않고 위치만 옮기면 딱딱해 보인다", "Moving a rigid ball without deforming looks stiff"]], "drill": "공 노트 3개(떨어짐·닿음·튀어오름)를 그려 스쿼시&스트레치를 표시해 보기", "drill_en": "Draw a three-frame bouncing ball with squash and stretch", "check": [["납작해질 때 가로가 세로보다 긴가", "When squashed, is it wider than tall?"]], "m": "squash", "tag": ["원칙 1", "Principle 1"], "palette": [], "table": []}, {"n": "예비동작 — 던지기 전 뒤로 당기기", "ne": "Anticipation — wind up before the throw", "goal": "큰 동작 전에 반대 방향으로 살짝 움직여 다음 동작을 예고한다", "ge": "A small move in the opposite direction predicts the big action", "steps": [["점프 전에는 무릎을 굽혀 몸을 낮춘다", "Before a jump, bend the knees and lower the body"], ["펀치·던지기 전에는 팔을 뒤로 당긴다", "Before a punch or throw, pull the arm back"], ["시선이 먼저 가고 몸이 따라가는 순서", "The eyes lead, then the body follows"], ["예비동작이 길면 기대가 커지고, 짧으면 빠르게 느껴진다", "A longer wind-up builds anticipation; a shorter one feels fast"]], "key": [["작게 뒤로 → 크게 앞으로 — 반대 방향의 대비", "Small back, big forward — contrast the directions"]], "mistakes": [["예비동작 없이 바로 목표 자세로 가면 갑자기 튀어나온다", "Jumping straight to the target pose feels sudden"]], "drill": "공 던지기 동작을 예비동작 포함 4컷으로 그려 보기", "drill_en": "Draw a throw in four frames including the wind-up", "check": [["큰 동작 전에 반대 방향 움직임이 있는가", "Is there an opposite-direction move before the main action?"]], "m": "anticipation", "tag": ["원칙 2", "Principle 2"], "palette": [], "table": []}, {"n": "스테이징 — 한눈에 보이게 연출", "ne": "Staging — make the idea readable at a glance", "goal": "시선이 가야 할 곳을 하나로 정하고, 배경과 자세로 그곳을 강조한다", "ge": "Decide the one place the eye must go and emphasise it with pose and background", "steps": [["장면에서 제일 중요한 것을 한 가지 정한다", "Pick the single most important thing in the shot"], ["실루엣만 봐도 자세가 읽히게 그린다", "Pose the figure so the silhouette reads"], ["시선·카메라·명암이 모두 그곳을 향하게", "Aim eyeline, camera and lighting at the same point"], ["배경은 단순하게, 주인공과 겹치지 않게", "Keep the background simple and clear of the subject"]], "key": [["한 장면에 한 가지 메시지 — 너무 많이 넣으면 아무것도 안 보인다", "One message per shot — too much hides everything"]], "mistakes": [["주인공과 같은 색·모양의 배경이 겹쳐 사라진다", "A background matching the subject swallows it"]], "drill": "내 장면을 흑백 실루엣만으로 그려 무엇을 하는지 보이는지 확인", "drill_en": "Draw your scene as a black silhouette and check if the action reads", "check": [["실루엣만으로 동작이 보이는가", "Does the action read from silhouette alone?"]], "m": "staging", "tag": ["원칙 3", "Principle 3"], "palette": [], "table": []}, {"n": "스트레이트 어헤드 & 포즈 투 포즈 — 두 가지 작업법", "ne": "Straight ahead & pose to pose — two ways to animate", "goal": "처음부터 차례로 그리는 방식과, 주요 자세를 먼저 잡고 사이를 채우는 방식", "ge": "One draws frame by frame; the other blocks key poses first and fills the gaps", "steps": [["스트레이트 어헤드: 1프레임씩 이어 그리며 자연스러운 흐름을 살린다", "Straight ahead: draw frame after frame for natural flow"], ["포즈 투 포즈: 키 포즈(원화)를 먼저 정하고 사이를 채운다", "Pose to pose: set the key poses first, then fill between"], ["폭발·물·불처럼 예측하기 어려운 움직임은 스트레이트 어헤드", "Unpredictable motion like fire or water suits straight ahead"], ["대화·연기처럼 정확한 타이밍이 필요하면 포즈 투 포즈", "Dialogue and acting need pose to pose for precise timing"]], "key": [["둘을 섞어 써도 된다 — 키 포즈를 잡고 세부는 스트레이트 어헤드로", "Mix them — key poses, then straight ahead for detail"]], "mistakes": [["포즈 투 포즈에서 중간 자세가 뻣뻣하면 스트레이트 어헤드로 다듬는다", "If in-betweens feel stiff, refine them straight ahead"]], "drill": "공 튀기기를 키 포즈 3개로 먼저 그리고 중간 프레임을 채워 보기", "drill_en": "Block a bouncing ball with three key poses, then add in-betweens", "check": [["키 포즈가 먼저 정해져 있는가", "Are the key poses set first?"]], "m": "straight", "tag": ["원칙 4", "Principle 4"], "palette": [], "table": []}, {"n": "팔로우 스루 & 오버래핑 — 뒤따라오는 움직임", "ne": "Follow through & overlapping — parts arriving late", "goal": "몸이 멈춘 뒤에도 머리카락·옷자락·팔이 늦게 따라오며 동작에 여운을 준다", "ge": "Hair, cloth and arms keep moving after the body stops, giving weight and follow-through", "steps": [["주 동작이 멈춘 뒤 머리카락·옷자락이 조금 늦게 멈춘다", "Hair and hem settle slightly after the main action stops"], ["팔·다리처럼 이어진 부위는 끝에서 시작해 차례로 움직인다", "Connected parts like arms and legs move in sequence from the core outward"], ["긴 천은 짧은 천보다 더 늦게, 더 크게 흔들린다", "Long cloth swings later and wider than short cloth"], ["드래그: 빠르게 끌려온 부위가 멈출 때 반대로 휘어진다", "Drag: a pulled part bends back when it stops"]], "key": [["'주 동작 → 늦게 멈추는 부위' 순서로 시간차를 준다", "Stagger timing: main action first, trailing parts last"]], "mistakes": [["모든 부위가 같은 프레임에 멈추면 인형처럼 딱딱하다", "If everything stops on the same frame it looks stiff"]], "drill": "머리 긴 캐릭터가 고개를 돌리는 4컷을 그려 머리카락이 늦게 따라오게 해 보기", "drill_en": "Draw a four-frame head turn with hair trailing late", "check": [["주 동작이 멈춘 뒤에도 움직이는 부위가 있는가", "Does something keep moving after the main action stops?"]], "m": "follow", "tag": ["원칙 5", "Principle 5"], "palette": [], "table": []}, {"n": "슬로우 인 & 슬로우 아웃 — 가속과 감속", "ne": "Slow in & slow out — ease and settle", "goal": "움직임의 시작과 끝은 느리고 가운데는 빠르게 — 자연스러운 가속과 감속", "ge": "Movement starts and ends slowly and is fastest in the middle", "steps": [["시작은 느리게 출발하고, 중간에서 빨라진다", "Start slowly, speed up in the middle"], ["끝에 가까워지면 다시 빨라진다", "Slow down again near the end"], ["프레임 간격이 촘촘하다가 넓어지고 다시 촘촘해진다", "Frame spacing is tight, then wide, then tight again"], ["스페이싱 차트를 그려 간격을 확인한다", "Draw a spacing chart to check the intervals"]], "key": [["가장 빠른 순간은 움직임의 '가운데' — 이완점(ease)의 원리", "The fastest moment is the middle — the ease principle"]], "mistakes": [["시작부터 끝까지 같은 간격으로 움직이면 로봇 같다", "Even spacing from start to finish looks robotic"]], "drill": "공이 A에서 B로 이동하는 8프레임을 그려 간격을 점점 벌렸다 좁혀 보기", "drill_en": "Draw a ball moving A to B over 8 frames, spacing widening then narrowing", "check": [["중간 프레임 간격이 가장 넓은가", "Is the spacing widest in the middle?"]], "m": "ease", "tag": ["원칙 6", "Principle 6"], "palette": [], "table": []}, {"n": "아크 — 자연스러운 곡선 궤적", "ne": "Arcs — natural curved paths", "goal": "살아 있는 움직임은 대부분 직선이 아니라 호(아크)를 그린다", "ge": "Most living motion follows arcs rather than straight lines", "steps": [["팔을 들면 손은 어깨를 중심으로 호를 그린다", "Raising an arm swings the hand in an arc around the shoulder"], ["공을 던지면 포물선, 고개를 돌리면 완만한 호", "A thrown ball follows a parabola; a head turn a gentle arc"], ["궤적을 점선으로 미리 그려 두고 그 위에 그린다", "Draw the path as a dotted line first, then animate along it"], ["직선은 기계·총알처럼 '힘'이 특별할 때만", "Straight lines are for machines or bullets"]], "key": [["움직임의 궤적을 먼저 그리고 포즈를 얹는다", "Draw the path first, then place the poses on it"]], "mistakes": [["손을 직선으로 위아래로 움직여 로봇처럼 보인다", "Moving a hand straight up and down looks robotic"]], "drill": "공 던지기 궤적을 점선으로 그리고 그 위에 5컷을 얹어 보기", "drill_en": "Draw a thrown-ball arc dotted, then place five frames along it", "check": [["궤적이 곡선인가", "Is the path curved?"]], "m": "arc", "tag": ["원칙 7", "Principle 7"], "palette": [], "table": []}, {"n": "세컨더리 액션 — 부차적인 움직임", "ne": "Secondary action — supporting movement", "goal": "주 동작을 방해하지 않으면서 캐릭터의 감정과 성격을 더해 주는 작은 움직임", "ge": "Small movements that support the main action and add feeling and personality", "steps": [["주 동작이 무엇인지 먼저 정한다 (예: 문을 닫는다)", "Decide the main action first (e.g. closing a door)"], ["그 옆에 성격을 보여 주는 작은 동작을 더한다 (한숨, 머리 긁기)", "Add a small action that shows character (a sigh, a scratch)"], ["주 동작보다 눈에 띄지 않게 크기와 타이밍을 조절한다", "Keep it smaller and subtler than the main action"], ["시선을 뺏으면 안 된다 — 보조 역할", "It must not steal focus — it supports"]], "key": [["세컨더리 액션은 '성격'을 보여 주는 가장 빠른 방법", "Secondary action is the fastest way to show personality"]], "mistakes": [["너무 크게 하면 주 동작과 경쟁해 산만해진다", "Too big and it competes with the main action"]], "drill": "내 캐릭터의 걷기 자세에 '한숨' 세컨더리 액션을 하나 더해 보기", "drill_en": "Add a 'sigh' secondary action to a walk cycle", "check": [["주 동작이 여전히 가장 눈에 띄는가", "Is the main action still the most noticeable?"]], "m": "secondary", "tag": ["원칙 8", "Principle 8"], "palette": [], "table": []}, {"n": "타이밍 — 프레임 수가 느낌을 만든다", "ne": "Timing — frame counts create the feeling", "goal": "같은 움직임도 몇 프레임에 걸쳐 하느냐에 따라 무겁고 가볍게 보인다", "ge": "The same action feels heavy or light depending on how many frames it takes", "steps": [["빠른 동작은 프레임이 적다 — 깜빡임 2~3프레임", "Fast actions use few frames — a blink is 2–3"], ["느린 동작은 프레임이 많다 — 무거운 물건 들기", "Slow actions use many frames — lifting something heavy"], ["24fps에서 1초 = 24프레임, 12fps에서 1초 = 12프레임", "24 fps = 24 frames per second; 12 fps = 12 per second"], ["타이밍 표를 적어 두고 먼저 정한 뒤 그린다", "Write a timing chart first, then draw"]], "key": [["무게감은 '프레임 수'로 결정된다", "Weight is decided by frame counts"]], "mistakes": [["모든 동작을 같은 속도로 그려 무게 차이가 사라진다", "Drawing everything at one speed erases weight"]], "drill": "공 튀기기에서 '무거운 공'과 '가벼운 공'의 프레임 수를 다르게 적어 보기", "drill_en": "Write frame counts for a heavy ball and a light ball differently", "check": [["무거운 것에 더 많은 프레임을 썼는가", "Did you give the heavier object more frames?"]], "m": "timing", "tag": ["원칙 9", "Principle 9"], "palette": [], "table": []}, {"n": "과장 (익제규레이션) — 더 크게, 더 분명하게", "ne": "Exaggeration — bigger and clearer", "goal": "현실을 조금 과장해 감정과 동작을 더 분명하게 전달한다", "ge": "Push reality a little to communicate emotion and action more clearly", "steps": [["감정의 핵심을 정하고 그 부분을 크게 키운다", "Pick the core emotion and push that part further"], ["표정·포즈·효과를 120%로 늘리되 균형은 유지", "Stretch expression, pose and effect to 120% while keeping balance"], ["과장은 '왜곡'이 아니라 '강조' — 리듬과 비율을 지킨다", "Exaggeration emphasises rather than distorts — keep rhythm and proportion"], ["실제보다 살짝 더, 관객이 바로 읽을 만큼만", "Just a little beyond real — enough to read at once"]], "key": [["과장 전후를 나란히 놓고 비교하면 감이 잡힌다", "Comparing before and after exaggeration builds the instinct"]], "mistakes": [["너무 과장해 캐릭터가 누구인지 못 알아보게 된다", "Overdoing it loses the character"]], "drill": "같은 놀람 표정을 '보통'과 '과장' 두 장으로 그려 비교", "drill_en": "Draw a surprised face normal and exaggerated, then compare", "check": [["과장한 뒤에도 캐릭터가 그대로인가", "Does the character still read after exaggerating?"]], "m": "exagg", "tag": ["원칙 10", "Principle 10"], "palette": [], "table": []}, {"n": "솔리드 드로잉 — 입체적으로 그리기", "ne": "Solid drawing — draw in three dimensions", "goal": "모든 사물을 구·상자·원기둥으로 보고 앞뒤·무게·빛을 그린다", "ge": "See everything as spheres, boxes and cylinders with depth, weight and light", "steps": [["사물을 기본 입체(구·상자·원기둥)로 먼저 생각한다", "Think of objects as basic solids — sphere, box, cylinder"], ["겹치는 원을 그려 앞면·옆면·뒷면의 방향을 보여 준다", "Use overlapping contours to show front, side and back planes"], ["무게 중심이 어디로 쏠리는지 생각하며 포즈를 잡는다", "Pose with the centre of gravity in mind"], ["빛이 오는 방향을 하나 정해 명암을 넣는다", "Pick one light direction for shading"]], "key": [["2D로 보여도 머릿속에는 3D로 그린다", "Even when flat on screen, draw in 3D in your mind"]], "mistakes": [["납작한 실루엣만 따라 그려 각도가 바뀌면 무너진다", "Copying a flat silhouette falls apart from another angle"]], "drill": "주전자를 상자·원기둥으로 쪼개 3개 각도로 그려 보기", "drill_en": "Break a kettle into a box and cylinder and draw it in three angles", "check": [["사물의 앞·옆·뒤 방향이 보이는가", "Can you see the front, side and back planes?"]], "m": "solid", "tag": ["원칙 11", "Principle 11"], "palette": [], "table": []}, {"n": "어필 — 보고 싶은 캐릭터", "ne": "Appeal — a character people want to watch", "goal": "단순한 실루엣, 과장된 비율, 분명한 표정으로 사람을 끄는 매력을 만든다", "ge": "Simple silhouettes, pushed proportions and clear expressions create charm", "steps": [["실루엣만 봐도 구분되는 캐릭터로 만든다", "Make characters distinguishable by silhouette alone"], ["비율이나 한 가지 특징을 과감하게 과장한다", "Boldly exaggerate one proportion or feature"], ["눈·입 등 표정 요소가 크고 읽기 쉽게", "Keep eyes and mouth large and easy to read"], ["좋아하는 요소를 하나 둬서 작가의 개성이 보이게", "Add one favourite touch so the artist's personality shows"]], "key": [["어필은 '예쁨'보다 '기억에 남음'", "Appeal is about being memorable more than pretty"]], "mistakes": [["모두 비슷한 비율의 얼굴로 그려 누가 누군지 모르게 된다", "Same-proportioned faces make everyone look alike"]], "drill": "내 캐릭터를 흑백 실루엣 3개로 그려 동생·친구에게 누구인지 맞히게 해 보기", "drill_en": "Show three silhouettes of your character and see if friends can tell", "check": [["실루엣만으로 캐릭터가 구분되는가", "Can the character be identified by silhouette?"]], "m": "appeal", "tag": ["원칙 12", "Principle 12"], "palette": [], "table": []}, {"n": "12fps · 24fps — 프레임과 초다", "ne": "12 fps · 24 fps — frames and seconds", "goal": "1초에 몇 장을 그리느냐가 부드러움과 손맛을 결정한다", "ge": "How many drawings per second you make decides smoothness and hand-made feel", "steps": [["24fps: 영화·애니메이션의 기본 — 1초에 24장", "24 fps: the film and animation standard — 24 frames a second"], ["12fps: 2프레임마다 한 장 — 손맛이 살아 있는 '온 투스'", "12 fps: one drawing every two frames — 'on twos' with hand-made feel"], ["일본 TV 애니메이션은 대부분 24fps 기준 1~3프레임 간격", "Japanese TV anime mostly uses 24 fps with 1–3 frame holds"], ["정지 화면에 머무는 '홀드'도 타이밍의 일부", "Holding a still frame is also part of timing"]], "key": [["부드러움이 목표가 아니다 — 느낌에 맞는 fps를 고른다", "Smoothness is not the goal — pick the fps that fits the feel"]], "mistakes": [["모든 컷을 24fps로 다 그리려면 시간이 몇 배 더 든다", "Animating every cut at 24 drawings a second takes many times longer"]], "drill": "12fps와 24fps로 공 튀기기 1초를 각각 만들어 차이를 느껴 보기", "drill_en": "Make a one-second bounce at 12 fps and 24 fps and compare", "check": [["내 작업 fps를 정하고 프레임 수를 계산했는가", "Have you set your fps and counted the frames?"]], "m": "fps", "tag": ["프레임", "Frames"], "palette": [], "table": []}, {"n": "애니메이션 제작 파이프라인 — 스토리보드→원화→동화→배경", "ne": "Animation pipeline — storyboard → key frame → in-between → background", "goal": "이야기가 그림이 되어 움직이기까지의 4단계 공정을 순서대로 이해한다", "ge": "Understand the four stages that turn a story into moving pictures", "steps": [["스토리보드: 컷별 구도·카메라·대사·시간을 콘티로 정리", "Storyboard: panel framing, camera, dialogue and timing"], ["원화(키 포즈): 동작의 시작과 끝 등 중요한 자세를 그린다", "Key frames: the important poses — start, end and extremes"], ["동화(인비트윈): 원화 사이를 채워 부드러운 움직임을 만든다", "In-betweens: fill between key frames for smooth motion"], ["배경·촬영·음향: 배경을 그리고 합성·편집·음을 입힌다", "Background, camera work and sound: paint the BG, composite, edit and add sound"]], "key": [["앞 단계가 부실하면 뒤 단계에서 시간이 몇 배로 든다", "A weak early stage multiplies the work in later stages"]], "mistakes": [["스토리보드를 건너뛰고 바로 원화를 그리면 전체 흐름을 잃는다", "Skipping the storyboard loses the overall flow"]], "drill": "내 장면 하나를 스토리보드 4컷 → 원화 1장 → 동화 2장으로 나눠 그려 보기", "drill_en": "Take one scene: storyboard in 4 panels, one key frame, two in-betweens", "check": [["스토리보드가 먼저 완성됐는가", "Is the storyboard finished first?"]], "m": "pipeline", "tag": ["공정", "Pipeline"], "palette": [], "table": []}], "career": [{"n": "클립스튜디오 — 웹툰·만화의 표준 툴", "ne": "Clip Studio — the standard tool for webtoons", "goal": "선화·컷 분할·3D 소재·스크린톤까지 웹툰 제작에 필요한 기능이 모여 있는 프로그램", "ge": "A program built for webtoons: line art, panel cutting, 3D materials and screentones", "steps": [["선화 보정·스냅·벡터 선 — 깔끔한 선을 빠르게", "Line correction, snapping and vector lines for clean work"], ["컷 분할 도구로 세로 스크롤 컷을 빠르게 나눈다", "Panel cutting tools split vertical-scroll panels quickly"], ["3D 소재(인체·배경)로 구도와 각도를 잡는다", "3D materials (figures, backgrounds) help with poses and angles"], ["스크린톤·채색 레이어로 명암과 마무리", "Screentone and colour layers for shading and finish"]], "key": [["학교·학원에서 가장 많이 쓰는 툴 — 먼저 익혀 두면 편하다", "Most widely used in schools — learn it first"]], "mistakes": [["유료 프로그램이라 정식 라이선스(체험판·학생 할인)를 확인한다", "It is paid — check the official licence, trial and student pricing"]], "drill": "클립스튜디오 무료 체험판을 설치해 3컷 짜리 웹툰을 한 번 완성해 보기", "drill_en": "Install the trial and finish one three-panel webtoon", "check": [["컷 분할과 선화 도구를 쓸 수 있는가", "Can you use the panel cutter and line tools?"]], "m": "tool_csp", "tag": ["툴", "Tool"], "palette": [], "table": []}, {"n": "프로크리에이트 — 아이패드에서 그리는 부드러움", "ne": "Procreate — drawing on iPad", "goal": "아이패드와 애플펜슬로 스케치·채색·애니메이션을 한 기기에서 하는 앱", "ge": "Sketch, colour and animate on an iPad with Apple Pencil in one app", "steps": [["애플펜슬 필압으로 자연스러운 선과 붓 질감", "Apple Pencil pressure gives natural lines and brush textures"], ["애니메이션 어시스트 기능으로 프레임별 움직임 만들기", "Animation Assist helps draw frame-by-frame motion"], ["레퍼런스 창으로 자료를 옆에 띄워 놓고 그리기", "Reference window keeps a source beside your canvas"], ["타임랩스 영상으로 제작 과정을 기록·공유", "Time-lapse video records and shares your process"]], "key": [["초보자가 부담 없이 스케치 연습하기에 좋다", "Good for beginners to practise sketching without pressure"]], "mistakes": [["아이패드에서만 쓸 수 있고(안드로이드·PC 없음) 유료 앱이다", "iPad only (no Android or PC) and a one-off paid app"]], "drill": "프로크리에이트(또는 쓰는 드로잉 앱)로 12프레임 공 튀기기를 만들어 보기", "drill_en": "Make a 12-frame ball bounce in Procreate or your drawing app", "check": [["레이어와 필압을 활용해 그려 봤는가", "Have you tried layers and pen pressure?"]], "m": "tool_pro", "tag": ["툴", "Tool"], "palette": [], "table": []}, {"n": "블렌더 — 무료 3D·배경·모델링", "ne": "Blender — free 3D, backgrounds and modelling", "goal": "무료 오픈소스 3D 프로그램으로 배경·소품·캐릭터 모델링과 렌더링을 한다", "ge": "Free open-source 3D software for backgrounds, props, characters and rendering", "steps": [["상자에서 시작해 모델링 → 재질 → 조명 → 렌더 순서로", "Start from a box: model → material → light → render"], ["3D 배경을 원근 잡힌 상태로 그려 웹툰에 쓴다", "Render 3D backgrounds with correct perspective for webtoons"], ["카메라·조명을 정해 장면 분위기를 만든다", "Set camera and lights to build the mood"], ["무료지만 기능은 전문가 수준 — 배우는 시간이 걸린다", "Free yet professional — it takes time to learn"]], "key": [["2D 위에 3D 배경을 얹으면 원근 실수가 줄어든다", "3D backgrounds over 2D cut perspective mistakes"]], "mistakes": [["처음부터 사람 캐릭터를 모델링하려다 포기하기 쉽다 — 소품부터", "Starting with a full character is hard — begin with props"]], "drill": "블렌더로 상자 하나를 만들어 조명과 렌더를 1장 뽑아 보기", "drill_en": "Model a box in Blender, light it and render one frame", "check": [["3D 공간의 축(x·y·z)을 이해했는가", "Do you understand the x, y, z axes?"]], "m": "tool_blender", "tag": ["툴", "Tool"], "palette": [], "table": []}, {"n": "애프터이펙트와 기타 툴 — 움직임과 편집", "ne": "After Effects and other tools — motion and editing", "goal": "영상 편집·모션 그래픽·합성 도구. 웹툰 영상화·애니메이션 후반 작업에 쓴다", "ge": "Video editing and motion graphics tools for animating webtoons and finishing animation", "steps": [["애프터이펙트: 키프레임·이징·이펙트로 모션 그래픽 제작", "After Effects: keyframes, easing and effects for motion graphics"], ["프리미어·다빈치 리졸브: 영상 편집과 색 보정", "Premiere or DaVinci Resolve: editing and colour grading"], ["오픈툰·컷툰 등 웹툰 제작 보조 서비스도 참고", "Webtoon helper services like OpenToon and CutToon are worth a look"], ["쓰는 툴 하나를 깊게 익히는 것이 여러 개를 얕게보다 낫다", "Mastering one tool beats dabbling in several"]], "key": [["학생 때는 손그림·기본 툴부터, 영상 툴은 필요할 때 배운다", "Start with drawing and basic tools; learn video tools when needed"]], "mistakes": [["툴 강좌만 따라 하다 정작 내 작품이 없는 경우가 많다", "It is easy to follow tutorials without making your own work"]], "drill": "내 그림 1장에 간단한 움직임(흔들기·줌)을 넣어 짧은 영상으로 만들어 보기", "drill_en": "Add a simple move (shake or zoom) to one drawing and export a clip", "check": [["툴 이름 3개와 용도를 말할 수 있는가", "Can you name three tools and what they do?"]], "m": "tool_ae", "tag": ["툴", "Tool"], "palette": [], "table": []}, {"n": "네이버 도전만화 — 첫 공개 무대", "ne": "Naver Challenge Comics — your first public stage", "goal": "누구나 무료로 연재할 수 있는 네이버 웹툰의 신인 공개 코너. 반응을 보며 연재를 시작한다", "ge": "Naver Webtoon's open corner where anyone can post for free — start serialising and see the response", "steps": [["네이버 웹툰 '도전만화'에 가입해 첫 화를 올린다", "Sign up for Naver Webtoon Challenge and post your first episode"], ["정해진 규격(이미지 크기·컷 길이)에 맞춰 세로 스크롤로 올린다", "Upload vertical-scroll episodes in the required image size"], ["댓글·조회수 반응을 보며 컷과 연출을 고친다", "Use comments and views to refine panels and staging"], ["정식 연재·공모전은 도전만화 경험과 작품을 바탕으로 도전", "Move to official serialisation or contests with this experience and work"]], "key": [["완벽하게 만들려다 안 올리기보다, 매주 꾸준히 올리는 힘이 크다", "Posting steadily each week beats waiting for perfection"]], "mistakes": [["남의 작품을 그대로 따라 그리거나 베끼면 안 된다", "Never copy or trace someone else's work"]], "drill": "도전만화 규격을 확인하고 첫 화 1편 분량을 계획해 보기", "drill_en": "Check the Challenge upload specs and plan your first episode", "check": [["도전만화 규격(크기·형식)을 확인했는가", "Have you checked the upload size and format?"]], "m": "naver_challenge", "tag": ["연재", "Serialisation"], "palette": [], "table": []}, {"n": "공모전과 지망생 루트 — 데뷔까지의 길", "ne": "Contests and rookie routes — the road to debut", "goal": "지망생 → 공모전·도전만화 → 신인상·정식 연재 또는 애니메이션 스튜디오·대학으로 이어진다", "ge": "Rookie → contests and Challenge → newcomer awards or serialisation, or animation studios and university", "steps": [["단편·신인 공모전: 출판사·플랫폼이 매년 신인을 뽑는다", "Short-story and newcomer contests: publishers and platforms scout yearly"], ["공모전은 주제·분량·마감을 공고에서 확인하고 달력에 적는다", "Check theme, length and deadline in each notice and mark a calendar"], ["포트폴리오·SNS에 작품을 꾸준히 공개해 눈에 띄게", "Share work steadily on a portfolio or social media"], ["애니메이션은 스튜디오 공채·인턴·학원 추천 루트도 있다", "Animation also has studio open recruitment, internships and school referrals"]], "key": [["공모전은 상보다 '완성한 작품'이 남는다 — 결과물이 다음 지원서가 된다", "Contests leave you with a finished work — your next application"]], "mistakes": [["마감 직전에 시작하지 말고 최소 2주 전에 완성본을 만든다", "Do not start at the last minute — finish two weeks early"]], "drill": "올해 공모전 1개를 찾아 마감일과 분량을 적어 두기", "drill_en": "Find one contest this year and note its deadline and length", "check": [["지원할 공모전 1개의 마감일을 아는가", "Do you know the deadline of one contest you will enter?"]], "m": "route", "tag": ["공모전", "Contest"], "palette": [], "table": []}, {"n": "한국애니메이션고등학교 — 애니고 입시", "ne": "Korea Animation High School — entrance exam", "goal": "만화창작과·애니메이션과·영상연출과·컴퓨터게임제작과. 실기 4시간, 내신 1단계와 실기 100점으로 뽑는다", "ge": "Comics, Animation, Film Direction and Game Production tracks. A four-hour practical plus school grades", "steps": [["만화창작과 실기: B4 칸만화(검정 볼펜 펜터치) + A4 투명 수채 채색, 4시간", "Comics track: B4 panel comic in black pen + A4 transparent watercolour in 4 hours"], ["애니메이션과 실기: 캐릭터 시트 30점 + 9칸 이미지보드 70점", "Animation track: character sheet 30 pts + nine-panel image board 70 pts"], ["일반전형은 1단계 내신 100점(6배수) → 2단계 실기 100점", "General track: grades 100 (shortlist 6x) → practical 100"], ["특별전형(진로적성)은 서류 + 실기 50 + 면접 50", "Special track: documents + practical 50 + interview 50"], ["원서 접수는 보통 11월, 실기는 11월 중순 — 요강을 꼭 확인", "Applications around November, practical mid-November — always check the guide"]], "key": [["내신도 중요 — 1단계 내신으로 실기 응시자를 거른다", "School grades matter — they shortlist who sits the practical"]], "mistakes": [["해마다 실기 방식이 바뀐다(2027학년도에는 애니과가 9칸 이미지보드로 변경)", "The format changes: in 2027 the animation track moved to a nine-panel image board"]], "drill": "지원할 학과의 최신 요강·실기 안내 영상을 보고 실기 종목을 메모하기", "drill_en": "Check the latest guide and practical video for your track and note the tasks", "check": [["수험할 과의 실기 종목과 시간을 말할 수 있는가", "Can you name your track's practical tasks and time?"]], "m": "anigo", "tag": ["입시", "Admission"], "palette": [], "table": [["만화창작과", "Comics", "B4 칸만화(검정 볼펜) + A4 투명 수채, 4시간", "B4 panel comic (black pen) + A4 watercolour, 4 hrs"], ["애니메이션과", "Animation", "캐릭터 시트 30점 + 9칸 이미지보드 70점, 4시간", "Character sheet 30 + nine-panel image board 70, 4 hrs"], ["영상연출과", "Film direction", "영상 분석 30점 + 이야기 구성 70점, 4시간", "Film analysis 30 + story writing 70, 4 hrs"], ["컴퓨터게임제작과", "Game production", "게임 기획서 40점 + 컴퓨팅 사고력 60점, 4시간", "Game plan 40 + computational thinking 60, 4 hrs"]]}, {"n": "대학 만화애니학과 입시 — 실기와 포트폴리오", "ne": "University comics & animation — practical and portfolio", "goal": "대학마다 실기(상황표현·칸만화·기초 조형)와 학생부·포트폴리오 비중이 달라 요강을 꼭 비교한다", "ge": "Universities weigh practical tests (situation drawing, panel comic), school records and portfolios differently — compare guides", "steps": [["실기 중심 전형: 상황표현·칸만화·기초 조형·발상과 표현", "Practical-focused: situation drawing, panel comic, basic modelling, idea expression"], ["학생부·서류 중심 전형: 내신 + 자기소개서 + 포트폴리오 + 면접", "Record-focused: grades + personal statement + portfolio + interview"], ["실기 주제는 매년 달라지고 보통 3~4시간의 긴 시간 시험", "Practical topics change yearly, usually 3–4 hour long sessions"], ["목표 대학의 기출 주제와 평가 기준을 먼저 확인한다", "Check past topics and marking criteria for your target school first"]], "key": [["대학별 요강이 크게 다르니 3곳 이상 비교해 방향을 정한다", "Guides differ a lot — compare three or more schools to set your direction"]], "mistakes": [["실기만 준비하고 내신을 방치하면 지원 자체가 어려울 수 있다", "Ignoring school grades can block the application itself"]], "drill": "관심 대학 2곳의 모집요강을 찾아 실기 종목·비율을 표로 정리해 보기", "drill_en": "Find guides for two universities and tabulate their practical tasks and weighting", "check": [["목표 대학의 실기 종목과 반영 비율을 아는가", "Do you know your target school's practical tasks and weighting?"]], "m": "univ", "tag": ["입시", "Admission"], "palette": [], "table": []}, {"n": "입시 실기 — 상황표현 · 칸만화 · 이미지보드", "ne": "Entrance practicals — situation drawing, panel comic, image board", "goal": "상황표현은 주어진 상황을 한 장면으로, 칸만화는 이야기를 칸으로, 이미지보드는 스토리의 빈칸을 채운다", "ge": "Situation drawing: one scene from a given situation; panel comic: a story in panels; image board: fill the missing panels", "steps": [["상황표현: 주제(예: 첫 등교)와 인물·장소·행동 3요소를 정해 한 장면으로", "Situation drawing: theme + three elements (who, where, action) in one scene"], ["칸만화: 주제에 맞는 4~8컷 이야기, 읽는 순서와 연출이 중요", "Panel comic: a 4–8 panel story with clear reading order and staging"], ["이미지보드: 제시된 스토리의 비어 있는 칸을 창의적으로 채운다", "Image board: creatively fill the missing panels of a given story"], ["시간 배분: 구상 15분 → 밑그림 → 채색 → 점검 순", "Time split: 15 min planning → rough → colour → check"]], "key": [["평가자는 '이야기 전달력·구도·표현력'을 본다 — 완성도만이 아니다", "Markers look at storytelling, composition and expression — not polish alone"]], "mistakes": [["채색에 시간을 다 써서 작품이 미완성으로 남는다", "Spending all the time on colour leaves the work unfinished"]], "drill": "타이머 3시간을 재고 상황표현 1장을 완성해 보기", "drill_en": "Set a 3-hour timer and finish one situation drawing", "check": [["주제·인물·장소·행동 3요소를 먼저 정했는가", "Did you first fix the theme and three scene elements?"]], "m": "situation", "tag": ["실기", "Practical"], "palette": [], "table": [["상황표현", "Situation drawing", "주어진 상황을 한 장면으로 표현 — 구도·표정·배경", "One scene from a given situation — composition, expression, background"], ["칸만화", "Panel comic", "주제에 맞는 칸만화 — 이야기 순서·연출·펜터치", "A panel comic on a theme — story order, staging, pen work"], ["이미지보드", "Image board", "제시된 스토리의 빈칸을 상상해 9칸으로 표현 (애니과)", "Fill the missing panels of a given story in nine frames (animation track)"], ["캐릭터 시트", "Character sheet", "제시된 표정과 포즈로 주인공의 3면을 표현 (애니과)", "Draw the hero's three views with given expressions and poses (animation track)"]]}, {"n": "포트폴리오 — 내 작품을 보여 주는 법", "ne": "Portfolio — showing your work", "goal": "완성작·연습작·과정을 정리해 '나만의 이야기와 실력'이 보이게 만든다", "ge": "Organise finished pieces, studies and process so your voice and skill show", "steps": [["대표작 10~15점을 고르고, 같은 작품의 과정도 2~3컷 넣는다", "Choose 10–15 best pieces and add 2–3 process shots"], ["이야기·캐릭터·연출 등 보여 주고 싶은 강점이 드러나게 구성", "Arrange to highlight your strengths — story, character or staging"], ["표지에 이름·지원 분야·연락처를 간단히 적는다", "Put your name, field and contact briefly on the cover"], ["온라인(개인 페이지·SNS)에도 같은 포트폴리오를 올려 둔다", "Also host the same portfolio online"]], "key": [["양보다 '스토리가 있는 구성' — 첫 3장이 가장 중요하다", "Curation over quantity — the first three pieces matter most"]], "mistakes": [["남의 작품이나 AI 생성 이미지를 섞으면 신뢰를 잃는다", "Mixing others' work or AI images breaks trust"]], "drill": "내 작품 중 대표작 5점을 골라 순서와 이유를 적어 보기", "drill_en": "Pick five best pieces and write why, and in what order", "check": [["대표작 5점을 고를 수 있는가", "Can you choose five signature pieces?"]], "m": "portfolio", "tag": ["포트폴리오", "Portfolio"], "palette": [], "table": []}, {"n": "연재·데뷔 로드맵 — 중학생부터 작가까지", "ne": "Serialisation & debut roadmap — middle school to author", "goal": "지금(기초·습관) → 고교(애니고·실기) → 대학·공모전 → 연재·데뷔 순서로 준비한다", "ge": "Now (basics and habits) → high school (arts school, practical) → university and contests → serialisation and debut", "steps": [["중학생: 매일 크로키·이야기 쓰기, 좋아하는 작품 분석", "Middle school: daily croquis, story writing, analysing works you love"], ["고등학교: 미술·만화 동아리, 애니고·예고 실기 준비 또는 일반고 + 학원", "High school: art clubs, arts high school practicals or general school plus academy"], ["대학·지망생 시기: 포트폴리오·공모전·도전만화 연재", "University and rookie years: portfolio, contests, Challenge serials"], ["데뷔: 정식 연재·신인상·스튜디오 입사 또는 1인 창작", "Debut: official serialisation, newcomer awards, studio work or solo creation"], ["작가가 된 뒤에도 매일 그리는 습관이 가장 큰 무기", "After debut, a daily drawing habit is your biggest asset"]], "key": [["한 번에 다 하지 말고 '오늘 30분'을 지킨다", "Do not do everything at once — keep today's 30 minutes"]], "mistakes": [["실기 준비 때문에 내 이야기와 캐릭터를 만드는 연습을 미루면 안 된다", "Do not postpone making your own stories and characters for exam drills"]], "drill": "로드맵에서 지금 위치에 표시하고 다음 한 가지를 적기", "drill_en": "Mark where you are on the roadmap and write the next step", "check": [["다음 단계에서 할 일 한 가지를 정했는가", "Have you picked one thing to do at the next step?"]], "m": "roadmap", "tag": ["로드맵", "Roadmap"], "palette": [], "table": []}]}, "labels": {"drawing": {"steps": ["그리는 순서", "Drawing steps"], "key": ["핵심 포인트", "Key points"], "mistakes": ["흔한 실수", "Common mistakes"], "drill": ["연습 드릴", "Practice drill"], "check": ["셀프 점검", "Self-check"]}, "comic": {"steps": ["연출 순서", "Staging steps"], "key": ["핵심 포인트", "Key points"], "mistakes": ["흔한 실수", "Common mistakes"], "drill": ["연습 드릴", "Practice drill"], "check": ["셀프 점검", "Self-check"]}, "anim": {"steps": ["원리 이해", "How it works"], "key": ["핵심 포인트", "Key points"], "mistakes": ["흔한 실수", "Common mistakes"], "drill": ["연습 드릴", "Practice drill"], "check": ["셀프 점검", "Self-check"]}, "career": {"steps": ["핵심 내용", "What to know"], "key": ["꿀팁", "Tips"], "mistakes": ["주의할 점", "Watch out"], "drill": ["지금 해볼 것", "Try it now"], "check": ["준비 점검", "Readiness check"]}}, "quiz": [{"q": "성인 인체의 기본 비율은 몇 등신인가?", "qe": "What is the standard adult figure proportion?", "opts": [["4등신", "4 heads"], ["6등신", "6 heads"], ["8등신", "8 heads"], ["12등신", "12 heads"]], "a": 2, "why": "성인은 머리 8개 크기가 기본 비율이다.", "why_en": "The standard adult figure is eight heads tall."}, {"q": "SD 캐릭터의 특징은?", "qe": "What characterises an SD (chibi) character?", "opts": [["머리를 크게, 몸을 짧게 줄인 비율", "Big head, shortened body"], ["머리를 작게, 몸을 길게", "Small head, long body"], ["손발을 아주 길게", "Very long limbs"], ["비율을 그대로 두고 작게", "Same proportions, just smaller"]], "a": 0, "why": "SD는 머리를 1/2~1/3 크기로 키우고 몸을 줄인 비율이다.", "why_en": "SD enlarges the head to half or a third of the height and shortens the body."}, {"q": "얼굴 정면에서 두 눈 사이 간격은 대략?", "qe": "In a front face, the gap between the eyes is about…", "opts": [["눈 하나만큼", "One eye width"], ["눈 두 개만큼", "Two eye widths"], ["눈 절반만큼", "Half an eye"], ["코만큼", "A nose width"]], "a": 0, "why": "정면 얼굴은 눈 사이 간격이 대략 눈 하나 너비다.", "why_en": "The space between the eyes is about one eye wide."}, {"q": "모든 깊이선이 한 점으로 모이는 원근법은?", "qe": "Which perspective sends all depth lines to one point?", "opts": [["1점 투시", "One-point"], ["2점 투시", "Two-point"], ["3점 투시", "Three-point"], ["등각 투시", "Isometric"]], "a": 0, "why": "1점 투시는 앞면이 반듯하고 깊이선이 하나의 소실점으로 모인다.", "why_en": "In one-point perspective the front stays square and depth lines meet at one vanishing point."}, {"q": "3점 투시에서 세 번째 소실점이 보여 주는 것은?", "qe": "In three-point perspective, the third vanishing point shows…", "opts": [["좌우 방향", "Width"], ["높이(위·아래)", "Height (up/down)"], ["원근 거리만", "Distance only"], ["색 변화", "Colour change"]], "a": 1, "why": "세 번째 소실점은 위나 아래에 있어 높이감을 만든다.", "why_en": "The third point sits above or below to create height."}, {"q": "웹툰 세로 스크롤에서 장면 전환이 일어날 때 알맞은 것은?", "qe": "In vertical-scroll webtoons, what suits a scene change?", "opts": [["컷을 촘촘히 붙인다", "Tightly packed panels"], ["넓은 여백을 둔다", "A wide gap"], ["컷을 옆으로 나란히", "Side-by-side panels"], ["말풍선을 많이 넣는다", "Lots of bubbles"]], "a": 1, "why": "장소·시간이 바뀌는 곳에는 넓은 여백을 두어 호흡을 준다.", "why_en": "Wide gaps at a change of place or time give breathing room."}, {"q": "말풍선을 배치하는 올바른 순서는?", "qe": "What is the correct reading order for bubbles?", "opts": [["아래에서 위로", "Bottom to top"], ["위에서 아래, 왼쪽에서 오른쪽", "Top to bottom, left to right"], ["오른쪽에서 왼쪽으로만", "Right to left only"], ["무작위로", "Anywhere"]], "a": 1, "why": "위에서 아래, 왼쪽에서 오른쪽으로 읽히게 배치한다.", "why_en": "Bubbles should read top-to-bottom, left-to-right."}, {"q": "바닥에 닿는 순간 공이 납작해지는 원리는?", "qe": "A ball flattens at impact — which principle?", "opts": [["스쿼시 & 스트레치", "Squash & stretch"], ["스테이징", "Staging"], ["아크", "Arcs"], ["타이밍", "Timing"]], "a": 0, "why": "스쿼시 & 스트레치는 부딪칠 때 납작해지고 빠를 때 늘어나며 부피를 유지한다.", "why_en": "Squash & stretch flattens on impact, stretches when fast, keeping volume."}, {"q": "펀치를 날리기 전에 팔을 뒤로 당기는 원리는?", "qe": "Pulling the arm back before a punch is…", "opts": [["예비동작", "Anticipation"], ["오버래핑", "Overlapping"], ["솔리드 드로잉", "Solid drawing"], ["어필", "Appeal"]], "a": 0, "why": "큰 동작 전에 반대 방향으로 움직여 다음 동작을 예고하는 것이 예비동작이다.", "why_en": "A move opposite to the main action predicts it — anticipation."}, {"q": "24fps에서 1초는 몇 프레임인가?", "qe": "At 24 fps, how many frames are in one second?", "opts": [["12프레임", "12 frames"], ["24프레임", "24 frames"], ["30프레임", "30 frames"], ["60프레임", "60 frames"]], "a": 1, "why": "24fps는 1초에 24장 — 영화와 애니메이션의 기본이다.", "why_en": "24 fps means 24 drawings per second — the film and animation standard."}, {"q": "원화 사이를 채워 움직임을 부드럽게 만드는 단계는?", "qe": "Which stage fills between key frames?", "opts": [["스토리보드", "Storyboard"], ["동화(인비트윈)", "In-betweens"], ["배경", "Background"], ["촬영", "Camera work"]], "a": 1, "why": "원화 사이를 채우는 단계가 동화(인비트윈)다.", "why_en": "In-betweens fill the gaps between key frames."}, {"q": "2027학년도 한국애니메이션고 애니메이션과 실기 구성은?", "qe": "For the 2027 Korea Animation High animation track, the practical is…", "opts": [["칸만화 100점", "Panel comic 100 pts"], ["캐릭터 시트 30점 + 9칸 이미지보드 70점", "Character sheet 30 + nine-panel image board 70"], ["영상 분석 30 + 이야기 구성 70", "Film analysis 30 + story 70"], ["게임 기획서 40 + 컴퓨팅 사고력 60", "Game plan 40 + computational thinking 60"]], "a": 1, "why": "2027학년도 애니메이션과는 캐릭터 시트 30점과 9칸 이미지보드 70점이다.", "why_en": "In 2027 the animation track uses a character sheet (30) and a nine-panel image board (70)."}], "checklist": [["오늘 30분 이상 그렸다", "Drew for at least 30 minutes today"], ["5분 워밍업(직선·곡선·동그라미)을 했다", "Did the 5-minute line/curve/circle warm-up"], ["손·발·인체 등 약점 부위를 연습했다", "Practised a weak area such as hands, feet or figures"], ["좋아하는 작품 1컷을 보고 분석했다", "Analysed one panel from a work I like"], ["이야기·로그라인·컷을 글로 적었다", "Wrote a story, logline or panel plan in words"], ["새로 배운 원리 1가지를 그림에 적용했다", "Applied one new principle in a drawing"], ["시간을 재고 완성도보다 끝내기를 지켰다", "Timed myself and finished rather than chasing perfection"], ["참고 자료와 출처를 메모했다", "Noted my references and their sources"], ["작품을 사진으로 찍어 보관했다", "Photographed and saved my work"], ["다른 사람 작품을 베끼지 않았다", "Did not copy anyone else's work"], ["내일 그릴 것 한 가지를 정했다", "Decided one thing to draw tomorrow"], ["눈과 손을 쉬게 했다 — 스트레칭·휴식", "Rested eyes and hands — stretches and breaks"]], "writer": {"mode": "list", "key": "plans", "title": ["📝 나만의 웹툰·애니 기획 카드", "📝 My webtoon / anime idea card"], "desc": ["제목·장르·로그라인·주인공·갈등·결말을 적어 저장하면 기기 안에 보관돼요. 여러 개의 기획을 쌓아 두고 불러와 고칠 수 있습니다.", "Write a title, genre, logline, hero, conflict and ending — saved on your device. Keep several ideas and load them to edit."], "fields": [{"k": "title", "label": ["작품 제목", "Title"], "ph": ["예: 달빛 아래 천천면", "e.g. Under the Moonlight"], "area": false}, {"k": "genre", "label": ["장르·분위기", "Genre & mood"], "ph": ["예: 학원 판타지, 따뜻하고 잔잔한", "e.g. school fantasy, warm and quiet"], "area": false}, {"k": "logline", "label": ["로그라인 (한 줄)", "Logline (one line)"], "ph": ["주인공 + 목표 + 장애물을 한 문장으로", "Character + goal + obstacle in one sentence"], "area": true}, {"k": "hero", "label": ["주인공", "Hero"], "ph": ["이름, 나이, 성격, 강점과 약점", "Name, age, personality, strengths and flaws"], "area": true}, {"k": "conflict", "label": ["갈등·사건", "Conflict / incident"], "ph": ["무슨 일이 벌어지고 무엇이 막는가", "What happens and what stands in the way"], "area": true}, {"k": "ending", "label": ["결말·여운", "Ending & aftertaste"], "ph": ["어떻게 끝나고 무엇이 남는가", "How it ends and what stays with the reader"], "area": true}, {"k": "scene", "label": ["기억에 남는 장면·컷", "Memorable scene / panel"], "ph": ["세로 스크롤에서 가장 보여 주고 싶은 컷", "The panel you most want to show on vertical scroll"], "area": true}], "addLabel": ["이 기획 저장", "Save this idea"], "emptyLabel": ["아직 저장한 기획이 없어요. 위에 적고 「이 기획 저장」을 눌러 보세요.", "No saved ideas yet — write above and press Save."]}};</script><script id="sgPagerJs">
+/* ── SGPager : "한 장씩 보기" 공통 모듈 ──────────────────────────────
+   스포츠 5종 앱(배드민턴·탁구·테니스·골프·피클볼)의 각 탭을 이렇게 바꾼다.
+
+     ① 탭을 열면 첫 장이 「📋 목차」 — 그 탭의 모든 장이 list 로 정리된다.
+     ② 목차에서 한 장을 누르면 그 장만 화면에 나온다(위아래로 이어지지 않음).
+     ③ 화면 아래 30px 짜리 얇은 바에서 ◀ / N / M / ▶ 로 넘기고,
+        ☰(목차)·전체 로 목록으로 돌아가거나 전부 펼칠 수 있다.
+     ④ 필터·검색을 쓰면 걸러진 결과 안에서 1 / K 로 다시 매겨진다.
+
+   앱 코드는 건드리지 않는다. 탭 내용이 다시 그려지면(innerHTML) MutationObserver 가
+   알아채고 목차·페이지를 다시 만든다. 숨김은 .sgHide 클래스만 쓰므로 앱의 기존 기능
+   (체크리스트·코트 도해·영상 분석·골프장 지도 등)은 그대로 살아 있다. */
+(function () {
+  "use strict";
+  if (window.SGPager) return;
+
+  var MIN_PAGES = 2;      /* 이보다 적으면 굳이 나누지 않는다 */
+  var ACTIVE = null;      /* 지금 보이는 탭 section */
+  /* 조작 탭(영상 분석)은 열자마자 목차 대신 첫 장(핵심 버튼)부터 보여 준다 */
+  var OPEN_AT = { video: 1 };
+
+  function EN() { return /^en/i.test(document.documentElement.lang || ""); }
+  function L(ko, en) { return EN() ? en : ko; }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+    });
+  }
+  function txt(el) { return (el.textContent || "").replace(/\s+/g, " ").trim(); }
+  function arr(list) { return Array.prototype.slice.call(list); }
+
+  /* ── 요소 분류 ───────────────────────────────────────────────── */
+  function visible(el) {
+    if (el.classList.contains("sgHide")) return true;  /* 숨김 해제 뒤에 잰다 */
+    try { return getComputedStyle(el).display !== "none"; } catch (e) { return true; }
+  }
+  function interactive(el) {
+    return !!el.querySelector("button,input,select,textarea,video,audio,canvas,svg,details,a,[contenteditable]");
+  }
+  function kind(el) {
+    var cl = el.classList;
+    if (cl.contains("sgBar") || cl.contains("sgToc")) return "skip";
+    var t = el.tagName;
+    if (!visible(el)) return "chrome";                 /* 앱이 숨겨 둔 위젯은 앱이 관리 */
+    if (t === "H2" || t === "H3" || t === "H4" || t === "H5") return "head";
+    if (t === "INPUT" || t === "SELECT" || t === "TEXTAREA") return "chrome";
+    if (cl.contains("chips") || cl.contains("row")) return "chrome";
+    return "item";
+  }
+
+  /* 화면 이름표 — 제목이 없고 컨트롤만 늘어선 장은 이 이름을 쓴다 */
+  var NAMES = {
+    stage: ["영상 화면", "Video screen"],
+    cue: ["코칭 안내", "Coaching cue"],
+    easyRes: ["연습 결과", "Practice result"],
+    cklist: ["체크리스트", "Checklist"],
+    adv: ["고급 도구", "Advanced tools"],
+    rep: ["분석 리포트", "Analysis report"],
+    mapwrap: ["지도에서 찾기", "Find on map"],
+    favcard: ["내 관심 골프장", "My courses"],
+    path: ["학습 경로", "Learning path"],
+    stats: ["학습 현황", "Progress"],
+    levels: ["레벨 안내", "Levels"]
+  };
+
+  function titleOf(el) {
+    var nm = (el.id && NAMES[el.id]) || null;
+    if (!nm) { for (var k in NAMES) { if (el.classList && el.classList.contains(k)) { nm = NAMES[k]; break; } } }
+    if (nm) return L(nm[0], nm[1]);
+    if (el.tagName === "SVG") return L("코트 도해", "Court diagram");
+    if (el.matches && el.matches("details")) {
+      var sm = el.querySelector("summary");
+      if (sm) return clip(txt(sm));
+    }
+    var h = el.querySelector("h2,h3,h4,summary,.nm,b,strong");
+    var s = h ? txt(h) : txt(el);
+    if (!s && el.getAttribute) s = el.getAttribute("aria-label") || "";
+    return clip(s);
+  }
+  function clip(s) {
+    s = String(s || "").replace(/^[•·\-\s]+/, "");
+    var cut = s.search(/[.。!?]\s/);
+    if (cut > 5) s = s.slice(0, cut + 1);
+    return s.length > 44 ? s.slice(0, 42) + "…" : s;
+  }
+
+  /* 안이 길게 이어지는 목록(용어 사전)은 그 목록의 항목 하나하나를 장으로 쪼갠다 */
+  function expandList(el) {
+    if (el.id === "gl" || el.classList.contains("gl")) {
+      var kids = arr(el.children).filter(function (c) { return txt(c); });
+      if (kids.length < 4) return null;
+      return kids.map(function (c) { return { title: titleOf(c), host: el, child: c }; });
+    }
+    /* 체크리스트(#cklist) — 항목 하나가 한 장. 제목(h3)·되돌리기 단추는 늘 보인다 */
+    if (el.id === "cklist") {
+      var cks = arr(el.children).filter(function (c) { return c.classList && c.classList.contains("ck"); });
+      if (cks.length < 3) return null;
+      return cks.map(function (c) {
+        var first = c.querySelector("div");
+        var head = clip(txt(first || c));
+        return { title: head, host: el, child: c, only: "ck" };
+      });
+    }
+    return null;
+  }
+
+  /* ── 목차·페이지 만들기 ──────────────────────────────────────── */
+  function build(sec, mutTarget) {
+    var st = sec.__sg || (sec.__sg = { idx: 0, mode: "paged", sig: "" });
+    if (st.busy) return;
+    st.busy = true;
+    try {
+      /* 이전 흔적 지우기 */
+      arr(sec.querySelectorAll(":scope > .sgBar, :scope > .sgToc")).forEach(function (n) { n.parentNode.removeChild(n); });
+      arr(sec.querySelectorAll(".sgHide")).forEach(function (n) { n.classList.remove("sgHide"); });
+      st.bar = st.toc = null; st.pages = null; st.allNodes = []; st.focusHosts = [];
+
+      var kids = arr(sec.children);
+      var titleEl = null, chrome = [], heads = [], pages = [];
+
+      kids.forEach(function (el) {
+        var k = kind(el);
+        if (k === "skip") return;
+        if (k === "head") {
+          if (!titleEl && !pages.length && !chrome.length) { titleEl = el; return; }  /* 탭 제목은 늘 보이게 */
+          heads.push(el); return;
+        }
+        if (k === "chrome") { chrome.push(el); return; }
+
+        var nodes = heads.length ? heads.concat([el]) : [el];
+        heads = [];
+        var subs = expandList(el);
+        if (subs) {
+          subs.forEach(function (s) { pages.push({ title: s.title, nodes: [el], focus: s }); });
+          return;
+        }
+        /* 아주 짧은 설명 한 줄(범례 등)은 앞 장에 붙인다 */
+        if (!el.id && !el.classList.contains("card") && !el.classList.contains("course") &&
+            txt(el).length < 90 && !interactive(el) && pages.length) {
+          pages[pages.length - 1].nodes.push(el);
+          return;
+        }
+        pages.push({ title: titleOf(el), nodes: nodes });
+      });
+      heads.forEach(function (h) { pages.push({ title: titleOf(h), nodes: [h] }); });
+
+      if (pages.length < MIN_PAGES) return;      /* 나눌 것이 없으면 원래대로 */
+
+      var sig = pages.map(function (p) { return p.title; }).join("\u0001");
+      var changed = sig !== st.sig;
+      st.sig = sig;
+      st.pages = pages;
+      st.tabName = tabName(sec);
+
+      var all = [];
+      pages.forEach(function (p) {
+        p.nodes.forEach(function (n) { if (all.indexOf(n) < 0) all.push(n); });
+        if (p.focus) st.focusHosts.push(p.focus.host);
+      });
+      st.allNodes = all;
+      st.focusHosts = st.focusHosts.filter(function (h, i, a) { return a.indexOf(h) === i; });
+
+      st.toc = buildToc(st, sec, pages.length);
+      var anchor = pages[0].nodes[0];
+      sec.insertBefore(st.toc, anchor && anchor.parentNode === sec ? anchor : null);
+      st.bar = buildBar(st, sec);
+      sec.appendChild(st.bar);
+      st.allBtn = st.bar.querySelector(".sgAll");
+      st.allBtn.onclick = function () {
+        st.mode = st.mode === "all" ? "paged" : "all";
+        apply(sec, true);
+      };
+      st.toc.querySelector(".sgTocAll").onclick = function () {
+        st.mode = st.mode === "all" ? "paged" : "all";
+        apply(sec, true);
+      };
+      bindSwipe(sec, st);
+
+      /* 어느 장을 보여 줄까 */
+      var host = pageIndexOf(st, mutTarget);
+      if (changed) {
+        var want = st.want;
+        st.want = null;
+        st.idx = (want != null) ? Math.min(want, st.pages.length) : (host > 0 ? host : 0);
+      } else {
+        st.idx = clampIdx(st, st.idx);
+        if (st.idx === 0 && host > 0) st.idx = host;
+      }
+      apply(sec, false);
+    } finally {
+      st.busy = false;
+    }
+  }
+
+  function clampIdx(st, i) { return Math.max(0, Math.min(i | 0, st.pages.length)); }
+
+  function pageIndexOf(st, el) {
+    if (!el || !st.pages) return -1;
+    for (var i = 0; i < st.pages.length; i++) {
+      var ns = st.pages[i].nodes;
+      for (var j = 0; j < ns.length; j++) if (ns[j] === el || ns[j].contains(el)) return i + 1;
+    }
+    return -1;
+  }
+
+  function tabName(sec) {
+    var t = sec.id.replace(/^tab-/, "");
+    var b = document.querySelector('nav.tabs button[data-t="' + t + '"]');
+    return b ? txt(b) : "";
+  }
+
+  function buildToc(st, sec, n) {
+    var box = document.createElement("div");
+    box.className = "sgToc";
+    var html = '<div class="sgTocH"><b>📋 ' + L("목차", "Contents") + "</b><span>" +
+      esc(st.tabName) + " · " + n + L("장", n === 1 ? " page" : " pages") + "</span>" +
+      '<span class="sgHint">' + L("장을 누르면 바로 펼쳐져요", "Tap a page to open it") + "</span></div><ol>";
+    st.pages.forEach(function (p, i) {
+      html += '<li><button data-i="' + (i + 1) + '"><span class="n">' + (i + 1) + "</span>" +
+        '<span class="t">' + esc(p.title || L("장 ", "Page ") + (i + 1)) + '</span><span class="ar">›</span></button></li>';
+    });
+    html += "</ol><button class=\"sgTocAll\">" + L("전체 보기", "Show all pages") + "</button>";
+    box.innerHTML = html;
+    box.querySelectorAll("button[data-i]").forEach(function (b) {
+      b.onclick = function () { go(sec, +b.dataset.i); };
+    });
+    return box;
+  }
+
+  function buildBar(st, sec) {
+    var bar = document.createElement("div");
+    bar.className = "sgBar";
+    bar.innerHTML =
+      '<button class="sgP" aria-label="' + L("이전 장", "Previous page") + '">◀</button>' +
+      '<button class="sgC" aria-label="' + L("목차 열기", "Open contents") + '"><span class="sgN">1 / 1</span><span class="sgT"></span></button>' +
+      '<button class="sgX" aria-label="' + L("다음 장", "Next page") + '">▶</button>' +
+      '<button class="sgTocB" aria-label="' + L("목차 열기", "Open contents") + '">' + L("목차", "Contents") + '</button>' +
+      '<button class="sgAll">' + L("전체", "All") + "</button>" +
+      '<i class="sgProg"></i>';
+    bar.querySelector(".sgP").onclick = function () { go(sec, (st.idx || 0) - 1); };
+    bar.querySelector(".sgX").onclick = function () { go(sec, (st.idx || 0) + 1); };
+    bar.querySelector(".sgC").onclick = function () { go(sec, 0); };
+    bar.querySelector(".sgTocB").onclick = function () { go(sec, 0); };
+    return bar;
+  }
+
+  /* ── 보여 주기 ──────────────────────────────────────────────── */
+  function hideMedia(sec) {
+    arr(sec.querySelectorAll("video,audio")).forEach(function (m) {
+      if (m.closest(".sgHide") && !m.paused) { try { m.pause(); } catch (e) {} }
+    });
+  }
+
+  function apply(sec, scroll) {
+    var st = sec.__sg;
+    if (!st || !st.pages || !st.bar) return;
+    var n = st.pages.length;
+
+    st.allNodes.forEach(function (el) { el.classList.add("sgHide"); });
+    st.focusHosts.forEach(function (h) {
+      arr(h.children).forEach(function (c) { c.classList.remove("sgHide"); });
+    });
+
+    var nb = st.bar.querySelector(".sgN"), tb = st.bar.querySelector(".sgT");
+    var prev = st.bar.querySelector(".sgP"), next = st.bar.querySelector(".sgX");
+    var prog = st.bar.querySelector(".sgProg");
+
+    if (st.mode === "all") {
+      st.allNodes.forEach(function (el) { el.classList.remove("sgHide"); });
+      st.toc.classList.remove("sgHide");
+      nb.textContent = L("전체", "All");
+      tb.textContent = n + L("장 이어 보기", " pages");
+      prev.disabled = next.disabled = true;
+      st.allBtn.textContent = L("1장씩", "1 page");
+      prog.style.width = "100%";
+    } else {
+      var i = clampIdx(st, st.idx);
+      st.idx = i;
+      var p = i > 0 ? st.pages[i - 1] : null;
+      if (p) {
+        p.nodes.forEach(function (el) { el.classList.remove("sgHide"); });
+        if (p.focus) {
+          arr(p.focus.host.children).forEach(function (c) {
+            if (p.focus.only && !(c.classList && c.classList.contains(p.focus.only))) {
+              c.classList.remove("sgHide");            /* 항목이 아닌 제목·단추 줄은 그대로 둔다 */
+              return;
+            }
+            c.classList.toggle("sgHide", c !== p.focus.child);
+          });
+        }
+      }
+      st.toc.classList.toggle("sgHide", i !== 0);
+      nb.textContent = i === 0 ? "" : i + " / " + n;
+      tb.textContent = i === 0 ? "" : (p.title || "");
+      st.bar.querySelector(".sgTocB").classList.toggle("on", i === 0);
+      prev.disabled = i === 0;
+      next.disabled = i >= n;
+      st.allBtn.textContent = L("전체", "All");
+      prog.style.width = (i / n * 100) + "%";
+    }
+    if (scroll) {
+      var target = null;
+      if (st.mode !== "all") {
+        var cur = st.idx > 0 ? st.pages[st.idx - 1] : null;
+        target = cur ? cur.nodes[0] : st.toc;
+      }
+      scrollToNode(target);
+      hideMedia(sec);
+    }
+  }
+
+  /* 머리글(고정 탭 바) 높이만큼 빼고 그 장의 첫 요소를 화면 위쪽에 맞춘다 */
+  function scrollToNode(node) {
+    try {
+      if (!node) { window.scrollTo(0, 0); return; }
+      var head = document.querySelector("header.top");
+      var hh = head ? Math.min(head.getBoundingClientRect().height, 150) : 0;
+      var y = node.getBoundingClientRect().top + (window.pageYOffset || 0) - hh - 6;
+      window.scrollTo(0, Math.max(0, y));
+    } catch (e) {}
+  }
+
+  function go(sec, i) {
+    var st = sec.__sg;
+    if (!st || !st.pages) return;
+    st.mode = "paged";
+    st.idx = clampIdx(st, i);
+    apply(sec, true);
+  }
+
+  /* ── 손가락으로 넘기기 ──────────────────────────────────────── */
+  function bindSwipe(sec, st) {
+    if (st.swipe) return;
+    st.swipe = true;
+    var sx = 0, sy = 0, t0 = 0;
+    sec.addEventListener("touchstart", function (e) {
+      if (e.touches.length !== 1) { sx = null; return; }
+      sx = e.touches[0].clientX; sy = e.touches[0].clientY; t0 = Date.now();
+    }, { passive: true });
+    sec.addEventListener("touchend", function (e) {
+      if (sx == null || st.mode !== "paged" || !st.pages) return;
+      var t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+      sx = null;
+      if (Date.now() - t0 > 900) return;
+      if (Math.abs(dx) < 70 || Math.abs(dy) > 55) return;
+      var tg = e.target;
+      if (tg && tg.closest && tg.closest(".chips,input,select,textarea,svg,video,audio,.mapwrap,details,a,.sgBar,.sgToc,#stage,[data-noselect]")) return;
+      go(sec, (st.idx || 0) + (dx < 0 ? 1 : -1));
+    }, { passive: true });
+  }
+
+  /* ── 탭 내용이 다시 그려지면 다시 만든다 ─────────────────────── */
+  function own(node) {
+    return !node || (node.nodeType === 1 && node.classList &&
+      (node.classList.contains("sgBar") || node.classList.contains("sgToc")));
+  }
+  var dirty = {}, timer = 0;
+  function flush() {
+    timer = 0;
+    var d = dirty; dirty = {};
+    Object.keys(d).forEach(function (k) { build(d[k].sec, d[k].target); });
+  }
+  var mo = new MutationObserver(function (muts) {
+    for (var i = 0; i < muts.length; i++) {
+      var m = muts[i];
+      if (m.type === "childList") {
+        var added = arr(m.addedNodes), removed = arr(m.removedNodes);
+        if (added.length && removed.length === 0 && added.every(own)) continue;
+        if (removed.length && added.length === 0 && removed.every(own)) continue;
+      }
+      var t = m.target.nodeType === 1 ? m.target : m.target.parentElement;
+      if (!t || !t.closest) continue;
+      if (t.closest(".sgBar,.sgToc")) continue;
+      var sec = t.closest("section.tab");
+      if (!sec || !sec.id) continue;
+      /* 탭 전체가 다시 그려진 경우에는 안쪽 요소보다 section 을 기준으로 삼는다
+         (renderMine 처럼 통째로 그린 뒤 내부를 채우는 경우 페이지가 튀지 않게) */
+      if (t === sec) { dirty[sec.id] = { sec: sec, target: sec, whole: true }; continue; }
+      if (dirty[sec.id] && dirty[sec.id].whole) continue;
+      dirty[sec.id] = { sec: sec, target: t, whole: false };
+    }
+    if (!timer && Object.keys(dirty).length) timer = setTimeout(flush, 30);
+  });
+
+  /* ── 시작 ──────────────────────────────────────────────────── */
+  function boot() {
+    var secs = arr(document.querySelectorAll("section.tab"));
+    secs.forEach(function (s) {
+      if (!s.__sg) s.__sg = { idx: 0, mode: "paged", sig: "" };
+    });
+    secs.forEach(function (s) { build(s, s); });
+
+    /* 탭을 새로 열면 그 탭의 목차부터 */
+    document.addEventListener("click", function (e) {
+      var el = e.target;
+      if (!el || !el.closest) return;
+      var hit = el.closest("nav.tabs button,[data-go]");
+      if (!hit) return;
+      var t = hit.dataset.t || hit.dataset.go;
+      var s = document.getElementById("tab-" + t);
+      if (!s || !s.__sg) return;
+      s.__sg.idx = OPEN_AT[t] || 0;
+      s.__sg.want = OPEN_AT[t] || 0;      /* 탭 내용이 처음 그려질 때도 이 장부터 */
+      s.__sg.mode = "paged";
+      setTimeout(function () { if (s.__sg.pages) apply(s, true); }, 0);
+    }, true);
+
+    /* 좌우 화살표 키(태블릿·PC) */
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      var tag = (e.target.tagName || "").toLowerCase();
+      if (tag === "input" || tag === "textarea" || tag === "select") return;
+      var sec = document.querySelector("section.tab.on");
+      if (!sec || !sec.__sg || !sec.__sg.pages) return;
+      go(sec, (sec.__sg.idx || 0) + (e.key === "ArrowRight" ? 1 : -1));
+    });
+
+    mo.observe(document.body || document.documentElement, { childList: true, subtree: true });
+    ACTIVE = document.querySelector("section.tab.on");
+  }
+
+  window.SGPager = {
+    build: build, apply: apply, go: go,
+    state: function (id) { var s = document.getElementById("tab-" + id); return s && s.__sg; },
+    chips: function (id) {
+      var s = document.getElementById("tab-" + id), st = s && s.__sg;
+      if (!st || !st.pages) return null;
+      return { n: st.pages.length, idx: st.idx, mode: st.mode, titles: st.pages.map(function (p) { return p.title; }) };
+    }
+  };
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+})();
+
+</script><script id="appJs">
+/* 진로·실기 코칭 공용 앱 스크립트 — window.CAREER 데이터를 한/영으로 그린다 */
+(function () {
+  "use strict";
+  var S = window.CAREER, M = S.meta;
+  var SLUG = M.slug, LKEY = SLUG + "Lang";
+  var lang = "ko";
+  try { if (localStorage.getItem(LKEY) === "en") lang = "en"; } catch (e) {}
+  document.documentElement.lang = lang;
+
+  var learned = {}, status = {}, quiz = { ans: {} }, memo = {}, plans = [], draft = {}, editId = null;
+  try { learned = JSON.parse(localStorage.getItem(SLUG + ":learned") || "{}") || {}; } catch (e) {}
+  try { status = JSON.parse(localStorage.getItem(SLUG + ":checks") || "{}") || {}; } catch (e) {}
+  try { quiz = JSON.parse(localStorage.getItem(SLUG + ":quiz") || '{"ans":{}}') || { ans: {} }; if (!quiz.ans) quiz.ans = {}; } catch (e) {}
+  try { memo = JSON.parse(localStorage.getItem(SLUG + ":memo") || "{}") || {}; } catch (e) {}
+  try { plans = JSON.parse(localStorage.getItem(SLUG + ":plans") || "[]") || []; } catch (e) {}
+  if (!Array.isArray(plans)) plans = [];
+  draft = Object.assign({}, memo);
+
+  function saveL() { try { localStorage.setItem(SLUG + ":learned", JSON.stringify(learned)); } catch (e) {} }
+  function saveC() { try { localStorage.setItem(SLUG + ":checks", JSON.stringify(status)); } catch (e) {} }
+  function saveQ() { try { localStorage.setItem(SLUG + ":quiz", JSON.stringify(quiz)); } catch (e) {} }
+  function saveM() { try { localStorage.setItem(SLUG + ":memo", JSON.stringify(memo)); } catch (e) {} }
+  function saveP() { try { localStorage.setItem(SLUG + ":plans", JSON.stringify(plans)); } catch (e) {} }
+
+  function EN() { return /^en/i.test(document.documentElement.lang || ""); }
+  function T(a, b) { return EN() ? (b || a) : a; }
+  function TL(p) { return Array.isArray(p) ? T(p[0], p[1]) : p; }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]; }); }
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+
+  var TABS = S.tabs;
+  var DEF_LABELS = {
+    steps: ["단계", "Steps"], key: ["핵심 포인트", "Key points"], mistakes: ["흔한 실수", "Common mistakes"],
+    drill: ["연습 드릴", "Practice drill"], check: ["셀프 점검", "Self-check"]
+  };
+
+  function renderChrome() {
+    $("#hTitle").textContent = T(M.app_title, M.app_title_en || M.name_en);
+    $("#langTop").textContent = "🌐 " + (EN() ? "한국어" : "English");
+    $("#tabs").innerHTML = TABS.map(function (t) {
+      return '<button data-t="' + esc(t[0]) + '">' + esc(T(t[1], t[2])) + "</button>";
+    }).join("");
+    $("#foot").textContent = T(
+      "학습 내용·점검표·메모는 기기 안에만 저장되며 서버로 전송되지 않습니다. " + (M.source ? M.source[0] : ""),
+      "Lessons, checklists and notes stay on your device and are never sent to a server. " + (M.source ? M.source[1] : ""));
+  }
+
+  var cur = "home";
+  function go(t) {
+    cur = t;
+    $$("nav.tabs button").forEach(function (b) { b.classList.toggle("on", b.dataset.t === t); });
+    $$("section.tab").forEach(function (s) { s.classList.toggle("on", s.id === "tab-" + t); });
+    window.scrollTo(0, 0);
+    if (t === "home") renderHome();
+    if (t === "mine") renderMine();
+  }
+  window.CAREERgo = go;
+
+  /* ── 홈 ─────────────────────────────────────────────── */
+  function dayNum() {
+    var d = new Date(), s = new Date(d.getFullYear(), 0, 0);
+    return Math.floor((d - s) / 86400000);
+  }
+  function todayMission() {
+    var n = M.missions.length;
+    return M.missions[((dayNum() + new Date().getFullYear()) % n + n) % n];
+  }
+  function stageInfo(st) {
+    if (st.kind === "learned") {
+      var tot = 0, done = 0;
+      (st.tabs || []).forEach(function (t) {
+        (S.sections[t] || []).forEach(function (c) { tot++; if (learned[t + "|" + c.n]) done++; });
+      });
+      return { pct: tot ? Math.round(done / tot * 100) : 0, sub: done + " / " + tot };
+    }
+    if (st.kind === "check") {
+      var items = checkItems();
+      var d2 = items.filter(function (x) { return status[x.k] && status[x.k].s; }).length;
+      return { pct: items.length ? Math.round(d2 / items.length * 100) : 0, sub: d2 + " / " + items.length };
+    }
+    if (st.kind === "quiz") {
+      var total = S.quiz.length, ok = 0;
+      Object.keys(quiz.ans).forEach(function (i) { if (S.quiz[+i] && +quiz.ans[i] === S.quiz[+i].a) ok++; });
+      return { pct: total ? Math.round(ok / total * 100) : 0, sub: ok + " / " + total };
+    }
+    return { pct: 0, sub: "" };
+  }
+
+  function renderHome() {
+    var el = $("#tab-home");
+    var mis = todayMission();
+    var stages = M.stages.map(function (st) {
+      var info = stageInfo(st);
+      return '<div class="stage"><div class="stTop"><b>' + esc(T(st.n, st.ne)) + "</b><span>" + info.pct + "%</span></div>" +
+        '<div class="prog"><i style="width:' + info.pct + '%"></i></div><div class="stSub">' + esc(info.sub) +
+        (st.hint ? " · " + esc(T(st.hint[0], st.hint[1])) : "") + "</div></div>";
+    }).join("");
+    var quick = TABS.filter(function (t) { return t[0] !== "home" && t[0] !== "mine"; }).map(function (t, i) {
+      var n = t[0] === "career" ? null : (S.sections[t[0]] || []).length;
+      return '<div class="card" data-go="' + esc(t[0]) + '"><div class="n">' + (i + 1) + "</div><div><b>" + esc(T(t[1], t[2])) + "</b>" +
+        (n ? '<div class="mute">' + n + T("장", " pages") + "</div>" : "") + "</div></div>";
+    }).join("");
+    var routine = M.routine.map(function (r) { return "<li>" + esc(T(r[0], r[1])) + "</li>"; }).join("");
+    el.innerHTML = "<h2>" + esc(T(M.tagline, M.tagline_en)) + "</h2>" +
+      '<div class="mission"><div class="mtag">' + T("⭐ 오늘의 미션", "⭐ Today's mission") + "</div>" +
+      '<div class="mtxt">' + esc(T(mis[0], mis[1])) + "</div></div>" +
+      '<div class="card"><h3>' + T("🗺️ 진로 단계별 달성률", "🗺️ Career stage progress") + "</h3>" + stages + "</div>" +
+      "<h3>" + T("⚡ 빠른 이동", "⚡ Quick links") + '</h3><div class="path">' + quick + "</div>" +
+      '<div class="card"><h3>' + T("📋 오늘의 30분 루틴", "📋 Today's 30-minute routine") + '</h3><ol class="steps">' + routine + "</ol></div>" +
+      '<div class="card"><h3>🌐 ' + T("언어 / Language", "Language") + '</h3><div class="chips">' +
+      [["ko", "한국어"], ["en", "English"]].map(function (o) {
+        return '<button class="chip ' + (lang === o[0] ? "on" : "") + '" data-lang="' + o[0] + '">' + esc(o[1]) + "</button>";
+      }).join("") + "</div></div>" +
+      '<div class="card mute tiny">' + esc(T(M.note[0], M.note[1])) + "</div>";
+    $$("#tab-home [data-go]").forEach(function (c) { c.onclick = function () { go(c.dataset.go); }; });
+    $$("#tab-home [data-lang]").forEach(function (b) { b.onclick = function () { setLang(b.dataset.lang); }; });
+  }
+
+  /* ── 학습 카드 탭 ───────────────────────────────────── */
+  function renderSection(tab) {
+    var el = $("#tab-" + tab);
+    var tabDef = TABS.filter(function (t) { return t[0] === tab; })[0] || ["", tab, tab];
+    var lb = Object.assign({}, DEF_LABELS, S.labels && S.labels[tab] ? S.labels[tab] : {});
+    var cards = S.sections[tab] || [];
+    el.innerHTML = "<h2>" + esc(T(tabDef[1], tabDef[2])) + "</h2>" + cards.map(function (c, i) {
+      var key = tab + "|" + c.n, on = !!learned[key];
+      var pal = (c.palette && c.palette.length) ? '<div class="swatches">' + c.palette.map(function (p) {
+        var hex = Array.isArray(p) ? p[0] : p, nm = Array.isArray(p) ? p[1] : null;
+        return '<span class="sw"><i style="background:' + esc(hex) + '"></i>' + (nm ? esc(T(nm[0], nm[1])) : "") + "</span>";
+      }).join("") + "</div>" : "";
+      var tbl = (c.table && c.table.length) ? '<table class="tbl">' + c.table.map(function (r) {
+        return "<tr><td>" + esc(T(r[0], r[1])) + "</td><td>" + esc(T(r[2], r[3])) + "</td></tr>";
+      }).join("") + "</table>" : "";
+      return '<div class="card' + (on ? " done" : "") + '">' +
+        (c.tag ? '<span class="badge">' + esc(T(c.tag[0], c.tag[1])) + "</span>" : "") +
+        "<h3>" + esc(T(c.n, c.ne)) + "</h3>" + (window.SPTIllus ? SPTIllus.card(c, tab) : "") +
+        '<div class="mute">🎯 ' + esc(T(c.goal, c.ge)) + "</div>" + pal + tbl +
+        '<div class="lbl">' + esc(TL(lb.steps)) + '</div><ol class="steps">' +
+        c.steps.map(function (p) { return "<li>" + esc(T(p[0], p[1])) + "</li>"; }).join("") + "</ol>" +
+        '<div class="lbl">' + esc(TL(lb.key)) + '</div><ul>' +
+        c.key.map(function (p) { return "<li>" + esc(T(p[0], p[1])) + "</li>"; }).join("") + "</ul>" +
+        '<div class="lbl">' + esc(TL(lb.mistakes)) + '</div><ul>' +
+        c.mistakes.map(function (p) { return "<li>" + esc(T(p[0], p[1])) + "</li>"; }).join("") + "</ul>" +
+        '<div class="lbl">' + esc(TL(lb.drill)) + "</div><div>" + esc(T(c.drill, c.drill_en)) + "</div>" +
+        (c.check.length ? '<div class="lbl">' + esc(TL(lb.check)) + "</div><ul>" +
+          c.check.map(function (p) { return "<li>" + esc(T(p[0], p[1])) + "</li>"; }).join("") + "</ul>" : "") +
+        '<div class="row" style="margin-top:10px"><button class="btn ghost sm" data-l="' + i + '">' +
+        (on ? T("✓ 익힘", "✓ Learned") : T("익힘 표시", "Mark as learned")) + "</button>" +
+        '<button class="btn sm" data-add="' + i + '">' + T("점검표에 추가", "Add to checklist") + "</button></div></div>";
+    }).join("");
+    $$("[data-l]", el).forEach(function (b) {
+      b.onclick = function () {
+        var c = cards[+b.dataset.l], key = tab + "|" + c.n;
+        learned[key] = !learned[key]; saveL(); renderSection(tab);
+      };
+    });
+    $$("[data-add]", el).forEach(function (b) {
+      b.onclick = function () {
+        var c = cards[+b.dataset.add];
+        if (!status[c.n]) status[c.n] = { s: null, ko: c.n, en: c.ne };
+        saveC(); go("mine");
+      };
+    });
+  }
+
+  /* ── 점검표·퀴즈·메모 ──────────────────────────────── */
+  function checkItems() {
+    var items = S.checklist.map(function (c) { return { k: c[0], ko: c[0], en: c[1], def: true }; });
+    Object.keys(status).forEach(function (k) {
+      if (!items.some(function (x) { return x.k === k; })) {
+        var v = status[k] || {};
+        items.push({ k: k, ko: v.ko || k, en: v.en || v.ko || k, def: false });
+      }
+    });
+    return items;
+  }
+  function isDefault(k) { return S.checklist.some(function (c) { return c[0] === k; }); }
+
+  function renderStats() {
+    var items = checkItems(), cnt = { ok: 0, mid: 0, bad: 0 };
+    items.forEach(function (x) { var v = status[x.k]; if (v && v.s) cnt[v.s]++; });
+    var done = cnt.ok + cnt.mid + cnt.bad, pct = items.length ? Math.round(done / items.length * 100) : 0;
+    return { cnt: cnt, done: done, pct: pct, total: items.length };
+  }
+
+  function renderQuizCard() {
+    var box = $("#quizCard");
+    if (!box) return;
+    var ans = quiz.ans || {}, right = 0;
+    Object.keys(ans).forEach(function (i) { if (S.quiz[+i] && +ans[i] === S.quiz[+i].a) right++; });
+    var answered = Object.keys(ans).length;
+    box.innerHTML = "<h3>" + T("🧠 기초 퀴즈", "🧠 Basics quiz") + "</h3>" +
+      '<div class="mute">' + T("정답 " + right + " / " + S.quiz.length + " · 푼 문제 " + answered + " / " + S.quiz.length,
+        "Correct " + right + " / " + S.quiz.length + " · answered " + answered + " / " + S.quiz.length) + "</div>" +
+      S.quiz.map(function (q, i) {
+        var sel = ans[i];
+        var opts = q.opts.map(function (o, j) {
+          var cls = "";
+          if (sel != null && +sel === j) cls = "right";
+          else if (sel != null && q.a === j) cls = "right";
+          else if (sel != null) cls = (+sel === j ? "wrong" : "");
+          return '<button class="' + cls + '" data-qi="' + i + '" data-qo="' + j + '">' +
+            (sel != null && q.a === j ? "✓ " : (sel != null && +sel === j && j !== q.a ? "✗ " : "")) + esc(T(o[0], o[1])) + "</button>";
+        }).join("");
+        var fb = sel != null ? '<div class="fb on">' + (q.a === +sel ? "✅ " : "❌ ") + esc(T(q.why, q.why_en)) + "</div>" : "";
+        return '<div class="q"><div class="qt">Q' + (i + 1) + ". " + esc(T(q.q, q.qe)) + '</div><div class="opts">' + opts + "</div>" + fb + "</div>";
+      }).join("") +
+      '<div class="row" style="margin-top:10px"><button class="btn ghost sm" id="quizReset">' + T("퀴즈 다시 풀기", "Reset quiz") + "</button></div>";
+    $$("[data-qi]", box).forEach(function (b) {
+      b.onclick = function () {
+        quiz.ans[b.dataset.qi] = +b.dataset.qo;
+        saveQ(); renderQuizCard(); refreshMineSummary();
+      };
+    });
+    var rs = $("#quizReset");
+    if (rs) rs.onclick = function () { quiz = { ans: {} }; saveQ(); renderQuizCard(); refreshMineSummary(); };
+  }
+
+  function refreshMineSummary() {
+    var el = $("#tab-mine");
+    var s = renderStats();
+    var st = $("#mineStats");
+    if (st) st.innerHTML = '<div class="stat">' + T("✓ 잘됨", "✓ Good") + "<b>" + s.cnt.ok + '</b></div><div class="stat">' + T("△ 보통", "△ OK") + "<b>" + s.cnt.mid +
+      '</b></div><div class="stat">' + T("✗ 연습 필요", "✗ Needs work") + "<b>" + s.cnt.bad + "</b></div>";
+    var pr = $("#mineProg");
+    if (pr) pr.innerHTML = "<h3>" + T("진행률", "Progress") + " " + s.pct + '%</h3><div class="prog"><i style="width:' + s.pct + '%"></i></div>' +
+      '<div class="mute" style="margin-top:4px">' + T("점검 " + s.done + " / " + s.total + " 항목", s.done + " of " + s.total + " items checked") + "</div>";
+    if (el) { /* 페이지 목차는 Pager 가 다시 만든다 */ }
+  }
+
+  function renderWriterCard() {
+    var box = $("#writerCard");
+    if (!box) return;
+    var W = S.writer;
+    var val = function (k) { return editId != null ? (draft[k] || "") : (draft[k] || ""); };
+    var fields = W.fields.map(function (f) {
+      var label = esc(TL(f.label)), ph = esc(TL(f.ph || ["", ""]));
+      var input = f.area
+        ? '<textarea data-wf="' + esc(f.k) + '" placeholder="' + ph + '">' + esc(val(f.k)) + "</textarea>"
+        : '<input type="text" data-wf="' + esc(f.k) + '" placeholder="' + ph + '" value="' + esc(val(f.k)) + '">';
+      return '<div class="wf"><label>' + label + "</label>" + input + "</div>";
+    }).join("");
+    var h = "<h3>" + esc(TL(W.title)) + "</h3>" + '<div class="mute" style="margin-bottom:8px">' + esc(TL(W.desc)) + "</div>" + fields;
+    if (W.mode === "list") {
+      h += '<div class="row"><button class="btn sm" id="wSave">' + esc(TL(W.addLabel)) + '</button>' +
+        (editId != null ? '<button class="btn ghost sm" id="wNew">' + T("새로 쓰기", "New card") + "</button>" : "") +
+        '<span class="saveNote" id="wNote"></span></div>';
+      h += '<div id="savedList" style="margin-top:12px">' + (plans.length ? plans.map(function (p) {
+        return '<div class="savedItem" data-pid="' + esc(p.id) + '"><b>' + esc(p.title || T("(제목 없음)", "(untitled)")) + "</b>" +
+          (p.logline ? '<div class="sm">' + esc(p.logline) + "</div>" : "") +
+          (p.genre ? '<div class="sm">' + T("장르", "Genre") + ": " + esc(p.genre) + "</div>" : "") +
+          '<div class="row"><button class="btn ghost sm" data-edit="' + esc(p.id) + '">' + T("불러오기", "Load") + "</button>" +
+          '<button class="btn ghost sm" data-del="' + esc(p.id) + '">' + T("삭제", "Delete") + "</button></div></div>";
+      }).join("") : '<div class="mute">' + esc(TL(W.emptyLabel)) + "</div>") + "</div>";
+    } else {
+      h += '<div class="row"><button class="btn sm" id="wSave">' + T("저장", "Save") + '</button><span class="saveNote" id="wNote">' + T("입력하면 자동 저장돼요", "Saved automatically as you type") + "</span></div>";
+    }
+    box.innerHTML = h;
+    $$("[data-wf]", box).forEach(function (inp) {
+      inp.oninput = function () {
+        draft[inp.dataset.wf] = inp.value;
+        if (W.mode !== "list") {
+          memo = Object.assign({}, draft); saveM();
+          var n = $("#wNote"); if (n) n.textContent = T("✓ 기기에 저장됨", "✓ Saved on device");
+        }
+      };
+    });
+    var sv = $("#wSave");
+    if (sv) sv.onclick = function () {
+      if (W.mode === "list") {
+        var rec = {};
+        W.fields.forEach(function (f) { rec[f.k] = (draft[f.k] || "").trim(); });
+        if (!rec.title && !rec.logline) { var n = $("#wNote"); if (n) n.textContent = T("제목이나 로그라인을 먼저 적어 주세요", "Write a title or logline first"); return; }
+        if (editId != null) {
+          plans = plans.map(function (p) { return p.id === editId ? Object.assign({}, rec, { id: editId }) : p; });
+        } else {
+          rec.id = "p" + Date.now();
+          plans.unshift(rec);
+        }
+        saveP(); editId = null; draft = {}; renderWriterCard();
+      } else {
+        memo = Object.assign({}, draft); saveM();
+        var n2 = $("#wNote"); if (n2) n2.textContent = T("✓ 기기에 저장됨", "✓ Saved on device");
+      }
+    };
+    var nw = $("#wNew");
+    if (nw) nw.onclick = function () { editId = null; draft = {}; renderWriterCard(); };
+    $$("[data-del]", box).forEach(function (b) {
+      b.onclick = function () { plans = plans.filter(function (p) { return p.id !== b.dataset.del; }); saveP(); renderWriterCard(); };
+    });
+    $$("[data-edit]", box).forEach(function (b) {
+      b.onclick = function () {
+        var p = plans.filter(function (x) { return x.id === b.dataset.edit; })[0];
+        if (!p) return;
+        editId = p.id; draft = Object.assign({}, p); renderWriterCard();
+        box.scrollIntoView({ behavior: "smooth", block: "start" });
+      };
+    });
+  }
+
+  function renderMine() {
+    var el = $("#tab-mine");
+    var items = checkItems(), s = renderStats();
+    var tabDef = TABS.filter(function (t) { return t[0] === "mine"; })[0] || ["mine", "내 점검표", "My checklist"];
+    el.innerHTML = "<h2>" + esc(T(tabDef[1], tabDef[2])) + "</h2>" +
+      '<div class="stats" id="mineStats"><div class="stat">' + T("✓ 잘됨", "✓ Good") + "<b>" + s.cnt.ok + '</b></div><div class="stat">' + T("△ 보통", "△ OK") + "<b>" + s.cnt.mid +
+      '</b></div><div class="stat">' + T("✗ 연습 필요", "✗ Needs work") + "<b>" + s.cnt.bad + "</b></div></div>" +
+      '<div class="card" id="mineProg"><h3>' + T("진행률", "Progress") + " " + s.pct + '%</h3><div class="prog"><i style="width:' + s.pct + '%"></i></div>' +
+      '<div class="mute" style="margin-top:4px">' + T("점검 " + s.done + " / " + s.total + " 항목", s.done + " of " + s.total + " items checked") + "</div>" +
+      '<div class="row" style="margin-top:8px"><button class="btn ghost sm" id="ckReset">' + T("기본 체크리스트로 되돌리기", "Reset to default checklist") + "</button></div></div>" +
+      '<div class="card" id="quizCard"></div>' +
+      '<div class="card" id="writerCard"></div>' +
+      '<div class="card" id="ckCard"><h3>✅ ' + T("체크리스트", "Checklist") + '</h3><div id="cklist">' +
+      items.map(function (it) {
+        var v = status[it.k] || { s: null };
+        return '<div class="ck" data-ck="' + esc(it.k) + '"><div>' + esc(T(it.ko, it.en)) + '</div><div class="row" style="margin-top:6px">' +
+          '<button class="' + (v.s === "ok" ? "s-ok" : "") + '" data-k="' + esc(it.k) + '" data-s="ok">' + T("✓ 잘됨", "✓ Good") + "</button>" +
+          '<button class="' + (v.s === "mid" ? "s-mid" : "") + '" data-k="' + esc(it.k) + '" data-s="mid">' + T("△ 보통", "△ OK") + "</button>" +
+          '<button class="' + (v.s === "bad" ? "s-bad" : "") + '" data-k="' + esc(it.k) + '" data-s="bad">' + T("✗ 연습 필요", "✗ Needs work") + "</button></div></div>";
+      }).join("") + "</div></div>";
+    renderQuizCard();
+    renderWriterCard();
+    $$("[data-k]", el).forEach(function (b) {
+      b.onclick = function () {
+        var k = b.dataset.k, c = status[k] ? status[k].s : null;
+        var it = items.filter(function (x) { return x.k === k; })[0] || { ko: k, en: k };
+        status[k] = { s: c === b.dataset.s ? null : b.dataset.s, ko: it.ko, en: it.en };
+        saveC(); renderMine();
+      };
+    });
+    var rst = $("#ckReset");
+    if (rst) rst.onclick = function () {
+      var keep = {};
+      Object.keys(status).forEach(function (k) { if (!isDefault(k)) keep[k] = { s: null, ko: status[k].ko, en: status[k].en }; });
+      status = keep; saveC(); renderMine();
+    };
+  }
+
+  function renderAll() {
+    renderChrome();
+    renderHome();
+    TABS.forEach(function (t) { if (t[0] !== "home" && t[0] !== "mine") renderSection(t[0]); });
+    renderMine();
+    $$("nav.tabs button").forEach(function (b) { b.classList.toggle("on", b.dataset.t === cur); });
+    $$("section.tab").forEach(function (s) { s.classList.toggle("on", s.id === "tab-" + cur); });
+  }
+
+  function setLang(l) {
+    lang = (l === "en") ? "en" : "ko";
+    try { localStorage.setItem(LKEY, lang); } catch (e) {}
+    document.documentElement.lang = lang;
+    renderAll();
+    if (window.SGPager) {
+      $$("section.tab").forEach(function (s) {
+        if (s.__sg) { s.__sg.sig = ""; s.__sg.idx = 0; s.__sg.want = 0; s.__sg.mode = "paged"; }
+        SGPager.build(s, s);
+      });
+    }
+  }
+  /* 안드로이드 뒤로가기: ① 모달 닫기 → ② 한 장씩 보기 상세 → 목차 → ③ 다른 탭 → 홈 → ④ 'home' */
+  function closeOpenModal() {
+    var m = document.querySelector(".modal.on, [data-modal].on, dialog[open]");
+    if (!m) return false;
+    m.classList.remove("on");
+    if (m.tagName === "DIALOG" && m.close) { try { m.close(); } catch (e) {} }
+    return true;
+  }
+  window.__handleBack = function () {
+    if (closeOpenModal()) return "handled";
+    var sec = document.getElementById("tab-" + cur);
+    if (cur !== "home" && sec && sec.__sg && sec.__sg.pages) {
+      var st = sec.__sg;
+      if (st.mode === "all" || (st.idx | 0) > 0) {
+        st.mode = "paged";
+        if (window.SGPager) SGPager.go(sec, 0); else { st.idx = 0; if (window.SGPager && SGPager.apply) SGPager.apply(sec, true); }
+        return "handled";
+      }
+    }
+    if (cur !== "home") { go("home"); return "handled"; }
+    return "home";
+  };
+
+  window.CAREERsetLang = setLang;
+
+  document.addEventListener("click", function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var hit = t.closest("nav.tabs button");
+    if (hit && hit.dataset.t) { go(hit.dataset.t); return; }
+    if (t.closest("#langTop")) setLang(EN() ? "ko" : "en");
+  });
+
+  var boot = function () {
+    var active = $$("section.tab").filter(function (s) { return s.classList.contains("on"); })[0];
+    cur = active ? active.id.replace(/^tab-/, "") : "home";
+    renderAll();
+    if (window.SGPager && SGPager.build) {
+      $$("section.tab").forEach(function (s) {
+        if (s.__sg) { s.__sg.sig = ""; s.__sg.idx = 0; s.__sg.want = 0; s.__sg.mode = "paged"; }
+        SGPager.build(s, s);
+      });
+    }
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+})();
+
+</script></body></html>
