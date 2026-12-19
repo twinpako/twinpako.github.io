@@ -121,7 +121,820 @@ i.nwN{font-style:normal;background:#e4572e;color:#fff;border-radius:4px;padding:
 #nwPop .nwBox{background:#fff;color:#222;border-radius:14px;padding:18px;max-width:420px;width:100%}
 #nwPop .nwL{font-size:14px;margin:6px 0;line-height:1.4}
 #privPop .nwBox{background:#fff;color:#222;border-radius:14px;padding:18px;max-width:420px;width:100%}
-</style></head><body><div id="app"></div><script>
+</style></head><body>
+<style id="sptIllusCss">
+/* ── SPTIllus 공용 스타일 · 삽화 박스 + 가벼운 애니메이션 ───────────────── */
+.spIll{margin:10px 0 12px;border:1px solid var(--line,#e4e1d9);border-radius:12px;overflow:hidden;background:#fff}
+.spIll>svg{display:block;width:100%;height:auto}
+.spIll .spCap{font-size:12px;line-height:1.45;color:var(--mute,#6b6a65);padding:6px 10px 8px;background:#fafbf8;border-top:1px dashed var(--line,#e4e1d9)}
+.spIll .spCap b{color:var(--acc,#1f6f5c)}
+.spIll.card svg.court{max-width:100%}
+@keyframes spDash{to{stroke-dashoffset:-26}}
+@keyframes spPulse{0%,100%{opacity:.25}50%{opacity:1}}
+@keyframes spSpark{0%,72%,100%{opacity:0;transform:scale(.35)}78%{opacity:1;transform:scale(1.25)}86%{opacity:.85;transform:scale(1)}}
+@keyframes spBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes spFlash{0%,100%{opacity:.25}50%{opacity:.95}}
+.spTr{animation:spDash 1.1s linear infinite}
+.spPulse{animation:spPulse 1.4s ease-in-out infinite}
+.spSpark{animation:spSpark 2.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.spBob{animation:spBob 1.2s ease-in-out infinite}
+.spFlash{animation:spFlash 1.5s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.spIll *{animation:none!important}}
+</style>
+<script id="sptIllusJs">
+/* ── SPTIllus · 🏓 탁구 맞춤형 삽화 (삽화 먼저 → 설명) ─────────────────
+   레슨·전술·규칙 카드 맨 위에 도해 SVG. 라켓 스윙·공 궤적·회전 화살표·
+   임팩트 반짝임이 CSS/SMIL 로 움직이고 prefers-reduced-motion 이면 정지. */
+(function () {
+  if (window.SPTIllus) return;
+  function isEn() { return /^en/i.test(document.documentElement.lang || ""); }
+  function L(a, b) { return isEn() ? (b || a) : a; }
+  var RM = false; try { RM = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+  var uid = 0;
+  function nid(p) { uid++; return (p || "sp") + uid; }
+  function es(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+
+  var C = {
+    ink: "#14332b", acc: "#1f6f5c", acc2: "#e3f1ec", table: "#1d4e89", tableD: "#173f6f",
+    me: "#2b6fd6", opp: "#e8862a", ball: "#ffd23f", hi: "#ffe14d", red: "#d64545",
+    net: "#16242c", mute: "#5a6d66", line: "#cfe0d8", bg1: "#f6fbf8", bg2: "#e2efe9", wood: "#c9974e"
+  };
+  var W = 340, H = 190;
+
+  function T(x, y, s, o) {
+    o = o || {};
+    return '<text x="' + x + '" y="' + y + '" font-size="' + (o.s || 11) + '" font-weight="' + (o.w || 600) +
+      '" fill="' + (o.c || C.ink) + '" text-anchor="' + (o.a || "start") + '"' +
+      (o.halo !== false ? ' paint-order="stroke" stroke="#fff" stroke-width="' + (o.hw || 3) + '" stroke-linejoin="round"' : '') +
+      (o.cls ? ' class="' + o.cls + '"' : '') + '>' + es(s) + '</text>';
+  }
+  function arrowDef(id, color) {
+    return '<defs><marker id="' + id + '" markerWidth="7" markerHeight="7" refX="5.2" refY="3.5" orient="auto">' +
+      '<path d="M0,0 L7,3.5 L0,7 Z" fill="' + color + '"/></marker></defs>';
+  }
+  function bgGrad(id) {
+    return '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0" stop-color="' + C.bg1 + '"/><stop offset="1" stop-color="' + C.bg2 + '"/></linearGradient></defs>' +
+      '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="url(#' + id + ')"/>';
+  }
+  function box(inner, cap) {
+    var label = String(cap || "탁구 삽화").replace(/<[^>]+>/g, "");
+    return '<div class="spIll" data-notr><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + es(label) + '" xmlns="http://www.w3.org/2000/svg">' +
+      inner + '</svg>' + (cap ? '<div class="spCap">' + cap + '</div>' : '') + '</div>';
+  }
+  function ball(d, o) {
+    o = o || {};
+    var r = o.r || 5.5, fill = o.fill || C.ball, dur = o.dur || 2.2;
+    if (RM) return '<circle cx="' + (o.x != null ? o.x : 0) + '" cy="' + (o.y != null ? o.y : 0) + '" r="' + r + '" fill="' + fill + '" stroke="#7a5200" stroke-width="1"/>';
+    return '<g><circle r="' + r + '" fill="' + fill + '" stroke="#7a5200" stroke-width="1.2">' +
+      '<animateMotion dur="' + dur + 's" repeatCount="indefinite" path="' + d + '"/></circle>' +
+      (o.glow ? '<circle r="' + (r + 2.5) + '" fill="none" stroke="' + fill + '" stroke-width="1.5" opacity=".55">' +
+        '<animateMotion dur="' + dur + 's" repeatCount="indefinite" path="' + d + '"/></circle>' : '') + '</g>';
+  }
+  function trail(d, o) {
+    o = o || {};
+    return '<path d="' + d + '" fill="none" stroke="' + (o.c || C.hi) + '" stroke-width="' + (o.w || 3) + '" stroke-linecap="round"' +
+      ' stroke-dasharray="' + (o.dash || "7 6") + '"' + (o.marker ? ' marker-end="url(#' + o.marker + ')"' : '') +
+      (o.cls === false ? "" : ' class="spTr"') + ' opacity="' + (o.op == null ? 0.95 : o.op) + '"/>';
+  }
+  function spark(x, y, color, sc) {
+    sc = sc || 1;
+    return '<g class="spSpark" transform="translate(' + x + ',' + y + ') scale(' + sc + ')">' +
+      '<path d="M0,-10 L2.6,-2.6 L10,0 L2.6,2.6 L0,10 L-2.6,2.6 L-10,0 L-2.6,-2.6 Z" fill="' + (color || C.hi) + '"/>' +
+      '<circle r="3" fill="#fff"/></g>';
+  }
+  function rad(a) { return a * Math.PI / 180; }
+  function PT(cx, cy, r, a) { return [cx + r * Math.cos(rad(a)), cy + r * Math.sin(rad(a))]; }
+  function arcD(cx, cy, r, a0, a1) {
+    var p0 = PT(cx, cy, r, a0), p1 = PT(cx, cy, r, a1);
+    var large = Math.abs(a1 - a0) > 180 ? 1 : 0, sw = a1 > a0 ? 1 : 0;
+    return "M" + p0[0].toFixed(1) + "," + p0[1].toFixed(1) + " A" + r + "," + r + " 0 " + large + " " + sw + " " + p1[0].toFixed(1) + "," + p1[1].toFixed(1);
+  }
+  /* 라켓(배트) — 로컬 (0,0)=손목, +x 로 블레이드. type: 'shake' | 'pen' */
+  function batG(sx, sy, vals, dur, o) {
+    o = o || {};
+    var anim = RM ? '' : '<animateTransform attributeName="transform" type="rotate" values="' + vals + '" keyTimes="0;.12;.44;.58;.82;1" dur="' + (dur || 2.6) + 's" repeatCount="indefinite"/>';
+    return '<g transform="translate(' + sx + ',' + sy + ')"><g>' + anim +
+      '<line x1="0" y1="0" x2="22" y2="0" stroke="' + C.wood + '" stroke-width="7" stroke-linecap="round"/>' +
+      '<ellipse cx="44" cy="0" rx="23" ry="20" fill="' + (o.face || "#d64535") + '" stroke="' + C.ink + '" stroke-width="3"/>' +
+      '<ellipse cx="44" cy="0" rx="15" ry="12" fill="none" stroke="#fff" stroke-width="1.2" opacity=".45"/>' +
+      '</g></g>';
+  }
+  function figure(x, floorY, o) {
+    o = o || {};
+    var s = o.s || 1, col = o.c || "#14332b", up = o.up || 0, y = floorY - up;
+    return '<g fill="' + col + '" opacity="' + (o.op || 0.92) + '">' +
+      '<circle cx="' + x + '" cy="' + (y - 100 * s) + '" r="' + (13 * s) + '"/>' +
+      '<path d="M' + (x - 10 * s) + ' ' + (y - 85 * s) + ' Q' + x + ' ' + (y - 82 * s) + ' ' + (x + 12 * s) + ' ' + (y - 82 * s) +
+      ' L' + (x + 8 * s) + ' ' + (y - 46 * s) + ' L' + (x - 8 * s) + ' ' + (y - 46 * s) + ' Z"/>' +
+      '<path d="M' + (x - 8 * s) + ' ' + (y - 48 * s) + ' L' + (x - 16 * s) + ' ' + y + ' M' + (x + 6 * s) + ' ' + (y - 48 * s) + ' L' + (x + 20 * s) + ' ' + y +
+      '" stroke="' + col + '" stroke-width="' + (10 * s) + '" stroke-linecap="round" fill="none"/>' +
+      '<path d="M' + (x - 20 * s) + ' ' + y + ' L' + (x - 2 * s) + ' ' + y + ' M' + (x + 10 * s) + ' ' + y + ' L' + (x + 32 * s) + ' ' + y +
+      '" stroke="' + col + '" stroke-width="' + (6 * s) + '" stroke-linecap="round" fill="none"/>' +
+      '</g>';
+  }
+
+  /* ── 위에서 본 탁구대 : x 35..305, y 24..174 (270×150) ── */
+  function tableH(o) {
+    o = o || {};
+    var b = '<rect x="35" y="24" width="270" height="150" rx="3" fill="' + C.table + '" stroke="#fff" stroke-width="2.6"/>' +
+      '<line x1="35" y1="99" x2="305" y2="99" stroke="#fff" stroke-width="1.5"/>' +
+      '<line x1="170" y1="18" x2="170" y2="180" stroke="' + C.net + '" stroke-width="4.5"/>' +
+      '<circle cx="170" cy="18" r="3.5" fill="' + C.net + '"/><circle cx="170" cy="180" r="3.5" fill="' + C.net + '"/>' +
+      (o.netlabel === false ? '' : '<text x="182" y="132" font-size="9.5" font-weight="700" fill="' + C.net + '" transform="rotate(-90 182 132)">' + L("네트", "NET") + '</text>');
+    if (o.labels !== false) {
+      b += '<text x="42" y="38" font-size="10" font-weight="700" fill="#fff" opacity=".85">' + L("우리 코트", "OUR SIDE") + '</text>' +
+        '<text x="298" y="168" font-size="10" font-weight="700" fill="#fff" opacity=".85" text-anchor="end">' + L("상대 코트", "THEIR SIDE") + '</text>';
+    }
+    return b;
+  }
+  function dot(x, y, color, r, label) {
+    return '<circle cx="' + x + '" cy="' + y + '" r="' + (r || 9) + '" fill="' + color + '" stroke="#fff" stroke-width="2.2"/>' +
+      (label ? '<text x="' + x + '" y="' + (y + 4) + '" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">' + es(label) + '</text>' : '');
+  }
+
+  /* ── 옆모습 탁구대 (스윙·서브 도해) : 바닥 168, 상판 y=116, 네트 x=170 ── */
+  function tableSide(o) {
+    o = o || {};
+    var b = '<rect x="34" y="116" width="272" height="8" rx="3" fill="' + C.table + '" stroke="' + C.net + '" stroke-width="1.5"/>' +
+      '<rect x="66" y="124" width="6" height="44" fill="#5a6d66"/><rect x="268" y="124" width="6" height="44" fill="#5a6d66"/>' +
+      '<line x1="170" y1="94" x2="170" y2="116" stroke="' + C.net + '" stroke-width="4"/>' +
+      '<text x="176" y="104" font-size="9.5" font-weight="700" fill="' + C.net + '">' + L("네트 15.25cm", "Net 15.25 cm") + '</text>';
+    if (o.bg !== false) b = '<line x1="0" y1="168" x2="340" y2="168" stroke="#cfd8d3" stroke-width="3"/>' + b;
+    return b;
+  }
+
+  /* ───── 1. 그립 ───── */
+  function artGrip(kind) {
+    var g = bgGrad(nid("g"));
+    var pen = kind === "pen";
+    var b = g + '<rect x="26" y="30" width="180" height="132" rx="14" fill="#fff" stroke="' + C.line + '" stroke-width="1.8"/>';
+    if (!pen) {
+      /* 쉐이크핸드: 악수하듯 손잡이를 쥐고, 엄지·검지가 블레이드 면에 */
+      b += '<g transform="rotate(-28 116 96)">' +
+        '<rect x="86" y="86" width="70" height="20" rx="6" fill="' + C.wood + '" stroke="#7a5a2a" stroke-width="2"/>' +
+        '<ellipse cx="66" cy="96" rx="40" ry="34" fill="' + C.red + '" stroke="' + C.ink + '" stroke-width="3"/>' +
+        '<path d="M 96 74 Q 130 84 152 98 Q 150 122 120 118 Q 98 110 96 74 Z" fill="#f4c9a4" stroke="#9c6034" stroke-width="2.5"/>' +
+        '<ellipse cx="104" cy="80" rx="9" ry="14" fill="#f4c9a4" stroke="' + C.acc + '" stroke-width="3.5"/>' +
+        '<ellipse cx="104" cy="80" rx="13" ry="18" fill="none" stroke="' + C.acc + '" stroke-width="2" class="spPulse"/></g>';
+      b += T(16, 22, L("쉐이크핸드 그립", "Shakehand grip"), { s: 14, w: 800, c: C.acc }) +
+        T(218, 62, L("악수하듯", "Like shaking"), { s: 11, w: 800, c: C.acc }) +
+        T(218, 78, L("손잡이를 쥔다", "hands"), { s: 11, w: 800, c: C.acc }) +
+        T(218, 108, L("엄지·검지가", "Thumb & index"), { s: 10.5 }) + T(218, 122, L("블레이드 면에", "on the blade"), { s: 10.5 }) +
+        T(218, 148, L("포·백 모두 같은 그립", "Same grip for both sides"), { s: 10, w: 700, c: C.acc });
+    } else {
+      /* 펜홀더: 펜 쓰듯 잡기 */
+      b += '<g transform="rotate(-22 116 96)">' +
+        '<rect x="60" y="88" width="92" height="16" rx="5" fill="' + C.wood + '" stroke="#7a5a2a" stroke-width="2"/>' +
+        '<ellipse cx="70" cy="96" rx="28" ry="34" fill="' + C.red + '" stroke="' + C.ink + '" stroke-width="3"/>' +
+        '<path d="M 122 76 Q 152 84 162 100 Q 154 118 130 116 Q 116 106 122 76 Z" fill="#f4c9a4" stroke="#9c6034" stroke-width="2.5"/>' +
+        '<path d="M 118 82 L 140 98 M 126 76 L 146 92" stroke="' + C.acc + '" stroke-width="4" stroke-linecap="round" class="spPulse"/>' +
+        '<circle cx="142" cy="98" r="7" fill="none" stroke="' + C.acc + '" stroke-width="2"/></g>';
+      b += T(16, 22, L("펜홀더 그립", "Penhold grip"), { s: 14, w: 800, c: C.acc }) +
+        T(218, 62, L("연필·젓가락", "Like a pen"), { s: 11, w: 800, c: C.acc }) +
+        T(218, 78, L("쥐듯이 잡는다", "or chopsticks"), { s: 11, w: 800, c: C.acc }) +
+        T(218, 108, L("앞면 손가락 2개", "Two fingers on front"), { s: 10.5 }) +
+        T(218, 122, L("뒤면 엄지", "thumb on back"), { s: 10.5 }) +
+        T(218, 148, L("빠른 포핸드·백 쇼트 유리", "Quick forehand & back short"), { s: 10, w: 700, c: C.acc });
+    }
+    return box(b, pen ? L("<b>펜홀더</b> 펜을 쥐듯 손잡이를 잡고, 앞면 두 손가락·뒷면 엄지로 지지합니다.", "<b>Penhold</b> Hold the handle like a pen; two fingers in front, thumb on the back.") : L("<b>쉐이크핸드</b> 악수하듯 손잡이를 쥐고 엄지·검지가 블레이드 면에 닿습니다.", "<b>Shakehand</b> Grip the handle like a handshake; thumb and index rest on the blade."));
+  }
+
+  /* ───── 2. 레디 자세 ───── */
+  function artReady() {
+    var g = bgGrad(nid("g"));
+    var b = g + '<line x1="0" y1="168" x2="340" y2="168" stroke="' + C.acc + '" stroke-width="5" opacity=".5"/>';
+    b += '<g class="spBob">' +
+      '<circle cx="170" cy="56" r="15" fill="' + C.ink + '"/>' +
+      '<path d="M154 74 Q170 68 186 74 L190 120 Q170 128 150 120 Z" fill="' + C.ink + '"/>' +
+      '<path d="M156 82 L132 104 L150 118 M184 82 L208 104 L190 118" stroke="' + C.ink + '" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>' +
+      '<path d="M154 120 L138 144 L128 166 M186 120 L202 144 L212 166" stroke="' + C.ink + '" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>' +
+      '<ellipse cx="124" cy="167" rx="15" ry="5" fill="' + C.ink + '"/><ellipse cx="216" cy="167" rx="15" ry="5" fill="' + C.ink + '"/>' +
+      '<line x1="176" y1="112" x2="206" y2="94" stroke="' + C.wood + '" stroke-width="5" stroke-linecap="round"/>' +
+      '<ellipse cx="222" cy="86" rx="19" ry="16" fill="' + C.red + '" stroke="' + C.ink + '" stroke-width="3"/></g>';
+    b += '<g class="spPulse"><path d="M86 152 L86 122 M78 132 L86 120 L94 132" stroke="' + C.acc + '" stroke-width="3.5" fill="none" stroke-linecap="round"/>' +
+      '<path d="M254 152 L254 122 M246 132 L254 120 L262 132" stroke="' + C.acc + '" stroke-width="3.5" fill="none" stroke-linecap="round"/></g>';
+    b += '<rect x="10" y="8" width="112" height="20" rx="10" fill="' + C.acc + '"/>' + T(19, 22, L("레디 자세", "Ready position"), { s: 10.5, w: 800, c: "#fff", halo: false });
+    b += T(14, 40, L("발은 어깨보다 넓게 · 무릎 굽혀 몸을 낮게 · 배트는 몸 앞", "Feet wider than shoulders · knees bent · bat in front"), { s: 10 });
+    b += T(170, 182, L("무게는 앞꿈치 — 어떤 공에도 바로 첫 스텝", "Weight on the balls of the feet — first step instantly"), { s: 10.5, a: "middle", c: C.red });
+    b += T(256, 70, L("배트 몸 앞", "Bat in front"), { s: 10.5 });
+    return box(b, L("<b>레디 자세</b> 몸을 낮추고 무게를 앞꿈치에 — 공이 어느 쪽으로 와도 첫 스텝이 빠릅니다.", "<b>Ready position</b> Stay low, weight forward — the first step is quick to either side."));
+  }
+
+  /* ───── 3. 기본 스트로크 (포핸드/백핸드/루프/스매시/푸시/블록/촙/로브) ───── */
+  function stroke(o) {
+    o = o || {};
+    var g = bgGrad(nid("g")), mk = nid("m");
+    var sx = o.sx != null ? o.sx : 82, sy = o.sy != null ? o.sy : 110;
+    var rlen = 56;
+    var from = o.from != null ? o.from : -150, hit = o.hit != null ? o.hit : -30, to = o.to != null ? o.to : 40;
+    var hitP = PT(sx, sy, rlen, hit);
+    var d = o.path || ("M" + hitP[0].toFixed(0) + "," + hitP[1].toFixed(0) + " Q 160,60 260,112");
+    var b = g + arrowDef(mk, C.hi);
+    b += tableSide();
+    if (o.fig !== false) b += figure(o.fx != null ? o.fx : 62, 168, { s: 0.85, op: 0.9 });
+    b += '<circle cx="' + sx + '" cy="' + sy + '" r="4.5" fill="' + C.ink + '"/>';
+    b += '<path d="' + arcD(sx, sy, rlen, from, to) + '" fill="none" stroke="' + C.acc + '" stroke-width="2.4" stroke-dasharray="5 5" class="spTr" opacity=".5"/>';
+    b += batG(sx, sy, from + ";" + from + ";" + hit + ";" + hit + ";" + to + ";" + to, o.dur || 2.6);
+    b += trail(d, { marker: mk });
+    b += ball(d, { x: hitP[0], y: hitP[1], dur: o.bdur || 2.1, glow: true });
+    b += spark(hitP[0], hitP[1], C.hi, 0.95);
+    /* 바운드 지점 표시 */
+    if (o.bounce) b += '<circle cx="' + o.bounce[0] + '" cy="' + o.bounce[1] + '" r="7" fill="none" stroke="' + C.hi + '" stroke-width="2.5" class="spPulse"/>';
+    if (o.badge) b += '<rect x="10" y="8" width="' + (String(o.badge).length * 10.5 + 20) + '" height="22" rx="11" fill="' + C.acc + '"/>' + T(20, 23, o.badge, { s: 11.5, w: 800, c: "#fff", halo: false });
+    if (o.extra) b += o.extra;
+    return box(b, o.cap || "");
+  }
+
+  /* ───── 4. 서브 (짧은 하회전 / 펜듈럼 / 롱 / 리버스 / 토마호크 / 고스트) ───── */
+  function serveArt(kind) {
+    var g = bgGrad(nid("g")), mk = nid("m");
+    var b = g + arrowDef(mk, C.hi) + tableSide() +
+      figure(56, 168, { s: 0.85, op: 0.9 });
+    /* 서버 배트 (낮게, 손목 사용) */
+    b += '<line x1="70" y1="120" x2="94" y2="112" stroke="' + C.wood + '" stroke-width="5" stroke-linecap="round"/>' +
+      '<ellipse cx="108" cy="106" rx="18" ry="15" transform="rotate(-20 108 106)" fill="' + C.red + '" stroke="' + C.ink + '" stroke-width="3"/>';
+    b += '<circle cx="94" cy="128" r="5" fill="' + C.ball + '" stroke="#7a5200" stroke-width="1"/>';
+    var P = {
+      short: "M 94,124 Q 120,106 150,104 Q 178,102 196,112 Q 220,124 236,116",
+      pendulum: "M 94,124 Q 124,108 154,102 Q 184,104 232,114",
+      long: "M 94,126 Q 150,84 186,92 Q 240,104 292,116",
+      reverse: "M 94,124 Q 120,104 156,104 Q 186,110 226,116",
+      tomahawk: "M 94,124 Q 130,92 168,100 Q 210,112 250,116",
+      ghost: "M 94,124 Q 124,104 160,102 Q 198,108 232,116 Q 200,126 150,120 Q 110,128 96,132"
+    };
+    var d = P[kind] || P.short;
+    b += trail(d, { marker: mk });
+    b += ball(d, { x: 94, y: 124, dur: 2.1, glow: true });
+    b += spark(94, 124, C.hi, 0.85);
+    /* 2바운드 표시(짧은 서브): 상대 코트에서 두 번 */
+    if (kind === "short" || kind === "pendulum" || kind === "reverse" || kind === "tomahawk") {
+      b += '<circle cx="220" cy="117" r="7" fill="none" stroke="' + C.hi + '" stroke-width="2.5" class="spPulse"/>' +
+        '<circle cx="246" cy="116" r="7" fill="none" stroke="' + C.hi + '" stroke-width="2.5" class="spPulse"/>' +
+        T(208, 134, L("상대 코트에서 2번 바운드", "Bounces twice on their side"), { s: 10, w: 700, c: C.acc });
+    }
+    if (kind === "ghost") b += T(140, 146, L("강한 하회전 → 공이 되돌아오는 듯", "Heavy backspin → ball kicks back"), { s: 10, w: 700, c: C.acc });
+    if (kind === "long") b += T(226, 92, L("빠르게 백코트 깊숙이", "Fast and deep"), { s: 10, w: 700, c: C.acc });
+    if (kind === "reverse" || kind === "tomahawk" || kind === "pendulum") {
+      /* 회전 화살표 */
+      b += '<path d="M 150 88 Q 166 78 182 88" fill="none" stroke="' + C.acc + '" stroke-width="2.6" class="spPulse"/>' +
+        T(120, 78, L("횡회전", "Side spin"), { s: 10.5, w: 800, c: C.acc });
+    }
+    var badge = { short: L("짧은 하회전 서브", "Short backspin serve"), pendulum: L("펜듈럼 서브", "Pendulum serve"), long: L("롱 서브", "Long serve"), reverse: L("역회전 서브", "Reverse serve"), tomahawk: L("토마호크 서브", "Tomahawk serve"), ghost: L("고스트 서브", "Ghost serve") }[kind] || L("서브", "Serve");
+    b += '<rect x="10" y="8" width="' + (badge.length * 10.5 + 20) + '" height="22" rx="11" fill="' + C.acc + '"/>' + T(20, 23, badge, { s: 11.5, w: 800, c: "#fff", halo: false });
+    var cap = {
+      short: L("<b>짧은 하회전 서브</b> 공을 낮게 떨어뜨려 아래로 잘라 치면 상대 코트에서 두 번 바운드해 공격하기 어렵습니다.", "<b>Short backspin serve</b> Chop under the ball so it bounces twice on their side and cannot be attacked."),
+      pendulum: L("<b>펜듈럼 서브</b> 시계추처럼 손목을 좌우로 흔들어 하회전·횡회전을 같은 동작으로 섞습니다.", "<b>Pendulum serve</b> Swing the wrist like a pendulum to mix backspin and sidespin from one motion."),
+      long: L("<b>롱 서브</b> 빠르고 깊게 상대 백코트로 — 기습 롱 서브로 허를 찌릅니다.", "<b>Long serve</b> Fast and deep to the back edge to surprise the receiver."),
+      reverse: L("<b>역회전 서브</b> 배트 면을 반대 방향으로 움직여 반대 횡회전을 겁니다.", "<b>Reverse serve</b> Brush the ball the other way to put opposite sidespin."),
+      tomahawk: L("<b>토마호크 서브</b> 배트를 세워 도끼처럼 내려 치며 공의 다른 축에 회전을 겁니다.", "<b>Tomahawk serve</b> Bring the bat down vertically to spin on the other axis."),
+      ghost: L("<b>고스트 서브</b> 강한 하회전을 걸면 공이 상대 코트에서 되돌아오는 듯한 움직임을 보입니다.", "<b>Ghost serve</b> Heavy backspin makes the ball hop back toward the net.")
+    }[kind] || "";
+    return box(b, cap);
+  }
+
+  /* ───── 5. 전술용 탁구대 (위에서 본) ───── */
+  function courtArt(o) {
+    var g = bgGrad(nid("g")), mk = o.mk || nid("m");
+    var b = g + arrowDef(mk, C.hi) + tableH();
+    if (o.badge) b += '<rect x="10" y="4" width="' + (String(o.badge).length * 10 + 20) + '" height="20" rx="10" fill="' + C.acc + '"/>' + T(19, 18, o.badge, { s: 10.5, w: 800, c: "#fff", halo: false });
+    if (o.draw) b += o.draw(mk);
+    return box(b, o.cap || "");
+  }
+  function tactic(t, baseCourt, arrows) {
+    if (baseCourt) {
+      var extra = '';
+      (arrows || []).slice(0, 2).forEach(function (a, i) {
+        if (RM) return;
+        extra += '<circle r="5" fill="' + C.ball + '" stroke="#7a5200" stroke-width="1.2"><animateMotion dur="' + (2.1 + i * 0.5) + 's" repeatCount="indefinite" path="' + a + '"/></circle>';
+      });
+      var inner = baseCourt.replace("</svg>", extra + "</svg>");
+      return '<div class="spIll" data-notr>' + inner + '<div class="spCap"><b>' + es(t.t) + '</b> ' + L("위 도해의 노란 점선을 따라 공이 움직입니다 — 🔵 우리 · 🟠 상대 · ⚪ 바운드.", "The ball travels along the dashed line — 🔵 us · 🟠 them · ⚪ bounce.") + '</div></div>';
+    }
+    return byTactic(t);
+  }
+  function byTactic(t) {
+    var i = t.id, c = t.c || "";
+    if (i === 2) return artServeCourse();
+    if (i === 3) return serveArt("pendulum");
+    if (i === 5) return stroke({ badge: L("푸시(커트)", "Push (chop)"), hit: -20, path: "M108,110 Q 170,96 250,112", bounce: [236, 113], cap: L("<b>푸시</b> 하회전 공을 낮고 길게 상대 백코트로 안전하게 넘깁니다.", "<b>Push</b> Send the backspin ball low and long to the back court safely.") });
+    if (i === 7) return artFlick();
+    if (i === 8) return stroke({ badge: L("드라이브", "Drive"), hit: -32, path: "M110,100 Q 172,84 262,116", bounce: [250, 115], cap: L("<b>드라이브</b> 긴 서브는 물러서서 포핸드 드라이브로 바로 공격합니다.", "<b>Drive</b> Step back and attack a long serve with a forehand drive.") });
+    if (i === 9) return artRecover();
+    if (i === 11) return artSpinSpeed();
+    if (i === 13) return artBlockCourse();
+    if (i === 14) return stroke({ badge: L("카운터 드라이브", "Counter drive"), hit: -30, from: -70, to: 26, path: "M110,104 Q 180,88 262,116", bounce: [250, 115], cap: L("<b>카운터</b> 상대 드라이브를 드라이브로 맞받아 흐름을 뒤집습니다.", "<b>Counter</b> Meet their drive with your own to flip the momentum.") });
+    if (i === 15) return artOpenPlace();
+    if (i === 17) return artCrossSwitch();
+    if (i === 19) return artTempo();
+    if (i === 20) return stroke({ badge: L("높고 깊게", "High & deep"), hit: 8, from: 36, to: -40, path: "M110,124 Q 170,50 278,110", bounce: [262, 112], cap: L("<b>수비</b> 밀리면 높고 깊게 띄워 시간을 벌고 자세를 되찾습니다.", "<b>Defence</b> When pushed back, lift it high and deep to buy time.") });
+    if (i === 21) return artBlock();
+    if (i === 23) return artLobSmash();
+    if (i === 25) return artDoublesMove();
+    if (i === 26) return artSignal();
+    if (i === 27) return artWeakTarget();
+    if (i === 28) return artRoutine();
+    if (i === 29) return artDeuce();
+    if (i === 30) return artTimeout();
+    if (i === 31) return artNote();
+    if (i === 32) return artLead();
+    if (i === 33) return artEnds();
+    if (c.indexOf("서브") >= 0) return artServeCourse();
+    if (c.indexOf("리시브") >= 0) return artFlick();
+    if (c.indexOf("랠리") >= 0) return artCrossSwitch();
+    if (c.indexOf("수비") >= 0) return artBlock();
+    if (c.indexOf("복식") >= 0) return artDoublesMove();
+    if (c.indexOf("멘탈") >= 0) return artRoutine();
+    return artCrossSwitch();
+  }
+
+  function artServeCourse() {
+    var mk = nid("m");
+    return courtArt({ badge: L("서브 코스 3곳", "Three serve targets"), mk: mk,
+      draw: function (mk) {
+        return dot(86, 128, C.me, 9, "") + dot(250, 99, C.opp, 9, "") +
+          trail("M 94,124 Q 150,70 200,66", { marker: mk, w: 2.5 }) +
+          trail("M 96,126 Q 160,96 190,96", { marker: mk, w: 2.5, c: "#ffb066" }) +
+          trail("M 96,128 Q 160,128 208,134", { marker: mk, w: 2.5, c: "#7ad9ff" }) +
+          T(196, 56, L("와이드", "Wide"), { s: 10.5, w: 800, c: C.acc }) + T(160, 90, L("가운데", "Middle"), { s: 10.5, w: 800, c: "#a35a10" }) + T(214, 148, L("몸쪽", "Body"), { s: 10.5, w: 800, c: "#1a7ea8" }) +
+          ball("M 94,124 Q 150,70 200,66", { x: 94, y: 124, dur: 1.9 });
+      },
+      cap: L("<b>서브 코스</b> 와이드·가운데·몸쪽 세 곳을 돌려 써야 리시브가 읽지 못합니다.", "<b>Serve course</b> Rotate wide, middle and body so the receiver cannot read the spin.") });
+  }
+  function artRecover() {
+    var mk = nid("m");
+    return courtArt({ badge: L("서브 후 레디 복귀", "Recover after serving"),
+      draw: function (mk) {
+        return dot(86, 128, C.me, 9, "") + dot(250, 99, C.opp, 9, "") +
+          trail("M 94,124 Q 160,96 200,96", { marker: mk, w: 2.4 }) +
+          '<path d="M 100,150 L 100,128 M 92,136 L 100,126 L 108,136" stroke="' + C.acc + '" stroke-width="3.5" fill="none" stroke-linecap="round" class="spPulse"/>' +
+          T(120, 156, L("서브 후 바로 기본 자세로", "Back to the ready stance after serving"), { s: 10.5, w: 700, c: C.acc });
+      },
+      cap: L("<b>복귀</b> 서브를 넣은 뒤 그대로 서 있지 말고 바로 레디 자세로 돌아와 3구를 준비합니다.", "<b>Recover</b> After serving, return straight to the ready stance to prepare for the third ball.") });
+  }
+  function artSpinSpeed() {
+    var g = bgGrad(nid("g")), mk = nid("m");
+    var b = g + arrowDef(mk, C.hi) + tableSide() + figure(56, 168, { s: 0.85 });
+    b += trail("M 92,112 Q 170,60 258,112", { marker: mk, w: 2.2 }) +
+      ball("M 92,112 Q 170,60 258,112", { x: 92, y: 112, dur: 2.6 }) +
+      '<circle cx="140" cy="86" r="9" fill="none" stroke="' + C.acc + '" stroke-width="2.2" class="spPulse"/>' +
+      T(126, 66, L("① 첫 공격은 회전", "① First attack: spin"), { s: 10.5, w: 800, c: C.acc });
+    b += trail("M 260,112 Q 300,60 330,40", { marker: mk, w: 2.6, c: "#ff9a6b" }) +
+      T(214, 132, L("② 두 번째는 속도", "② Next: speed"), { s: 10.5, w: 800, c: "#c2410c" });
+    b += '<rect x="10" y="8" width="150" height="20" rx="10" fill="' + C.acc + '"/>' + T(19, 22, L("첫 공은 회전 · 다음 공은 속도", "Spin first, then speed"), { s: 10.5, w: 800, c: "#fff", halo: false });
+    return box(b, L("<b>회전→속도</b> 첫 공격은 무거운 회전으로 상대를 막고, 다음 공은 속도로 빈 곳을 찌릅니다.", "<b>Spin then speed</b> Attack first with heavy spin, then finish with speed."));
+  }
+  function artFlick() {
+    return stroke({ badge: L("플릭 · 치키타", "Flick · chiquita"), hit: -34, from: -60, to: 20, path: "M104,104 Q 160,84 250,114", bounce: [238, 114],
+      extra: T(150, 150, L("짧은 공은 손목 스냅으로 바로 공격", "Short ball → wrist snap attack"), { s: 10.5, w: 700, c: C.acc }),
+      cap: L("<b>플릭</b> 짧은 공은 들어가서 손목 스냅으로 빠르게 — 백핸드 플릭의 변형이 치키타입니다.", "<b>Flick</b> Step in on a short ball and snap the wrist; the backhand flick variant is the chiquita.") });
+  }
+  function artBlock() {
+    return stroke({ badge: L("블록", "Block"), hit: -16, from: -76, to: 2, path: "M112,108 Q 170,96 250,116", bounce: [238, 115],
+      extra: T(58, 52, L("면을 세워 대고 힘 빼고", "Firm face, absorb the pace"), { s: 10.5, w: 700, c: C.acc }) +
+        T(150, 150, L("상대 드라이브 힘으로 되돌리기", "Use their drive's pace"), { s: 10.5, w: 700, c: C.acc }),
+      cap: L("<b>블록</b> 상대 드라이브에 배트 면을 세워 대고 힘을 빼면 공이 가볍게 되돌아갑니다.", "<b>Block</b> Hold a firm face against the drive and absorb the pace.") });
+  }
+  function artBlockCourse() {
+    var mk = nid("m");
+    return courtArt({ badge: L("4구는 블록으로 코스 바꾸기", "Block to change the course"),
+      draw: function (mk) {
+        return dot(262, 110, C.me, 9, "") + dot(80, 70, C.opp, 9, "") +
+          trail("M 94,80 Q 170,86 250,100", { marker: mk, w: 2.4, c: "#ff9a6b" }) +
+          trail("M 254,104 Q 190,120 92,132", { marker: mk, w: 2.6 }) +
+          T(140, 132, L("블록 방향만 바꿔 빈 곳으로", "Vary the block direction"), { s: 10.5, w: 700, c: C.acc });
+      },
+      cap: L("<b>4구 블록</b> 첫 공격을 받아낸 뒤 4구는 블록으로 코스를 바꿔 빈 곳을 노립니다.", "<b>Fourth-ball block</b> Block the return to change course to the open side.") });
+  }
+  function artOpenPlace() {
+    var mk = nid("m");
+    return courtArt({ badge: L("5구는 빈 곳으로", "Fifth ball to the open court"),
+      draw: function (mk) {
+        return dot(262, 110, C.me, 9, "") + dot(80, 70, C.opp, 9, "") +
+          trail("M 254,104 Q 180,60 90,54", { marker: mk, w: 2.6 }) +
+          '<rect x="44" y="32" width="110" height="52" fill="' + C.hi + '" opacity=".25" rx="5"/>' +
+          T(160, 50, L("상대가 비운 곳", "The open space"), { s: 10.5, w: 700, c: C.acc });
+      },
+      cap: L("<b>5구</b> 공격이 이어지면 다섯 번째 공에서는 상대가 비운 곳으로 마무리합니다.", "<b>Fifth ball</b> When the attack continues, finish to the open court on ball five.") });
+  }
+  function artCrossSwitch() {
+    var mk = nid("m");
+    return courtArt({ badge: L("크로스 → 직선 전환", "Cross → straight"),
+      draw: function (mk) {
+        return dot(262, 110, C.me, 9, "") + dot(80, 70, C.opp, 9, "") +
+          trail("M 254,104 Q 180,74 90,70", { marker: mk, w: 2.5 }) +
+          trail("M 256,112 Q 190,120 96,132", { marker: mk, w: 2.5, c: "#7ad9ff" }) +
+          T(150, 62, L("크로스 3~4번", "Cross ×3–4"), { s: 10.5, w: 800, c: C.acc }) + T(150, 152, L("그 뒤 직선", "then straight"), { s: 10.5, w: 800, c: "#1a7ea8" }) +
+          ball("M 254,104 Q 180,74 90,70", { x: 254, y: 104, dur: 1.9 });
+      },
+      cap: L("<b>방향 전환</b> 크로스를 3~4번 이어 가다 상대가 익숙해지면 직선으로 바꿉니다.", "<b>Change of direction</b> Rally cross 3–4 times, then go straight.") });
+  }
+  function artTempo() {
+    var g = bgGrad(nid("g")), mk = nid("m");
+    var b = g + arrowDef(mk, C.hi) + tableSide() +
+      '<rect x="110" y="40" width="150" height="60" rx="12" fill="#fff" stroke="' + C.acc + '" stroke-width="1.8"/>' +
+      '<circle cx="138" cy="70" r="17" fill="none" stroke="' + C.acc + '" stroke-width="2.5"/>' +
+      '<line x1="138" y1="70" x2="138" y2="56" stroke="' + C.acc + '" stroke-width="2.5" stroke-linecap="round"/>' +
+      '<line x1="138" y1="70" x2="150" y2="78" stroke="' + C.acc + '" stroke-width="2.5" stroke-linecap="round" class="spPulse"/>' +
+      T(164, 62, L("일찍 치기 — 빠르게", "Early hit — fast"), { s: 10.5, w: 800, c: "#c2410c" }) +
+      T(164, 80, L("늦게 치기 — 느리게", "Late hit — slow"), { s: 10.5, w: 800, c: "#1a7ea8" });
+    b += trail("M 90,112 Q 170,88 250,114", { marker: mk, w: 2.3 });
+    b += '<rect x="10" y="8" width="104" height="20" rx="10" fill="' + C.acc + '"/>' + T(19, 22, L("템포 바꾸기", "Change of tempo"), { s: 10.5, w: 800, c: "#fff", halo: false });
+    return box(b, L("<b>템포</b> 공을 일찍 맞쳐 빠르게, 또는 늦게 맞혀 느리게 — 리듬을 섞어 상대 타이밍을 무너뜨립니다.", "<b>Tempo</b> Hit early for speed, late for slow — mix the rhythm to break their timing."));
+  }
+  function artLobSmash() {
+    var g = bgGrad(nid("g")), mk = nid("m");
+    var b = g + arrowDef(mk, C.hi) + tableSide() + figure(56, 168, { s: 0.85 });
+    b += trail("M 92,106 Q 150,30 250,104", { marker: mk, w: 2.4 }) + ball("M 92,106 Q 150,30 250,104", { x: 92, y: 106, dur: 2.2, glow: true }) +
+      '<circle cx="250" cy="104" r="8" fill="none" stroke="' + C.hi + '" stroke-width="2.5" class="spPulse"/>' +
+      T(150, 24, L("① 높은 로빙으로 버티기", "① Lob high to survive"), { s: 10.5, w: 800, c: C.acc });
+    b += trail("M 250,104 Q 230,64 160,96", { marker: mk, w: 2.6, c: "#ff9a6b" }) +
+      T(200, 40, L("② 뜬 공은 스매시로 끝내기", "② Smash the floater"), { s: 10.5, w: 800, c: "#c2410c" });
+    b += '<rect x="10" y="8" width="140" height="20" rx="10" fill="' + C.acc + '"/>' + T(19, 22, L("로빙 대 스매시", "Lob vs smash"), { s: 10.5, w: 800, c: "#fff", halo: false });
+    return box(b, L("<b>로빙</b> 수비에서는 높은 로빙으로 버티고, 상대 로빙이 뜨면 바로 스매시로 끝냅니다.", "<b>Lob</b> Survive with high lobs; when they lob, finish with a smash."));
+  }
+  function artDoublesMove() {
+    var mk = nid("m");
+    return courtArt({ badge: L("복식: 치고 나서 파트너 길 비켜주기", "Doubles: clear the partner's line"),
+      draw: function (mk) {
+        return dot(262, 80, C.me, 9, "") + dot(262, 128, C.me, 9, "") + dot(84, 70, C.opp, 9, "") + dot(84, 128, C.opp, 9, "") +
+          trail("M 254,84 Q 190,72 100,66", { marker: mk, w: 2.4 }) +
+          '<path d="M 278,128 L 290,100 M 284,102 L 290,96 L 296,102" stroke="' + C.acc + '" stroke-width="3.2" fill="none" class="spPulse"/>' +
+          T(120, 156, L("파트너가 칠 길을 비켜 준다", "Step aside for your partner's line"), { s: 10.5, w: 700, c: C.acc });
+      },
+      cap: L("<b>복식 이동</b> 공을 친 뒤에는 옆으로 비켜 파트너가 칠 길을 열어 줍니다.", "<b>Doubles movement</b> After your shot, step aside to open the line for your partner.") });
+  }
+  function artSignal() {
+    var mk = nid("m");
+    return courtArt({ badge: L("서브 사인 미리 정하기", "Agree the serve sign"),
+      draw: function (mk) {
+        return dot(86, 128, C.me, 9, "") + dot(250, 99, C.opp, 9, "") +
+          '<circle cx="333" cy="0" r="0" fill="none"/>' +
+          '<rect x="106" y="40" width="92" height="38" rx="8" fill="#fff" stroke="' + C.acc + '" stroke-width="1.8"/>' +
+          T(152, 56, L("사인: ① 짧은 서브", "Sign: ① short serve"), { s: 9.5, w: 700, a: "middle", c: C.acc, halo: false }) +
+          T(152, 70, L("② 롱 서브", "② long serve"), { s: 9.5, w: 700, a: "middle", c: C.acc, halo: false }) +
+          trail("M 94,124 Q 160,70 210,62", { marker: mk, w: 2.4 });
+      },
+      cap: L("<b>서브 사인</b> 손가락 사인으로 다음 서브를 미리 약속하면 파트너가 3구를 준비할 수 있습니다.", "<b>Serve sign</b> Agree the next serve with a finger sign so your partner is ready for ball three.") });
+  }
+  function artWeakTarget() {
+    var mk = nid("m");
+    return courtArt({ badge: L("약한 쪽에게 공 모으기", "Target the weaker player"),
+      draw: function (mk) {
+        return dot(262, 110, C.me, 9, "") + dot(84, 66, C.opp, 12, L("약", "W")) + dot(84, 132, C.opp, 9, "") +
+          trail("M 254,104 Q 170,74 98,66", { marker: mk, w: 2.5 }) +
+          T(120, 52, L("약한 선수가 치게 되는 코스로", "Feed the weaker player's side"), { s: 10.5, w: 700, c: C.acc });
+      },
+      cap: L("<b>약점 공략</b> 복식에서는 실력이 약한 선수가 치게 되는 코스로 계속 보냅니다.", "<b>Weak link</b> Keep sending the ball to the weaker player.") });
+  }
+  function artRoutine() {
+    var g = bgGrad(nid("g"));
+    var b = g + '<circle cx="170" cy="94" r="62" fill="none" stroke="' + C.acc + '" stroke-width="3" stroke-dasharray="8 6" class="spTr"/>' +
+      '<circle cx="170" cy="94" r="30" fill="' + C.acc + '" opacity=".14"/>' +
+      T(170, 90, L("한 포인트", "One point"), { s: 13, w: 900, a: "middle", c: C.acc }) +
+      T(170, 108, L("루틴", "routine"), { s: 12, w: 800, a: "middle", c: C.acc });
+    b += '<circle cx="170" cy="32" r="17" fill="#fff" stroke="' + C.acc + '" stroke-width="2.5"/>' + T(170, 36, "1", { s: 13, w: 800, a: "middle", c: C.acc, halo: false }) + T(206, 24, L("숨 고르기", "Breathe"), { s: 10.5 });
+    b += '<circle cx="268" cy="132" r="17" fill="#fff" stroke="' + C.acc + '" stroke-width="2.5"/>' + T(268, 136, "2", { s: 13, w: 800, a: "middle", c: C.acc, halo: false }) + T(292, 152, L("다음 전술 하나", "One plan"), { s: 10.5, a: "end" });
+    b += '<circle cx="72" cy="132" r="17" fill="#fff" stroke="' + C.acc + '" stroke-width="2.5"/>' + T(72, 136, "3", { s: 13, w: 800, a: "middle", c: C.acc, halo: false }) + T(48, 152, L("서브 준비", "Ready to serve"), { s: 10.5 });
+    b += '<rect x="10" y="8" width="112" height="20" rx="10" fill="' + C.acc + '"/>' + T(19, 22, L("한 포인트 루틴", "One-point routine"), { s: 10.5, w: 800, c: "#fff", halo: false });
+    return box(b, L("<b>루틴</b> 모든 포인트 전에 숨 고르기 → 다음 전술 하나만 정하기 → 서브 준비.", "<b>Routine</b> Every point: breathe, pick one plan, get ready to serve."));
+  }
+  function artDeuce() {
+    var g = bgGrad(nid("g"));
+    var b = g + '<rect x="26" y="44" width="288" height="92" rx="14" fill="#10233f" stroke="' + C.ink + '" stroke-width="3"/>' +
+      '<text x="97" y="104" text-anchor="middle" font-size="42" font-weight="900" fill="#ffd23f">10</text>' +
+      '<text x="170" y="96" text-anchor="middle" font-size="26" font-weight="900" fill="#fff">:</text>' +
+      '<text x="243" y="104" text-anchor="middle" font-size="42" font-weight="900" fill="#fff">10</text>';
+    b += '<rect x="36" y="148" width="268" height="30" rx="9" fill="' + C.acc2 + '" stroke="' + C.acc + '" stroke-width="1.5"/>' +
+      T(170, 168, L("듀스에선 가장 자신 있는 서브 하나만", "At deuce, use your one best serve"), { s: 11, w: 800, a: "middle", c: C.acc });
+    b += '<circle cx="70" cy="90" r="26" fill="none" stroke="' + C.hi + '" stroke-width="3" class="spPulse"/>';
+    b += '<rect x="10" y="8" width="98" height="20" rx="10" fill="' + C.acc + '"/>' + T(19, 22, L("듀스 · 10-10", "Deuce · 10–10"), { s: 10.5, w: 800, c: "#fff", halo: false });
+    return box(b, L("<b>듀스</b> 10-10에서는 새로운 시도보다 성공률 높은 자신의 서브·패턴을 씁니다.", "<b>Deuce</b> At 10–10, trust your highest-percentage serve and pattern."));
+  }
+  function artTimeout() {
+    var g = bgGrad(nid("g"));
+    var b = g + '<rect x="30" y="50" width="110" height="80" rx="12" fill="#fff" stroke="' + C.acc + '" stroke-width="2.5"/>' +
+      '<rect x="66" y="68" width="14" height="44" rx="3" fill="' + C.acc + '"/><rect x="92" y="68" width="14" height="44" rx="3" fill="' + C.acc + '"/>' +
+      T(85, 150, L("타임아웃 1분", "Time-out: 1 minute"), { s: 10.5, w: 800, a: "middle", c: C.acc });
+    b += '<path d="M 180,90 L 290,90 M 276,76 L 292,90 L 276,104" stroke="' + C.red + '" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" class="spPulse"/>' +
+      T(236, 70, L("연속 실점 흐름 끊기", "Break a run of points"), { s: 10.5, w: 700, a: "middle", c: C.red }) +
+      T(236, 126, L("상대 기세가 올라갈 때", "When they gain momentum"), { s: 10.5, a: "middle" });
+    b += '<rect x="10" y="8" width="104" height="20" rx="10" fill="' + C.acc + '"/>' + T(19, 22, L("타임아웃", "Time-out"), { s: 10.5, w: 800, c: "#fff", halo: false });
+    return box(b, L("<b>타임아웃</b> 연속 실점으로 흐름이 넘어갈 때 1분 타임아웃으로 끊고 호흡을 고릅니다.", "<b>Time-out</b> When points slip away, use the one-minute time-out to reset."));
+  }
+  function artNote() {
+    var g = bgGrad(nid("g"));
+    var b = g + '<rect x="30" y="30" width="200" height="130" rx="12" fill="#fff" stroke="' + C.acc + '" stroke-width="2.5" class="spPulse"/>' +
+      '<text x="48" y="50" font-size="11" font-weight="800" fill="' + C.acc + '">' + L("상대 리시브 습관 메모", "Receiver notes") + '</text>';
+    var rows = [L("• 짧은 서브에 푸시가 약함", "• Weak push on short serve"), L("• 백핸드 롱 서브에 늦음", "• Late to long backhand serve"), L("• 왼쪽으로 먼저 움직임", "• Moves first to the left")];
+    rows.forEach(function (r, i) { b += T(48, 78 + i * 24, r, { s: 10.5, c: C.ink, halo: false }) + '<line x1="48" y1="' + (86 + i * 24) + '" x2="212" y2="' + (86 + i * 24) + '" stroke="' + C.line + '" stroke-width="1.5" stroke-dasharray="3 3"/>'; });
+    b += '<path d="M 240 106 L 286 70 L 274 98 L 292 104 L 252 132 L 258 114 Z" fill="' + C.hi + '" stroke="' + C.ink + '" stroke-width="2" class="spBob"/>';
+    b += '<rect x="10" y="8" width="110" height="20" rx="10" fill="' + C.acc + '"/>' + T(19, 22, L("상대 습관 메모", "Scout the receiver"), { s: 10.5, w: 800, c: "#fff", halo: false });
+    return box(b, L("<b>메모</b> 상대 리시브가 어떤 서브에 약했는지 기억해 다음 게임에 바로 씁니다.", "<b>Notes</b> Remember which serve troubled the receiver and use it next game."));
+  }
+  function artLead() {
+    var g = bgGrad(nid("g"));
+    var b = g + '<rect x="26" y="40" width="288" height="70" rx="14" fill="#10233f" stroke="' + C.ink + '" stroke-width="3"/>' +
+      '<text x="96" y="88" text-anchor="middle" font-size="36" font-weight="900" fill="#ffd23f">9</text>' +
+      '<text x="170" y="88" text-anchor="middle" font-size="24" font-weight="900" fill="#fff">:</text>' +
+      '<text x="244" y="88" text-anchor="middle" font-size="36" font-weight="900" fill="#fff">5</text>';
+    b += '<path d="M 46,132 L 290,132 M 270,118 L 292,132 L 270,146" stroke="' + C.acc + '" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" class="spPulse"/>' +
+      T(170, 164, L("리드일 때도 평소 공격 패턴 유지", "Keep attacking as usual when ahead"), { s: 11, w: 800, a: "middle", c: C.acc });
+    b += '<rect x="10" y="8" width="104" height="20" rx="10" fill="' + C.acc + '"/>' + T(19, 22, L("리드 상황 9-5", "Leading 9–5"), { s: 10.5, w: 800, c: "#fff", halo: false });
+    return box(b, L("<b>리드 운영</b> 앞서 있을 때 지키려고만 하면 흐름이 넘어갑니다 — 평소처럼 적극적으로.", "<b>Playing ahead</b> Don't just protect the lead — keep playing your usual aggressive game."));
+  }
+  function artEnds() {
+    var mk = nid("m");
+    return courtArt({ badge: L("엔드 교대 후 첫 서브 확인", "Check the first serve after changing ends"),
+      draw: function (mk) {
+        return dot(86, 128, C.me, 9, "") + dot(250, 99, C.opp, 9, "") +
+          '<path d="M 120,52 Q 170,34 220,52" fill="none" stroke="' + C.acc + '" stroke-width="3.5" marker-end="url(#' + mk + ')" class="spPulse"/>' +
+          T(170, 36, L("엔드 교대 후 내 차례 서버 확인", "After changing ends, check whose serve it is"), { s: 10.5, w: 700, a: "middle", c: C.acc });
+      },
+      cap: L("<b>엔드 교대</b> 엔드가 바뀌면 서브 순서를 다시 확인해 실점을 막습니다.", "<b>Change of ends</b> After changing ends, check the service order to avoid giving away a point.") });
+  }
+
+  /* ───── 레벨 분류 ───── */
+  function byLevel(x, k) {
+    var n = x.n || "";
+    if (/쉐이크핸드/.test(n)) return artGrip("shake");
+    if (/펜홀더 그립/.test(n)) return artGrip("pen");
+    if (/레디 자세/.test(n)) return artReady();
+    if (/포핸드 롱/.test(n)) return stroke({ badge: L("포핸드 드라이브", "Forehand drive"), hit: -30, path: "M110,100 Q 172,84 262,116", bounce: [250, 115], cap: L("<b>포핸드 드라이브</b> 몸을 오른쪽으로 돌려 허리 높이에서 배트를 앞으로 — 무게중심이 왼발로 이동합니다.", "<b>Forehand drive</b> Turn to the right, swing forward at waist height and shift onto the left foot.") });
+    if (/백핸드 드라이브/.test(n)) return stroke({ badge: L("백핸드 드라이브", "Backhand drive"), sx: 92, sy: 104, from: 150, hit: -40, to: -100, path: "M110,102 Q 170,92 250,116", bounce: [238, 115], cap: L("<b>백핸드 드라이브</b> 몸 앞에서 배트를 오른쪽 어깨 방향으로 — 팔로스루는 짧고 빠르게.", "<b>Backhand drive</b> Play in front and finish toward the right shoulder; short and quick.") });
+    if (/풋워크 기초/.test(n)) return artFootwork();
+    if (/푸시\(커트\)/.test(n)) return stroke({ badge: L("푸시(커트)", "Push (chop)"), hit: -18, from: -70, to: 20, path: "M108,110 Q 170,96 250,112", bounce: [236, 113], cap: L("<b>푸시</b> 배트를 뒤에서 앞으로, 아래로 잘라 하회전을 걸어 낮고 안정적으로 넘깁니다.", "<b>Push</b> Chop from back to front and down to send a low, steady backspin ball.") });
+    if (/쇼트 서브 기초/.test(n)) return serveArt("short");
+    if (/블록/.test(n)) return artBlock();
+    if (/리시브 기본/.test(n)) return artSpinRead();
+    if (/포핸드 루프/.test(n)) return stroke({ badge: L("포핸드 루프", "Forehand loop"), hit: -38, from: -140, to: 30, path: "M108,96 Q 160,30 256,114", bounce: [244, 114], cap: L("<b>포핸드 루프</b> 하회전 공을 아래에서 위로 쓸어 올리며 강한 탑스핀으로 공격합니다.", "<b>Forehand loop</b> Lift a backspin ball from low to high with a heavy topspin loop.") });
+    if (/백핸드 루프/.test(n)) return stroke({ badge: L("백핸드 루프", "Backhand loop"), sx: 92, sy: 104, from: 150, hit: -60, to: -110, path: "M108,98 Q 160,36 252,114", bounce: [240, 114], cap: L("<b>백핸드 루프</b> 배트를 배 아래로 내렸다가 위로 회전을 걸며 하회전 공을 공격합니다.", "<b>Backhand loop</b> Drop the bat below the ball and brush up to loop backspin.") });
+    if (/스톱/.test(n)) return stroke({ badge: L("스톱", "Stop (drop shot)"), hit: -20, from: -60, to: 20, path: "M108,110 Q 168,100 208,112 Q 226,120 236,116", bounce: [232, 116], extra: T(180, 146, L("힘 빼고 살짝 받쳐 짧게", "Cushion it short"), { s: 10.5, w: 700, c: C.acc }), cap: L("<b>스톱</b> 상대 짧은 서브를 라켓 면으로 살짝 받쳐 다시 짧게 떨어뜨려 3구 공격을 막습니다.", "<b>Stop</b> Cushion their short serve softly so it drops short again and kills their third-ball attack.") });
+    if (/백핸드 플릭/.test(n)) return artFlick();
+    if (/포핸드 플릭/.test(n)) return artFlick();
+    if (/3구 공격/.test(n)) return artThirdBall();
+    if (/포·백 전환 풋워크/.test(n)) return artFootSwitch();
+    if (/펜듈럼 서브/.test(n)) return serveArt("pendulum");
+    if (/롱 서브와 코스/.test(n)) return serveArt("long");
+    if (/^스매시/.test(n)) return stroke({ badge: L("스매시", "Smash"), hit: -44, from: -140, to: 30, path: "M110,84 Q 176,50 268,112", bounce: [256, 113], cap: L("<b>스매시</b> 높게 뜬 공은 가장 높은 점에서 어깨와 손목을 함께 써 아래로 내리꽂습니다.", "<b>Smash</b> Take a high ball at the top and drive it down with shoulder and wrist.") });
+    if (/치키타/.test(n)) return artChiquita();
+    if (/역회전/.test(n)) return serveArt("reverse");
+    if (/토마호크/.test(n)) return serveArt("tomahawk");
+    if (/고스트/.test(n)) return serveArt("ghost");
+    if (/카운터 드라이브/.test(n)) return stroke({ badge: L("카운터 드라이브", "Counter drive"), hit: -30, from: -70, to: 24, path: "M110,104 Q 180,88 262,116", bounce: [250, 115], cap: L("<b>카운터 드라이브</b> 상대 드라이브의 속도를 이용해 더 빠른 드라이브로 맞받습니다.", "<b>Counter drive</b> Use their pace and counter with a faster drive.") });
+    if (/촙 수비/.test(n)) return stroke({ badge: L("촙 수비", "Chop defence"), hit: 10, from: 44, to: -46, path: "M108,126 Q 168,50 280,112", bounce: [264, 112], cap: L("<b>촙 수비</b> 테이블 뒤에서 아래로 강하게 잘라 강한 하회전으로 버텨 상대 실수를 유도합니다.", "<b>Chop defence</b> From behind the table chop down hard to keep heavy backspin and force errors.") });
+    if (/로빙 대 스매시/.test(n)) return artLobSmash();
+    if (/펜홀더 이면타법/.test(n)) return stroke({ badge: L("펜홀더 이면타법", "Penhold reverse"), sx: 92, sy: 104, from: 140, hit: -50, to: -110, path: "M108,102 Q 170,90 252,116", bounce: [240, 115], cap: L("<b>이면타법</b> 펜홀더 배트 뒷면을 돌려 백핸드 쪽 공을 공격적으로 처리합니다.", "<b>Reverse penhold</b> Turn the back face of the penhold bat to attack a backhand ball.") });
+    if (/4구·5구/.test(n)) return artConnect();
+    if (/중진 랠리/.test(n)) return stroke({ badge: L("중진 파워 드라이브", "Power drive from mid-distance"), hit: -30, from: -150, to: 30, path: "M108,98 Q 168,52 264,112", bounce: [252, 113], fig: true, fx: 46, cap: L("<b>중진 랠리</b> 테이블에서 떨어져서도 무게중심을 낮게 유지하고 큰 스윙으로 파워 드라이브를 겁니다.", "<b>Mid-distance rally</b> Stay low from mid-distance and use a full swing to power-drive.") });
+    if (/서브·리시브 패턴/.test(n)) return artPattern();
+    return stroke({ badge: L("기술 도해", "Technique") });
+  }
+  function artFootwork() {
+    var mk = nid("m");
+    return courtArt({ badge: L("풋워크 기초", "Basic footwork"), mk: mk,
+      draw: function (mk) {
+        return dot(250, 110, C.me, 9, "") +
+          trail("M 244,104 Q 180,74 110,60", { marker: mk, w: 2.5 }) +
+          trail("M 250,116 Q 190,140 110,140", { marker: mk, w: 2.5, c: "#7ad9ff" }) +
+          '<path d="M 282,120 L 296,120 M 290,114 L 298,120 L 290,126" stroke="' + C.acc + '" stroke-width="3" fill="none" class="spPulse"/>' +
+          T(306, 100, L("사이드", "Side"), { s: 10.5, w: 800, c: C.acc }) +
+          T(60, 50, L("공 뒤로 먼저 가서", "Get behind the ball first"), { s: 10.5, w: 700, c: C.acc });
+      },
+      cap: L("<b>풋워크</b> 공 뒤로 먼저 이동해 좋은 자세로 치기 — 사이드 스텝과 크로스 스텝을 씁니다.", "<b>Footwork</b> Move behind the ball first with side and cross steps.") });
+  }
+  function artFootSwitch() {
+    var mk = nid("m");
+    return courtArt({ badge: L("포·백 전환 풋워크", "Forehand-backhand switch"),
+      draw: function (mk) {
+        return dot(250, 110, C.me, 9, "") +
+          '<path d="M 236,124 Q 190,152 130,142" fill="none" stroke="' + C.hi + '" stroke-width="2.6" stroke-dasharray="6 5" marker-end="url(#' + mk + ')" class="spTr"/>' +
+          '<path d="M 130,142 Q 180,88 240,100" fill="none" stroke="#7ad9ff" stroke-width="2.6" stroke-dasharray="6 5" marker-end="url(#' + mk + ')" class="spTr"/>' +
+          T(70, 168, L("포핸드 자리 ↔ 백핸드 자리", "Forehand ↔ backhand corner"), { s: 10.5, w: 700, c: C.acc });
+      },
+      cap: L("<b>전환 풋워크</b> 포핸드와 백핸드를 빠르게 바꿀 때는 작은 스텝으로 몸통을 돌립니다.", "<b>Switch footwork</b> Quick small steps let you turn between forehand and backhand.") });
+  }
+  function artSpinRead() {
+    var g = bgGrad(nid("g"));
+    var b = g + '<g transform="translate(50,40)"><circle cx="50" cy="50" r="34" fill="' + C.ball + '" stroke="#7a5200" stroke-width="2.5"/>' +
+      '<path d="M 30 50 Q 50 30 70 50" fill="none" stroke="#7a5200" stroke-width="3" class="spPulse"/></g>' +
+      T(100, 48, L("하회전 = 공이 나에게로", "Backspin = ball comes back"), { s: 10.5, w: 700, c: C.acc }) +
+      T(100, 64, L("위로 미는 느낌", "feels like lifting"), { s: 10, c: C.ink });
+    b += '<g transform="translate(190,40)"><circle cx="50" cy="50" r="34" fill="' + C.ball + '" stroke="#7a5200" stroke-width="2.5"/>' +
+      '<path d="M 30 50 Q 50 70 70 50" fill="none" stroke="#c2410c" stroke-width="3" class="spPulse"/></g>' +
+      T(240, 48, L("상회전 = 앞으로 튀어", "Topspin = kicks forward"), { s: 10.5, w: 700, c: "#c2410c" }) +
+      T(240, 64, L("배트가 튕겨 올라감", "bat kicks up"), { s: 10, c: C.ink });
+    b += '<rect x="10" y="8" width="130" height="20" rx="10" fill="' + C.acc + '"/>' + T(19, 22, L("회전 읽기", "Reading spin"), { s: 10.5, w: 800, c: "#fff", halo: false });
+    b += T(170, 140, L("공에 적힌 글자·마크가 보이면 회전을 읽는다", "Read the logo as it turns"), { s: 10.5, a: "middle", c: C.acc });
+    b += T(170, 158, L("하회전은 앞으로 밀 듯, 상회전은 위에서 덮듯", "Push backspin, close over topspin"), { s: 10.5, a: "middle", c: C.ink });
+    return box(b, L("<b>회전 읽기</b> 상대 배트가 어떻게 움직였는지 보고 회전을 읽으면 서브·푸시를 실수 없이 넘길 수 있습니다.", "<b>Reading spin</b> Watch the bat's movement to read the spin and return safely."));
+  }
+  function artThirdBall() {
+    var mk = nid("m");
+    return courtArt({ badge: L("3구 공격", "Third-ball attack"),
+      draw: function (mk) {
+        return dot(86, 128, C.me, 9, "") + dot(250, 99, C.opp, 9, "") +
+          trail("M 94,124 Q 160,74 214,68", { marker: mk, w: 2.4 }) +
+          trail("M 96,130 Q 160,128 224,136", { marker: mk, w: 2.6, c: "#ff9a6b" }) +
+          trail("M 100,138 Q 170,74 268,112", { marker: mk, w: 2.8 }) +
+          T(128, 52, L("① 서브", "① serve"), { s: 10, w: 800, c: C.acc }) + T(150, 158, L("② 리시브 → ③ 내 첫 공격", "② return → ③ my first attack"), { s: 10, w: 800, c: C.acc });
+      },
+      cap: L("<b>3구 공격</b> 서브 → 리시브 → 세 번째 공을 먼저 공격합니다.", "<b>Third-ball attack</b> Serve, receive, then attack the third ball first.") });
+  }
+  function artChiquita() {
+    return stroke({ badge: L("치키타", "Chiquita"), sx: 92, sy: 104, from: 140, hit: -50, to: -105, path: "M108,102 Q 170,84 252,116", bounce: [240, 115],
+      extra: T(150, 150, L("짧은 공을 백핸드 회전 리시브로 공격", "Backhand spin receive"), { s: 10.5, w: 700, c: C.acc }),
+      cap: L("<b>치키타</b> 짧은 공을 백핸드 손목 스냅으로 위로 쓸어 강한 회전을 걸어 주도권을 잡습니다.", "<b>Chiquita</b> Lift a short ball with a backhand wrist snap to take the initiative.") });
+  }
+  function artConnect() {
+    var mk = nid("m");
+    return courtArt({ badge: L("4구·5구 연결", "Fourth and fifth ball"),
+      draw: function (mk) {
+        return dot(254, 110, C.me, 9, "") + dot(84, 70, C.opp, 9, "") +
+          trail("M 246,104 Q 180,76 96,70", { marker: mk, w: 2.4, c: "#ff9a6b" }) +
+          trail("M 84,76 Q 180,108 250,116", { marker: mk, w: 2.6 }) +
+          trail("M 256,112 Q 190,66 92,58", { marker: mk, w: 2.6, c: "#7ad9ff" }) +
+          T(132, 168, L("4구 블록 → 5구 마무리", "④ block → ⑤ finish"), { s: 10.5, w: 700, c: C.acc });
+      },
+      cap: L("<b>4구·5구</b> 첫 공격이 막히면 4구는 블록으로 코스를 바꾸고, 5구에서 빈 곳을 노려 마무리합니다.", "<b>Fourth and fifth ball</b> If the first attack is blocked, change course on ball four and finish on ball five.") });
+  }
+  function artPattern() {
+    var mk = nid("m");
+    return courtArt({ badge: L("서브·리시브 패턴 설계", "Serve-return pattern"),
+      draw: function (mk) {
+        return dot(86, 128, C.me, 9, "") + dot(250, 99, C.opp, 9, "") +
+          trail("M 94,124 Q 160,72 212,66", { marker: mk, w: 2.4 }) +
+          trail("M 100,136 Q 170,78 268,112", { marker: mk, w: 2.6, c: "#7ad9ff" }) +
+          T(128, 50, L("패턴 A: 짧은 서브 → 3구 공격", "Pattern A: short serve → third-ball attack"), { s: 10, w: 800, c: C.acc });
+      },
+      cap: L("<b>패턴 설계</b> 내 최고의 서브·리시브 패턴 2개를 정하고 중요한 점수에서 사용합니다.", "<b>Pattern design</b> Pick your two best serve-return patterns and use them at the big points.") });
+  }
+
+  /* ───── 규칙 카드 ───── */
+  function ruleArt(r) {
+    var k = r.t || "";
+    if (/테이블과 네트/.test(k)) return ruleTable();
+    if (/^공 \(/.test(k)) return ruleBall();
+    if (/라켓과 러버/.test(k)) return ruleRacket();
+    if (/^서브/.test(k)) return ruleServe();
+    if (/렛/.test(k)) return ruleLet();
+    if (/득점과 실점/.test(k)) return rulePoint();
+    if (/점수와 경기/.test(k)) return ruleScore();
+    if (/복식/.test(k)) return ruleDoubles();
+    if (/촉진 룰/.test(k)) return ruleExpedite();
+    if (/연습·휴식/.test(k)) return ruleBreak();
+    if (/매너/.test(k)) return ruleManner();
+    return ruleTable();
+  }
+  function ruleTable() {
+    var g = bgGrad(nid("g"));
+    var b = g + tableH({ labels: false, netlabel: false }) +
+      T(170, 14, L("테이블 2.74m × 1.525m · 높이 76cm · 네트 15.25cm", "Table 2.74 m × 1.525 m · 76 cm high · net 15.25 cm"), { s: 9.5, w: 800, a: "middle", c: C.acc }) +
+      T(170, 186, L("공은 테이블 위에서 한 번 튄 뒤 상대 코트로", "The ball must bounce on your side then cross"), { s: 9.5, a: "middle", c: C.ink }) +
+      '<circle r="5" fill="' + C.ball + '" stroke="#7a5200" stroke-width="1"><animateMotion dur="2.6s" repeatCount="indefinite" path="M 52,99 L 288,99"/></circle>';
+    return box(b, L("<b>테이블과 네트</b> 길이 2.74m, 너비 1.525m, 높이 76cm, 네트 높이 15.25cm.", "<b>Table & net</b> 2.74 m long, 1.525 m wide, 76 cm high, net 15.25 cm."));
+  }
+  function ruleBall() {
+    var g = bgGrad(nid("g"));
+    var b = g + '<circle cx="120" cy="94" r="44" fill="' + C.ball + '" stroke="#7a5200" stroke-width="2.5"/>' +
+      '<text x="120" y="102" text-anchor="middle" font-size="28" font-weight="900" fill="#7a5200">40+</text>' +
+      (RM ? '' : '<g class="spPulse"><path d="M 120 46 A 48 48 0 0 1 166 88" fill="none" stroke="' + C.acc + '" stroke-width="3" marker-end="url(#spBallA)"/></g>');
+    b += '<defs><marker id="spBallA" markerWidth="6" markerHeight="6" refX="4" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="' + C.acc + '"/></marker></defs>';
+    b += T(200, 62, L("지름 40mm", "40 mm across"), { s: 11, w: 800, c: C.acc }) +
+      T(200, 82, L("무게 2.7g", "2.7 g"), { s: 10.5 }) +
+      T(200, 102, L("흰색·주황색 (무광)", "White or orange (matte)"), { s: 10.5 }) +
+      T(200, 122, L("별표 ★ 굴곡 0.25mm 이하", "Star rating: bounce 0.25 mm+"), { s: 10 });
+    b += '<rect x="10" y="8" width="100" height="20" rx="10" fill="' + C.acc + '"/>' + T(19, 22, L("공 규격", "Ball"), { s: 10.5, w: 800, c: "#fff", halo: false });
+    return box(b, L("<b>공</b> 지름 40mm, 무게 2.7g의 무광 흰색 또는 주황색 공을 씁니다.", "<b>Ball</b> 40 mm, 2.7 g, matte white or orange."));
+  }
+  function ruleRacket() {
+    var g = bgGrad(nid("g"));
+    var b = g + '<g transform="rotate(-20 150 100)">' +
+      '<rect x="110" y="94" width="80" height="16" rx="5" fill="' + C.wood + '" stroke="#7a5a2a" stroke-width="2"/>' +
+      '<ellipse cx="84" cy="102" rx="42" ry="38" fill="' + C.red + '" stroke="' + C.ink + '" stroke-width="3.2"/>' +
+      '<ellipse cx="84" cy="102" rx="32" ry="28" fill="#1d1d1b"/>' +
+      '<circle cx="84" cy="102" r="10" fill="' + C.hi + '" class="spPulse"/></g>' +
+      T(206, 60, L("블레이드 최소 85% 목재", "Blade ≥85% wood"), { s: 10.5, w: 700, c: C.acc }) +
+      T(206, 80, L("러버 한 면 1색", "One rubber per side"), { s: 10.5 }) +
+      T(206, 100, L("앞·뒤 다른 색", "Different colours front/back"), { s: 10.5 }) +
+      T(206, 120, L("검은색·빨간색", "Black & red"), { s: 10.5 }) +
+      T(206, 148, L("바뀐 면을 감추지 않기", "No hiding the changed face"), { s: 10 });
+    b += '<rect x="10" y="8" width="120" height="20" rx="10" fill="' + C.acc + '"/>' + T(19, 22, L("라켓과 러버", "Racket & rubber"), { s: 10.5, w: 800, c: "#fff", halo: false });
+    return box(b, L("<b>라켓과 러버</b> 블레이드는 85% 이상 목재, 러버는 앞뒤 다른 색(검정·빨강)을 씁니다.", "<b>Racket & rubber</b> Blade at least 85% wood; rubbers must be different colours on the two sides."));
+  }
+  function ruleServe() {
+    var g = bgGrad(nid("g")), mk = nid("m");
+    var b = g + arrowDef(mk, C.hi) + tableSide() +
+      '<line x1="90" y1="60" x2="160" y2="60" stroke="' + C.red + '" stroke-width="2" stroke-dasharray="5 5"/>' +
+      T(92, 54, L("공을 손바닥에 올려 16cm 이상 위로", "Toss from flat palm 16 cm+ up"), { s: 10, w: 700, c: C.red }) +
+      '<path d="M 120,104 L 120,70" stroke="' + C.hi + '" stroke-width="2.4" stroke-dasharray="4 4" class="spTr"/>' +
+      '<circle cx="120" cy="66" r="5.5" fill="' + C.ball + '" stroke="#7a5200" stroke-width="1.2" class="spPulse"/>';
+    b += trail("M 120,66 Q 160,100 200,112 Q 240,124 270,116", { marker: mk, w: 2.6 }) + ball("M 120,66 Q 160,100 200,112 Q 240,124 270,116", { x: 120, y: 66, dur: 2.1 }) +
+      T(180, 168, L("공을 친 뒤 먼저 자기 코트에 한 번 바운드", "Bounce once on your side first"), { s: 10, a: "middle", c: C.acc });
+    b += '<rect x="10" y="8" width="100" height="20" rx="10" fill="' + C.acc + '"/>' + T(19, 22, L("서브 규칙", "Service rules"), { s: 10.5, w: 800, c: "#fff", halo: false });
+    return box(b, L("<b>서브</b> 손바닥에 공을 올려 16cm 이상 위로 던지고, 튀어 오르는 공을 내려 치지 않아야 하며, 먼저 자기 코트에 한 번 바운드시킵니다.", "<b>Serve</b> Toss the ball 16 cm+ from an open palm, strike it as it falls, and let it bounce on your side first."));
+  }
+  function ruleLet() {
+    var g = bgGrad(nid("g"));
+    var b = g + tableSide() +
+      '<path d="M 70,112 Q 150,60 168,94 Q 190,100 220,112" fill="none" stroke="' + C.hi + '" stroke-width="3" stroke-dasharray="6 5" class="spTr"/>' +
+      ball("M 70,112 Q 150,60 168,94 Q 190,100 220,112", { x: 70, y: 112, dur: 2 }) + spark(168, 94, C.hi, 0.9) +
+      '<path d="M 250,70 A 22 22 0 1 1 264,86" fill="none" stroke="' + C.acc + '" stroke-width="3.5" class="spPulse"/>' +
+      T(262, 112, L("다시 서브", "Serve again"), { s: 10.5, w: 800, c: C.acc }) +
+      T(170, 48, L("네트·상대 방해가 있으면 렛 → 다시 하기", "Net or interference → let → replay"), { s: 10.5, w: 800, a: "middle", c: C.acc });
+    return box(b, L("<b>렛</b> 서브가 네트를 스치고 들어가거나 상대·주변의 방해로 랠리가 끊기면 렛으로 다시 합니다.", "<b>Let</b> If the serve clips the net and goes in, or interference stops play, the rally is replayed."));
+  }
+  function rulePoint() {
+    var g = bgGrad(nid("g"));
+    var b = g + '<rect x="30" y="40" width="280" height="56" rx="12" fill="' + C.acc2 + '" stroke="' + C.acc + '" stroke-width="1.8"/>' +
+      T(170, 64, L("공이 상대 코트에 닿으면 득점", "Ball touches their half → point"), { s: 11, w: 800, a: "middle", c: C.acc }) +
+      T(170, 82, L("네트·아웃·두 번 튕김 전 리턴 실패 = 실점", "Net, out, or not returning = lose the point"), { s: 10, a: "middle", c: C.ink });
+    b += '<circle cx="170" cy="68" r="16" fill="none" stroke="' + C.hi + '" stroke-width="2.5" class="spPulse"/>';
+    b += '<rect x="30" y="108" width="130" height="52" rx="12" fill="#fff" stroke="' + C.line + '" stroke-width="1.6"/>' +
+      T(95, 132, L("11점 먼저 (2점 차)", "First to 11 (by 2)"), { s: 10, w: 700, a: "middle", c: C.ink, halo: false }) +
+      T(95, 148, L("10-10 → 2점 차", "10–10 → lead by 2"), { s: 10, a: "middle", c: C.ink, halo: false });
+    b += '<rect x="180" y="108" width="130" height="52" rx="12" fill="#fff" stroke="' + C.line + '" stroke-width="1.6"/>' +
+      T(245, 132, L("매 랠리 득점", "A point every rally"), { s: 10, w: 700, a: "middle", c: C.ink, halo: false }) +
+      T(245, 148, L("서브권 없어도 득점", "Point even without serve"), { s: 10, a: "middle", c: C.ink, halo: false });
+    b += '<rect x="10" y="8" width="118" height="20" rx="10" fill="' + C.acc + '"/>' + T(19, 22, L("득점과 실점", "Scoring a point"), { s: 10.5, w: 800, c: "#fff", halo: false });
+    return box(b, L("<b>득점과 실점</b> 랠리마다 득점하며, 공이 상대 코트에 닿으면 득점 — 네트·아웃이면 실점입니다.", "<b>Points</b> A point is scored on every rally; a ball touching the opponent's half wins it, a net or out ball loses it."));
+  }
+  function ruleScore() {
+    var g = bgGrad(nid("g"));
+    var b = g + '<rect x="26" y="40" width="288" height="70" rx="14" fill="#10233f" stroke="' + C.ink + '" stroke-width="3"/>' +
+      '<text x="100" y="90" text-anchor="middle" font-size="40" font-weight="900" fill="#ffd23f">11</text>' +
+      '<text x="170" y="86" text-anchor="middle" font-size="24" font-weight="900" fill="#fff">:</text>' +
+      '<text x="240" y="90" text-anchor="middle" font-size="40" font-weight="900" fill="#fff">9</text>';
+    b += '<rect x="30" y="122" width="130" height="42" rx="10" fill="' + C.acc2 + '" stroke="' + C.acc + '" stroke-width="1.5"/>' +
+      T(95, 139, L("게임 11점 · 2점 차", "Game to 11 · by 2"), { s: 10, w: 700, a: "middle", c: C.acc, halo: false }) +
+      T(95, 155, L("매치 3~5게임", "Match 3–5 games"), { s: 10, a: "middle", c: C.acc, halo: false });
+    b += '<rect x="180" y="122" width="130" height="42" rx="10" fill="#fff3e6" stroke="' + C.opp + '" stroke-width="1.5"/>' +
+      T(245, 139, L("5점마다 엔드 교대", "Change ends at 5"), { s: 10, w: 700, a: "middle", c: "#a35a10", halo: false }) +
+      T(245, 155, L("듀스 10-10 → 2점 차", "Deuce 10–10 → lead by 2"), { s: 10, a: "middle", c: "#a35a10", halo: false });
+    b += '<circle cx="100" cy="82" r="30" fill="none" stroke="' + C.hi + '" stroke-width="3" class="spPulse"/>';
+    b += '<rect x="10" y="8" width="118" height="20" rx="10" fill="' + C.acc + '"/>' + T(19, 22, L("점수와 경기 진행", "Score & match flow"), { s: 10.5, w: 800, c: "#fff", halo: false });
+    return box(b, L("<b>점수 진행</b> 게임은 11점 선취(10-10 듀스는 2점 차), 5점마다 엔드 교대, 매치 3~5게임.", "<b>Match flow</b> Games to 11 (deuce by 2), change ends every 5 points, match of 3–5 games."));
+  }
+  function ruleDoubles() {
+    var mk = nid("m");
+    return courtArt({ badge: L("복식 규칙", "Doubles rules"),
+      draw: function (mk) {
+        return dot(250, 70, C.me, 9, "") + dot(250, 128, C.me, 9, "") + dot(90, 70, C.opp, 9, "") + dot(90, 128, C.opp, 9, "") +
+          trail("M 94,126 Q 160,100 196,104", { marker: mk, w: 2.4 }) +
+          T(170, 186 - 4, L("서브는 오른쪽 하프코트에서만, 두 명이 번갈아", "Serve only from the right half, taking turns"), { s: 9.5, a: "middle", c: C.acc });
+      },
+      cap: L("<b>복식</b> 서브는 오른쪽 하프코트에서 번갈아, 서브권이 바뀌면 상대의 다른 선수가 서브합니다.", "<b>Doubles</b> Serve from the right half in turn; when service changes, the other player serves.") });
+  }
+  function ruleExpedite() {
+    var g = bgGrad(nid("g"));
+    var b = g + '<circle cx="100" cy="98" r="46" fill="#fff" stroke="' + C.acc + '" stroke-width="4"/>' +
+      '<line x1="100" y1="98" x2="100" y2="66" stroke="' + C.ink + '" stroke-width="4" stroke-linecap="round"/>' +
+      '<line x1="100" y1="98" x2="126" y2="110" stroke="' + C.ink + '" stroke-width="4" stroke-linecap="round" class="spPulse"/>' +
+      T(100, 162, L("촉진 룰: 10분 경과 후 12타 안에 득점", "Expedite: 12 shots after 10 min"), { s: 9.5, w: 700, a: "middle", c: C.acc });
+    b += '<rect x="176" y="46" width="144" height="54" rx="10" fill="' + C.acc2 + '" stroke="' + C.acc + '" stroke-width="1.5"/>' +
+      T(248, 66, L("10분 지나면 서브 권이 교대", "After 10 minutes"), { s: 10, w: 700, a: "middle", c: C.acc, halo: false }) +
+      T(248, 84, L("12타 안에 득점 없으면 상대 득점", "No point in 12 shots → receiver scores"), { s: 9.5, a: "middle", c: C.ink, halo: false });
+    b += '<rect x="176" y="110" width="144" height="54" rx="10" fill="#fff" stroke="' + C.line + '" stroke-width="1.5"/>' +
+      T(248, 132, L("심판이 필요할 때 발동", "Called by the umpire"), { s: 10, w: 700, a: "middle", c: C.ink, halo: false }) +
+      T(248, 150, L("서브 제한은 상대에게 불리하게", "Both sides must attack"), { s: 9.5, a: "middle", c: C.ink, halo: false });
+    return box(b, L("<b>촉진 룰</b> 10분이 지나면 촉진 룰이 적용되어 리시버가 12타 안에 득점하지 못하면 실점합니다.", "<b>Expedite rule</b> After 10 minutes, the receiver loses the point if the rally lasts more than 12 shots."));
+  }
+  function ruleBreak() {
+    var g = bgGrad(nid("g"));
+    var b = g + '<circle cx="100" cy="98" r="46" fill="#fff" stroke="' + C.acc + '" stroke-width="4"/>' +
+      '<line x1="100" y1="98" x2="100" y2="66" stroke="' + C.ink + '" stroke-width="4" stroke-linecap="round"/>' +
+      '<line x1="100" y1="98" x2="126" y2="110" stroke="' + C.ink + '" stroke-width="4" stroke-linecap="round" class="spPulse"/>' +
+      T(100, 162, L("경기 중 연습 1분 · 타임아웃 1분", "1-min practice · 1-min time-out"), { s: 9.5, w: 700, a: "middle", c: C.acc });
+    b += '<rect x="176" y="46" width="144" height="52" rx="10" fill="' + C.acc2 + '" stroke="' + C.acc + '" stroke-width="1.5"/>' +
+      T(248, 66, L("게임 사이 1분 휴식", "1 minute between games"), { s: 10, w: 700, a: "middle", c: C.acc, halo: false }) +
+      T(248, 84, L("경기당 타임아웃 1회", "One time-out per match"), { s: 10, a: "middle", c: C.ink, halo: false });
+    b += '<rect x="176" y="108" width="144" height="52" rx="10" fill="#fff" stroke="' + C.line + '" stroke-width="1.5"/>' +
+      T(248, 128, L("경기 전 연습 2분", "2-minute warm-up"), { s: 10, w: 700, a: "middle", c: C.ink, halo: false }) +
+      T(248, 146, L("엔드 교대 시 수건·호흡", "Towel and breathe on change of ends"), { s: 9.5, a: "middle", c: C.ink, halo: false });
+    return box(b, L("<b>연습·휴식·타임아웃</b> 경기 전 2분 연습, 게임 사이 1분 휴식, 경기당 1분 타임아웃 1회.", "<b>Practice, rest, time-out</b> Two-minute warm-up, one minute between games, one one-minute time-out per match."));
+  }
+  function ruleManner() {
+    var g = bgGrad(nid("g"));
+    var b = g + '<rect x="30" y="44" width="280" height="56" rx="12" fill="' + C.acc2 + '" stroke="' + C.acc + '" stroke-width="1.8" class="spPulse"/>' +
+      T(170, 68, L("경고 → 포인트 실점 → 게임 → 실격", "Warning → point → game → match"), { s: 11, w: 800, a: "middle", c: C.acc }) +
+      T(170, 86, L("라켓 던지기·정리 지연", "Throwing the bat, delaying play"), { s: 10, a: "middle", c: C.ink });
+    b += '<rect x="30" y="112" width="280" height="50" rx="12" fill="#fff" stroke="' + C.line + '" stroke-width="1.5"/>' +
+      T(170, 134, L("경기 전후 악수 · 상대에게 공 건네기", "Handshake · return the ball"), { s: 10.5, w: 700, a: "middle", c: C.ink }) +
+      T(170, 152, L("타임아웃·엔드 교대는 규칙대로", "Use time-outs and change of ends properly"), { s: 10, a: "middle", c: C.mute });
+    return box(b, L("<b>매너와 에티켓</b> 비신사적 행동은 경고부터 실격까지 제재됩니다. 경기 전후 악수는 기본 매너.", "<b>Manner & etiquette</b> Misconduct is penalised from warning to default; shake hands before and after."));
+  }
+
+  window.SPTIllus = {
+    v: 1,
+    level: function (x, k) { try { return byLevel(x, k); } catch (e) { return ""; } },
+    tactic: function (t, baseCourt, arrows) { try { return tactic(t, baseCourt, arrows); } catch (e) { return baseCourt || ""; } },
+    rule: function (r) { try { return ruleArt(r); } catch (e) { return ""; } },
+    _art: { grip: artGrip, ready: artReady, stroke: stroke, serve: serveArt, footwork: artFootwork }
+  };
+})();
+
+</script>
+<div id="app"></div><script>
 /* ---------- i18n: ko (default) / en. Follows phone language; override in Home > 🌐 언어 ---------- */
 (function(){
 let pref="auto";try{pref=localStorage.getItem("ttLang")||"auto"}catch(e){}
@@ -314,7 +1127,7 @@ const DIAG={
 let qi=0,qscore=0;
 function renderRules(){
   $("#tab-rules").innerHTML=`<h2>${L("규칙","Rules")}</h2><p class="mute">${esc(V().rulesSource)}</p>${table(null)}
-  ${V().rules.map(r=>`<details class="acc"><summary>${esc(r.t)}</summary><div><ul>${r.b.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></details>`).join("")}
+  ${V().rules.map(r=>`<details class="acc"><summary>${esc(r.t)}</summary><div>${window.SPTIllus?SPTIllus.rule(r):""}<ul>${r.b.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></details>`).join("")}
   <h2 style="margin-top:20px">${L("규칙 퀴즈","Rules quiz")}</h2><div class="card" id="quiz"></div>`;
   drawQuiz();
 }
@@ -343,7 +1156,7 @@ function renderTerms(){
 function renderLevel(k){
   const el=$("#tab-"+k),D=V();
   el.innerHTML=`<h2>${L(k,k==="기본기"?"Fundamentals":k==="중급기"?"Intermediate":"Advanced")}</h2>`+D.levels[k].map((x,i)=>`<div class="card ${state.learned[k+x.n]?"done":""}">
-   <h3>${esc(x.n)}</h3><div class="mute">🎯 ${esc(x.goal)}</div>
+   <h3>${esc(x.n)}</h3>${window.SPTIllus?SPTIllus.level(x,k):""}<div class="mute">🎯 ${esc(x.goal)}</div>
    <div class="lbl">${L("핵심 동작","Key moves")}</div><ol class="steps">${x.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>
    <div class="lbl">${L("흔한 실수","Common mistakes")}</div><ul>${x.mistakes.map(s=>`<li>${esc(s)}</li>`).join("")}</ul>
    <div class="lbl">${L("드릴","Drill")}</div><div>${esc(x.drill)}</div>
@@ -362,7 +1175,7 @@ function renderTactics(){
   <div class="chips">${["전체"].concat(D.tacticCats).map(c=>`<button class="chip ${c===tCat?"on":""}" data-c="${c}">${c==="전체"?L("전체","All"):catTxt(c)}</button>`).join("")}</div>
   <div class="chips">${["전체","초","중","고"].map(c=>`<button class="chip ${c===tLv?"on":""}" data-lv="${c}">${c==="전체"?L("모든 난이도","All levels"):lvTxt(c)}</button>`).join("")}</div>
   ${list.map(t=>`<div class="card"><span class="badge">${esc(catTxt(t.c))}</span><span class="badge">${lvTxt(t.lv)}</span><h3 style="margin-top:6px">${t.id}. ${esc(t.t)}</h3>
-   ${t.svg?table(DIAG[t.svg]):""}
+   ${window.SPTIllus?SPTIllus.tactic(t, t.svg?table(DIAG[t.svg]):"", t.svg&&DIAG[t.svg]?DIAG[t.svg].arrows:null):(t.svg?table(DIAG[t.svg]):"")}
    <div class="lbl">${L("상황","Situation")}</div><div>${esc(t.s)}</div>
    <div class="lbl">${L("정답 플레이","Correct play")}</div><div>${esc(t.p)}</div>
    <div class="lbl">${L("이유","Why")}</div><div>${esc(t.w)}</div>

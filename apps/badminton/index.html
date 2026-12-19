@@ -121,7 +121,986 @@ i.nwN{font-style:normal;background:#e4572e;color:#fff;border-radius:4px;padding:
 #nwPop .nwBox{background:#fff;color:#222;border-radius:14px;padding:18px;max-width:420px;width:100%}
 #nwPop .nwL{font-size:14px;margin:6px 0;line-height:1.4}
 #privPop .nwBox{background:#fff;color:#222;border-radius:14px;padding:18px;max-width:420px;width:100%}
-</style></head><body><div id="app"></div><script>
+</style></head><body>
+<style id="sptIllusCss">
+/* ── SPTIllus 공용 스타일 · 삽화 박스 + 가벼운 애니메이션 ───────────────── */
+.spIll{margin:10px 0 12px;border:1px solid var(--line,#e4e1d9);border-radius:12px;overflow:hidden;background:#fff}
+.spIll>svg{display:block;width:100%;height:auto}
+.spIll .spCap{font-size:12px;line-height:1.45;color:var(--mute,#6b6a65);padding:6px 10px 8px;background:#fafbf8;border-top:1px dashed var(--line,#e4e1d9)}
+.spIll .spCap b{color:var(--acc,#1f6f5c)}
+.spIll.card svg.court{max-width:100%}
+@keyframes spDash{to{stroke-dashoffset:-26}}
+@keyframes spPulse{0%,100%{opacity:.25}50%{opacity:1}}
+@keyframes spSpark{0%,72%,100%{opacity:0;transform:scale(.35)}78%{opacity:1;transform:scale(1.25)}86%{opacity:.85;transform:scale(1)}}
+@keyframes spBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes spFlash{0%,100%{opacity:.25}50%{opacity:.95}}
+.spTr{animation:spDash 1.1s linear infinite}
+.spPulse{animation:spPulse 1.4s ease-in-out infinite}
+.spSpark{animation:spSpark 2.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.spBob{animation:spBob 1.2s ease-in-out infinite}
+.spFlash{animation:spFlash 1.5s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.spIll *{animation:none!important}}
+</style>
+<script id="sptIllusJs">
+/* ── SPTIllus · 🏸 배드민턴 맞춤형 삽화 (삽화 먼저 → 설명) ─────────────────
+   모든 레슨(기본기·중급기·고급기)·전술·규칙 카드 맨 위에 도해 SVG를 넣는다.
+   라켓 스윙(animateTransform)·셔틀 궤적(animateMotion)·화살표 맥동·임팩트
+   반짝임은 가볍게 움직이며, prefers-reduced-motion 이면 정지한다. */
+(function () {
+  if (window.SPTIllus) return;
+  function isEn() { return /^en/i.test(document.documentElement.lang || ""); }
+  function L(a, b) { return isEn() ? (b || a) : a; }
+  var RM = false; try { RM = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+  var uid = 0;
+  function nid(p) { uid++; return (p || "sp") + uid; }
+  function es(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+
+  var C = {
+    ink: "#14332b", acc: "#1f6f5c", acc2: "#e3f1ec", court: "#1f4e8c", court2: "#2a66b4",
+    me: "#2b6fd6", opp: "#e8862a", ball: "#ffd23f", hi: "#ffe14d", red: "#d64545",
+    net: "#16242c", mute: "#5a6d66", line: "#cfe0d8", bg1: "#f6fbf8", bg2: "#e2efe9",
+    skin: "#f4c9a4", skinD: "#9c6034", wood: "#5b3a26", white: "#ffffff"
+  };
+  var W = 340, H = 190;
+
+  /* ───────── 공용 SVG 조각 ───────── */
+  function T(x, y, s, o) {
+    o = o || {};
+    return '<text x="' + x + '" y="' + y + '" font-size="' + (o.s || 11) + '" font-weight="' + (o.w || 600) +
+      '" fill="' + (o.c || C.ink) + '" text-anchor="' + (o.a || "start") + '"' +
+      (o.halo !== false ? ' paint-order="stroke" stroke="#fff" stroke-width="' + (o.hw || 3) + '" stroke-linejoin="round" opacity="' + (o.op || 1) + '"' : ' opacity="' + (o.op || 1) + '"') +
+      (o.cls ? ' class="' + o.cls + '"' : '') + '>' + es(s) + '</text>';
+  }
+  function arrowDef(id, color) {
+    return '<defs><marker id="' + id + '" markerWidth="7" markerHeight="7" refX="5.2" refY="3.5" orient="auto">' +
+      '<path d="M0,0 L7,3.5 L0,7 Z" fill="' + color + '"/></marker></defs>';
+  }
+  function bgGrad(id) {
+    return '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0" stop-color="' + C.bg1 + '"/><stop offset="1" stop-color="' + C.bg2 + '"/></linearGradient></defs>' +
+      '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="url(#' + id + ')"/>';
+  }
+  function box(inner, cap, vbW, vbH) {
+    vbW = vbW || W; vbH = vbH || H;
+    var label = String(cap || "배드민턴 삽화").replace(/<[^>]+>/g, "");
+    return '<div class="spIll" data-notr><svg viewBox="0 0 ' + vbW + ' ' + vbH + '" role="img" aria-label="' + es(label) + '" xmlns="http://www.w3.org/2000/svg">' +
+      inner + '</svg>' + (cap ? '<div class="spCap">' + cap + '</div>' : '') + '</div>';
+  }
+  /* 움직이는 셔틀(공) — 경로를 따라 animateMotion. RM 이면 시작점에 정지 */
+  function ball(d, o) {
+    o = o || {};
+    var r = o.r || 5.5, fill = o.fill || C.ball, dur = o.dur || 2.4;
+    if (RM) return '<circle cx="' + (o.x != null ? o.x : 0) + '" cy="' + (o.y != null ? o.y : 0) + '" r="' + r + '" fill="' + fill + '" stroke="#7a5200" stroke-width="1"/>';
+    return '<g>' + '<circle r="' + r + '" fill="' + fill + '" stroke="#7a5200" stroke-width="1.2">' +
+      '<animateMotion dur="' + dur + 's" repeatCount="indefinite" path="' + d + '"/></circle>' +
+      (o.glow ? '<circle r="' + (r + 2.5) + '" fill="none" stroke="' + fill + '" stroke-width="1.5" opacity=".5">' +
+        '<animateMotion dur="' + dur + 's" repeatCount="indefinite" path="' + d + '"/></circle>' : '') + '</g>';
+  }
+  /* 경로 점선 (흐르는 대시) */
+  function trail(d, o) {
+    o = o || {};
+    return '<path d="' + d + '" fill="none" stroke="' + (o.c || C.hi) + '" stroke-width="' + (o.w || 3) + '" stroke-linecap="round"' +
+      ' stroke-dasharray="' + (o.dash || "7 6") + '"' + (o.marker ? ' marker-end="url(#' + o.marker + ')"' : '') +
+      (o.cls === false ? "" : ' class="spTr"') + ' opacity="' + (o.op == null ? 0.95 : o.op) + '"/>';
+  }
+  function spark(x, y, color, sc) {
+    sc = sc || 1;
+    return '<g class="spSpark" transform="translate(' + x + ',' + y + ') scale(' + sc + ')">' +
+      '<path d="M0,-10 L2.6,-2.6 L10,0 L2.6,2.6 L0,10 L-2.6,2.6 L-10,0 L-2.6,-2.6 Z" fill="' + (color || C.hi) + '"/>' +
+      '<circle r="3" fill="#fff"/></g>';
+  }
+  function rad(a) { return a * Math.PI / 180; }
+  function PT(cx, cy, r, a) { return [cx + r * Math.cos(rad(a)), cy + r * Math.sin(rad(a))]; }
+  function arcD(cx, cy, r, a0, a1) {
+    var p0 = PT(cx, cy, r, a0), p1 = PT(cx, cy, r, a1);
+    var large = Math.abs(a1 - a0) > 180 ? 1 : 0, sw = a1 > a0 ? 1 : 0;
+    return "M" + p0[0].toFixed(1) + "," + p0[1].toFixed(1) + " A" + r + "," + r + " 0 " + large + " " + sw + " " + p1[0].toFixed(1) + "," + p1[1].toFixed(1);
+  }
+  /* 로컬 좌표(0,0)=손목, +x 방향으로 라켓. rotate 애니메이션으로 스윙 */
+  function racketG(sx, sy, vals, dur, o) {
+    o = o || {};
+    var shaft = o.shaft || 44, hx = o.hx || 60, rx = o.rx || 16, ry = o.ry || 12;
+    var anim = RM ? '' :
+      '<animateTransform attributeName="transform" type="rotate" values="' + vals + '" keyTimes="0;.12;.44;.58;.82;1" dur="' + (dur || 2.8) + 's" repeatCount="indefinite"/>';
+    return '<g transform="translate(' + sx + ',' + sy + ')"><g>' + anim +
+      '<line x1="0" y1="0" x2="' + shaft + '" y2="0" stroke="' + (o.grip || C.wood) + '" stroke-width="5" stroke-linecap="round"/>' +
+      '<ellipse cx="' + hx + '" cy="0" rx="' + rx + '" ry="' + ry + '" fill="rgba(255,255,255,.35)" stroke="' + (o.color || C.ink) + '" stroke-width="3.5"/>' +
+      '<line x1="' + (hx - rx + 5) + '" y1="-7" x2="' + (hx + rx - 5) + '" y2="7" stroke="#b9c9d1" stroke-width="1.2"/>' +
+      '<line x1="' + (hx - rx + 5) + '" y1="7" x2="' + (hx + rx - 5) + '" y2="-7" stroke="#b9c9d1" stroke-width="1.2"/>' +
+      '<line x1="' + (hx - rx + 5) + '" y1="0" x2="' + (hx + rx - 5) + '" y2="0" stroke="#b9c9d1" stroke-width="1"/>' +
+      '</g></g>';
+  }
+  /* 사람 실루엣(옆모습 간단) — 머리·몸통·다리. x,y = 발 위치 기준, dir=1 오른쪽 */
+  function figure(x, floorY, o) {
+    o = o || {};
+    var s = o.s || 1, col = o.c || "#14332b", up = o.up || 0;
+    var y = floorY - up;
+    return '<g fill="' + col + '" opacity="' + (o.op || 0.92) + '">' +
+      '<circle cx="' + (x) + '" cy="' + (y - 100 * s) + '" r="' + (13 * s) + '"/>' +
+      '<path d="M' + (x - 10 * s) + ' ' + (y - 85 * s) + ' Q' + x + ' ' + (y - 82 * s) + ' ' + (x + 12 * s) + ' ' + (y - 82 * s) +
+      ' L' + (x + 8 * s) + ' ' + (y - 46 * s) + ' L' + (x - 8 * s) + ' ' + (y - 46 * s) + ' Z"/>' +
+      '<path d="M' + (x - 8 * s) + ' ' + (y - 48 * s) + ' L' + (x - 16 * s) + ' ' + y + ' M' + (x + 6 * s) + ' ' + (y - 48 * s) + ' L' + (x + 20 * s) + ' ' + y +
+      '" stroke="' + col + '" stroke-width="' + (10 * s) + '" stroke-linecap="round" fill="none"/>' +
+      '<path d="M' + (x - 20 * s) + ' ' + y + ' L' + (x - 2 * s) + ' ' + y + ' M' + (x + 10 * s) + ' ' + y + ' L' + (x + 32 * s) + ' ' + y +
+      '" stroke="' + col + '" stroke-width="' + (6 * s) + '" stroke-linecap="round" fill="none"/>' +
+      '</g>';
+  }
+
+  /* ───────── 1. 그립 (포핸드 / 백핸드) ───────── */
+  function artGrip(kind) {
+    var back = kind === "back";
+    var g = bgGrad(nid("g"));
+    var b = '<g transform="rotate(-30 170 104)">' +
+      '<rect x="46" y="92" width="238" height="30" rx="10" fill="' + C.wood + '" stroke="#2e1d12" stroke-width="2.5"/>' +
+      '<rect x="262" y="88" width="26" height="38" rx="7" fill="#1b1b1b"/>' +
+      '<path d="M70 99 L262 99 M70 115 L262 115" stroke="#8a5d3d" stroke-width="2" opacity=".65"/>' +
+      '<path d="M70 107 L262 107" stroke="#8a5d3d" stroke-width="1.2" opacity=".45"/>' +
+      /* 손 (왼손은 손잡이 밑, 오른손은 위) */
+      '<path d="M84 80 q42 -20 96 0 q16 8 16 24 q0 18 -16 26 q-54 18 -96 0 q-14 -22 0 -50 Z" fill="' + C.skin + '" stroke="' + C.skinD + '" stroke-width="2.5"/>' +
+      '<path d="M112 82 q6 22 0 40 M132 78 q7 24 0 46 M152 78 q7 24 0 46 M172 82 q5 18 0 36" stroke="' + C.skinD + '" stroke-width="2" fill="none" opacity=".7"/>';
+    if (!back) {
+      /* 포핸드: 엄지·검지 V자 홈 */
+      b += '<path d="M126 82 L150 112 L178 84" fill="none" stroke="' + C.acc + '" stroke-width="5" stroke-linecap="round"/>' +
+        '<circle cx="150" cy="112" r="8" fill="none" stroke="' + C.acc + '" stroke-width="2.5" class="spPulse"/>' +
+        '<path d="M150 112 L196 112" stroke="' + C.acc + '" stroke-width="2" stroke-dasharray="4 3"/>' +
+        '<text x="200" y="116" font-size="13" font-weight="800" fill="' + C.acc + '">V</text>';
+    } else {
+      /* 백핸드: 엄지를 넓은 면에 세워 누름 */
+      b += '<ellipse cx="148" cy="108" rx="15" ry="24" fill="' + C.skin + '" stroke="' + C.acc + '" stroke-width="4"/>' +
+        '<ellipse cx="148" cy="108" rx="19" ry="28" fill="none" stroke="' + C.acc + '" stroke-width="2" class="spPulse"/>' +
+        '<path d="M148 132 L148 152" stroke="' + C.acc + '" stroke-width="2" stroke-dasharray="4 3"/>';
+    }
+    b += '</g>';
+    /* 비스듬한 손잡이 밖으로 나온 라켓 헤드 조각 */
+    b += '<g transform="rotate(-30 170 104)"><line x1="288" y1="107" x2="316" y2="107" stroke="' + C.wood + '" stroke-width="8" stroke-linecap="round"/>' +
+      '<ellipse cx="318" cy="107" rx="12" ry="24" fill="none" stroke="' + C.ink + '" stroke-width="4"/></g>';
+    b += T(16, 24, back ? "백핸드 그립" : "포핸드 그립", { s: 14, w: 800, c: C.acc });
+    if (!back) {
+      b += T(16, 42, L("엄지·검지로 V자 홈을 손잡이 위 모서리에", "Thumb & index make a V on the top edge"), { s: 10.5, w: 600 });
+      b += T(16, 58, L("손잡이 끝에서 1~2cm 띄워 잡기", "Grip 1–2 cm above the butt cap"), { s: 10.5, w: 600 });
+      b += T(214, 150, "V", { s: 26, w: 900, c: C.acc });
+      b += T(214, 168, L("V 위치", "V notch"), { s: 10 });
+    } else {
+      b += T(16, 42, L("엄지를 손잡이 넓은 면에 세워 누르기", "Press the thumb on the wide flat face"), { s: 10.5, w: 600 });
+      b += T(16, 58, L("검지는 살짝 풀고 손목을 세운다", "Relax the index finger, keep the wrist upright"), { s: 10.5, w: 600 });
+      b += T(222, 150, L("엄지", "Thumb"), { s: 12, w: 800, c: C.acc });
+    }
+    return box(g + b, L("<b>그립</b> 손잡이 위 V자 홈과 엄지 위치를 보고 그대로 잡아 보세요.", "<b>Grip</b> Match the V notch and thumb position."));
+  }
+
+  /* ───────── 2. 레디 자세 · 스플릿 스텝 ───────── */
+  function artReady() {
+    var g = bgGrad(nid("g")), mk = nid("m");
+    var b = g + '<line x1="0" y1="164" x2="340" y2="164" stroke="' + C.acc + '" stroke-width="5" opacity=".55"/>' + arrowDef(mk, C.acc);
+    /* 선수(정면) */
+    b += '<g class="spBob">' +
+      '<circle cx="170" cy="52" r="15" fill="' + C.ink + '"/>' +
+      '<path d="M156 70 Q170 64 184 70 L188 118 Q170 126 152 118 Z" fill="' + C.ink + '"/>' +
+      '<path d="M158 78 L136 98 L150 114 M182 78 L204 98 L190 114" stroke="' + C.ink + '" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>' +
+      '<path d="M156 118 L142 140 L134 163 M184 118 L198 140 L206 163" stroke="' + C.ink + '" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>' +
+      '<ellipse cx="130" cy="164" rx="15" ry="5" fill="' + C.ink + '"/><ellipse cx="210" cy="164" rx="15" ry="5" fill="' + C.ink + '"/>' +
+      '<line x1="168" y1="112" x2="200" y2="92" stroke="' + C.wood + '" stroke-width="5" stroke-linecap="round"/>' +
+      '<ellipse cx="212" cy="86" rx="17" ry="13" transform="rotate(-28 212 86)" fill="none" stroke="' + C.ink + '" stroke-width="3.5"/>' +
+      '</g>';
+    /* 스플릿 스텝 화살표(양발 옆 위아래) */
+    b += '<g class="spPulse"><path d="M92 150 L92 120 M84 130 L92 118 L100 130" stroke="' + C.acc + '" stroke-width="3.5" fill="none" stroke-linecap="round"/>' +
+      '<path d="M250 150 L250 120 M242 130 L250 118 L258 130" stroke="' + C.acc + '" stroke-width="3.5" fill="none" stroke-linecap="round"/></g>';
+    /* 무게중심 화살표 */
+    b += '<path d="M170 132 L170 150" stroke="' + C.red + '" stroke-width="3" stroke-dasharray="4 3" marker-end="url(#' + mk + ')"/>';
+    b += T(170, 180, L("무게중심은 앞꿈치·낮게", "Weight on the balls of the feet, low"), { s: 10.5, a: "middle", c: C.red });
+    b += T(14, 22, L("레디 자세 · 스플릿 스텝", "Ready position · split step"), { s: 14, w: 800, c: C.acc });
+    b += T(14, 40, L("발은 어깨너비 · 무릎 굽힘 · 라켓은 가슴 앞", "Feet shoulder-width · knees bent · racket at chest"), { s: 10.5 });
+    b += T(258, 122, L("스플릿 스텝", "Split step"), { s: 11, w: 800, c: C.acc });
+    b += T(110, 132, L("무릎 굽힘", "Knees bent"), { s: 10.5, c: C.ink });
+    b += T(262, 76, L("라켓 가슴 높이", "Racket at chest"), { s: 10.5 });
+    return box(b, L("<b>레디 자세</b> 상대가 칠 때 가볍게 뛰어 올라(스플릿 스텝) 착지와 동시에 첫 스텝.", "<b>Ready</b> Small hop (split step) as the opponent hits, then push off immediately."));
+  }
+
+  /* ───────── 3. 풋워크 6방향 ───────── */
+  function courtH(o) {
+    /* 가로 코트(위에서 본 배드민턴 코트) : x 20..320, y 28..160 */
+    o = o || {};
+    var b = '';
+    b += '<rect x="20" y="28" width="300" height="132" rx="3" fill="' + C.court + '" stroke="#fff" stroke-width="3"/>';
+    /* 라인 */
+    b += '<line x1="20" y1="38" x2="320" y2="38" stroke="#fff" stroke-width="1.3" opacity=".75"/>' +
+      '<line x1="20" y1="150" x2="320" y2="150" stroke="#fff" stroke-width="1.3" opacity=".75"/>' +
+      '<line x1="126" y1="28" x2="126" y2="160" stroke="#fff" stroke-width="1.8"/>' +
+      '<line x1="214" y1="28" x2="214" y2="160" stroke="#fff" stroke-width="1.8"/>' +
+      '<line x1="20" y1="94" x2="126" y2="94" stroke="#fff" stroke-width="1.5"/>' +
+      '<line x1="214" y1="94" x2="320" y2="94" stroke="#fff" stroke-width="1.5"/>' +
+      '<line x1="37" y1="28" x2="37" y2="160" stroke="#fff" stroke-width="1" opacity=".55" stroke-dasharray="4 4"/>' +
+      '<line x1="303" y1="28" x2="303" y2="160" stroke="#fff" stroke-width="1" opacity=".55" stroke-dasharray="4 4"/>' +
+      '<line x1="170" y1="22" x2="170" y2="166" stroke="' + C.net + '" stroke-width="5"/>' +
+      '<circle cx="170" cy="22" r="4" fill="' + C.net + '"/><circle cx="170" cy="166" r="4" fill="' + C.net + '"/>' +
+      (o.netlabel === false ? '' : '<text x="181" y="126" font-size="9.5" font-weight="700" fill="' + C.net + '" transform="rotate(-90 181 126)">' + L("네트", "NET") + '</text>');
+    if (o.labels !== false) {
+      b += '<text x="26" y="42" font-size="10" font-weight="700" fill="#fff" opacity=".8">' + L("우리 코트", "OUR SIDE") + '</text>' +
+        '<text x="314" y="152" font-size="10" font-weight="700" fill="#fff" opacity=".8" text-anchor="end">' + L("상대 코트", "THEIR SIDE") + '</text>';
+    }
+    return b;
+  }
+  function dot(x, y, color, r, label) {
+    return '<circle cx="' + x + '" cy="' + y + '" r="' + (r || 9) + '" fill="' + color + '" stroke="#fff" stroke-width="2.4"/>' +
+      (label ? '<text x="' + x + '" y="' + (y + 4) + '" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">' + es(label) + '</text>' : '');
+  }
+  function courtArrows(list, mk) {
+    return list.map(function (a) {
+      return '<path d="' + a.d + '" fill="none" stroke="' + (a.c || C.hi) + '" stroke-width="' + (a.w || 3) + '" stroke-linecap="round"' +
+        ' stroke-dasharray="6 5" marker-end="url(#' + mk + ')" class="spTr"/>';
+    }).join("");
+  }
+
+  function artFoot6() {
+    var g = bgGrad(nid("g")), mk = nid("m");
+    var bx = 232, by = 94;
+    var targets = [
+      [178, 40, L("앞-왼", "FL")], [178, 148, L("앞-오른", "FR")],
+      [232, 36, L("옆-왼", "L")], [232, 152, L("옆-오른", "R")],
+      [290, 40, L("뒤-왼", "BL")], [290, 148, L("뒤-오른", "BR")]
+    ];
+    var b = g + arrowDef(mk, C.hi) + courtH() +
+      '<circle cx="' + bx + '" cy="' + by + '" r="12" fill="none" stroke="' + C.hi + '" stroke-width="2.5" class="spPulse"/>';
+    targets.forEach(function (t, i) {
+      b += '<path d="M' + bx + ',' + by + ' L' + t[0] + ',' + t[1] + '" fill="none" stroke="' + C.hi + '" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="6 5" marker-end="url(#' + mk + ')" class="spTr" opacity=".95"/>';
+      b += '<circle cx="' + t[0] + '" cy="' + t[1] + '" r="11" fill="' + C.acc + '" stroke="#fff" stroke-width="2"/>' +
+        '<text x="' + t[0] + '" y="' + (t[1] + 4) + '" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">' + (i + 1) + '</text>';
+    });
+    b += dot(bx, by, C.me, 10, "") + '<text x="' + (bx - 16) + '" y="' + (by - 16) + '" text-anchor="end" font-size="10.5" font-weight="800" fill="' + C.acc + '" paint-order="stroke" stroke="#fff" stroke-width="3">' + L("베이스", "Base") + '</text>';
+    b += '<rect x="10" y="6" width="118" height="20" rx="10" fill="' + C.acc + '"/>' + T(19, 20, L("풋워크 6방향", "6-dir footwork"), { s: 10.5, w: 800, c: "#fff", halo: false });
+    b += T(170, 184, L("치고 나서 바로 가운데 베이스로 복귀", "Recover to the centre base after every shot"), { s: 10.5, a: "middle" });
+    return box(b, L("<b>6방향</b> 베이스에서 앞·옆·뒤 좌우 6곳으로 스텝하고 매번 베이스로 돌아옵니다.", "<b>6 directions</b> Push to six corners from the base and recover every time."));
+  }
+
+  /* ───────── 4. 오버헤드 스윙 계열 (클리어·스매시·드롭 등) ───────── */
+  function overhead(o) {
+    o = o || {};
+    var g = bgGrad(nid("g")), mk = nid("m"), gr = nid("g");
+    var sx = o.sx != null ? o.sx : 104, sy = o.sy != null ? o.sy : 88;
+    var rlen = 74;
+    var from = o.from != null ? o.from : -165;
+    var hit = o.hit != null ? o.hit : -70;
+    var to = o.to != null ? o.to : 28;
+    var hitP = PT(sx, sy, rlen, hit);
+    var d = o.path || "M" + hitP[0].toFixed(0) + "," + (hitP[1] + 2).toFixed(0) + " C 170,-42 268,-24 318,152";
+    var b = g + arrowDef(mk, C.hi);
+    /* 바닥 + 네트 */
+    b += '<line x1="0" y1="164" x2="340" y2="164" stroke="' + C.acc + '" stroke-width="5" opacity=".5"/>';
+    b += '<line x1="200" y1="72" x2="200" y2="164" stroke="' + C.net + '" stroke-width="4"/>' +
+      '<path d="M200 72 L200 164" stroke="#fff" stroke-width="1.2" stroke-dasharray="3 4" opacity=".7"/>' +
+      '<circle cx="200" cy="72" r="3.5" fill="' + C.net + '"/>' +
+      '<text x="206" y="70" font-size="9.5" font-weight="700" fill="' + C.net + '">' + L("네트", "Net") + '</text>';
+    /* 선수 */
+    b += figure(o.fx != null ? o.fx : 74, 164, { s: 0.92, up: o.up || 0, op: 0.9 });
+    b += '<circle cx="' + sx + '" cy="' + sy + '" r="5" fill="' + C.ink + '"/>';
+    /* 스윙 궤적 점선 호 */
+    b += '<path d="' + arcD(sx, sy, rlen, from, to) + '" fill="none" stroke="' + C.acc + '" stroke-width="2.6" stroke-dasharray="6 6" class="spTr" opacity=".55"/>';
+    /* 라켓 (회전 애니메이션) */
+    var vals = from + ";" + from + ";" + hit + ";" + hit + ";" + to + ";" + to;
+    b += racketG(sx, sy, vals, o.dur || 2.8);
+    /* 셔틀 경로 + 움직이는 셔틀 + 임팩트 반짝임 */
+    b += trail(d, { marker: mk });
+    b += ball(d, { x: hitP[0], y: hitP[1], dur: o.bdur || 2.2, glow: true });
+    b += spark(hitP[0], hitP[1], C.hi, 0.95);
+    /* 궤적 라벨 */
+    b += T(sx - 10, sy - rlen + 30, L("백스윙", "Backswing"), { s: 10, a: "end", c: C.acc });
+    b += T(hitP[0] + 10, Math.max(12, hitP[1] - 4), L("임팩트", "Impact"), { s: 10.5, w: 800, c: C.acc });
+    var ft = PT(sx, sy, rlen, to);
+    b += T(ft[0] - 8, ft[1] + 22, L("팔로스루", "Follow-through"), { s: 10, a: "middle", c: C.acc });
+    /* 제목 배지 */
+    b += '<rect x="10" y="8" width="' + (o.badge ? (String(o.badge).length * 11 + 18) : 80) + '" height="22" rx="11" fill="' + C.acc + '"/>' +
+      T(20, 23, o.badge || "스윙", { s: 11.5, w: 800, c: "#fff", halo: false });
+    if (o.extra) b += o.extra;
+    return box(b, o.cap || "");
+  }
+
+  /* ───────── 5. 언더핸드·네트 계열 ───────── */
+  function underArt(o) {
+    o = o || {};
+    var g = bgGrad(nid("g")), mk = nid("m");
+    var b = g + arrowDef(mk, C.hi);
+    b += '<line x1="0" y1="164" x2="340" y2="164" stroke="' + C.acc + '" stroke-width="5" opacity=".5"/>';
+    /* 네트 (x=200) */
+    var nx = o.nx != null ? o.nx : 200;
+    b += '<line x1="' + nx + '" y1="72" x2="' + nx + '" y2="164" stroke="' + C.net + '" stroke-width="4"/>' +
+      '<path d="M' + nx + ' 72 L' + nx + ' 164" stroke="#fff" stroke-width="1.2" stroke-dasharray="3 4" opacity=".7"/>' +
+      '<circle cx="' + nx + '" cy="72" r="3.5" fill="' + C.net + '"/>';
+    if (o.court !== false) {
+      b += '<line x1="' + (nx + 46) + '" y1="164" x2="' + (nx + 46) + '" y2="158" stroke="#fff" stroke-width="2"/>' +
+        '<text x="' + (nx + 46) + '" y="178" text-anchor="middle" font-size="9" fill="' + C.mute + '">' + L("숏 서비스 라인", "Short service line") + '</text>';
+    }
+    /* 선수 */
+    b += figure(o.fx != null ? o.fx : 74, 164, { s: 0.92, op: 0.9 });
+    b += '<circle cx="' + (o.sx != null ? o.sx : 100) + '" cy="' + (o.sy != null ? o.sy : 120) + '" r="5" fill="' + C.ink + '"/>';
+    /* 라켓 — 아래에서 위로 휘두름 */
+    var sx = o.sx != null ? o.sx : 100, sy = o.sy != null ? o.sy : 120;
+    var from = o.from != null ? o.from : 38, hit = o.hit != null ? o.hit : -18, to = o.to != null ? o.to : -68;
+    b += '<path d="' + arcD(sx, sy, 66, from, to) + '" fill="none" stroke="' + C.acc + '" stroke-width="2.6" stroke-dasharray="6 6" class="spTr" opacity=".55"/>';
+    var vals = from + ";" + from + ";" + hit + ";" + hit + ";" + to + ";" + to;
+    b += racketG(sx, sy, vals, o.dur || 2.6, { hx: 54, rx: 15, ry: 11, shaft: 38 });
+    var hp = PT(sx, sy, 66, hit);
+    var d = o.path || "M" + hp[0].toFixed(0) + "," + hp[1].toFixed(0) + " C 160,104 186,88 " + nx + ",66 C " + (nx + 18) + ",96 " + (nx + 40) + ",126 " + (nx + 58) + ",156";
+    b += trail(d, { marker: mk });
+    b += ball(d, { x: hp[0], y: hp[1], dur: o.bdur || 2.1, glow: true });
+    b += spark(hp[0], hp[1], C.hi, 0.9);
+    if (o.badge) {
+      b += '<rect x="10" y="8" width="' + (String(o.badge).length * 11 + 18) + '" height="22" rx="11" fill="' + C.acc + '"/>' +
+        T(20, 23, o.badge, { s: 11.5, w: 800, c: "#fff", halo: false });
+    }
+    if (o.labels) b += o.labels;
+    if (o.extra) b += o.extra;
+    return box(b, o.cap || "");
+  }
+
+  /* ───────── 6. 서브 (로우·하이·플릭·드라이브·코스) ───────── */
+  function serveArt(kind) {
+    var g = bgGrad(nid("g")), mk = nid("m");
+    var b = g + arrowDef(mk, C.hi);
+    b += '<line x1="0" y1="164" x2="340" y2="164" stroke="' + C.acc + '" stroke-width="5" opacity=".5"/>';
+    b += '<line x1="200" y1="70" x2="200" y2="164" stroke="' + C.net + '" stroke-width="4"/>' +
+      '<path d="M200 70 L200 164" stroke="#fff" stroke-width="1.2" stroke-dasharray="3 4" opacity=".7"/>' +
+      '<circle cx="200" cy="70" r="3.5" fill="' + C.net + '"/>' +
+      T(206, 68, L("네트", "Net"), { s: 9.5, c: C.net });
+    /* 1.15m 서브 높이 제한선 */
+    b += '<line x1="10" y1="98" x2="330" y2="98" stroke="' + C.red + '" stroke-width="2" stroke-dasharray="6 5"/>' +
+      T(12, 93, L("1.15m 서브 타격 높이 제한", "1.15 m service height limit"), { s: 10, c: C.red, w: 700 });
+    /* 왼발·오른발(서버) */
+    b += figure(66, 164, { s: 0.92, op: 0.9 });
+    b += '<circle cx="100" cy="126" r="5" fill="' + C.ink + '"/>';
+    /* 서버 라켓 */
+    b += '<line x1="100" y1="126" x2="120" y2="118" stroke="' + C.wood + '" stroke-width="5" stroke-linecap="round"/>' +
+      '<ellipse cx="132" cy="114" rx="15" ry="11" transform="rotate(-20 132 114)" fill="none" stroke="' + C.ink + '" stroke-width="3.5"/>';
+    var P = {
+      low: "M 124,116 C 160,104 184,96 200,64 C 214,92 230,116 252,158",
+      high: "M 124,118 C 150,26 226,-24 300,48 C 316,70 320,120 316,158",
+      flick: "M 124,116 C 160,104 186,92 200,64 C 226,12 270,2 316,156",
+      drive: "M 124,114 C 170,96 196,82 232,74 C 280,66 304,96 318,156"
+    };
+    var d = P[kind] || P.low;
+    var badge = { low: L("로우 서브", "Low serve"), high: L("하이 서브", "High serve"), flick: L("플릭 서브", "Flick serve"), drive: L("드라이브 서브", "Drive serve") }[kind] || L("서브", "Serve");
+    b += trail(d, { marker: mk });
+    b += ball(d, { x: 124, y: 116, dur: 2.2, glow: true });
+    b += spark(124, 116, C.hi, 0.85);
+    b += '<rect x="10" y="8" width="' + (badge.length * 11 + 18) + '" height="22" rx="11" fill="' + C.acc + '"/>' + T(20, 23, badge, { s: 11.5, w: 800, c: "#fff", halo: false });
+    /* 숏 서비스 라인 */
+    b += '<line x1="252" y1="164" x2="252" y2="158" stroke="#fff" stroke-width="2"/>' +
+      T(252, 180, L("숏 서비스 라인", "Short service line"), { s: 9, a: "middle", c: C.mute });
+    var cap = {
+      low: L("<b>로우 서브</b> 셔틀이 네트 위를 살짝 넘어 숏 서비스 라인 바로 뒤에 떨어집니다.", "<b>Low serve</b> Skims the net and lands just beyond the short service line."),
+      high: L("<b>하이 서브</b> 높고 길게 상대 백코트 깊숙이 보냅니다.", "<b>High serve</b> High and deep to the opponent's back boundary."),
+      flick: L("<b>플릭 서브</b> 로우 서브 준비 동작 그대로, 임팩트에서 손목만 튕겨 높고 길게.", "<b>Flick serve</b> Same preparation as the low serve, flicked high and deep at impact."),
+      drive: L("<b>드라이브 서브</b> 낮고 빠르게 상대 몸통·백코트로.", "<b>Drive serve</b> Fast and flat toward the opponent's body or back court.")
+    }[kind];
+    return box(b, cap || "");
+  }
+
+  /* ───────── 7. 코트 위 전술(가로 코트) ───────── */
+  function courtArt(o) {
+    var g = bgGrad(nid("g")), mk = nid("m");
+    var b = g + arrowDef(mk, C.hi);
+    b += '<g transform="translate(0,14)">' + courtH() + '</g>';   /* y 14..174 */
+    function Y(y) { return y + 14; }
+    if (o.badge) b += '<rect x="10" y="2" width="' + (String(o.badge).length * 10 + 18) + '" height="20" rx="10" fill="' + C.acc + '"/>' + T(19, 16, o.badge, { s: 10.5, w: 800, c: "#fff", halo: false });
+    if (o.draw) b += o.draw(Y);
+    if (o.cap) b += '';
+    return box(b, o.cap || "");
+  }
+
+  /* 전술 카드 — 기존 court(DIAG[t.svg]) 가 있으면 그 코트 도해에 셔틀 애니메이션을 얹는다 */
+  function tactic(t, baseCourt, arrows) {
+    if (baseCourt) {
+      var mk = nid("m"), inner = baseCourt;
+      /* legend div 앞의 </svg> 바로 앞에 움직이는 셔틀과 반짝임을 끼운다 */
+      var extra = '';
+      (arrows || []).slice(0, 2).forEach(function (a, i) {
+        if (RM) return;
+        extra += '<circle r="5" fill="' + C.ball + '" stroke="#7a5200" stroke-width="1.2"><animateMotion dur="' + (2.2 + i * 0.5) + 's" repeatCount="indefinite" path="' + a + '"/></circle>';
+      });
+      inner = inner.replace("</svg>", "<defs>" + (extra ? '' : '') + "</defs>" + extra + "</svg>");
+      var cap = L("<b>" + t.t + "</b> 위 도해의 노란 점선을 따라 셔틀이 움직입니다 — 🔵 우리 · 🟠 상대 · ⚪ 바운드.", "<b>" + t.t + "</b> The shuttle travels along the dashed line — 🔵 us · 🟠 them · ⚪ bounce.");
+      return '<div class="spIll" data-notr>' + inner + '<div class="spCap">' + es(cap).replace(/&lt;b&gt;/, "<b>").replace(/&lt;\/b&gt;/, "</b>") + '</div></div>';
+    }
+    return byTactic(t);
+  }
+  function byTactic(t) {
+    var s = (t.t || "") + " " + (t.s || "") + " " + (t.p || "") + " " + (t.w || "") + " " + (t.d || "");
+    var c = t.c || "";
+    /* 서브 전술 */
+    if (t.id === 2) return artServeCourse();
+    if (t.id === 3) return artServeVariety();
+    if (t.id === 11 || t.id === 10) return artCrossSwitch();
+    if (t.id === 12) return artTempo();
+    if (t.id === 15) return artNetForward();
+    if (t.id === 16) return artSpinNet();
+    if (t.id === 17) return artNetKill();
+    if (t.id === 19) return artBlock();
+    if (t.id === 20) return artCounter();
+    if (t.id === 21) return artDoublesDef();
+    if (t.id === 22) return artSinglesFB();
+    if (t.id === 23) return artTargetSide();
+    if (t.id === 28) return artDoublesAtk();
+    if (t.id === 29) return artWeakTarget();
+    if (t.id === 30) return artRoutine();
+    if (t.id === 31) return artDeuce();
+    if (t.id === 32) return artNote();
+    if (t.id === 33) return artLead();
+    if (t.id === 7 || t.id === 8) return overhead({ badge: L("하이클리어", "High clear"), path: "M132,26 C 168,-44 270,-26 318,152" });
+    if (t.id === 5 || t.id === 18) return underArt({ badge: L("리프트", "Lift"), path: "M 98,104 C 150,20 250,-20 316,154" });
+    if (t.id === 6) return underArt({ badge: L("네트샷", "Net shot") });
+    if (t.id === 9) return overhead({ badge: L("하이클리어", "High clear"), path: "M132,26 C 168,-44 270,-26 318,152" });
+    if (t.id === 14) return underArt({ badge: L("네트샷", "Net shot") });
+    if (t.id === 25) return overhead({ badge: L("하이클리어", "High clear"), path: "M132,26 C 168,-44 270,-26 318,152" });
+    /* 분류별 기본 */
+    if (/서브/.test(c)) return artServeCourse();
+    if (/네트/.test(c)) return underArt({ badge: L("네트 플레이", "Net play") });
+    if (/수비/.test(c)) return artBlock();
+    if (/복식/.test(c)) return artDoublesDef();
+    if (/단식/.test(c)) return artSinglesFB();
+    if (/멘탈/.test(c)) return artRoutine();
+    if (/리시브/.test(c)) return artReceive();
+    return artCrossSwitch();
+  }
+
+  /* ----- 전술 아트들 ----- */
+  function artServeCourse() {
+    var mk = nid("m");
+    var b = arrowDef(mk, C.hi);
+    b += courtH();
+    /* 우리 서버 (오른쪽 서비스 코트?) — 우리 side = 왼쪽(x 20..170) */
+    b += dot(86, 116, C.me, 10, "");
+    b += '<text x="86" y="142" text-anchor="middle" font-size="9.5" fill="' + C.acc + '" font-weight="700">' + L("서버", "Server") + "</text>";
+    var targets = [[232, 56], [264, 94], [232, 132]];
+    var lbl = [L("와이드", "Wide"), L("몸통", "Body"), L("T", "T")];
+    targets.forEach(function (t, i) {
+      b += trail("M 96,110 Q 170," + (70 + i * 28) + " " + t[0] + "," + t[1], { marker: mk, w: 2.5 });
+      b += '<circle cx="' + t[0] + '" cy="' + t[1] + '" r="14" fill="' + C.opp + '" opacity=".28" stroke="' + C.opp + '" stroke-width="2"/>' +
+        T(t[0], t[1] - 17, lbl[i], { s: 10.5, w: 800, a: "middle", c: "#a35a10" });
+    });
+    b += ball("M 96,110 Q 170,70 232,56", { x: 96, y: 110, dur: 1.9 });
+    b += '<rect x="10" y="8" width="118" height="20" rx="10" fill="' + C.acc + '"/>' + T(19, 22, L("서브 코스 3곳", "Three serve targets"), { s: 10.5, w: 800, c: "#fff", halo: false });
+    return box(b, L("<b>서브 코스</b> 와이드·몸통·T 세 곳을 돌려 써야 리시브가 읽지 못합니다.", "<b>Serve course</b> Rotate wide, body and T so the receiver cannot read it."));
+  }
+  function artServeVariety() {
+    var g = bgGrad(nid("g")), mk = nid("m");
+    var b = g + arrowDef(mk, C.hi) +
+      '<line x1="0" y1="164" x2="340" y2="164" stroke="' + C.acc + '" stroke-width="5" opacity=".5"/>' +
+      '<line x1="200" y1="70" x2="200" y2="164" stroke="' + C.net + '" stroke-width="4"/><circle cx="200" cy="70" r="3.5" fill="' + C.net + '"/>' +
+      figure(62, 164, { s: 0.92 }) + '<circle cx="96" cy="126" r="5" fill="' + C.ink + '"/>' +
+      '<line x1="96" y1="126" x2="116" y2="118" stroke="' + C.wood + '" stroke-width="5" stroke-linecap="round"/>' +
+      '<ellipse cx="128" cy="114" rx="15" ry="11" transform="rotate(-20 128 114)" fill="none" stroke="' + C.ink + '" stroke-width="3.5"/>';
+    var paths = [
+      ["M 120,116 C 156,104 182,96 200,64 C 214,92 230,116 252,158", L("로우", "Low"), "#ffe14d"],
+      ["M 120,116 C 152,104 182,88 200,64 C 226,12 270,2 316,156", L("플릭", "Flick"), "#7ad9ff"],
+      ["M 120,114 C 170,96 196,82 232,74 C 280,66 304,96 318,156", L("드라이브", "Drive"), "#ff9a6b"]
+    ];
+    b += '<rect x="12" y="104" width="86" height="44" rx="9" fill="#fff" stroke="' + C.acc + '" stroke-width="1.5"/>' +
+      T(20, 120, L("같은 준비 자세", "Same set-up"), { s: 10.5, w: 800, c: C.acc, halo: false }) +
+      T(20, 136, L("임팩트만 바꿈", "Only impact changes"), { s: 9.5, c: C.ink, halo: false });
+    paths.forEach(function (p, i) {
+      b += trail(p[0], { marker: mk, c: p[2], w: 2.6, dash: "5 5" });
+      b += T(300, 32 + i * 16, p[1], { s: 10.5, w: 800, c: p[2] === "#ffe14d" ? C.acc : p[2], a: "end" });
+    });
+    b += ball(paths[1][0], { x: 120, y: 116, dur: 2.2 });
+    b += '<rect x="10" y="8" width="120" height="20" rx="10" fill="' + C.acc + '"/>' + T(19, 22, L("같은 동작, 다른 서브", "Same action, varied serve"), { s: 10.5, w: 800, c: "#fff", halo: false });
+    return box(b, L("<b>같은 동작</b> 준비 자세를 똑같이 유지하고 임팩트에서 로우·플릭·드라이브를 바꿉니다.", "<b>Same action</b> Keep the set-up identical; vary low, flick or drive at impact."));
+  }
+  function artCrossSwitch() {
+    var mk = nid("m");
+    var b = arrowDef(mk, C.hi) + courtH() + dot(250, 130, C.me, 10, "") + dot(78, 60, C.opp, 10, "");
+    b += trail("M 244,124 Q 190,120 150,80", { marker: mk, w: 2.6 });
+    b += trail("M 244,124 Q 260,140 300,150", { marker: mk, c: "#7ad9ff", w: 2.6 });
+    b += '<text x="282" y="140" font-size="10" font-weight="800" fill="#1a7ea8">' + L("직선 전환", "Straight") + "</text>";
+    b += '<text x="150" y="60" font-size="10" font-weight="800" fill="' + C.acc + '">' + L("크로스 3~4번", "Cross ×3–4") + "</text>";
+    b += ball("M 244,124 Q 190,120 150,80", { x: 244, y: 124, dur: 2 });
+    b += '<rect x="10" y="8" width="120" height="20" rx="10" fill="' + C.acc + '"/>' + T(19, 22, L("크로스 → 직선", "Cross → straight"), { s: 10.5, w: 800, c: "#fff", halo: false });
+    return box(b, L("<b>방향 전환</b> 크로스를 3~4번 이어 가다 상대가 익숙해지면 직선으로 바꿔 빈 곳을 칩니다.", "<b>Change of direction</b> Rally cross 3–4 times, then go straight."));
+  }
+  function artTempo() {
+    var g = bgGrad(nid("g")), mk = nid("m");
+    var b = g + arrowDef(mk, C.hi) + courtH();
+    b += dot(250, 130, C.me, 10, "");
+    b += trail("M 244,124 Q 170,100 84,60", { marker: mk, w: 2.6, c: "#ff9a6b" });
+    b += trail("M 244,130 Q 170,140 84,140", { marker: mk, w: 2.6, c: "#7ad9ff", dash: "3 7" });
+    b += '<rect x="14" y="30" width="150" height="54" rx="10" fill="#fff" stroke="' + C.acc + '" stroke-width="1.5"/>' +
+      '<circle cx="36" cy="58" r="15" fill="none" stroke="' + C.acc + '" stroke-width="2.5"/>' +
+      '<line x1="36" y1="58" x2="36" y2="46" stroke="' + C.acc + '" stroke-width="2.5" stroke-linecap="round"/>' +
+      '<line x1="36" y1="58" x2="46" y2="64" stroke="' + C.acc + '" stroke-width="2.5" stroke-linecap="round"/>' +
+      T(60, 50, L("빠르게 치기", "Quick hit"), { s: 10.5, w: 800, c: "#c2410c", halo: false }) +
+      T(60, 66, L("늦게 치기", "Late hit"), { s: 10.5, w: 800, c: "#1a7ea8", halo: false });
+    b += ball("M 244,124 Q 170,100 84,60", { x: 244, y: 124, dur: 1.5 });
+    b += '<rect x="10" y="8" width="112" height="20" rx="10" fill="' + C.acc + '"/>' + T(19, 22, L("템포 바꾸기", "Change of tempo"), { s: 10.5, w: 800, c: "#fff", halo: false });
+    return box(b, L("<b>템포</b> 빠른 드라이브와 느린 하이클리어를 섞어 상대 타이밍을 무너뜨립니다.", "<b>Tempo</b> Mix fast drives with slow clears to break the opponent's rhythm."));
+  }
+  function artNetForward() {
+    var g = bgGrad(nid("g")), mk = nid("m");
+    var b = g + arrowDef(mk, C.hi) +
+      '<line x1="0" y1="164" x2="340" y2="164" stroke="' + C.acc + '" stroke-width="5" opacity=".5"/>' +
+      '<line x1="190" y1="70" x2="190" y2="164" stroke="' + C.net + '" stroke-width="4"/><circle cx="190" cy="70" r="3.5" fill="' + C.net + '"/>' +
+      figure(120, 164, { s: 0.92 }) +
+      '<path d="M 128,120 L 160,108" stroke="' + C.wood + '" stroke-width="5" stroke-linecap="round"/>' +
+      '<ellipse cx="174" cy="102" rx="15" ry="11" fill="none" stroke="' + C.ink + '" stroke-width="3.5"/>' +
+      trail("M 176,96 C 182,80 188,76 196,70 C 198,90 190,104 178,118", { marker: mk, w: 2.6 }) +
+      ball("M 176,96 C 182,80 188,76 196,70 C 198,90 190,104 178,118", { x: 176, y: 96, dur: 1.8 }) +
+      '<path d="M 134,164 L 134,140 M 128,148 L 134,138 L 140,148" stroke="' + C.acc + '" stroke-width="3.5" fill="none" stroke-linecap="round" class="spPulse"/>' +
+      T(96, 148, L("바로 전진", "Step in"), { s: 11, w: 800, c: C.acc });
+    b += '<rect x="10" y="8" width="138" height="20" rx="10" fill="' + C.acc + '"/>' + T(19, 22, L("네트샷 후 전진", "Step in after net shot"), { s: 10.5, w: 800, c: "#fff", halo: false });
+    return box(b, L("<b>전진</b> 네트샷을 친 뒤 그 자리에 머물며 상대 리프트를 기다리면 바로 네트킬을 칩니다.", "<b>Follow in</b> Stay at the net after your shot; the next lift becomes an easy net kill."));
+  }
+  function artSpinNet() {
+    var g = bgGrad(nid("g")), mk = nid("m"), bc = nid("c");
+    var b = g + arrowDef(mk, C.hi) +
+      '<line x1="0" y1="164" x2="340" y2="164" stroke="' + C.acc + '" stroke-width="5" opacity=".5"/>' +
+      '<line x1="212" y1="66" x2="212" y2="164" stroke="' + C.net + '" stroke-width="5"/><circle cx="212" cy="66" r="4" fill="' + C.net + '"/>' +
+      T(220, 64, L("네트", "Net"), { s: 10, c: C.net });
+    /* 셔틀 + 회전 화살표 */
+    b += '<circle cx="240" cy="106" r="20" fill="none" stroke="' + C.acc + '" stroke-width="3" stroke-dasharray="8 6" class="spTr"/>' +
+      '<path d="M 240,86 L 240,126" stroke="' + C.mute + '" stroke-width="3" stroke-linecap="round"/>' +
+      '<circle cx="196" cy="106" r="14" fill="' + C.ball + '" stroke="#7a5200" stroke-width="1.5"/>' +
+      '<path d="M 190,100 Q 196,94 202,100" stroke="#7a5200" stroke-width="2" fill="none"/>';
+    b += trail("M 268,140 Q 238,132 222,112 Q 206,92 196,106", { marker: mk, w: 2.6 });
+    b += ball("M 268,140 Q 238,132 222,112 Q 206,92 196,106", { x: 268, y: 140, dur: 2 });
+    b += T(120, 120, L("셔틀 옆을 스쳐", "Brush the side"), { s: 11, w: 800, c: C.acc }) +
+      T(120, 136, L("회전을 걸어 네트에 붙인다", "Add spin so it hugs the net"), { s: 10 });
+    b += '<rect x="10" y="8" width="112" height="20" rx="10" fill="' + C.acc + '"/>' + T(19, 22, L("스피닝 네트샷", "Spinning net shot"), { s: 10.5, w: 800, c: "#fff", halo: false });
+    return box(b, L("<b>스피닝 네트샷</b> 셔틀 옆면을 스쳐 회전을 걸면 네트에 걸리듯 떨어져 상대가 올리기 어렵습니다.", "<b>Spinning net shot</b> Brushing the side adds spin, so the shuttle tumbles tight over the net."));
+  }
+  function artNetKill() {
+    var g = bgGrad(nid("g")), mk = nid("m");
+    var b = g + arrowDef(mk, C.hi) +
+      '<line x1="0" y1="164" x2="340" y2="164" stroke="' + C.acc + '" stroke-width="5" opacity=".5"/>' +
+      '<line x1="196" y1="66" x2="196" y2="164" stroke="' + C.net + '" stroke-width="5"/><circle cx="196" cy="66" r="4" fill="' + C.net + '"/>' +
+      figure(126, 164, { s: 0.92 }) +
+      '<line x1="132" y1="118" x2="160" y2="84" stroke="' + C.wood + '" stroke-width="5" stroke-linecap="round"/>' +
+      '<ellipse cx="176" cy="70" rx="16" ry="12" fill="none" stroke="' + C.ink + '" stroke-width="3.5"/>';
+    b += trail("M 250,52 Q 224,50 206,66", { marker: mk, w: 2.6 }) + ball("M 250,52 Q 224,50 206,66", { x: 250, y: 52, dur: 1.7 });
+    b += trail("M 204,72 L 258,152", { marker: mk, w: 2.6, c: "#ff9a6b" }) + ball("M 204,72 L 258,152", { x: 204, y: 72, dur: 1.7, fill: "#ff9a6b" });
+    b += spark(204, 70, C.hi, 0.9);
+    b += T(222, 120, L("네트 위 뜬 공", "Loose net shot"), { s: 10.5, w: 800, c: C.acc }) +
+      T(246, 170, L("아래로 내리꽂기", "Drive it down"), { s: 10.5, w: 700, c: "#c2410c" });
+    b += '<rect x="10" y="8" width="104" height="20" rx="10" fill="' + C.acc + '"/>' + T(19, 22, L("네트킬", "Net kill"), { s: 10.5, w: 800, c: "#fff", halo: false });
+    return box(b, L("<b>네트킬</b> 상대 네트샷이 살짝 뜨면 그 순간이 득점 찬스 — 라켓을 높이 들고 일찍 맞춰 아래로 내리꽂습니다.", "<b>Net kill</b> A floating net shot is a free point — get the racket up and hit down early."));
+  }
+  function artBlock() {
+    var g = bgGrad(nid("g")), mk = nid("m");
+    var b = g + arrowDef(mk, C.hi) +
+      '<line x1="0" y1="164" x2="340" y2="164" stroke="' + C.acc + '" stroke-width="5" opacity=".5"/>' +
+      '<line x1="204" y1="72" x2="204" y2="164" stroke="' + C.net + '" stroke-width="4"/><circle cx="204" cy="72" r="3.5" fill="' + C.net + '"/>' +
+      figure(104, 164, { s: 0.92 });
+    /* 블록 자세: 라켓면을 세워 몸 앞에 */
+    b += '<rect x="146" y="92" width="10" height="42" rx="5" transform="rotate(12 151 113)" fill="' + C.ink + '"/>' +
+      '<ellipse cx="152" cy="98" rx="16" ry="12" fill="rgba(255,255,255,.45)" stroke="' + C.ink + '" stroke-width="3.5"/>';
+    b += trail("M 300,44 Q 232,52 174,94", { marker: mk, w: 2.8, c: "#ff9a6b" });
+    b += ball("M 300,44 Q 232,52 174,94", { x: 300, y: 44, dur: 1.8, fill: "#ff9a6b" });
+    b += trail("M 170,104 Q 150,132 126,158", { marker: mk, w: 2.6 });
+    b += spark(168, 98, C.hi, 0.9);
+    b += T(172, 66, L("면을 세워 대고", "Block with a firm face"), { s: 10.5, w: 800, c: C.acc }) +
+      T(58, 56, L("무릎을 깊게 굽히고", "Knees deep"), { s: 10.5 }) +
+      T(200, 150, L("힘 빼고 되돌리기", "Absorb and redirect"), { s: 10.5, w: 700, c: C.acc });
+    b += '<rect x="10" y="8" width="118" height="20" rx="10" fill="' + C.acc + '"/>' + T(19, 22, L("수비 자세 · 블록", "Defence · block"), { s: 10.5, w: 800, c: "#fff", halo: false });
+    return box(b, L("<b>블록</b> 스매시 힘을 그대로 이용해 라켓 면에 맞춰 가볍게 되돌립니다. 크게 휘두르지 않아요.", "<b>Block</b> Use the smash's pace: hold a firm face and punch it back lightly."));
+  }
+  function artCounter() {
+    var g = bgGrad(nid("g")), mk = nid("m");
+    var b = g + arrowDef(mk, C.hi) + courtH() + dot(250, 128, C.me, 10, "") + dot(86, 52, C.opp, 10, "");
+    b += trail("M 88,60 Q 160,100 242,122", { marker: mk, w: 2.6, c: "#ff9a6b" }) +        /* 상대 공격 */
+      trail("M 252,120 Q 190,60 96,50", { marker: mk, w: 2.8 }) +                                  /* 우리 반격 */
+      ball("M 252,120 Q 190,60 96,50", { x: 252, y: 120, dur: 1.9, glow: true }) +
+      spark(250, 126, C.hi, 0.9);
+    b += T(150, 120, L("수비 → 바로 반격", "Defend → counter"), { s: 11, w: 800, c: C.acc }) +
+      T(60, 130, L("수비 리프트·블록", "Lift or block"), { s: 10 });
+    b += '<rect x="10" y="8" width="106" height="20" rx="10" fill="' + C.acc + '"/>' + T(19, 22, L("수비 후 반격", "Counter-attack"), { s: 10.5, w: 800, c: "#fff", halo: false });
+    return box(b, L("<b>수비 후 반격</b> 스매시를 받아내고 상대 공이 약해지거나 뜨면 그 틈에 드라이브·푸시로 공격 전환.", "<b>Counter-attack</b> Absorb the smash, then attack the moment the opponent's shot weakens."));
+  }
+  function artDoublesDef() {
+    var mk = nid("m"); var b = arrowDef(mk, C.hi) + courtH();
+    b += dot(120, 66, C.me, 10, "") + dot(120, 122, C.me, 10, "");
+    b += dot(230, 66, C.opp, 10, "") + dot(230, 122, C.opp, 10, "");
+    b += '<rect x="30" y="46" width="112" height="96" fill="none" stroke="' + C.hi + '" stroke-width="2.5" stroke-dasharray="5 5" rx="6" class="spPulse"/>' +
+      '<text x="86" y="160" text-anchor="middle" font-size="10.5" font-weight="800" fill="' + C.acc + '">' + L("좌우로 반씩 (수비)", "Side by side (defence)") + '</text>';
+    b += '<rect x="10" y="8" width="130" height="20" rx="10" fill="' + C.acc + '"/>' + T(19, 22, L("복식 수비는 좌우 대형", "Doubles defence: side by side"), { s: 10.5, w: 800, c: "#fff", halo: false });
+    return box(b, L("<b>좌우 대형</b> 수비할 때는 파트너와 코트를 반씩 나눠 좌우로 섭니다.", "<b>Side-by-side</b> In defence, each player covers one half of the court."));
+  }
+  function artSinglesFB() {
+    var mk = nid("m"); var b = arrowDef(mk, C.hi) + courtH();
+    b += dot(250, 94, C.me, 10, "") + dot(78, 94, C.opp, 10, "");
+    b += trail("M 244,86 Q 170,70 96,58", { marker: mk, w: 2.4 }) ;
+    b += trail("M 244,102 Q 170,120 96,132", { marker: mk, w: 2.4, c: "#7ad9ff", dash: "4 6" });
+    b += '<text x="150" y="66" text-anchor="middle" font-size="10.5" font-weight="800" fill="' + C.acc + '">' + L("뒤로 → 앞으로", "Deep → front") + '</text>';
+    b += ball("M 244,86 Q 170,70 96,58", { x: 244, y: 86, dur: 2 });
+    b += '<rect x="10" y="8" width="140" height="20" rx="10" fill="' + C.acc + '"/>' + T(19, 22, L("단식은 앞뒤로 움직이기", "Singles: move front to back"), { s: 10.5, w: 800, c: "#fff", halo: false });
+    return box(b, L("<b>앞뒤</b> 단식은 코트가 좁고 길어 클리어와 드롭으로 상대를 앞뒤로 크게 움직입니다.", "<b>Front-back</b> In singles, use clears and drops to move the opponent deep and short."));
+  }
+  function artTargetSide() {
+    var mk = nid("m"); var b = arrowDef(mk, C.hi) + courtH();
+    b += dot(78, 94, C.opp, 10, "") + dot(250, 130, C.me, 10, "");
+    b += trail("M 244,124 Q 180,80 104,58", { marker: mk, w: 2.6 });
+    b += trail("M 244,130 Q 200,130 130,146", { marker: mk, w: 2.6, c: "#7ad9ff" });
+    b += '<rect x="30" y="30" width="68" height="40" fill="none" stroke="' + C.opp + '" stroke-width="2.5" stroke-dasharray="5 4" rx="5"/>' +
+      '<text x="64" y="54" text-anchor="middle" font-size="10" font-weight="800" fill="' + C.opp + '">' + L("백핸드 약점", "Backhand") + '</text>';
+    b += ball("M 244,124 Q 180,80 104,58", { x: 244, y: 124, dur: 2 });
+    b += '<rect x="10" y="8" width="128" height="20" rx="10" fill="' + C.acc + '"/>' + T(19, 22, L("상대 백핸드 쪽 공략", "Target the backhand"), { s: 10.5, w: 800, c: "#fff", halo: false });
+    return box(b, L("<b>백핸드</b> 대부분의 동호인은 백핸드가 약점 — 하이클리어·드롭을 그쪽으로 몰아줍니다.", "<b>Backhand</b> Most club players are weaker on the backhand — send clears and drops there."));
+  }
+  function artDoublesAtk() {
+    var mk = nid("m"); var b = arrowDef(mk, C.hi) + courtH();
+    b += dot(132, 94, C.me, 10, "") + dot(252, 94, C.me, 10, "") + dot(80, 60, C.opp, 10, "") + dot(80, 130, C.opp, 10, "");
+    b += '<rect x="104" y="60" width="66" height="70" fill="' + C.hi + '" opacity=".25" rx="6"/>' +
+      '<text x="137" y="146" text-anchor="middle" font-size="10" font-weight="800" fill="' + C.acc + '">' + L("네트 앞 선수", "Front player") + '</text>';
+    b += trail("M 250,90 Q 190,80 110,70", { marker: mk, w: 2.6 }) + ball("M 250,90 Q 190,80 110,70", { x: 250, y: 90, dur: 1.8 });
+    b += '<rect x="10" y="8" width="120" height="20" rx="10" fill="' + C.acc + '"/>' + T(19, 22, L("공격은 앞뒤 대형", "Attack: front & back"), { s: 10.5, w: 800, c: "#fff", halo: false });
+    return box(b, L("<b>앞뒤 대형</b> 공격할 때는 한 명이 네트 앞을 지키고 파트너가 뒤에서 스매시를 준비합니다.", "<b>Front-back</b> In attack one player guards the net while the partner smashes from behind."));
+  }
+  function artWeakTarget() {
+    var mk = nid("m"); var b = arrowDef(mk, C.hi) + courtH();
+    b += dot(78, 62, C.opp, 13, L("약", "W")) + dot(78, 126, C.opp, 10, "") + dot(252, 94, C.me, 10, "");
+    b += trail("M 244,88 Q 170,70 98,64", { marker: mk, w: 2.6 }) + trail("M 244,100 Q 170,120 98,126", { marker: mk, w: 2.6, c: "#7ad9ff" });
+    b += '<text x="118" y="50" font-size="10" font-weight="800" fill="' + C.opp + '">' + L("약한 선수에게 몰기", "Feed the weaker player") + '</text>';
+    b += ball("M 244,88 Q 170,70 98,64", { x: 244, y: 88, dur: 2 });
+    b += '<rect x="10" y="8" width="126" height="20" rx="10" fill="' + C.acc + '"/>' + T(19, 22, L("약한 쪽에게 셔틀 모으기", "Target the weaker side"), { s: 10.5, w: 800, c: "#fff", halo: false });
+    return box(b, L("<b>약점 공략</b> 복식에서는 실력이 약한 선수가 치게 되는 코스로 계속 보내는 것이 정석입니다.", "<b>Weak link</b> In doubles, keep sending the shuttle to the weaker player."));
+  }
+  function artRoutine() {
+    var g = bgGrad(nid("g"));
+    var b = g + '<circle cx="170" cy="94" r="62" fill="none" stroke="' + C.acc + '" stroke-width="3" stroke-dasharray="8 6" class="spTr"/>' +
+      '<circle cx="170" cy="94" r="30" fill="' + C.acc + '" opacity=".14"/>' +
+      T(170, 90, L("3초", "3 s"), { s: 20, w: 900, a: "middle", c: C.acc }) +
+      T(170, 108, L("포인트 루틴", "point routine"), { s: 10, a: "middle", c: C.acc });
+    b += '<circle cx="170" cy="32" r="17" fill="#fff" stroke="' + C.acc + '" stroke-width="2.5"/>' + T(170, 36, "1", { s: 13, w: 800, a: "middle", c: C.acc, halo: false }) +
+      T(206, 24, L("숨 고르기", "Breathe"), { s: 10.5, c: C.ink });
+    b += '<circle cx="268" cy="132" r="17" fill="#fff" stroke="' + C.acc + '" stroke-width="2.5"/>' + T(268, 136, "2", { s: 13, w: 800, a: "middle", c: C.acc, halo: false }) +
+      T(292, 152, L("다음 전술 하나", "One plan"), { s: 10.5, a: "end", c: C.ink });
+    b += '<circle cx="72" cy="132" r="17" fill="#fff" stroke="' + C.acc + '" stroke-width="2.5"/>' + T(72, 136, "3", { s: 13, w: 800, a: "middle", c: C.acc, halo: false }) +
+      T(48, 152, L("서브 준비", "Ready to serve"), { s: 10.5, a: "start", c: C.ink });
+    b += '<rect x="10" y="8" width="118" height="20" rx="10" fill="' + C.acc + '"/>' + T(19, 22, L("한 포인트 루틴", "One-point routine"), { s: 10.5, w: 800, c: "#fff", halo: false });
+    return box(b, L("<b>루틴</b> 모든 포인트 전에 숨 고르기 → 다음 전술 하나만 정하기 → 준비. 긴장과 연속 실점을 끊습니다.", "<b>Routine</b> Between points: breathe, pick one plan, get ready. It stops nerves and streaks."));
+  }
+  function artDeuce() {
+    var g = bgGrad(nid("g"));
+    var b = g + '<rect x="26" y="44" width="288" height="92" rx="14" fill="#10233f" stroke="' + C.ink + '" stroke-width="3"/>' +
+      '<rect x="42" y="62" width="110" height="56" rx="8" fill="#1d3a63"/><rect x="188" y="62" width="110" height="56" rx="8" fill="#1d3a63"/>' +
+      '<text x="97" y="104" text-anchor="middle" font-size="42" font-weight="900" fill="#ffd23f">20</text>' +
+      '<text x="243" y="104" text-anchor="middle" font-size="42" font-weight="900" fill="#ffffff">20</text>' +
+      T(170, 96, ":", { s: 26, w: 900, a: "middle", c: "#fff" });
+    b += '<rect x="36" y="148" width="268" height="30" rx="9" fill="' + C.acc2 + '" stroke="' + C.acc + '" stroke-width="1.5"/>' +
+      T(170, 168, L("듀스에선 가장 자신 있는 서브·패턴 하나만", "At deuce, use your one best serve and pattern"), { s: 11, w: 800, a: "middle", c: C.acc });
+    b += '<circle cx="70" cy="90" r="26" fill="none" stroke="' + C.hi + '" stroke-width="3" class="spPulse"/>';
+    b += '<rect x="10" y="8" width="98" height="20" rx="10" fill="' + C.acc + '"/>' + T(19, 22, L("듀스 · 20-20", "Deuce · 20–20"), { s: 10.5, w: 800, c: "#fff", halo: false });
+    return box(b, L("<b>듀스</b> 중요한 점수는 확률 싸움 — 새로운 시도보다 성공률이 높은 자신의 패턴을 씁니다.", "<b>Deuce</b> At the big points, trust your highest-percentage serve and pattern."));
+  }
+  function artNote() {
+    var g = bgGrad(nid("g"));
+    var b = g + '<rect x="30" y="30" width="200" height="130" rx="12" fill="#fff" stroke="' + C.acc + '" stroke-width="2.5" class="spPulse"/>' +
+      '<line x1="48" y1="56" x2="212" y2="56" stroke="' + C.line + '" stroke-width="3"/>' +
+      '<text x="48" y="50" font-size="11" font-weight="800" fill="' + C.acc + '">' + L("상대 약점 메모", "Opponent notes") + '</text>';
+    var rows = [L("• 백핸드 클리어 약함", "• Weak backhand clear"), L("• 네트 앞 올려치기 느림", "• Slow lift at the net"), L("• 왼쪽 발 앞 스텝 늦음", "• Slow to the front-left")];
+    rows.forEach(function (r, i) { b += T(48, 78 + i * 24, r, { s: 10.5, c: C.ink, halo: false }); b += '<line x1="48" y1="' + (86 + i * 24) + '" x2="212" y2="' + (86 + i * 24) + '" stroke="' + C.line + '" stroke-width="1.5" stroke-dasharray="3 3"/>'; });
+    b += '<path d="M 240 106 L 286 70 L 274 98 L 292 104 L 252 132 L 258 114 Z" fill="' + C.hi + '" stroke="' + C.ink + '" stroke-width="2" class="spBob"/>';
+    b += '<rect x="10" y="8" width="118" height="20" rx="10" fill="' + C.acc + '"/>' + T(19, 22, L("상대 약점 메모", "Scout the opponent"), { s: 10.5, w: 800, c: "#fff", halo: false });
+    return box(b, L("<b>약점 메모</b> 1게임이 끝나면 상대가 어떤 타구에 약했는지 기억해 2게임에 바로 씁니다.", "<b>Notes</b> After game one, remember what hurt the opponent and use it in game two."));
+  }
+  function artLead() {
+    var g = bgGrad(nid("g"));
+    var b = g + '<rect x="26" y="40" width="288" height="70" rx="14" fill="#10233f" stroke="' + C.ink + '" stroke-width="3"/>' +
+      '<text x="96" y="88" text-anchor="middle" font-size="36" font-weight="900" fill="#ffd23f">18</text>' +
+      '<text x="170" y="88" text-anchor="middle" font-size="24" font-weight="900" fill="#fff">:</text>' +
+      '<text x="244" y="88" text-anchor="middle" font-size="36" font-weight="900" fill="#fff">14</text>';
+    b += '<path d="M 46,132 L 290,132 M 270,118 L 292,132 L 270,146" stroke="' + C.acc + '" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" class="spPulse"/>';
+    b += T(170, 164, L("리드일 때도 평소 공격 패턴 유지", "Keep your normal attacking pattern when ahead"), { s: 11, w: 800, a: "middle", c: C.acc });
+    b += '<rect x="10" y="8" width="104" height="20" rx="10" fill="' + C.acc + '"/>' + T(19, 22, L("리드 상황 18-14", "Leading 18–14"), { s: 10.5, w: 800, c: "#fff", halo: false });
+    return box(b, L("<b>리드 운영</b> 지키려고 수비만 하면 흐름이 넘어갑니다. 앞서 있을수록 평소처럼 적극적으로!", "<b>Playing ahead</b> Don't sit back — keep attacking the way you were."));
+  }
+  function artReceive() {
+    var mk = nid("m");
+    var b = arrowDef(mk, C.hi) + courtH() + dot(250, 128, C.me, 10, "") + dot(84, 60, C.opp, 10, "");
+    b += trail("M 94,68 Q 160,110 238,132", { marker: mk, w: 2.6, c: "#ff9a6b" }) +
+      trail("M 240,124 Q 170,70 96,56", { marker: mk, w: 2.8 });
+    b += ball("M 240,124 Q 170,70 96,56", { x: 240, y: 124, dur: 2 });
+    b += '<rect x="10" y="8" width="112" height="20" rx="10" fill="' + C.acc + '"/>' + T(19, 22, L("리시브 기본", "Basic receive"), { s: 10.5, w: 800, c: "#fff", halo: false });
+    return box(b, L("<b>리시브</b> 서브가 쳐지는 순간 스플릿 스텝 — 짧으면 앞으로 들어가, 길면 뒤로 물러나 칩니다.", "<b>Receive</b> Split-step as the serve is struck: move in for short serves, back for long."));
+  }
+
+  /* ───────── 8. 규칙 카드 삽화 ───────── */
+  function ruleArt(r) {
+    var k = r.t || "";
+    if (/코트와 네트/.test(k)) return ruleCourt();
+    if (/셔틀콕/.test(k)) return ruleShuttle();
+    if (/라켓/.test(k)) return ruleRacket();
+    if (/스코어링/.test(k)) return ruleScore();
+    if (/서브 순서: 단식/.test(k)) return ruleServeOrder(false);
+    if (/서브 순서: 복식/.test(k)) return ruleServeOrder(true);
+    if (/^서브/.test(k)) return ruleServe();
+    if (/폴트/.test(k)) return ruleFault();
+    if (/렛/.test(k)) return ruleLet();
+    if (/경기 진행과 매너/.test(k)) return ruleInterval();
+    if (/단식·복식 코트/.test(k)) return ruleCourtLines();
+    return ruleCourt();
+  }
+  function ruleCourt() {
+    var g = bgGrad(nid("g"));
+    var b = g + '<g transform="translate(0,0)">' + courtH({ labels: false, netlabel: false }) + '</g>';
+    b += T(170, 19, L("코트 13.4m × 복식 6.1m · 단식 5.18m", "Court 13.4 m × 6.1 m doubles · 5.18 m singles"), { s: 11, w: 800, a: "middle", c: C.acc });
+    b += T(170, 180, L("네트 1.55m(포스트) · 1.524m(중앙) · 숏 서비스 라인 네트에서 1.98m", "Net 1.55 m posts · 1.524 m centre · short service line 1.98 m"), { s: 9.5, a: "middle", c: C.ink });
+    b += '<rect x="10" y="6" width="108" height="20" rx="10" fill="' + C.acc + '"/>' + T(19, 20, L("코트와 네트 규격", "Court & net"), { s: 10.5, w: 800, c: "#fff", halo: false });
+    b += '<circle r="5" fill="' + C.ball + '" stroke="#7a5200" stroke-width="1"><animateMotion dur="2.8s" repeatCount="indefinite" path="M 30,92 L 310,92"/></circle>';
+    return box(b, L("<b>코트</b> 길이 13.4m, 복식 6.1m, 단식 5.18m. 숏 서비스 라인은 네트에서 1.98m.", "<b>Court</b> 13.4 m long, 6.1 m doubles, 5.18 m singles; short service line 1.98 m from the net."));
+  }
+  function ruleShuttle() {
+    var g = bgGrad(nid("g"));
+    var b = g + '<g transform="translate(120,30) rotate(28 60 60)">' +
+      '<path d="M 30 120 L 60 48 L 90 120 Z" fill="#fff" stroke="' + C.ink + '" stroke-width="2.5"/>' +
+      '<path d="M 46 112 L 60 52 L 74 112 M 54 100 L 66 100 M 50 84 L 70 84" stroke="' + C.ink + '" stroke-width="1.3" fill="none"/>' +
+      '<circle cx="60" cy="122" r="14" fill="' + C.wood + '" stroke="' + C.ink + '" stroke-width="2.5"/></g>';
+    b += '<path d="M 60 168 Q 190 120 300 52" stroke="' + C.hi + '" stroke-width="3" fill="none" stroke-dasharray="6 5" class="spTr"/>' +
+      '<circle r="5" fill="' + C.ball + '" stroke="#7a5200" stroke-width="1"><animateMotion dur="2.2s" repeatCount="indefinite" path="M 60 168 Q 190 120 300 52"/></circle>';
+    b += T(258, 42, L("4.74~5.50g", "4.74–5.50 g"), { s: 11, w: 800, c: C.acc }) +
+      T(258, 60, L("깃털 16개", "16 feathers"), { s: 10.5 }) +
+      T(258, 78, L("코르크 25~28mm", "Cork 25–28 mm"), { s: 10.5 });
+    b += T(16, 24, L("셔틀콕 규격", "Shuttlecock"), { s: 14, w: 800, c: C.acc });
+    return box(b, L("<b>셔틀콕</b> 깃털 16개, 코르크 지름 25~28mm, 전체 무게 4.74~5.50g.", "<b>Shuttlecock</b> 16 feathers, cork 25–28 mm, 4.74–5.50 g."));
+  }
+  function ruleRacket() {
+    var g = bgGrad(nid("g"));
+    var b = g + '<g transform="rotate(-28 170 100)">' +
+      '<line x1="50" y1="100" x2="150" y2="100" stroke="' + C.wood + '" stroke-width="10" stroke-linecap="round"/>' +
+      '<ellipse cx="222" cy="100" rx="72" ry="48" fill="rgba(255,255,255,.4)" stroke="' + C.ink + '" stroke-width="5"/>' +
+      '<path d="M 168 64 L 276 136 M 168 136 L 276 64 M 178 94 L 266 94 M 178 106 L 266 106 M 196 58 L 196 142 M 222 54 L 222 146 M 248 58 L 248 142" stroke="#9fb5bf" stroke-width="1.4"/>' +
+      '<path d="M 50 76 L 50 124 M 40 82 L 50 74 L 60 82 M 40 118 L 50 126 L 60 118" stroke="' + C.acc + '" stroke-width="2.5" fill="none"/>' +
+      '<path d="M 150 40 L 294 40 M 150 34 L 150 46 M 294 34 L 294 46" stroke="' + C.acc + '" stroke-width="2"/>' +
+      '<circle cx="222" cy="100" r="9" fill="' + C.hi + '" class="spPulse"/>' +
+      '</g>';
+    b += T(16, 22, L("라켓 규격", "Racket"), { s: 14, w: 800, c: C.acc }) +
+      T(70, 44, L("최대 680mm", "Max 680 mm"), { s: 10.5, w: 800, c: C.acc }) +
+      T(280, 152, L("헤드 최대 230mm", "Head max 230 mm"), { s: 10.5, w: 800, c: C.acc }) +
+      T(16, 60, L("⚖ 전체 길이 680mm · 너비 230mm", "Total 680 mm long · 230 mm wide"), { s: 10.5 });
+    return box(b, L("<b>라켓</b> 전체 길이 680mm·너비 230mm, 헤드 290×230mm를 넘을 수 없습니다.", "<b>Racket</b> Max 680 mm long, 230 mm wide, head up to 290 × 230 mm."));
+  }
+  function ruleScore() {
+    var g = bgGrad(nid("g"));
+    var b = g + '<rect x="26" y="42" width="288" height="80" rx="14" fill="#10233f" stroke="' + C.ink + '" stroke-width="3"/>' +
+      '<text x="100" y="96" text-anchor="middle" font-size="42" font-weight="900" fill="#ffd23f">21</text>' +
+      '<text x="170" y="96" text-anchor="middle" font-size="24" font-weight="900" fill="#fff">:</text>' +
+      '<text x="240" y="96" text-anchor="middle" font-size="42" font-weight="900" fill="#fff">19</text>';
+    b += '<rect x="30" y="134" width="132" height="40" rx="10" fill="' + C.acc2 + '" stroke="' + C.acc + '" stroke-width="1.5"/>' +
+      T(96, 151, L("11점 → 60초 인터벌", "11 pts → 60 s interval"), { s: 10, w: 700, a: "middle", c: C.acc, halo: false }) +
+      T(96, 166, L("게임 사이 120초", "120 s between games"), { s: 10, w: 700, a: "middle", c: C.acc, halo: false });
+    b += '<rect x="178" y="134" width="132" height="40" rx="10" fill="#fff3e6" stroke="' + C.opp + '" stroke-width="1.5"/>' +
+      T(244, 151, L("20-20 듀스 → 2점 차", "20–20 deuce → lead by 2"), { s: 10, w: 700, a: "middle", c: "#a35a10", halo: false }) +
+      T(244, 166, L("29-29 → 30점 선취", "29–29 → first to 30"), { s: 10, w: 700, a: "middle", c: "#a35a10", halo: false });
+    b += '<circle cx="100" cy="82" r="32" fill="none" stroke="' + C.hi + '" stroke-width="3" class="spPulse"/>';
+    b += '<rect x="10" y="8" width="118" height="20" rx="10" fill="' + C.acc + '"/>' + T(19, 22, L("21점 랠리 포인트제", "21-point rally scoring"), { s: 10.5, w: 800, c: "#fff", halo: false });
+    return box(b, L("<b>스코어링</b> 매 랠리 득점, 21점 선취. 20-20은 2점 차, 29-29면 30점 선취.", "<b>Scoring</b> A point on every rally, first to 21; at 20–20 lead by 2, at 29–29 first to 30."));
+  }
+  function ruleServe() {
+    var g = bgGrad(nid("g")), mk = nid("m");
+    var b = g + arrowDef(mk, C.hi) +
+      '<line x1="0" y1="164" x2="340" y2="164" stroke="' + C.acc + '" stroke-width="5" opacity=".5"/>' +
+      '<line x1="212" y1="70" x2="212" y2="164" stroke="' + C.net + '" stroke-width="4"/><circle cx="212" cy="70" r="3.5" fill="' + C.net + '"/>' +
+      figure(60, 164, { s: 0.92 }) +
+      '<line x1="96" y1="126" x2="118" y2="118" stroke="' + C.wood + '" stroke-width="5" stroke-linecap="round"/>' +
+      '<ellipse cx="130" cy="114" rx="15" ry="11" fill="none" stroke="' + C.ink + '" stroke-width="3.5"/>';
+    b += '<line x1="10" y1="98" x2="330" y2="98" stroke="' + C.red + '" stroke-width="2.2" stroke-dasharray="6 5"/>' +
+      T(12, 92, L("1.15m — 셔틀 전체가 이 아래에서 타격", "1.15 m — whole shuttle must be below this"), { s: 10, w: 700, c: C.red });
+    b += trail("M 122,116 C 160,104 186,94 212,68 C 232,96 250,124 268,158", { marker: mk, w: 2.8 }) +
+      ball("M 122,116 C 160,104 186,94 212,68 C 232,96 250,124 268,158", { x: 122, y: 116, dur: 2.2, glow: true }) +
+      spark(122, 116, C.hi, 0.85);
+    b += T(244, 148, L("대각선 서비스 코트", "Diagonal service court"), { s: 10, w: 700, c: C.acc }) +
+      T(16, 24, L("서브 규칙", "Service rules"), { s: 14, w: 800, c: C.acc });
+    return box(b, L("<b>서브</b> 대각선으로, 타격 순간 셔틀 전체가 코트 바닥 1.15m 아래, 양발은 바닥에 고정.", "<b>Service</b> Diagonal, the whole shuttle below 1.15 m at contact, both feet stationary."));
+  }
+  function ruleServeOrder(dbl) {
+    var mk = nid("m");
+    var b = arrowDef(mk, C.hi) + '<g transform="translate(0,12)">' + courtH() + '</g>';
+    if (!dbl) {
+      b += dot(70, 70, C.opp, 10, "") + dot(250, 128, C.me, 10, "");
+      b += trail("M 78,76 Q 160,104 240,122", { marker: mk, w: 2.6 });
+      b += '<text x="190" y="64" font-size="10.5" font-weight="800" fill="' + C.acc + '">' + L("점수 짝수 → 오른쪽 / 홀수 → 왼쪽", "Even score → right / odd → left") + '</text>';
+    } else {
+      b += dot(70, 70, C.opp, 10, "") + dot(70, 120, C.opp, 10, "") + dot(240, 70, C.me, 10, "") + dot(240, 120, C.me, 10, "");
+      b += trail("M 78,76 Q 160,104 232,122", { marker: mk, w: 2.6 });
+      b += '<text x="170" y="62" font-size="10.5" font-weight="800" fill="' + C.acc + '" text-anchor="middle">' + L("이기면 같은 서버가 코트를 바꿔 계속", "Win the rally → same server swaps courts") + '</text>';
+    }
+    return box(b, L(dbl ? "<b>복식 서브 순서</b> 서브 팀이 이기면 같은 서버가 좌우를 바꿔 다시; 지면 상대 팀 서브로 넘어갑니다." : "<b>단식 서브 순서</b> 서버 점수가 짝수면 오른쪽, 홀수면 왼쪽에서 대각선으로 서브합니다.",
+      dbl ? "<b>Doubles order</b> Win the rally → same server serves from the other box; lose it → service passes over." : "<b>Singles order</b> Even score serves from the right, odd from the left."));
+  }
+  function ruleFault() {
+    var g = bgGrad(nid("g"));
+    var b = g + '<line x1="0" y1="164" x2="340" y2="164" stroke="' + C.acc + '" stroke-width="5" opacity=".5"/>' +
+      '<line x1="170" y1="74" x2="170" y2="164" stroke="' + C.net + '" stroke-width="4"/><circle cx="170" cy="74" r="3.5" fill="' + C.net + '"/>';
+    b += '<path d="M 40,60 L 130,150 M 130,60 L 40,150" stroke="' + C.red + '" stroke-width="4" stroke-linecap="round" class="spFlash"/>' +
+      T(85, 40, L("네트에 걸림", "Into the net"), { s: 11, w: 800, a: "middle", c: C.red }) +
+      '<circle cx="52" cy="112" r="10" fill="' + C.ball + '"/>';
+    b += '<path d="M 220,40 L 300,40 L 300,120 L 220,120 Z" fill="none" stroke="' + C.acc + '" stroke-width="2.5" stroke-dasharray="5 4"/>' +
+      '<path d="M 220,40 L 300,120 M 300,40 L 220,120" stroke="' + C.red + '" stroke-width="3"/>' +
+      '<circle cx="292" cy="34" r="10" fill="' + C.ball + '"/>' +
+      T(260, 140, L("코트 밖으로 나감", "Out of court"), { s: 11, w: 800, a: "middle", c: C.red });
+    b += '<rect x="10" y="8" width="110" height="20" rx="10" fill="' + C.red + '"/>' + T(19, 22, L("폴트 한눈에", "Faults at a glance"), { s: 10.5, w: 800, c: "#fff", halo: false });
+    return box(b, L("<b>폴트</b> 서브가 네트를 못 넘거나 서비스 코트 밖으로, 셔틀이 코트 밖으로, 라켓·몸이 네트에 닿으면 폴트.", "<b>Faults</b> Serve into the net or out, shuttle landing outside, or body/racket touching the net."));
+  }
+  function ruleLet() {
+    var g = bgGrad(nid("g"));
+    var b = g + '<line x1="0" y1="164" x2="340" y2="164" stroke="' + C.acc + '" stroke-width="5" opacity=".5"/>' +
+      '<line x1="170" y1="72" x2="170" y2="164" stroke="' + C.net + '" stroke-width="4"/><circle cx="170" cy="72" r="3.5" fill="' + C.net + '"/>' +
+      '<path d="M 60,120 Q 130,110 166,72 Q 196,96 226,150" fill="none" stroke="' + C.hi + '" stroke-width="3" stroke-dasharray="6 5" class="spTr"/>' +
+      ball("M 60,120 Q 130,110 166,72 Q 196,96 226,150", { x: 60, y: 120, dur: 2.1 }) +
+      spark(166, 70, C.hi, 0.9) +
+      '<text x="170" y="56" text-anchor="middle" font-size="11" font-weight="800" fill="' + C.acc + '">' + L("네트에 걸려 넘어감 → 렛", "Clipped the net and went over → let") + '</text>' +
+      '<path d="M 250,80 A 22 22 0 1 1 264,96" fill="none" stroke="' + C.acc + '" stroke-width="3.5" class="spPulse"/>' +
+      T(258, 122, L("다시 하기", "Play again"), { s: 10.5, w: 800, c: C.acc });
+    return box(b, L("<b>렛</b> 서브가 네트에 걸려 넘어갔는데 리시버가 준비되지 않았거나, 셔틀이 네트에 머물면 렛으로 다시 합니다.", "<b>Let</b> A serve that clips the net with the receiver unready, or a shuttle caught in the net, is replayed."));
+  }
+  function ruleInterval() {
+    var g = bgGrad(nid("g"));
+    var b = g + '<circle cx="110" cy="104" r="48" fill="#fff" stroke="' + C.acc + '" stroke-width="4"/>' +
+      '<line x1="110" y1="104" x2="110" y2="70" stroke="' + C.ink + '" stroke-width="4" stroke-linecap="round"/>' +
+      '<line x1="110" y1="104" x2="138" y2="118" stroke="' + C.ink + '" stroke-width="4" stroke-linecap="round" class="spPulse"/>' +
+      '<circle cx="110" cy="104" r="4" fill="' + C.ink + '"/>' +
+      T(110, 172, L("11점 인터벌 60초", "11-point interval: 60 s"), { s: 11, w: 800, a: "middle", c: C.acc });
+    b += '<rect x="188" y="46" width="130" height="44" rx="10" fill="' + C.acc2 + '" stroke="' + C.acc + '" stroke-width="1.5"/>' +
+      T(253, 66, L("경기 전 워밍업 2분", "Warm-up up to 2 min"), { s: 10.5, w: 700, a: "middle", c: C.acc, halo: false }) +
+      T(253, 82, L("게임 사이 120초", "Between games: 120 s"), { s: 10.5, w: 700, a: "middle", c: C.acc, halo: false });
+    b += '<rect x="188" y="100" width="130" height="58" rx="10" fill="#fff" stroke="' + C.line + '" stroke-width="1.5"/>' +
+      T(253, 120, L("비매너: 경고(노랑)", "Misconduct: warning"), { s: 10, a: "middle", c: C.ink, halo: false }) +
+      T(253, 134, L("→ 폴트(빨강)", "→ fault (red)"), { s: 10, a: "middle", c: C.ink, halo: false }) +
+      T(253, 148, L("→ 실격(검정)", "→ disqualification"), { s: 10, a: "middle", c: C.ink, halo: false });
+    return box(b, L("<b>경기 진행</b> 워밍업 2분, 11점 60초 인터벌, 게임 사이 120초. 비매너는 경고→폴트→실격.", "<b>Match conduct</b> 2-min warm-up, 60 s at 11 points, 120 s between games; misconduct goes warning → fault → disqualification."));
+  }
+  function ruleCourtLines() {
+    var b = courtH();
+    b += '<rect x="20" y="28" width="150" height="132" fill="' + C.hi + '" opacity=".22" class="spPulse"/>' +
+      '<text x="95" y="100" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">' + L("단식: 안쪽 라인 5.18m", "Singles: inner line 5.18 m") + '</text>' +
+      '<text x="95" y="118" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">' + L("복식: 바깥 라인 6.1m", "Doubles: outer line 6.1 m") + '</text>';
+    b += '<rect x="10" y="8" width="146" height="20" rx="10" fill="' + C.acc + '"/>' + T(19, 22, L("단식·복식 코트 라인", "Singles vs doubles lines"), { s: 10.5, w: 800, c: "#fff", halo: false });
+    return box(b, L("<b>코트 라인</b> 단식은 안쪽 사이드라인(5.18m), 복식은 바깥 라인(6.1m)을 씁니다. 서브의 롱 서비스 라인만 다릅니다.", "<b>Court lines</b> Singles use the inner sidelines (5.18 m), doubles the outer (6.1 m); only the long service line differs on serve."));
+  }
+
+  /* ───────── 레벨(기본기·중급기·고급기) 분류 ───────── */
+  function byLevel(x, k) {
+    var n = x.n || "";
+    if (/포핸드 그립/.test(n)) return artGrip("fore");
+    if (/백핸드 그립/.test(n)) return artGrip("back");
+    if (/레디/.test(n)) return artReady();
+    if (/풋워크 기초/.test(n)) return artFoot6();
+    if (/하이클리어/.test(n)) return overhead({ badge: L("하이클리어", "High clear"), path: "M132,26 C 168,-44 270,-26 318,152",
+      cap: L("<b>하이클리어</b> 셔틀 뒤로 빠르게 들어가 어깨 위 높은 점에서 치고, 팔로스루는 반대쪽 어깨로.", "<b>High clear</b> Get behind the shuttle, contact high above the shoulder, finish across the body.") });
+    if (/언더핸드 클리어/.test(n)) return underArt({ badge: L("언더핸드 리프트", "Underhand lift"), path: "M 98,104 C 150,20 250,-20 316,154",
+      cap: L("<b>리프트</b> 낮은 셔틀 아래로 들어가 무릎을 굽히고, 아래에서 위로 크게 휘둘러 상대 백코트 깊게.", "<b>Lift</b> Get under the shuttle, bend the knees and swing low to high to the back court.") });
+    if (/로우 서브/.test(n)) return serveArt("low");
+    if (/하이 서브/.test(n)) return serveArt("high");
+    if (/네트 앞 푸시/.test(n)) return underArt({ badge: L("네트 앞 푸시", "Net push"), path: "M 100,116 C 140,100 176,92 196,70 C 200,92 190,110 172,128",
+      cap: L("<b>네트 앞 푸시</b> 런지로 발을 깊이 넣고 라켓 면을 세워 셔틀을 가볍게 밀어 네트에 바짝 붙여 떨어뜨립니다.", "<b>Net push</b> Lunge in, keep the face upright and push softly so the shuttle drops tight to the net.") });
+    if (/리시브 기본/.test(n)) return artReceive();
+    if (/^드롭$/.test(n)) return overhead({ badge: L("드롭", "Drop"), path: "M132,26 C 176,4 206,22 226,156",
+      cap: L("<b>드롭</b> 하이클리어와 같은 준비 동작에서 임팩트 순간 속도만 줄여 네트 가까이 떨어뜨립니다.", "<b>Drop</b> Same preparation as the clear, but slow the racket at impact so it drops near the net.") });
+    if (/^스매시$/.test(n)) return overhead({ badge: L("스매시", "Smash"), hit: -62, path: "M132,26 Q 205,40 300,158",
+      cap: L("<b>스매시</b> 높은 점에서 아래로 강하게 — 팔로스루 후 바로 착지·복귀 자세.", "<b>Smash</b> Hit down from the highest point; land and recover immediately.") });
+    if (/드라이브/.test(n)) return overhead({ badge: L("드라이브", "Drive"), hit: -34, path: "M132,28 Q 220,40 310,150",
+      cap: L("<b>드라이브</b> 네트 높이를 스치듯 짧고 빠르게 — 스윙을 작게, 라켓 면은 네트와 평행.", "<b>Drive</b> Flat and fast skimming the net — short swing with the face square to the net.") });
+    if (/헤어핀/.test(n)) return underArt({ badge: L("헤어핀", "Hairpin"), path: "M 100,116 C 140,100 184,86 200,64 C 206,84 200,100 184,116",
+      cap: L("<b>헤어핀</b> 네트 앞에서 라켓 면을 세워 셔틀을 살짝 들어 올려 네트 테이프를 스치듯 넘깁니다.", "<b>Hairpin</b> At the net, lift the shuttle gently with a square face so it just clears the tape.") });
+    if (/크로스샷/.test(n)) return artCrossSwitch();
+    if (/푸시 \(미드코트\)/.test(n)) return overhead({ badge: L("미드코트 푸시", "Mid-court push"), hit: -30, path: "M132,40 Q 220,46 310,120",
+      cap: L("<b>푸시</b> 미드코트 셔틀을 몸 앞에서 일찍 맞춰 상대 빈 곳으로 짧게 밀어 보냅니다.", "<b>Push</b> Meet the shuttle early in front and push it to the open court.") });
+    if (/리프트 \(수비 리프트\)/.test(n)) return underArt({ badge: L("수비 리프트", "Defensive lift"), path: "M 98,104 C 150,20 250,-20 316,154",
+      cap: L("<b>수비 리프트</b> 낮은 자세로 셔틀 아래로 들어가 크게 휘둘러 높고 깊게 띄워 시간을 법니다.", "<b>Defensive lift</b> Get low and swing big to send it high and deep.") });
+    if (/플릭 서브/.test(n)) return serveArt("flick");
+    if (/수비 자세와 블록/.test(n)) return artBlock();
+    if (/백핸드 클리어/.test(n)) return overhead({ badge: L("백핸드 클리어", "Backhand clear"), from: 155, hit: -92, to: -15, sx: 104, sy: 88, path: "M132,26 C 168,-44 270,-26 318,152",
+      cap: L("<b>백핸드 클리어</b> 백핸드 그립으로 전환해 팔꿈치를 높이 들고, 손목 스냅으로 높고 깊게 보냅니다.", "<b>Backhand clear</b> Switch to the backhand grip, raise the elbow and snap the wrist high and deep.") });
+    if (/점프 스매시/.test(n)) return overhead({ badge: L("점프 스매시", "Jump smash"), hit: -62, up: 14, fx: 70, path: "M132,26 Q 205,40 300,158",
+      extra: '<path d="M 40,150 L 40,116 M 32,126 L 40,114 L 48,126" stroke="' + C.acc + '" stroke-width="3.5" fill="none" stroke-linecap="round" class="spPulse"/>' + T(50, 150, L("양발 점프", "Two-foot jump"), { s: 10.5, w: 800, c: C.acc }),
+      cap: L("<b>점프 스매시</b> 셔틀 아래로 빠르게 이동해 양발로 점프, 정점에서 팔을 쭉 펴서 내리꽂습니다.", "<b>Jump smash</b> Move behind the shuttle, jump off both feet and hit down at the top.") });
+    if (/디셉션/.test(n)) return artDeception();
+    if (/스피닝 네트샷/.test(n)) return artSpinNet();
+    if (/백핸드 스매시/.test(n)) return overhead({ badge: L("백핸드 스매시", "Backhand smash"), from: 155, hit: -95, to: -20, path: "M132,26 Q 205,40 300,158",
+      cap: L("<b>백핸드 스매시</b> 백핸드 그립으로 몸을 틀고 팔꿈치를 높게 세워 손목을 튕겨 내리꽂습니다.", "<b>Backhand smash</b> Turn with the backhand grip, elbow high, snap the wrist down.") });
+    if (/더블 모션/.test(n)) return artDoubleMotion();
+    if (/어라운드 더 헤드/.test(n)) return overhead({ badge: L("어라운드 더 헤드", "Around the head"), from: -170, hit: -58, to: 30,
+      extra: '<path d="M 70,64 A 22 22 0 1 1 96,44" fill="none" stroke="' + C.acc + '" stroke-width="3" class="spPulse"/>' + T(30, 88, L("몸을 크게 돌려", "Turn fully around"), { s: 10, w: 700, c: C.acc }),
+      cap: L("<b>어라운드 더 헤드</b> 백핸드 쪽 높은 셔틀을 포핸드로 돌아서 칩니다. 시간이 없으면 백핸드로.", "<b>Around the head</b> Turn to play a backhand-side overhead with the forehand.") });
+    if (/크로스 스매시와 라인 스매시/.test(n)) return artSmashCourse();
+    if (/네트킬/.test(n)) return artNetKill();
+    if (/수비 후 반격/.test(n)) return artCounter();
+    if (/복식 포메이션/.test(n)) return artDoublesBoth();
+    if (/서브·리턴 패턴 설계/.test(n)) return artPattern();
+    return overhead({ badge: L("기술 도해", "Technique"), cap: "" });
+  }
+  function artDeception() {
+    var g = bgGrad(nid("g")), mk = nid("m");
+    var b = g + arrowDef(mk, C.hi) +
+      '<line x1="0" y1="164" x2="340" y2="164" stroke="' + C.acc + '" stroke-width="5" opacity=".5"/>' +
+      '<line x1="200" y1="72" x2="200" y2="164" stroke="' + C.net + '" stroke-width="4"/><circle cx="200" cy="72" r="3.5" fill="' + C.net + '"/>' +
+      figure(74, 164, { s: 0.92 }) + '<circle cx="104" cy="88" r="5" fill="' + C.ink + '"/>' +
+      '<path d="' + arcD(104, 88, 74, -165, 28) + '" fill="none" stroke="' + C.acc + '" stroke-width="2.6" stroke-dasharray="6 6" class="spTr" opacity=".5"/>' +
+      racketG(104, 88, "-165;-165;-70;-70;28;28", 2.8);
+    b += trail("M132,26 C 168,-44 270,-26 318,152", { marker: mk, w: 2.6 }) +
+      trail("M132,26 C 176,4 206,22 226,156", { marker: mk, w: 2.6, c: "#7ad9ff", dash: "4 5" });
+    b += ball("M132,26 C 168,-44 270,-26 318,152", { x: 132, y: 26, dur: 2.2 }) +
+      ball("M132,26 C 176,4 206,22 226,156", { x: 132, y: 26, dur: 2.2, fill: "#7ad9ff" });
+    b += T(268, 36, L("클리어처럼", "Like a clear"), { s: 10.5, w: 800, c: C.acc }) + T(230, 44, L("드롭?", "Drop?"), { s: 12, w: 800, c: "#1a7ea8" });
+    b += '<rect x="10" y="8" width="104" height="20" rx="10" fill="' + C.acc + '"/>' + T(19, 22, L("디셉션", "Deception"), { s: 10.5, w: 800, c: "#fff", halo: false });
+    return box(b, L("<b>디셉션</b> 클리어 준비 동작 그대로 시작해 임팩트 직전 손목만 바꿔 드롭·스매시로 — 같은 동작에서 다른 두 궤적.", "<b>Deception</b> Start with the clear's preparation, then change only at impact into a drop."));
+  }
+  function artDoubleMotion() {
+    var g = bgGrad(nid("g")), mk = nid("m");
+    var b = g + arrowDef(mk, C.hi) +
+      '<line x1="0" y1="164" x2="340" y2="164" stroke="' + C.acc + '" stroke-width="5" opacity=".5"/>' +
+      '<line x1="200" y1="72" x2="200" y2="164" stroke="' + C.net + '" stroke-width="4"/><circle cx="200" cy="72" r="3.5" fill="' + C.net + '"/>' +
+      figure(74, 164, { s: 0.92 }) + '<circle cx="104" cy="88" r="5" fill="' + C.ink + '"/>' +
+      '<path d="' + arcD(104, 88, 74, -165, -96) + '" fill="none" stroke="' + C.acc + '" stroke-width="2.6" stroke-dasharray="6 6" class="spTr" opacity=".5"/>' +
+      '<path d="' + arcD(104, 88, 74, -96, -20) + '" fill="none" stroke="' + C.hi + '" stroke-width="3" stroke-dasharray="6 5" class="spTr"/>' +
+      T(48, 70, L("① 속이는 동작", "① Fake swing"), { s: 10.5, w: 800, c: C.acc }) +
+      T(196, 40, L("② 진짜 스윙", "② Real swing"), { s: 10.5, w: 800, c: "#b77900" });
+    b += trail("M132,26 C 176,4 206,22 226,156", { marker: mk, w: 2.6 });
+    b += '<circle cx="132" cy="26" r="6" fill="' + C.ball + '"/>';
+    b += '<rect x="10" y="8" width="118" height="20" rx="10" fill="' + C.acc + '"/>' + T(19, 22, L("더블 모션", "Double motion"), { s: 10.5, w: 800, c: "#fff", halo: false });
+    return box(b, L("<b>더블 모션</b> 첫 스윙은 작게 속이는 동작, 상대가 움직이는 순간 두 번째 스윙으로 방향을 바꿉니다.", "<b>Double motion</b> A small fake swing first, then the real swing once the opponent moves."));
+  }
+  function artSmashCourse() {
+    var mk = nid("m");
+    var b = arrowDef(mk, C.hi) + courtH() + dot(252, 132, C.me, 10, "") + dot(80, 70, C.opp, 10, "");
+    b += trail("M 246,124 Q 180,80 106,44", { marker: mk, w: 2.8, c: "#ff9a6b" }) +
+      trail("M 246,126 Q 190,150 124,148", { marker: mk, w: 2.6, c: "#7ad9ff" });
+    b += '<text x="128" y="36" font-size="10.5" font-weight="800" fill="#c2410c">' + L("크로스", "Cross") + '</text>' +
+      '<text x="188" y="164" font-size="10.5" font-weight="800" fill="#1a7ea8">' + L("직선(라인)", "Straight") + '</text>';
+    b += ball("M 246,124 Q 180,80 106,44", { x: 246, y: 124, dur: 2, fill: "#ff9a6b" });
+    b += '<rect x="10" y="8" width="132" height="20" rx="10" fill="' + C.acc + '"/>' + T(19, 22, L("크로스·라인 스매시", "Cross & straight smash"), { s: 10.5, w: 800, c: "#fff", halo: false });
+    return box(b, L("<b>스매시 코스</b> 같은 점프·준비 동작에서 임팩트 순간 라켓 면만 돌려 크로스와 직선을 바꿉니다.", "<b>Smash course</b> Same jump and preparation; rotate the face only at impact for cross or straight."));
+  }
+  function artDoublesBoth() {
+    var mk = nid("m"); var b = arrowDef(mk, C.hi) + courtH();
+    /* 공격(앞뒤): 좌반, 수비(좌우): 우반에 그림 */
+    b += dot(130, 94, C.me, 10, "") + dot(70, 94, C.me, 10, "") + dot(60, 60, C.opp, 10, "") + dot(60, 128, C.opp, 10, "");
+    b += dot(252, 66, C.me, 10, "") + dot(252, 122, C.me, 10, "") + dot(300, 66, C.opp, 10, "") + dot(300, 122, C.opp, 10, "");
+    b += T(84, 166, L("공격: 앞뒤 대형", "Attack: front-back"), { s: 10, a: "middle", w: 800, c: C.acc }) +
+      T(256, 166, L("수비: 좌우 대형", "Defence: side by side"), { s: 10, a: "middle", w: 800, c: C.acc });
+    b += '<path d="M 150 170 L 220 170 M 212 163 L 222 170 L 212 177" stroke="' + C.acc + '" stroke-width="3" fill="none" stroke-linecap="round" class="spPulse"/>';
+    b += '<rect x="10" y="8" width="160" height="20" rx="10" fill="' + C.acc + '"/>' + T(19, 22, L("복식 대형: 앞뒤 ↔ 좌우", "Doubles: front-back ↔ side-side"), { s: 10.5, w: 800, c: "#fff", halo: false });
+    return box(b, L("<b>복식 로테이션</b> 공격일 때는 앞뒤 대형(한 명 네트 앞, 한 명 뒤), 수비일 때는 좌우 대형으로 바꿉니다.", "<b>Doubles rotation</b> Front-back when attacking, side-by-side when defending."));
+  }
+  function artPattern() {
+    var mk = nid("m");
+    var b = arrowDef(mk, C.hi) + courtH() + dot(250, 126, C.me, 10, "") + dot(84, 70, C.opp, 10, "");
+    b += trail("M 244,120 Q 180,76 110,46", { marker: mk, w: 2.6, c: "#ffcf5a" }) +
+      trail("M 244,130 Q 180,140 118,152", { marker: mk, w: 2.6, c: "#7ad9ff" });
+    b += '<text x="120" y="36" font-size="10.5" font-weight="800" fill="' + C.acc + '">' + L("패턴 A: 로우→푸시", "Pattern A: low → push") + '</text>' +
+      '<text x="120" y="170" font-size="10.5" font-weight="800" fill="#1a7ea8">' + L("패턴 B: 로우→드롭", "Pattern B: low → drop") + '</text>';
+    b += ball("M 244,120 Q 180,76 110,46", { x: 244, y: 120, dur: 2 });
+    b += '<rect x="10" y="8" width="136" height="20" rx="10" fill="' + C.acc + '"/>' + T(19, 22, L("서브·리턴 패턴 2개", "Two serve-return patterns"), { s: 10.5, w: 800, c: "#fff", halo: false });
+    return box(b, L("<b>패턴 설계</b> 내 최고의 서브·리턴 패턴 2개를 정하고, 중요한 점수에서는 가장 자신 있는 패턴을 씁니다.", "<b>Pattern design</b> Pick your two best serve-return patterns and use the most reliable one at the big points."));
+  }
+
+  /* ───────── 공개 API ───────── */
+  window.SPTIllus = {
+    v: 1,
+    level: function (x, k) { try { return byLevel(x, k); } catch (e) { return ""; } },
+    tactic: function (t, baseCourt, arrows) { try { return tactic(t, baseCourt, arrows); } catch (e) { return baseCourt || ""; } },
+    rule: function (r) { try { return ruleArt(r); } catch (e) { return ""; } },
+    _art: { grip: artGrip, ready: artReady, foot6: artFoot6, serve: serveArt, overhead: overhead, under: underArt }
+  };
+})();
+
+</script>
+<div id="app"></div><script>
 window.BD_UI={"🏸 배드민턴 마스터 코치":"🏸 Badminton Master Coach","🌐 한국어":"🌐 한국어","홈":"Home","소식":"News","규칙":"Rules","용어":"Terms","기본기":"Basics","중급기":"Intermediate","고급기":"Advanced","실전 전술":"Tactics","장비 가이드":"Gear guide","영상 분석":"Video analysis","내 점검표":"My checklist","규칙 출처: BWF Laws of Badminton 2026 기준 요약 (bwfbadminton.com). 자세 수치는 영상 기반 추정치입니다.":"Rules source: summary of the BWF Laws of Badminton 2026 (bwfbadminton.com). Posture numbers are video-based estimates.","규칙부터 실전 전술, 내 영상 슬로모션 분석까지 한 곳에서.":"From the rules and match tactics to slow-motion analysis of your own video, all in one place.","규칙·용어 익히기":"Learn the rules and terms","실전 전술 33개 드릴":"33 tactics and drills","실전 전술 33선":"33 match tactics","실전 전술 ":"Tactics ","개 드릴":" drills","장비 고르기 (라켓·스트링·셔틀)":"Choosing gear (racket, strings, shuttles)","장비 고르기 (라켓·스트링·셔틀":"Choosing gear (racket, strings, shuttles","내 영상 찍어 슬로 분석":"Film yourself and analyse in slow motion","점검표로 약점 관리":"Track weaknesses with the checklist","국내외 대회·영상·동호회 소식":"Domestic and international events, videos and club news","📹 촬영 팁":"📹 Filming tips","코트 옆 2~3m에서 전신이 보이게, 또는 서버 뒤 3~4m에서 찍으세요. 높이 1.2m, 가로 촬영, 60fps 이상이면 슬로 분석이 훨씬 정확합니다. 10~30초 클립이 가장 보기 좋아요.":"Film from 2–3m at the side of the court with your whole body in frame, or 3–4m behind the server. Camera at 1.2m, landscape, 60fps or more makes slow-motion analysis far more accurate. A 10–30 second clip works best.","🌐 언어 / Language":"🌐 Language","자동 (휴대폰 언어)":"Auto (phone language)","ℹ️ 오픈소스 고지: 영상 자세 인식에 Google":"ℹ️ Open-source notice: pose detection uses Google","Pose Landmarker를 사용합니다. Copyright Google LLC, Apache License 2.0 (apache.org/licenses/LICENSE-2.0). 브랜드명은 각 회사의 상표이며 이 앱은 어떤 회사와도 제휴하지 않습니다.":"Pose Landmarker. Copyright Google LLC, Apache License 2.0 (apache.org/licenses/LICENSE-2.0). Brand names are trademarks of their owners; this app has no partnership with any company.","규칙 퀴즈":"Rules quiz","결과: ":"Score: "," / ":" / ","실전 투입 가능!":"Ready to play!","규칙 카드를 한 번 더 보고 다시 도전해 보세요.":"Review the rule cards once more and try again.","다시 풀기":"Try again","다음":"Next","✅ 정답":"✅ Correct","❌ 오답":"❌ Wrong","용어 사전":"Glossary","용어 검색 (예: 하이클리어, smash)":"Search terms (e.g. high clear, smash)","검색 결과 없음":"No results","핵심 동작":"Key moves","흔한 실수":"Common mistakes","드릴":"Drill","영상 점검 포인트":"Video checkpoints","익힘 표시":"Mark as learned","✓ 익힘":"✓ Learned","🎥 영상에서 점검":"🎥 Check on video","실수 체크: ":"Mistake check: ","모든 난이도":"All levels","해당 조건의 전술이 없어요.":"No tactics match that filter.","상황":"Situation","정답 플레이":"Right play","이유":"Why","피할 것":"Avoid","영상으로 확인":"Check on video","🎥 이 장면 영상에서 점검":"🎥 Check this in your video","정답 플레이 실행: ":"Execute the right play: ","피할 것 범했는지: ":"Did you do what to avoid: ","전술 ":"Tactic ","실전 전술  ":"Tactics  ","✅ 체크리스트":"✅ Checklist","— 기본 체크리스트":"— Default checklist","⏱ 현재 시간 연결":"⏱ Link current time","메모":"Note","기본 체크리스트로":"Back to default checklist","기본 체크리스트":"Default checklist","영상 분석실":"Video analysis","🔒 갤러리·사진은 보지 않아요":"🔒 Your gallery and photos stay private","이 앱은 ":"This app ","사진·갤러리 접근 권한을 요청하지 않아요.":"does not ask for photo or gallery access.","휴대폰에 있는 다른 사진이나 영상은 볼 수도, 가져갈 수도 없어요.":"Other photos and videos on your phone cannot be seen or taken.","'찍어둔 영상'을 누르면 휴대폰 기본 선택 화면이 열리고,":"Tapping 'video on my phone' opens your phone's own picker,","내가 고른 영상 1개만":"and only the one video you pick","앱에 전달돼요.":"is passed to the app.","분석은 ":"Analysis runs ","휴대폰 안에서만":"only on your phone","해요. 영상·사진은 어디에도 올라가거나 따로 저장되지 않고, 앱을 닫으면 사라져요.":" — nothing is uploaded or saved anywhere else, and it disappears when you close the app.","카메라는 '촬영하면서 코칭'·'지금 찍기'를 누를 때만 허락을 묻고 써요. 마이크(소리)는 쓰지 않아요.":"The camera is used, with permission, only when you tap 'coach while filming' or 'film now'. The microphone is not used.","1️⃣ 무엇을 연습할까요?":"1️⃣ What are you practising?","📏 코트 기준선 찍기 (선택)":"📏 Mark court lines (optional)","안 찍어도 분석돼요. 찍으면 위치 판단이 정확해져요.":"Analysis works without it. Marking them makes position judgement more accurate.","2️⃣ 방법을 고르세요":"2️⃣ Choose a method","📷 촬영하면서 바로 코칭":"📷 Coach while filming","📹 지금 찍고 바로 분석":"📹 Film now, analyse after","🎞 찍어둔 영상 자동 분석":"🎞 Analyse a video on my phone","앞 카메라(셀카)":"Front camera (selfie)","🔊 음성 안내":"🔊 Voice cues","오른손잡이":"Right-handed","왼손잡이":"Left-handed","휴대폰을 2~3m 떨어진 곳에 세워 전신이 보이게 하세요. 영상은 기기 안에서만 처리되고 어디에도 올라가지 않아요.":"Stand the phone 2–3m away with your whole body in view. The video is processed only on the device and never uploaded.","3️⃣ 위에서 방법을 누르면 여기에 코칭이 나와요":"3️⃣ Pick a method above and your coaching appears here","맞춤":"Fit","🔄 가로/세로":"🔄 Rotate","👆 사람 선택":"👆 Pick person","⛶ 크게 보기":"⛶ Full screen","✕ 닫기":"✕ Close","두 손가락으로 벌리거나 ＋/－로 확대, 확대한 뒤에는 끌어서 이동, 두 번 탭하면 2배/원래 크기. '크게 보기'에서 가로·세로 화면을 고를 수 있어요.":"Pinch or use ＋/－ to zoom, drag to pan when zoomed, double-tap for 2× or back to normal. In full screen you can choose landscape or portrait.","🛠 고급 도구":"🛠 Advanced tools","(느린 재생·프레임·그리기·각도) — 익숙해지면 열어보세요":"(slow motion, frames, drawing, angles) — open it when you are comfortable","▶ 재생":"▶ Play","⏸ 일시정지":"⏸ Pause","◀ 1프레임":"◀ 1 frame","1프레임 ▶":"1 frame ▶","A 지점":"Point A","B 지점":"Point B","🔁 구간반복":"🔁 Loop","📍 마커 추가":"📍 Add marker","✏️ 펜":"✏️ Pen","📏 직선":"📏 Line","📐 각도":"📐 Angle","⭕ 원":"⭕ Circle","↶ 되돌리기":"↶ Undo","🗑 지우기":"🗑 Clear","📸 스냅샷 저장":"📸 Save snapshot","🤖 AI 자세 분석 켜기":"🤖 Turn on AI pose analysis","🤖 AI 자세 분석 끄기":"🤖 Turn off AI pose analysis","골격을 감지해 무릎·팔꿈치 각도, 상체 기울기, 스탠스 폭을 잽니다. (참고용 추정치)":"It tracks your skeleton and measures knee and elbow angles, upper-body lean and stance width. (Estimates for reference)","📍 마커":"📍 Markers","중요한 장면에서 '마커 추가'를 누르세요.":"Tap 'add marker' at the moments that matter.","마커가 없어요.":"No markers yet.","삭제":"Delete","📹 촬영 가이드":"📹 Filming guide","뒤 베이스라인 정면":"Behind the baseline, facing you",": 3~4m 뒤, 1.2m 높이 — 풋워크 6방향·복귀·스탠스":": 3–4m back, 1.2m high — six-direction footwork, recovery, stance","네트 포스트 옆 측면":"Side on, beside a net post",": 서브 타격 높이(1.15m)·무릎 굽힘·임팩트":": serve contact height (1.15m), knee bend, impact","대각선 코너":"Diagonal corner",": 풋워크와 파트너 간격":": footwork and spacing with your partner","60fps 이상, 가로, 전신과 라켓이 화면 안에, 10~30초 클립":"60fps or more, landscape, whole body and racket in frame, a 10–30 second clip","ℹ️ 자세 인식: Google MediaPipe Pose Landmarker (Copyright Google LLC, Apache License 2.0). 영상은 기기 안에서만 처리돼요.":"ℹ️ Pose detection: Google MediaPipe Pose Landmarker (Copyright Google LLC, Apache License 2.0). Video is processed only on the device.","📝 분석 리포트":"📝 Analysis report","리포트 만들기 (복사 + .txt 저장)":"Build report (copy + save .txt)","더 자세한 코칭은 이 리포트나 영상을 Hark 채팅에 보내주세요.":"For deeper coaching, send this report or the video to Hark chat.","장비 선택 가이드":"Gear buying guide","라켓·스트링·셔틀을 입문부터 선수급까지. As of December 2026":"Rackets, strings and shuttles from beginner to elite. As of December 2026","나에게 맞는 라켓 찾기":"Find the right racket","세 가지만 고르면 추천 사양을 알려 드려요.":"Pick three things and you get a recommended spec.","입문":"Beginner","초중급":"Lower intermediate","중상급":"Upper intermediate","선수급":"Elite","컨트롤·실수 줄이기":"Control and fewer errors","균형":"Balanced","파워·공격":"Power and attack","팔꿈치·어깨 통증 있음":"Elbow or shoulder pain","통증 없음":"No pain","레벨, 스타일, 통증 여부를 골라 주세요.":"Choose your level, style and whether anything hurts.","레벨별 구입 가이드":"Buying guide by level","라켓":"Racket","셔틀":"Shuttle","가격대":"Price range","(추정)":"(estimate)","라켓 사양 읽는 법":"Reading racket specs","셔틀 고르기":"Choosing shuttles","그 밖의 장비":"Other gear","주요 브랜드":"Main brands","사기 전 체크":"Before you buy","무게":"Weight","밸런스":"Balance","샤프트":"Shaft","스트링 장력":"String tension","예산":"Budget","스티프~미디엄":"Stiff–medium","미디엄":"Medium","플렉시블":"Flexible","헤드 라이트":"Head light","헤드 헤비":"Head heavy","이븐 밸런스":"Even balance","27lb 이상(본인 기준)":"27lb or more (your own benchmark)","통증이 있으면 무게보다 낮은 장력과 유연한 샤프트가 먼저예요. 통증이 계속되면 전문의 상담을 권해요.":"With pain, lower tension and a flexible shaft matter more than weight. If the pain persists, see a doctor.","대회용이면 라켓 규격(680mm·230mm)을 확인하고 같은 조합 예비 라켓을 준비하세요.":"For competition, check the racket limits (680mm·230mm) and bring a spare with the same setup.","✓ 잘함":"✓ Good","△ 보통":"△ Fair","✗ 고칠 것":"✗ Fix this","마커":"Markers","🔥 약점 TOP 3":"🔥 Top 3 weaknesses","영상 분석 탭에서 ✗/△를 표시하면 여기 약점이 모여요.":"Mark ✗ or △ in the video analysis tab and your weaknesses gather here.","📅 4주 연습 계획":"📅 Four-week practice plan","점검표·계획 내보내기":"Export checklist and plan","약점: ":"Weaknesses: ","아직 없음":"none yet","기본기 20분: ":"Basics 20 min: ","약점 20분: ":"Weakness 20 min: ","실전 20분: ":"Match play 20 min: ","영상 리뷰 10분":"Video review 10 min","날":"Day","약점 드릴":"Weakness drill","실전":"Match play","리뷰":"Review","레디·스플릿 스텝":"Ready stance and split step","6방향 풋워크":"Six-direction footwork","하이클리어":"High clear","네트샷":"Net shot","로우 서브":"Low serve","헤어핀":"Hairpin","로우 서브 게임":"Low-serve games","하이클리어 랠리 게임":"High-clear rally games","복식 로테이션 게임":"Doubles rotation games","19-19 막판 게임":"Games starting at 19–19","주 2회":"2× a week","주 3회":"3× a week","주 4회":"4× a week","[4주 연습 계획]":"[Four-week practice plan]","[내 점검표]":"[My checklist]","약점 TOP":"Weaknesses top","배드민턴_점검표.txt":"Badminton_checklist.txt","배드민턴_분석리포트.txt":"Badminton_analysis_report.txt","배드민턴_":"Badminton_","배드민턴 소식":"Badminton news","🔄 새로고침":"🔄 Refresh","불러오는 중…":"Loading…","아직 불러오지 못했어요":"Not loaded yet"," · 인터넷 연결을 확인해 주세요":" · Please check your internet connection","업데이트 ":"Updated ","소식이 없어요.":"Nothing here yet.","🏆 국내 대회 소식·결과":"🏆 Domestic events and results","👥 동호회 소식":"👥 Club news","📢 대한배드민턴협회 공지":"📢 Korea Badminton Association notices","🌏 국제대회 소식":"🌏 International events","📺 경기 영상·중계":"📺 Match videos and streams","🆕 새 배드민턴 소식 ":"🆕 New badminton news: ","건":"","소식 보기":"Open news","닫기":"Close","ℹ️ 뉴스는 Google 뉴스의 배드민턴 관련 기사, 영상은 BWF 공식 유튜브 채널에서 앱을 열 때 자동으로 가져옵니다. 제목과 링크만 보여주며 원문과 영상은 각 사이트에서 열립니다. 생중계는 각 채널의 '라이브' 탭에서 볼 수 있어요. 동호회 현황은 공개된 기사·공지 기준이에요. 개인정보는 보내거나 저장하지 않습니다.":"ℹ️ News comes from Google News articles about badminton and videos from the official BWF YouTube channel, fetched automatically when you open the app. Only titles and links are shown; articles and videos open on their own sites. Live streams are on each channel's Live tab. Club news is based on public articles and notices. No personal information is sent or stored.","뉴스":"news","왼 무릎각":"Left knee angle","오른 무릎각":"Right knee angle","라켓팔 팔꿈치":"Racket-arm elbow","상체 기울기":"Upper-body lean","스탠스/어깨폭":"Stance / shoulder width","라켓손 손목":"Racket-hand wrist","허리 아래":"Below waist","허리 위":"Above waist","배":"×","사람을 찾지 못했어요. 전신이 보이는 프레임으로 옮겨 보세요.":"No person found. Move to a frame where your whole body is visible.","무릎이 펴져 있어요, 더 낮게":"Knees are straight, get lower","무릎 굽힘 좋아요":"Good knee bend","발을 더 넓게":"Feet wider","라켓을 가슴 앞으로":"Racket in front of the chest","허리 말고 무릎으로":"Bend the knees, not the back","서브 프레임이라면: 셔틀 타격이 1.15m 아래인지 ":"On a serve frame: check the shuttle is struck below 1.15m — ","허리 아래 ✓":"below waist ✓","허리 위 — 높으면 폴트":"above waist — too high is a fault","참고용 추정치 · 측면 촬영일수록 정확":"Estimates for reference · side-on video is more accurate","경기 분석":"Match analysis","경기 영상에서 셔틀을 치는 순간(기술)과 랠리 중 판단(전술)만 골라 평가해요. 셔틀 줍기·걷기·쉬는 시간은 빨리 넘기고 점수에서 빼요. 여러 명이 찍혀도 화면 가운데 가까이 크게 찍힌 선수(나)만 따라가요. 다른 사람이 잡히면 '👆 사람 선택'으로 나를 탭하세요.":"From your match video it scores only the moment you hit the shuttle (technique) and your decisions during rallies (tactics). Picking up shuttles, walking and breaks are skipped quickly and left out of the score. When several people are in frame it follows only the player closest and largest in the centre of the screen (you). If it picks someone else, tap yourself with '👆 pick person'.","레디 자세":"Ready stance","코트 중앙 약간 뒤에서 기다리는 자세. 무릎을 굽히고, 발은 어깨보다 넓게, 라켓은 몸 앞 가슴 높이에 들고 상대 타구 순간 스플릿 스텝.":"The stance you wait in slightly behind the centre of the court. Knees bent, feet wider than the shoulders, racket in front at chest height, and a split step as the opponent hits.","하이클리어 자세":"High clear posture","하이클리어는 낮게 앉아 셔틀 뒤로 들어가 머리 위에서 칩니다. 무릎을 굽히고, 스탠스를 넓게, 팔꿈치는 너무 펴지도 접히지도 않게(약 85~155°).":"For a high clear, sit low, get behind the shuttle and hit above the head. Knees bent, stance wide, elbow neither fully straight nor folded (about 85–155°).","스매시 자세":"Smash posture","스매시는 점프해 가장 높은 점에서 내리꽂습니다. 타점은 머리 위 앞쪽, 착지는 양발로 안정되게, 친 뒤 바로 복귀.":"A smash jumps and hits down from the highest point. Contact above and in front of the head, land on both feet in balance, and recover at once.","서브 동작":"Serve motion","서브는 낮은 자세에서, 셔틀 전체가 코트 바닥 1.15m 아래에서 타격. 로우 서브는 네트 위 5cm 이내로 낮고 짧게. 서브 높이는 측면 영상을 슬로로 직접 확인하세요.":"Serve from a low stance with the whole shuttle struck below 1.15m from the court. A low serve skims within 5cm of the net, short and low. Check the serve height yourself in slow motion from a side-on video.","무릎을 조금 더 굽히세요":"Bend the knees a little more","발을 어깨보다 넓게":"Feet wider than the shoulders","라켓을 몸 앞, 가슴 높이로":"Racket in front at chest height","허리 말고 무릎으로 낮추세요":"Lower with the knees, not the back","더 낮게! 무릎을 굽히세요":"Lower! Bend the knees","발을 더 넓게 벌리세요":"Widen your stance","허리만 숙이지 말고 무릎으로":"Don't just bend the back, use the knees","팔을 너무 펴거나 접지 마세요":"Don't over-extend or fold the arm","무릎을 살짝 굽혀 낮게":"Bend the knees slightly and stay low","상체를 너무 숙였어요":"You are leaning too far forward","팔을 끝까지 펴서 치세요":"Extend the arm fully","무릅을 살짝 굽혀 낮게":"Bend the knees slightly and stay low","임팩트를 더 낮게(가슴 아래)":"Strike lower (below the chest)","무릎 각도":"Knee angle","° (155° 이하가 좋아요)":"° (155° or less is best)","° (150° 이하)":"° (150° or less)","° (160° 이하)":"° (160° or less)","° (165° 이하)":"° (165° or less)","발 간격이 어깨너비의":"Foot spacing is","배 (1.1배 이상)":"× shoulder width (1.1× or more)","배 (1.05배 이상이 좋아요)":"× shoulder width (1.05× or more is best)","배 (1.2배 이상)":"× shoulder width (1.2× or more)","라켓 손이 어깨보다 위에 있음":"The racket hand is above the shoulder","라켓 손이 허리 아래까지 처져 있음":"The racket hand hangs below the waist","상체가":"Upper body:","° 숙여짐 (40° 미만)":"° forward lean (under 40°)","° 숙여짐 (45° 미만)":"° forward lean (under 45°)","° 숙여짐 (50° 미만)":"° forward lean (under 50°)","° 숙여짐 (35° 미만이 좋아요)":"° forward lean (under 35° is best)","팔꿈치 각도":"Elbow angle","° (85~155°)":"° (85–155°)","° (120° 이상으로 뻗기)":"° (extend to 120° or more)","임팩트 지점이 가슴 높이보다 위 (1.15m 규칙에 불리)":"Impact above chest height (bad for the 1.15m rule)","라켓 머리를 세워 가슴 앞, 몸에서 한 뼘 떨어진 곳에 두세요.":"Hold the racket head up in front of the chest, a hand's width from the body.","의자에 살짝 앉듯 무릎을 굽혀 몸을 낮추세요.":"Lower your body by bending the knees as if sitting down lightly.","두 발을 어깨보다 한 뼘 더 넓게 벌리세요.":"Stand with your feet a hand's width wider than the shoulders.","가슴을 세우고 무릎으로 높이를 맞추세요.":"Keep the chest up and set your height with the knees.","셔틀 아래로 들어가며 무릎을 더 굽혀 낮게 앉으세요.":"Get under the shuttle and sit lower with deeper knee bend.","두 발을 어깨보다 넓게 벌려 낮은 자세를 버티세요.":"Stand wider than the shoulders to hold the low position.","허리를 숙이지 말고 무릎을 굽혀 낮추세요.":"Don't bend the back; bend the knees to get low.","팔꿈치를 살짝 굽힌 채 머리 위에서 뻗어 치세요.":"Hit with a slightly bent elbow, extending above the head.","점프 전후 모두 무릎을 살짝 굽혀 균형을 잡으세요.":"Keep the knees slightly bent before and after the jump to stay balanced.","가슴을 펴고 위를 보며 점프하세요.":"Jump with the chest open, looking up.","정점에서 팔을 끝까지 뻗어 가장 높은 점에서 치세요.":"At the top, extend the arm fully and hit at the highest point.","서브할 때 무릎을 살짝 굽혀 몸을 낮추세요.":"Bend the knees slightly when serving to stay low.","가슴을 세우고 무릎으로 낮추세요.":"Chest up, lower yourself with the knees.","셔틀을 배꼽 아래에서 맞히고 라켓을 아래에서 위로 올리며 치세요.":"Strike the shuttle below the navel and swing the racket from low to high.","카메라와 AI 준비 중… (처음 한 번 10~20초)":"Preparing camera and AI… (10–20 seconds the first time)","이 화면에선 실시간 카메라가 막혀 있어요. 카메라 앱으로 찍으면 끝나자마자 자동 분석할게요.":"Live camera is blocked on this screen. If you film with the camera app, it will analyse as soon as you finish.","AI 모델을 못 불러왔어요. 인터넷 연결을 확인하세요.":"Couldn't load the AI model. Check your internet connection.","AI 모델 불러오는 중… (처음 한 번 10~20초)":"Loading the AI model… (10–20 seconds the first time)","AI 모델을 불러오지 못했어요 (네트워크 확인). 슬로·프레임·각도 도구는 그대로 쓸 수 있어요.":"Couldn't load the AI model (check the network). The slow-motion, frame and angle tools still work.","골격 표시 중. 일시정지·프레임 이동 때마다 각도를 다시 잽니다. (참고용 추정치)":"Showing the skeleton. Angles are re-measured on every pause and frame step. (Estimates for reference)","AI 준비 중…":"Preparing AI…","0.5배속으로 보면서 자동 분석 중… 끝나면 결과가 나와요":"Analysing automatically at 0.5× speed… results appear when it finishes","🎯 플레이 장면만 골라 분석 중… 쉬는 장면은 빨리 넘겨요":"🎯 Analysing only the play… breaks are skipped quickly","⏩ 쉬는 장면이라 빨리 넘기는 중…":"⏩ Skipping a break…","🎯 플레이 장면 분석 중 (0.5배속)":"🎯 Analysing the play (0.5×)","사람이 안 보여요. 전신이 화면에 들어오게 해주세요":"I can't see anyone. Keep your whole body in frame","전신이 보이게 해주세요":"Keep your whole body in view","발까지 보이게 조금 더 뒤로 가세요":"Move back a little so your feet are visible","발까지 보이게 뒤로 가세요":"Move back so your feet are visible","👉 ":"👉 ","👍 좋아요! 그대로 유지":"👍 Good! Hold that","좋아요, 그대로 유지하세요":"Good, keep it up","🎯 ":"🎯 "," · 완벽!":" · perfect!","점":" pts"," 연습을 시작합니다":" practice starting","📊 ":"📊 "," 결과":" results","점 ":" pts ","좋은 자세로 있었던 비율 (참고용 추정치)":"Share of time in good posture (estimate for reference)"," 보기":" view","다음에 고칠 것":"Fix next","측정: ":"Measured: ","처음 나온 장면 보기":"See the first moment","특별히 고칠 게 없어요. 다른 연습도 해보세요!":"Nothing much to fix. Try another drill!","✅ 체크리스트에 반영":"✅ Add to checklist","🔁 다시 하기":"🔁 Again","📝 결과 복사":"📝 Copy result","실시간":"live","자동":"auto","🎯 중요 동작":"🎯 Key moments","중요 동작":"Key moments"," (스윙 순간 자동 감지·평가)":"(swings detected and scored automatically)","스윙 동작을 찾지 못했어요. 라켓 손이 화면에 잘 보이게 찍어보세요.":"No swings found. Film so your racket hand is clearly visible."," 장면 보기":" view","오버헤드/스매시":"Overhead/smash","네트샷/헤어핀":"Net shot/hairpin","서브·언더핸드":"Serve/underhand","푸시/블록":"Push/block","드라이브":"Drive","무릎 굽힘":"Knee bend","상체 세움":"Chest up","스탠스":"Stance","낮은 임팩트":"Low impact","팔 끝까지":"Full extension","팔 고정":"Fixed arm","낮은 자세":"Low posture","라켓 앞으로":"Racket forward","짧은 스윙":"Short swing","준비 동작":"Preparation","레디 복귀":"Recover to ready","리턴 후 복귀":"Recover after the return","서브는 낮게":"Serve low","미드코트 판단":"Mid-court decision","랠리 중 위치":"Position in the rally","낮은 셔틀 처리":"Low shuttle choice","높은 셔틀 공격":"Attack the high shuttle","네트 앞 처리":"Net-front choice","치기 전에 무릎 굽히고 라켓 먼저 준비":"Bend the knees and ready the racket before hitting","치기 0.5초 전 무릎 ":"Knee 0.5 s before the shot ",", 라켓이 허리 아래로 처져 있음":", the racket hangs below the waist","치고 나서 바로 레디 자세로 복귀":"Return straight to the ready stance","치고 1.3초 동안 무릎 굽힘·라켓 가슴 앞 자세로 돌아오지 않음":"Not back in a bent-knee, racket-forward stance for 1.3 s after the shot","친 다음엔 바로 라켓을 가슴 앞으로 가져오고 무릎을 굽혀 다음 셔틀을 기다리세요.":"Right after the shot bring the racket to your chest, bend the knees and wait for the next shuttle.","상대가 칠 때 미리 무릎을 굽히고 라켓을 가슴 앞에 들고 기다리세요.":"As the opponent hits, bend your knees early and wait with the racket in front of your chest.","리턴 뒤엔 바로 코트 중앙(베이스)으로 복귀":"Recover to the centre (base) straight after the return","리턴하고 2초가 지나도 거의 움직이지 않음 (제자리)":"Barely moved 2 s after the return (stuck in place)","리턴하자마자 코트 중앙 약간 뒤로 걸어 돌아오세요.":"Walk back to slightly behind the centre of the court as soon as you return.","서브는 셔틀을 낮게 넘기기":"Serve the shuttle low","세게 친 서브 (길어지거나 뜨기 쉬움)":"A hard-hit serve (easy to send long or high)","로우 서브는 라켓을 짧게 밀어 네트를 스치듯 넘기세요.":"For a low serve, push the racket short so the shuttle skims the net.","미드코트에선 강타보다 드라이브·푸시로 낮게":"From mid-court, drive or push low rather than smashing","미드코트에서 큰 스윙으로 세게 침":"A big hard swing from mid-court","미드코트에서는 라켓을 앞에 두고 짧고 빠른 드라이브나 푸시로 넘기세요.":"From mid-court keep the racket in front and send it over with a short, fast drive or push.","랠리 중 백코트에 머묾 — 중앙으로 복귀":"Stuck in the backcourt during the rally — recover to the centre","번째 샷인데도 백코트에서 침":"-th shot taken from the backcourt","랠리가 이어지면 코트 중앙(베이스)으로 돌아와 다음 셔틀을 기다리세요.":"As the rally goes on, come back to the centre (base) and wait for the next shuttle.","낮은 셔틀은 리프트·네트샷으로":"Take low shuttles with a lift or net shot","허리 아래 낮은 셔틀을 세게 침 (네트에 걸리거나 뜨기 쉬움)":"A low shuttle under the waist hit hard (easy to net or lift)","낮은 셔틀은 무릎을 굽혀 높게 리프트하거나 네트에 붙여 넘기세요.":"Take low shuttles by bending the knees and lifting high, or by playing it tight to the net.","머리 위로 뜬 셔틀은 스매시로 마무리":"Finish a shuttle above head height with a smash","어깨 위로 뜬 셔틀을 약하게 넘김":"A shuttle above the shoulder sent back weakly","높게 뜬 셔틀은 점프해 가장 높은 점에서 내리치세요.":"For a high shuttle, jump and hit down from the highest point.","네트 앞에서 낮게 처리함":"Played low at the net","셔틀을 치기 직전, 의자에 살짝 앉듯 무릎을 굽혀 몸을 낮추세요.":"Just before hitting, bend the knees as if sitting lightly and lower your body.","가슴을 세운 채 허리 대신 무릎으로 높이를 낮추세요.":"Keep the chest up and lower your height with the knees, not the back.","두 발을 어깨보다 한 뼘 더 넓게 벌리면 균형이 잡혀요.":"Stand a hand's width wider than the shoulders to keep your balance.","셔틀 아래로 먼저 들어가 팔을 끝까지 뻗은 가장 높은 점에서 치세요.":"Get under the shuttle first and hit at the highest point with the arm fully extended.","손목·팔꿈치는 고정하고 어깨를 시계추처럼 움직여 밀어 주세요.":"Keep the wrist and elbow fixed and push with the shoulder like a pendulum.","네트 앞에서는 무릎을 더 굽혀 눈높이를 셔틀 쪽으로 낮추세요.":"At the net, bend the knees more and bring your eye level down toward the shuttle.","팔을 몸 앞으로 내밀어 몸 앞 한 뼘 지점에서 셔틀을 맞히세요.":"Reach the arm forward and meet the shuttle a hand's width in front of the body.","백스윙을 작게 하고 라켓을 앞으로 밀어내듯 치세요.":"Keep the backswing small and push the racket forward.","네트 앞은 낮고 짧게":"At the net, keep it low and short","네트 앞":"Net front","미드코트":"Mid-court","백코트":"Backcourt","서브":"Serve","리턴":"Return","랠리":"Rally","🏸 경기 분석":"🏸 Match analysis","셔틀을 치는 장면을 찾지 못했어요. 라켓 든 손과 전신이 보이게, 뒤쪽에서 찍은 영상으로 해보세요.":"No shot moments found. Film from behind with your racket hand and whole body visible.","📊 🏸 경기 분석 결과":"📊 🏸 Match analysis result","기술 (치는 순간)":"Technique (at contact)","전술 판단":"Tactical decisions","랠리 중 레디 유지":"Ready through rallies","평가한 샷":"Shots scored","개 / 랠리 ":" / rallies ","플레이 약":"About","초만 평가하고, 나머지":"s of play were scored, and the other","초(셔틀 줍기·이동·휴식)는 점수에서 뺐어요.":"s (picking up shuttles, walking, rest) were left out of the score."," 코트 기준선을 찍으면 위치 판단(네트 앞·미드코트·백코트)까지 평가해요.":" Mark the court lines to score position too (net front, mid-court, backcourt).","셔틀 궤적은 보지 못해 강약·높이는 몸 동작으로 추정한 참고값이에요.":"The shuttle itself is not tracked, so pace and height are estimated from body motion for reference.","평가에서 뺀 동작: ":"Left out of scoring: ","가장 자주 나온 고칠 점":"Most frequent things to fix","번 나옴":" time(s)","어느 장면인지 눌러 보세요 (빨간 원으로 표시):":"Tap a moment to see it (marked with a red circle):","반복되는 실수가 없어요!":"No repeated mistakes!","🎯 샷별 평가":"🎯 Shot by shot","기술 ":"Technique "," 전술":" tactics","끝! 샷 ":"Done! Scored ","개를 평가했어요 · ":" shots · ","경기 분석 끝. ":"Match analysis done. ","점입니다":" points","🔴 빨간 원: ":"🔴 Red circle: ","셔틀 줍기":"Picking up shuttles","걷기":"Walking","서서 가볍게 넘긴 셔틀 (피드 등)":"Standing gentle feed","몸이 화면에 다 안 보임":"Body partly out of frame","다른 사람과 겹침 (추적 끊김)":"Overlap with another person (tracking lost)","기타":"Other","사람 선택":"Pick person","이 화면에서 사람을 찾지 못했어요. 사람이 보이는 장면으로 옮긴 뒤 다시 누르세요":"No person found on this screen. Move to a frame with a person and tap again.","✓ 이 사람만 따라가며 평가해요. 이제 분석을 시작하세요":"✓ Only this person will be tracked and scored. Start the analysis now.","먼저 영상을 열거나 촬영을 시작하세요":"Open a video or start filming first","👆 영상에서 분석할 사람(나)을 탭하세요":"👆 Tap the person to analyse (you) in the video","이 장면 메모 (예: 스매시 타점이 낮음)":"Note for this moment (e.g. smash contact too low)","이 화면에서는 저장이 막혀 있어요. 화면 캡처를 이용하세요.":"Saving is blocked on this screen. Take a screenshot instead.","① 내 쪽 숏 서비스 라인을 화면에서 탭하세요":"① Tap your short service line on the screen","② 이제 내 쪽 백 바운더리(맨 뒤 선)를 탭하세요":"② Now tap your back boundary (the very back line)","백 바운더리가 숏 서비스 라인보다 아래(가까이)에 있어야 해요. 뒤에서 찍은 영상으로 다시 해주세요":"The back boundary must be below the short service line (closer). Use a video filmed from behind.","✓ 기준선 저장! 다시 분석하면 위치 판단이 들어가요":"✓ Lines saved! Analyse again to include position judgement.","✓ 기준선 설정됨. '다시 하기'를 누르면 위치까지 평가해요.":"✓ Lines set. Tap 'again' to include position.","먼저 '찍어둔 영상 자동 분석'으로 경기 영상을 열고, 끝나거나 멈춘 화면에서 다시 눌러 주세요.":"First open a match video with 'analyse a video on my phone', then tap again on a paused or finished screen.","🔒 안심하세요":"🔒 Your privacy","갤러리·사진 전체를 볼 수 없어요.":"cannot see your gallery or photos.","휴대폰 선택 화면에서 ":"From your phone's picker "," 열고, 분석은 휴대폰 안에서만 해요. 영상은 어디에도 올라가지 않아요.":" is opened, and analysis runs only on your phone. The video is never uploaded.","알겠어요":"Got it","보통":"Fair","잘함":"Good","고칠 것":"Fix this","[배드민턴 영상 분석 리포트]":"[Badminton video analysis report]","체크리스트: ":"Checklist: ","미평가":"not scored","마커 (":"Markers (","AI 자세(추정): 측정 프레임 ":"AI posture (estimate): frames measured ",", 무릎각 최소 ":", minimum knee angle ","°, 평균 ":"°, average ","° (160° 이상이면 자세가 높음)":"° (160° or more means you are standing too tall)","점)":"pts)","[배드민턴 경기 분석] 종합 ":"[Badminton match analysis] Overall "," · 기술 ":" · technique "," · 전술 ":" · tactics "," · 레디 유지 ":" · ready ","%":"%","평가: 랠리 ":"Scored: ","개, 샷 ":" rallies, ","개 (쉬는 장면 제외)":" shots (breaks excluded)","[고칠 점]":"[Things to fix]","  방법: ":"  How: ","[샷별]":"[Shot by shot]","  - ":"  - "," ↑":" ↑","네트 앞 주도권":"Net control","기본기 ":"Basics ","중급기 ":"Intermediate ","고급기 ":"Advanced ","리시브":"Return","네트":"Net play","수비":"Defence","단식":"Singles","복식":"Doubles","멘탈·경기운영":"Mentality & match play","전체":"All","🔵 나(우리) 🟠 상대 ✨ 셔틀 경로 ⚪ 바운드":"🔵 Me (us) 🟠 Opponent ✨ Shuttle path ⚪ Bounce","네트 1.55m":"Net 1.55m","단식 너비 5.18m · 점선 = 단식 사이드라인":"Singles width 5.18m · dashed = singles sidelines","무릎":"Knee","상체":"Upper body","라켓 위치":"Racket position","위치":"position","좋은 자세 ":"good posture ","팔꿈치":"Elbow","무릎을 더 굽혀 낮게":"Bend the knees lower","° (160° 이하가 좋아요)":"° (160° or less is best)","° (100~170°가 좋아요)":"° (100–170° is best)","° (90° 이상 유지)":"° (90° or more)","° (140° 이상으로 뻗기)":"° (extend to 140° or more)","° — 팔이 몸에 붙어 있음 (100° 이상)":"° — arm tucked against the body (100° or more)","샷":" shot","렛":"Let"," 샷":" shot","방법을 고르세요":"Choose a method","⚙️ 옵션 — 연습 종목 · 기준선 · 카메라":"⚙️ Options — practice, reference lines, camera"};
 window.BD={"rulesSource":"BWF Laws of Badminton 2026 기준 요약. 괄호 안 숫자는 조항 번호입니다. 코트·셔틀 규격은 BWF 공식 규정집 기준.","rules":[{"t":"코트와 네트 (1장)","b":["코트 길이 13.4m, 복식 너비 6.1m. 단식 사이드라인은 복식 사이드라인보다 양쪽 각각 0.46m 안쪽이라 단식 너비는 5.18m.","네트 높이: 포스트에서 1.55m, 중앙에서 1.524m. 포스트는 복식 사이드라인 위에 세움.","숏 서비스 라인: 네트에서 1.98m. 센터 서비스 라인이 코트를 좌우로 나눔.","복식 롱 서비스 라인: 백 바운더리에서 0.76m 안쪽. 단식 롱 서비스 라인은 백 바운더리에서 0.46m 안쪽.","모든 라인은 너비 40mm, 코트 안에 포함. 라인은 흰색 또는 노란색."]},{"t":"셔틀콕 (2장)","b":["깃털 셔틀: 거위·오리 깃털 16개, 코르크 머리 지름 25~28mm, 전체 무게 4.74~5.50g.","나일론 셔틀: 합성 재질. 깃털보다 느리고 내구성이 좋아 연습·동호회에 많이 쓰임.","대회는 보통 깃털 셔틀 사용. 셔틀 속도는 코트 길이와 기온에 맞춰 테스트(백 바운더리 근처에 떨어지게).","셔틀이 깨지거나 깃털이 빠져 날아다니면 교체. 경기 중 교체는 심판 판단."]},{"t":"라켓 (4장)","b":["라켓 전체 길이 최대 680mm, 너비 최대 230mm. 헤드(프레임) 길이 최대 290mm, 너비 최대 230mm.","스트링 면은 평평하고, 줄이 엇갈려 격자 모양으로 촘촘히 매어져 있어야 함.","라켓에 부착물을 달아 성능을 바꾸는 것은 금지. 손잡이에 오버그립을 감는 것은 허용.","경기 중 라켓이 부러지면 교체 가능. 단, 랠리 도중에는 심판 허락을 받아야 함."]},{"t":"스코어링: 21점 랠리 포인트제 (7장)","b":["한 게임은 21점 먼저. 매 랠리마다 득점(서브권과 관계없이).","20-20(듀스)이면 2점 차가 날 때까지 계속. 29-29가 되면 30점을 먼저 낸 쪽이 게임 승리.","경기는 3게임 2선승. 1게임을 이긴 쪽이 다음 게임 서브권을 가짐.","11점이 되면 60초 인터벌. 게임 사이 휴식은 120초.","스코어 콜은 서버 점수부터. 예: 11-7이면 '일레븐 세븐'."]},{"t":"서브 (9장)","b":["서브는 대각선 서비스 코트로. 서버와 리시버는 대각선으로 마주 보고 각자 서비스 코트 안에 서야 함.","서버 점수가 짝수면 오른쪽, 홀수면 왼쪽 서비스 코트에서 서브.","서브할 때 셔틀 전체가 코트 바닥에서 1.15m 아래에서 타격되어야 함(2018년부터 적용되는 높이 제한).","서브하는 동안 서버와 리시버 모두 양발이 바닥에 닿아 정지 상태여야 하고, 발이 라인을 밟아서는 안 됨.","서브는 한 번의 연속된 동작으로. 서버가 준비 동작을 시작하고 멈추거나 속이면 폴트.","라켓은 처음에 셔틀의 코르크(밑부분)를 쳐야 함. 깃털 부분을 먼저 치면 폴트.","리시버는 서브가 쳐지기 전에는 움직이면 안 됨. 서브가 쳐진 뒤에야 움직일 수 있음.","서브가 네트에 걸려 넘어가지 않거나, 서비스 코트 밖으로 나가면 폴트(상대 득점)."]},{"t":"서브 순서: 단식 (10장)","b":["서브권은 랠리를 이긴 쪽이 가짐. 이긴 쪽이 다음 서브를 함.","서버 점수가 짝수면 오른쪽, 홀수면 왼쪽에서 서브. 점수가 바뀔 때마다 코트를 바꿈.","리시버도 점수에 맞춰 대각선 코트에 서야 함.","서브 순서나 코트를 잘못 선 경우, 실수가 발견되면 정정하고 점수는 그대로 유지(발견 전까지의 점수는 인정)."]},{"t":"서브 순서: 복식 (11장)","b":["서브하는 팀의 점수가 짝수면 오른쪽 선수가, 홀수면 왼쪽 선수가 서브.","서브 팀이 랠리를 이기면 같은 서버가 코트를 바꿔 다시 서브. 지면 서브권이 상대 팀으로 넘어감.","서브권이 넘어오면 상대 팀에서 새로 서브할 선수가 코트에 맞게 서브. 리시브하는 팀은 순서를 바꾸지 않음.","처음 서브하는 선수는 경기 시작 때 오른쪽 코트에 선 선수. 이후 서브 순서는 점수에 따라 정해짐.","복식에서 파트너가 서브를 가로채거나 순서를 어기면 폴트."]},{"t":"폴트 (13장)","b":["서브가 대각선 서비스 코트에 들어가지 않거나 네트를 넘지 못한 경우.","셔틀이 코트 밖으로 나가거나, 천장·벽 등 코트 밖 물체에 닿은 경우.","선수의 몸·옷·라켓이 네트나 포스트에 닿은 경우(인플레이 중).","셔틀을 한 번에 두 번 치거나, 셔틀을 라켓에 얹어 던지듯 친 경우.","상대 타구를 방해하거나(오브스트럭션), 고의로 소리를 내거나 동작으로 상대를 방해한 경우.","서브할 때 발이 바닥에서 떨어지거나, 발이 라인을 밟은 경우.","셔틀이 네트 아래로 지나가거나, 상대 코트에 닿기 전 몸에 맞은 경우."]},{"t":"렛: 다시 하기 (14장)","b":["서브가 네트에 걸려 넘어갔는데, 리시버가 준비되지 않았거나 서브가 정상이 아닌 경우.","셔틀이 네트에 걸려 네트 위에 머무르거나, 네트를 넘어 상대 코트에 닿기 전 멈춘 경우.","예상치 못한 방해(옆 코트 셔틀, 관중 소란 등)로 랠리를 계속할 수 없는 경우.","선심이 판정을 못 내리고 심판도 판단을 못 한 경우.","서버가 서브하기 전 리시버가 준비되지 않았다고 알린 경우."]},{"t":"경기 진행과 매너 (5·6·8장)","b":["경기 전 코트에서 최대 2분 워밍업(연습).","게임 사이 120초 휴식, 11점 인터벌 60초. 휴식 중 코칭은 허용되지만 경기를 늦추면 안 됨.","심판 판정에 불복해 항의하거나 욕설·라켓 던지기 등 비매너 행위는 경고(옐로카드) → 폴트(레드카드) → 실격(블랙카드) 순으로 제재.","경기 전후 상대·심판과 악수. 점수는 서버 점수부터 크게 콜.","셔틀은 상대에게 건네주고, 옆 코트 랠리 중엔 들어가지 않기."]},{"t":"단식·복식 코트 나누기","b":["단식: 사이드라인은 안쪽 라인(너비 5.18m), 백 바운더리는 맨 뒤 라인.","복식: 사이드라인은 바깥 라인(너비 6.1m), 백 바운더리는 맨 뒤 라인.","서브할 때만 단식·복식 롱 서비스 라인이 다름. 랠리 중에는 백 바운더리가 기준.","센터 서비스 라인은 서브할 때만 의미가 있고, 랠리 중에는 코트 구분이 아님."]}],"quiz":[{"q":"서브할 때 셔틀을 타격하는 높이는?","o":["허리 아래면 됨","코트 바닥에서 1.15m 아래","네트 높이 아래"],"a":1,"e":"서브 타격 지점은 셔틀 전체가 코트 바닥에서 1.15m 아래여야 합니다(9.1.6)."},{"q":"20-20 듀스에서 게임은 어떻게 끝나나?","o":["21점 먼저 낸 쪽","2점 차가 날 때까지, 29-29면 30점 선취","한 점 더 낸 쪽"],"a":1,"e":"20-20이면 2점 차가 날 때까지 계속하고, 29-29가 되면 30점을 먼저 낸 쪽이 이깁니다(7.4·7.5)."},{"q":"서버 점수가 7점일 때 서브는 어느 코트에서?","o":["오른쪽","왼쪽","아무 곳이나"],"a":1,"e":"서버 점수가 홀수면 왼쪽, 짝수면 오른쪽 서비스 코트에서 서브합니다(9장·10장)."},{"q":"서브가 네트에 걸려 넘어가지 않았다.","o":["렛, 다시 서브","폴트, 상대 득점","무효"],"a":1,"e":"서브가 네트를 넘지 못하면 폴트입니다. 랠리 중 네트에 맞고 넘어간 것은 계속 진행."},{"q":"복식에서 서브 팀이 랠리를 이겼다. 다음 서브는?","o":["같은 서버가 코트를 바꿔 다시 서브","파트너가 서브","상대가 서브"],"a":0,"e":"서브 팀이 이기면 같은 서버가 코트를 바꿔 계속 서브합니다(11장)."},{"q":"복식 코트 너비는?","o":["5.18m","6.1m","13.4m"],"a":1,"e":"복식 너비 6.1m, 단식 너비 5.18m, 코트 길이 13.4m입니다(1장)."},{"q":"인플레이 중 라켓이 네트에 닿았다.","o":["괜찮다","폴트","렛"],"a":1,"e":"인플레이 중 몸·옷·라켓이 네트나 포스트에 닿으면 폴트입니다(13.4.2)."},{"q":"11점이 되면 주어지는 휴식은?","o":["30초","60초","120초"],"a":1,"e":"한쪽이 11점에 도달하면 60초 인터벌, 게임 사이는 120초 휴식입니다(8장)."},{"q":"서브할 때 발이 서비스 라인 위에 있었다.","o":["합법","폴트"],"a":1,"e":"서브하는 동안 양발이 바닥에 닿아 정지 상태여야 하고, 발이 라인을 밟아서는 안 됩니다(9.1.2·9.1.3)."},{"q":"셔틀이 네트에 걸려 네트 위에 머물렀다.","o":["폴트","렛, 다시 하기","서버 득점"],"a":1,"e":"셔틀이 네트에 걸려 머무르면 렛으로 다시 합니다(14.2.3)."}],"glossary":[["하이클리어","High clear","셔틀을 상대 백코트 깊숙이 높게 보내는 기본 타구. 수비·시간 벌기에 씀."],["드롭","Drop shot","네트 가까이에 셔틀을 살짝 떨어뜨리는 공격. 상대가 앞으로 달려오게 만듦."],["스매시","Smash","높은 셔틀을 아래로 강하게 내리꽂는 결정타."],["드라이브","Drive","네트 높이를 스치듯 빠르고 평평하게 보내는 타구. 미드코트 랠리에서 씀."],["헤어핀","Hairpin (net shot)","네트 바로 앞에서 셔틀을 네트에 바짝 붙여 떨어뜨리는 타구."],["네트샷","Net shot","네트 근처에서 낮고 짧게 처리하는 모든 타구."],["리프트","Lift (underhand clear)","네트 아래 낮은 셔틀을 높이 띄워 상대 백코트로 보내는 수비 타구."],["푸시","Push","미드코트에서 셔틀을 상대 빈 곳으로 밀어 보내는 타구."],["서비스","Service","경기 시작 타구. 대각선 서비스 코트로 넣어야 함."],["랠리","Rally","서브부터 득점까지 이어지는 타구 주고받기."],["듀스","Deuce","20-20 동점. 2점 차가 날 때까지 계속."],["매치 포인트","Match point","이 한 점만 따면 경기 승리인 상황."],["풋워크","Footwork","코트에서 움직이는 발놀림. 6방향 스텝이 기본."],["백핸드","Backhand","라켓을 든 손의 반대쪽(왼손잡이면 오른쪽)에서 치는 타구."],["포핸드","Forehand","라켓을 든 손 쪽에서 치는 타구."],["크로스","Cross court","대각선으로 보내는 타구."],["스트레이트","Straight","직선으로 보내는 타구."],["언더핸드","Underhand","허리 아래에서 아래에서 위로 치는 타구."],["오버헤드","Overhead","머리 위에서 치는 타구. 클리어·드롭·스매시의 기본."],["점프 스매시","Jump smash","점프해 공중에서 내리꽂는 스매시."],["디셉션","Deception","상대를 속이는 타구. 같은 동작에서 다른 방향·속도로 보냄."],["더블 모션","Double motion","스윙을 한 번 속였다가 다시 치는 디셉션 기술."],["스피닝 네트샷","Spinning net shot","셔틀에 회전을 걸어 네트에 붙여 떨어뜨리는 네트샷."],["크로스 코트","Cross court","대각선 코스로 보내는 것."],["베이스라인","Baseline (back boundary line)","코트 뒤쪽 끝선. 롱 서비스 라인 기준이 됨."],["서비스 라인","Service line","서브가 들어가야 하는 구역의 경계선."],["숏 서비스 라인","Short service line","네트에서 1.98m. 서브는 이 선을 넘어야 함."],["센터 라인","Centre line","코트를 좌우로 나누는 선. 서브 코트를 구분."],["네트","Net","코트 중앙에 쳐진 그물. 높이 1.55m(포스트), 중앙 1.524m."],["포스트","Post","네트를 지탱하는 기둥. 복식 사이드라인 위에 세움."],["셔틀콕","Shuttlecock","깃털 또는 나일론으로 만든 공. 16개 깃털, 4.74~5.50g."],["깃털 셔틀","Feather shuttle","거위·오리 깃털로 만든 셔틀. 대회용."],["나일론 셔틀","Nylon shuttle","합성 재질 셔틀. 내구성이 좋아 연습·동호회에 많이 씀."],["그립","Grip","라켓 손잡이를 잡는 방법과 손잡이 자체."],["오버그립","Overgrip","손잡이 위에 감는 얇은 테이프. 미끄럼 방지·두께 조절."],["스트링","String","라켓 줄. 장력(파운드)에 따라 반발·컨트롤이 달라짐."],["텐션","Tension","스트링 장력. 단위는 파운드(lb). 높을수록 컨트롤, 낮을수록 파워."],["밸런스 포인트","Balance point","라켓 무게중심 위치. 헤드 쪽이면 헤드 헤비, 손잡이 쪽이면 헤드 라이트."],["샤프트","Shaft","라켓 손잡이와 헤드를 잇는 자루. 강성에 따라 휘어짐이 다름."],["헤드 헤비","Head heavy","무게중심이 헤드 쪽. 스매시 파워에 유리."],["헤드 라이트","Head light","무게중심이 손잡이 쪽. 빠른 스윙·수비에 유리."],["이븐 밸런스","Even balance","무게중심이 중간. 공수 균형형."],["플릭 서브","Flick serve","낮은 자세에서 갑자기 높고 길게 보내는 기습 서브."],["드라이브 서브","Drive serve","낮고 빠르게 보내는 서브. 복식에서 많이 씀."],["로우 서브","Low serve","네트를 스치듯 낮고 짧게 넣는 서브. 복식 기본 서브."],["하이 서브","High serve","높고 길게 상대 백코트로 보내는 서브. 단식 기본 서브."],["백핸드 서브","Backhand serve","백핸드 그립으로 치는 서브. 복식에서 주로 씀."],["포핸드 서브","Forehand serve","포핸드 그립으로 치는 서브. 단식 하이 서브에 많이 씀."],["랠리 스코어링","Rally scoring","매 랠리마다 득점하는 방식. 21점제."],["인터벌","Interval","11점 때 60초, 게임 사이 120초 쉬는 시간."],["코트 체인지","Change of ends","게임이 끝나면 코트를 바꿈. 3게임째는 한쪽이 11점이 되면 바꿈."],["심판","Umpire","경기를 진행하고 판정하는 심판."],["선심","Line judge","라인 인·아웃을 판정하는 심판."],["서비스 저지","Service judge","서브 동작의 폴트를 판정하는 심판."],["워밍업","Warm-up","경기 전 코트에서 하는 2분 이내 몸풀기."],["폴트","Fault","규칙 위반. 상대 득점이 됨."],["렛","Let","다시 하기. 득점 없이 랠리를 다시 함."]],"levels":{"기본기":[{"n":"포핸드 그립","goal":"포핸드 타구를 편하게 치는 그립 잡기","steps":["라켓을 바닥에 놓고 악수하듯 잡기","엄지와 검지로 V자 모양 만들기","손잡이 끝에서 1~2cm 띄워 잡기","타구 순간만 손에 힘을 주고 평소엔 가볍게"],"mistakes":["주먹 쥐듯 꽉 잡아 손목이 굳음","손잡이 끝까지 깊게 잡음","그립을 바꿀 때마다 손 전체를 다시 쥠"],"drill":"포핸드 하이클리어 30구, 그립이 바뀌지 않는지 확인","video":["타구 사이 그립 위치","손목 긴장 여부","라켓 각도"]},{"n":"백핸드 그립","goal":"백핸드 쪽 셔틀을 그립 변경만으로 처리","steps":["포핸드 그립에서 엄지를 손잡이 뒤쪽 평평한 면에 대기","검지는 살짝 풀고 엄지로 라켓을 밀어내기","손목을 세워 라켓 면이 정면을 보게","포핸드→백핸드 전환은 엄지 위치만 바꾸기"],"mistakes":["포핸드 그립 그대로 백핸드 치기","엄지가 면 가운데로 올라감","손목을 꺾어 치기"],"drill":"포핸드·백핸드 하이클리어 번갈아 30구","video":["엄지 위치","전환 속도","라켓 면 각도"]},{"n":"레디 자세와 스플릿 스텝","goal":"어떤 셔틀에도 빠르게 첫 스텝","steps":["발은 어깨너비, 무릎을 굽히고 체중은 앞꿈치","라켓은 몸 앞 가슴 높이, 팔꿈치는 몸 앞에","상대가 치는 순간 양발을 가볍게 뛰어 스플릿 스텝","착지와 동시에 셔틀 방향으로 첫 스텝"],"mistakes":["무릎이 펴진 채 서 있음","라켓이 아래로 처짐","스플릿 스텝 없이 뛰어나감"],"drill":"상대 타구마다 스플릿 스텝 후 이동, 30구","video":["무릎각 120~150°","라켓 높이","스플릿 스텝 타이밍"]},{"n":"풋워크 기초 (6방향)","goal":"코트 6방향을 효율적으로 이동","steps":["앞 왼쪽·앞 오른쪽·뒤 왼쪽·뒤 오른쪽·좌·우 6방향","뒤로 갈 때는 사이드 스텝 + 크로스 스텝","앞으로 갈 때는 런지 스텝으로 마지막 한 걸음 크게","치고 나서 바로 베이스 포지션(코트 중앙 약간 뒤)으로 복귀"],"mistakes":["발을 질질 끌며 이동","치고 나서 제자리에 멈춤","뒤로 물러날 때 뒤꿈치부터 닿음"],"drill":"6방향 섀도 풋워크 1분 × 5세트","video":["마지막 스텝 크기","타구 순간 발이 멈췄는지","복귀 위치"]},{"n":"하이클리어","goal":"셔틀을 상대 백코트 깊숙이 높게 보내기","steps":["셔틀 뒤로 빠르게 이동해 어깨 뒤에서 타점","몸을 옆으로 틀고 라켓을 뒤로 크게 빼기","아래에서 위로, 셔틀 아랫부분을 쳐서 높게","팔로스루는 반대쪽 어깨 방향으로"],"mistakes":["셔틀 아래에 들어가지 못하고 팔만 뻗음","타점이 머리 앞이라 낮게 나감","스윙이 작아 깊이가 안 나옴"],"drill":"하이클리어 랠리 50구, 백 바운더리 1m 안 비율 기록","video":["타점 높이(어깨 위)","스윙 크기","셔틀 궤적 높이"]},{"n":"언더핸드 클리어 (리프트)","goal":"낮은 셔틀을 높이 띄워 시간 벌기","steps":["셔틀 아래로 빠르게 들어가 무릎을 굽히기","라켓을 아래에서 위로 크게 휘두르기","셔틀을 높이 띄워 상대 백코트 깊게","치고 나서 바로 중앙으로 복귀"],"mistakes":["팔만 휘둘러 낮게 나감","셔틀에 너무 가까이 서서 몸에 맞음"],"drill":"네트 앞 낮은 셔틀을 리프트로 30구","video":["무릎 굽힘","스윙 시작 높이","셔틀 높이"]},{"n":"로우 서브","goal":"네트를 스치듯 낮고 짧게 넣는 복식 기본 서브","steps":["백핸드 그립, 셔틀을 코르크 부분만 가볍게 잡기","라켓을 짧게 뒤로 빼고 앞으로 밀어내기","타격 지점은 1.15m 아래, 네트 위 5cm 이내로","셔틀은 숏 서비스 라인을 살짝 넘기게"],"mistakes":["타격이 높아 네트에 걸림","셔틀이 길어 상대가 바로 공격","서브 동작이 커서 들킴"],"drill":"로우 서브 30개, 숏 서비스 라인 넘어 1m 안 비율 기록","video":["타격 높이(1.15m 이하)","셔틀 궤적 높이","서브 후 준비 자세"]},{"n":"하이 서브","goal":"높고 길게 상대 백코트로 보내는 단식 기본 서브","steps":["포핸드 그립, 셔틀을 왼손으로 가볍게 들기","라켓을 뒤로 크게 빼고 아래에서 위로","셔틀 아랫부분을 쳐서 높이 띄우기","백 바운더리 근처에 떨어지게"],"mistakes":["낮게 나가 상대가 바로 스매시","너무 길어 아웃","토스하듯 셔틀을 던짐"],"drill":"하이 서브 30개, 백코트 1m 안 비율 기록","video":["스윙 크기","셔틀 높이","낙하 지점"]},{"n":"네트 앞 푸시 (네트샷 기초)","goal":"네트 앞 셔틀을 낮고 짧게 처리","steps":["발을 네트 쪽으로 깊이 넣기(런지)","라켓 면을 세우고 셔틀을 가볍게 밀기","네트에 바짝 붙여 떨어뜨리기","치고 나서 바로 물러나 다음 공 대비"],"mistakes":["라켓 면이 열려 셔틀이 뜸","발이 안 들어가 팔만 뻗음","힘을 주어 길어짐"],"drill":"네트 앞 피드 30구 푸시, 네트 30cm 안 비율 기록","video":["발 위치","라켓 면 각도","셔틀 높이"]},{"n":"리시브 기본: 서비스 리턴","goal":"서브를 실수 없이 받아 랠리 시작","steps":["서브하는 순간 스플릿 스텝","짧은 서브는 앞으로 들어가 네트샷·푸시","긴 서브는 뒤로 물러나 하이클리어","애매하면 낮고 깊게 안전하게"],"mistakes":["서브를 보고 나서 움직임","모든 서브를 같은 타구로 받음"],"drill":"로우·하이 서브 섞어 30개 리시브","video":["첫 스텝 타이밍","리시브 선택","셔틀 높이"]}],"중급기":[{"n":"드롭","goal":"네트 가까이에 셔틀을 살짝 떨어뜨려 상대를 앞으로 불러내기","steps":["하이클리어와 같은 준비 동작으로 속이기","타격 직전에만 스윙 속도를 줄이기","셔틀을 가볍게 스치듯 쳐서 네트 가까이","치고 나서 네트 쪽으로 한 걸음 전진"],"mistakes":["준비 동작이 달라 들킴","너무 세게 쳐서 길어짐"],"drill":"클리어-드롭 번갈아 30구, 네트 50cm 안 비율 기록","video":["준비 동작 일치","타격 순간 속도 변화","낙하 지점"]},{"n":"스매시","goal":"높은 셔틀을 아래로 내리꽂는 결정타","steps":["셔틀 뒤로 빠르게 이동해 점프 준비","몸을 옆으로 틀고 라켓을 등 뒤로","점프와 함께 가장 높은 점에서 타격","팔로스루는 몸 앞 아래로, 착지 후 바로 복귀"],"mistakes":["셔틀 뒤로 이동하지 못하고 팔만 뻗음","타점이 낮아 네트에 걸림","착지 후 멈춤"],"drill":"높은 셔틀 피드 20구 스매시, 코스 지정","video":["타점 높이","점프 타이밍","착지 후 복귀"]},{"n":"드라이브","goal":"네트 높이를 스치듯 빠르고 평평하게","steps":["미드코트에서 라켓을 몸 앞에 준비","짧은 백스윙으로 셔틀을 앞쪽으로 밀기","라켓 면은 네트 높이, 스윙은 짧고 빠르게","치고 나서 바로 다음 공 대비"],"mistakes":["스윙이 커서 늦음","라켓 면이 열려 셔틀이 뜸"],"drill":"드라이브 랠리 50구, 네트 위 30cm 이내 유지","video":["스윙 크기","라켓 면 각도","셔틀 높이"]},{"n":"헤어핀 (네트샷)","goal":"네트에 바짝 붙여 떨어뜨리는 정교한 네트샷","steps":["셔틀 아래로 라켓을 깊이 넣기","라켓 면을 세워 셔틀을 살짝 들어 올리기","네트 테이프를 스치듯 넘겨 바로 떨어뜨리기","셔틀이 네트에 붙을수록 상대가 치기 어려움"],"mistakes":["힘을 주어 길어짐","라켓이 네트에 닿아 폴트"],"drill":"네트 앞 피드 30구 헤어핀","video":["라켓 면 각도","셔틀 궤적","네트와의 거리"]},{"n":"크로스샷","goal":"대각선으로 각도를 크게 벌려 보내기","steps":["타구 방향과 반대로 몸을 틀어 속이기","임팩트 순간에만 라켓 면을 돌리기","코트 대각선 끝을 노려 각도 크게","치고 나서 중앙으로 복귀"],"mistakes":["준비부터 대각선을 보여줌","각도가 작아 상대가 쉽게 받음"],"drill":"크로스 클리어·크로스 드롭 30구","video":["몸 방향","임팩트 순간 면 각도","낙하 지점"]},{"n":"푸시 (미드코트)","goal":"미드코트 셔틀을 상대 빈 곳으로 밀어 보내기","steps":["셔틀을 몸 앞에서 일찍 맞추기","라켓을 짧게 밀어 상대 빈 곳으로","코스는 상대 반대쪽·몸통으로","치고 나서 네트 쪽으로 전진"],"mistakes":["늦게 맞춰 셔틀이 뜸","같은 코스만 반복"],"drill":"미드코트 피드 30구 푸시, 코스 번갈아","video":["타점 타이밍","코스 선택","타구 후 전진"]},{"n":"리프트 (수비 리프트)","goal":"상대 공격을 받아 높고 깊게 띄우기","steps":["낮은 자세로 셔틀 아래로 들어가기","언더핸드로 크게 휘둘러 높이 띄우기","백코트 깊숙이 보내 시간 벌기","치고 나서 수비 자세로 복귀"],"mistakes":["짧게 띄워 바로 스매시당함","팔만 써서 높이 부족"],"drill":"스매시 피드 20구를 리프트로, 깊이 기록","video":["무릎 굽힘","셔틀 높이","낙하 지점"]},{"n":"플릭 서브와 드라이브 서브","goal":"로우 서브만 쓰는 상대에게 기습 변화 주기","steps":["로우 서브와 같은 준비 동작","플릭: 갑자기 손목을 튕겨 높고 길게","드라이브: 낮고 빠르게 상대 몸통으로","한 게임에 1~2번만 기습적으로"],"mistakes":["준비 동작이 달라 들킴","기습 서브를 너무 자주 씀"],"drill":"로우 4개 + 플릭·드라이브 1개 비율로 연습 게임","video":["준비 동작 일치","서브 궤적","득점 여부"]},{"n":"수비 자세와 블록","goal":"스매시를 받아 안정적으로 되돌리기","steps":["미드코트 약간 뒤에서 무릎을 깊이 굽히기","라켓을 몸 앞에 세우고 면으로 대기","스매시 힘을 이용해 가볍게 되돌리기","블록 방향은 상대 빈 곳·네트 앞으로"],"mistakes":["뒤로 물러나며 크게 휘두름","라켓이 늦게 나와 몸에 맞음"],"drill":"스매시 피드 30구 블록, 방향 지정","video":["무릎각","라켓 위치","블록 방향"]},{"n":"백핸드 클리어","goal":"백핸드 쪽 높은 셔틀을 백코트로 보내기","steps":["백핸드 그립으로 전환하며 뒤로 이동","몸을 틀고 라켓을 뒤로 빼기","어라운드 더 헤드가 어려우면 백핸드로","높이·깊이를 확보해 시간 벌기"],"mistakes":["포핸드로 돌아서 치다 늦음","힘 부족으로 짧게 나감"],"drill":"백핸드 쪽 높은 셔틀 30구 클리어","video":["그립 전환","타점 높이","셔틀 깊이"]}],"고급기":[{"n":"점프 스매시","goal":"점프해 가장 높은 점에서 내리꽂기","steps":["셔틀 아래로 빠르게 이동해 양발로 점프","공중에서 몸을 틀고 라켓을 등 뒤로","정점에서 팔을 쭉 펴서 내리꽂기","착지는 양발, 바로 다음 공 대비"],"mistakes":["점프가 늦어 타점이 낮음","한 발로 착지해 균형 잃음"],"drill":"높은 셔틀 피드 20구 점프 스매시","video":["점프 타이밍","타점 높이","착지 안정성"]},{"n":"디셉션 (속임수 샷)","goal":"같은 동작에서 다른 타구로 상대 속이기","steps":["클리어 준비 동작으로 시작","타격 직전에 손목만 바꿔 드롭·스매시로","상대 움직임을 보고 빈 곳으로","한 랠리에 1번만, 남발하지 않기"],"mistakes":["준비 동작부터 속임수가 보임","남발해 자기 리듬이 깨짐"],"drill":"클리어-드롭 디셉션 20구, 파트너가 방향 맞히기","video":["준비 동작 일치","임팩트 순간 변화"]},{"n":"스피닝 네트샷","goal":"셔틀에 회전을 걸어 네트에 붙여 떨어뜨리기","steps":["네트 앞 셔틀 아래로 라켓을 넣기","라켓 면을 비스듬히 해 셔틀 옆을 스치듯 치기","셔틀이 네트를 타고 돌며 떨어지게","치고 나서 바로 물러나기"],"mistakes":["회전이 안 걸려 그냥 네트샷이 됨","라켓이 네트에 닿음"],"drill":"네트 앞 피드 20구 스피닝 네트샷","video":["라켓 면 각도","셔틀 회전 여부","낙하 지점"]},{"n":"백핸드 스매시","goal":"백핸드 쪽 높은 셔틀을 공격으로","steps":["백핸드 그립으로 전환, 몸을 틀기","팔꿈치를 높게 들고 라켓을 뒤로","손목을 튕겨 셔틀을 아래로","어라운드 더 헤드가 되면 포핸드로 치는 것이 우선"],"mistakes":["손목만 꺾어 힘이 없음","무릎이 펴진 채로 침"],"drill":"백핸드 높은 셔틀 20구 스매시","video":["팔꿈치 높이","손목 스냅","타점"]},{"n":"더블 모션","goal":"스윙을 한 번 속였다가 다시 치는 고급 디셉션","steps":["첫 스윙은 속이는 동작으로 작게","상대가 움직이는 것을 보고 진짜 스윙","방향·속도를 임팩트 순간에 바꾸기","성공하면 상대는 빈 곳으로 움직임"],"mistakes":["두 번 휘둘러 시간이 부족함","속이는 동작이 너무 커서 들킴"],"drill":"더블 모션 드롭·클리어 20구","video":["첫 동작 크기","임팩트 전환"]},{"n":"어라운드 더 헤드","goal":"백핸드 쪽 높은 셔틀을 포핸드로 돌아서 치기","steps":["셔틀 아래로 이동하며 몸을 크게 틀기","포핸드 그립으로 머리 위에서 타격","클리어·드롭·스매시 모두 가능","시간이 없을 땐 백핸드로 처리"],"mistakes":["무리하게 돌아서다 늦음","발이 꼬여 넘어짐"],"drill":"백핸드 쪽 높은 셔틀 20구 어라운드 더 헤드","video":["이동 속도","타점 높이","발 위치"]},{"n":"크로스 스매시와 라인 스매시","goal":"스매시 코스를 바꿔 상대 수비를 흔들기","steps":["같은 점프·같은 준비 동작","임팩트 순간에만 라켓 면을 돌려 코스 변경","크로스는 대각선 끝, 라인은 직선 끝","상대 수비 위치를 보고 빈 곳으로"],"mistakes":["준비부터 코스가 보임","힘만 세게 쳐서 아웃"],"drill":"스매시 코스 좌우 번갈아 20구","video":["준비 동작 일치","낙하 지점 분포"]},{"n":"네트킬","goal":"네트 위로 뜬 셔틀을 바로 끝내기","steps":["네트 앞으로 빠르게 전진","셔틀이 네트보다 높을 때 일찍 맞추기","라켓 면을 아래로 향해 강하게","네트에 라켓이 닿지 않게 주의"],"mistakes":["늦게 맞춰 셔틀이 떨어짐","라켓이 네트에 닿아 폴트"],"drill":"네트 위로 뜬 셔틀 피드 20구 네트킬","video":["타점 타이밍","라켓 면 각도","네트 접촉 여부"]},{"n":"수비 후 반격 (카운터)","goal":"수비에서 기회를 잡아 바로 공격 전환","steps":["수비 리프트·블록으로 상대 스매시를 받아내기","상대 스매시가 약해지거나 뜨면 바로 전진","드라이브·푸시로 빈 곳을 공략","반격 후에는 다시 수비 자세로"],"mistakes":["수비만 하다 끝까지 밀림","무리하게 반격해 실수"],"drill":"스매시 수비 5구 후 반격 허용 게임","video":["반격 시점","전진 속도"]},{"n":"복식 포메이션과 로테이션","goal":"복식에서 공격·수비 대형을 상황에 맞게 바꾸기","steps":["공격 때는 앞뒤 대형(한 명 네트 앞, 한 명 뒤)","수비 때는 좌우 대형(코트를 반씩)","타구 후 파트너와 자리를 바꿔 대형 유지","서브·리시브 대형도 미리 정하기"],"mistakes":["대형을 바꾸지 않고 제자리","파트너와 같은 곳으로 움직임"],"drill":"복식 로테이션 섀도 연습 5분 + 연습 게임","video":["대형 전환 타이밍","파트너와의 간격"]},{"n":"서브·리턴 패턴 설계","goal":"점수 상황별로 내 무기 조합 만들기","steps":["내 최고 서브·리턴 패턴 2개 정하기","각 패턴에 맞는 다음 타구 연습","상대 약점 메모(백핸드·네트 앞·백코트)","중요 점수에서 가장 자신 있는 패턴 사용"],"mistakes":["계획 없이 매번 다른 서브","잘 되는 패턴을 너무 일찍 소진"],"drill":"패턴 A·B 각각 20세트 + 연습 게임에서 사용률 기록","video":["서브별 득점률","패턴 성공률"]}]},"tacticCats":["서브","리시브","랠리","네트","수비","단식","복식","멘탈·경기운영"],"tactics":[{"id":1,"c":"서브","lv":"초","t":"로우 서브가 기본","s":"서브할 때","p":"네트를 스치듯 낮고 짧게, 숏 서비스 라인을 살짝 넘기게","w":"짧은 서브는 상대가 강하게 공격하기 어려워 랠리 기회가 생김","x":"길게 떠서 바로 공격당함","d":"로우 서브 30개, 낙하 지점 기록","v":["셔틀 궤적 높이","낙하 지점"],"svg":"serveShort"},{"id":2,"c":"서브","lv":"초","t":"서브 코스는 세 곳을 돌려 쓰기","s":"서브 패턴","p":"상대 포핸드 앞·가운데·백핸드 앞을 섞기","w":"같은 코스만 쓰면 리시브가 금방 적응","x":"한 곳만 반복","d":"코스 3곳 순서 없이 30개","v":["서브 낙하 지점 분포"]},{"id":3,"c":"서브","lv":"중","t":"같은 동작, 다른 서브","s":"서브 준비","p":"준비 동작은 같게, 임팩트만 로우·플릭·드라이브로 바꾸기","w":"상대가 서브를 못 읽어 리시브가 약해짐","x":"서브마다 동작이 달라 들킴","d":"로우/플릭 번갈아 30개, 파트너가 맞히기","v":["준비 동작 일치","임팩트 순간"]},{"id":4,"c":"서브","lv":"중","t":"기습 플릭 서브로 백코트 깊숙이","s":"상대가 네트 앞으로 나올 때","p":"갑자기 높고 길게 백코트로","w":"앞으로 쏠린 상대는 뒤로 물러날 시간이 없음","x":"플릭 서브를 자주 써서 기다리게 만듦","d":"로우 4개 + 플릭 1개 비율로 연습 게임","v":["플릭 서브 궤적","득점 여부"],"svg":"serveLong"},{"id":5,"c":"리시브","lv":"초","t":"모르면 낮고 깊게 리프트","s":"서브를 읽기 어려운 경우","p":"면을 살짝 열고 상대 백코트 깊숙이 낮게 띄우기","w":"실수를 줄이고 상대 공격을 백코트에서 시작하게 함","x":"애매한 서브를 무리하게 공격","d":"랜덤 서브 30개를 깊은 리프트로","v":["리시브 높이","낙하 지점"]},{"id":6,"c":"리시브","lv":"중","t":"짧은 서브엔 네트샷으로 되돌리기","s":"상대가 짧은 로우 서브","p":"앞으로 들어가 네트에 바짝 붙여 다시 짧게","w":"상대 다음 공격을 원천 봉쇄","x":"늦게 맞춰 어중간한 길이","d":"짧은 서브 피드 30개 네트샷","v":["타점 타이밍","셔틀 높이"],"svg":"netShot"},{"id":7,"c":"리시브","lv":"중","t":"높은 서브는 바로 하이클리어","s":"상대가 길게 서브","p":"백코트에서 높이 띄워 깊게","w":"긴 서브는 리시버에게 시간과 공간을 줌","x":"긴 서브를 수비적으로 짧게","d":"하이 서브 피드 30구 하이클리어","v":["리시브 선택","셔틀 깊이"]},{"id":8,"c":"리시브","lv":"고","t":"플릭 서브는 뒤로 물러나 스매시","s":"상대 플릭 서브가 높이 뜰 때","p":"뒤로 이동해 점프 스매시로","w":"높게 뜬 플릭 서브는 공격 기회","x":"플릭 서브에 앞으로 쏠려 늦음","d":"플릭 서브 피드 20구 스매시 리시브","v":["이동 속도","스매시 타점"]},{"id":9,"c":"랠리","lv":"초","t":"하이클리어로 시간 벌기","s":"수비·불리한 상황","p":"셔틀을 높고 깊게 보내 상대 뒤로 물러나게","w":"시간을 벌어 자세를 가다듬을 수 있음","x":"짧게 띄워 바로 스매시당함","d":"하이클리어 랠리 50구","v":["셔틀 높이","낙하 지점"]},{"id":10,"c":"랠리","lv":"중","t":"클리어-드롭 번갈아 상대 움직이기","s":"랠리 우세 상황","p":"백코트 클리어와 네트 앞 드롭을 번갈아","w":"상대를 앞뒤로 크게 움직여 체력과 빈틈을 만듦","x":"같은 곳으로만 보내기","d":"클리어-드롭 패턴 랠리 20세트","v":["코스 변화","상대 이동 거리"],"svg":"cross"},{"id":11,"c":"랠리","lv":"중","t":"크로스 3~4번 뒤 직선 전환","s":"크로스 랠리가 이어질 때","p":"상대가 크로스에 익숙해지면 직선으로","w":"코스 변화가 실수를 유도","x":"직선을 너무 일찍, 자주","d":"크로스 3구 + 직선 1구 패턴","v":["코스 변화 시점"]},{"id":12,"c":"랠리","lv":"고","t":"템포 바꾸기: 빠르게 치기와 늦게 치기","s":"리듬이 상대에게 맞을 때","p":"빠른 드라이브와 느린 하이클리어를 섞기","w":"상대 타이밍을 무너뜨림","x":"같은 리듬으로 계속","d":"빠른 드라이브-느린 클리어 교대 랠리","v":["타점 타이밍"]},{"id":13,"c":"랠리","lv":"고","t":"넓은 각도로 상대 흔들기","s":"랠리 우세 상황","p":"코트 양쪽 끝 사이드라인 근처로 각도 크게","w":"상대가 크게 움직이면 다음 셔틀이 약해짐","x":"가운데로만 보내기","d":"양쪽 사이드 타깃 30구","v":["낙하 지점"],"svg":"wide"},{"id":14,"c":"네트","lv":"초","t":"네트 앞에선 짧고 낮게","s":"네트 앞 셔틀","p":"네트에 바짝 붙여 떨어뜨리기","w":"짧고 낮은 네트샷은 상대가 올리기 어려움","x":"높게 띄워 상대에게 공격 기회","d":"네트 앞 피드 30구","v":["셔틀 높이","낙하 지점"],"svg":"netShot"},{"id":15,"c":"네트","lv":"중","t":"네트샷 후 바로 전진","s":"네트샷을 친 뒤","p":"네트 앞에 머물며 상대 리프트를 기다리기","w":"상대가 띄우면 바로 네트킬·스매시","x":"네트샷 치고 뒤로 물러남","d":"네트샷-리프트-네트킬 20세트","v":["전진 타이밍","네트킬 타점"]},{"id":16,"c":"네트","lv":"중","t":"스피닝 네트샷으로 상대 묶기","s":"네트 앞 주도권 상황","p":"셔틀에 회전을 걸어 네트에 붙여 떨어뜨리기","w":"회전 때문에 상대 네트샷이 네트에 걸리거나 뜸","x":"회전 없이 그냥 네트샷만","d":"스피닝 네트샷 20구","v":["셔틀 회전","낙하 지점"]},{"id":17,"c":"네트","lv":"고","t":"네트 위로 뜬 공은 바로 네트킬","s":"상대 네트샷이 높게 뜰 때","p":"네트 앞으로 전진해 일찍 맞추기","w":"높게 뜬 셔틀은 가장 쉬운 득점 기회","x":"늦게 맞춰 셔틀이 떨어짐","d":"높은 네트샷 피드 20구 네트킬","v":["타점 타이밍","네트 접촉 여부"]},{"id":18,"c":"수비","lv":"초","t":"밀리면 높고 깊게 리프트","s":"공격을 받아 수비할 때","p":"셔틀을 깊게 띄워 시간 벌기","w":"짧은 수비는 바로 스매시당함","x":"짧고 어중간한 수비","d":"수비 리프트 깊이 기록","v":["셔틀 깊이"]},{"id":19,"c":"수비","lv":"중","t":"스매시 수비는 블록으로","s":"강한 스매시를 받을 때","p":"라켓 면을 세우고 힘으로 되돌리기","w":"상대 스매시 힘으로 넘어감","x":"뒤로 물러나며 크게 휘두름","d":"스매시 피드 30구 블록","v":["면 각도","스윙 크기"]},{"id":20,"c":"수비","lv":"고","t":"수비 후 바로 반격","s":"수비 리프트·블록이 통할 때","p":"상대 스매시가 약해지면 드라이브·푸시로 반격","w":"수비만 하면 결국 실점","x":"끝까지 수비만","d":"수비 5구 후 반격 허용 게임","v":["반격 시점"]},{"id":21,"c":"수비","lv":"고","t":"복식 수비는 좌우 대형","s":"복식에서 수비를 할 때","p":"파트너와 코트를 반씩 나눠 좌우로 서기","w":"좌우 대형은 코트 구석을 모두 커버","x":"앞뒤 대형으로 수비","d":"복식 수비 대형 섀도 연습","v":["대형 전환","파트너 간격"]},{"id":22,"c":"단식","lv":"초","t":"단식은 앞뒤로 움직이기","s":"단식 랠리","p":"클리어·드롭으로 상대를 앞뒤로","w":"단식은 코트가 좁고 길어 앞뒤 움직임이 핵심","x":"좌우로만 움직임","d":"앞뒤 패턴 랠리 20세트","v":["상대 이동","코스 선택"]},{"id":23,"c":"단식","lv":"중","t":"상대 백핸드 쪽 공략","s":"단식 랠리","p":"하이클리어·드롭을 상대 백핸드 쪽으로","w":"대부분의 선수는 백핸드가 약점","x":"상대 포핸드와 정면 승부","d":"백핸드 쪽 공략 게임","v":["타구 배분"]},{"id":24,"c":"단식","lv":"중","t":"하이 서브로 시작해 주도권 잡기","s":"단식 서브","p":"높고 길게 백코트로 서브","w":"상대가 뒤에서 시작하면 첫 공격을 하기 어려움","x":"짧은 서브로 시작해 네트 싸움","d":"하이 서브 30개","v":["서브 깊이","득점 여부"],"svg":"serveLong"},{"id":25,"c":"단식","lv":"고","t":"체력 안배: 클리어로 숨 고르기","s":"긴 랠리·체력 저하","p":"하이클리어로 랠리 템포를 늦추기","w":"무작정 빠르게만 치면 후반에 지침","x":"모든 랠리를 빠르게","d":"긴 랠리 후 클리어 비율 기록","v":["랠리 길이","클리어 선택"]},{"id":26,"c":"복식","lv":"초","t":"복식 서브는 로우 서브","s":"복식 서브","p":"낮고 짧게, 네트를 스치듯","w":"복식은 네트 싸움이 중요해 짧은 서브가 기본","x":"하이 서브로 시작","d":"로우 서브 30개","v":["서브 높이","낙하 지점"],"svg":"serveShort"},{"id":27,"c":"복식","lv":"중","t":"공격 때는 앞뒤, 수비 때는 좌우","s":"복식 대형","p":"공격 시 한 명 네트 앞·한 명 뒤, 수비 시 좌우로","w":"대형을 바꾸면 코트 커버가 넓어짐","x":"대형을 바꾸지 않고 제자리","d":"복식 로테이션 섀도 5분","v":["대형 전환 타이밍"],"svg":"doubles"},{"id":28,"c":"복식","lv":"중","t":"네트 앞 선수가 주도","s":"복식 공격","p":"네트 앞 선수가 상대 리프트·푸시를 가로채기","w":"네트 앞을 장악하면 랠리를 끝내기 쉬움","x":"네트 앞 선수가 뒤로 물러남","d":"네트 앞 가로채기 20구","v":["전진 타이밍","가로채기 성공률"]},{"id":29,"c":"복식","lv":"고","t":"약한 쪽 상대에게 셔틀 모으기","s":"복식 상대 실력 차이","p":"약한 선수가 치게 되는 코스로 보내기","w":"복식은 약한 쪽을 계속 공략할 수 있음","x":"강한 선수와 정면 승부","d":"연습 게임에서 한 명 공략","v":["타구 배분"]},{"id":30,"c":"멘탈·경기운영","lv":"초","t":"한 포인트씩, 루틴 만들기","s":"점수 사이","p":"셔틀 받고 숨 고르기 → 다음 전술 하나만 정하기","w":"긴장과 연속 실점을 끊음","x":"실수 후 바로 급하게 서브","d":"모든 포인트 전 3초 루틴","v":["포인트 사이 시간"]},{"id":31,"c":"멘탈·경기운영","lv":"중","t":"듀스(20-20)에선 가장 자신 있는 서브","s":"듀스·매치 포인트","p":"새로운 시도 대신 성공률 높은 패턴","w":"중요 점수는 확률 싸움","x":"처음 쓰는 서브로 모험","d":"19-19부터 시작하는 연습 게임 5회","v":["중요 점수 서브 선택"]},{"id":32,"c":"멘탈·경기운영","lv":"중","t":"상대 약점 메모","s":"1게임 후 휴식","p":"상대가 어떤 타구에 약했는지 기억해 2게임에 사용","w":"정보가 쌓일수록 서브와 랠리가 강해짐","x":"매 게임 같은 방식","d":"게임마다 상대 약점 1개 메모","v":["게임별 득점 패턴"]},{"id":33,"c":"멘탈·경기운영","lv":"고","t":"앞서 있을 때 더 적극적으로","s":"리드 상황(예: 18-14)","p":"지키려 하지 말고 평소 공격 패턴 유지","w":"소극적으로 바뀌면 상대에게 흐름이 넘어감","x":"수비만 하며 실수 기다리기","d":"17-13에서 시작하는 연습 게임","v":["리드 시 공격 비율"]}],"defaultChecklist":["레디 자세(무릎·스플릿 스텝)","라켓 위치(몸 앞, 가슴 높이)","타점(몸 앞 위)","스윙 팔로스루","풋워크(6방향 이동)","서브 타격 높이(1.15m 이하)","서브 후 다음 공 준비","리시브 첫 스텝","네트 앞 라켓 각도","스매시 후 복귀"]};
 window.BD_EN={"rulesSource":"Summary based on the BWF Laws of Badminton 2026. Numbers in brackets are law numbers. Court and shuttle specs follow the official BWF statutes.","rules":[{"t":"Court and net (Law 1)","b":["Court is 13.4m long, 6.1m wide for doubles. The singles sidelines sit 0.46m inside each doubles sideline, so singles width is 5.18m.","Net height: 1.55m at the posts, 1.524m at the centre. Posts stand on the doubles sidelines.","Short service line: 1.98m from the net. The centre line divides the court into left and right service courts.","Doubles long service line: 0.76m inside the back boundary. Singles long service line: 0.46m inside the back boundary.","All lines are 40mm wide and count as part of the court. Lines are white or yellow."]},{"t":"Shuttlecock (Law 2)","b":["Feather shuttle: 16 goose or duck feathers, cork base 25–28mm across, total weight 4.74–5.50g.","Nylon shuttle: synthetic skirt. Slower than feather and far more durable, so it is common for practice and club play.","Competition play usually uses feather shuttles. Shuttle speed is tested to suit the court and temperature (it should land near the back boundary).","Replace a shuttle that is broken or has feathers flying loose. During a match, the umpire decides on a change."]},{"t":"Racket (Law 4)","b":["Overall racket length max 680mm, width max 230mm. Head (frame) length max 290mm, width max 230mm.","The stringed surface must be flat, with strings crossed in a tight, uniform pattern.","Attachments that change a racket's performance are forbidden. Wrapping an overgrip on the handle is allowed.","A racket broken during a match may be replaced, but during a rally only with the umpire's permission."]},{"t":"Scoring: 21-point rally scoring (Law 7)","b":["A game goes to 21 points. A point is scored on every rally, whoever served.","At 20–20 (deuce) play continues until one side leads by 2. At 29–29 the first to 30 wins the game.","A match is best of three games. The winner of a game serves first in the next.","At 11 points there is a 60-second interval. Between games the break is 120 seconds.","The score is called with the server's score first. For example, 11–7 is called \"eleven seven\"."]},{"t":"Service (Law 9)","b":["Serve diagonally into the receiver's service court. Server and receiver face each other diagonally, each inside their own service court.","When the server's score is even, serve from the right service court; when odd, from the left.","At the moment of hitting, the whole shuttle must be below 1.15m from the court surface (height limit in force since 2018).","During the service both server and receiver must have both feet on the floor, stationary, and must not touch any line.","The service must be one continuous forward movement. Starting and stopping, or feinting, is a fault.","The racket must first hit the cork (base) of the shuttle. Hitting the feathers first is a fault.","The receiver may not move before the service is struck; movement is allowed only after the hit.","A service that fails to pass the net, or lands outside the service court, is a fault (point to the opponent)."]},{"t":"Service order: singles (Law 10)","b":["The side that wins the rally serves next.","Serve from the right court when the server's score is even, from the left when odd. Players change courts each time the score changes.","The receiver also stands in the diagonally opposite court according to the score.","If players serve out of order or from the wrong court, correct it when discovered; points already won stand."]},{"t":"Service order: doubles (Law 11)","b":["The serving side serves from the right when its score is even, from the left when odd.","If the serving side wins the rally, the same server serves again from the other court. If it loses, service passes to the opponents.","The side taking over service chooses its server to match the court. The receiving side keeps its positions.","The first server is the player who started the game in the right court. After that, service order follows the score.","In doubles, a partner poaching a serve or serving out of turn is a fault."]},{"t":"Faults (Law 13)","b":["The service does not land in the diagonal service court, or fails to pass the net.","The shuttle lands outside the court, or touches the ceiling, a wall or another object outside the court.","A player's body, clothing or racket touches the net or posts while the shuttle is in play.","The shuttle is hit twice in one stroke, or caught and slung on the racket.","A player obstructs an opponent's shot, or deliberately distracts with a sound or gesture.","During service a foot leaves the floor, or a foot touches a line.","The shuttle passes under the net, or hits a player before crossing to the opponent's side."]},{"t":"Lets: play it again (Law 14)","b":["A serve clips the net and goes over but the receiver was not ready, or the service was not proper.","The shuttle is caught in the net, or after crossing the net it hangs and stops before landing.","An unexpected disturbance (a shuttle from another court, a spectator's noise) makes the rally impossible to continue.","A line judge cannot call and the umpire cannot decide.","The server gives notice that the receiver was not ready before serving."]},{"t":"Match conduct and etiquette (Laws 5·6·8)","b":["Up to two minutes of warm-up on court before the match.","120 seconds between games and a 60-second interval at 11 points. Coaching is allowed during intervals but must not delay play.","Misconduct such as arguing a call, swearing or throwing a racket is penalised: warning (yellow card) → fault (red card) → disqualification (black card).","Shake hands with the opponent and umpire before and after the match. Call the score loudly, server's score first.","Return the shuttle to the opponent and never walk into a neighbouring court's rally."]},{"t":"Singles and doubles court lines","b":["Singles: use the inner sidelines (5.18m wide) and the back boundary line at the very back.","Doubles: use the outer sidelines (6.1m wide) and the back boundary line at the very back.","Only the long service line differs between singles and doubles, and only for the serve. In a rally the back boundary is the limit.","The centre service line matters only for serving; during a rally it does not divide the court."]}],"quiz":[{"q":"At what height must the shuttle be struck on the serve?","o":["Any height below the waist","Below 1.15m from the court surface","Below net height"],"a":1,"e":"At contact the whole shuttle must be below 1.15m from the court surface (9.1.6)."},{"q":"How does a game end at 20–20 deuce?","o":["First to 21","Until one side leads by 2, and at 29–29 the first to 30 wins","The side one point ahead"],"a":1,"e":"At 20–20 play continues until one side leads by 2, and at 29–29 the first to 30 wins (7.4·7.5)."},{"q":"When the server's score is 7, from which court is the serve made?","o":["Right","Left","Either"],"a":1,"e":"An odd server score means the left service court, an even score the right (Laws 9·10)."},{"q":"The serve clips the net and does not go over.","o":["Let, serve again","Fault, point to the opponent","No play"],"a":1,"e":"A serve that fails to pass the net is a fault. A serve that clips the net and goes over stays in play."},{"q":"In doubles the serving side wins the rally. Who serves next?","o":["The same server, from the other court","The partner","The opponents"],"a":0,"e":"When the serving side wins, the same server serves again from the other court (Law 11)."},{"q":"How wide is a doubles court?","o":["5.18m","6.1m","13.4m"],"a":1,"e":"Doubles width 6.1m, singles width 5.18m, court length 13.4m (Law 1)."},{"q":"Your racket touches the net during a rally.","o":["Play on","Fault","Let"],"a":1,"e":"Touching the net or posts with body, clothing or racket while the shuttle is in play is a fault (13.4.2)."},{"q":"What break is given at 11 points?","o":["30 seconds","60 seconds","120 seconds"],"a":1,"e":"A 60-second interval at 11 points, and 120 seconds between games (Law 8)."},{"q":"During the serve a foot was on the service line.","o":["Legal","Fault"],"a":1,"e":"Both feet must be on the floor, stationary, and must not touch a line during the service (9.1.2·9.1.3)."},{"q":"The shuttle hangs in the net on top of the tape.","o":["Fault","Let, play again","Point to the server"],"a":1,"e":"A shuttle caught in the net and hanging is a let and the rally is replayed (14.2.3)."}],"glossary":[["High clear","Clear","A basic shot that sends the shuttle high and deep to the opponent's backcourt. Used to defend and buy time."],["Drop shot","Drop","An attacking shot that drops the shuttle softly just over the net, pulling the opponent to the front."],["Smash","Overhead smash","The finishing shot that drives a high shuttle steeply downward."],["Drive","Flat drive","A fast, flat shot skimming net height, used in mid-court exchanges."],["Hairpin","Net shot","A shot from right at the net that drops the shuttle tight against the tape."],["Net shot","Net play","Any low, short reply played near the net."],["Lift","Underhand clear","A defensive shot that lifts a low shuttle high to the opponent's backcourt."],["Push","Push shot","A mid-court shot that pushes the shuttle into an open space."],["Service","Serve","The shot that starts the rally, made diagonally into the service court."],["Rally","Exchange","The sequence of shots from the serve until a point is won."],["Deuce","20–20","A 20–20 tie. Play continues until one side leads by two."],["Match point","Game point","The point that wins the match if you take it."],["Footwork","Movement","How you move around the court. The six-direction step is the base."],["Backhand","Backhand side","A shot played from the side opposite the racket hand (right side for a left-hander)."],["Forehand","Forehand side","A shot played from the racket-hand side."],["Cross court","Cross","A shot sent diagonally."],["Straight","Down the line","A shot sent straight ahead."],["Underhand","Underarm","A shot played below waist height, swinging from low to high."],["Overhead","Overhead stroke","A shot played above the head. The base of the clear, drop and smash."],["Jump smash","Jumping smash","A smash hit in the air after a jump."],["Deception","Fake","A shot that fools the opponent, sent to a different place or pace from the same motion."],["Double motion","Double action","A deception where the swing is feinted once, then played."],["Spinning net shot","Spin net shot","A net shot with spin that makes the shuttle tumble tight to the net."],["Cross court","Diagonal","Sending the shuttle on the diagonal."],["Baseline","Back boundary line","The very back line of the court, the limit for the long service line."],["Service line","Service boundary","The line bounding the area a serve must land in."],["Short service line","Short line","1.98m from the net. The serve must pass this line."],["Centre line","Center line","The line dividing the court left and right, marking the service courts."],["Net","Tape","The mesh across the middle of the court. 1.55m at the posts, 1.524m at the centre."],["Post","Net post","The upright holding the net, standing on the doubles sideline."],["Shuttlecock","Shuttle, birdie","The projectile of feathers or nylon. 16 feathers, 4.74–5.50g."],["Feather shuttle","Feather","A shuttle made of goose or duck feathers, used in competition."],["Nylon shuttle","Plastic shuttle","A synthetic shuttle. Durable, so it is common for practice and clubs."],["Grip","Handle grip","How you hold the handle, and the handle itself."],["Overgrip","Grip tape","Thin tape wrapped over the handle to add grip and thickness."],["String","Strings","The racket strings. Tension changes repulsion and control."],["Tension","String tension","String tightness in pounds (lb). Higher gives control, lower gives power."],["Balance point","Balance","Where the racket's weight sits. Toward the head is head heavy, toward the handle is head light."],["Shaft","Racket shaft","The stem between handle and head. Its stiffness sets how much it bends."],["Head heavy","H/H","Weight toward the head. Favours smash power."],["Head light","H/L","Weight toward the handle. Favours fast swings and defence."],["Even balance","Even","Weight in the middle. Balanced for attack and defence."],["Flick serve","Flick","A surprise serve flicked high and long from a low stance."],["Drive serve","Drive serve","A low, fast serve, common in doubles."],["Low serve","Short serve","A low, short serve that skims the net. The basic doubles serve."],["High serve","Long serve","A high, deep serve to the opponent's backcourt. The basic singles serve."],["Backhand serve","Backhand service","A serve with a backhand grip, mainly used in doubles."],["Forehand serve","Forehand service","A serve with a forehand grip, common for the singles high serve."],["Rally scoring","21-point system","A point on every rally. Games to 21."],["Interval","Break","60 seconds at 11 points, 120 seconds between games."],["Change of ends","Changing ends","Players change ends after each game; in the third game when one side reaches 11."],["Umpire","Referee","The official who runs the match and makes the calls."],["Line judge","Linesman","The official who calls in and out on the lines."],["Service judge","Service official","The official who calls service faults."],["Warm-up","Warm up","Up to two minutes of on-court practice before the match."],["Fault","Error","A rule violation that gives the opponent the point."],["Let","Play again","A rally replayed with no point awarded."]],"levels":{"기본기":[{"n":"Forehand grip","goal":"Hold the racket so the forehand is comfortable","steps":["Pick the racket up from the floor with a handshake grip.","Make a V between thumb and forefinger on the wide bevel.","Leave 1–2cm of handle showing at the top.","Squeeze only at impact and keep the hand light otherwise."],"mistakes":["Clenching like a fist so the wrist locks.","Gripping right at the very end of the handle.","Regripping the whole handle on every shot."],"drill":"30 forehand clears, checking the grip does not drift","video":["Grip position between shots","Wrist tension","Racket face angle"]},{"n":"Backhand grip","goal":"Cover the backhand side by changing the grip only","steps":["From the forehand grip, place the thumb on the flat back bevel.","Loosen the index finger and push with the thumb.","Set the wrist so the racket face looks forward.","Switch forehand to backhand by moving only the thumb."],"mistakes":["Playing the backhand with a forehand grip.","Sliding the thumb up to the middle of the bevel.","Flicking the wrist to force the shot."],"drill":"30 clears alternating forehand and backhand","video":["Thumb position","Speed of the switch","Racket face angle"]},{"n":"Ready stance and split step","goal":"A fast first step to any shuttle","steps":["Feet shoulder width, knees bent, weight on the balls of the feet.","Racket in front at chest height, elbows ahead of the body.","Hop lightly as the opponent hits: the split step.","Land and push your first step toward the shuttle."],"mistakes":["Standing with the knees straight.","Letting the racket hang low.","Pushing off without a split step."],"drill":"Split step then move on every opponent shot, 30 shuttles","video":["Knee angle 120–150°","Racket height","Split step timing"]},{"n":"Footwork basics (six directions)","goal":"Move efficiently in six court directions","steps":["Front left, front right, back left, back right, left, right: six directions.","Going back, use the side step plus the cross step.","Going forward, land the last step in a long lunge.","After the shot, push straight back to base (slightly behind centre)."],"mistakes":["Dragging the feet.","Stopping where you hit.","Landing heel first when moving back."],"drill":"Shadow six-direction footwork 1 min × 5 sets","video":["Length of the last step","Whether the feet stop at impact","Recovery position"]},{"n":"High clear","goal":"Send the shuttle high and deep to the opponent's backcourt","steps":["Move quickly behind the shuttle and contact behind the shoulder.","Turn sideways and take the racket back fully.","Swing low to high and hit the base of the shuttle high.","Follow through toward the opposite shoulder."],"mistakes":["Reaching with the arm instead of getting behind the shuttle.","Contacting in front of the head so the shot stays low.","A short swing that lacks depth."],"drill":"50-shot high clear rally, recording how often it lands within 1m of the back boundary","video":["Contact height (above the shoulder)","Swing length","Shuttle flight height"]},{"n":"Underhand clear (lift)","goal":"Lift a low shuttle high to buy time","steps":["Get under the shuttle quickly and bend the knees.","Swing the racket fully from low to high.","Send the shuttle high and deep to the backcourt.","Return to the centre straight after the shot."],"mistakes":["Arm-only swing that stays low.","Standing too close so the shuttle hits the body."],"drill":"30 lifts from low shuttles at the net","video":["Knee bend","Height where the swing starts","Shuttle height"]},{"n":"Low serve","goal":"The basic doubles serve: low and short, skimming the net","steps":["Backhand grip, hold the shuttle lightly by the cork.","Draw the racket back a little and push forward.","Contact below 1.15m, within 5cm of the net tape.","Send the shuttle just over the short service line."],"mistakes":["Contacting too high so it hits the net.","A serve that travels long and invites an attack.","A big motion that gives the serve away."],"drill":"30 low serves, recording how many land within 1m past the short service line","video":["Contact height (1.15m or lower)","Shuttle flight height","Ready position after serving"]},{"n":"High serve","goal":"The singles serve: high and deep to the backcourt","steps":["Forehand grip, hold the shuttle lightly in the other hand.","Take the racket back fully, then swing low to high.","Hit the base of the shuttle to send it high.","Land it near the back boundary line."],"mistakes":["Serving low and getting smashed immediately.","Serving too long and out.","Tossing the shuttle up like a tennis serve."],"drill":"30 high serves, recording how many land within 1m of the backcourt line","video":["Swing length","Shuttle height","Landing point"]},{"n":"Net push (net shot basics)","goal":"Take a net shuttle low and short","steps":["Lunge deep toward the net with the racket foot.","Keep the racket face up and push the shuttle gently.","Drop it tight against the net tape.","Push back out at once for the next shot."],"mistakes":["An open racket face that lifts the shuttle.","Reaching with the arm instead of the foot.","Forcing it so the shot travels too far."],"drill":"30 net pushes from feeds, recording how many land within 30cm of the net","video":["Foot position","Racket face angle","Shuttle height"]},{"n":"Receiving basics: returning the serve","goal":"Start the rally by returning the serve safely","steps":["Split step the moment the serve is struck.","A short serve: step in and play a net shot or push.","A long serve: step back and play a high clear.","When unsure, keep it low and deep and safe."],"mistakes":["Moving only after watching the serve.","Answering every serve with the same shot."],"drill":"30 receives from mixed low and high serves","video":["Timing of the first step","Choice of return","Shuttle height"]}],"중급기":[{"n":"Drop shot","goal":"Drop the shuttle near the net and pull the opponent forward","steps":["Use the same preparation as the high clear to disguise it.","Slow the swing only at the moment of impact.","Brush the shuttle softly so it lands near the net.","Take one step in toward the net after hitting."],"mistakes":["A different preparation that gives it away.","Hitting too hard so it travels long."],"drill":"30 alternating clears and drops, recording how many drops land within 50cm of the net","video":["Preparation matches the clear","Swing speed at impact","Landing point"]},{"n":"Smash","goal":"The finishing shot, driving a high shuttle down","steps":["Move behind the shuttle quickly and prepare to jump.","Turn sideways and take the racket behind the back.","Hit at the highest point as you jump.","Follow through down in front and recover on landing."],"mistakes":["Reaching without moving behind the shuttle.","Contacting too low so it hits the net.","Standing still after landing."],"drill":"20 smashes from high feeds to a called target","video":["Contact height","Jump timing","Recovery after landing"]},{"n":"Drive","goal":"Fast and flat, skimming net height","steps":["Prepare the racket in front of you at mid-court.","Push forward with a short backswing.","Racket face at net height, swing short and fast.","Be ready for the next shot immediately."],"mistakes":["A big swing that arrives late.","An open face that lifts the shuttle."],"drill":"50-shot drive rally, keeping the shuttle within 30cm above the net","video":["Swing length","Racket face angle","Shuttle height"]},{"n":"Hairpin (net shot)","goal":"A precise net shot that drops tight to the tape","steps":["Take the racket deep under the shuttle.","Set the face up and lift the shuttle gently.","Skim the tape and let it drop at once.","The tighter it is, the harder it is to return."],"mistakes":["Pushing so it travels too far.","Touching the net with the racket and faulting."],"drill":"30 hairpins from net feeds","video":["Racket face angle","Shuttle flight","Distance from the net"]},{"n":"Cross shot","goal":"Send the shuttle on a wide diagonal","steps":["Turn your body away from the intended direction to disguise it.","Turn the racket face only at impact.","Aim for the far diagonal corner for a wide angle.","Recover to the centre afterwards."],"mistakes":["Showing the diagonal in the preparation.","Too small an angle so it is easy to reach."],"drill":"30 cross clears and cross drops","video":["Body direction","Face angle at impact","Landing point"]},{"n":"Push (mid-court)","goal":"Push a mid-court shuttle into the open space","steps":["Take the shuttle early in front of the body.","Push the racket short into the open court.","Vary the target: opposite side and the body.","Move in toward the net after the shot."],"mistakes":["Taking it late so the shuttle lifts.","Playing the same target every time."],"drill":"30 mid-court pushes, alternating targets","video":["Timing of the contact","Target choice","Forward movement after"]},{"n":"Lift (defensive lift)","goal":"Absorb an attack by lifting it high and deep","steps":["Sink low and get under the shuttle.","Swing fully underarm to lift it high.","Send it deep to the backcourt to buy time.","Recover to the defensive stance."],"mistakes":["A short lift that invites a smash.","Arm-only swing that lacks height."],"drill":"20 defensive lifts from smash feeds, recording depth","video":["Knee bend","Shuttle height","Landing point"]},{"n":"Flick and drive serve","goal":"Surprise an opponent who only expects the low serve","steps":["Keep the same preparation as the low serve.","Flick: snap the wrist suddenly high and long.","Drive: low and fast into the opponent's body.","Use it only once or twice a game."],"mistakes":["A different preparation that gives it away.","Using the surprise serve too often."],"drill":"Practice game with four low serves to every flick or drive","video":["Preparation matches","Serve flight","Whether it won the point"]},{"n":"Defensive stance and block","goal":"Return smashes calmly and steadily","steps":["Stand slightly behind mid-court with deep knee bend.","Hold the racket up in front, face square to the shuttle.","Use the smash's own pace to send it back.","Block into the open court or down to the net."],"mistakes":["Backing away while swinging big.","A late racket that lets the shuttle hit the body."],"drill":"30 blocks from smash feeds to a called direction","video":["Knee angle","Racket position","Block direction"]},{"n":"Backhand clear","goal":"Send a high shuttle on the backhand side to the backcourt","steps":["Switch to the backhand grip as you move back.","Turn sideways and take the racket behind you.","Use the backhand when around-the-head is too hard.","Get height and depth to buy time."],"mistakes":["Turning to play a forehand and arriving late.","Too little power so the shot lands short."],"drill":"30 backhand clears from high shuttles on the backhand side","video":["Grip change","Contact height","Shuttle depth"]}],"고급기":[{"n":"Jump smash","goal":"Jump and hit down from the highest point","steps":["Move quickly behind the shuttle and jump off both feet.","Turn in the air and take the racket behind the back.","Extend fully at the top and hit down.","Land on both feet and be ready for the next shot."],"mistakes":["Jumping late so the contact is low.","Landing on one foot and losing balance."],"drill":"20 jump smashes from high feeds","video":["Jump timing","Contact height","Stability on landing"]},{"n":"Deception (disguised shot)","goal":"Fool the opponent with a different shot from the same motion","steps":["Start with the preparation for a clear.","Change only the wrist at impact to a drop or smash.","Watch the opponent and send it where they are not.","Once per rally, never constantly."],"mistakes":["The deception shows in the preparation.","Overusing it and breaking your own rhythm."],"drill":"20 clear-and-drop deceptions, with a partner calling the direction","video":["Preparation matches","Change at impact"]},{"n":"Spinning net shot","goal":"Put spin on the shuttle so it tumbles tight to the net","steps":["Take the racket under the shuttle at the net.","Angle the face and brush the side of the shuttle.","Let the shuttle spin and fall along the net.","Step back out immediately."],"mistakes":["No spin, so it is just a plain net shot.","Touching the net with the racket."],"drill":"20 spinning net shots from net feeds","video":["Racket face angle","Whether the shuttle spins","Landing point"]},{"n":"Backhand smash","goal":"Attack a high shuttle on the backhand side","steps":["Change to the backhand grip and turn sideways.","Raise the elbow high and take the racket back.","Snap the wrist to drive the shuttle down.","When around-the-head is possible, prefer the forehand."],"mistakes":["Wrist-only flick with no power.","Hitting with straight knees."],"drill":"20 backhand smashes from high shuttles","video":["Elbow height","Wrist snap","Contact point"]},{"n":"Double motion","goal":"Advanced deception: feint one swing, then hit","steps":["Make the first swing small and fake.","Watch the opponent move, then make the real swing.","Change direction and pace at the moment of impact.","When it works, the opponent runs the wrong way."],"mistakes":["Two full swings that take too long.","A fake so big it gives itself away."],"drill":"20 double-motion drops and clears","video":["Size of the first motion","Change before impact"]},{"n":"Around the head","goal":"Turn to play a backhand-side high shuttle with a forehand","steps":["Move under the shuttle while turning the body fully.","Hit overhead with a forehand grip.","Clear, drop or smash are all available.","When there is no time, use the backhand."],"mistakes":["Over-rotating and arriving late.","Tangling the feet and falling."],"drill":"20 around-the-head shots from backhand-side high shuttles","video":["Movement speed","Contact height","Foot position"]},{"n":"Cross and down-the-line smash","goal":"Change the smash target to unsettle the defence","steps":["The same jump and the same preparation.","Turn the racket face only at impact to change direction.","Cross goes to the far diagonal, straight down the line.","Read the defence and hit where they are not."],"mistakes":["The target is visible in the preparation.","Hitting too hard and out."],"drill":"20 smashes alternating left and right targets","video":["Preparation matches","Spread of landing points"]},{"n":"Net kill","goal":"Finish a shuttle that pops up over the net","steps":["Move in to the net quickly.","Take the shuttle early while it is still above the tape.","Face the racket down and hit firmly.","Take care not to touch the net."],"mistakes":["Arriving late so the shuttle drops.","Touching the net with the racket and faulting."],"drill":"20 net kills from shuttles lifted over the net","video":["Timing of contact","Racket face angle","Net contact"]},{"n":"Counter-attack after defence","goal":"Turn defence into attack at the first chance","steps":["Absorb the smash with a lift or block.","Move in as soon as the smash weakens or lifts.","Attack the open space with a drive or push.","Return to the defensive stance afterwards."],"mistakes":["Defending to the very end and getting pinned back.","Forcing a counter and making an error."],"drill":"Practice game allowing a counter after five defensive shots","video":["When the counter starts","Speed of the advance"]},{"n":"Doubles formation and rotation","goal":"Switch between attacking and defensive shapes as the rally demands","steps":["Attacking: front-and-back (one at the net, one behind).","Defending: side-by-side (each covering half the court).","Rotate with your partner after a shot to keep the shape.","Agree the serve and receive formations in advance."],"mistakes":["Never changing shape and standing still.","Moving into the same space as your partner."],"drill":"5 minutes of shadow doubles rotation plus a practice game","video":["Timing of the switch","Spacing with your partner"]},{"n":"Designing serve and return patterns","goal":"Build your own go-to combinations for each score","steps":["Pick your two best serve and return patterns.","Practise the follow-up shot for each pattern.","Note the opponent's weaknesses (backhand, net, backcourt).","On the big points, use the pattern you trust most."],"mistakes":["No plan, a different serve every time.","Using up a working pattern too early."],"drill":"20 sets each of pattern A and B, recording how often they are used in games","video":["Points won per serve","Pattern success rate"]}]},"tacticCats":["서브","리시브","랠리","네트","수비","단식","복식","멘탈·경기운영"],"tactics":[{"id":1,"c":"서브","lv":"초","t":"The low serve is your base","s":"When serving","p":"Low and short, skimming the net and just clearing the short service line","w":"A short serve is hard to attack, so you get a rally","x":"Serving long and floating, and getting attacked at once","d":"30 low serves, recording where they land","v":["Shuttle flight height","Landing point"],"svg":"serveShort"},{"id":2,"c":"서브","lv":"초","t":"Rotate three serve targets","s":"Serve patterns","p":"Mix the opponent's forehand front, the middle and the backhand front","w":"One target lets the receiver adapt quickly","x":"Repeating a single target","d":"30 serves over three targets in random order","v":["Spread of landing points"],"svg":null},{"id":3,"c":"서브","lv":"중","t":"Same motion, different serve","s":"Serve preparation","p":"Keep the preparation identical and change only the impact: low, flick or drive","w":"The opponent cannot read the serve, so the return weakens","x":"A different motion for each serve, giving it away","d":"30 alternating low and flick serves, a partner calling it","v":["Preparation matches","Moment of impact"],"svg":null},{"id":4,"c":"서브","lv":"중","t":"Surprise flick serve deep to the backcourt","s":"When the opponent steps in for the low serve","p":"Suddenly flick it high and long to the backcourt","w":"An opponent leaning forward has no time to get back","x":"Flicking so often they start waiting for it","d":"Practice game at four low serves to one flick","v":["Flick flight","Whether it won the point"],"svg":"serveLong"},{"id":5,"c":"리시브","lv":"초","t":"When unsure, lift it low and deep","s":"When the serve is hard to read","p":"Open the face slightly and lift it low and deep to the backcourt","w":"Fewer errors, and the opponent starts their attack from the back","x":"Forcing an attack on a doubtful serve","d":"30 random serves returned with a deep lift","v":["Height of the return","Landing point"],"svg":null},{"id":6,"c":"리시브","lv":"중","t":"Answer a short serve with a net shot","s":"The opponent serves short and low","p":"Step in and play it back short and tight to the net","w":"It shuts down the opponent's next attack","x":"Arriving late and leaving it mid-court","d":"30 net shots from short serve feeds","v":["Timing of contact","Shuttle height"],"svg":"netShot"},{"id":7,"c":"리시브","lv":"중","t":"Answer a high serve with a high clear","s":"The opponent serves long","p":"From the backcourt, send it high and deep","w":"A long serve gives the receiver time and space","x":"Playing a long serve short and defensively","d":"30 high clears from high serve feeds","v":["Choice of return","Shuttle depth"],"svg":null},{"id":8,"c":"리시브","lv":"고","t":"Attack a flick serve with a smash","s":"The flick serve sits up high","p":"Move back and jump smash it","w":"A high flick serve is an attacking chance","x":"Leaning forward on the flick and arriving late","d":"20 smash returns from flick serve feeds","v":["Movement speed","Smash contact point"],"svg":null},{"id":9,"c":"랠리","lv":"초","t":"Use the high clear to buy time","s":"Defending or under pressure","p":"Send the shuttle high and deep so the opponent backs off","w":"You win time to reset your position","x":"Lifting it short and getting smashed","d":"50-shot high clear rally","v":["Shuttle height","Landing point"],"svg":null},{"id":10,"c":"랠리","lv":"중","t":"Alternate clear and drop to move the opponent","s":"When you are on top of the rally","p":"Alternate backcourt clears with drops at the net","w":"Moving the opponent front to back drains them and opens gaps","x":"Hitting to the same place every time","d":"20 sets of clear-and-drop rallies","v":["Change of target","Distance the opponent covers"],"svg":"cross"},{"id":11,"c":"랠리","lv":"중","t":"Three or four cross shots, then straight","s":"A long cross-court rally","p":"Once the opponent reads the cross, go down the line","w":"The change of direction draws errors","x":"Going straight too early and too often","d":"Pattern of three cross shots then one straight","v":["When the target changes"],"svg":null},{"id":12,"c":"랠리","lv":"고","t":"Change the tempo: hit early and late","s":"When the rhythm suits the opponent","p":"Mix fast drives with slow high clears","w":"It breaks the opponent's timing","x":"Keeping the same rhythm throughout","d":"Rally alternating fast drives and slow clears","v":["Timing of contact"],"svg":null},{"id":13,"c":"랠리","lv":"고","t":"Stretch the opponent with wide angles","s":"When you are on top of the rally","p":"Aim close to the sidelines at both ends for a wide angle","w":"A big movement weakens the opponent's next shot","x":"Hitting everything to the middle","d":"30 shots at targets on both sidelines","v":["Landing point"],"svg":"wide"},{"id":14,"c":"네트","lv":"초","t":"Short and low at the net","s":"A shuttle at the net","p":"Drop it tight against the net","w":"A short, low net shot is hard to lift","x":"Lifting it high and giving away an attack","d":"30 net shots from feeds","v":["Shuttle height","Landing point"],"svg":"netShot"},{"id":15,"c":"네트","lv":"중","t":"Stay forward after the net shot","s":"After you play a net shot","p":"Stay at the net and wait for the opponent's lift","w":"When they lift, you can kill it or smash","x":"Backing off after the net shot","d":"20 sets of net shot, lift, net kill","v":["Timing of the advance","Net kill contact point"],"svg":null},{"id":16,"c":"네트","lv":"중","t":"Tie the opponent down with a spinning net shot","s":"When you own the net","p":"Put spin on the shuttle so it tumbles tight to the net","w":"The spin makes their net reply hit the net or lift","x":"A plain net shot with no spin","d":"20 spinning net shots","v":["Shuttle spin","Landing point"],"svg":null},{"id":17,"c":"네트","lv":"고","t":"Kill anything that pops above the net","s":"The opponent's net shot sits up","p":"Move in and take it early","w":"A high shuttle at the net is the easiest point","x":"Arriving late so the shuttle drops","d":"20 net kills from high net feeds","v":["Timing of contact","Net contact"],"svg":null},{"id":18,"c":"수비","lv":"초","t":"Under pressure, lift it high and deep","s":"Defending an attack","p":"Lift the shuttle deep to buy time","w":"A short defensive shot gets smashed","x":"A short, half-hearted defensive shot","d":"Record the depth of your defensive lifts","v":["Shuttle depth"],"svg":null},{"id":19,"c":"수비","lv":"중","t":"Defend the smash with a block","s":"Facing a hard smash","p":"Set the racket face and use their pace to send it back","w":"The smash's own power carries the shuttle over","x":"Backing away while swinging big","d":"30 blocks from smash feeds","v":["Face angle","Swing size"],"svg":null},{"id":20,"c":"수비","lv":"고","t":"Counter straight after defending","s":"When your lift or block is holding","p":"As the smash weakens, counter with a drive or push","w":"Defending only eventually loses the point","x":"Defending right to the end","d":"Practice game allowing a counter after five defensive shots","v":["When to counter"],"svg":null},{"id":21,"c":"수비","lv":"고","t":"Doubles defence is side by side","s":"Defending in doubles","p":"Split the court with your partner, one on each side","w":"Side-by-side covers both corners","x":"Defending front and back","d":"Shadow practice of the doubles defensive shape","v":["Switching shape","Spacing with your partner"],"svg":null},{"id":22,"c":"단식","lv":"초","t":"Singles is played front to back","s":"A singles rally","p":"Use clears and drops to move the opponent front and back","w":"The singles court is narrow and long, so front-back movement decides it","x":"Moving them only side to side","d":"20 sets of front-and-back pattern rallies","v":["Opponent's movement","Target choice"],"svg":null},{"id":23,"c":"단식","lv":"중","t":"Work the opponent's backhand","s":"A singles rally","p":"Send clears and drops to the opponent's backhand side","w":"Most players are weaker on the backhand","x":"Trading blows on their forehand","d":"Practice game attacking the backhand side","v":["Shot distribution"],"svg":null},{"id":24,"c":"단식","lv":"중","t":"Take charge with the high serve","s":"Singles serve","p":"Serve high and deep to the backcourt","w":"An opponent starting at the back struggles to attack first","x":"Starting with a short serve and a net battle","d":"30 high serves","v":["Serve depth","Whether it won the point"],"svg":"serveLong"},{"id":25,"c":"단식","lv":"고","t":"Pace yourself: use the clear to breathe","s":"A long rally or when tiring","p":"Slow the rally with a high clear","w":"Hitting flat out all game leaves you empty at the end","x":"Playing every rally fast","d":"Record your clear ratio after long rallies","v":["Rally length","Choice of clear"],"svg":null},{"id":26,"c":"복식","lv":"초","t":"Doubles service is the low serve","s":"Doubles serve","p":"Low and short, skimming the net","w":"Doubles is won at the net, so the short serve is the base","x":"Starting with a high serve","d":"30 low serves","v":["Serve height","Landing point"],"svg":"serveShort"},{"id":27,"c":"복식","lv":"중","t":"Front and back attacking, side by side defending","s":"Doubles formation","p":"Attacking, one at the net and one behind; defending, side by side","w":"Changing shape covers more of the court","x":"Never changing shape","d":"5 minutes of shadow doubles rotation","v":["Timing of the switch"],"svg":"doubles"},{"id":28,"c":"복식","lv":"중","t":"Let the front player lead","s":"Doubles attack","p":"The front player intercepts their lifts and pushes","w":"Owning the net makes rallies easy to finish","x":"The front player drifting back","d":"20 interceptions at the front","v":["Timing of the advance","Interception rate"],"svg":null},{"id":29,"c":"복식","lv":"고","t":"Funnel the shuttle at the weaker player","s":"A gap in the opponents' level","p":"Send it where the weaker player has to take it","w":"In doubles you can keep attacking the weaker side","x":"Taking on the stronger player","d":"Practice game targeting one player","v":["Shot distribution"],"svg":null},{"id":30,"c":"멘탈·경기운영","lv":"초","t":"One point at a time: build a routine","s":"Between points","p":"Collect the shuttle, breathe, then choose one plan for the next point","w":"It cuts tension and stops runs of errors","x":"Rushing the serve right after a mistake","d":"A three-second routine before every point","v":["Time between points"],"svg":null},{"id":31,"c":"멘탈·경기운영","lv":"중","t":"At deuce (20–20), serve what you trust","s":"Deuce or match point","p":"Use your highest-percentage pattern instead of something new","w":"Big points are won on probability","x":"Gambling on a serve you have never used","d":"Five practice games starting at 19–19","v":["Serve choice on big points"],"svg":null},{"id":32,"c":"멘탈·경기운영","lv":"중","t":"Note the opponent's weakness","s":"The interval after game one","p":"Remember which shot troubled them and use it in game two","w":"The more you know, the stronger your serve and rally play","x":"Playing every game the same way","d":"Note one opponent weakness each game","v":["Scoring patterns per game"],"svg":null},{"id":33,"c":"멘탈·경기운영","lv":"고","t":"When ahead, be more aggressive","s":"Leading, for example 18–14","p":"Keep your usual attacking patterns instead of protecting the lead","w":"Going passive hands the momentum back","x":"Defending and waiting for their mistakes","d":"Practice games starting at 17–13","v":["Attack ratio when leading"],"svg":null}],"defaultChecklist":["Ready stance (knees, split step)","Racket position (in front, chest height)","Contact point (in front, above)","Swing follow-through","Footwork (six directions)","Serve contact height (1.15m or lower)","Ready for the next shot after serving","First step on the return","Racket angle at the net","Recovery after the smash"]};
@@ -326,7 +1305,7 @@ const DIAG={
 let qi=0,qscore=0;
 function renderRules(){
   $("#tab-rules").innerHTML=`<h2>규칙</h2><p class="mute">${esc(BD.rulesSource)}</p>${court(null)}
-  ${BD.rules.map(r=>`<details class="acc"><summary>${esc(r.t)}</summary><div><ul>${r.b.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></details>`).join("")}
+  ${BD.rules.map(r=>`<details class="acc"><summary>${esc(r.t)}</summary><div>${window.SPTIllus?SPTIllus.rule(r):""}<ul>${r.b.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></details>`).join("")}
   <h2 style="margin-top:20px">규칙 퀴즈</h2><div class="card" id="quiz"></div>`;
   drawQuiz();
 }
@@ -355,7 +1334,7 @@ function renderTerms(){
 function renderLevel(k){
   const el=$("#tab-"+k);
   el.innerHTML=`<h2>${k}</h2>`+BD.levels[k].map((x,i)=>`<div class="card ${state.learned[k+x.n]?"done":""}">
-   <h3>${esc(x.n)}</h3><div class="mute">🎯 ${esc(x.goal)}</div>
+   <h3>${esc(x.n)}</h3>${window.SPTIllus?SPTIllus.level(x,k):""}<div class="mute">🎯 ${esc(x.goal)}</div>
    <div class="lbl">핵심 동작</div><ol class="steps">${x.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>
    <div class="lbl">흔한 실수</div><ul>${x.mistakes.map(s=>`<li>${esc(s)}</li>`).join("")}</ul>
    <div class="lbl">드릴</div><div>${esc(x.drill)}</div>
@@ -374,7 +1353,7 @@ function renderTactics(){
   <div class="chips">${["전체"].concat(BD.tacticCats).map(c=>`<button class="chip ${c===tCat?"on":""}" data-c="${c}">${c}</button>`).join("")}</div>
   <div class="chips">${["전체","초","중","고"].map(c=>`<button class="chip ${c===tLv?"on":""}" data-lv="${c}">${c==="전체"?"모든 난이도":c+"급"}</button>`).join("")}</div>
   ${list.map(t=>`<div class="card"><span class="badge">${esc(t.c)}</span><span class="badge">${t.lv}급</span><h3 style="margin-top:6px">${t.id}. ${esc(t.t)}</h3>
-   ${t.svg?court(DIAG[t.svg]):""}
+   ${window.SPTIllus?SPTIllus.tactic(t, t.svg?court(DIAG[t.svg]):"", t.svg&&DIAG[t.svg]?DIAG[t.svg].arrows:null):(t.svg?court(DIAG[t.svg]):"")}
    <div class="lbl">상황</div><div>${esc(t.s)}</div>
    <div class="lbl">정답 플레이</div><div>${esc(t.p)}</div>
    <div class="lbl">이유</div><div>${esc(t.w)}</div>

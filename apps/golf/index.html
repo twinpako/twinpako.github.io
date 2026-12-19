@@ -171,7 +171,875 @@ svg.kmap .pin.sel text{display:block;fill:#0d3d27}
 .calc select{width:auto;padding:6px 8px}
 .calc .tot{font-size:20px;font-weight:800;color:var(--acc);margin-top:8px}
 .pill{display:inline-block;background:#fff;border:1px solid var(--line);border-radius:8px;padding:2px 8px;font-size:12px;margin:2px 4px 0 0}
-</style></head><body><div id="app"></div>
+</style></head><body>
+<style id="sptIllusCss">
+/* ── SPTIllus 공용 스타일 · 삽화 박스 + 가벼운 애니메이션 ───────────────── */
+.spIll{margin:10px 0 12px;border:1px solid var(--line,#e4e1d9);border-radius:12px;overflow:hidden;background:#fff}
+.spIll>svg{display:block;width:100%;height:auto}
+.spIll .spCap{font-size:12px;line-height:1.45;color:var(--mute,#6b6a65);padding:6px 10px 8px;background:#fafbf8;border-top:1px dashed var(--line,#e4e1d9)}
+.spIll .spCap b{color:var(--acc,#1f6f5c)}
+.spIll.card svg.court{max-width:100%}
+@keyframes spDash{to{stroke-dashoffset:-26}}
+@keyframes spPulse{0%,100%{opacity:.25}50%{opacity:1}}
+@keyframes spSpark{0%,72%,100%{opacity:0;transform:scale(.35)}78%{opacity:1;transform:scale(1.25)}86%{opacity:.85;transform:scale(1)}}
+@keyframes spBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes spFlash{0%,100%{opacity:.25}50%{opacity:.95}}
+.spTr{animation:spDash 1.1s linear infinite}
+.spPulse{animation:spPulse 1.4s ease-in-out infinite}
+.spSpark{animation:spSpark 2.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.spBob{animation:spBob 1.2s ease-in-out infinite}
+.spFlash{animation:spFlash 1.5s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.spIll *{animation:none!important}}
+</style>
+<script id="sptIllusJs">
+/* ── SPTIllus · ⛳ 골프 맞춤형 삽화 (삽화 먼저 → 설명) ─────────────────
+   레슨·전략·규칙 카드 맨 위에 도해 SVG. 클럽 스윙·공 궤적·화살표·임팩트가
+   CSS/SMIL 로 움직이고 prefers-reduced-motion 이면 정지한다. */
+(function () {
+  if (window.SPTIllus) return;
+  function isEn() { return /^en/i.test(document.documentElement.lang || ""); }
+  function L(a, b) { return isEn() ? (b || a) : a; }
+  var RM = false; try { RM = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+  var uid = 0;
+  function nid(p) { uid++; return (p || "sp") + uid; }
+  function es(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+
+  var C = {
+    ink: "#16352b", acc: "#1f6f5c", acc2: "#e3f1ec", fair: "#8ecc86", fairD: "#5fa85a", rough: "#4f8a53",
+    green: "#b9e3a4", sand: "#ecd59a", water: "#7fc4e8", me: "#2b6fd6", opp: "#e8862a",
+    ball: "#ffffff", hi: "#ffe14d", red: "#d64545", net: "#16242c", mute: "#5a6d66", line: "#cfe0d8",
+    bg1: "#f6fbf8", bg2: "#e2efe9", flag: "#d64545", wood: "#8a6a3e"
+  };
+  var W = 340, H = 190;
+
+  function T(x, y, s, o) {
+    o = o || {};
+    return '<text x="' + x + '" y="' + y + '" font-size="' + (o.s || 11) + '" font-weight="' + (o.w || 600) +
+      '" fill="' + (o.c || C.ink) + '" text-anchor="' + (o.a || "start") + '"' +
+      (o.halo !== false ? ' paint-order="stroke" stroke="#fff" stroke-width="' + (o.hw || 3) + '" stroke-linejoin="round"' : '') +
+      (o.cls ? ' class="' + o.cls + '"' : '') + '>' + es(s) + '</text>';
+  }
+  function arrowDef(id, color) {
+    return '<defs><marker id="' + id + '" markerWidth="7" markerHeight="7" refX="5.2" refY="3.5" orient="auto">' +
+      '<path d="M0,0 L7,3.5 L0,7 Z" fill="' + color + '"/></marker></defs>';
+  }
+  function bgGrad(id) {
+    return '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0" stop-color="' + C.bg1 + '"/><stop offset="1" stop-color="' + C.bg2 + '"/></linearGradient></defs>' +
+      '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="url(#' + id + ')"/>';
+  }
+  function box(inner, cap) {
+    var label = String(cap || "골프 삽화").replace(/<[^>]+>/g, "");
+    return '<div class="spIll" data-notr><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + es(label) + '" xmlns="http://www.w3.org/2000/svg">' +
+      inner + '</svg>' + (cap ? '<div class="spCap">' + cap + '</div>' : '') + '</div>';
+  }
+  function ball(d, o) {
+    o = o || {};
+    var r = o.r || 5.5, fill = o.fill || C.ball, dur = o.dur || 2.3;
+    if (RM) return '<circle cx="' + (o.x != null ? o.x : 0) + '" cy="' + (o.y != null ? o.y : 0) + '" r="' + r + '" fill="' + fill + '" stroke="#444" stroke-width="1"/>';
+    return '<g><circle r="' + r + '" fill="' + fill + '" stroke="#444" stroke-width="1.2">' +
+      '<animateMotion dur="' + dur + 's" repeatCount="indefinite" path="' + d + '"/></circle>' +
+      (o.glow ? '<circle r="' + (r + 2.5) + '" fill="none" stroke="' + fill + '" stroke-width="1.5" opacity=".55">' +
+        '<animateMotion dur="' + dur + 's" repeatCount="indefinite" path="' + d + '"/></circle>' : '') + '</g>';
+  }
+  function trail(d, o) {
+    o = o || {};
+    return '<path d="' + d + '" fill="none" stroke="' + (o.c || C.hi) + '" stroke-width="' + (o.w || 3) + '" stroke-linecap="round"' +
+      ' stroke-dasharray="' + (o.dash || "7 6") + '"' + (o.marker ? ' marker-end="url(#' + o.marker + ')"' : '') +
+      (o.cls === false ? "" : ' class="spTr"') + ' opacity="' + (o.op == null ? 0.95 : o.op) + '"/>';
+  }
+  function spark(x, y, color, sc) {
+    sc = sc || 1;
+    return '<g class="spSpark" transform="translate(' + x + ',' + y + ') scale(' + sc + ')">' +
+      '<path d="M0,-10 L2.6,-2.6 L10,0 L2.6,2.6 L0,10 L-2.6,2.6 L-10,0 L-2.6,-2.6 Z" fill="' + (color || C.hi) + '"/>' +
+      '<circle r="3" fill="#fff"/></g>';
+  }
+  function rad(a) { return a * Math.PI / 180; }
+  function PT(cx, cy, r, a) { return [cx + r * Math.cos(rad(a)), cy + r * Math.sin(rad(a))]; }
+  function arcD(cx, cy, r, a0, a1) {
+    var p0 = PT(cx, cy, r, a0), p1 = PT(cx, cy, r, a1);
+    var large = Math.abs(a1 - a0) > 180 ? 1 : 0, sw = a1 > a0 ? 1 : 0;
+    return "M" + p0[0].toFixed(1) + "," + p0[1].toFixed(1) + " A" + r + "," + r + " 0 " + large + " " + sw + " " + p1[0].toFixed(1) + "," + p1[1].toFixed(1);
+  }
+  /* 골프 클럽 — 로컬 (0,0)=그립 손, +x 로 샤프트 → 헤드 */
+  function clubG(sx, sy, vals, dur, o) {
+    o = o || {};
+    var anim = RM ? '' : '<animateTransform attributeName="transform" type="rotate" values="' + vals + '" keyTimes="0;.12;.44;.58;.82;1" dur="' + (dur || 2.8) + 's" repeatCount="indefinite"/>';
+    return '<g transform="translate(' + sx + ',' + sy + ')"><g>' + anim +
+      '<line x1="0" y1="0" x2="' + (o.len || 68) + '" y2="0" stroke="' + C.ink + '" stroke-width="3.2" stroke-linecap="round"/>' +
+      '<path d="M ' + (o.len || 68) + ' -5 L ' + ((o.len || 68) + 14) + ' 2 L ' + (o.len || 68) + ' 7 Z" fill="' + (o.head || "#c9ccd2") + '" stroke="' + C.ink + '" stroke-width="2"/>' +
+      '</g></g>';
+  }
+  function figure(x, floorY, o) {
+    o = o || {};
+    var s = o.s || 1, col = o.c || "#14332b", up = o.up || 0, y = floorY - up;
+    return '<g fill="' + col + '" opacity="' + (o.op || 0.92) + '">' +
+      '<circle cx="' + x + '" cy="' + (y - 100 * s) + '" r="' + (13 * s) + '"/>' +
+      '<path d="M' + (x - 10 * s) + ' ' + (y - 85 * s) + ' Q' + x + ' ' + (y - 82 * s) + ' ' + (x + 12 * s) + ' ' + (y - 82 * s) +
+      ' L' + (x + 8 * s) + ' ' + (y - 46 * s) + ' L' + (x - 8 * s) + ' ' + (y - 46 * s) + ' Z"/>' +
+      '<path d="M' + (x - 8 * s) + ' ' + (y - 48 * s) + ' L' + (x - 16 * s) + ' ' + y + ' M' + (x + 6 * s) + ' ' + (y - 48 * s) + ' L' + (x + 20 * s) + ' ' + y +
+      '" stroke="' + col + '" stroke-width="' + (10 * s) + '" stroke-linecap="round" fill="none"/>' +
+      '<path d="M' + (x - 20 * s) + ' ' + y + ' L' + (x - 2 * s) + ' ' + y + ' M' + (x + 10 * s) + ' ' + y + ' L' + (x + 32 * s) + ' ' + y +
+      '" stroke="' + col + '" stroke-width="' + (6 * s) + '" stroke-linecap="round" fill="none"/>' +
+      '</g>';
+  }
+
+  /* 홀 도면(위에서 본 홀) : 티 박스 아래(y 166), 그린 위(y 44) */
+  function holeMap(o) {
+    o = o || {};
+    var b = '<rect x="14" y="14" width="312" height="162" rx="12" fill="#cfe6c4"/>' +
+      '<path d="M 128 176 C 122 140 150 118 150 94 C 150 76 128 66 130 52 L 210 52 C 212 66 190 76 190 94 C 190 118 218 140 212 176 Z" fill="' + C.fair + '" stroke="' + C.fairD + '" stroke-width="2"/>' +
+      '<ellipse cx="170" cy="42" rx="52" ry="24" fill="' + C.green + '" stroke="' + C.fairD + '" stroke-width="2"/>' +
+      '<line x1="170" y1="42" x2="170" y2="20" stroke="' + C.ink + '" stroke-width="2.5"/>' +
+      '<path d="M 170 20 L 190 26 L 170 32 Z" fill="' + C.flag + '"/>' +
+      '<circle cx="170" cy="42" r="3.2" fill="' + C.ink + '"/>' +
+      '<rect x="146" y="164" width="48" height="14" rx="5" fill="#7fa784" stroke="#fff" stroke-width="1.5"/>' +
+      '<ellipse cx="96" cy="70" rx="20" ry="13" fill="' + C.sand + '" stroke="#c8ad6c" stroke-width="1.5"/>' +
+      '<ellipse cx="240" cy="118" rx="18" ry="12" fill="' + C.sand + '" stroke="#c8ad6c" stroke-width="1.5"/>' +
+      (o.greenLabel === false ? '' : T(236, 40, L("그린", "Green"), { s: 10, c: C.acc }));
+    if (o.labels !== false) b += T(170, 185, L("티잉 그라운드", "Tee"), { s: 9.5, a: "middle", c: C.ink });
+    return b;
+  }
+  function flagPin(x, y, s) {
+    s = s || 1;
+    return '<g transform="translate(' + x + ',' + y + ') scale(' + s + ')"><line x1="0" y1="0" x2="0" y2="-22" stroke="' + C.ink + '" stroke-width="2.5"/>' +
+      '<path d="M 0 -22 L 18 -16 L 0 -10 Z" fill="' + C.flag + '"/></g>';
+  }
+
+  /* ───── 1. 그립 ───── */
+  function artGrip() {
+    var g = bgGrad(nid("g"));
+    var b = g + '<rect x="24" y="28" width="190" height="136" rx="14" fill="#fff" stroke="' + C.line + '" stroke-width="1.8"/>' +
+      '<g transform="rotate(-32 118 96)">' +
+      '<line x1="40" y1="96" x2="180" y2="96" stroke="' + C.ink + '" stroke-width="5" stroke-linecap="round"/>' +
+      '<rect x="96" y="82" width="66" height="26" rx="8" fill="' + C.wood + '" stroke="#5a4526" stroke-width="2.5"/>' +
+      '<path d="M 94 80 Q 130 70 152 88 Q 154 110 126 112 Q 98 106 94 80 Z" fill="#f4c9a4" stroke="#9c6034" stroke-width="2.5"/>' +
+      '<path d="M 112 82 L 128 106 L 142 82" fill="none" stroke="' + C.acc + '" stroke-width="4.5" stroke-linecap="round"/>' +
+      '<circle cx="128" cy="106" r="7" fill="none" stroke="' + C.acc + '" stroke-width="2" class="spPulse"/></g>';
+    /* 오른 어깨 방향 화살표 */
+    b += '<path d="M 236 132 L 300 74" stroke="' + C.acc + '" stroke-width="2.5" stroke-dasharray="5 4" marker-end="url(#spGripA)" class="spTr"/>' +
+      '<defs><marker id="spGripA" markerWidth="6" markerHeight="6" refX="4" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="' + C.acc + '"/></marker></defs>';
+    b += T(16, 22, L("그립 — V자가 오른 어깨를 가리킨다", "Grip — the V points to the right shoulder"), { s: 13, w: 800, c: C.acc }) +
+      T(222, 60, L("V자", "V"), { s: 12, w: 800, c: C.acc }) +
+      T(222, 92, L("오른 어깨", "Right shoulder"), { s: 10.5 }) +
+      T(222, 150, L("압력은 10점 중 4~5점", "Pressure 4–5 out of 10"), { s: 10.5, w: 700, c: C.acc });
+    return box(b, L("<b>그립</b> 왼손은 손가락 뿌리에 클럽을 얹고, 오른손 엄지·검지 V자가 오른 어깨를 가리키게 — 압력은 4~5.", "<b>Grip</b> Club across the left fingers; the right-hand V points at the right shoulder — pressure 4–5."));
+  }
+
+  /* ───── 2. 어드레스와 정렬 ───── */
+  function artAddress() {
+    var g = bgGrad(nid("g")), mk = nid("m");
+    var b = g + arrowDef(mk, C.hi) +
+      '<rect x="14" y="14" width="312" height="162" rx="12" fill="#cfe6c4"/>';
+    /* 목표선(위쪽) · 몸 정렬선 평행 */
+    b += '<path d="M 170 150 L 170 30" stroke="' + C.red + '" stroke-width="2.5" stroke-dasharray="6 4" class="spTr"/>' +
+      '<path d="M 170 34 L 162 48 M 170 34 L 178 48" stroke="' + C.red + '" stroke-width="2.5"/>' +
+      T(178, 28, L("목표선", "Target line"), { s: 10.5, w: 700, c: C.red });
+    /* 발·엉덩이·어깨 선 */
+    b += '<line x1="96" y1="118" x2="150" y2="118" stroke="' + C.acc + '" stroke-width="4" stroke-linecap="round"/>' +
+      '<line x1="110" y1="96" x2="164" y2="96" stroke="' + C.acc + '" stroke-width="4" stroke-linecap="round"/>' +
+      '<line x1="120" y1="76" x2="174" y2="76" stroke="' + C.acc + '" stroke-width="4" stroke-linecap="round"/>' +
+      T(80, 140, L("발·엉덩이·어깨 선이", "Feet, hips, shoulders"), { s: 10.5, w: 700, c: C.acc }) +
+      T(80, 154, L("목표선과 평행", "parallel to target"), { s: 10.5, w: 700, c: C.acc });
+    b += '<circle cx="152" cy="120" r="5" fill="' + C.ball + '" stroke="#444" stroke-width="1.4"/>' +
+      T(210, 118, L("공은 왼발 안쪽", "Ball inside left heel"), { s: 10.5, w: 700 }) +
+      T(210, 134, L("드라이버는 더 왼쪽", "Driver: further left"), { s: 10 });
+    b += '<path d="M 160 120 L 178 44" stroke="' + C.hi + '" stroke-width="2.6" stroke-dasharray="6 5" marker-end="url(#' + mk + ')" class="spTr"/>';
+    b += '<rect x="10" y="8" width="150" height="20" rx="10" fill="' + C.acc + '"/>' + T(19, 22, L("어드레스 — 평행 정렬", "Address — parallel alignment"), { s: 10.5, w: 800, c: "#fff", halo: false });
+    return box(b, L("<b>어드레스와 정렬</b> 발·엉덩이·어깨 선을 목표선과 평행하게 — 어깨가 목표를 향하면 공은 그 옆으로 갑니다.", "<b>Address & alignment</b> Feet, hips and shoulders parallel to the target line — the ball starts where the body aims."));
+  }
+
+  /* ───── 3. 스윙 단계 (테이크어웨이·백스윙·다운스윙·임팩트·팔로스루·피니시) ───── */
+  /* 각도(도): 어드레스 70 → 백스윙 톱 230 → 임팩트 430 → 피니시 540 (시계 방향 연속) */
+  function swingStage(o) {
+    o = o || {};
+    var g = bgGrad(nid("g")), mk = nid("m");
+    var sx = o.sx != null ? o.sx : 134, sy = o.sy != null ? o.sy : 80;
+    var rlen = 72;
+    var from = o.from != null ? o.from : 70, hit = o.hit != null ? o.hit : 430, to = o.to != null ? o.to : 540;
+    var hitP = PT(sx, sy, rlen, hit);
+    var d = o.path || ("M 164,150 Q 230,50 312,60");
+    var b = g + arrowDef(mk, C.hi);
+    b += '<line x1="0" y1="164" x2="340" y2="164" stroke="' + C.fairD + '" stroke-width="7" opacity=".75"/>' +
+      T(14, 180, L("잔디", "Turf"), { s: 9.5, c: C.ink });
+    if (o.fig !== false) b += figure(o.fx != null ? o.fx : 104, 164, { s: 0.92, op: 0.9 });
+    b += '<circle cx="' + sx + '" cy="' + sy + '" r="5" fill="' + C.ink + '"/>';
+    b += '<path d="' + arcD(sx, sy, rlen, from, to) + '" fill="none" stroke="' + C.acc + '" stroke-width="2.6" stroke-dasharray="6 6" class="spTr" opacity=".55"/>';
+    b += clubG(sx, sy, from + ";" + from + ";" + hit + ";" + hit + ";" + to + ";" + to, o.dur || 2.8, { len: 66 });
+    /* 공과 궤적 */
+    var bp = o.bp || [164, 152];
+    b += '<circle cx="' + bp[0] + '" cy="' + bp[1] + '" r="5.5" fill="' + C.ball + '" stroke="#444" stroke-width="1.4"/>';
+    if (!o.noball) {
+      b += trail(d, { marker: mk });
+      b += ball(d, { x: 164, y: 150, dur: o.bdur || 2.3, glow: true });
+      b += spark(164, 152, C.hi, 0.95);
+    }
+    if (o.badge) b += '<rect x="10" y="8" width="' + (String(o.badge).length * 10.5 + 20) + '" height="22" rx="11" fill="' + C.acc + '"/>' + T(20, 23, o.badge, { s: 11.5, w: 800, c: "#fff", halo: false });
+    if (o.extra) b += o.extra;
+    return box(b, o.cap || "");
+  }
+
+  /* ───── 4. 홀 전략 지도 ───── */
+  function holeArt(o) {
+    var g = bgGrad(nid("g")), mk = o.mk || nid("m");
+    var b = g + arrowDef(mk, C.hi) + holeMap();
+    if (o.badge) b += '<rect x="10" y="4" width="' + (String(o.badge).length * 10 + 20) + '" height="20" rx="10" fill="' + C.acc + '"/>' + T(19, 18, o.badge, { s: 10.5, w: 800, c: "#fff", halo: false });
+    if (o.draw) b += o.draw(mk);
+    return box(b, o.cap || "");
+  }
+  function tactic(t) {
+    var tt = Array.isArray(t.t) ? t.t[0] : (t.t || "");
+    return byStrategy(t, tt);
+  }
+  function byStrategy(t, tt) {
+    var i = t.id;
+    if (i === 1) return holeArt({ badge: L("티샷은 페어웨이 절반", "Aim at half a fairway"),
+      draw: function (mk) { return '<rect x="130" y="70" width="30" height="90" fill="' + C.hi + '" opacity=".3"/>' + trail("M 170 160 Q 158 110 148 60", { marker: mk, w: 2.8, c: "#ffd23f" }) + ball("M 170 160 Q 158 110 148 60", { x: 170, y: 160, dur: 2.1 }) + T(214, 132, L("왼쪽 절반 목표 → 슬라이스도 페어웨이", "Aim left half — a slice stays in the fairway"), { s: 9.5, w: 700, c: C.acc }); },
+      cap: L("<b>페어웨이 절반</b> 왼쪽 절반을 목표로 정렬하면 슬라이스가 나도 페어웨이에 남을 확률이 높습니다.", "<b>Half a fairway</b> Aim at the left half so a slice still finds short grass.") });
+    if (i === 2) return holeArt({ badge: L("파4는 우드 티샷", "3-wood off the tee on a par 4"),
+      draw: function (mk) { return trail("M 170 160 Q 168 110 170 70", { marker: mk, w: 2.6 }) + T(206, 96, L("185m 우드 → 남은 거리 아이언", "3-wood ~185 m, iron in"), { s: 9.5, w: 700, c: C.acc }) + T(60, 178, L("파 4", "Par 4"), { s: 11, w: 800, c: C.acc }); },
+      cap: L("<b>3번 우드</b> 파4에서는 3번 우드로 페어웨이에 안전하게 — 남은 거리는 아이언으로 칩니다.", "<b>3-wood</b> On a par 4 lay up with a 3-wood and hit an iron for the approach.") });
+    if (i === 3) return artWind();
+    if (i === 4) return holeArt({ badge: L("레이업 지점을 먼저 정한다", "Pick the lay-up spot first"),
+      draw: function (mk) { return '<circle cx="170" cy="118" r="13" fill="none" stroke="' + C.hi + '" stroke-width="3" class="spPulse"/>' + trail("M 170 160 Q 168 140 170 120", { marker: mk, w: 2.6 }) + T(190, 122, L("레이업 지점: 평평한 곳·페어웨이", "Lay-up: flat, in the fairway"), { s: 9.5, w: 700, c: C.acc }); },
+      cap: L("<b>레이업</b> 다음 샷이 쉬운 지점(평평한 페어웨이)을 먼저 정하고 거기까지만 칩니다.", "<b>Lay-up</b> Pick the spot that leaves the easiest next shot and take enough club to reach it.") });
+    if (i === 5) return holeArt({ badge: L("그린 앞 벙커 쪽은 피한다", "Stay away from the front bunker"),
+      draw: function (mk) { return '<ellipse cx="128" cy="62" rx="24" ry="15" fill="' + C.sand + '" stroke="' + C.red + '" stroke-width="2.5" stroke-dasharray="5 4"/>' + T(30, 112, L("벙커 쪽 피해", "Avoid the bunker"), { s: 10, w: 800, c: C.red }) + trail("M 170 160 Q 180 108 186 54", { marker: mk, w: 2.6 }) + ball("M 170 160 Q 180 108 186 54", { x: 170, y: 160, dur: 2 }); },
+      cap: L("<b>벙커 피하기</b> 그린 앞 벙커 쪽으로는 가지 말고 핀 반대쪽 또는 그린 중앙을 노립니다.", "<b>Avoid the bunker</b> Don't leak it toward the front bunker — aim at the middle or away from the pin.") });
+    if (i === 6) return holeArt({ badge: L("러프에서는 탈출이 우선", "From rough: escape first"),
+      draw: function (mk) { return '<rect x="60" y="96" width="46" height="50" fill="' + C.rough + '" opacity=".6" rx="8"/>' + T(64, 150, L("러프", "Rough"), { s: 10, w: 800, c: "#fff" }) + trail("M 84 116 Q 120 100 160 100", { marker: mk, w: 2.6, c: "#ffd23f" }) + T(160, 92, L("짧아도 페어웨이로", "Back to the fairway"), { s: 9.5, w: 700, c: C.acc }); },
+      cap: L("<b>러프 탈출</b> 러프에서는 욕심내지 말고 한 클럽 크게 잡아 페어웨이로 탈출합니다.", "<b>Rough escape</b> Take one more club and get back to the fairway — no hero shot.") });
+    if (i === 7) return artChip();
+    if (i === 8) return holeArt({ badge: L("핀 대신 그린 중앙", "Middle of the green, not the pin"),
+      draw: function (mk) { return '<circle cx="170" cy="44" r="16" fill="#fff" opacity=".5"/>' + trail("M 170 160 Q 170 100 170 48", { marker: mk, w: 2.6 }) + T(200, 70, L("그린 중앙이 가장 넓다", "The centre is the widest target"), { s: 9.5, w: 700, c: C.acc }); },
+      cap: L("<b>그린 중앙</b> 핀을 직접 노리기보다 그린 중앙을 노리면 미스가 나도 그린에 남을 확률이 큽니다.", "<b>Green centre</b> Aim at the middle and even a miss stays on the green.") });
+    if (i === 9) return swingStage({ badge: L("내리막 어프로치는 낮게", "Downhill approach: low"), path: "M 164,150 Q 230,138 306,154", extra: T(196, 110, L("탄도를 낮추고 굴려서", "Keep it low and let it roll"), { s: 10, w: 700, c: C.acc }), cap: L("<b>내리막 어프로치</b> 내리막에서는 공을 낮게 보내 굴려서 그린에 붙입니다.", "<b>Downhill approach</b> Keep the shot low and let it roll out.") });
+    if (i === 10 || i === 11 || i === 12) return artBunker(i);
+    if (i === 13 || i === 14 || i === 15 || i === 16 || i === 27) return artPutt(i);
+    if (i === 17) return holeArt({ badge: L("더블 이상 피하기", "Avoid the big number"),
+      draw: function (mk) { return '<circle cx="170" cy="92" r="28" fill="none" stroke="' + C.hi + '" stroke-width="3" class="spPulse"/><text x="170" y="100" text-anchor="middle" font-size="30" font-weight="900" fill="' + C.acc + '" opacity=".8">7</text>' + T(170, 132, L("안전한 탈출 → 한 타 손실로", "Safe escape → drop one shot"), { s: 10, w: 700, a: "middle", c: C.acc }); },
+      cap: L("<b>큰 수 피하기</b> 한 홀에서 더블 이상을 피하는 것이 핸디캡을 줄이는 가장 빠른 길입니다.", "<b>Avoid big numbers</b> Making bogey instead of a double is the fastest way to cut your handicap.") });
+    if (i === 18) return holeArt({ badge: L("핸디캡 홀은 보기 플레이", "Bogey play on a stroke hole"),
+      draw: function (mk) { return '<circle cx="170" cy="118" r="13" fill="none" stroke="' + C.hi + '" stroke-width="3" class="spPulse"/>' + T(196, 122, L("그린 앞 100m → 칩&퍼트 보기", "Lay to 100 m → chip & putt for bogey"), { s: 9.5, w: 700, c: C.acc }); },
+      cap: L("<b>핸디캡 홀</b> 어려운 홀에서는 욕심내지 말고 보기 플레이로 한 타를 잃는 것이 전략입니다.", "<b>Stroke hole</b> On the hardest hole, play for bogey and lose just one shot.") });
+    if (i === 19) return holeArt({ badge: L("첫 홀은 안전하게", "First hole: play safe"),
+      draw: function (mk) { return trail("M 170 160 Q 170 110 170 70", { marker: mk, w: 2.6 }) + T(206, 98, L("먼저 페어웨이 — 리듬을 찾는다", "Fairway first — find your rhythm"), { s: 9.5, w: 700, c: C.acc }); },
+      cap: L("<b>첫 홀</b> 첫 홀은 안전하게 페어웨이로 — 리듬을 찾는 데 집중합니다.", "<b>First hole</b> Play safe to the fairway and find your rhythm.") });
+    if (i === 20) return artDistance();
+    if (i === 21) return holeArt({ badge: L("티샷 지점의 페어웨이 폭", "Fairway width at the tee-shot landing"),
+      draw: function (mk) { return '<rect x="136" y="96" width="68" height="14" fill="' + C.hi + '" opacity=".4"/>' + T(210, 108, L("이 지점의 폭이 넓은 쪽으로", "Aim where it is widest"), { s: 9.5, w: 700, c: C.acc }) + trail("M 170 160 Q 172 130 170 104", { marker: mk, w: 2.6 }); },
+      cap: L("<b>페어웨이 폭</b> 내 티샷이 떨어지는 지점의 페어웨이 폭을 먼저 보고 목표를 정합니다.", "<b>Fairway width</b> Check how wide the fairway is where your tee shot lands, then pick the target.") });
+    if (i === 22) return artRoutine();
+    if (i === 23) return artMental();
+    if (i === 24) return artScorecard();
+    if (i === 25) return artFocus();
+    if (i === 26) return artTeeHeight();
+    if (i === 28) return holeArt({ badge: L("파5는 3타로 그린 앞", "Par 5: reach the green in three"),
+      draw: function (mk) { return '<text x="80" y="172" text-anchor="middle" font-size="11" font-weight="800" fill="' + C.acc + '">1</text><text x="120" y="172" text-anchor="middle" font-size="11" font-weight="800" fill="' + C.acc + '">2</text><text x="160" y="172" text-anchor="middle" font-size="11" font-weight="800" fill="' + C.acc + '">3</text>' + trail("M 170 158 Q 150 120 152 62", { marker: mk, w: 2.6 }) + T(196, 70, L("① 우드 → ② 우드 → ③ 어프로치", "① wood → ② wood → ③ wedge"), { s: 9.5, w: 700, c: C.acc }); },
+      cap: L("<b>파5</b> 파5는 3타 만에 그린 앞에 보내 여유 있게 파를 노립니다.", "<b>Par 5</b> On a par 5, reach the front of the green in three and take the stress out of it.") });
+    if (i === 29) return swingStage({ badge: L("업힐 어프로치는 클럽 크게", "Uphill approach: more club"), path: "M 164,150 Q 230,44 300,60", extra: T(196, 96, L("오르막은 거리가 덜 나간다 → 한 클럽 더", "Uphill loses distance → one more club"), { s: 10, w: 700, c: C.acc }), cap: L("<b>업힐 어프로치</b> 오르막에서는 공이 덜 나가므로 한 클럽 크게 잡습니다.", "<b>Uphill approach</b> The ball flies shorter uphill — take one more club.") });
+    if (i === 30) return artGoal();
+    return holeMap();
+  }
+
+  /* ───── 스윙 단계 ───── */
+  function artTakeaway() {
+    return swingStage({ badge: L("테이크어웨이", "Takeaway"), from: 70, hit: 110, to: 150, noball: true, cap: L("<b>테이크어웨이</b> 클럽을 낮고 곧게 뒤로 — 샤프트가 허벅지 선과 평행해질 때까지.", "<b>Takeaway</b> Start low and straight back — shaft parallel to the thigh line.") });
+  }
+  function artBackswing() {
+    return swingStage({ badge: L("백스윙과 톱", "Backswing & top"), from: 70, hit: 150, to: 230, noball: true, cap: L("<b>백스윙과 톱</b> 어깨 90°·골반 45° 회전으로 톱을 만들고, 등은 목표 반대를 향합니다.", "<b>Backswing & top</b> Turn shoulders 90° and hips 45° to the top.") });
+  }
+  function artDownswing() {
+    return swingStage({ badge: L("다운스윙 순서", "Downswing sequence"), from: 230, hit: 330, to: 430, noball: true, extra: T(186, 100, L("골반 → 가슴 → 팔 → 클럽", "Hips → chest → arms → club"), { s: 10.5, w: 700, c: C.acc }), cap: L("<b>다운스윙</b> 골반이 먼저 스윙을 시작하고 가슴·팔·클럽이 차례로 따라 내려옵니다.", "<b>Downswing</b> The hips start first, then the chest, arms and club follow.") });
+  }
+  function artImpact() {
+    return swingStage({ badge: L("임팩트", "Impact"), from: 230, hit: 430, to: 470, extra: T(180, 118, L("손이 볼 앞에 (포워드 샤프트 린)", "Hands ahead of the ball"), { s: 10.5, w: 700, c: C.acc }) + T(180, 134, L("클럽 면은 정면(스퀘어)", "Clubface square"), { s: 10, w: 700, c: C.acc }), cap: L("<b>임팩트</b> 손이 볼 앞에 있고 클럽 면은 정면 — 공을 누르듯 아래로 친 뒤 잔디를 조금 뜹니다.", "<b>Impact</b> Hands ahead, face square — strike down on the ball, then brush the turf.") });
+  }
+  function artFollow() {
+    return swingStage({ badge: L("팔로스루와 피니시", "Follow-through & finish"), from: 430, hit: 490, to: 560, extra: T(196, 98, L("배꼽이 목표를 향하고 균형 유지", "Belt buckle to the target, in balance"), { s: 10, w: 700, c: C.acc }), cap: L("<b>팔로스루와 피니시</b> 목표를 향해 끝까지 돌아 균형 잡힌 피니시 자세로 마무리합니다.", "<b>Follow-through & finish</b> Turn all the way through to a balanced finish facing the target.") });
+  }
+  function artPutting() {
+    var g = bgGrad(nid("g")), mk = nid("m");
+    var b = g + arrowDef(mk, C.hi) +
+      '<rect x="14" y="90" width="312" height="86" rx="12" fill="' + C.green + '"/>' +
+      T(24, 112, L("그린", "Green"), { s: 10, c: C.acc });
+    /* 퍼터 진자 */
+    b += '<circle cx="118" cy="66" r="15" fill="' + C.ink + '"/>' +
+      '<path d="M 108 82 Q 118 78 128 82 L 130 122 Q 118 128 106 122 Z" fill="' + C.ink + '"/>' +
+      '<path d="M 110 88 L 66 104 M 126 88 L 156 104" stroke="' + C.ink + '" stroke-width="9" stroke-linecap="round"/>' +
+      '<line x1="111" y1="104" x2="111" y2="150" stroke="' + C.ink + '" stroke-width="4" stroke-linecap="round"/>' +
+      '<rect x="100" y="150" width="22" height="8" rx="3" fill="' + C.ink + '"/>';
+    /* 진자 궤적 */
+    b += '<path d="' + arcD(111, 62, 92, 118, 62) + '" fill="none" stroke="' + C.acc + '" stroke-width="2.6" stroke-dasharray="6 5" class="spTr" opacity=".65"/>' +
+      '<circle cx="132" cy="152" r="5.5" fill="' + C.ball + '" stroke="#444" stroke-width="1.4"/>' +
+      trail("M 134,152 L 250,152", { marker: mk, w: 2.6, c: "#ffd23f" }) +
+      ball("M 134,152 L 250,152", { x: 134, y: 152, dur: 2.2, glow: true }) +
+      '<circle cx="268" cy="152" r="9" fill="#1b1b1b"/>' +
+      '<line x1="268" y1="152" x2="268" y2="110" stroke="' + C.ink + '" stroke-width="2.2"/><path d="M 268 110 L 284 116 L 268 122 Z" fill="' + C.flag + '"/>';
+    b += T(186, 132, L("어깨로 진자처럼 — 손목은 고정", "Pendulum from the shoulders, wrists still"), { s: 10.5, w: 700, c: C.acc });
+    b += '<rect x="10" y="8" width="150" height="20" rx="10" fill="' + C.acc + '"/>' + T(19, 22, L("퍼팅 스트로크 — 진자 운동", "Putting stroke — pendulum"), { s: 10.5, w: 800, c: "#fff", halo: false });
+    return box(b, L("<b>퍼팅</b> 손목을 고정하고 어깨로 진자처럼 왔다 갔다 — 눈은 공 위, 클럽 면은 정면으로.", "<b>Putting</b> Keep the wrists still and rock the shoulders like a pendulum with a square face."));
+  }
+  function artChip() {
+    var g = bgGrad(nid("g")), mk = nid("m");
+    var b = g + arrowDef(mk, C.hi) +
+      '<rect x="14" y="126" width="150" height="50" rx="10" fill="' + C.fair + '"/>' +
+      '<rect x="164" y="126" width="162" height="50" rx="10" fill="' + C.green + '"/>' +
+      T(172, 142, L("그린", "Green"), { s: 10, c: C.acc });
+    b += '<line x1="288" y1="142" x2="288" y2="116" stroke="' + C.ink + '" stroke-width="2.2"/><path d="M 288 116 L 304 122 L 288 128 Z" fill="' + C.flag + '"/>' +
+      '<circle cx="288" cy="142" r="4" fill="#1b1b1b"/>' +
+      '<circle cx="70" cy="94" r="14" fill="' + C.ink + '"/>' +
+      '<path d="M 60 110 Q 70 106 80 110 L 82 154 Q 70 160 58 154 Z" fill="' + C.ink + '"/>' +
+      '<path d="M 62 116 L 44 128 M 78 116 L 96 128" stroke="' + C.ink + '" stroke-width="8" stroke-linecap="round"/>' +
+      '<line x1="66" y1="128" x2="94" y2="118" stroke="' + C.ink + '" stroke-width="3.5" stroke-linecap="round"/>' +
+      '<rect x="92" y="112" width="14" height="7" rx="2" transform="rotate(-18 99 115)" fill="#c9ccd2" stroke="' + C.ink + '" stroke-width="1.8"/>';
+    b += trail("M 100,116 Q 180,56 262,128 Q 276,136 288,140", { marker: mk, w: 2.8 }) +
+      ball("M 100,116 Q 180,56 262,128 Q 276,136 288,140", { x: 100, y: 116, dur: 2.2, glow: true }) +
+      '<circle cx="262" cy="128" r="8" fill="none" stroke="' + C.hi + '" stroke-width="2.5" class="spPulse"/>' +
+      T(190, 86, L("① 먼저 착지 → ② 굴러서 홀까지", "① land → ② roll to the hole"), { s: 10.5, w: 700, c: C.acc });
+    b += '<rect x="10" y="8" width="110" height="20" rx="10" fill="' + C.acc + '"/>' + T(19, 22, L("칩샷 — 굴려서 붙이기", "Chip — land and roll"), { s: 10.5, w: 800, c: "#fff", halo: false });
+    return box(b, L("<b>칩샷</b> 손목을 고정하고 짧게 백스윙 — 공을 먼저 그린 위 한 지점에 떨어뜨린 뒤 굴려서 홀에 붙입니다.", "<b>Chip</b> Wrists quiet, short backswing — land it on a spot and let it roll to the hole."));
+  }
+  function artBunker(kind) {
+    var g = bgGrad(nid("g")), mk = nid("m");
+    var b = g + arrowDef(mk, C.hi) +
+      '<rect x="14" y="60" width="312" height="116" rx="12" fill="' + C.green + '"/>' +
+      '<path d="M 40 150 Q 130 96 250 132 Q 300 146 320 128 L 326 176 L 34 176 Z" fill="' + C.sand + '" stroke="#c8ad6c" stroke-width="2"/>' +
+      '<ellipse cx="170" cy="132" rx="34" ry="19" fill="#d8bf7f" stroke="#b89a52" stroke-width="2"/>';
+    b += '<line x1="292" y1="84" x2="292" y2="58" stroke="' + C.ink + '" stroke-width="2.2"/><path d="M 292 58 L 308 64 L 292 70 Z" fill="' + C.flag + '"/>' +
+      T(268, 100, L("그린", "Green"), { s: 10, c: C.acc });
+    b += '<circle cx="70" cy="70" r="14" fill="' + C.ink + '"/>' +
+      '<path d="M 60 86 Q 70 82 80 86 L 82 128 Q 70 134 58 128 Z" fill="' + C.ink + '"/>' +
+      '<line x1="70" y1="104" x2="96" y2="120" stroke="' + C.ink + '" stroke-width="3.5" stroke-linecap="round"/>';
+    /* 열린 클럽 면 */
+    b += '<ellipse cx="106" cy="124" rx="20" ry="9" transform="rotate(28 106 124)" fill="#c9ccd2" stroke="' + C.ink + '" stroke-width="2.2"/>' +
+      '<path d="M 120 106 Q 136 112 142 126" fill="none" stroke="' + C.acc + '" stroke-width="2.6" class="spPulse"/>' +
+      T(120, 92, L("면을 열고 (바운스 활용)", "Open the face (use the bounce)"), { s: 10, w: 700, c: C.acc });
+    var d = kind === 12 ? "M 104,136 Q 190,44 300,70" : "M 104,136 Q 176,48 262,110 Q 284,124 298,108";
+    b += trail(d, { marker: mk, w: 2.8 }) + ball(d, { x: 104, y: 136, dur: 2.2, glow: true }) +
+      '<circle cx="166" cy="132" r="12" fill="none" stroke="' + C.hi + '" stroke-width="2.5" class="spPulse"/>' +
+      T(150, 164, L("① 모래를 먼저 → ② 공이 따라 나온다", "① sand first → ② ball follows"), { s: 10.5, w: 700, c: C.acc });
+    if (kind === 11) b += T(196, 70, L("볼을 닫고 내려찍기", "Closed face, steep entry"), { s: 10, w: 700, c: "#c2410c" });
+    b += '<rect x="10" y="8" width="' + (kind === 11 ? 124 : kind === 12 ? 128 : 96) + '" height="20" rx="10" fill="' + C.acc + '"/>' + T(19, 22, kind === 11 ? L("묻힌 볼 — 닫고 내려찍기", "Plugged lie — closed, steep") : kind === 12 ? L("멀리 보내는 벙커샷", "Long bunker shot") : L("벙커 탈출", "Bunker escape"), { s: 10.5, w: 800, c: "#fff", halo: false });
+    return box(b, kind === 11 ? L("<b>묻힌 볼</b> 클럽 면을 닫고 가파르게 내려찍어 모래와 함께 공을 터뜨립니다.", "<b>Plugged lie</b> Close the face and hit steeply to explode the ball out with the sand.")
+      : kind === 12 ? L("<b>긴 벙커샷</b> 그린까지 멀면 클럽을 크게 잡고 모래를 얇게 덜어 멀리 보냅니다.", "<b>Long bunker shot</b> Take more club and take less sand to send it further.")
+        : L("<b>벙커 탈출</b> 클럽 면을 열고 공 뒤 모래를 먼저 쳐서 공을 그린으로 터뜨립니다.", "<b>Bunker escape</b> Open the face and hit the sand behind the ball so it pops out onto the green."));
+  }
+  function artWind() {
+    var g = bgGrad(nid("g"));
+    var b = g + '<path d="M 40 54 Q 120 36 200 56 M 190 46 L 204 56 L 188 66" stroke="' + C.acc + '" stroke-width="3.5" fill="none" class="spPulse"/>' +
+      '<path d="M 60 78 Q 130 64 190 80 M 182 72 L 194 80 L 180 88" stroke="' + C.acc + '" stroke-width="3" fill="none" class="spPulse"/>' +
+      T(214, 54, L("맞바람", "Into wind"), { s: 11, w: 800, c: C.acc });
+    b += '<rect x="30" y="100" width="130" height="62" rx="12" fill="#fff" stroke="' + C.acc + '" stroke-width="2"/>' +
+      T(95, 124, L("바람 맞으면 클럽 2개 더", "Into wind: 2 more clubs"), { s: 10.5, w: 800, a: "middle", c: C.acc, halo: false }) +
+      T(95, 144, L("뒷바람은 1개 줄여", "Downwind: one less"), { s: 10, a: "middle", c: C.ink, halo: false });
+    b += '<rect x="180" y="100" width="130" height="62" rx="12" fill="' + C.acc2 + '" stroke="' + C.acc + '" stroke-width="2"/>' +
+      T(245, 124, L("스윙은 평소보다 부드럽게", "Make a smoother swing"), { s: 10, w: 700, a: "middle", c: C.acc, halo: false }) +
+      T(245, 144, L("탄도를 낮게", "Keep the flight low"), { s: 10, a: "middle", c: C.ink, halo: false });
+    b += '<rect x="10" y="8" width="120" height="20" rx="10" fill="' + C.acc + '"/>' + T(19, 22, L("바람과 고도 보정", "Wind & elevation"), { s: 10.5, w: 800, c: "#fff", halo: false });
+    return box(b, L("<b>바람</b> 맞바람에서는 클럽 2개 크게, 뒷바람은 1개 작게 잡고 스윙은 부드럽게 합니다.", "<b>Wind</b> Take two more clubs into wind and one less downwind; swing smoothly."));
+  }
+  function artDistance() {
+    var g = bgGrad(nid("g")), mk = nid("m");
+    var b = g + arrowDef(mk, C.hi) + holeMap();
+    b += '<line x1="170" y1="160" x2="170" y2="44" stroke="' + C.red + '" stroke-width="2.4" stroke-dasharray="5 4" class="spTr"/>' +
+      '<circle cx="170" cy="44" r="7" fill="' + C.red + '"/>' +
+      T(196, 96, L("레이저 거리는 깃대까지 측정", "Laser the flag, not the middle"), { s: 10, w: 700, c: C.red }) +
+      T(196, 112, L("(그린 중앙이 아니라)", "(not the centre of the green)"), { s: 9.5, c: C.ink }) +
+      '<rect x="10" y="8" width="110" height="20" rx="10" fill="' + C.acc + '"/>' + T(19, 22, L("거리 측정", "Distance"), { s: 10.5, w: 800, c: "#fff", halo: false });
+    return box(b, L("<b>레이저 거리</b> 레이저 거리계는 깃대까지를 재는 도구 — 거리 보정 후 클럽을 고릅니다.", "<b>Laser distance</b> A laser measures to the flag — adjust for conditions and pick your club."));
+  }
+  function artRoutine() {
+    var g = bgGrad(nid("g"));
+    var b = g + '<circle cx="170" cy="96" r="64" fill="none" stroke="' + C.acc + '" stroke-width="3" stroke-dasharray="8 6" class="spTr"/>' +
+      '<circle cx="170" cy="96" r="30" fill="' + C.acc + '" opacity=".14"/>' +
+      T(170, 92, L("3단계", "3 steps"), { s: 15, w: 900, a: "middle", c: C.acc }) +
+      T(170, 110, L("샷 루틴", "shot routine"), { s: 10.5, a: "middle", c: C.acc });
+    b += '<circle cx="170" cy="32" r="17" fill="#fff" stroke="' + C.acc + '" stroke-width="2.5"/>' + T(170, 36, "1", { s: 13, w: 800, a: "middle", c: C.acc, halo: false }) + T(206, 24, L("뒤에서 목표 보기", "Look from behind"), { s: 10.5 });
+    b += '<circle cx="268" cy="132" r="17" fill="#fff" stroke="' + C.acc + '" stroke-width="2.5"/>' + T(268, 136, "2", { s: 13, w: 800, a: "middle", c: C.acc, halo: false }) + T(292, 152, L("어드레스·정렬", "Address & align"), { s: 10.5, a: "end" });
+    b += '<circle cx="72" cy="132" r="17" fill="#fff" stroke="' + C.acc + '" stroke-width="2.5"/>' + T(72, 136, "3", { s: 13, w: 800, a: "middle", c: C.acc, halo: false }) + T(48, 152, L("스윙은 한 번에", "One smooth swing"), { s: 10.5 });
+    b += '<rect x="10" y="8" width="112" height="20" rx="10" fill="' + C.acc + '"/>' + T(19, 22, L("샷 전 3단계 루틴", "Pre-shot 3-step routine"), { s: 10.5, w: 800, c: "#fff", halo: false });
+    return box(b, L("<b>샷 루틴</b> 뒤에서 목표 보기 → 어드레스·정렬 → 망설이지 말고 한 번에 스윙.", "<b>Shot routine</b> Look from behind, set up and align, then swing without hesitation."));
+  }
+  function artMental() {
+    var g = bgGrad(nid("g"));
+    var b = g + '<circle cx="110" cy="100" r="46" fill="#fff" stroke="' + C.acc + '" stroke-width="4" class="spPulse"/>' +
+      '<text x="110" y="108" text-anchor="middle" font-size="26" font-weight="900" fill="' + C.acc + '">3s</text>' +
+      T(110, 162, L("실수는 3초만 생각하고 놓아주기", "Three seconds on a miss, then let it go"), { s: 10, w: 700, a: "middle", c: C.acc });
+    b += '<rect x="186" y="46" width="136" height="54" rx="10" fill="' + C.acc2 + '" stroke="' + C.acc + '" stroke-width="1.5"/>' +
+      T(254, 68, L("다음 샷에만 집중", "Focus on the next shot"), { s: 10.5, w: 700, a: "middle", c: C.acc, halo: false }) +
+      T(254, 86, L("결과는 내 통제 밖", "The result is not yours to control"), { s: 9.5, a: "middle", c: C.ink, halo: false });
+    b += '<rect x="186" y="110" width="136" height="54" rx="10" fill="#fff" stroke="' + C.line + '" stroke-width="1.5"/>' +
+      T(254, 132, L("호흡 한 번 — 긴장 풀기", "One breath — release tension"), { s: 10, w: 700, a: "middle", c: C.ink, halo: false }) +
+      T(254, 150, L("한 샷에만 집중", "One shot at a time"), { s: 10, a: "middle", c: C.ink, halo: false });
+    return box(b, L("<b>멘탈 루틴</b> 실수는 3초만 생각하고 놓아주기 — 다음 샷에만 집중합니다.", "<b>Mental routine</b> Give a miss three seconds, then let it go and focus on the next shot."));
+  }
+  function artScorecard() {
+    var g = bgGrad(nid("g"));
+    var b = g + '<rect x="26" y="32" width="288" height="136" rx="12" fill="#fff" stroke="' + C.acc + '" stroke-width="2.5"/>' +
+      '<line x1="26" y1="72" x2="314" y2="72" stroke="' + C.line + '" stroke-width="2"/>' +
+      '<line x1="26" y1="116" x2="314" y2="116" stroke="' + C.line + '" stroke-width="2"/>';
+    b += T(100, 58, L("전반 9홀", "Front 9"), { s: 12, w: 800, a: "middle", c: C.acc }) + T(238, 58, L("후반 9홀", "Back 9"), { s: 12, w: 800, a: "middle", c: C.acc });
+    b += '<rect x="64" y="78" width="72" height="30" rx="8" fill="none" stroke="' + C.hi + '" stroke-width="2.5" class="spPulse"/>' + T(100, 98, "42", { s: 24, w: 900, a: "middle", c: C.ink, halo: false }) + T(238, 98, "—", { s: 24, w: 900, a: "middle", c: C.mute });
+    b += T(100, 144, L("9홀마다 스코어 확인", "Check the score every 9"), { s: 9.5, a: "middle", c: C.ink }) + T(238, 144, L("목표 대비 ± 계산", "Vs target"), { s: 9.5, a: "middle", c: C.ink });
+    b += '<rect x="10" y="8" width="118" height="20" rx="10" fill="' + C.acc + '"/>' + T(19, 22, L("스코어는 9홀마다", "Score every 9 holes"), { s: 10.5, w: 800, c: "#fff", halo: false });
+    return box(b, L("<b>9홀마다 확인</b> 9홀마다 스코어와 목표 차이를 점검해 남은 홀 전략을 조정합니다.", "<b>Check every 9</b> Review your score against the target at the turn and adjust the plan."));
+  }
+  function artFocus() {
+    var g = bgGrad(nid("g"));
+    var b = g + '<circle cx="170" cy="96" r="60" fill="none" stroke="' + C.acc + '" stroke-width="3" stroke-dasharray="8 6" class="spTr"/>' +
+      '<circle cx="170" cy="96" r="34" fill="' + C.acc + '" opacity=".14"/>' +
+      T(170, 92, L("한 가지 샷", "One shot"), { s: 13, w: 900, a: "middle", c: C.acc }) +
+      T(170, 110, L("에만 집중", "at a time"), { s: 12, w: 800, a: "middle", c: C.acc }) +
+      '<circle cx="170" cy="96" r="10" fill="#fff" stroke="' + C.acc + '" stroke-width="2.5" class="spPulse"/>';
+    b += '<rect x="10" y="8" width="130" height="20" rx="10" fill="' + C.acc + '"/>' + T(19, 22, L("잘 되는 샷 하나에 집중", "Focus on one good shot"), { s: 10.5, w: 800, c: "#fff", halo: false });
+    return box(b, L("<b>한 샷에 집중</b> 여러 생각을 버리고 잘 되는 샷 하나만 떠올리며 스윙합니다.", "<b>One shot</b> Drop the clutter and picture the one shot you hit well."));
+  }
+  function artTeeHeight() {
+    var g = bgGrad(nid("g"));
+    var b = g + '<rect x="14" y="124" width="312" height="52" rx="10" fill="' + C.fair + '"/>' +
+      '<line x1="120" y1="124" x2="120" y2="96" stroke="' + C.ink + '" stroke-width="2.5"/>' +
+      '<line x1="112" y1="110" x2="128" y2="110" stroke="' + C.ink + '" stroke-width="2.5"/>' +
+      '<circle cx="120" cy="88" r="13" fill="' + C.ball + '" stroke="#444" stroke-width="1.5" class="spPulse"/>' +
+      T(144, 92, L("공 반 개가 클럽 위로 나오게", "Half the ball above the crown"), { s: 10.5, w: 700, c: C.acc });
+    b += '<rect x="196" y="50" width="118" height="44" rx="10" fill="#fff" stroke="' + C.acc + '" stroke-width="1.8"/>' +
+      T(255, 68, L("매번 같은 높이로", "Same height every time"), { s: 10, w: 700, a: "middle", c: C.acc, halo: false }) +
+      T(255, 84, L("티를 꽂는 깊이까지 고정", "Same tee depth too"), { s: 9.5, a: "middle", c: C.ink, halo: false });
+    b += '<rect x="10" y="8" width="130" height="20" rx="10" fill="' + C.acc + '"/>' + T(19, 22, L("티 높이를 매번 같게", "Same tee height every time"), { s: 10.5, w: 800, c: "#fff", halo: false });
+    return box(b, L("<b>티 높이</b> 티 높이를 매번 같게 하면 드라이버의 탄점이 안정됩니다.", "<b>Tee height</b> Keep the tee height the same every time to strike the driver consistently."));
+  }
+  function artGoal() {
+    var g = bgGrad(nid("g"));
+    var b = g + '<circle cx="110" cy="96" r="46" fill="#fff" stroke="' + C.acc + '" stroke-width="4"/>' +
+      '<path d="M 110 62 L 118 86 L 144 86 L 122 100 L 130 124 L 110 108 L 90 124 L 98 100 L 76 86 L 102 86 Z" fill="' + C.hi + '" stroke="' + C.acc + '" stroke-width="2" class="spPulse"/>' +
+      T(110, 162, L("라운드 목표는 1개만", "One goal per round"), { s: 10.5, w: 800, a: "middle", c: C.acc });
+    b += '<rect x="188" y="52" width="128" height="52" rx="10" fill="' + C.acc2 + '" stroke="' + C.acc + '" stroke-width="1.5"/>' +
+      T(252, 74, L("예: 페어웨이 10개", "e.g. 10 fairways"), { s: 10, w: 700, a: "middle", c: C.acc, halo: false }) +
+      T(252, 92, L("예: 3퍼팅 0번", "or: zero three-putts"), { s: 10, a: "middle", c: C.ink, halo: false });
+    b += '<rect x="188" y="114" width="128" height="36" rx="10" fill="#fff" stroke="' + C.line + '" stroke-width="1.5"/>' +
+      T(252, 136, L("목표를 정하면 집중이 쉬워진다", "A goal makes focus easy"), { s: 9.5, a: "middle", c: C.ink });
+    return box(b, L("<b>라운드 목표</b> 라운드 전에 목표를 하나만 정하면 샷마다의 선택이 쉬워집니다.", "<b>Round goal</b> Pick one goal before the round — every shot decision gets easier."));
+  }
+  function artPractice() {
+    var g = bgGrad(nid("g"));
+    var days = [L("월", "M"), L("화", "T"), L("수", "W"), L("목", "T"), L("금", "F"), L("토", "S"), L("일", "S")];
+    var b = g;
+    days.forEach(function (d, i) {
+      var x = 26 + i * 42;
+      b += '<rect x="' + x + '" y="42" width="36" height="70" rx="8" fill="#fff" stroke="' + C.line + '" stroke-width="1.6"/>' +
+        T(x + 18, 62, d, { s: 11, w: 800, a: "middle", c: C.acc, halo: false }) +
+        (i === 0 || i === 2 || i === 4 ? '<circle cx="' + (x + 18) + '" cy="88" r="8" fill="' + C.acc + '" class="spPulse"/>' : '');
+    });
+    b += T(170, 140, L("주 3회 · 약점 하나씩 30분씩", "3 x week, one weakness for 30 min each"), { s: 10.5, w: 700, a: "middle", c: C.acc }) +
+      T(170, 160, L("연습 계획: 목표 → 드릴 → 기록", "Plan: target → drill → record"), { s: 10, a: "middle", c: C.ink }) +
+      '<rect x="10" y="8" width="110" height="20" rx="10" fill="' + C.acc + '"/>' + T(19, 22, L("연습 계획", "Practice plan"), { s: 10.5, w: 800, c: "#fff", halo: false });
+    return box(b, L("<b>연습 계획</b> 약점 하나를 정해 주 3회 30분씩 — 목표 → 드릴 → 기록 순으로 연습합니다.", "<b>Practice plan</b> Pick one weakness, train 3 times a week for 30 minutes: target, drill, record."));
+  }
+  function artFirstRound() {
+    var g = bgGrad(nid("g"));
+    var b = g + holeMap({ labels: false }) +
+      '<circle cx="170" cy="42" r="22" fill="none" stroke="' + C.hi + '" stroke-width="3" class="spPulse"/>' +
+      T(170, 94, L("18홀", "18 holes"), { s: 22, w: 900, a: "middle", c: C.acc }) +
+      '<rect x="10" y="8" width="140" height="20" rx="10" fill="' + C.acc + '"/>' + T(19, 22, L("첫 필드 라운드", "First round on course"), { s: 10.5, w: 800, c: "#fff", halo: false });
+    return box(b, L("<b>첫 필드 라운드</b> 규칙·에티켓을 지키며 18홀 완주가 목표 — 속도보다 매 홀을 즐기세요.", "<b>First round</b> The goal is to complete 18 holes with good etiquette — enjoy each hole."));
+  }
+  function artTrajectory() {
+    var g = bgGrad(nid("g")), mk = nid("m");
+    var b = g + arrowDef(mk, C.hi) +
+      '<line x1="0" y1="164" x2="340" y2="164" stroke="' + C.fairD + '" stroke-width="7" opacity=".75"/>' +
+      figure(70, 164, { s: 0.92 });
+    b += trail("M 116,140 Q 190,20 310,150", { marker: mk, w: 2.6 }) + ball("M 116,140 Q 190,20 310,150", { x: 116, y: 140, dur: 2.3 });
+    b += trail("M 116,140 Q 190,110 280,158", { marker: mk, w: 2.4, c: "#7ad9ff" }) +
+      T(250, 24, L("높은 샷 — 공을 왼발 쪽, 면 열고 큰 피니시", "High: ball forward, open face, big finish"), { s: 10, w: 700, c: C.acc }) +
+      T(196, 104, L("낮은 샷 — 공을 오른발 쪽, 짧은 피니시", "Low: ball back, short finish"), { s: 10, w: 700, c: "#1a7ea8" });
+    b += '<rect x="10" y="8" width="120" height="20" rx="10" fill="' + C.acc + '"/>' + T(19, 22, L("샷 높이 조절", "Trajectory control"), { s: 10.5, w: 800, c: "#fff", halo: false });
+    return box(b, L("<b>샷 높이</b> 공 위치와 클럽 면, 피니시 크기로 높고 낮은 탄도를 만듭니다.", "<b>Trajectory</b> Ball position, face angle and finish size control high and low shots."));
+  }
+  function artSpin() {
+    var g = bgGrad(nid("g")), mk = nid("m");
+    var b = g + arrowDef(mk, C.hi) +
+      '<rect x="14" y="120" width="312" height="56" rx="10" fill="' + C.green + '"/>' +
+      '<line x1="288" y1="112" x2="288" y2="84" stroke="' + C.ink + '" stroke-width="2.2"/><path d="M 288 84 L 304 90 L 288 96 Z" fill="' + C.flag + '"/>' +
+      '<circle cx="288" cy="116" r="4" fill="#1b1b1b"/>';
+    b += trail("M 50,120 Q 160,20 280,116", { marker: mk, w: 2.8 }) + ball("M 50,120 Q 160,20 280,116", { x: 50, y: 120, dur: 2.3, glow: true });
+    b += '<circle cx="280" cy="116" r="8" fill="none" stroke="' + C.hi + '" stroke-width="2.5" class="spPulse"/>' +
+      '<path d="M 268,100 A 14 14 0 1 1 292,104" fill="none" stroke="' + C.acc + '" stroke-width="2.6" class="spPulse"/>' +
+      T(186, 60, L("백스핀 → 그린에서 세워진다", "Backspin → the ball checks on the green"), { s: 10.5, w: 700, c: C.acc });
+    b += '<rect x="10" y="8" width="120" height="20" rx="10" fill="' + C.acc + '"/>' + T(19, 22, L("스핀 컨트롤", "Spin control"), { s: 10.5, w: 800, c: "#fff", halo: false });
+    return box(b, L("<b>스핀 컨트롤</b> 클럽 면으로 공을 아래로 감아 치면 백스핀이 걸려 그린에서 공이 세워집니다.", "<b>Spin control</b> Pinch the ball against the face for backspin so it checks on the green."));
+  }
+  function artShape() {
+    var g = bgGrad(nid("g")), mk = nid("m");
+    var b = g + arrowDef(mk, C.hi) +
+      '<line x1="0" y1="164" x2="340" y2="164" stroke="' + C.fairD + '" stroke-width="7" opacity=".75"/>' +
+      figure(60, 164, { s: 0.9 });
+    b += trail("M 104,136 Q 190,60 320,96", { marker: mk, w: 2.6, c: "#ffcf5a" }) +
+      trail("M 104,136 Q 200,110 320,60", { marker: mk, w: 2.6, c: "#7ad9ff" }) +
+      T(250, 122, L("드로 (오른→왼)", "Draw (right to left)"), { s: 10, w: 800, c: C.acc }) +
+      T(250, 44, L("페이드 (왼→오른)", "Fade (left to right)"), { s: 10, w: 800, c: "#1a7ea8" }) +
+      ball("M 104,136 Q 190,60 320,96", { x: 104, y: 136, dur: 2.3 });
+    b += '<rect x="10" y="8" width="120" height="20" rx="10" fill="' + C.acc + '"/>' + T(19, 22, L("구질 만들기(드로·페이드)", "Shot shaping (draw · fade)"), { s: 10.5, w: 800, c: "#fff", halo: false });
+    return box(b, L("<b>구질</b> 클럽 면 각도와 스윙 궤적을 바꿔 왼쪽(드로) 또는 오른쪽(페이드)으로 휘게 합니다.", "<b>Shot shaping</b> Face angle and swing path curve the ball left (draw) or right (fade)."));
+  }
+  function artWeight() {
+    var g = bgGrad(nid("g")), mk = nid("m");
+    var b = g + arrowDef(mk, C.hi) +
+      '<line x1="0" y1="164" x2="340" y2="164" stroke="' + C.fairD + '" stroke-width="7" opacity=".75"/>' +
+      figure(150, 164, { s: 0.95 });
+    b += '<path d="M 110,150 Q 70,132 62,110" fill="none" stroke="' + C.hi + '" stroke-width="2.6" stroke-dasharray="5 4" marker-end="url(#' + mk + ')" class="spTr"/>' +
+      '<path d="M 190,150 Q 240,130 250,108" fill="none" stroke="' + C.hi + '" stroke-width="2.6" stroke-dasharray="5 4" marker-end="url(#' + mk + ')" class="spTr"/>' +
+      T(20, 100, L("백스윙: 뒤발로", "Backswing: to back foot"), { s: 10, w: 700, c: C.acc }) +
+      T(214, 94, L("다운스윙: 앞발로", "Downswing: to front foot"), { s: 10, w: 700, c: C.acc }) +
+      T(170, 182, L("지면을 밀어 올라오는 지면 반력", "Ground force pushes back up"), { s: 10, a: "middle", c: C.acc });
+    b += '<rect x="10" y="8" width="130" height="20" rx="10" fill="' + C.acc + '"/>' + T(19, 22, L("체중 이동과 지면 반력", "Weight shift & ground force"), { s: 10.5, w: 800, c: "#fff", halo: false });
+    return box(b, L("<b>체중 이동</b> 백스윙에서 뒤발로, 다운스윙에서 앞발로 — 지면을 밀어 거리와 안정을 얻습니다.", "<b>Weight shift</b> Load the back foot, then shift to the front — push the ground for distance and balance."));
+  }
+  function artTempo() {
+    var g = bgGrad(nid("g"));
+    var b = g + '<circle cx="110" cy="100" r="46" fill="#fff" stroke="' + C.acc + '" stroke-width="4"/>' +
+      '<line x1="110" y1="100" x2="110" y2="68" stroke="' + C.ink + '" stroke-width="4" stroke-linecap="round"/>' +
+      '<line x1="110" y1="100" x2="134" y2="112" stroke="' + C.ink + '" stroke-width="4" stroke-linecap="round" class="spPulse"/>' +
+      T(110, 162, L("백스윙 : 다운스윙 = 3 : 1", "Backswing : downswing = 3 : 1"), { s: 10.5, w: 800, a: "middle", c: C.acc });
+    b += '<rect x="186" y="46" width="136" height="50" rx="10" fill="' + C.acc2 + '" stroke="' + C.acc + '" stroke-width="1.5"/>' +
+      T(254, 66, L("느린 백스윙", "Slow backswing"), { s: 10.5, w: 700, a: "middle", c: C.acc, halo: false }) +
+      T(254, 84, L("3박자", "three beats"), { s: 10, a: "middle", c: C.ink, halo: false });
+    b += '<rect x="186" y="106" width="136" height="50" rx="10" fill="#fff" stroke="' + C.line + '" stroke-width="1.5"/>' +
+      T(254, 126, L("빠른 다운스윙", "Quick downswing"), { s: 10.5, w: 700, a: "middle", c: C.ink, halo: false }) +
+      T(254, 144, L("1박자", "one beat"), { s: 10, a: "middle", c: C.ink, halo: false });
+    return box(b, L("<b>템포와 리듬</b> 백스윙을 3박자로 천천히, 다운스윙은 1박자로 — 리듬이 거리와 정확도를 만듭니다.", "<b>Tempo & rhythm</b> Three beats back, one beat down — rhythm gives both distance and accuracy."));
+  }
+  function artDriverIron(kind) {
+    var g = bgGrad(nid("g")), mk = nid("m");
+    var b = g + arrowDef(mk, C.hi) +
+      '<line x1="0" y1="164" x2="340" y2="164" stroke="' + C.fairD + '" stroke-width="7" opacity=".75"/>' +
+      figure(70, 164, { s: 0.9 });
+    if (kind === "driver") {
+      b += '<line x1="112" y1="160" x2="112" y2="132" stroke="' + C.ink + '" stroke-width="2.4"/><line x1="104" y1="146" x2="120" y2="146" stroke="' + C.ink + '" stroke-width="2.4"/>' +
+        '<circle cx="112" cy="126" r="9" fill="' + C.ball + '" stroke="#444" stroke-width="1.4"/>' +
+        trail("M 116,126 Q 190,10 318,104", { marker: mk, w: 2.8 }) +
+        T(176, 40, L("티 높이: 공 반 개가 클럽 위로", "Tee height: half the ball above the crown"), { s: 10, w: 700, c: C.acc }) +
+        T(200, 124, L("볼은 왼발 안쪽 · 정렬은 왼쪽 절반", "Ball inside the left heel · aim left half"), { s: 10, w: 700, c: C.acc });
+      b += '<rect x="10" y="8" width="128" height="20" rx="10" fill="' + C.acc + '"/>' + T(19, 22, L("드라이버 정확성", "Driver accuracy"), { s: 10.5, w: 800, c: "#fff", halo: false });
+      return box(b, L("<b>드라이버</b> 티 높이를 일정하게, 볼은 왼발 안쪽, 목표는 페어웨이 절반 — 힘은 100% 쓰지 않습니다.", "<b>Driver</b> Same tee height, ball inside the left heel, aim at half a fairway — swing at 80% effort."));
+    }
+    b += '<line x1="100" y1="160" x2="100" y2="146" stroke="' + C.ink + '" stroke-width="2"/><circle cx="100" cy="140" r="8" fill="' + C.ball + '" stroke="#444" stroke-width="1.4"/>' +
+      trail("M 104,140 Q 190,40 310,104", { marker: mk, w: 2.8 }) +
+      '<ellipse cx="112" cy="160" rx="16" ry="4" fill="#6b4a2a" opacity=".7"/>' +
+      T(170, 124, L("공 뒤를 임팩트 → 잔디를 먼저 파지 않기", "Ball first, then the turf"), { s: 10, w: 700, c: C.acc }) +
+      T(200, 92, L("팔로스루 후 디봇은 공 앞에", "Divot starts in front of the ball"), { s: 10, w: 700, c: C.acc });
+    b += '<rect x="10" y="8" width="120" height="20" rx="10" fill="' + C.acc + '"/>' + T(19, 22, L("아이언 정확성", "Iron accuracy"), { s: 10.5, w: 800, c: "#fff", halo: false });
+    return box(b, L("<b>아이언</b> 공을 먼저 맞히고 잔디는 그 뒤에 — 무게중심이 앞발에 실린 채로 임팩트합니다.", "<b>Iron</b> Ball first, turf second — weight forward through the strike."));
+  }
+  function artApproach() {
+    var g = bgGrad(nid("g")), mk = nid("m");
+    var b = g + arrowDef(mk, C.hi) +
+      '<rect x="14" y="110" width="160" height="60" rx="10" fill="' + C.fair + '"/>' +
+      '<rect x="174" y="70" width="152" height="100" rx="10" fill="' + C.green + '"/>' +
+      '<line x1="290" y1="96" x2="290" y2="70" stroke="' + C.ink + '" stroke-width="2.2"/><path d="M 290 70 L 306 76 L 290 82 Z" fill="' + C.flag + '"/>' +
+      '<circle cx="290" cy="96" r="4" fill="#1b1b1b"/>' +
+      trail("M 50,130 Q 170,10 282,92", { marker: mk, w: 2.8 }) + ball("M 50,130 Q 170,10 282,92", { x: 50, y: 130, dur: 2.3, glow: true }) +
+      T(70, 46, L("30~70m 피치·칩", "30–70 m pitch / chip"), { s: 10.5, w: 700, c: C.acc }) +
+      T(196, 156, L("그린 가까이 붙이기", "Stick it close"), { s: 10, w: 700, c: C.acc });
+    b += '<rect x="10" y="8" width="130" height="20" rx="10" fill="' + C.acc + '"/>' + T(19, 22, L("어프로치(피치·칩)", "Approach (pitch · chip)"), { s: 10.5, w: 800, c: "#fff", halo: false });
+    return box(b, L("<b>어프로치</b> 30~70m는 피치·칩으로 그린에 붙이기 — 스윙 크기는 백스윙 거리로 조절합니다.", "<b>Approach</b> From 30–70 m use a pitch or chip and control the distance with backswing length."));
+  }
+  function artGreenRead() {
+    var g = bgGrad(nid("g")), mk = nid("m");
+    var b = g + arrowDef(mk, C.hi) +
+      '<ellipse cx="170" cy="98" rx="140" ry="72" fill="' + C.green + '" stroke="' + C.fairD + '" stroke-width="2.5"/>' +
+      '<circle cx="236" cy="70" r="6" fill="#1b1b1b"/>' +
+      '<line x1="236" y1="70" x2="236" y2="44" stroke="' + C.ink + '" stroke-width="2.2"/><path d="M 236 44 L 252 50 L 236 56 Z" fill="' + C.flag + '"/>';
+    b += '<path d="M 60 120 Q 140 104 226 74" fill="none" stroke="' + C.hi + '" stroke-width="3" stroke-dasharray="7 5" class="spTr"/>' +
+      '<path d="M 90 60 L 150 46 M 142 38 L 154 46 L 142 54" stroke="' + C.acc + '" stroke-width="3" fill="none" class="spPulse"/>' +
+      T(60, 48, L("경사: 높은 곳 → 낮은 곳", "Slope: high → low"), { s: 10.5, w: 700, c: C.acc }) +
+      T(110, 148, L("브레이크는 70%만 보고 약하게 굴리기", "Read 70% of the break and die it in"), { s: 10.5, w: 700, c: C.acc });
+    b += ball("M 60 120 Q 140 104 226 74", { x: 60, y: 120, dur: 2.4, glow: true });
+    b += '<rect x="10" y="8" width="120" height="20" rx="10" fill="' + C.acc + '"/>' + T(19, 22, L("그린 읽기", "Reading the green"), { s: 10.5, w: 800, c: "#fff", halo: false });
+    return box(b, L("<b>그린 읽기</b> 경사와 빠르기를 함께 읽고, 브레이크는 70%만 봐서 홀 주변에서 죽게 굴립니다.", "<b>Reading the green</b> Read slope and speed together; play 70% of the break and let it die at the hole."));
+  }
+  function artCourseMgmt() {
+    var g = bgGrad(nid("g")), mk = nid("m");
+    var b = g + arrowDef(mk, C.hi) + holeMap() +
+      '<circle cx="170" cy="118" r="13" fill="none" stroke="' + C.hi + '" stroke-width="3" class="spPulse"/>' +
+      trail("M 170 160 Q 168 140 170 120", { marker: mk, w: 2.6 }) +
+      T(194, 120, L("① 레이업 → ② 쉬운 어프로치", "① lay up → ② easy approach"), { s: 9.5, w: 700, c: C.acc }) +
+      '<rect x="10" y="8" width="130" height="20" rx="10" fill="' + C.acc + '"/>' + T(19, 22, L("코스 매니지먼트", "Course management"), { s: 10.5, w: 800, c: "#fff", halo: false });
+    return box(b, L("<b>코스 매니지먼트</b> 타수를 줄이는 선택 — 위험한 핀보다 넓은 안전 지대를 노립니다.", "<b>Course management</b> Choose the shot that saves strokes — safe side over the risky pin."));
+  }
+  function artTrouble() {
+    var g = bgGrad(nid("g")), mk = nid("m");
+    var b = g + arrowDef(mk, C.hi) +
+      '<rect x="14" y="14" width="312" height="162" rx="12" fill="' + C.fair + '"/>' +
+      /* 나무 */
+      '<g><rect x="96" y="86" width="10" height="42" fill="#7a5a33"/><circle cx="101" cy="72" r="24" fill="#3f7a45"/><circle cx="82" cy="80" r="15" fill="#4f8f54"/></g>' +
+      '<rect x="60" y="128" width="90" height="30" rx="7" fill="' + C.rough + '"/>' +
+      '<line x1="270" y1="70" x2="270" y2="44" stroke="' + C.ink + '" stroke-width="2.2"/><path d="M 270 44 L 286 50 L 270 56 Z" fill="' + C.flag + '"/>' +
+      trail("M 160,146 Q 204,132 250,96", { marker: mk, w: 2.6, c: "#ffcf5a" }) +
+      T(168, 170, L("한 타 손실로 막는 펀치 아웃", "Punch out for one shot lost"), { s: 10, w: 700, c: C.acc }) +
+      T(160, 60, L("나무 아래·러프", "Under trees / rough"), { s: 10, w: 700, c: C.acc });
+    b += '<rect x="10" y="8" width="130" height="20" rx="10" fill="' + C.acc + '"/>' + T(19, 22, L("위기관리 샷", "Trouble shot"), { s: 10.5, w: 800, c: "#fff", halo: false });
+    return box(b, L("<b>위기관리</b> 나무 아래·러프에서는 펀치 아웃으로 페어웨이에 나와 한 타 손실로 막습니다.", "<b>Trouble shot</b> From under trees or thick rough, punch out to the fairway and limit the damage to one shot."));
+  }
+  function artScoring() {
+    var g = bgGrad(nid("g")), mk = nid("m");
+    var b = g + arrowDef(mk, C.hi) +
+      '<ellipse cx="200" cy="80" rx="100" ry="52" fill="' + C.green + '" stroke="' + C.fairD + '" stroke-width="2.5"/>' +
+      '<circle cx="250" cy="70" r="5" fill="#1b1b1b"/><line x1="250" y1="70" x2="250" y2="46" stroke="' + C.ink + '" stroke-width="2"/><path d="M 250 46 L 264 51 L 250 57 Z" fill="' + C.flag + '"/>';
+    b += trail("M 60,150 Q 150,10 236,64 Q 246,68 250,70", { marker: mk, w: 2.6 }) +
+      ball("M 60,150 Q 150,10 236,64 Q 246,68 250,70", { x: 60, y: 150, dur: 2.3, glow: true }) +
+      T(70, 46, L("① 그린을 놓쳐도", "① Miss the green,"), { s: 10.5, w: 700, c: C.acc }) +
+      T(70, 62, L("② 칩&퍼트로 파 지키기", "② chip & putt to save par"), { s: 10.5, w: 700, c: C.acc }) +
+      T(212, 152, L("업앤다운", "Up and down"), { s: 12, w: 800, c: C.acc });
+    b += '<rect x="10" y="8" width="130" height="20" rx="10" fill="' + C.acc + '"/>' + T(19, 22, L("스코어링 (업앤다운)", "Scoring (up and down)"), { s: 10.5, w: 800, c: "#fff", halo: false });
+    return box(b, L("<b>업앤다운</b> 그린을 놓쳐도 칩&퍼트로 파를 지키는 것이 스코어를 지키는 핵심입니다.", "<b>Up and down</b> Miss the green, chip close and hole the putt to save par."));
+  }
+  function artSwingAnalysis() {
+    var g = bgGrad(nid("g")), mk = nid("m");
+    var b = g + arrowDef(mk, C.hi) +
+      '<line x1="0" y1="164" x2="340" y2="164" stroke="' + C.fairD + '" stroke-width="7" opacity=".75"/>' +
+      figure(130, 164, { s: 0.92 }) +
+      '<circle cx="164" cy="84" r="5" fill="' + C.ink + '"/>' +
+      '<path d="' + arcD(164, 84, 66, -142, 128) + '" fill="none" stroke="' + C.acc + '" stroke-width="2.6" stroke-dasharray="6 6" class="spTr" opacity=".55"/>' +
+      clubG(164, 84, "-142;-142;14;14;128;128", 2.8, { len: 60 });
+    b += '<rect x="230" y="26" width="94" height="66" rx="10" fill="#10233f" stroke="' + C.ink + '" stroke-width="2"/>' +
+      T(277, 48, L("영상 점검", "Video check"), { s: 10, w: 800, a: "middle", c: "#fff", halo: false }) +
+      T(277, 66, L("정면·다운더라인", "Face-on · DTL"), { s: 9.5, a: "middle", c: "#9fd4bb", halo: false }) +
+      T(277, 82, L("슬로모션으로", "In slow motion"), { s: 9.5, a: "middle", c: "#9fd4bb", halo: false });
+    b += '<rect x="10" y="8" width="140" height="20" rx="10" fill="' + C.acc + '"/>' + T(19, 22, L("내 스윙 분석", "Analyse your swing"), { s: 10.5, w: 800, c: "#fff", halo: false });
+    return box(b, L("<b>스윙 분석</b> 정면과 다운더라인 영상을 슬로모션으로 찍어 문제를 찾고 한 가지씩 고칩니다.", "<b>Swing analysis</b> Film face-on and down-the-line in slow motion and fix one thing at a time."));
+  }
+
+  /* ───── 레벨 분류 ───── */
+  function byLevel(x, k) {
+    var n = Array.isArray(x.n) ? x.n[0] : (x.n || "");
+    if (/^그립/.test(n)) return artGrip();
+    if (/어드레스/.test(n)) return artAddress();
+    if (/테이크어웨이/.test(n)) return artTakeaway();
+    if (/백스윙과 톱/.test(n)) return artBackswing();
+    if (/다운스윙/.test(n)) return artDownswing();
+    if (/^임팩트/.test(n)) return artImpact();
+    if (/팔로스루/.test(n)) return artFollow();
+    if (/퍼팅 스트로크/.test(n)) return artPutting();
+    if (/칩샷 기본/.test(n)) return artChip();
+    if (/라운드 전 루틴/.test(n)) return artPreRound();
+    if (/드라이버 정확성/.test(n)) return artDriverIron("driver");
+    if (/아이언 정확성/.test(n)) return artDriverIron("iron");
+    if (/어프로치/.test(n)) return artApproach();
+    if (/벙커 탈출/.test(n)) return artBunker(10);
+    if (/퍼팅 거리감/.test(n)) return artPutt(14);
+    if (/구질 만들기/.test(n)) return artShape();
+    if (/체중 이동/.test(n)) return artWeight();
+    if (/템포와 리듬/.test(n)) return artTempo();
+    if (/연습 계획/.test(n)) return artPractice();
+    if (/첫 필드/.test(n)) return artFirstRound();
+    if (/샷 높이/.test(n)) return artTrajectory();
+    if (/스핀 컨트롤/.test(n)) return artSpin();
+    if (/다양한 벙커/.test(n)) return artBunker(11);
+    if (/그린 읽기/.test(n)) return artGreenRead();
+    if (/바람과 고도/.test(n)) return artWind();
+    if (/코스 매니지먼트/.test(n)) return artCourseMgmt();
+    if (/위기관리/.test(n)) return artTrouble();
+    if (/멘탈 루틴/.test(n)) return artMental();
+    if (/스코어링/.test(n)) return artScoring();
+    if (/내 스윙 분석/.test(n)) return artSwingAnalysis();
+    return swingStage({ badge: L("기술 도해", "Technique") });
+  }
+  function artPreRound() {
+    var g = bgGrad(nid("g"));
+    var b = g + '<circle cx="100" cy="98" r="46" fill="#fff" stroke="' + C.acc + '" stroke-width="4"/>' +
+      '<line x1="100" y1="98" x2="100" y2="66" stroke="' + C.ink + '" stroke-width="4" stroke-linecap="round"/>' +
+      '<line x1="100" y1="98" x2="126" y2="110" stroke="' + C.ink + '" stroke-width="4" stroke-linecap="round" class="spPulse"/>' +
+      T(100, 162, L("출발 1시간 전 도착", "Arrive 1 hour before"), { s: 10.5, w: 800, a: "middle", c: C.acc });
+    var rows = [L("① 스트레칭 10분", "① Stretch 10 min"), L("② 퍼팅 거리 감각 15분", "② Putt for feel 15 min"), L("③ 어프로치·칩 15분", "③ Chip and pitch 15 min"), L("④ 티샷 리듬 확인 20분", "④ Tee-shot rhythm 20 min")];
+    rows.forEach(function (r, i) { b += T(168, 46 + i * 24, r, { s: 10.5, c: C.ink }); });
+    b += '<rect x="10" y="8" width="130" height="20" rx="10" fill="' + C.acc + '"/>' + T(19, 22, L("라운드 전 루틴", "Pre-round routine"), { s: 10.5, w: 800, c: "#fff", halo: false });
+    return box(b, L("<b>라운드 전 루틴</b> 1시간 전에 도착해 스트레칭 → 퍼팅 → 어프로치 → 티샷 순으로 몸과 감각을 깨웁니다.", "<b>Pre-round routine</b> Arrive an hour early: stretch, putt, chip, then tee shots to wake up body and feel."));
+  }
+  function artPutt(kind) {
+    var g = bgGrad(nid("g")), mk = nid("m");
+    var b = g + arrowDef(mk, C.hi) +
+      '<rect x="14" y="26" width="312" height="140" rx="12" fill="' + C.green + '" stroke="' + C.fairD + '" stroke-width="2.5"/>';
+    if (kind === 16 || kind === 27) {
+      /* 브레이크 읽기 */
+      b += '<path d="M 60 140 Q 170 60 286 56" fill="none" stroke="' + C.hi + '" stroke-width="3" stroke-dasharray="7 5" class="spTr"/>' +
+        '<circle cx="286" cy="56" r="8" fill="#1b1b1b"/><line x1="286" y1="56" x2="286" y2="30" stroke="' + C.ink + '" stroke-width="2"/><path d="M 286 30 L 302 36 L 286 42 Z" fill="' + C.flag + '"/>' +
+        '<path d="M 80 84 L 140 66 M 132 58 L 144 66 L 132 74" stroke="' + C.acc + '" stroke-width="3" fill="none" class="spPulse"/>' +
+        T(70, 60, L("경사를 읽고 라인을 걷어 본다", "Walk the line to read the slope"), { s: 10.5, w: 700, c: C.acc }) +
+        T(150, 152, kind === 16 ? L("브레이크는 70%만 본다", "Read only 70% of the break") : L("퍼팅 전 라인을 걸어 보기", "Walk the putt line first"), { s: 10.5, w: 700, c: C.acc }) +
+        ball("M 60 140 Q 170 60 286 56", { x: 60, y: 140, dur: 2.4 });
+    } else {
+      b += '<circle cx="76" cy="120" r="5.5" fill="' + C.ball + '" stroke="#444" stroke-width="1.4"/>' +
+        '<circle cx="286" cy="84" r="9" fill="#1b1b1b"/><line x1="286" y1="84" x2="286" y2="58" stroke="' + C.ink + '" stroke-width="2.2"/><path d="M 286 58 L 302 64 L 286 70 Z" fill="' + C.flag + '"/>';
+      b += trail("M 84 118 Q 170 70 278 82", { marker: mk, w: 2.8 }) + ball("M 84 118 Q 170 70 278 82", { x: 84, y: 118, dur: 2.2, glow: true });
+      if (kind === 14) {
+        /* 긴 퍼팅은 1m 남기기 */
+        b += '<circle cx="278" cy="82" r="26" fill="none" stroke="' + C.hi + '" stroke-width="2.5" stroke-dasharray="5 4" class="spPulse"/>' +
+          T(140, 152, L("긴 퍼팅은 홀 1m 안에 남기기", "Lag long putts to within 1 m"), { s: 10.5, w: 700, c: C.acc });
+      } else if (kind === 15) {
+        b += T(140, 40, L("내리막은 짧게, 오르막은 세게", "Downhill short, uphill firm"), { s: 10.5, w: 700, c: C.acc });
+      } else if (kind === 13) {
+        b += T(140, 40, L("1m는 망설이지 말고 과감하게", "From 1 m, be confident and firm"), { s: 10.5, w: 700, c: C.acc });
+      } else {
+        b += T(140, 152, L("3퍼팅 없이 2퍼팅으로", "No three-putts — two-putt"), { s: 10.5, w: 700, c: C.acc });
+      }
+    }
+    var badge = { 13: L("1m 퍼팅은 과감하게", "1 m putt: be firm"), 14: L("긴 퍼팅은 1m 남기기", "Lag to 1 m"), 15: L("내리막·오르막 퍼팅", "Downhill · uphill putts"), 16: L("브레이크는 70%만", "Read 70% of the break"), 27: L("퍼팅 전 라인 걷기", "Walk the line") }[kind] || L("퍼팅 거리감", "Putting distance");
+    b += '<rect x="10" y="8" width="' + (badge.length * 10 + 20) + '" height="20" rx="10" fill="' + C.acc + '"/>' + T(19, 22, badge, { s: 10.5, w: 800, c: "#fff", halo: false });
+    return box(b, L("<b>퍼팅 거리감</b> 긴 퍼팅은 홀 주변 1m 안에 남기고, 내리막은 짧게·오르막은 세게 칩니다.", "<b>Putting distance</b> Lag long putts to inside 1 m; downhill short, uphill firm."));
+  }
+  function artDummy() { return holeMap(); }
+
+  /* ───── 규칙 카드 ───── */
+  function ruleArt(r) {
+    var k = Array.isArray(r.t) ? r.t[0] : (r.t || "");
+    if (/코스와 장비/.test(k)) return ruleCourse();
+    if (/플레이 순서/.test(k)) return ruleOrder();
+    if (/벌타 한눈에/.test(k)) return rulePenalty();
+    if (/페널티구역/.test(k)) return rulePenalty();
+    if (/^벙커/.test(k)) return ruleBunker();
+    if (/^그린/.test(k)) return ruleGreen();
+    if (/볼이 움직였을 때/.test(k)) return ruleMoved();
+    if (/OB·분실구/.test(k)) return ruleOB();
+    if (/스코어·핸디캡/.test(k)) return ruleScore();
+    if (/자주 하는 실수/.test(k)) return ruleMistake();
+    if (/로컬룰/.test(k)) return ruleLocal();
+    if (/경기 형식/.test(k)) return ruleFormat();
+    return ruleCourse();
+  }
+  function ruleCourse() {
+    var g = bgGrad(nid("g"));
+    var b = g + '<rect x="30" y="40" width="130" height="110" rx="12" fill="#fff" stroke="' + C.line + '" stroke-width="2"/>' +
+      '<circle cx="95" cy="86" r="26" fill="' + C.ball + '" stroke="#444" stroke-width="2" class="spPulse"/>' +
+      T(95, 134, L("공 지름 42.67mm 이하 · 45.93g 이하", "Ball ≤42.67 mm · ≤45.93 g"), { s: 8.5, w: 700, a: "middle", c: C.acc }) +
+      '<text x="60" y="92" font-size="16" font-weight="800" fill="#999">14</text>';
+    b += '<rect x="180" y="40" width="130" height="110" rx="12" fill="#fff" stroke="' + C.line + '" stroke-width="2"/>' +
+      '<line x1="206" y1="128" x2="284" y2="60" stroke="' + C.ink + '" stroke-width="5" stroke-linecap="round"/>' +
+      '<path d="M 284 60 L 298 62 L 288 74 Z" fill="#c9ccd2" stroke="' + C.ink + '" stroke-width="2"/>' +
+      T(245, 134, L("클럽 14개 이하 · 티 규격", "Max 14 clubs · legal tees"), { s: 8.5, w: 700, a: "middle", c: C.acc });
+    b += '<rect x="10" y="8" width="120" height="20" rx="10" fill="' + C.acc + '"/>' + T(19, 22, L("코스와 장비", "Course & equipment"), { s: 10.5, w: 800, c: "#fff", halo: false });
+    return box(b, L("<b>코스와 장비</b> 클럽은 14개 이하, 공은 지름 42.67mm·무게 45.93g 이하 규격품만 씁니다.", "<b>Course & equipment</b> Carry at most 14 clubs and use a legal ball (≤42.67 mm, ≤45.93 g)."));
+  }
+  function ruleOrder() {
+    var g = bgGrad(nid("g")), mk = nid("m");
+    var b = g + arrowDef(mk, C.hi) + holeMap() +
+      '<rect x="146" y="164" width="48" height="14" fill="none" stroke="' + C.red + '" stroke-width="2.5"/>' +
+      T(214, 174, L("티 박스 안에서.", "Inside the tee box"), { s: 9.5, w: 700, c: C.red }) +
+      trail("M 170 158 Q 170 110 170 56", { marker: mk, w: 2.6 }) +
+      T(196, 100, L("전 홀에서 먼(멀리 친) 사람이 먼저", "The farthest from the hole plays first"), { s: 9.5, w: 700, c: C.acc }) +
+      '<rect x="10" y="8" width="130" height="20" rx="10" fill="' + C.acc + '"/>' + T(19, 22, L("플레이 순서와 티샷", "Order of play & teeing"), { s: 10.5, w: 800, c: "#fff", halo: false });
+    return box(b, L("<b>순서와 티샷</b> 첫 홀은 추첨·연령 순, 이후에는 홀에서 가장 먼 공을 가진 사람이 먼저 칩니다. 티샷은 티 박스 안에서.", "<b>Order & teeing</b> After the first hole the farthest ball plays first; tee shots must be played from inside the tee box."));
+  }
+  function rulePenalty() {
+    var g = bgGrad(nid("g"));
+    var rows = [[L("OB·분실구", "OB / lost ball"), "+1 (스트로크·거리)", "+1 (stroke & distance)"], [L("페널티구역", "Penalty area"), "+1 (드롭)", "+1 (drop)"], [L("벙커에서 움직임", "Ball moves in bunker"), "+1", "+1"], [L("잘못된 볼 치기", "Wrong ball"), "+2", "+2"]];
+    var b = g + '<rect x="26" y="30" width="288" height="136" rx="12" fill="#fff" stroke="' + C.acc + '" stroke-width="2.5" class="spPulse"/>';
+    rows.forEach(function (r, i) {
+      var y = 58 + i * 30;
+      b += T(40, y, r[0], { s: 10.5, w: 800, c: C.ink, halo: false }) + T(206, y, r[1], { s: 10.5, w: 700, c: C.red, halo: false }) + (i < 3 ? '<line x1="40" y1="' + (y + 9) + '" x2="302" y2="' + (y + 9) + '" stroke="' + C.line + '" stroke-width="1.4"/>' : '');
+    });
+    b += '<rect x="10" y="8" width="120" height="20" rx="10" fill="' + C.red + '"/>' + T(19, 22, L("벌타 한눈에", "Penalties at a glance"), { s: 10.5, w: 800, c: "#fff", halo: false });
+    return box(b, L("<b>벌타 한눈에</b> OB·분실구는 1벌타 후 쳤던 곳에서, 페널티구역은 1벌타 후 드롭, 잘못된 볼은 2벌타입니다.", "<b>Penalties</b> OB or lost ball: one stroke and replay from where you hit; penalty area: one stroke and drop; wrong ball: two strokes."));
+  }
+  function ruleBunker() {
+    var g = bgGrad(nid("g"));
+    var b = g + '<rect x="26" y="50" width="288" height="90" rx="14" fill="' + C.sand + '" stroke="#c8ad6c" stroke-width="2.5"/>' +
+      '<line x1="70" y1="128" x2="150" y2="90" stroke="' + C.ink + '" stroke-width="4" stroke-linecap="round"/>' +
+      '<path d="M 150 90 L 168 86 L 160 102 Z" fill="#c9ccd2" stroke="' + C.ink + '" stroke-width="2"/>' +
+      '<circle cx="190" cy="112" r="12" fill="none" stroke="' + C.red + '" stroke-width="3" class="spFlash"/>' +
+      '<path d="M 182 104 L 198 120 M 198 104 L 182 120" stroke="' + C.red + '" stroke-width="3"/>' +
+      T(214, 78, L("프리뷰 동안 클럽을 모래에 대지 않는다", "Do not ground the club in the bunker"), { s: 10, w: 700, c: C.red }) +
+      T(214, 96, L("벙커에서 나온 뒤 흙·모래를 고른다", "Rake after you leave the bunker"), { s: 10, w: 700, c: C.ink });
+    b += '<rect x="10" y="8" width="100" height="20" rx="10" fill="' + C.acc + '"/>' + T(19, 22, L("벙커 규칙", "Bunker rules"), { s: 10.5, w: 800, c: "#fff", halo: false });
+    return box(b, L("<b>벙커</b> 프리뷰 동안 클럽을 모래에 대지 않고, 공에 닿지 않은 경우 나무·돌 같은 장애물을 치울 수 있습니다.", "<b>Bunker</b> Do not ground the club during the backswing; you may move loose obstructions not touching the ball."));
+  }
+  function ruleGreen() {
+    var g = bgGrad(nid("g"));
+    var b = g + '<ellipse cx="170" cy="94" rx="120" ry="58" fill="' + C.green + '" stroke="' + C.fairD + '" stroke-width="2.5"/>' +
+      '<circle cx="210" cy="86" r="8" fill="#1b1b1b"/><line x1="210" y1="86" x2="210" y2="60" stroke="' + C.ink + '" stroke-width="2.2"/><path d="M 210 60 L 226 66 L 210 72 Z" fill="' + C.flag + '"/>' +
+      '<circle cx="120" cy="110" r="5.5" fill="' + C.ball + '" stroke="#444" stroke-width="1.4"/>' +
+      '<path d="M 128 104 Q 170 96 202 90" fill="none" stroke="' + C.hi + '" stroke-width="2.6" stroke-dasharray="5 4" class="spTr"/>' +
+      T(170, 168, L("그린에서는 볼 마크 → 집어 올림 → 닦고 제자리", "On the green: mark, lift, clean, replace"), { s: 10, w: 700, a: "middle", c: C.acc });
+    b += '<rect x="10" y="8" width="100" height="20" rx="10" fill="' + C.acc + '"/>' + T(19, 22, L("그린 규칙", "Green rules"), { s: 10.5, w: 800, c: "#fff", halo: false });
+    return box(b, L("<b>그린</b> 그린에서는 볼을 마크하고 집어 올려 닦은 뒤 제자리에 놓을 수 있습니다.", "<b>Green</b> On the green you may mark, lift, clean and replace the ball."));
+  }
+  function ruleMoved() {
+    var g = bgGrad(nid("g"));
+    var b = g + '<rect x="30" y="46" width="130" height="100" rx="12" fill="#fff" stroke="' + C.line + '" stroke-width="2"/>' +
+      '<circle cx="95" cy="96" r="26" fill="' + C.ball + '" stroke="#444" stroke-width="2" class="spFlash"/>' +
+      '<path d="M 80 84 L 110 108 M 110 84 L 80 108" stroke="' + C.red + '" stroke-width="3"/>' +
+      T(95, 138, L("원인 제공자는 원위치", "The player who caused it replaces it"), { s: 8.5, w: 700, a: "middle", c: C.acc }) +
+      '<rect x="180" y="46" width="130" height="100" rx="12" fill="#fff" stroke="' + C.line + '" stroke-width="2"/>' +
+      '<circle cx="245" cy="96" r="26" fill="' + C.ball + '" stroke="#444" stroke-width="2"/>' +
+      '<path d="M 230 84 L 260 108 M 260 84 L 230 108" stroke="' + C.red + '" stroke-width="3"/>' +
+      T(245, 138, L("바람·물은 그대로", "Wind or water: play as it lies"), { s: 8.5, w: 700, a: "middle", c: C.acc });
+    b += '<rect x="10" y="8" width="140" height="20" rx="10" fill="' + C.acc + '"/>' + T(19, 22, L("볼이 움직였을 때", "When the ball moves"), { s: 10.5, w: 800, c: "#fff", halo: false });
+    return box(b, L("<b>볼이 움직였을 때</b> 사람이 원인을 제공했으면 제자리에 놓고, 바람·물 때문에 움직였으면 그 자리에서 칩니다.", "<b>Ball moved</b> If a player caused it, replace it; if wind or water moved it, play it as it lies."));
+  }
+  function ruleOB() {
+    var g = bgGrad(nid("g"));
+    var b = g + '<rect x="26" y="40" width="288" height="70" rx="12" fill="#fff" stroke="' + C.red + '" stroke-width="2.2" class="spPulse"/>' +
+      T(170, 66, L("OB·분실구: 1벌타 + 원래 쳤던 곳에서 다시", "OB / lost: one penalty, replay from the last spot"), { s: 10.5, w: 800, a: "middle", c: C.red }) +
+      T(170, 86, L("3분 탐색 후에도 못 찾으면 분실구", "Search for 3 minutes, then it is lost"), { s: 10, a: "middle", c: C.ink });
+    b += '<rect x="26" y="124" width="288" height="44" rx="12" fill="' + C.acc2 + '" stroke="' + C.acc + '" stroke-width="1.6"/>' +
+      T(170, 151, L("로컬룰: OB를 페널티구역처럼 2벌타 드롭", "Local rule: drop an OB ball with a two-stroke penalty"), { s: 10, a: "middle", c: C.acc });
+    b += '<rect x="10" y="8" width="150" height="20" rx="10" fill="' + C.acc + '"/>' + T(19, 22, L("OB · 분실구 · 3분 탐색", "OB · lost ball · 3-minute search"), { s: 10.5, w: 800, c: "#fff", halo: false });
+    return box(b, L("<b>OB·분실구</b> 1벌타를 받고 쳤던 곳에서 다시 치며, 탐색은 3분입니다. 코스 로컬룰에 따라 다를 수 있습니다.", "<b>OB & lost ball</b> One-stroke penalty and replay from the previous spot; the search is limited to three minutes."));
+  }
+  function ruleScore() {
+    var g = bgGrad(nid("g"));
+    var b = g + '<rect x="26" y="30" width="288" height="130" rx="12" fill="#fff" stroke="' + C.acc + '" stroke-width="2.5"/>' +
+      '<circle cx="270" cy="84" r="18" fill="none" stroke="' + C.hi + '" stroke-width="2.5" class="spPulse"/>' +
+      T(60, 60, L("홀", "Hole"), { s: 10, w: 800, c: C.acc, halo: false }) + T(120, 60, L("파", "Par"), { s: 10, w: 800, c: C.acc, halo: false }) + T(190, 60, L("스코어", "Score"), { s: 10, w: 800, c: C.acc, halo: false }) + T(270, 60, L("용어", "Name"), { s: 10, w: 800, c: C.acc, halo: false });
+    var rows = [[L("3", "3"), L("4", "4"), L("3", "3"), L("버디", "Birdie")], [L("4", "4"), L("4", "4"), L("4", "4"), L("파", "Par")], [L("5", "5"), L("4", "4"), L("5", "5"), L("보기", "Bogey")]];
+    rows.forEach(function (r, i) { var y = 84 + i * 24; b += T(60, y, r[0], { s: 10.5, c: C.ink, halo: false }) + T(120, y, r[1], { s: 10.5, c: C.ink, halo: false }) + T(190, y, r[2], { s: 10.5, c: C.ink, halo: false }) + T(270, y, r[3], { s: 10.5, w: 700, c: C.acc, halo: false }); });
+    b += '<rect x="10" y="8" width="150" height="20" rx="10" fill="' + C.acc + '"/>' + T(19, 22, L("스코어 · 핸디캡 · 에티켓", "Score · handicap · etiquette"), { s: 10.5, w: 800, c: "#fff", halo: false });
+    return box(b, L("<b>스코어</b> 티잉 그라운드에서 친 타수를 세어 기록하고, 파보다 1타 적으면 버디·많으면 보기입니다.", "<b>Score</b> Count every stroke from the tee — one under par is a birdie, one over is a bogey."));
+  }
+  function ruleMistake() {
+    var g = bgGrad(nid("g"));
+    var items = [L("플레이어가 볼을 움직임 → 1벌타", "Player moves ball → 1 stroke"), L("무거운 장비로 볼을 움직임 → 2벌타", "Equipment moves ball → 2 strokes"), L("OB → 1벌타 + 거리", "OB → stroke & distance"), L("그린에서 클럽으로 볼을 침 → 2벌타", "Ball struck with club on green → 2")];
+    var b = g + '<rect x="26" y="30" width="288" height="136" rx="12" fill="#fff" stroke="' + C.line + '" stroke-width="2"/>' +
+      '<rect x="34" y="44" width="272" height="28" rx="8" fill="' + C.hi + '" opacity=".25" class="spPulse"/>';
+    items.forEach(function (s, i) { b += '<circle cx="48" cy="' + (58 + i * 30) + '" r="9" fill="' + C.red + '"/><text x="48" y="' + (62 + i * 30) + '" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">!</text>' + T(66, 62 + i * 30, s, { s: 10.5, c: C.ink, halo: false }); });
+    b += '<rect x="10" y="8" width="140" height="20" rx="10" fill="' + C.acc + '"/>' + T(19, 22, L("자주 하는 실수(벌타)", "Common penalty mistakes"), { s: 10.5, w: 800, c: "#fff", halo: false });
+    return box(b, L("<b>자주 하는 실수</b> 플레이어가 볼을 움직이면 1벌타, 장비로 움직이면 2벌타, OB는 1벌타 후 치던 곳에서 다시 칩니다.", "<b>Common mistakes</b> Moving your ball costs one stroke; moving it with equipment is two; OB is one stroke and replay."));
+  }
+  function ruleLocal() {
+    var g = bgGrad(nid("g"));
+    var b = g + '<rect x="30" y="40" width="280" height="52" rx="12" fill="' + C.acc2 + '" stroke="' + C.acc + '" stroke-width="1.8" class="spPulse"/>' +
+      T(170, 62, L("동절기: 움푹한 곳에서 라이 개선 허용(1클럽)", "Winter: lift and place within one club in the rough"), { s: 10, w: 800, a: "middle", c: C.acc }) +
+      T(170, 80, L("그린의 깎지 않은 잔디, 임시 수리구역", "Uncut grass, temporary obstruction areas"), { s: 9.5, a: "middle", c: C.ink });
+    b += '<rect x="30" y="100" width="280" height="52" rx="12" fill="#fff" stroke="' + C.line + '" stroke-width="1.5"/>' +
+      T(170, 122, L("로컬룰은 코스 게시판·스코어카드에 표시", "Local rules are posted on the board and scorecard"), { s: 10, w: 700, a: "middle", c: C.ink }) +
+      T(170, 140, L("라운드 전에 반드시 확인", "Check before you tee off"), { s: 9.5, a: "middle", c: C.mute });
+    b += '<rect x="10" y="8" width="150" height="20" rx="10" fill="' + C.acc + '"/>' + T(19, 22, L("로컬룰 · 동절기 규정", "Local rules · winter rules"), { s: 10.5, w: 800, c: "#fff", halo: false });
+    return box(b, L("<b>로컬룰</b> 동절기 라이 개선·임시 수리구역 등 로컬룰은 코스마다 다르니 라운드 전 게시판을 확인하세요.", "<b>Local rules</b> Winter lie improvements and temporary areas vary by course — check the board before you play."));
+  }
+  function ruleFormat() {
+    var g = bgGrad(nid("g"));
+    var b = g + '<rect x="30" y="40" width="130" height="110" rx="12" fill="#fff" stroke="' + C.line + '" stroke-width="2" class="spPulse"/>' +
+      '<text x="95" y="78" text-anchor="middle" font-size="26" font-weight="900" fill="' + C.acc + '" opacity=".85">' + L("스트로크", "Stroke") + '</text>' +
+      T(95, 104, L("타수 적게 — 기본 경기 방식", "Fewest strokes — standard play"), { s: 9, w: 700, a: "middle", c: C.ink, halo: false }) +
+      T(95, 122, L("매치 플레이: 홀별 승부", "Match play: hole by hole"), { s: 9, a: "middle", c: C.ink, halo: false });
+    b += '<rect x="180" y="40" width="130" height="110" rx="12" fill="#fff" stroke="' + C.line + '" stroke-width="2"/>' +
+      '<text x="245" y="78" text-anchor="middle" font-size="26" font-weight="900" fill="' + C.acc + '" opacity=".85">' + L("스테이블", "Stable") + '</text>' +
+      T(245, 104, L("스테이블포드: 점수제", "Stableford: points per hole"), { s: 9, w: 700, a: "middle", c: C.ink, halo: false }) +
+      T(245, 122, L("4인 4볼 · 포섬 등", "Four-ball · foursomes"), { s: 9, a: "middle", c: C.ink, halo: false });
+    b += '<rect x="10" y="8" width="100" height="20" rx="10" fill="' + C.acc + '"/>' + T(19, 22, L("경기 형식", "Formats"), { s: 10.5, w: 800, c: "#fff", halo: false });
+    return box(b, L("<b>경기 형식</b> 스트로크 플레이(타수 적게), 매치 플레이(홀별 승부), 스테이블포드(점수제) 등이 있습니다.", "<b>Formats</b> Stroke play, match play, Stableford and team formats like four-ball and foursomes."));
+  }
+
+  window.SPTIllus = {
+    v: 1,
+    level: function (x, k) { try { return byLevel(x, k); } catch (e) { return ""; } },
+    tactic: function (t) { try { return tactic(t); } catch (e) { return ""; } },
+    rule: function (r) { try { return ruleArt(r); } catch (e) { return ""; } },
+    _art: { grip: artGrip, address: artAddress, putting: artPutting, chip: artChip, bunker: artBunker, swing: swingStage }
+  };
+})();
+
+</script>
+<div id="app"></div>
 <script>
 /* ============ 언어 (KO/EN) ============ */
 (function(){
@@ -535,7 +1403,7 @@ function renderHome(){
   <div class="path">${steps.map((s,i)=>`<div class="card" data-go="${s[0]}"><div class="n">${i+1}</div><div><b>${s[1]}</b></div></div>`).join("")}</div>
   <div class="card"><h3>📹 ${t("촬영 팁","Filming tips")}</h3><div class="mute">${t("정면(얼굴 쪽)은 2.5~3m 거리, 가슴 높이. 다운더라인(목표 뒤)은 볼·손·클럽이 모두 보이게. 세로 촬영 시 전신이 들어오게 하고, 10~20초 클립이 분석에 좋습니다.","Face-on: 2.5–3m away at chest height. Down-the-line: from behind the target so ball, hands and club are visible. Keep your whole body in frame; a 10–20 second clip is ideal.")}</div></div>
   <div class="card mute" style="font-size:12px"><h3>🌐 ${t("언어 / Language","Language / 언어")}</h3><div class="chips">${[["auto",t("자동 (휴대폰 언어)","Auto (phone language)")],["ko","한국어"],["en","English"]].map(o=>`<button class="chip ${GLang.pref===o[0]?"on":""}" data-lang="${o[0]}">${o[1]}</button>`).join("")}</div></div>
-  <div class="card mute" style="font-size:12px"><h3>🆕 ${t("1.0.13 업데이트","What's new in 1.0.13")}</h3>${t("영상 분석 탭을 열면 촬영·분석 버튼 세 개가 맨 위에 나옵니다. 연습 종목·촬영 방향·손·기준선 같은 세부 설정은 「⚙️ 옵션」을 눌렀을 때만 펼쳐지고, 개인정보 안내도 접힌 카드로 내렸습니다. 체크리스트는 항목 하나가 한 장씩 나와 그 자리에서 ✓/△/✗를 고를 수 있습니다. 모든 탭의 「📋 목차 + 한 장씩 보기」는 그대로입니다. 버전 v1.0.13 (13)","The video tab now opens with the film / analyze buttons at the very top. Detailed settings (drill, view, hand, reference lines) stay folded behind ⚙️ Options, and the privacy note moved into a collapsed card. Each checklist item is its own page, so you can mark ✓/△/✗ right there. Contents + one-page-at-a-time still works on every tab. Version v1.0.13 (13)")}</div>
+  <div class="card mute" style="font-size:12px"><h3>🆕 ${t("1.0.15 업데이트","What's new in 1.0.15")}</h3>${t("영상 분석 탭을 열면 촬영·분석 버튼 세 개가 맨 위에 나옵니다. 연습 종목·촬영 방향·손·기준선 같은 세부 설정은 「⚙️ 옵션」을 눌렀을 때만 펼쳐지고, 개인정보 안내도 접힌 카드로 내렸습니다. 체크리스트는 항목 하나가 한 장씩 나와 그 자리에서 ✓/△/✗를 고를 수 있습니다. 모든 탭의 「📋 목차 + 한 장씩 보기」는 그대로입니다. 버전 v1.0.15 (15)","The video tab now opens with the film / analyze buttons at the very top. Detailed settings (drill, view, hand, reference lines) stay folded behind ⚙️ Options, and the privacy note moved into a collapsed card. Each checklist item is its own page, so you can mark ✓/△/✗ right there. Contents + one-page-at-a-time still works on every tab. Version v1.0.15 (15)")}</div>
   <div class="card mute" style="font-size:12px">ℹ️ ${t("오픈소스 고지: 영상 자세 인식에 Google MediaPipe Pose Landmarker를 사용합니다. Copyright Google LLC, Apache License 2.0. 영상은 기기 안에서만 처리됩니다.","Open source: Google MediaPipe Pose Landmarker (Apache 2.0). Video is processed on the device only.")}</div>`;
   $("#tab-home").querySelectorAll("[data-go]").forEach(c=>c.onclick=()=>go(c.dataset.go));
   $("#tab-home").querySelectorAll("[data-lang]").forEach(b=>b.onclick=()=>GLang.set(b.dataset.lang));
@@ -544,7 +1412,7 @@ function renderHome(){
 /* ---------- 규칙 ---------- */
 function renderRules(){
   $("#tab-rules").innerHTML=`<h2>${t("규칙","Rules")}</h2><p class="mute">${t("R&A Rules of Golf 2023 기준(2024~2026 개정 반영). 로컬룰은 코스마다 다르니 라운드 전 게시판을 확인하세요.","Based on the R&A Rules of Golf 2023 with recent updates. Local rules vary by course.")}</p>${holeSVG(null)}
-  ${G.rules.map(r=>`<details class="acc"><summary>${esc(t(r.t))}</summary><div><ul>${r.b.map(x=>`<li>${esc(t(x))}</li>`).join("")}</ul></div></details>`).join("")}
+  ${G.rules.map(r=>`<details class="acc"><summary>${esc(t(r.t))}</summary><div>${window.SPTIllus?SPTIllus.rule(r):""}<ul>${r.b.map(x=>`<li>${esc(t(x))}</li>`).join("")}</ul></div></details>`).join("")}
   <h2 style="margin-top:20px">${t("규칙 퀴즈","Rules quiz")}</h2><div class="card" id="quiz"></div>`;
   window.__quiz={i:0,score:0};drawQuiz();
 }
@@ -589,7 +1457,7 @@ function renderLevel(k){
   const items=G.levels[k];
   const done=items.filter(x=>state.learned[k+x.n[0]]).length;
   el.innerHTML=`<h2>${t(k,k==="기본기"?"Basics":k==="중급기"?"Intermediate":"Advanced")} <span class="mute" style="font-size:14px">${done}/${items.length}</span></h2>`+items.map((x,i)=>`<div class="card ${state.learned[k+x.n[0]]?"done":""}">
-   <h3>${esc(t(x.n))}</h3><div class="mute">🎯 ${esc(t(x.goal))}</div>
+   <h3>${esc(t(x.n))}</h3>${window.SPTIllus?SPTIllus.level(x,k):""}<div class="mute">🎯 ${esc(t(x.goal))}</div>
    <div class="lbl">${t("핵심 동작","Key moves")}</div><ol class="steps">${x.steps.map(s=>`<li>${esc(t(s))}</li>`).join("")}</ol>
    <div class="lbl">${t("흔한 실수","Common mistakes")}</div><ul>${x.mistakes.map(s=>`<li>${esc(t(s))}</li>`).join("")}</ul>
    <div class="lbl">${t("드릴","Drill")}</div><div>${esc(t(x.drill))}</div>
@@ -608,6 +1476,7 @@ function renderStrategy(){
   <div class="chips"><button class="chip ${scat<0?"on":""}" data-c="-1">${t("전체","All")}</button>${G.strategyCats.map((c,i)=>`<button class="chip ${scat===i?"on":""}" data-c="${i}">${t(c)}</button>`).join("")}</div>
   <div class="chips">${[[-1,t("모든 난이도","All levels")],[0,t("초급","Beginner")],[1,t("중급","Intermediate")],[2,t("고급","Advanced")]].map(o=>`<button class="chip ${slv===o[0]?"on":""}" data-lv="${o[0]}">${o[1]}</button>`).join("")}</div>
   ${list.map(x=>`<div class="card"><span class="badge">${t(G.strategyCats[x.c])}</span><span class="badge">${[t("초급","B"),t("중급","I"),t("고급","A")][x.lv]}</span><h3 style="margin-top:6px">${x.id}. ${esc(t(x.t))}</h3>
+   ${window.SPTIllus?SPTIllus.tactic(x):""}
    <div class="lbl">${t("상황","Situation")}</div><div>${esc(t(x.s))}</div>
    <div class="lbl">${t("플레이","Play")}</div><div>${esc(t(x.p))}</div>
    <div class="lbl">${t("이유","Why")}</div><div>${esc(t(x.w))}</div>
@@ -991,7 +1860,7 @@ function renderMine(){
   <div class="card"><h3>📝 ${t("분석 기록","Analysis history")}</h3>${(state.hist||[]).slice(-10).reverse().map(h=>`<div style="padding:6px 0;border-bottom:1px solid var(--line)"><b>${esc(h.d)}</b> · ${esc(h.src)}<div class="mute">${esc(h.txt)}</div></div>`).join("")||`<div class="mute">${t("영상 분석을 하면 결과가 여기에 쌓입니다.","Your analysis results appear here.")}</div>`}</div>
   <div class="card"><h3>🎬 ${t("체크리스트 저장본","Saved checklists")}</h3>${(state.ck||[]).length?(state.ck).map((c,i)=>`<div style="padding:6px 0;border-bottom:1px solid var(--line)"><b>${esc(c.src)}</b><div class="mute">${esc(c.items)}</div></div>`).join(""):`<div class="mute">${t("영상 분석실에서 체크리스트를 저장할 수 있습니다.","Save a checklist in the video room.")}</div>`}</div>
   <div class="card"><h3>🌐 ${t("언어","Language")}</h3><div class="chips">${[["auto",t("자동","Auto")],["ko","한국어"],["en","English"]].map(o=>`<button class="chip ${GLang.pref===o[0]?"on":""}" data-lang="${o[0]}">${o[1]}</button>`).join("")}</div></div>
-  <div class="card mute" style="font-size:12px"><b>${t("골프 마스터 코치","Golf Master Coach")}</b> v1.0.12 (12)<br>${t("데이터 초기화","Reset data")}: <button class="btn ghost sm" id="mreset">${t("내 기록 지우기","Clear my data")}</button></div>`;
+  <div class="card mute" style="font-size:12px"><b>${t("골프 마스터 코치","Golf Master Coach")}</b> v1.0.15 (15)<br>${t("데이터 초기화","Reset data")}: <button class="btn ghost sm" id="mreset">${t("내 기록 지우기","Clear my data")}</button></div>`;
   $("#tab-mine").querySelectorAll("[data-lang]").forEach(b=>b.onclick=()=>GLang.set(b.dataset.lang));
   $("#tab-mine").querySelectorAll(".course").forEach(c=>c.onclick=()=>{cSel=c.dataset.id;go("courses")});
   const r=$("#mreset");if(r)r.onclick=()=>{if(confirm(t("학습 표시·즐겨찾기·분석 기록을 모두 지울까요?","Clear all learning marks, saved courses and history?"))){state={learned:{},favs:{},hist:[],ck:[],last:state.last};save();renderMine()}};
