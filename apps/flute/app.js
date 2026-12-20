@@ -2310,6 +2310,9 @@
     return mask;
   }
 
+  /* 1.1.13 Muse — 화음 반주 출력 스케일(플루트 샘플 gain 9.0 기준이면 1) · 플루트 실음 기본 음량 */
+  function harmVolScale() { return 9.0 / (SAMP.gain || 9.0); }
+  function realToneVol() { return 0.205; }
   /* ---------- 1.1.11 — 자동 화음·반주(autoHarmony) ----------
      단선율 악보의 음높이·길이 분포로 조(key)를 추정하고, 마디마다 I·ii·iii·IV·V·vi 중
      가장 잘 맞는 코드를 고른다. 그 코드로
@@ -2326,9 +2329,20 @@
     { deg: 'V',   offs: [7, 11, 2], third: 4 },
     { deg: 'vi',  offs: [9, 0, 4], third: 3 }
   ];
+  /* Muse 수정: 단조 코드표 — 예전에는 장조만 추정해 단조 곡이 관계장조로 읽히고 종지가 vi로 끝났다 */
+  var HARM_CHORDS_MINOR = [
+    { deg: 'i',   offs: [0, 3, 7], third: 3 },
+    { deg: 'ii°', offs: [2, 5, 8], third: 3 },
+    { deg: 'III', offs: [3, 7, 10], third: 4 },
+    { deg: 'iv',  offs: [5, 8, 0], third: 3 },
+    { deg: 'V',   offs: [7, 11, 2], third: 4 },
+    { deg: 'VI',  offs: [8, 0, 3], third: 4 }
+  ];
+  var HARM_MINOR = [0, 2, 3, 5, 7, 8, 11];   /* 화성단음계 기준(V의 이끔음 포함) */
   var HARM_NEXT = {
     'I': ['ii', 'IV', 'V', 'vi'], 'ii': ['V', 'IV'], 'iii': ['vi', 'IV'],
-    'IV': ['I', 'V', 'ii'], 'V': ['I', 'vi'], 'vi': ['IV', 'ii', 'V']
+    'IV': ['I', 'V', 'ii'], 'V': ['I', 'vi', 'i', 'VI'], 'vi': ['IV', 'ii', 'V'],
+    'i': ['iv', 'V', 'VI', 'III'], 'ii°': ['V'], 'III': ['VI', 'iv'], 'iv': ['V', 'i', 'ii°'], 'VI': ['III', 'iv', 'ii°']
   };
   var KEY_NAMES = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B'];
   function mod12(v) { return ((v % 12) + 12) % 12; }
@@ -2357,8 +2371,11 @@
   function autoHarmony(pc, opts) {
     opts = opts || {};
     if (!pc || !pc.ev) return null;
-    var sig = [pc.ev.length, pc.totalBeats, pc.num, pc.den, pc.image ? 1 : 0, pc.key || 0].join(':');
+    var sig = [pc.ev.length, pc.totalBeats, pc.num, pc.den, pc.image ? 1 : 0, pc.key || 0, pc._twoHand ? 1 : 0].join(':');
     if (pc._hPlan && pc._hSig === sig) return pc._hPlan;
+    /* 1.0.5 — 피아노 대보표 양손(오른손+왼손)으로 읽은 악보는 이미 양손이 소리 나므로 자동 화음 반주를 넣지 않는다.
+       (단일 오선 악보는 예전처럼 autoHarmony 가 단선율을 보고 화음 반주를 붙인다) */
+    if (pc._twoHand) { pc._hPlan = { monophonic: false, events: [], chords: [], tonic: 0, keyName: 'C' }; pc._hSig = sig; return pc._hPlan; }
     var notes = pc.ev.filter(function (e) { return !e.rest && e.m != null; });
     if (!notes.length) { pc._hPlan = { monophonic: false, events: [], chords: [], tonic: 0, keyName: 'C' }; pc._hSig = sig; return pc._hPlan; }
     /* 단선율 여부: 같은 onset(±0.05박)에 서로 다른 음높이가 2개 이상이면 화음 악보 → 자동 화음 생략 */
@@ -2390,25 +2407,37 @@
     });
     var firstM = pitchOf(pc, notes[0]);
     var lastM = pitchOf(pc, notes[notes.length - 1]);
-    var bestTonic = 0, bestKeyScore = -1e9;
+    var bestTonic = 0, bestKeyScore = -1e9, bestMinor = false;
     for (var ton = 0; ton < 12; ton++) {
-      var sc = 0;
-      var inSet = HARM_MAJOR.map(function (x) { return mod12(ton + x); });
-      for (var pcn = 0; pcn < 12; pcn++) if (hist[pcn] > 0) sc += hist[pcn] * (inSet.indexOf(pcn) >= 0 ? 1.0 : -0.85);
-      var triad = [mod12(ton), mod12(ton + 4), mod12(ton + 7)];
-      if (triad.indexOf(mod12(firstM)) >= 0) sc += totW * 0.025;
-      if (triad.indexOf(mod12(lastM)) >= 0) sc += totW * 0.11;
-      if (mod12(lastM) === ton) sc += totW * 0.10;
-      if (pc.key && pc.key > 0) { /* 표시용 조표 힌트가 있으면 참고 */ }
-      if (sc > bestKeyScore) { bestKeyScore = sc; bestTonic = ton; }
+      for (var md = 0; md < 2; md++) {
+        var minor = md === 1;
+        var scaleOffs = minor ? HARM_MINOR : HARM_MAJOR;
+        var sc = 0;
+        var inSet = scaleOffs.map(function (x) { return mod12(ton + x); });
+        for (var pcn = 0; pcn < 12; pcn++) if (hist[pcn] > 0) sc += hist[pcn] * (inSet.indexOf(pcn) >= 0 ? 1.0 : -0.85);
+        var triad = [mod12(ton), mod12(ton + (minor ? 3 : 4)), mod12(ton + 7)];
+        if (triad.indexOf(mod12(firstM)) >= 0) sc += totW * 0.025;
+        if (triad.indexOf(mod12(lastM)) >= 0) sc += totW * 0.11;
+        if (mod12(lastM) === ton) sc += totW * 0.16;
+        if (mod12(firstM) === ton) sc += totW * 0.04;
+        /* Muse 수정: 악보에서 읽은 조표(pc.key, fifths)를 실제로 반영한다 */
+        if (pc.key) {
+          var majorTon = mod12(pc.key * 7);
+          if (!minor && ton === majorTon) sc += totW * 0.20;
+          if (minor && ton === mod12(majorTon + 9)) sc += totW * 0.20;
+        }
+        if (sc > bestKeyScore) { bestKeyScore = sc; bestTonic = ton; bestMinor = minor; }
+      }
     }
+    var harmChords = bestMinor ? HARM_CHORDS_MINOR : HARM_CHORDS;
+    var harmScale = bestMinor ? HARM_MINOR : HARM_MAJOR;
     /* 마디별 코드 추론 */
     var bars = (pc.barInfo && pc.barInfo.length) ? pc.barInfo : [{ start: 0, len: pc.totalBeats || 4, index: 0 }];
     var chords = [], prevDeg = null;
     bars.forEach(function (gi, bi) {
       var evs = notes.filter(function (e) { return e.t >= gi.start - 1e-6 && e.t < gi.start + gi.len - 1e-6; });
-      var best = HARM_CHORDS[0], bestSc = -1e9;
-      HARM_CHORDS.forEach(function (ch) {
+      var best = harmChords[0], bestSc = -1e9;
+      harmChords.forEach(function (ch) {
         var pcs = ch.offs.map(function (o) { return mod12(bestTonic + o); });
         var rootPc = pcs[0], sc = 0;
         evs.forEach(function (e) {
@@ -2418,15 +2447,17 @@
           var onBeat = Math.abs(relBeat - Math.round(relBeat)) < 0.06;
           var w = Math.max(0.08, e.td || 1) * (1 + (strong ? 0.35 : 0) + (onBeat ? 0.12 : 0));
           if (pcs.indexOf(p) >= 0) sc += w * (1.0 + (p === rootPc ? 0.18 : 0));
-          else if (HARM_MAJOR.map(function (x) { return mod12(bestTonic + x); }).indexOf(p) >= 0) sc -= w * 0.35;
+          else if (harmScale.map(function (x) { return mod12(bestTonic + x); }).indexOf(p) >= 0) sc -= w * 0.35;
           else sc -= w * 0.85;
         });
+        if (ch.deg === 'ii°' || ch.deg === 'iii') sc -= 0.45;   /* Muse 수정: 불안정한 코드 감점 */
         if (prevDeg) {
           if (HARM_NEXT[prevDeg] && HARM_NEXT[prevDeg].indexOf(ch.deg) >= 0) sc += 0.35;
           if (prevDeg === ch.deg) sc += 0.12;
         }
-        if (bi === 0 && ch.deg === 'I') sc += 0.3;
-        if (bi === bars.length - 1 && (ch.deg === 'I' || ch.deg === 'V')) sc += 0.55;
+        if (bi === 0 && (ch.deg === 'I' || ch.deg === 'i')) sc += 1.2;   /* Muse 수정 */
+        if (bi === bars.length - 1 && (ch.deg === 'I' || ch.deg === 'i')) sc += 1.4;
+        else if (bi === bars.length - 1 && ch.deg === 'V') sc += 0.3;   /* Muse 수정: 종지는 으뜸화음 우선 */
         if (!evs.length && ch.deg === (prevDeg || 'I')) sc += 1.0;
         if (sc > bestSc) { bestSc = sc; best = ch; }
       });
@@ -2435,7 +2466,7 @@
       prevDeg = best.deg;
     });
     if (opts.noHarmony || !monophonic) {
-      pc._hPlan = { monophonic: monophonic, events: [], chords: chords, tonic: bestTonic, keyName: KEY_NAMES[bestTonic] };
+      pc._hPlan = { monophonic: monophonic, events: [], chords: chords, tonic: bestTonic, minor: bestMinor, keyName: KEY_NAMES[bestTonic] + (bestMinor ? 'm' : '') };
       pc._hSig = sig; return pc._hPlan;
     }
     /* 주선율 평균 음높이로 반주 음역 정하기 */
@@ -2443,13 +2474,20 @@
     notes.forEach(function (e) { var m = pitchOf(pc, e); sumM += m * Math.max(0.1, e.td || 1); wSum += Math.max(0.1, e.td || 1); });
     var medM = wSum ? sumM / wSum : 72;
     var basePad = clamp(Math.round((medM - 15) / 12) * 12, 48, 60);
-    var events = [];
+    var events = [], prevRootPad = null;
     chords.forEach(function (ch, bi) {
       var gi = bars[bi], rootPc = ch.tones[0], thirdPc = ch.tones[1], fifthPc = ch.tones[2];
       /* ① 코드 패드 — 마디 전체를 부드럽게 받치는 3음 */
       var rootPad = nearestPc(rootPc, basePad, basePad + 11);
+      /* Muse 수정: 베이스 성부 진행 — 이전 베이스와 가장 가까운 옥타브를 골라 도약을 줄인다 */
+      if (prevRootPad != null) {
+        [rootPad - 12, rootPad + 12].forEach(function (cand) {
+          if (cand >= 41 && cand <= 65 && Math.abs(cand - prevRootPad) < Math.abs(rootPad - prevRootPad)) rootPad = cand;
+        });
+      }
+      prevRootPad = rootPad;
       var thirdPad = rootPad + (ch.third === 3 ? 3 : 4);
-      var fifthPad = rootPad + 7;
+      var fifthPad = rootPad + mod12(ch.tones[2] - ch.tones[0]);   /* Muse 수정: ii° 등 감5도 코드의 5음 */
       var padList = [{ m: rootPad, v: 0.058 }, { m: fifthPad, v: 0.050 }, { m: thirdPad, v: 0.046 }];
       padList.forEach(function (pn) {
         events.push({ beat: gi.start, dur: Math.max(0.25, gi.len), midi: pn.m, vol: pn.v, role: 'pad', pad: true });
@@ -2457,9 +2495,9 @@
       /* ② 잔잔한 아르페지오 — 8분음표 간격, 코드 3화음을 낮은 음역에서 굴린다 */
       var rootArp = nearestPc(rootPc, basePad + 12, basePad + 23);
       var thirdArp = rootArp + (ch.third === 3 ? 3 : 4);
-      var fifthArp = rootArp + 7;
+      var fifthArp = rootArp + mod12(ch.tones[2] - ch.tones[0]);   /* Muse 수정 */
       var octArp = rootArp + 12;
-      var pat = [rootArp, fifthArp, thirdArp, fifthArp, octArp, fifthArp, thirdArp, fifthArp];
+      var pat = [rootArp, thirdArp, fifthArp, thirdArp];   /* Muse 수정: 옥타브·5도 도약 반복 제거 */
       var steps = Math.max(1, Math.round(gi.len / 0.5));
       for (var sIdx = 0; sIdx < steps; sIdx++) {
         var b = gi.start + sIdx * (gi.len / steps);
@@ -2476,13 +2514,13 @@
           var cand = m - optsOff[q];
           if (ch.tones.indexOf(mod12(cand)) >= 0) { aux = cand; role = optsOff[q] < 6 ? 'third' : 'sixth'; break; }
         }
-        if (aux == null) { aux = m - 3; role = 'third'; }
+        if (aux == null) return;   /* Muse 수정: 화음음이 없으면 반음 충돌 보조음을 만들지 않는다 */
         if (aux < 52) aux += 12; else if (aux > 86) aux -= 12;
         if (aux === m) return;
         events.push({ beat: e.t, dur: Math.max(0.15, (e.td || 1) * 0.96), midi: aux, vol: 0.068, role: role, pad: false });
       });
     });
-    pc._hPlan = { monophonic: true, events: events, chords: chords, tonic: bestTonic, keyName: KEY_NAMES[bestTonic] };
+    pc._hPlan = { monophonic: true, events: events, chords: chords, tonic: bestTonic, minor: bestMinor, keyName: KEY_NAMES[bestTonic] + (bestMinor ? 'm' : '') };
     pc._hSig = sig;
     return pc._hPlan;
   }
@@ -2540,7 +2578,7 @@
             var ht = t0 + (ev.beat - (startBeat - lead)) * secBeat;
             var hd = Math.max(0.04, ev.dur * secBeat);
             var hm = I.horns ? w2c(ev.midi) : ev.midi;
-            jobs.push({ t: ht, kind: 'harm', m: hm, dur: hd, vol: ev.vol * 0.8, pad: !!ev.pad });
+            jobs.push({ t: ht, kind: 'harm', m: hm, dur: hd, vol: ev.vol * 0.8 * harmVolScale(), pad: !!ev.pad });
           });
         }
       }
@@ -2574,7 +2612,7 @@
         }
         if (!P.tone) return;
         if (job.kind === 'tone') {
-          var nd = playTone(job.m, job.dur, { vol: P.voice === 'bell' ? 0.24 : 0.205, a4: 442, vib: 0, at: at, sameRepeat: !!job.sameRepeat, voice: P.voice });
+          var nd = playTone(job.m, job.dur, { vol: P.voice === 'bell' ? 0.24 : realToneVol(), a4: 442, vib: 0, at: at, sameRepeat: !!job.sameRepeat, voice: P.voice });
           if (nd) P.nodes.push(nd);
         } else if (job.kind === 'harm') {
           var hn = playTone(job.m, job.dur, { vol: job.vol, a4: 442, vib: 0, at: at, voice: P.voice, pad: !!job.pad, steady: true });
@@ -2636,7 +2674,7 @@
 
     /* ① 컨텍스트가 살아난 뒤 ② 실녹음 샘플이 100% 준비된 뒤에 첫 음을 낸다(1.1.8).
        예전에는 900ms 타임아웃 뒤 합성음(fluteVoice)으로 시작해 '맥맥한 미디 소리'가 났다.
-       내 악보(OMR 영상악보)와 연습곡 모두 플루트 실녹음 샘플로만 연주되도록 끝까지 기다린다. */
+       내 악보(OMR 영상악보)와 연습곡 모두 실녹음 샘플로만 연주되도록 끝까지 기다린다. */
     whenAudioReady(function () {
       if (token !== P.playToken || !P.pending) return;
       var needSample = P.voice === 'flute' && !!(SAMP && SAMP.data) && I.id !== 'sax';
@@ -3271,7 +3309,7 @@
      1.1.10: 마디 음가를 표준 박자 격자(0.25·0.5·0.75·1·1.5·2·3·4박) 안에서만 맞추고, 실제로 검출된
      쉼표만 쉼표로 두며, 쉼표 없이 비어 있는 자리는 앞 음의 지속 음가로 늘린다(긴 음이 끊기지 않게).
      이전 버전에서 저장된 악보(omrV<120)는 열 때 그림에서 자동으로 다시 분석한다. */
-  var OMR_VER = 122;
+  var OMR_VER = 123;   /* 1.1.13 — OMR 음정 교정·자동화음 단조 추정 반영, 저장 악보 자동 재분석 */
   var sheetSeq = 0;
   /* ================= 1.1.9 — AI 정밀 악보 인식(Gemini) · MusicXML · MIDI =================
      · Gemini 키는 사용자 개인 무료 키를 설정 화면에서 받아 이 기기의 localStorage(ht.geminiKey)에만 둔다.
@@ -3797,7 +3835,7 @@
       name: name || '악보', image: url, w: cv.width, h: cv.height,
       systems: shot.systems, bars: shot.bars, notes: shot.notes, rests: shot.rests || [], nbars: shot.nbars,
       tempo: 80, num: shot.num || 4, den: shot.den || 4,
-      keyFlats: shot.keyFlats || 0, keySharps: shot.keySharps || 0, tsFound: !!shot.tsFound, kfFound: !!shot.kfFound,
+      keyFlats: shot.keyFlats || 0, keySharps: shot.keySharps || 0, tsFound: !!shot.tsFound, kfFound: !!shot.kfFound, key: (shot.keySharps || 0) - (shot.keyFlats || 0),
       grandGroups: shot.grandGroups || 0, skippedStaves: shot.skippedStaves || 0,
       sysDbg: shot.sysDbg || null,
       omrV: OMR_VER, src: 'omr'
@@ -3813,7 +3851,7 @@
   function persistSheets() {
     try {
       var small = S.lib.slice(0, 3).map(function (s) {
-        return { id: s.id, name: s.name, image: s.image, w: s.w, h: s.h, systems: s.systems, bars: s.bars, notes: s.notes, rests: s.rests || [], nbars: s.nbars, tempo: s.tempo, num: s.num, den: s.den, omrV: s.omrV || 0, src: s.src || 'omr', score: s.score || null, ai: s.ai || null, aiErr: s.aiErr || null, keyFlats: s.keyFlats || 0, keySharps: s.keySharps || 0, tsFound: s.tsFound || false, kfFound: s.kfFound || false };
+        return { id: s.id, name: s.name, image: s.image, w: s.w, h: s.h, systems: s.systems, bars: s.bars, notes: s.notes, rests: s.rests || [], nbars: s.nbars, tempo: s.tempo, num: s.num, den: s.den, omrV: s.omrV || 0, src: s.src || 'omr', score: s.score || null, ai: s.ai || null, aiErr: s.aiErr || null, keyFlats: s.keyFlats || 0, keySharps: s.keySharps || 0, tsFound: s.tsFound || false, kfFound: s.kfFound || false, key: s.key || ((s.keySharps || 0) - (s.keyFlats || 0)) };
       });
       localStorage.setItem('ht.sheets', JSON.stringify(small));
     } catch (e) { }
