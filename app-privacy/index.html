@@ -63,7 +63,7 @@ td.name{white-space:nowrap;font-weight:600}
 <tr><td class="name">한글맞춤법·표준어사전</td><td><code>kr.hangulspell</code></td><td class="tags">없음</td><td class="tags">없음 (완전히 기기 안에서 동작)</td></tr>
 <tr><td class="name">전국 여행 탐사</td><td><code>kr.yeohaengtamsa</code></td><td class="tags">인터넷</td><td class="tags">OpenStreetMap 지도 그림, 지도 라이브러리(unpkg CDN) · <a href="yeohaengtamsa/">앱별 안내</a></td></tr>
 <tr><td class="name">Xteink X4 책보내기</td><td><code>kr.xteinksender</code></td><td class="tags">인터넷 · 네트워크·Wi-Fi 상태</td><td class="tags">같은 Wi-Fi에 있는 전자책 리더로 파일 전송 (외부 서버 아님)</td></tr>
-<tr><td class="name">스페인어 사전</td><td><code>kr.spanishdict</code></td><td class="tags">카메라 · 인터넷</td><td class="tags">번역(Google 번역 API), 화면 라이브러리. 사진 속 글자 읽기는 기기 안에서 처리</td></tr>
+<tr><td class="name">스페인어 사전</td><td><code>kr.spanishdict</code></td><td class="tags">카메라 · 인터넷</td><td class="tags">번역(Google 번역 API), 화면 라이브러리, 선택형 AI 자유대화(이용자가 직접 넣은 Gemini 키로만). 사진 속 글자 읽기는 기기 안에서 처리</td></tr>
 <tr><td class="name">말통 통역기</td><td><code>kr.voicetranslator</code></td><td class="tags">마이크 · 카메라 · 오디오 설정 · 네트워크 상태 · 인터넷</td><td class="tags">번역(Google 번역·MyMemory), OCR 언어 데이터·화면 라이브러리. 소리·사진 자체는 기기 안에서 처리(직접 키를 넣은 경우에만 Gemini)</td></tr>
 <tr><td class="name">오늘의 건배사</td><td><code>kr.toastcheers</code></td><td class="tags">없음</td><td class="tags">없음 (완전히 기기 안에서 동작)</td></tr>
 <tr><td class="name">수수께끼·유머 백과</td><td><code>kr.humorquiz</code></td><td class="tags">없음</td><td class="tags">없음 (완전히 기기 안에서 동작)</td></tr>
@@ -114,6 +114,7 @@ td.name{white-space:nowrap;font-weight:600}
 <li>메이크업 아티스트 코치·웹툰·애니 작가 코치: 익힘 표시, 체크리스트, 퀴즈 답·해설, 진로 메모·작품 기획 카드</li>
 <li>타로 카드 · 마음의 비전: 타로 일지·메모, 설정</li>
 <li>말통 통역기: 대화 기록(최근 80개), 여행 언어 설정, 읽어 주기 속도, 이용자가 직접 넣은 Gemini 키(선택)</li>
+<li>스페인어 사전: 단어·회화 즐겨찾기, 최근 찾은 말, AI 회화 약점 기록·학습 통계, 이용자가 직접 넣은 Gemini 키(선택)</li>
 <li>발음 코치: 발음 연습 기록, 오늘의 목표, 연속 달성 일수, 화면 설정</li>
 <li>악보 서재: 서재 목록, 열어 둔 곡, 보기 설정(한 화면에 보이는 쪽 수·확대·반쪽 넘김 등), 연주 모드 설정</li>
 <li>한글맞춤법·표준어사전: 검색 기록, 즐겨찾기, 메모</li>
@@ -161,7 +162,7 @@ td.name{white-space:nowrap;font-weight:600}
 <li><b>MIDI 사운드폰트</b>(gleitz.github.io) — 악보 서재가 연주 소리를 내려고 피아노 등 악기 음원을 받아 옵니다.</li>
 <li><b>Google 번역 API</b>(translate.googleapis.com) — 스페인어 사전과 말통 통역기에서 번역을 요청할 때, 입력한 문장이나 사진에서 읽은 글자(말통은 음성인식으로 얻은 글자도)가 번역을 위해 Google로 전달됩니다. 사진 속 글자를 읽는 OCR은 기기 안에서 처리됩니다.</li>
 <li><b>MyMemory 번역</b>(api.mymemory.translated.net) — 말통 통역기가 Google 번역이 응답하지 않을 때 번역할 문장을 보내는 무료 번역 서비스입니다.</li>
-<li><b>Google Gemini API</b>(generativelanguage.googleapis.com) — 말통 통역기에서 이용자가 설정에 자기 Gemini 키를 직접 넣은 경우에만, 사진·소리가 그 키로 Google Gemini에 전달됩니다. 키를 넣지 않으면 쓰지 않습니다.</li>
+<li><b>Google Gemini API</b>(generativelanguage.googleapis.com) — 말통 통역기에서 이용자가 설정에 자기 Gemini 키를 직접 넣은 경우에만, 사진·소리가 그 키로 Google Gemini에 전달됩니다. 스페인어 사전의 AI 회화에서도 이용자가 자기 Gemini 키를 넣고 AI 자유대화를 켠 경우에만 입력한 문장이 그 키로 Google Gemini에 전달됩니다. 키를 넣지 않거나 켜지 않으면 쓰지 않습니다.</li>
 <li><b>동행복권 공개 결과</b>(m.dhlottery.co.kr) — 로또 6/45 번호 도우미가 최신 회차 당첨번호를 받아 옵니다.</li>
 <li><b>OpenStreetMap</b>(tile.openstreetmap.org, www.openstreetmap.org) — 전국 여행 탐사와 국보·보물검색기의 지도 그림. 지도 위에 저작자 표시가 늘 함께 나옵니다.</li>
 <li><b>외부 사이트 링크</b> — 이용자가 누르면 브라우저나 해당 앱으로 이동합니다: 골프장 공식 홈페이지·네이버 예약(골프 코치), 네이버 검색(여행 탐사), 문화재청·지자체·소개 글·기사 원문(국보·보물검색기, 화제어 검색기), 대한피클볼협회(피클볼 코치), YouTube(요리백과). 이동한 사이트의 방침과 이용 조건이 적용됩니다.</li>
@@ -211,7 +212,7 @@ td.name{white-space:nowrap;font-weight:600}
 <tr><td class="name">Korean Spelling &amp; Standard Language Dictionary</td><td><code>kr.hangulspell</code></td><td class="tags">None</td><td class="tags">None (runs entirely on the device)</td></tr>
 <tr><td class="name">Korea Travel Explorer</td><td><code>kr.yeohaengtamsa</code></td><td class="tags">Internet</td><td class="tags">OpenStreetMap map tiles, map library (unpkg CDN) · <a href="yeohaengtamsa/">app page</a></td></tr>
 <tr><td class="name">Xteink X4 Book Sender</td><td><code>kr.xteinksender</code></td><td class="tags">Internet · Network and Wi-Fi state</td><td class="tags">Sends files to an e-reader on the same Wi-Fi (not an external server)</td></tr>
-<tr><td class="name">Spanish Dictionary</td><td><code>kr.spanishdict</code></td><td class="tags">Camera · Internet</td><td class="tags">Translation (Google Translate API), UI libraries. Text recognition from photos runs on the device</td></tr>
+<tr><td class="name">Spanish Dictionary</td><td><code>kr.spanishdict</code></td><td class="tags">Camera · Internet</td><td class="tags">Translation (Google Translate API), UI libraries, optional AI free talk (only with your own Gemini key). Text recognition from photos runs on the device</td></tr>
 <tr><td class="name">Malttong Interpreter</td><td><code>kr.voicetranslator</code></td><td class="tags">Microphone · Camera · Audio settings · Network state · Internet</td><td class="tags">Translation (Google Translate, MyMemory), OCR language data and UI libraries. Audio and photos are processed on the device (Gemini only if you enter your own key)</td></tr>
 <tr><td class="name">Today's Toast</td><td><code>kr.toastcheers</code></td><td class="tags">None</td><td class="tags">None (runs entirely on the device)</td></tr>
 <tr><td class="name">Riddles &amp; Humor Encyclopedia</td><td><code>kr.humorquiz</code></td><td class="tags">None</td><td class="tags">None (runs entirely on the device)</td></tr>
@@ -262,6 +263,7 @@ td.name{white-space:nowrap;font-weight:600}
 <li>Makeup Artist Coach and Webtoon &amp; Animation Coach: learned marks, checklists, quiz answers and explanations, career memo / work planning cards</li>
 <li>Tarot: Comfort &amp; Vision: tarot journal and memos, settings</li>
 <li>Malttong Interpreter: conversation history (the latest 80), travel language setting, speech rate, and a Gemini key if you entered your own</li>
+<li>Spanish Dictionary: word and phrase favourites, recent words, AI conversation weak-spot records and study stats, and a Gemini key if you entered your own</li>
 <li>Pronunciation coaches: practice records, today's goal, streaks, screen settings</li>
 <li>Score Library: your library list, the piece you had open, view settings (pages per screen, zoom, half-page turns), performance mode settings</li>
 <li>Korean Spelling &amp; Standard Language Dictionary: searches, favourites, notes</li>
@@ -308,7 +310,7 @@ Declining a permission only disables that feature; everything else keeps working
 <li><b>MIDI soundfonts</b> (gleitz.github.io) — instrument samples Score Library downloads to produce playback audio.</li>
 <li><b>Google Translate API</b> (translate.googleapis.com) — when you ask the Spanish Dictionary or Malttong Interpreter to translate, the sentence you entered or the text read from your photo (in Malttong, also text from speech recognition) is sent to Google for translation. Text recognition (OCR) from photos runs on the device.</li>
 <li><b>MyMemory</b> (api.mymemory.translated.net) — the free translation service Malttong Interpreter sends to when Google Translate does not answer.</li>
-<li><b>Google Gemini API</b> (generativelanguage.googleapis.com) — only if you enter your own Gemini key in Malttong Interpreter's settings; your photo and audio then go to Google Gemini with that key. Without a key it is not used.</li>
+<li><b>Google Gemini API</b> (generativelanguage.googleapis.com) — only if you enter your own Gemini key in Malttong Interpreter's settings; your photo and audio then go to Google Gemini with that key. In Spanish Dictionary's AI conversation, only if you enter your own Gemini key and turn on AI free talk, the sentences you type go to Google Gemini with that key. Without a key or with it turned off it is not used.</li>
 <li><b>Donghaeng Lottery published results</b> (m.dhlottery.co.kr) — Lotto 6/45 Number Helper fetches the latest winning numbers.</li>
 <li><b>OpenStreetMap</b> (tile.openstreetmap.org, www.openstreetmap.org) — map tiles in Korea Travel Explorer and National Treasures &amp; Treasures Finder, always shown with attribution.</li>
 <li><b>External links</b> — when you tap them, your browser or the relevant app opens: golf course websites and Naver Booking (golf coach), Naver search (travel explorer), heritage, local government, article and blog pages (treasures finder, trend finder), the Korea Pickleball Association (pickleball coach), YouTube (Yoribaekgwa). The destination's own policy and terms apply.</li>
