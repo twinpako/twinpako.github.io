@@ -29,7 +29,7 @@
   'use strict';
 
   var S = global.Score;
-  var FLOOR = 0.0001;          /* 0 대신 쓰는 아주 작은 값(지수 곡선용) */
+  var FLOOR = 0.00001;         /* 0 대신 쓰는 아주 작은 값(지수 곡선용) — 1.1.7: 릴리즈 꼬리를 -100dB까지 내린 뒤 정지 */
 
   /* ---------------------------------------------------------- 재생 시간 상수
      1.7.3 — ‘소리가 막 끊어지는’ 문제를 잡으며 정한 값들.
@@ -41,7 +41,7 @@
   var LOOKAHEAD = 0.75;
   var TICK_MS = 80;
   var ECO_LOAD = 90;
-  function START_DELAY() { return 0.18; }
+  function START_DELAY() { return 0.24; }
 
   /* ============================================ 공용 깨우기 시계(Web Worker)
 
@@ -134,12 +134,31 @@
     return ws;
   }
 
-  /* 마지막에 걸어 두는 소프트 리밋 — 어떤 화음이 겹쳐도 찢어지지 않게 */
-  function softLimit(c) {
-    var ws = c.createWaveShaper();
-    ws.curve = tanhCurve(1.18);
-    ws.oversample = 'none';
-    return ws;
+  /* 1.1.9 — 마지막 소프트 리미터.
+     예전 softLimit(tanhCurve(1.18)) 은 작은 소리에도 기울기 1.42(+3dB)·큰 소리 1.0 의 포화 곡선을
+     전 구간에 씌워 합주 화음이 겹칠 때마다 3~5% 고조파 왜곡('지글거림')을 만들었다.
+     이제는 0.84 아래 완전 선형, 0.84~0.97 만 부드럽게 누른다(기울기 연속).
+     입력을 1/2 로 줄여 곡선(정의역 ±1)에 넣고 다시 ×2 — 원래 ±2.0(6dB 여유)까지 딱딱하게 잘리지 않는다. */
+  var LIM_KNEE = 0.84, LIM_CEIL = 0.97;
+  var LIM_CURVE = null;
+  function limCurve() {
+    if (LIM_CURVE) return LIM_CURVE;
+    var n = 4096, curve = new Float32Array(n), k2 = LIM_KNEE / 2, c2 = LIM_CEIL / 2, L = c2 - k2;
+    for (var i = 0; i < n; i++) {
+      var x = i * 2 / n - 1, a = Math.abs(x);
+      var y = a <= k2 ? a : k2 + L * Math.tanh((a - k2) / L);
+      curve[i] = x < 0 ? -y : y;
+    }
+    LIM_CURVE = curve;
+    return curve;
+  }
+  function softLimit(c, dest) {
+    var pre = c.createGain(); pre.gain.value = 0.5;
+    var ws = c.createWaveShaper(); ws.curve = limCurve(); ws.oversample = '2x';
+    var post = c.createGain(); post.gain.value = 2.0;
+    pre.connect(ws); ws.connect(post);
+    if (dest) post.connect(dest);
+    return pre;
   }
 
   function osc(c, type, freq, gain, dest) {
@@ -229,16 +248,12 @@
     /* 자연 연주를 꺼도 홀 울림은 조금 남깁니다(완전 건조하면 소리가 얇아집니다) */
     wet.gain.value = human ? wetLevel : wetLevel * 0.35;
 
-    var comp = c.createDynamicsCompressor();
-    comp.threshold.value = -17;
-    comp.knee.value = 15;
-    comp.ratio.value = 2.4;
-    comp.attack.value = 0.012;
-    comp.release.value = 0.28;
-
+    /* 1.1.9 — DynamicsCompressor 제거.
+       Chrome 의 컴프레서는 메이크업 게인이 붙어 있어(threshold -17 에서 조용한 소리 +3.1dB,
+       큰 소리 0dB) 합주가 진행되는 동안 게인을 ±3dB 씩 오르내리게 했다 — 이것이 '지글지글 끓는' 소리.
+       이제 사슬은 고정 게인 + EQ + 소프트 리미터뿐이라 평소엔 100% 선형이고 펌핑이 없다. */
     var make = c.createGain();
-    /* 1.7.5 — 반주를 올린 만큼 마스터 총량을 낮춰 피크 여유를 지킵니다(클리핑 0). */
-    make.gain.value = 0.98;
+    make.gain.value = 1.62;
 
     /* 마스터 EQ — 저역 웅웅거림을 걷고, 중음역(몸통)을 따뜻하게 살리며
        프레즌스로 폰 스피커에서도 또렷하게. 1.7.5 에서 420Hz 중음역을 더했습니다. */
@@ -253,26 +268,24 @@
       air.frequency.value = 8200; air.gain.value = 2.0;                         /* 공기감 복원 */
     }
 
-    var lim = softLimit(c);
     var out = c.createGain();
     out.gain.value = 0.92;
+    var lim = softLimit(c, out);
 
     input.connect(dry);
-    dry.connect(comp);
+    dry.connect(make);
     input.connect(conv);
     conv.connect(wet);
-    wet.connect(comp);
-    comp.connect(make);
+    wet.connect(make);
     if (hp && pres && air) {
       make.connect(hp); hp.connect(body); body.connect(pres); pres.connect(air); air.connect(lim);
     } else {
       make.connect(lim);
     }
-    lim.connect(out);
     out.connect(c.destination);
 
     return { input: input, dry: dry, conv: conv, wet: wet, wetLevel: wetLevel,
-             comp: comp, make: make, lim: lim, out: out };
+             comp: null, make: make, lim: lim, out: out };
   }
 
   /* ============================================ 앱에 내장한 실제 악기 녹음
@@ -348,6 +361,34 @@
     return a;
   }
 
+  /* 1.1.7 — 지속음 샘플 루프 이음새(틱) 제거.
+     버퍼의 [루프 끝 xf 구간]을 [루프 시작 직전 xf 구간]과 코사인 크로스페이드합니다.
+     그러면 버퍼 끝 샘플이 (루프 시작 - 1) 샘플과 같아져, 끝→시작으로 되돌아갈 때
+     파형 점프가 0이 됩니다. 디코딩 직후 버퍼마다 한 번만 하고 표시를 남깁니다. */
+  var SEAM_XF = 0.028;
+  function seamCrossfade(buf, lsSec, leSec, xfSec) {
+    try {
+      var sr = buf.sampleRate, N = buf.length;
+      var L = Math.round(lsSec * sr), R = Math.min(N, Math.round(leSec * sr));
+      var xf = Math.min(Math.round((xfSec || 0.026) * sr), L, R - L - 2);
+      if (L <= 0 || R <= L + 2 || xf < 8) return false;
+      for (var ch = 0; ch < buf.numberOfChannels; ch++) {
+        var d = buf.getChannelData(ch);
+        for (var k = 0; k < xf; k++) {
+          var w = 0.5 - 0.5 * Math.cos(Math.PI * (k + 1) / xf);   /* 0 → 1 */
+          d[R - xf + k] = d[R - xf + k] * (1 - w) + d[L - xf + k] * w;
+        }
+        d[R - 1] = d[L - 1];
+      }
+      return true;
+    } catch (e) { return false; }
+  }
+  function prepLoopSeam(buf, lsSec) {
+    if (!buf || buf.__seamOk) return buf;
+    buf.__seamOk = seamCrossfade(buf, lsSec, buf.duration, SEAM_XF);
+    return buf;
+  }
+
   /* 내장 샘플로 한 음을 울립니다. 없는 악기·너무 먼 음이면 false */
   function sampleVoice(c, dest, inst, midi, t, dur, peak, o) {
     o = o || {};
@@ -363,20 +404,14 @@
     src.playbackRate.value = clamp(rate, 0.42, 2.6);
     var kind = SM.inst[smKey(inst)].k;
     var total = buf.duration;
+    if (kind === 'sus' && pick.ls > 0) prepLoopSeam(buf, pick.ls);
     var g = c.createGain();
-    var tail = dest;
-    /* 주선율은 살짝 앞으로 — 존재감(3kHz)과 공기감(7kHz)을 조금 더 (고역 감쇄 없음) */
-    if (o.lead && c.createBiquadFilter) {
-      var pr = c.createBiquadFilter();
-      pr.type = 'peaking'; pr.frequency.value = 3100; pr.Q.value = 0.9; pr.gain.value = 2.6;
-      var ai = c.createBiquadFilter();
-      ai.type = 'highshelf'; ai.frequency.value = 7000; ai.gain.value = 2.0;
-      g.connect(pr); pr.connect(ai); ai.connect(dest);
-    } else {
-      g.connect(dest);
-    }
+    /* 주선율은 살짝 앞으로 — 존재감(3kHz)과 공기감(7kHz)을 조금 더 (고역 감쇄 없음).
+       1.1.7: 음마다 BiquadFilter 2개를 새로 만들지 않고 파트(dest)별 캐시 체인을 씁니다. */
+    g.connect(o.lead ? instEQ(c, dest, inst, true) : dest);
     var level = peak * (o.lead ? 1.1 : 1.0);
-    var atk = o.st ? 0.003 : o.ac ? 0.005 : kind === 'sus' ? 0.030 : 0.006;
+    /* 1.1.7 — 어택 최소 8ms: 스타카토 8ms · 악센트 9ms · 타건 10ms · 지속음 30ms */
+    var atk = o.st ? 0.008 : o.ac ? 0.009 : kind === 'sus' ? 0.030 : 0.010;
     var rel = o.st ? 0.05 : kind === 'sus' ? 0.14 : 0.12;
     var end = t + Math.max(0.05, dur);
     g.gain.setValueAtTime(FLOOR, t);
@@ -387,7 +422,10 @@
       try {
         src.loop = true;
         src.loopStart = pick.ls;
-        src.loopEnd = Math.max(pick.ls + 0.08, total - 0.004);
+        /* 1.1.7 — loopEnd 는 버퍼 끝(total)이어야 크로스페이드 꼬리(끝 28ms)가
+           루프 시작 직전 파형과 이어집니다. 예전의 total-0.004 는 꼬리 4ms(96샘플)를
+           잘라내 루프가 돌 때마다 파형이 튀는 '틱틱틱' 소리를 냈습니다. */
+        src.loopEnd = total;
         looping = true;
       } catch (e) {}
     }
@@ -415,6 +453,7 @@
     }
     src.connect(g);
     src.start(t);
+    /* 릴리즈 커브가 0 에 닿은 뒤 20ms 여유를 두고 정지합니다 */
     src.stop(stop + 0.02);
     var reg = o.stop || function () {};
     reg(src, stop + 0.03);
@@ -727,12 +766,16 @@
     marimba:  { hp: 90, pres: [4000, 1.4], air: 1.2 },
     timpani:  { hp: 35, body: [90, 2.0], pres: [2200, 0.8], air: 0.0 }
   };
-  function instEQ(c, dest, inst) {
-    var spec = INST_EQ[inst];
+  /* 1.1.7 — 주선율 프레즌스(3.1kHz +2.6dB)·공기감(7kHz +2.0dB).
+     음마다 BiquadFilter 2개를 새로 만들지 않고 파트(dest)마다 한 번 만들어 재사용합니다. */
+  var LEAD_EQ = { pres: [3100, 2.6], presQ: 0.9, air: 2.0, airHz: 7000 };
+  function instEQ(c, dest, inst, lead) {
+    var spec = lead ? LEAD_EQ : INST_EQ[inst];
+    var key = lead ? (inst + ':lead') : inst;
     if (!spec || !c.createBiquadFilter || !EQ_CACHE) return dest;
     var byInst = EQ_CACHE.get(dest);
     if (!byInst) { byInst = {}; EQ_CACHE.set(dest, byInst); }
-    if (byInst[inst]) return byInst[inst];
+    if (byInst[key]) return byInst[key];
     var head = c.createGain();
     var node = head;
     if (spec.hp) {
@@ -747,16 +790,16 @@
     if (spec.pres) {
       /* 악기별 프레즌스·공기감을 본래 값대로 살린다(먹먹한 고역 감쇄 없음) */
       var pr = c.createBiquadFilter(); pr.type = 'peaking';
-      pr.frequency.value = spec.pres[0]; pr.Q.value = 0.8; pr.gain.value = spec.pres[1];
+      pr.frequency.value = spec.pres[0]; pr.Q.value = spec.presQ || 0.8; pr.gain.value = spec.pres[1];
       node.connect(pr); node = pr;
     }
     if (spec.air) {
       var ai = c.createBiquadFilter(); ai.type = 'highshelf';
-      ai.frequency.value = 8500; ai.gain.value = spec.air;
+      ai.frequency.value = spec.airHz || 8500; ai.gain.value = spec.air;
       node.connect(ai); node = ai;
     }
     node.connect(dest);
-    byInst[inst] = head;
+    byInst[key] = head;
     return head;
   }
   /* 지속음 루프 지점을 파형이 0을 지나는 곳으로 맞춰 루프 클릭(틱 소리)을 없앱니다 */
@@ -805,10 +848,12 @@
         src.loopEnd = Math.max(src.loopStart + 0.25,
           zeroCross(found.buffer,
             Math.min(found.buffer.duration - 0.12, offset + 2.15), -1));
+        /* 1.1.7 — 루프 끝 구간을 루프 시작 직전 파형과 코사인 크로스페이드(파형 점프 제거) */
+        if (!found.buffer.__sfSeam) found.buffer.__sfSeam = seamCrossfade(found.buffer, src.loopStart, src.loopEnd, 0.026);
       } catch (e) {}
     }
     var g = c.createGain();
-    var attack = sustain ? 0.030 : 0.009;
+    var attack = sustain ? 0.030 : 0.010;
     var release = sustain ? 0.16 : 0.15;
     var level = peak * (inst === 'guitar' ? 1.38 : inst === 'piano' ? 1.18 : 1.05);
     /* 기타·하프처럼 뜯는 악기는 음 길이에서 뚝 끊지 않고 자연히 울리게 둡니다.
@@ -944,6 +989,7 @@
       lo.connect(lg);
       oscs.forEach(function (oo) { lg.connect(oo.frequency); });
       lo.start(t);
+      try { lo.stop(t + dur + 0.8); } catch (e) {}   /* 1.1.7: LFO 도 반드시 정지 */
       reg(lo, t + dur + 0.8);
     }
 
@@ -962,6 +1008,8 @@
       n.connect(nf); nf.connect(ng); ng.connect(dest);
       n.loop = true;
       n.start(t);
+      /* 1.1.7 — 루프 잡음원도 숨소리 꼬리가 끝나면 정지합니다(예전에는 계속 루프). */
+      try { n.stop(t + Math.min(dur + 0.1, 0.7) + 0.02); } catch (e) {}
       reg(n, t + Math.min(dur + 0.1, 0.72));
     }
 
@@ -980,7 +1028,9 @@
       g.gain.exponentialRampToValueAtTime(FLOOR, t + sus + rel);
     }
     var end = t + sus + rel + 0.06;
-    oscs.forEach(function (oo) { oo.start(t); reg(oo, end); });
+    /* 1.1.7 — 릴리즈 꼬리가 FLOOR 까지 내려간 뒤(+60ms) 발진기를 반드시 정지합니다.
+       예전에는 stop 을 부르지 않아 합주 중 합성 파트(바순·패드 등) 발진기가 곡 내내 돌았습니다. */
+    oscs.forEach(function (oo) { oo.start(t); try { oo.stop(end); } catch (e) {} reg(oo, end); });
     return end;
   }
 
@@ -1039,7 +1089,7 @@
     var level = peak * 1.3;
     var end = t + Math.min(src.buffer.duration, Math.max(dur + 0.9, 1.5));
     g.gain.setValueAtTime(FLOOR, t);
-    g.gain.linearRampToValueAtTime(level, t + 0.004);
+    g.gain.linearRampToValueAtTime(level, t + 0.008);   /* 1.1.7: 어택 8ms */
     g.gain.exponentialRampToValueAtTime(Math.max(FLOOR, level * 0.3),
       t + Math.min(end - 0.25, Math.max(dur, 0.45)));
     g.gain.exponentialRampToValueAtTime(FLOOR, end);
@@ -1087,7 +1137,7 @@
       n.connect(nf); nf.connect(ng); ng.connect(dest);
     }
 
-    var a = 0.004;
+    var a = 0.008;                                      /* 1.1.7: 어택 8ms */
     var sus = Math.max(a + 0.05, dur + (leg ? 0.05 : 0));
     var decay = Math.max(sus + 0.06, Math.min((spec.decay || 1.4) + dur * 0.55, 4.2));
     var rel = leg ? 0.1 : (spec.release || 0.3);
@@ -1096,7 +1146,7 @@
     g.gain.exponentialRampToValueAtTime(Math.max(FLOOR, peak * 0.4), t + Math.min(decay, sus + 0.4));
     g.gain.exponentialRampToValueAtTime(FLOOR, t + decay + rel);
     var end = t + decay + rel + 0.06;
-    oscs.forEach(function (oo) { oo.start(t); reg(oo, end); });
+    oscs.forEach(function (oo) { oo.start(t); try { oo.stop(end); } catch (e) {} reg(oo, end); });
     if (n) { n.start(t); reg(n, end); }
     return end;
   }
@@ -1113,7 +1163,7 @@
     bus.connect(lp); lp.connect(dest);
 
     var sus = Math.max(0.12, dur);
-    var a = o.legato ? 0.004 : 0.006;
+    var a = o.legato ? 0.008 : 0.010;                   /* 1.1.7: 어택 최소 8ms */
     /* 경량 모드(화음이 많이 겹칠 때) — 배음 7개·제2현·해머 잡음을 줄입니다 */
     var eco = !!o.eco;
     var partials = eco ? [1, 2, 3, 5] : [1, 2, 3, 4, 5, 6, 8];
@@ -1166,8 +1216,8 @@
       n.connect(nf); nf.connect(ng); ng.connect(dest);
     }
 
-    nodes.forEach(function (x) { x.o.start(t); reg(x.o, x.end); });
-    nodes2.forEach(function (x) { x.o.start(t); reg(x.o, x.end); });
+    nodes.forEach(function (x) { x.o.start(t); try { x.o.stop(x.end); } catch (e) {} reg(x.o, x.end); });
+    nodes2.forEach(function (x) { x.o.start(t); try { x.o.stop(x.end); } catch (e) {} reg(x.o, x.end); });
     if (n) { n.start(t); reg(n, t + 0.07); }
   }
 
@@ -1185,7 +1235,7 @@
     mod.connect(mg); mg.connect(car.frequency);
     car.connect(g);
     var tine = osc(c, 'sine', f * 2.004, 0.15, g);
-    var a = 0.005;
+    var a = 0.008;                                      /* 1.1.7: 어택 8ms */
     var sus = Math.max(a + 0.1, dur);
     var rel = 0.3;
     g.gain.setValueAtTime(FLOOR, t);
@@ -1194,7 +1244,7 @@
     g.gain.exponentialRampToValueAtTime(Math.max(FLOOR, peak * 0.3), t + sus);
     g.gain.exponentialRampToValueAtTime(FLOOR, t + sus + rel);
     var end = t + sus + rel + 0.06;
-    [car, mod, tine].forEach(function (x) { x.start(t); reg(x, end); });
+    [car, mod, tine].forEach(function (x) { x.start(t); try { x.stop(end); } catch (e) {} reg(x, end); });
   }
 
   /* 오르간 — 1·2·3·4배음 드로우바, 매끄러운 지속 */
@@ -1213,7 +1263,7 @@
     g.gain.setValueAtTime(peak * 0.97, t + sus);
     g.gain.exponentialRampToValueAtTime(FLOOR, t + sus + rel);
     var end = t + sus + rel + 0.05;
-    oscs.forEach(function (oo) { oo.start(t); reg(oo, end); });
+    oscs.forEach(function (oo) { oo.start(t); try { oo.stop(end); } catch (e) {} reg(oo, end); });
   }
 
   /* 전기기타 — 픽업의 사각파 + 살짝 걸린 왜곡 + 밝은 어택 */
@@ -1243,7 +1293,7 @@
       n.connect(nf); nf.connect(ng); ng.connect(dist);
     }
 
-    var a = 0.004;
+    var a = 0.008;                                      /* 1.1.7: 어택 8ms */
     var sus = Math.max(a + 0.06, dur);
     var decay = Math.max(sus + 0.05, Math.min(dur * 0.95 + 0.3, 2.6));
     g.gain.setValueAtTime(FLOOR, t);
@@ -1251,7 +1301,7 @@
     g.gain.exponentialRampToValueAtTime(Math.max(FLOOR, peak * 0.5), t + Math.min(decay, sus + 0.2));
     g.gain.exponentialRampToValueAtTime(FLOOR, t + decay + 0.22);
     var end = t + decay + 0.3;
-    [a1, a2].forEach(function (x) { x.start(t); reg(x, end); });
+    [a1, a2].forEach(function (x) { x.start(t); try { x.stop(end); } catch (e) {} reg(x, end); });
     if (n) { n.start(t); reg(n, end); }
   }
 
@@ -1273,7 +1323,7 @@
     g.gain.exponentialRampToValueAtTime(Math.max(FLOOR, peak * 0.5), t + sus);
     g.gain.exponentialRampToValueAtTime(FLOOR, t + sus + rel);
     var end = t + sus + rel + 0.05;
-    [o1, o2].forEach(function (x) { x.start(t); reg(x, end); });
+    [o1, o2].forEach(function (x) { x.start(t); try { x.stop(end); } catch (e) {} reg(x, end); });
   }
 
   /* 팀파니 */
@@ -1295,11 +1345,12 @@
     n.connect(nf); nf.connect(ng); ng.connect(g);
     var sus = Math.max(0.1, dur);
     g.gain.setValueAtTime(FLOOR, t);
-    g.gain.linearRampToValueAtTime(peak, t + 0.006);
+    g.gain.linearRampToValueAtTime(peak, t + 0.010);   /* 1.1.7: 어택 10ms */
     g.gain.exponentialRampToValueAtTime(Math.max(FLOOR, peak * 0.4), t + sus);
     g.gain.exponentialRampToValueAtTime(FLOOR, t + Math.min(2.2, sus + Math.max(0.6, dur)));
     var end = t + Math.min(2.4, sus + 1.0);
     o1.start(t); n.start(t);
+    try { o1.stop(end); } catch (e) {}
     reg(o1, end); reg(n, end);
   }
 
@@ -1313,7 +1364,7 @@
       kg.gain.setValueAtTime(peak, t);
       kg.gain.exponentialRampToValueAtTime(FLOOR, t + 0.32);
       k.connect(kg); kg.connect(dest);
-      k.start(t); reg(k, t + 0.36);
+      k.start(t); try { k.stop(t + 0.36); } catch (e) {} reg(k, t + 0.36);
       var kn = c.createBufferSource();
       kn.buffer = noise(c, 0.02);
       var knf = c.createBiquadFilter(); knf.type = 'lowpass'; knf.frequency.value = 2400;
@@ -1335,6 +1386,7 @@
       tg.gain.exponentialRampToValueAtTime(FLOOR, t + 0.1);
       tone.connect(tg); tg.connect(dest);
       n.start(t); tone.start(t);
+      try { tone.stop(t + 0.14); } catch (e) {}
       reg(n, t + 0.26); reg(tone, t + 0.14);
     } else if (midi === 42 || midi === 44 || midi === 46 || midi === 49 || midi === 51 || midi === 57) {
       var h = c.createBufferSource(), hg = c.createGain(), hpf = c.createBiquadFilter();
@@ -1353,7 +1405,7 @@
       tgm.gain.setValueAtTime(peak * 0.7, t);
       tgm.gain.exponentialRampToValueAtTime(FLOOR, t + 0.26);
       tm.connect(tgm); tgm.connect(dest);
-      tm.start(t); reg(tm, t + 0.3);
+      tm.start(t); try { tm.stop(t + 0.3); } catch (e) {} reg(tm, t + 0.3);
     }
   }
 
@@ -1476,7 +1528,7 @@
     g.gain.linearRampToValueAtTime(peak, t + 0.02);
     g.gain.setValueAtTime(peak * 0.8, t + sus);
     g.gain.exponentialRampToValueAtTime(FLOOR, t + sus + 0.2);
-    oo.start(t); reg(oo, t + sus + 0.25);
+    oo.start(t); try { oo.stop(t + sus + 0.25); } catch (e) {} reg(oo, t + sus + 0.25);
   }
 
   /* ============================== 연주 계획 — 음표를 모으고 사람처럼 흔들기 */
@@ -1848,9 +1900,20 @@
   /* 1.7.5 — 1.7.4 는 내성부 0.40·반주 0.34 로 너무 눌러 중간 음역이 텅 비었습니다.
      주선율은 그대로 가장 앞에 두되(+4~6dB), 화음·내성부·반주를 올려 중음역을
      촘촘히 채웁니다. 값은 역할별 게인(선형)입니다. */
-  var MIX_ROLE = { melody: 1.70, lead: 1.70, harmony: 0.98, inner: 0.96, comp: 0.84, bass: 1.14 };
+  /* 1.1.5 밸런스 테스트 — 주선율(멜로디)은 1.70→1.93(+13.5%), 화음·내성부·반주·저음은
+     각각 ×0.85(-15%), 드럼·팀파니 등 타악기는 0.50→0.425(-15%)로 낮춰
+     주멜로디가 또렷하게 앞에 서도록 맞췄습니다. (팀파니는 배정된 역할 게인에 ×0.85가
+     이미 반영되어 있어 별도 예외가 필요 없습니다)
+     1.1.6 밸런스 테스트 — 보조악기(화음·내성부·반주·저음)를 1.1.5 값에서 한 번 더 ×0.84(-16%):
+       harmony 0.833→0.700 · inner 0.816→0.685 · comp 0.714→0.600 · bass 0.969→0.814.
+       주선율(melody/lead) 1.93 유지, 드럼(PERC_VOL 0.425) 유지.
+     1.1.8 — 보조악기(화음·내성부·반주·저음)를 1.1.7 대비 +3%(×1.03):
+       harmony 0.700→0.721 · inner 0.685→0.70555(0.706) · comp 0.600→0.618 · bass 0.814→0.83842(0.838).
+       주선율(melody/lead) 1.93, 드럼(PERC_VOL 0.425) 유지. */
+  var MIX_ROLE = { melody: 1.93, lead: 1.93, harmony: 0.721, inner: 0.706, comp: 0.618, bass: 0.838 };
+  var PERC_VOL = { drums: 0.425 };
   function roleVol(p) {
-    if (p.inst === 'drums') return 0.50;
+    if (PERC_VOL[p.inst] != null) return PERC_VOL[p.inst];
     var base = MIX_ROLE[p.role];
     if (base == null) return defVol(p.inst);
     var ch = 1;
@@ -2132,10 +2195,29 @@
       if (!(v >= -200 && v <= 400)) v = 0;
       return v / 1000;
     }
+    /* 1.1.9 — 지금 스피커에서 들리는 시각. getOutputTimestamp() 가 유효하면 그것을(블루투스 지연 포함),
+       없으면 currentTime - (outputLatency + baseLatency) 를 쓴다. */
+    function ensAudibleT(c) {
+      try {
+        if (c.getOutputTimestamp) {
+          var ts = c.getOutputTimestamp();
+          if (ts && ts.contextTime > 0 && ts.performanceTime > 0) {
+            var nowP = (global.performance && global.performance.now) ? global.performance.now() : Date.now();
+            var dt = (nowP - ts.performanceTime) / 1000;
+            if (dt >= -0.08 && dt < 0.36) {
+              var tt = ts.contextTime + dt;
+              if (tt > c.currentTime) tt = c.currentTime;
+              if (c.currentTime - tt <= 0.9) return tt;
+            }
+          }
+        }
+      } catch (e) {}
+      return c.currentTime - ensLatency(c);
+    }
     function curQ() {
       if (!E.playing) return E.curQ;
       var c = E.ctx; if (!c) return E.q0;
-      var now = c.currentTime - ensLatency(c) - ensSyncSec();
+      var now = ensAudibleT(c) - ensSyncSec();
       return E.q0 + Math.max(0, (now - E.t0)) * Math.max(20, E.tempo) * E.rate / 60;
     }
 
@@ -2485,7 +2567,7 @@
       g.gain.linearRampToValueAtTime(accent ? 0.5 : 0.3, t + 0.003);
       g.gain.exponentialRampToValueAtTime(FLOOR, t + 0.055);
       o.connect(g); g.connect(E.metroGain);
-      o.start(t); reg(o, t + 0.08);
+      o.start(t); try { o.stop(t + 0.08); } catch (e) {} reg(o, t + 0.08);
       var n = c.createBufferSource();
       n.buffer = noise(c, 0.02);
       var nf = c.createBiquadFilter();

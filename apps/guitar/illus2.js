@@ -1,4 +1,4 @@
-/* 클래식기타 홈티처 1.33 — 용어·실전 연주·스트로크 삽화 (illus.js 뒤에 로드) */
+/* 클래식기타 홈티처 1.34 — 용어·실전 연주·스트로크 삽화 (illus.js 뒤에 로드) */
 (function () {
   'use strict';
   var G = window.GTILLUS;

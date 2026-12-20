@@ -1,4 +1,4 @@
-/* 클래식기타 홈티처 1.33 — 설명 전에 보여 주는 맞춤형 애니메이션 SVG 삽화
+/* 클래식기타 홈티처 1.34 — 설명 전에 보여 주는 맞춤형 애니메이션 SVG 삽화
    window.GTILLUS.get(kind, key) → 삽화 HTML (없으면 '').
    kind: 'basic'(기초 지식 제목) · 'level'(레벨 카드 id) · 'gloss'(용어) · 'perf'(실전 연주 제목) · 'strum'(번호) */
 (function () {

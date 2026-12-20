@@ -1,4 +1,4 @@
-/* 색소폰 홈티처 1.0.8 — 설명 전에 보여 주는 맞춤형 애니메이션 SVG 삽화
+/* 색소폰 홈티처 1.0.9 — 설명 전에 보여 주는 맞춤형 애니메이션 SVG 삽화
    window.SXILLUS.get(kind, key): kind = 'basic' | 'gloss' | 'level' | 'scale' */
 (function () {
   'use strict';

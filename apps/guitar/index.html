@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" sizes="512x512" href="icon-512.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<title>클래식기타 홈티처 v1.36</title>
+<title>클래식기타 홈티처 v1.37</title>
 <style>
 :root{--bg:#f7f5f0;--card:#fff;--ink:#1d1d1b;--mute:#6b6a65;--line:#e4e1d9;--acc:#1f6f5c;--acc2:#e8f2ee;--warn:#c2552d;--ok:#2e7d4f;--mid:#c9962b}
 *{box-sizing:border-box}
@@ -345,7 +345,7 @@ nav.jump a.on{background:var(--acc);border-color:var(--acc);color:#fff;font-weig
 section.page>.pgbar+.card,section.page .spgtop+.card{margin-top:0}
 main{min-height:calc(100vh - 190px)}
 
-/* ===== v1.36 삽화(설명 전 움직이는 SVG 도해) ===== */
+/* ===== v1.37 삽화(설명 전 움직이는 SVG 도해) ===== */
 .illus{margin:2px 0 12px;background:linear-gradient(160deg,#f3faf7 0%,#eef5f2 55%,#f8faf9 100%);border:1px solid #d5e5de;border-radius:12px;padding:8px 8px 2px;overflow:hidden}
 .illus svg{display:block;width:100%;height:auto}
 .illus .illus-cap{font-size:11.5px;line-height:1.35;color:#466055;font-weight:700;padding:2px 2px 5px;text-align:center;letter-spacing:-.1px}
@@ -1088,7 +1088,10 @@ async function analyzePage(src,pi,opt){
   xs=xs.filter(x=>x>sy.x1+1.5*sy.sp&&x<sy.x2-1.0*sy.sp).sort((a,b)=>a-b);
   const bd=[sy.x1];xs.forEach(x=>{if(x-bd[bd.length-1]>=2.2*sy.sp)bd.push(x)});if(sy.x2-bd[bd.length-1]<2.2*sy.sp&&bd.length>1)bd.pop();bd.push(sy.x2);sy.bounds=bd;sy.auto=bd.slice();
   // 음표머리 (오선보)
-  sy.heads=[];st.forEach((s,j)=>{if(s.tab)return;const clefX=s.x1+3.2*s.sp;const hs=heads(M,R,W,H,s,rB,rR,clefX,s.x2-0.6*s.sp);const bass=st.filter(q=>!q.tab).indexOf(s)===1;
+  /* 1.37 — OMR 122: 대보표(피아노그랜드스태프)로 두 오선이 한 시스템에 묶이면 윗오선(높은음자리표·주선율)만 읽는다.
+     예전에는 아랫오선(왼손 반주)까지 한 선율로 섞여 들어가 음이 겹치고 음높이가 엉켰다. */
+  const stdStaves=st.filter(q=>!q.tab);const topStd=stdStaves[0];
+  sy.heads=[];st.forEach((s,j)=>{if(s.tab)return;if(s!==topStd)return;const clefX=s.x1+3.2*s.sp;const hs=heads(M,R,W,H,s,rB,rR,clefX,s.x2-0.6*s.sp);const bass=false;
    hs.forEach(h=>{const d=(bass?26:38)-h.k;const oc=Math.floor(d/7),stp=((d%7)+7)%7;h.step=stp;h.midi=DIA[stp]+12*(oc+1)-12;h.staff=j;sy.heads.push(h)})});
   sy.heads.sort((a,b)=>a.x-b.x);
   const fs=st.find(q=>!q.tab);if(fs){const fh0=sy.heads.find(h=>h.staff===st.indexOf(fs));sy.key=detectKey(R,W,H,fs,fh0?fh0.x-0.8*fs.sp:fs.x1+12*fs.sp)}else sy.key=0;
@@ -1398,7 +1401,7 @@ function shell(){
  SECTIONS.forEach(s=>{
   mainHtml+=`<section class="page" id="sec-${s[0]}"></section>`;
  });
- app.innerHTML=`<header class="top"><h1>🎸 ${esc(G.title)} <span class="mute" style="font-size:12px">v1.36</span></h1><nav class="jump">${SECTIONS.map((s,i)=>`<a href="#sec-${s[0]}" data-tab="${s[0]}"${i===0?` class="on"`:""}>${s[1]}</a>`).join("")}</nav></header><main>${mainHtml}</main><footer>타브 재생: 자체 엔진 · alphaTab · 자세 추정: MediaPipe · 수치는 참고용 추정치입니다. · v1.36 · 퍼블릭 도메인 곡만 수록</footer>`;
+ app.innerHTML=`<header class="top"><h1>🎸 ${esc(G.title)} <span class="mute" style="font-size:12px">v1.37</span></h1><nav class="jump">${SECTIONS.map((s,i)=>`<a href="#sec-${s[0]}" data-tab="${s[0]}"${i===0?` class="on"`:""}>${s[1]}</a>`).join("")}</nav></header><main>${mainHtml}</main><footer>타브 재생: 자체 엔진 · alphaTab · 자세 추정: MediaPipe · 수치는 참고용 추정치입니다. · v1.37 · 퍼블릭 도메인 곡만 수록</footer>`;
  activateTab("home");
  document.addEventListener("click",e=>{const g=e.target.closest("[data-scroll]");if(g){scrollToSec(g.dataset.scroll);if(g.dataset.scroll!=="sec-tuner"&&window.GTTuner)window.GTTuner.stop();}});
  $$("nav.jump a").forEach(a=>a.addEventListener("click",function(ev){ev.preventDefault();activateTab(a.getAttribute("data-tab")||a.textContent);}));
@@ -1491,12 +1494,76 @@ const G=window.GT,S=window.GTS,{$,$$,esc}=window.GTU;
 const OPEN={1:64,2:59,3:55,4:50,5:45,6:40};
 let ctx=null,master=null,ksCache={};
 const P={piece:null,playing:false,paused:false,speed:100,metro:true,metroVol:.7,guitar:true,guitarVol:.8,countIn:true,loop:false,ramp:false,selA:null,selB:null,
+ voice:"bell",harmony:true,nodes:[],clicks:[],hjobs:null,nextH:0,
  anchorT:0,anchorQ:0,secPerQ:1,nextEv:0,nextClickQ:0,timer:null,raf:null,qEnd:0,qStartRange:0,playStartPerf:0,playedSec:0,mode:"own",at:null,atReady:false,onNote:null,onBeat:null,onStateChange:null,playToken:0,pending:false};
 window.GTP=P;
 /* 싱크(ms) 미세조정 — localStorage gt.syncMs 에 저장(1.36) */
 try{P.syncMs=+localStorage.getItem("gt.syncMs")||0;if(!(P.syncMs>=-200&&P.syncMs<=400))P.syncMs=0;}catch(_){P.syncMs=0;}
 function setSyncMs(v){P.syncMs=Math.max(-200,Math.min(400,Math.round(+v||0)));try{localStorage.setItem("gt.syncMs",String(P.syncMs))}catch(_){}
  $$("#syncR").forEach(function(r){if(+r.value!==P.syncMs)r.value=P.syncMs});const sv=$("#syncV");if(sv)sv.textContent=P.syncMs+"ms";}
+/* 1.37 — 음색(🔔 맑은 벨·화음 ↔ 나일론 기타 실음) · 자동 화음 반주 기본 ON (1.1.12 엔진과 같은 기본값) */
+try{P.voice=localStorage.getItem("gt.voice")==="guitar"?"guitar":"bell";}catch(_){P.voice="bell";}
+try{P.harmony=localStorage.getItem("gt.harmony")!=="0";}catch(_){P.harmony=true;}
+function gtSetVoice(v){P.voice=(v==="guitar")?"guitar":"bell";try{localStorage.setItem("gt.voice",P.voice)}catch(_){}gtUpdSoundUI();if(P.playing&&P.mode==="own")gtRestartAtNow()}
+function gtSetHarmony(on){P.harmony=!!on;try{localStorage.setItem("gt.harmony",P.harmony?"1":"0")}catch(_){}gtUpdSoundUI();if(P.playing&&P.mode==="own")gtRestartAtNow()}
+function gtUpdSoundUI(){const b=$("#vBell"),g=$("#vGtr"),h=$("#tHarm");
+ if(b){b.classList.toggle("on",P.voice==="bell");b.setAttribute("aria-pressed",String(P.voice==="bell"))}
+ if(g){g.classList.toggle("on",P.voice==="guitar");g.setAttribute("aria-pressed",String(P.voice==="guitar"))}
+ if(h){h.classList.toggle("on",!!P.harmony);h.setAttribute("aria-pressed",String(!!P.harmony));h.textContent="🎹 화음 반주 "+(P.harmony?"ON":"OFF")}
+ const fv=$("#gtfsVoice");if(fv)fv.textContent=P.voice==="bell"?"🔔 벨":"🎸 기타";}
+/* 1.37 — 실녹음 나일론 기타 샘플은 튜너 스크립트의 TUN_SOUND 에 있는데 재생 스크립트(다른 IIFE)에서는
+   이름이 보이지 않아 1.36까지 TUN_SOUND 참조가 매번 ReferenceError 로 삼켜지고 합성음(카플러스-스트롱)만 났다.
+   window.GTTuner.sounds(같은 TUN_SOUND) 로 정확히 이어 실녹음 16음이 재생되게 한다. */
+function gtSnd(){try{return (window.GTTuner&&window.GTTuner.sounds)||null}catch(e){return null}}
+function gtRestartAtNow(){const pc=P.piece;if(!pc)return;let q=Math.max(0,Math.min((pc.totalQ||0)-1e-3,tToQ(nowT())));const q0=P.playQ||0;if(q<q0)q=q0;stop();playOwn(q,false)}
+
+/* ---------- 1.37 — 1.1.12 엔진 이식: 청명한 벨(bellChimeVoice) · 공용 벨 버스 · 자동 화음 반주 ---------- */
+function gtClamp(v,a,b){return v<a?a:(v>b?b:v)}
+function gtFadeIn(n,to){var c=new Float32Array(n);for(var i=0;i<n;i++)c[i]=to*(0.5-0.5*Math.cos(Math.PI*i/(n-1)));c[0]=0;c[n-1]=to;return c}
+function gtFadeOut(n,from){var c=new Float32Array(n);for(var i=0;i<n;i++)c[i]=from*(0.5+0.5*Math.cos(Math.PI*i/(n-1)));c[n-1]=0;return c}
+function gtBellWave(ctx){if(ctx.__gtBellWave)return ctx.__gtBellWave;var NH=8,real=new Float32Array(NH+1),imag=new Float32Array(NH+1);var coef=[0,1,0.28,0.08,0.03,0.01,0.004,0.0015,0.0006];for(var h=1;h<=NH;h++)imag[h]=coef[h];var peak=0;for(var i=0;i<2048;i++){var ph=Math.PI*2*i/2048,sm=0;for(var h2=1;h2<=NH;h2++)sm+=imag[h2]*Math.sin(ph*h2);if(Math.abs(sm)>peak)peak=Math.abs(sm)}if(peak>1e-6)for(var h3=1;h3<=NH;h3++)imag[h3]/=peak;ctx.__gtBellWave=ctx.createPeriodicWave(real,imag,{disableNormalization:true});return ctx.__gtBellWave}
+function gtBellHallIR(ctx){if(ctx.__gtBellIR)return ctx.__gtBellIR;var secs=0.82,decay=4.0,lp=0.62,pre=Math.floor(ctx.sampleRate*0.012);var sr=ctx.sampleRate,n=Math.floor(sr*secs),b=ctx.createBuffer(2,n,sr);for(var ch=0;ch<2;ch++){var d=b.getChannelData(ch),sd=4111+ch*733,y=0;for(var i=0;i<n;i++){if(i<pre){d[i]=0;continue}sd=(Math.imul(sd,1664525)+1013904223)|0;var x=(i-pre)/(n-pre);y+=lp*((sd/2147483648)-y);d[i]=y*Math.pow(1-x,decay)*Math.min(1,(i-pre)/(sr*0.008))}}ctx.__gtBellIR=b;return b}
+function gtBellBus(ctx,dest){if(ctx.__gtBellBus){if(ctx.__gtBellBusDest!==dest){try{ctx.__gtBellBus.out.connect(dest)}catch(e){}ctx.__gtBellBusDest=dest}return ctx.__gtBellBus}
+ var inp=ctx.createGain();var mud=ctx.createBiquadFilter();mud.type="peaking";mud.frequency.value=390;mud.Q.value=0.9;mud.gain.value=-3.0;
+ var dry=ctx.createGain();dry.gain.value=1.0;inp.connect(mud);mud.connect(dry);dry.connect(dest);
+ var send=ctx.createGain();send.gain.value=0.17;var shp=ctx.createBiquadFilter();shp.type="highpass";shp.frequency.value=480;shp.Q.value=0.7;
+ var conv=ctx.createConvolver();conv.buffer=gtBellHallIR(ctx);var wet=ctx.createGain();wet.gain.value=0.27;
+ mud.connect(send);send.connect(shp);shp.connect(conv);conv.connect(wet);wet.connect(dest);
+ ctx.__gtBellBus={inp:inp,out:wet};ctx.__gtBellBusDest=dest;return ctx.__gtBellBus}
+function gtBellChime(ctx,t,dur,f,vol,midi,opts,out,dest){
+ opts=opts||{};var pad=!!opts.pad;var D=Math.max(0.04,dur);var pk=gtClamp(vol==null?0.30:vol,0.008,0.95);
+ var A=pad?Math.min(0.040,Math.max(0.012,D*0.35)):Math.min(0.006,Math.max(0.003,D*0.09));
+ var R=pad?Math.min(0.09,Math.max(0.02,D*0.30)):gtClamp(D*0.16,0.008,0.032);
+ var endRel=t+Math.max(A+0.004,D-(opts.sameRepeat?0.008:0.002));
+ var relT=Math.max(t+A+0.002,endRel-R);var endT=relT+Math.max(0.004,endRel-relT);
+ var g=out.gain;g.setValueAtTime(0,t);
+ try{g.setValueCurveAtTime(gtFadeIn(48,pk),t,A)}catch(e){g.linearRampToValueAtTime(pk,t+A)}
+ var sus=pk*(pad?0.82:(D>0.30?0.76:0.86));var bodyT=t+Math.min(0.16,Math.max(0.04,D*0.45));
+ if(bodyT<relT-0.004)g.linearRampToValueAtTime(sus,bodyT);
+ var atRel=(bodyT<relT-0.004)?sus:pk;var fn=Math.max(24,Math.min(64,Math.round(R*2000)));
+ try{g.setValueCurveAtTime(gtFadeOut(fn,atRel),relT,Math.max(0.004,endT-relT))}catch(e){g.linearRampToValueAtTime(0,endT)}
+ var o=ctx.createOscillator();o.setPeriodicWave(gtBellWave(ctx));o.frequency.setValueAtTime(f,t);o.connect(out);o.start(t);o.stop(endT+0.03);
+ var oscs=[o];
+ if(!pad&&D>=0.30&&f*4<ctx.sampleRate*0.43){var so=ctx.createOscillator(),sg=ctx.createGain();so.type="sine";so.frequency.setValueAtTime(f*4,t);sg.gain.setValueAtTime(0,t);sg.gain.linearRampToValueAtTime(pk*0.055,t+0.003);sg.gain.exponentialRampToValueAtTime(0.0001,t+0.14);sg.gain.linearRampToValueAtTime(0,t+0.16);so.connect(sg);sg.connect(out);so.start(t);so.stop(endT+0.03);oscs.push(so)}
+ return {t:t,dur:dur,osc:o,oscs:oscs,g:out,lfo:null,noise:null,pad:pad,until:endT+0.06};
+}
+/* 마스터 버스 — 1.1.9/1.1.12와 같은 선형 게인 스테이징 + 소프트 리미터(0.84 위만 0.97 천장으로 부드럽게) */
+var GT_SOFT_KNEE=0.84,GT_SOFT_CEIL=0.97;
+function gtMasterChain(c,dest){
+ var g=c.createGain();g.gain.value=0.90;
+ var pre=c.createGain();pre.gain.value=0.5;var post=c.createGain();post.gain.value=2.0;
+ var soft=c.createWaveShaper();var sn=4096,sc=new Float32Array(sn);var k2=GT_SOFT_KNEE/2,ceil2=GT_SOFT_CEIL/2,L2=ceil2-k2;
+ for(var si=0;si<sn;si++){var sx=(si/(sn-1))*2-1,sa=Math.abs(sx);var sy=sa<=k2?sa:k2+L2*Math.tanh((sa-k2)/L2);sc[si]=sx<0?-sy:sy}
+ soft.curve=sc;soft.oversample="2x";
+ g.connect(pre);pre.connect(soft);soft.connect(post);post.connect(dest);return g;
+}
+function gtPrune(list,now){if(!list||!list.length)return list||[];var keep=[];for(var i=0;i<list.length;i++){var nd=list[i];var until=(nd.until!=null)?nd.until:(nd.t+(nd.dur||0)+0.6);if(until>now)keep.push(nd);else{try{if(nd.g&&nd.g.disconnect)nd.g.disconnect()}catch(e){}}}return keep}
+function gtKillNodes(){var now=ctx?ctx.currentTime:0;
+ function kill(n){if(!n)return;try{if(n.g){try{if(n.g.gain.cancelAndHoldAtTime)n.g.gain.cancelAndHoldAtTime(now);else n.g.gain.cancelScheduledValues(now)}catch(e){}try{n.g.gain.setTargetAtTime(0.0001,now,0.015)}catch(e){}}}catch(e){}
+  var list=(n.oscs&&n.oscs.length)?n.oscs:(n.osc?[n.osc]:[]);for(var k=0;k<list.length;k++){try{list[k].stop(now+0.05)}catch(e){try{list[k].stop()}catch(e2){}}}
+  try{if(n.lfo)n.lfo.stop(now+0.05)}catch(e){}try{if(n.noise)n.noise.stop(now+0.05)}catch(e){}}
+ (P.nodes||[]).forEach(kill);P.nodes=[];(P.clicks||[]).forEach(kill);P.clicks=[];P.hjobs=null;P.nextH=0;
+}
 
 // ---------- parsing ----------
 function parseTex(src){
@@ -1548,9 +1615,9 @@ function layout(pc){
 }
 P.parseTex=parseTex;P.layout=layout;P.stdSvg=stdSvg;P.scoreHtml=scoreHtml;
 
-// ---------- audio (v1.36: 첫 음 타이밍 · 실제 녹음 · 부드러운 엔벨로프) ----------
+// ---------- audio (v1.37: 첫 음 타이밍 · 실제 녹음 · 부드러운 엔벨로프) ----------
 function unlockAudio(){try{const b=ctx.createBuffer(1,1,22050),s=ctx.createBufferSource();s.buffer=b;s.connect(master);s.start(0);const o=ctx.createOscillator(),g=ctx.createGain();g.gain.value=.0001;o.connect(g);g.connect(master);o.start();o.stop(ctx.currentTime+.02)}catch(_){}try{const r=ctx.resume&&ctx.resume();r&&r.catch&&r.catch(()=>{})}catch(_){}}
-function ensureCtx(){if(!ctx){const AC=window.AudioContext||window.webkitAudioContext;try{ctx=new AC({latencyHint:"interactive"})}catch(_){ctx=new AC()}master=ctx.createGain();master.gain.value=.78;const comp=ctx.createDynamicsCompressor();comp.threshold.value=-10;comp.knee.value=14;comp.ratio.value=4;comp.attack.value=.004;comp.release.value=.18;master.connect(comp);comp.connect(ctx.destination);try{TUN_SOUND.preload()}catch(_){}}if(ctx.state==="suspended"&&ctx.resume){try{const r=ctx.resume();r&&r.catch&&r.catch(()=>{})}catch(_){}}return ctx}
+function ensureCtx(){if(!ctx){const AC=window.AudioContext||window.webkitAudioContext;try{ctx=new AC({latencyHint:"interactive"})}catch(_){ctx=new AC()}master=gtMasterChain(ctx,ctx.destination);try{var s0=gtSnd();s0&&s0.preload&&s0.preload()}catch(_){}}if(ctx.state==="suspended"&&ctx.resume){try{const r=ctx.resume();r&&r.catch&&r.catch(()=>{})}catch(_){}}return ctx}
 /* AudioContext 는 처음엔 suspended, resume() 은 비동기다. running 이 된 뒤에만 시각을 잡는다 */
 function whenAudioReady(cb){ensureCtx();if(!ctx){cb(null);return}let done=false;const fire=()=>{if(done)return;done=true;unlockAudio();cb(ctx)};if(ctx.state==="running"){setTimeout(fire,0);return}let p=null;try{p=ctx.resume()}catch(_){p=null}if(p&&p.then){const guard=setTimeout(fire,700);p.then(()=>{clearTimeout(guard);fire()},()=>{clearTimeout(guard);fire()})}else setTimeout(fire,80)}
 function safeStart(margin){return ctx.currentTime+(margin==null?.2:margin)}
@@ -1559,12 +1626,218 @@ function ksBuf(midi){if(ksCache[midi])return ksCache[midi];const sr=ctx.sampleRa
    ±4반음 안이면 실녹음을 playbackRate 로 옮기고, 그 밖이면 카플러스-스트롱 폴백을 쓴다.
    1.36: 고역을 깎던 로우패스(5.2kHz)·하이셸프(-2.5dB)를 걷어내 실녹음의 맑은 배음·윤기를 그대로 낸다.
    음가 끝에서 뚝 끊지 않고 자연 감쇠 페이드로 여운을 남긴다. */
-function pluck(t,f,s,dur){if(!P.guitar)return;const midi=OPEN[s]+f+((P.piece&&P.piece.capo)||0);const vol=P.guitarVol;
- const src=ctx.createBufferSource(),g=ctx.createGain();let used=false;
- try{const pk=TUN_SOUND&&TUN_SOUND.buf&&TUN_SOUND.pick?TUN_SOUND.pick(midi):null;const buf=pk&&Math.abs(pk.semi)<=4?TUN_SOUND.buf[pk.file]:null;if(buf){src.buffer=buf;src.playbackRate.value=pk.rate;used=true}}catch(_){}
- if(!used)src.buffer=ksBuf(midi);
- /* [고역 보존] 샘플의 고음 배음은 깎지 않는다 — 클리핑은 마스터 컴프레서가 막는다 */
- src.connect(g);g.connect(master);
+  /* ---------- 1.1.11 — 자동 화음·반주(autoHarmony) ----------
+     단선율 악보의 음높이·길이 분포로 조(key)를 추정하고, 마디마다 I·ii·iii·IV·V·vi 중
+     가장 잘 맞는 코드를 고른다. 그 코드로
+       ① 낮은 코드 패드(기음·5음·3음, 부드러운 어택)
+       ② 8분음표 간격의 잔잔한 아르페지오(기본 ON)
+       ③ 주선율 아래 3도/6도 보조 화음
+     을 만들어 단음(1성부)만 울리지 않게 한다. 화음 반주는 P.harmony 로 켜고 끈다. */
+  var HARM_MAJOR = [0, 2, 4, 5, 7, 9, 11];
+  var HARM_CHORDS = [
+    { deg: 'I',   offs: [0, 4, 7], third: 4 },
+    { deg: 'ii',  offs: [2, 5, 9], third: 3 },
+    { deg: 'iii', offs: [4, 7, 11], third: 3 },
+    { deg: 'IV',  offs: [5, 9, 0], third: 4 },
+    { deg: 'V',   offs: [7, 11, 2], third: 4 },
+    { deg: 'vi',  offs: [9, 0, 4], third: 3 }
+  ];
+  var HARM_NEXT = {
+    'I': ['ii', 'IV', 'V', 'vi'], 'ii': ['V', 'IV'], 'iii': ['vi', 'IV'],
+    'IV': ['I', 'V', 'ii'], 'V': ['I', 'vi'], 'vi': ['IV', 'ii', 'V']
+  };
+  var KEY_NAMES = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B'];
+  function mod12(v) { return ((v % 12) + 12) % 12; }
+  function nearestPc(pc, lo, hi) {
+    var m = lo + mod12(pc - lo);
+    while (m > hi) m -= 12;
+    return m;
+  }
+  function diatonicBelow(midi, letterSteps, tonic) {
+    var scale = HARM_MAJOR.map(function (x) { return mod12(tonic + x); });
+    var pc = mod12(midi), idx = scale.indexOf(pc);
+    if (idx < 0) return midi - (letterSteps === 1 ? 3 : (letterSteps === 2 ? 4 : 9));
+    var abs = Math.floor(midi / 12) * 12 + 12;
+    var deg = scale.indexOf(pc) + letterSteps;
+    while (deg < 0) { deg += 7; abs -= 12; }
+    deg %= 7;
+    var target = scale[deg];
+    var notes = []; for (var k = -2; k <= 2; k++) notes.push(abs + k * 12 + target);
+    var best = notes[0], bd = 1e9;
+    for (var q = 0; q < notes.length; q++) {
+      var d = Math.abs((midi - notes[q]) - (letterSteps === 2 ? 4 : 9));
+      if (d < bd) { bd = d; best = notes[q]; }
+    }
+    return best;
+  }
+  /* 1.37 — 기타 악보(pc.events: q·d·notes[[fret,string]])를 1.1.12 autoHarmony가 쓰는 모양으로 바꿔 넘긴다.
+     6현 타브는 화음(여러 줄)이 흔하므로 '같은 시점의 가장 높은 음'을 주선율로 본다(1.1.11 규칙). */
+  function gtNormPiece(pc0) {
+    var evs = [];
+    (pc0.events || []).forEach(function (e) {
+      if (e.rest || e.tie) return;
+      var ms = [];
+      (e.notes || []).forEach(function (n) { ms.push(OPEN[n[1]] + n[0] + ((pc0.capo) || 0)); });
+      if (!ms.length) return;
+      evs.push({ t: e.q, td: e.d, m: Math.max.apply(null, ms), rest: false });
+    });
+    evs.sort(function (a, b) { return a.t - b.t; });
+    if (!evs.length) return null;
+    return { ev: evs, totalBeats: pc0.totalQ || 0, num: pc0.num || 4, den: pc0.den || 4, image: false, key: 0,
+      barInfo: (pc0.barInfo && pc0.barInfo.length) ? pc0.barInfo : [{ start: 0, len: pc0.num * 4 / pc0.den, index: 0 }] };
+  }
+  function gtFit(m) { while (m < 40) m += 12; while (m > 83) m -= 12; return m; }
+  function gtHarmony(pc0, opts) {
+    opts = opts || {};
+    if (!pc0 || !pc0.events) return null;
+    var pc = gtNormPiece(pc0);
+    if (!pc || !pc.ev || !pc.ev.length) return null;
+    var sig = [pc.ev.length, pc.totalBeats, pc.num, pc.den, pc.image ? 1 : 0, pc.key || 0].join(':');
+    if (pc._hPlan && pc._hSig === sig) return pc._hPlan;
+    var notes = pc.ev.filter(function (e) { return !e.rest && e.m != null; });
+    if (!notes.length) { pc._hPlan = { monophonic: false, events: [], chords: [], tonic: 0, keyName: 'C' }; pc._hSig = sig; return pc._hPlan; }
+    /* 단선율 여부: 같은 onset(±0.05박)에 서로 다른 음높이가 2개 이상이면 화음 악보 → 자동 화음 생략 */
+    var groups = {};
+    notes.forEach(function (e) {
+      var k = Math.round(e.t * 20);
+      (groups[k] = groups[k] || []).push({ ev: e, m: pc.image ? gtFit(e.m) : e.m });
+    });
+    /* 1.1.11 — 오프라인 OMR·화음이 섞인 악보에서도 단선율이 대부분이면 화음을 붙인다.
+       같은 onset 에 음이 여럿이면 '가장 높은 음'을 주선율로 본다(반주·중복 오인식에 화음 반주가 통째로 꺼지지 않게).
+       화음 onset 이 65%를 넘는 진짜 화음 악보만 자동 화음 생략. */
+    var onsetKeys = Object.keys(groups), chordOnsets = 0, melody = [];
+    onsetKeys.forEach(function (k) {
+      var g = groups[k], uq = [];
+      g.forEach(function (o) { if (uq.indexOf(o.m) < 0) uq.push(o.m); });
+      if (uq.length > 1) chordOnsets++;
+      var pick = g[0];
+      for (var gi2 = 1; gi2 < g.length; gi2++) if (g[gi2].m > pick.m) pick = g[gi2];
+      melody.push(pick.ev);
+    });
+    var monophonic = !(onsetKeys.length > 8 && chordOnsets / onsetKeys.length > 0.65);
+    notes = melody;
+    /* 조 추정 — 음높이 분포가 장음계에 맞고 첫·끝 음이 으뜸화음에 속하는 조를 고른다 */
+    var hist = new Array(12).fill(0), totW = 0;
+    notes.forEach(function (e) {
+      var m = pc.image ? gtFit(e.m) : e.m;
+      var w = Math.max(0.1, e.td || 1);
+      hist[mod12(m)] += w; totW += w;
+    });
+    var firstM = pc.image ? gtFit(notes[0].m) : notes[0].m;
+    var lastM = pc.image ? gtFit(notes[notes.length - 1].m) : notes[notes.length - 1].m;
+    var bestTonic = 0, bestKeyScore = -1e9;
+    for (var ton = 0; ton < 12; ton++) {
+      var sc = 0;
+      var inSet = HARM_MAJOR.map(function (x) { return mod12(ton + x); });
+      for (var pcn = 0; pcn < 12; pcn++) if (hist[pcn] > 0) sc += hist[pcn] * (inSet.indexOf(pcn) >= 0 ? 1.0 : -0.85);
+      var triad = [mod12(ton), mod12(ton + 4), mod12(ton + 7)];
+      if (triad.indexOf(mod12(firstM)) >= 0) sc += totW * 0.025;
+      if (triad.indexOf(mod12(lastM)) >= 0) sc += totW * 0.11;
+      if (mod12(lastM) === ton) sc += totW * 0.10;
+      if (pc.key && pc.key > 0) { /* 표시용 조표 힌트가 있으면 참고 */ }
+      if (sc > bestKeyScore) { bestKeyScore = sc; bestTonic = ton; }
+    }
+    /* 마디별 코드 추론 */
+    var bars = (pc.barInfo && pc.barInfo.length) ? pc.barInfo : [{ start: 0, len: pc.totalBeats || 4, index: 0 }];
+    var chords = [], prevDeg = null;
+    bars.forEach(function (gi, bi) {
+      var evs = notes.filter(function (e) { return e.t >= gi.start - 1e-6 && e.t < gi.start + gi.len - 1e-6; });
+      var best = HARM_CHORDS[0], bestSc = -1e9;
+      HARM_CHORDS.forEach(function (ch) {
+        var pcs = ch.offs.map(function (o) { return mod12(bestTonic + o); });
+        var rootPc = pcs[0], sc = 0;
+        evs.forEach(function (e) {
+          var m = pc.image ? gtFit(e.m) : e.m;
+          var p = mod12(m), relBeat = e.t - gi.start;
+          var strong = Math.abs(relBeat) < 0.06 || Math.abs(relBeat - gi.len / 2) < 0.06;
+          var onBeat = Math.abs(relBeat - Math.round(relBeat)) < 0.06;
+          var w = Math.max(0.08, e.td || 1) * (1 + (strong ? 0.35 : 0) + (onBeat ? 0.12 : 0));
+          if (pcs.indexOf(p) >= 0) sc += w * (1.0 + (p === rootPc ? 0.18 : 0));
+          else if (HARM_MAJOR.map(function (x) { return mod12(bestTonic + x); }).indexOf(p) >= 0) sc -= w * 0.35;
+          else sc -= w * 0.85;
+        });
+        if (prevDeg) {
+          if (HARM_NEXT[prevDeg] && HARM_NEXT[prevDeg].indexOf(ch.deg) >= 0) sc += 0.35;
+          if (prevDeg === ch.deg) sc += 0.12;
+        }
+        if (bi === 0 && ch.deg === 'I') sc += 0.3;
+        if (bi === bars.length - 1 && (ch.deg === 'I' || ch.deg === 'V')) sc += 0.55;
+        if (!evs.length && ch.deg === (prevDeg || 'I')) sc += 1.0;
+        if (sc > bestSc) { bestSc = sc; best = ch; }
+      });
+      var pcs = best.offs.map(function (o) { return mod12(bestTonic + o); });
+      chords.push({ bi: bi, deg: best.deg, rootPc: pcs[0], tones: pcs, third: best.third, start: gi.start, len: gi.len });
+      prevDeg = best.deg;
+    });
+    if (opts.noHarmony || !monophonic) {
+      pc._hPlan = { monophonic: monophonic, events: [], chords: chords, tonic: bestTonic, keyName: KEY_NAMES[bestTonic] };
+      pc._hSig = sig; return pc._hPlan;
+    }
+    /* 주선율 평균 음높이로 반주 음역 정하기 */
+    var sumM = 0, wSum = 0;
+    notes.forEach(function (e) { var m = pc.image ? gtFit(e.m) : e.m; sumM += m * Math.max(0.1, e.td || 1); wSum += Math.max(0.1, e.td || 1); });
+    var medM = wSum ? sumM / wSum : 72;
+    var basePad = gtClamp(Math.round((medM - 15) / 12) * 12, 40, 55);
+    var events = [];
+    chords.forEach(function (ch, bi) {
+      var gi = bars[bi], rootPc = ch.tones[0], thirdPc = ch.tones[1], fifthPc = ch.tones[2];
+      /* ① 코드 패드 — 마디 전체를 부드럽게 받치는 3음 */
+      var rootPad = nearestPc(rootPc, basePad, basePad + 11);
+      var thirdPad = rootPad + (ch.third === 3 ? 3 : 4);
+      var fifthPad = rootPad + 7;
+      var padList = [{ m: rootPad, v: 0.058 }, { m: fifthPad, v: 0.050 }, { m: thirdPad, v: 0.046 }];
+      padList.forEach(function (pn) {
+        events.push({ beat: gi.start, dur: Math.max(0.25, gi.len), midi: pn.m, vol: pn.v, role: 'pad', pad: true });
+      });
+      /* ② 잔잔한 아르페지오 — 8분음표 간격, 코드 3화음을 낮은 음역에서 굴린다 */
+      var rootArp = nearestPc(rootPc, basePad + 12, basePad + 23);
+      var thirdArp = rootArp + (ch.third === 3 ? 3 : 4);
+      var fifthArp = rootArp + 7;
+      var octArp = rootArp + 12;
+      var pat = [rootArp, fifthArp, thirdArp, fifthArp, octArp, fifthArp, thirdArp, fifthArp];
+      var steps = Math.max(1, Math.round(gi.len / 0.5));
+      for (var sIdx = 0; sIdx < steps; sIdx++) {
+        var b = gi.start + sIdx * (gi.len / steps);
+        events.push({ beat: b, dur: Math.min(gi.len / steps * 0.92, 0.42), midi: pat[sIdx % pat.length], vol: 0.042, role: 'arp', pad: false });
+      }
+      /* ③ 주선율 아래 3도/6도 보조 화음 — 8분음표 이상 길이의 멜로디 음에만 붙인다 */
+      notes.forEach(function (e) {
+        if (e.t < gi.start - 1e-6 || e.t >= gi.start + gi.len - 1e-6) return;
+        if ((e.td || 1) < 0.49) return;
+        var m = pc.image ? gtFit(e.m) : e.m;
+        var aux = null, role = 'third';
+        var optsOff = [4, 3, 9, 8];
+        for (var q = 0; q < optsOff.length; q++) {
+          var cand = m - optsOff[q];
+          if (ch.tones.indexOf(mod12(cand)) >= 0) { aux = cand; role = optsOff[q] < 6 ? 'third' : 'sixth'; break; }
+        }
+        if (aux == null) { aux = m - 3; role = 'third'; }
+        if (aux < 42) aux += 12; else if (aux > 82) aux -= 12;
+        if (aux === m) return;
+        events.push({ beat: e.t, dur: Math.max(0.15, (e.td || 1) * 0.96), midi: aux, vol: 0.068, role: role, pad: false });
+      });
+    });
+    pc._hPlan = { monophonic: true, events: events, chords: chords, tonic: bestTonic, keyName: KEY_NAMES[bestTonic] };
+    pc._hSig = sig;
+    return pc._hPlan;
+  }
+
+
+  function gtBuildHjobs(pc){ try { var hp = gtHarmony(pc); if (!hp || !hp.events || !hp.events.length) return null; var lim = pc.totalQ; return hp.events.filter(function (ev) { return ev.beat >= -1e-6 && ev.beat < lim - 1e-6; }).map(function (ev) { return { q: ev.beat, dur: ev.dur, midi: ev.midi, vol: ev.vol * 0.8, pad: !!ev.pad }; }); } catch (e) { return null; } }
+  function gtPlayHarm(t, midi, dur, vol, pad) {
+    if (P.voice !== "bell") return gtrTone(t, midi, dur, Math.min(0.5, vol * 3.4));
+    return gtBellTone(t, midi, dur, vol, !!pad);
+  }
+
+
+/* 실제 나일론 기타 녹음 한 음. c/dest 를 넘기면 오프라인 렌더에서도 같은 경로를 쓴다.
+   [고역 보존] 샘플의 고음 배음은 깎지 않는다 — 클리핑은 마스터 소프트 리미터가 막는다. */
+function gtrTone(t,midi,dur,vol,c,dest){
+ const cc=c||ctx,dd=dest||master;
+ const src=cc.createBufferSource(),g=cc.createGain();let used=false;
+ try{const TS=gtSnd();const pk=TS&&TS.buf&&TS.pick?TS.pick(midi):null;const buf=pk&&Math.abs(pk.semi)<=4?TS.buf[pk.file]:null;if(buf){src.buffer=buf;src.playbackRate.value=pk.rate;used=true}}catch(_){}
+ if(!used){try{src.buffer=(c&&c!==ctx)?ksBufOff(cc,midi):ksBuf(midi)}catch(_){}}
+ src.connect(g);g.connect(dd);
  const peak=vol*.72,D=Math.max(.12,dur||.6),ring=used?1.45:1.8;
  const end=Math.max(t+.42,Math.min(t+ring,t+D+.58));
  const sus=Math.max(t+.06,Math.min(t+D*.95,end-.14));
@@ -1574,23 +1847,39 @@ function pluck(t,f,s,dur){if(!P.guitar)return;const midi=OPEN[s]+f+((P.piece&&P.
  g.gain.setValueAtTime(Math.max(.0001,peak*.52),fStart);
  g.gain.exponentialRampToValueAtTime(.0001,end);
  src.start(t);try{src.stop(end+.04)}catch(_){}
+ return {t:t,dur:D,osc:src,oscs:[src],g:g,until:end+.1};
 }
-function click(t,acc,force){if(!P.metro&&!force)return;try{const o=ctx.createOscillator(),g=ctx.createGain();o.type="sine";o.frequency.setValueAtTime(acc?1568:1046,t);o.frequency.exponentialRampToValueAtTime(acc?1180:800,t+.045);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(P.metroVol*(acc?1:.6),t+.003);g.gain.exponentialRampToValueAtTime(.0001,t+.06);o.connect(g);g.connect(master);o.start(t);o.stop(t+.07)}catch(_){}}
+function ksBufOff(c,midi){const sr=c.sampleRate,f=440*Math.pow(2,(midi-69)/12),N=Math.round(sr/f),len=Math.round(sr*1.9);const b=c.createBuffer(1,len,sr),d=b.getChannelData(0);const ring=new Float32Array(N);for(let i=0;i<N;i++)ring[i]=Math.random()*2-1;let p=0,prev=0;for(let i=0;i<len;i++){const nx=(p+1)%N;const v=ring[p];ring[p]=.997*.5*(ring[p]+ring[nx]);prev=prev+.35*(v*.5-prev);d[i]=prev;p=nx}return b}
+/* 1.37 — 🔔 맑은 벨·화음 음색: 1.1.12 bellChimeVoice(유리처럼 맑은 정수배음 순음 + 긴 음만 짧은 반짝임) */
+function gtBellTone(t,midi,dur,vol,pad,c,dest){
+ const cc=c||ctx,dd=dest||master;const out=cc.createGain();out.connect(gtBellBus(cc,dd).inp);
+ return gtBellChime(cc,t,Math.max(0.04,dur||0.6),440*Math.pow(2,(midi-69)/12),vol,midi,{pad:!!pad,steady:!!pad},out,dd);
+}
+function pluck(t,f,s,dur){if(!P.guitar)return null;const midi=OPEN[s]+f+((P.piece&&P.piece.capo)||0);
+ if(P.voice==="bell")return gtBellTone(t,midi,dur,0.24,false);
+ return gtrTone(t,midi,dur,P.guitarVol);
+}
+function click(t,acc,force){if(!P.metro&&!force)return null;try{const o=ctx.createOscillator(),g=ctx.createGain();o.type="sine";o.frequency.setValueAtTime(acc?1568:1046,t);o.frequency.exponentialRampToValueAtTime(acc?1180:800,t+.045);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(P.metroVol*(acc?1:.6),t+.003);g.gain.exponentialRampToValueAtTime(.0001,t+.06);o.connect(g);g.connect(master);o.start(t);o.stop(t+.07);return {t:t,osc:o,oscs:[o],g:g,until:t+.12}}catch(_){return null}}
 P.ctxTime=()=>ctx?nowT():0;
 
 // ---------- own scheduler ----------
 function secPerQ(){const pc=P.piece;return 60/(pc.tempo*P.speed/100)/pc.bq}
 function rangeQ(){const pc=P.piece;if(P.selA!=null){const a=Math.min(P.selA,P.selB==null?P.selA:P.selB),b=Math.max(P.selA,P.selB==null?P.selA:P.selB);return[pc.barInfo[a].start,pc.barInfo[b].start+pc.barInfo[b].len]}return[0,pc.totalQ]}
-function anchor(q,t){P.anchorQ=q;P.anchorT=t;P.secPerQ=secPerQ();const pc=P.piece;P.nextEv=pc.events.findIndex(e=>e.q>=q-1e-6);if(P.nextEv<0)P.nextEv=pc.events.length;P.nextClickQ=Math.ceil((q-1e-6)/pc.bq)*pc.bq}
+function anchor(q,t){P.anchorQ=q;P.anchorT=t;P.secPerQ=secPerQ();const pc=P.piece;P.nextEv=pc.events.findIndex(e=>e.q>=q-1e-6);if(P.nextEv<0)P.nextEv=pc.events.length;P.nextClickQ=Math.ceil((q-1e-6)/pc.bq)*pc.bq;P.nextH=0}
 const qToT=q=>P.anchorT+(q-P.anchorQ)*P.secPerQ;
 function tToQ(t){return P.anchorQ+(t-P.anchorT)/P.secPerQ}
 function perfAt(t){return performance.now()+(t-nowT())*1000}
 function isBarStart(q){return P.piece.barInfo.some(b=>Math.abs(b.start-q)<1e-6)}
 function nowT(){return P.fb?P.ct0+(performance.now()-P.fbP0)/1000:ctx.currentTime}
+/* 1.37 — 1.1.12 lookahead 스케줄러: 1.2초 앞까지만 미리 예약(40ms마다 보충), 끝난 노드는 정리.
+   예약 시각은 Web Audio 절대 시각(AC.currentTime)이라 샘플 클럭 정확도로 울리고, 시작할 때 메인 스레드를 막지 않는다. */
+const GT_LOOKAHEAD=1.2;
 function tick(){
- if(!P.playing)return;const pc=P.piece,ahead=nowT()+.30;const[qa,qb]=rangeQ();P.qEnd=qb;
- while(qToT(P.nextClickQ)<ahead&&P.nextClickQ<qb-1e-6){const t=qToT(P.nextClickQ);click(t,isBarStart(P.nextClickQ));const cq=P.nextClickQ;if(P.onBeat)P.onBeat(perfAt(t),cq);P.nextClickQ+=pc.bq}
- while(P.nextEv<pc.events.length&&pc.events[P.nextEv].q<qb-1e-6&&qToT(pc.events[P.nextEv].q)<ahead){const e=pc.events[P.nextEv];let t=qToT(e.q);if(t<ctx.currentTime+.004)t=ctx.currentTime+.004;if(!e.rest&&!e.tie){e.notes.forEach(n=>pluck(t,n[0],n[1],e.d*P.secPerQ));if(P.onNote)P.onNote(perfAt(t),e)}P.nextEv++}
+ if(!P.playing)return;const pc=P.piece,ahead=nowT()+GT_LOOKAHEAD;const[qa,qb]=rangeQ();P.qEnd=qb;
+ while(qToT(P.nextClickQ)<ahead&&P.nextClickQ<qb-1e-6){let t=qToT(P.nextClickQ);if(t<ctx.currentTime+.004)t=ctx.currentTime+.004;const c=click(t,isBarStart(P.nextClickQ));if(c)P.clicks.push(c);const cq=P.nextClickQ;if(P.onBeat)P.onBeat(perfAt(t),cq);P.nextClickQ+=pc.bq}
+ while(P.nextEv<pc.events.length&&pc.events[P.nextEv].q<qb-1e-6&&qToT(pc.events[P.nextEv].q)<ahead){const e=pc.events[P.nextEv];let t=qToT(e.q);if(t<ctx.currentTime+.004)t=ctx.currentTime+.004;if(!e.rest&&!e.tie){e.notes.forEach(n=>{const nd=pluck(t,n[0],n[1],e.d*P.secPerQ);if(nd)P.nodes.push(nd)});if(P.onNote)P.onNote(perfAt(t),e)}P.nextEv++}
+ if(P.hjobs&&P.hjobs.length){while(P.nextH<P.hjobs.length&&qToT(P.hjobs[P.nextH].q)<ahead){const h=P.hjobs[P.nextH];if(h.q<(P.anchorQ||0)-1e-6){P.nextH++;continue}if(h.q>=qb-1e-6)break;P.nextH++;let t=qToT(h.q);if(t<ctx.currentTime+.004)t=ctx.currentTime+.004;const nd=gtPlayHarm(t,h.midi,h.dur*P.secPerQ,h.vol,h.pad);if(nd)P.nodes.push(nd)}}
+ const cut=ctx.currentTime-0.05;if(P.nodes.length)P.nodes=gtPrune(P.nodes,cut);if(P.clicks.length)P.clicks=gtPrune(P.clicks,cut);
  if(qToT(qb)<ahead&&(P.nextEv>=pc.events.length||pc.events[P.nextEv].q>=qb-1e-6)&&P.nextClickQ>=qb-1e-6){
   const endT=qToT(qb);
   if(P.loop){P.loops=(P.loops||0)+1;if(P.ramp&&P.speed<100){P.speed=Math.min(100,P.speed+5);updSpeedUI()}anchor(qa,endT);}
@@ -1598,9 +1887,9 @@ function tick(){
  }
 }
 function countIn(t0){const pc=P.piece,barQ=pc.num*4/pc.den,n=Math.max(1,Math.round(barQ/pc.bq)),sp=secPerQ()*pc.bq;for(let i=0;i<n;i++)click(t0+i*sp,i===0,true);return t0+n*sp}
-function playOwn(fromQ,withCount){ensureCtx();const token=++P.playToken;P.pending=true;const[qa]=rangeQ();const q=fromQ!=null?fromQ:qa;const begin=()=>{if(token!==P.playToken||!P.pending)return;P.pending=false;P.fb=false;P.ct0=ctx.currentTime;P.fbP0=performance.now();const t0=safeStart(.22);const t=(withCount&&P.countIn)?countIn(t0):t0;anchor(q,t);P.playQ=q;P.playing=true;P.paused=false;P.playStartPerf=perfAt(t);P.segStart=performance.now();clearInterval(P.timer);P.timer=setInterval(tick,25);tick();cancelAnimationFrame(P.raf);P.raf=requestAnimationFrame(ui);stateUI()};whenAudioReady(()=>{if(token!==P.playToken||!P.pending)return;let started=false;const go=()=>{if(started)return;started=true;begin()};try{if(window.TUN_SOUND&&TUN_SOUND.preload&&Object.keys(TUN_SOUND.buf||{}).length<16){TUN_SOUND.preload().then(go,go);setTimeout(go,700)}else go()}catch(_){go()}})}
-function stop(natural){P.playToken=(P.playToken||0)+1;P.pending=false;if(P.mode==="at"){try{P.at.stop()}catch(e){}}P.playing=false;P.paused=false;clearInterval(P.timer);cancelAnimationFrame(P.raf);logSeg();$$(".tcol.now,.score-slot.now").forEach(c=>c.classList.remove("now"));stateUI();if(P.onStop)P.onStop(natural)}
-function pause(){P.playToken=(P.playToken||0)+1;P.pending=false;if(P.mode==="at"){try{P.at.pause()}catch(e){}P.paused=true;P.playing=false;logSeg();stateUI();return}if(!P.playing)return;P.pauseQ=tToQ(nowT());P.playing=false;P.paused=true;clearInterval(P.timer);cancelAnimationFrame(P.raf);logSeg();stateUI()}
+function playOwn(fromQ,withCount){ensureCtx();const token=++P.playToken;P.pending=true;const[qa]=rangeQ();const q=fromQ!=null?fromQ:qa;const begin=()=>{if(token!==P.playToken||!P.pending)return;P.pending=false;P.fb=false;P.ct0=ctx.currentTime;P.fbP0=performance.now();const t0=safeStart(.22);const t=(withCount&&P.countIn)?countIn(t0):t0;anchor(q,t);P.playQ=q;P.nodes=[];P.clicks=[];P.hjobs=(P.guitar&&P.harmony)?gtBuildHjobs(P.piece):null;P.nextH=0;P.playing=true;P.paused=false;P.playStartPerf=perfAt(t);P.segStart=performance.now();clearInterval(P.timer);P.timer=setInterval(tick,40);tick();cancelAnimationFrame(P.raf);P.raf=requestAnimationFrame(ui);stateUI()};whenAudioReady(()=>{if(token!==P.playToken||!P.pending)return;let started=false;const go=()=>{if(started)return;started=true;begin()};try{const TS=gtSnd();if(TS&&TS.preload&&Object.keys(TS.buf||{}).length<16){TS.preload().then(go,go);setTimeout(go,700)}else go()}catch(_){go()}})}
+function stop(natural){P.playToken=(P.playToken||0)+1;P.pending=false;if(P.mode==="at"){try{P.at.stop()}catch(e){}}P.playing=false;P.paused=false;clearInterval(P.timer);cancelAnimationFrame(P.raf);gtKillNodes();logSeg();$$(".tcol.now,.score-slot.now").forEach(c=>c.classList.remove("now"));stateUI();if(P.onStop)P.onStop(natural)}
+function pause(){P.playToken=(P.playToken||0)+1;P.pending=false;if(P.mode==="at"){try{P.at.pause()}catch(e){}P.paused=true;P.playing=false;logSeg();stateUI();return}if(!P.playing)return;P.pauseQ=tToQ(nowT());P.playing=false;P.paused=true;clearInterval(P.timer);cancelAnimationFrame(P.raf);gtKillNodes();logSeg();stateUI()}
 function resume(){if(P.mode==="at"){try{P.at.play()}catch(e){}P.paused=false;P.playing=true;P.segStart=performance.now();stateUI();return}if(!P.paused)return;playOwn(P.pauseQ,false)}
 function start(withCount){if(!P.piece&&P.mode!=="at")return false;if(P.mode==="at"){try{P.at.countInVolume=P.countIn?1:0;P.at.play();P.playing=true;P.segStart=performance.now();stateUI();return true}catch(e){return false}}playOwn(null,withCount!==false);return true}
 P.start=start;P.stop=stop;P.pause=pause;P.resume=resume;
@@ -1609,14 +1898,30 @@ let lastBeatShown=-1,lastCol=-1;
 function audT(){let lat=0;try{lat=(ctx.outputLatency||0)+(ctx.baseLatency||0)}catch(_){}if(!(lat>0&&lat<1))lat=0;if(P.fb)lat=0;return nowT()-lat-(P.syncMs||0)/1000}
 P.audT=()=>ctx?audT():0;
 function ui(){if(!P.playing||P.mode!=="own")return;if(!P.fb&&performance.now()-P.fbP0>700&&ctx.currentTime-P.ct0<.1){P.fb=true;try{ctx.resume()}catch(_){}if(window.GT_SHOWERR)GT_SHOWERR("휴대폰이 소리 재생을 막고 있어요. 커서는 계속 움직여요. 미디어 볼륨을 올리고 ■ 후 ▶를 다시 눌러 보세요.")}const qRaw=tToQ(audT());const q=qRaw<(P.playQ||0)?(P.playQ||0):qRaw;const pc=P.piece;
- let idx=-1;for(let i=Math.max(0,P.nextEv-8);i<pc.events.length;i++){if(pc.events[i].q<=q+1e-6)idx=i;else break}
+ let idx=-1;{let lo=0,hi=pc.events.length-1;while(lo<=hi){const mid=(lo+hi)>>1;if(pc.events[mid].q<=q+1e-6){idx=mid;lo=mid+1}else hi=mid-1}}
  if(window.GTK&&pc.sheet){try{GTK.tick(q,idx)}catch(_){}}
  if(idx!==lastCol&&pc.sheet){lastCol=idx;sheetCursor(pc.events[idx])}
  if(pc.omr&&pc.sheet&&idx>=0){try{smoothCur(q,idx)}catch(_){}}
  if(idx!==lastCol){$$(".tcol.now,.score-slot.now").forEach(c=>c.classList.remove("now"));const c=document.querySelector('#tabWrap .score-slot[data-idxs~="'+idx+'"]')||$("#ev-"+idx);if(c){c.classList.add("now");const w=$("#tabWrap");if(w&&c.dataset.x){const r=+c.dataset.x-w.clientWidth/2;if(Math.abs(w.scrollLeft-r)>40)w.scrollLeft=r}}lastCol=idx}
  const b=Math.floor(q/pc.bq+1e-6);if(b!==lastBeatShown&&q>=0){lastBeatShown=b;const el=$("#beat");if(el){const acc=isBarStart(b*pc.bq);el.className="beat "+(acc?"acc":"on");setTimeout(()=>el.className="beat",90)}const bn=$("#posInfo");if(bn){const bar=pc.barInfo.findIndex(x=>q>=x.start-1e-6&&q<x.start+x.len);bn.textContent=pc.sheet&&pc.sheet.bars[bar]?`마디 ${pc.sheet.bars[bar].n} (${bar+1}/${pc.barInfo.length})`:`마디 ${bar+1}/${pc.barInfo.length}`}}
  P.raf=requestAnimationFrame(ui)}
-P.reanchorSpeed=()=>{if(P.mode==="at"){try{P.at.playbackSpeed=P.speed/100}catch(e){}return}if(P.playing){const pe=P.nextEv,pc=P.nextClickQ;const t=nowT()+.08;const q=tToQ(t);anchor(q,t);P.nextEv=Math.max(P.nextEv,pe);P.nextClickQ=Math.max(P.nextClickQ,pc)}};
+P.reanchorSpeed=()=>{if(P.mode==="at"){try{P.at.playbackSpeed=P.speed/100}catch(e){}return}gtRestartAtNow()};
+window.GT_OFF={
+ tone:function(midi,dur,opts){opts=opts||{};var sr=opts.sampleRate||44100;var C=window.OfflineAudioContext||window.webkitOfflineAudioContext;var oc=new C(2,Math.ceil(sr*((dur||2)+1.2)),sr);var m=gtMasterChain(oc,oc.destination);var v=opts.voice||P.voice;var t=0.1;
+  if(v==="bell")gtBellTone(t,midi,dur||2,opts.vol!=null?opts.vol:0.24,!!opts.pad,oc,m);
+  else gtrTone(t,midi,dur||2,opts.vol!=null?opts.vol:P.guitarVol,oc,m);
+  return oc.startRendering()},
+ piece:function(pc,opts){opts=opts||{};var sr=opts.sampleRate||44100;var C=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+  var secBeat=60/(pc.tempo*(opts.speed||100)/100);var bq=pc.num*4/pc.den;var lead=opts.countIn?bq:0;var total=(pc.totalQ+lead)*secBeat+2.6;
+  var oc=new C(2,Math.ceil(sr*total),sr);var m=gtMasterChain(oc,oc.destination);var t0=0.2;var v=opts.voice||P.voice;var useH=(opts.harmony!=null?!!opts.harmony:P.harmony);
+  (pc.events||[]).forEach(function(e){if(e.rest||e.tie)return;var t=t0+(e.q+lead)*secBeat;var dur=Math.max(0.04,e.d*secBeat);
+   (e.notes||[]).forEach(function(n){var midi=OPEN[n[1]]+n[0]+((pc.capo)||0);
+    if(v==="bell")gtBellTone(t,midi,dur,0.24,false,oc,m);else gtrTone(t,midi,dur,P.guitarVol,oc,m)})});
+  if(useH){var hp=gtHarmony(pc);if(hp&&hp.events)hp.events.forEach(function(ev){var t=t0+(ev.beat+lead)*secBeat;var dur=Math.max(0.04,ev.dur*secBeat);var vol=ev.vol*0.8;
+   if(v==="bell")gtBellTone(t,ev.midi,dur,vol,!!ev.pad,oc,m);else gtrTone(t,ev.midi,dur,Math.min(0.5,vol*3.4),oc,m)})}
+  return oc.startRendering()},
+ harmony:function(pc){return gtHarmony(pc);}
+};
 
 // ---------- render ----------
 
@@ -2120,12 +2425,13 @@ async function addFiles(files){const IMG=["jpg","jpeg","png","webp"];const isImg
 
 P.addFiles=addFiles;
 P.init=()=>{
- $("#sec-practice").innerHTML=`<h2>연습 <span class="mute" style="font-size:12px">v1.36</span></h2>
+ $("#sec-practice").innerHTML=`<h2>연습 <span class="mute" style="font-size:12px">v1.37</span></h2>
  <div class="card lib" id="libCard"><div class="row" style="justify-content:space-between"><h3 style="margin:0">📂 내 악보</h3><span class="btn sm" id="libAddBtn" style="position:relative;overflow:hidden;display:inline-flex;align-items:center">파일 추가<input id="libFile" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.txt,.tex,.gp,.gp3,.gp4,.gp5,.gpx,.gp7,.xml,.musicxml,.mxl,application/pdf,image/jpeg,image/png,image/*,text/plain,*/*" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:40px"></span></div><div class="mute" style="margin:6px 0">버튼이 안 열리면 여기를 눌러 고르세요: <input id="libFile2" type="file" multiple accept="application/pdf,image/jpeg,image/png,image/*,*/*"></div><div id="libDrop" class="mute" style="border:1px dashed var(--line);border-radius:10px;padding:8px;margin:8px 0;text-align:center">PDF·JPG·PNG 악보(스캔·사진도 가능, 사진 여러 장은 한 곡으로)·Guitar Pro·MusicXML·텍스트 타브 · 여기로 끌어 놓아도 돼요</div><div id="libList"></div></div>
  <details class="card lib" id="drillCard"><summary><b>기본 연습 패턴 (기술용)</b></summary><div id="builtList"></div></details>
  <div class="card" id="playCard"><div class="row" style="justify-content:space-between"><b id="posInfo">마디 -</b><span id="selInfo" class="mute">구간: 전체</span></div><div class="beat" id="beat" style="margin:8px auto"></div>
  <div class="row"><button class="btn" id="playBtn">▶ 재생</button><button class="btn ghost" id="stopBtn">■ 처음으로</button><button class="btn ghost" data-scroll="sec-tuner">🎵 튜너</button></div>
  <div class="lbl">속도</div><div class="row"><button class="btn ghost sm" id="spdM">−5%</button><input type="range" id="spd" min="25" max="150" step="5" value="100" style="flex:1"><button class="btn ghost sm" id="spdP">+5%</button></div><div id="spdL" class="mute">100%</div>
+ <div class="chips" id="gtSoundRow" style="margin-top:8px"><span class="mute" style="align-self:center">음색</span><button class="chip" id="vBell" data-gvoice="bell" aria-pressed="false" title="유리처럼 맑은 벨·화음 소리">🔔 맑은 벨·화음</button><button class="chip" id="vGtr" data-gvoice="guitar" aria-pressed="false" title="실녹음 나일론 기타 소리">🎸 나일론 기타 실음</button><button class="chip" id="tHarm" aria-pressed="false">🎹 화음 반주 ON</button></div>
  <div class="chips" style="margin-top:8px"><button class="chip on" id="tMetro">메트로놈</button><button class="chip on" id="tGuitar">기타 소리</button><button class="chip on" id="tCount">카운트인 1마디</button><button class="chip" id="tLoop">구간 반복</button><button class="chip" id="tRamp">점진 속도업 +5%</button></div>
  <div class="row"><span class="mute">메트로놈 볼륨</span><input type="range" id="mVol" min="0" max="1" step=".05" value=".7" style="flex:1"></div>
  <div id="ownOnly" class="mute">기타 소리를 끄면 메트로놈과 커서만 따라가며 직접 연주할 수 있어요.</div></div>
@@ -2142,6 +2448,9 @@ P.init=()=>{
  $("#spd").oninput=e=>setSpd(+e.target.value);$("#spdM").onclick=()=>setSpd(P.speed-5);$("#spdP").onclick=()=>setSpd(P.speed+5);
  const tog=(id,key)=>{$(id).onclick=()=>{P[key]=!P[key];$(id).classList.toggle("on",P[key]);applyAT()}};
  tog("#tMetro","metro");tog("#tGuitar","guitar");tog("#tCount","countIn");tog("#tLoop","loop");tog("#tRamp","ramp");
+ $$("#gtSoundRow [data-gvoice]").forEach(b=>{b.onclick=()=>gtSetVoice(b.dataset.gvoice)});
+ const th=$("#tHarm");if(th)th.onclick=()=>gtSetHarmony(!P.harmony);
+ gtUpdSoundUI();
  $("#mVol").oninput=e=>{P.metroVol=+e.target.value;applyAT()};
  $$("#atBox [data-prof]").forEach(c=>c.onclick=()=>{P.atProfile=c.dataset.prof;$$("#atBox [data-prof]").forEach(x=>x.classList.toggle("on",x===c));if(P.at){P.at.settings.display.staveProfile=alphaTab.StaveProfile[c.dataset.prof];P.at.updateSettings();P.at.render()}});
  const pdfTempo=()=>{const it=P.pdfItem;if(!it)return;it.tempo=Math.max(20,Math.min(240,+$("#pdfTempo").value||60));it.tempoSet=true;if(P.playing)stop();P.piece.tempo=it.tempo;updSpeedUI();renderTab()};

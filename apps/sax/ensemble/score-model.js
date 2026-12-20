@@ -95,7 +95,8 @@
   };
 
   /* 36악기 순서 — 화면·편곡·내보내기가 같은 순서를 씁니다(악기군별).
-     General MIDI 16채널 표준에 맞춰 한 번에 최대 16파트(드럼 포함)까지 합주합니다. */
+     합주·재생은 최대 32파트(MAX_PARTS)까지 그대로. General MIDI 16채널 제한은
+     MIDI 파일 내보내기에만 적용되어 같은 프로그램·악기군끼리 채널을 공유합니다. */
   var INSTRUMENT_ORDER = ['piano', 'ep', 'harpsi', 'organ',
     'cguitar', 'guitar', 'eguitar', 'bass', 'ukulele', 'harp',
     'violin', 'viola', 'cello', 'contrabass', 'pad',
@@ -1208,22 +1209,61 @@
     meta[0] = { tick: 0, order: 0, bytes: [0xff, 0x03, titleBytes.length].concat(titleBytes) };
     chunks.push(track('title', meta));
 
-    /* General MIDI 16채널 배분 — 드럼은 10번(인덱스 9), 나머지는 1~9·11~16번.
-       파트가 16개를 넘으면 앞의 15개 멜로디 파트 + 드럼만 채널을 받습니다(나머지는 트랙만). */
-    var melodicIdx = 0;
-    var chOf = {};
-    score.parts.forEach(function (p, pi) {
-      if (p.inst === 'drums') { chOf[pi] = GM_DRUM_CH; return; }
-      chOf[pi] = melodicIdx < GM_MELODIC_CH.length ? GM_MELODIC_CH[melodicIdx] : GM_MELODIC_CH[GM_MELODIC_CH.length - 1];
-      melodicIdx++;
+    /* General MIDI 16채널 배분 — 드럼은 10번(인덱스 9), 나머지는 0~8·10~15번(15채널).
+       1.1.6 — 파트가 16개를 넘는 큰 편성(최대 32파트):
+         ① 같은 GM 프로그램(예: 클라리넷+베이스 클라리넷)은 한 채널을 그대로 함께 씁니다.
+         ② 프로그램이 서로 다른데 채널이 모자라면, 같은 악기군 안에서 GM 프로그램 번호가
+            가장 가까운 악기끼리 한 채널을 공유하고, 그 채널의 프로그램 변경은 대표 파트가
+            한 번만 보냅니다(뒤 파트가 프로그램을 덮어써 음색이 바뀌지 않게).
+       재생·편곡은 파트 수 제한이 없고, 이 접기(channel folding)는 MIDI 파일 내보내기에만 씁니다. */
+    var chOf = {}, channelOwner = {};
+    var melodic = [];
+    score.parts.forEach(function (p, pi) { if (p.inst !== 'drums') melodic.push(pi); });
+    /* 같은 GM 프로그램(클라리넷↔베이스 클라리넷, 트롬본↔유포니움·튜바 등)은 한 묶음 */
+    var groups = [], gByProg = {};
+    melodic.forEach(function (pi) {
+      var I = instOf(score.parts[pi].inst), prog = I.program & 0x7f;
+      var g = gByProg[prog];
+      if (!g) { g = { prog: prog, family: I.family || '', members: [], first: pi }; gByProg[prog] = g; groups.push(g); }
+      g.members.push(pi);
     });
+    /* 묶음이 15채널보다 많으면 같은 악기군 안에서 프로그램 번호가 가까운 것부터 합칩니다 */
+    while (groups.length > GM_MELODIC_CH.length) {
+      var bi = -1, bj = -1, bc = 1e9;
+      for (var ga = 0; ga < groups.length; ga++) for (var gb = ga + 1; gb < groups.length; gb++) {
+        var same = groups[ga].family === groups[gb].family;
+        var cost = (same ? 0 : 1000) + Math.abs(groups[ga].prog - groups[gb].prog);
+        if (cost < bc) { bc = cost; bi = ga; bj = gb; }
+      }
+      if (bi < 0) break;
+      var keep = groups[bi], drop = groups[bj];
+      if (drop.first < keep.first) { var tmp = keep; keep = drop; drop = tmp; }
+      keep.members = keep.members.concat(drop.members);   /* 대표 프로그램은 먼저 나온 묶음(앞 파트) 유지 */
+      groups.splice(groups.indexOf(drop), 1);
+    }
+    groups.sort(function (a, b) { return a.first - b.first; });
+    groups.forEach(function (g, k) {
+      var ch = GM_MELODIC_CH[k % GM_MELODIC_CH.length];
+      var own = g.members.filter(function (pi) { return (instOf(score.parts[pi].inst).program & 0x7f) === g.prog; })[0];
+      if (own == null) own = g.members[0];
+      channelOwner[ch] = own;
+      g.members.forEach(function (pi) { chOf[pi] = ch; });
+    });
+    score.parts.forEach(function (p, pi) { if (p.inst === 'drums') chOf[pi] = GM_DRUM_CH; });
+    /* 같은 채널을 쓰는 파트 중 대표(owner)만 프로그램 변경·채널 음량을 보냅니다 */
+    var drumOwnerSet = false;
     score.parts.forEach(function (p, pi) {
       var ch = chOf[pi];
       var I = instOf(p.inst);
       var nameB = str(p.name || I.name);
       var evs = [{ tick: 0, order: 0, bytes: [0xff, 0x03, nameB.length].concat(nameB) }];
-      evs.push({ tick: 0, order: 0, bytes: [0xc0 | ch, I.program & 0x7f] });
-      evs.push({ tick: 0, order: 0, bytes: [0xb0 | ch, 7, 100] });   // 채널 음량(CC7)
+      var isOwner;
+      if (p.inst === 'drums') { isOwner = !drumOwnerSet; drumOwnerSet = true; }
+      else isOwner = (channelOwner[ch] === pi);
+      if (isOwner) {
+        evs.push({ tick: 0, order: 0, bytes: [0xc0 | ch, I.program & 0x7f] });
+        evs.push({ tick: 0, order: 0, bytes: [0xb0 | ch, 7, 100] });   // 채널 음량(CC7)
+      }
       var q = 0;
       p.measures.forEach(function (m) {
         m.beats.forEach(function (b) {
