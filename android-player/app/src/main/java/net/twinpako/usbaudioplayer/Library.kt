@@ -310,7 +310,7 @@ object Library {
                     i++
                     scanDone = i
                     sinceSave++
-                    if (sinceSave >= 40) {
+                    if (sinceSave >= 150) {
                         sinceSave = 0
                         save(app)
                         emit("progress", "done" to i, "total" to foundTracks.size)
@@ -349,7 +349,7 @@ object Library {
                 i++
                 scanDone = i
                 sinceSave++
-                if (sinceSave >= 40) {
+                if (sinceSave >= 150) {
                     sinceSave = 0
                     save(app)
                     emit("progress", "done" to i, "total" to total)
@@ -584,6 +584,21 @@ object Library {
         if (exp == 0 || exp == 0x7FFF) return 0.0
         val m = mant.toDouble() / 9.2233720368547758E18   // 2^63
         return sign * Math.pow(2.0, (exp - 16383).toDouble()) * m
+    }
+
+    /** 아직 태그를 읽지 않은 곡 하나만 그때그때 백그라운드에서 읽어 화면에 알려줍니다. */
+    fun enrichAsync(ctx: Context, id: String) {
+        val app = ctx.applicationContext
+        val t = byId[id] ?: return
+        if (t.enriched) return
+        scope.launch {
+            try {
+                enrich(app, t)
+                emit("trackMeta", "id" to t.id, "track" to t.toJson())
+            } catch (e: Exception) {
+                Log.d(TAG, "태그 보충 실패: ${t.name}")
+            }
+        }
     }
 
     /* ----------------------------------------------------------------- clear */

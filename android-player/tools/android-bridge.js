@@ -243,6 +243,7 @@
     S.tracks = []; S.byKey.clear(); S.covers.clear(); S.lrcFiles = []; S.seq = 1;
     if (scanEl && scanEl.parentNode) scanEl.parentNode.removeChild(scanEl);
     scanEl = null;
+    try { if (typeof invalidateLibrary === 'function') invalidateLibrary(); } catch (e) {}
     renderLibrary(); updateStats(); renderLyrics(); setPlayUI(false);
     $('#npTitle').textContent = '음원을 불러와 주세요';
     $('#npArtist').textContent = '폰 폴더를 한 번만 골라 주세요';
@@ -279,19 +280,19 @@
   let autoScan = false;
   let lastSavedAt = 0;
 
-  function applyLibrary(lib) {
+  /* 곡 목록을 화면에 먼저 띄우고, 3,000곡 JSON도 청크마다 프레임을 양보하며 만듭니다(UI 멈춤 방지) */
+  async function applyLibrary(lib) {
     const curKey = S.cur ? S.cur.key : null;
-    S.tracks = [];
-    S.byKey.clear();
-    S.covers.clear();
-    S.lrcFiles = [];
-    S.seq = 1;
+    const tracks = [];
+    const byKey = new Map();
+    const covers = new Map();
+    const lrcFiles = [];
     for (const c of (lib.covers || [])) {
-      if (c && c.id) S.covers.set(c.f || '', '/file?id=' + enc(c.id) + (c.n ? '&name=' + enc(c.n) : ''));
+      if (c && c.id) covers.set(c.f || '', '/file?id=' + enc(c.id) + (c.n ? '&name=' + enc(c.n) : ''));
     }
     for (const l of (lib.lrcs || [])) {
       const nm = l.n || '';
-      S.lrcFiles.push({
+      lrcFiles.push({
         rel: l.r || nm,
         base: nm.replace(/\.[^.]+$/, '').toLowerCase().trim(),
         folder: l.f || '',
@@ -299,46 +300,104 @@
         url: '/lrc?id=' + enc(l.id)
       });
     }
+    const src = lib.tracks || [];
+    const CH = 300;
     let i = 0;
-    for (const rec of (lib.tracks || [])) {
+    let lastYield = performance.now();
+    for (const rec of src) {
       if (!rec || !rec.id) continue;
       const t = makeAndroidTrack(rec, i++);
-      S.tracks.push(t);
-      S.byKey.set(t.key, t);
+      if (t.folder && covers.has(t.folder)) {
+        t.artUrl = covers.get(t.folder);
+        t.artShared = true;
+        t.artPending = false;
+      }
+      tracks.push(t);
+      byKey.set(t.key, t);
+      if (tracks.length % CH === 0 && performance.now() - lastYield > 6) {
+        await new Promise((r) => setTimeout(r, 0));
+        lastYield = performance.now();
+      }
     }
-    if (curKey && S.byKey.has(curKey)) {
-      S.cur = S.byKey.get(curKey);
+    S.tracks = tracks;
+    S.byKey = byKey;
+    S.covers = covers;
+    S.lrcFiles = lrcFiles;
+    S.seq = i + 1;
+    if (curKey && byKey.has(curKey)) {
+      S.cur = byKey.get(curKey);
       updateDeck(S.cur);
     }
+    if (typeof invalidateLibrary === 'function') invalidateLibrary();
     renderLibrary();
     updateStats();
     const list = currentViewTracks();
     if (list.length) setQueue(list.map((x) => x.id), S.cur ? S.cur.id : list[0].id);
   }
 
+  let loadSeq = 0;
   async function loadLibrary(showToast) {
     if (loadingLib) return false;
     loadingLib = true;
+    const seq = ++loadSeq;
     try {
       const r = await fetch('/library.json?ts=' + Date.now(), { cache: 'no-store' });
       if (!r.ok) return false;
       const lib = await r.json();
+      if (seq !== loadSeq) return false;
       lastSavedAt = Number(lib.savedAt) || 0;
-      applyLibrary(lib);
+      await applyLibrary(lib);
       if (showToast && S.tracks.length) toast(nf(S.tracks.length) + '곡을 불러왔습니다');
       return true;
     } catch (e) {
       return false;
     } finally {
-      loadingLib = false;
+      if (seq === loadSeq) loadingLib = false;
     }
   }
+
+  /* ---- 7-b) 안드로이드 네이티브 가사 헬퍼(Google·웹 가사 정제 추출) 비동기 요청 ---- */
+  const pendingLyrics = new Map();
+  let lyricReqSeq = 1;
+  window.__MWNativeLyrics = function (p) {
+    return new Promise(function (resolve) {
+      let id = null;
+      try {
+        id = 'ly' + (lyricReqSeq++);
+        pendingLyrics.set(id, resolve);
+        AB.fetchLyrics(id, p.artist || '', p.title || '', p.album || '', String(p.duration || 0), p.q || '');
+      } catch (e) { if (id) pendingLyrics.delete(id); resolve(null); return; }
+      setTimeout(function () {
+        if (pendingLyrics.has(id)) { pendingLyrics.delete(id); resolve(null); }
+      }, 24000);
+    });
+  };
 
   /* ---- 8) 네이티브 → 화면 이벤트 ---- */
   window.__uappNative = function (ev) {
     try {
       if (!ev) return;
       const type = ev.type;
+      if (type === 'lyrics') {
+        const fn = pendingLyrics.get(ev.id);
+        if (fn) { pendingLyrics.delete(ev.id); fn(ev); }
+        return;
+      }
+      if (type === 'trackMeta' && ev.track) {
+        const rec = ev.track;
+        const t = S.tracks.find((x) => x.docId === rec.id) || (typeof trackById === 'function' ? trackById(rec.id) : null);
+        if (t) {
+          const m = Object.assign({}, t.meta || {}, metaOf(rec));
+          t.meta = m;
+          t.duration = rec.du ? rec.du / 1000 : (t.duration || 0);
+          if (rec.ti) t.titleFromTag = rec.ti;
+          try { if (typeof invalidateLibrary === 'function') invalidateLibrary(); } catch (e) {}
+          try { if (S.cur === t) updateDeck(t); } catch (e) {}
+          try { if (typeof updateDeck === 'function' && S.cur === t) updateDeck(t); } catch (e) {}
+          try { renderLibrary(); updateStats(); } catch (e) {}
+        }
+        return;
+      }
       if (type === 'scanStart') {
         scanBar('폴더를 읽는 중…');
       } else if (type === 'listed') {

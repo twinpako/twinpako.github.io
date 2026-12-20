@@ -48,12 +48,12 @@ jobs:
       - name: Rename APK
         run: |
           mkdir -p out
-          cp android-player/app/build/outputs/apk/debug/app-debug.apk out/USB-Audio-Player.apk
+          cp android-player/app/build/outputs/apk/debug/app-debug.apk out/음악창고-1.1.apk
 
       - name: Upload to release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: player-apk
-          name: USB Audio Player APK
+          name: 음악창고 APK
           make_latest: false
-          files: out/USB-Audio-Player.apk
+          files: out/음악창고-1.1.apk

@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "USB-Audio-Player"
+rootProject.name = "MusicWarehouse"
 include(":app")

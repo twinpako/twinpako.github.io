@@ -28,9 +28,9 @@ class PlaybackService : Service() {
         val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val ch = NotificationChannel(
-                CHANNEL_ID, "재생 중", NotificationManager.IMPORTANCE_LOW
+                CHANNEL_ID, "음악창고 재생", NotificationManager.IMPORTANCE_LOW
             ).apply {
-                description = "음악이 재생되는 동안 표시됩니다"
+                description = "음악창고에서 음악이 재생되는 동안 표시됩니다"
                 setShowBadge(false)
             }
             runCatching { nm.createNotificationChannel(ch) }
@@ -49,7 +49,7 @@ class PlaybackService : Service() {
         )
         val noti = NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_music)
-            .setContentTitle("USB Audio Player")
+            .setContentTitle("음악창고")
             .setContentText("재생 중")
             .setContentIntent(contentIntent)
             .setOngoing(true)

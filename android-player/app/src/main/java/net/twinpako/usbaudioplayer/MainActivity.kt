@@ -20,6 +20,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import kotlinx.coroutines.launch
 import org.json.JSONObject
 
 class MainActivity : ComponentActivity() {
@@ -36,7 +37,10 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        Library.load(this)
+        // 3,000곡 library.json 파싱은 메인 스레드를 막지 않도록 IO 스레드에서 읽습니다.
+        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+            Library.load(applicationContext)
+        }
 
         server = StreamServer(this)
         val port = server.start()
@@ -218,6 +222,33 @@ class MainActivity : ComponentActivity() {
 
     fun moveToBack() {
         runOnUiThread { moveTaskToBack(true) }
+    }
+
+    /** 유튜브 노래방 등 외부 링크를 WebView 안이 아니라 외부 앱/브라우저로 엽니다. */
+    fun openExternal(url: String) {
+        runOnUiThread {
+            try {
+                val u = Uri.parse(url)
+                if (u.scheme != "https" && u.scheme != "http") return@runOnUiThread
+                val host = u.host ?: ""
+                if (host.contains("youtube.com") || host.contains("youtu.be")) {
+                    val yt = Intent(Intent.ACTION_VIEW, u).setPackage("com.google.android.youtube")
+                    try {
+                        startActivity(yt)
+                        return@runOnUiThread
+                    } catch (e: Exception) {
+                        // YouTube 앱이 없으면 기본 브라우저로 엽니다
+                    }
+                }
+                startActivity(Intent(Intent.ACTION_VIEW, u))
+            } catch (e: Exception) {
+                Log.w(TAG, "외부 링크를 열지 못했습니다: ${e.message}")
+            }
+        }
+    }
+
+    fun enrichTrack(id: String) {
+        Library.enrichAsync(applicationContext, id)
     }
 
     private fun requestNotificationPermission() {

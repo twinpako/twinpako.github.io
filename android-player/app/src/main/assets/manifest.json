@@ -1,7 +1,7 @@
 {
-  "name": "USB Audio Player",
-  "short_name": "USB Player",
-  "description": "기기에 담긴 음원(FLAC·WAV·AIFF·ALAC·MP3·OGG)을 폴더 통째로 불러와 재생하는 하이레즈 오디오 플레이어",
+  "name": "음악창고",
+  "short_name": "음악창고",
+  "description": "기기에 담긴 음원(FLAC·WAV·AIFF·ALAC·MP3·OGG)을 폴더 통째로 불러와 재생하고, 가사를 정확히 찾아 노래방처럼 보여주는 음악 플레이어",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -9,7 +9,10 @@
   "background_color": "#07080c",
   "theme_color": "#07080c",
   "lang": "ko",
-  "categories": ["music", "utilities"],
+  "categories": [
+    "music",
+    "utilities"
+  ],
   "icons": [
     {
       "src": "icon-192.png",
