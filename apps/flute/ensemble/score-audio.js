@@ -1848,9 +1848,14 @@
   /* 1.7.5 — 1.7.4 는 내성부 0.40·반주 0.34 로 너무 눌러 중간 음역이 텅 비었습니다.
      주선율은 그대로 가장 앞에 두되(+4~6dB), 화음·내성부·반주를 올려 중음역을
      촘촘히 채웁니다. 값은 역할별 게인(선형)입니다. */
-  var MIX_ROLE = { melody: 1.70, lead: 1.70, harmony: 0.98, inner: 0.96, comp: 0.84, bass: 1.14 };
+  /* 1.1.5 밸런스 테스트 — 주선율(멜로디)은 1.70→1.93(+13.5%), 화음·내성부·반주·저음은
+     각각 ×0.85(-15%), 드럼·팀파니 등 타악기는 0.50→0.425(-15%)로 낮춰
+     주멜로디가 또렷하게 앞에 서도록 맞췄습니다. (팀파니는 배정된 역할 게인에 ×0.85가
+     이미 반영되어 있어 별도 예외가 필요 없습니다) */
+  var MIX_ROLE = { melody: 1.93, lead: 1.93, harmony: 0.833, inner: 0.816, comp: 0.714, bass: 0.969 };
+  var PERC_VOL = { drums: 0.425 };
   function roleVol(p) {
-    if (p.inst === 'drums') return 0.50;
+    if (PERC_VOL[p.inst] != null) return PERC_VOL[p.inst];
     var base = MIX_ROLE[p.role];
     if (base == null) return defVol(p.inst);
     var ch = 1;
