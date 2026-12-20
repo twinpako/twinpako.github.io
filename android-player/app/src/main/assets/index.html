@@ -6115,6 +6115,8 @@ function init() {
         url: '/lrc?id=' + enc(l.id)
       });
     }
+    // 새 커버 맵을 먼저 갈아끼워, makeAndroidTrack이 이전 라이브러리의 커버를 물려받지 않게 합니다
+    S.covers = covers;
     const src = lib.tracks || [];
     const CH = 300;
     let i = 0;
