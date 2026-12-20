@@ -1893,8 +1893,11 @@
      이미 반영되어 있어 별도 예외가 필요 없습니다)
      1.1.6 밸런스 테스트 — 보조악기(화음·내성부·반주·저음)를 1.1.5 값에서 한 번 더 ×0.84(-16%):
        harmony 0.833→0.700 · inner 0.816→0.685 · comp 0.714→0.600 · bass 0.969→0.814.
-       주선율(melody/lead) 1.93 유지, 드럼(PERC_VOL 0.425) 유지. */
-  var MIX_ROLE = { melody: 1.93, lead: 1.93, harmony: 0.700, inner: 0.685, comp: 0.600, bass: 0.814 };
+       주선율(melody/lead) 1.93 유지, 드럼(PERC_VOL 0.425) 유지.
+     1.1.8 — 보조악기(화음·내성부·반주·저음)를 1.1.7 대비 +3%(×1.03):
+       harmony 0.700→0.721 · inner 0.685→0.70555(0.706) · comp 0.600→0.618 · bass 0.814→0.83842(0.838).
+       주선율(melody/lead) 1.93, 드럼(PERC_VOL 0.425) 유지. */
+  var MIX_ROLE = { melody: 1.93, lead: 1.93, harmony: 0.721, inner: 0.706, comp: 0.618, bass: 0.838 };
   var PERC_VOL = { drums: 0.425 };
   function roleVol(p) {
     if (PERC_VOL[p.inst] != null) return PERC_VOL[p.inst];
