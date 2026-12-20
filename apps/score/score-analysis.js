@@ -23,7 +23,7 @@
 
   var Sc = global.Score, A = global.Arrange;
 
-  var OMR_VERSION = 4; /* 1.6.2: 마디 번호 판단·글자 제외 — 옛 OMR 결과는 다시 읽는다 */
+  var OMR_VERSION = 5; /* 1.7.11: OMR 122(박자표 2/4·3/4·4/4·6/8 · 붙임줄 병합 · 멀티마디 쉼표 · 속빈머리 headHeightOk 0.30 · 앞 쉼표) — 옛 OMR 결과는 다시 읽는다 */
   var queue = [];
   var queued = {};
   var busy = false;
@@ -99,9 +99,9 @@
       imgs.push(await loadImg(global.Store.pageUrl(pages[i].id)));
     }
     var om = await global.GTO.analyze(imgs, null, { texts: pages.map(function (p) { return p.texts || null; }) });
+    /* 1.7.11 — 박자표를 OMR 이 읽은 값으로 (4/4 고정 제거) */
     var score = A.fromOmr(om, {
-      title: piece.title, tempo: piece.tempo || 84,
-      num: 4, den: 4
+      title: piece.title, tempo: piece.tempo || 84
     });
     var meta = metaOf(score, {
       engine: 'omr', conf: Math.round((om.conf || 0) * 1000) / 1000,
@@ -115,7 +115,8 @@
       pagesRead: om.pagesRead != null ? om.pagesRead : (om.pages || []).filter(function (p) { return p.systems > 0; }).length,
       systems: om.systems ? om.systems.length : 0,
       coverage: Math.round((om.coverage || 0) * 1000) / 1000,
-      measureNos: om.measureNos || []
+      measureNos: om.measureNos || [],
+      tsFound: !!om.tsFound, omrV: om.omrV || 0
     });
     if (!(meta.notes > 0) || !om.play) {
       meta.status = 'failed';

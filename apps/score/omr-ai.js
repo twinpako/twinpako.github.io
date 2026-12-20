@@ -118,6 +118,8 @@
     '        "number": integer,              // printed measure number if visible, else order',
     '        "page": integer,                // 1-based page of this image for multi-page input',
     '        "timeSignature": [n,d] or null, // only when it changes',
+    '        "pickup": true|false,         // true only for an incomplete first pickup bar',
+    '        "multiMeasureRest": integer,  // N when this bar is a multi-measure rest with printed number N (no notes); else 0',
     '        "notes": [ {',
     '           "midi": integer, "start": number, "duration": number, "staff": 1|2,',
     '           "alter": -2|-1|0|1|2,        // written accidental: # = 1, b = -1, natural = 0',
@@ -138,6 +140,13 @@
     '- Use voice 1 for the stem-up voice and voice 2 for the stem-down voice when a staff has two independent voices.',
     '- Read the clef of each staff (treble, bass, alto). Do not assume the lower staff is bass when its clef is treble.',
     '- Report repeats, first/second endings and tempo changes only through the measures you can see; never invent measures that are not there.',
+    '- TIES: a note tied to the next note of the same pitch (including across a barline) must be returned as ONE event whose duration is the summed length (e.g. two tied quarters = 2, half tied to half = 4). Do not return tied notes as separate short notes. Distinguish ties (same pitch, curved line) from slurs (different pitches).',
+    '- LEADING RESTS: include every printed rest at the start of a bar as a gap before the first note start; the first note after a leading rest starts at the cumulative rest length, NOT at 0.',
+    '- MULTI-MEASURE RESTS: a long thick horizontal bar with a number above (e.g. "8", "3") is a multi-measure rest, NOT notes. Return one measure with "multiMeasureRest": N and "notes": []. Never transcribe the number as a note.',
+    '- TIME SIGNATURE: read the printed time signature (2/4, 3/4, 4/4, 6/8, 9/8, 12/8). For 6/8 a bar holds 3 quarter-note beats (six eighth notes). Set timeSignature at top level and per measure when it changes; set pickup=true for an incomplete first bar.',
+    '- KEY SIGNATURE and accidentals: apply the printed key signature (sharps/flats) to every note of that letter name, plus local sharps/flats/naturals beside a notehead. Report keyFifths and alter.',
+    '- LONG NOTES: read notehead fill, stem and dots — hollow head with stem = half (2 beats), hollow without stem = whole (4 beats), hollow with dot = dotted half (3), filled with dot = dotted quarter (1.5). Never shorten a long note or fill its blank space with rests.',
+    '- Determine durations from the actual notation (hollow/filled heads, stems, beams: 1 beam = eighth, 2 beams = sixteenth, flags, dots, printed rests), not from horizontal spacing alone. Triplet eighth = 0.333, triplet quarter = 0.667.',
     '- If something is unreadable, use your best reading.',
     '- IGNORE everything that is not music on a five-line staff: page titles, composer/arranger names, page numbers, lyrics syllables, chord-letter names above the staff, dynamics text, instructions, captions in blank margins, and any empty area. Never turn letters, digits or ruled lines outside the staves into notes or measures.',
     '- Transcribe only what lies inside detected staves (the five-line bounding box and its normal note margins). If a region has no staff, it has no notes — do not create a part, measure or note for it.',
@@ -347,6 +356,15 @@
       }
       part.role = pi === 0 ? 'melody' : 'accompaniment';
 
+      /* 1.7.11 — 멀티마디 쉼표(multiMeasureRest:N)는 N개의 빈(쉼표) 마디로 펼칩니다 */
+      var expanded = [];
+      (p.measures || []).forEach(function (m) {
+        var mm = Math.round(num(m && m.multiMeasureRest, 0, 0, 64));
+        if (mm > 1) {
+          for (var k = 0; k < mm; k++) expanded.push({ number: m.number, page: m.page, timeSignature: m.timeSignature || null, notes: [] });
+        } else expanded.push(m);
+      });
+      p.measures = expanded;
       var lastTs = ts0;
       part.measures = p.measures.map(function (m, mi) {
         var ts = normTs(m && m.timeSignature) || lastTs;
@@ -412,7 +430,14 @@
         }
         totalNotes += notes.length;
         totalMeasures++;
+        /* 1.7.11 — 못갖춘마디(pickup): 첫 마디가 짧으면 그 길이 그대로 둡니다(마디를 늘이지 않음) */
         var made = S.makeMeasure(ts, notes);
+        if (mi === 0 && m && m.pickup && notes.length) {
+          var sumD = 0;
+          notes.forEach(function (n) { if (n.start + n.dur > sumD) sumD = n.start + n.dur; });
+          var bq = S.measureLen(ts);
+          if (sumD > 0 && sumD < bq - 1e-6) made.ts = ts;   /* ts 는 그대로, 길이만 확인 — 모델은 빈 자리를 쉼표로 채워 연주 */
+        }
         var page = Math.max(1, Math.round(num(m && m.page, 1, 1, 999)));
         pageMap.push(page - 1);
         return made;

@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, viewport-fit=cover">
 <meta name="format-detection" content="telephone=no">
 <meta name="color-scheme" content="light dark">
-<title>악보 서재 1.7.10</title>
+<title>악보 서재 1.7.11</title>
 <meta name="description" content="내 악보(PDF·사진·탭)를 기기에 담아 전체 화면으로 보는 악보 서재">
 <meta name="theme-color" content="#1f3a30">
 <meta name="mobile-web-app-capable" content="yes">
@@ -487,8 +487,8 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;heigh
 .il-breathe{animation:il-breathe 3.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
 @media (prefers-reduced-motion: reduce){.illus *{animation:none !important}}
 </style>
-<link rel="stylesheet" href="score-ui.css?v=1750">
-<link rel="stylesheet" href="app-enhancements.css?v=1750">
+<link rel="stylesheet" href="score-ui.css?v=1811">
+<link rel="stylesheet" href="app-enhancements.css?v=1811">
 </head>
 <body>
 
@@ -768,6 +768,8 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;heigh
       </button>
       <button class="vbtn" id="vMore" title="더 보기"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5.5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="18.5" r="1.6"/></svg></button>
     </div>
+    <!-- 1.7.11 — 뷰어 상단 템포 조절(-5 / ♩=BPM / +5 · 슬라이더 · 0.75x·1.0x·1.25x) + 원음/맑은 벨 전환 -->
+    <div class="v-tempo" id="vTempo" aria-label="템포와 음색"></div>
   </div>
 
   <div class="vp-stack">
@@ -807,6 +809,8 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;heigh
     </button>
   </div>
   <div class="sv-chips" id="sParts"></div>
+  <!-- 1.7.11 — 악보 화면 상단 템포 조절 + 원음/맑은 벨 전환 -->
+  <div class="s-tempo" id="sTempo" aria-label="템포와 음색"></div>
   <div class="sv-body" id="sBody"></div>
   <div class="s-purezones" id="sPureZones" aria-hidden="true">
     <button id="sPurePrev" tabindex="-1"></button>
@@ -1019,17 +1023,17 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;heigh
 <div class="toast" id="toast"></div>
 
 <script src="vendor/pdf.min.js"></script>
-<script src="tabparse.js?v=1750"></script>
-<script src="store.js?v=1750"></script>
-<script src="omr.js?v=1810"></script>
-<script src="score-model.js?v=1810"></script>
-<script src="score-render.js?v=1810"></script>
+<script src="tabparse.js?v=1811"></script>
+<script src="store.js?v=1811"></script>
+<script src="omr.js?v=1811"></script>
+<script src="score-model.js?v=1811"></script>
+<script src="score-render.js?v=1811"></script>
 <script src="samples/samples-data.js?v=1740"></script>
-<script src="score-audio.js?v=1810"></script>
-<script src="score-arrange.js?v=1810"></script>
-<script src="score-analysis.js?v=1810"></script>
-<script src="omr-ai.js?v=1810"></script>
-<script src="score-ui.js?v=1810"></script>
+<script src="score-audio.js?v=1811"></script>
+<script src="score-arrange.js?v=1811"></script>
+<script src="score-analysis.js?v=1811"></script>
+<script src="omr-ai.js?v=1811"></script>
+<script src="score-ui.js?v=1811"></script>
 <script>
 /* ============================================================
    상태 · 저장
@@ -2944,9 +2948,118 @@ $('#btnPerformSettings').addEventListener('click', ()=>setView('settings'));
    서재에서 누르면 전체 화면 페이지터너, 연주에서 누르면 실제 재생 화면.
    설정은 탭이 아니라 서재·연주 위쪽 설정 버튼으로 엽니다. */
 const PARTS = ['lib', 'perform', 'arrange', 'settings'];
-$('#tbLib').addEventListener('click', ()=>setView('lib'));
-$('#tbPerform').addEventListener('click', ()=>setView('perform'));
-$('#tbScore').addEventListener('click', ()=>setView('arrange'));
+
+/* 1.7.11 — 상단(하단) 탭 재클릭 시 목차/곡 목록 열기(Pager.toc) — 플루트 홈티처 1.1.10+ 와 같은 동작.
+   이미 켜진 탭을 다시 눌러도 열려 있던 악보 화면(뷰어·악보 화면)을 닫고
+   그 탭의 목록(서재=악보 목록 · 원곡 연주=곡 목록 · 편곡·연주=처음 화면)을 맨 위에서 엽니다. */
+window.Pager = window.Pager || {
+  toc: function (key) {
+    var k = key === 'perform' ? 'perform' : ((key === 'arrange' || key === 'score' || key === 'arr') ? 'arrange' : 'lib');
+    try {
+      if (S.overlayOpen) closeOverlay();
+      if (S.part !== k) setView(k);
+      if (k === 'perform') { try { renderPerform(); } catch (e) {} }
+      if (k === 'lib') { try { if (typeof renderLibrary === 'function') renderLibrary(); } catch (e) {} }
+      try { window.scrollTo(0, 0); } catch (e) {}
+    } catch (e) {}
+    return true;
+  }
+};
+function tabGo(k){
+  /* 탭이 이미 활성화되어 있거나(뷰어로 들어가 있어도) 다시 누르면 목록(목차)으로 */
+  if (S.part === k || (S.part === 'settings' && S.settingsReturn === k && false)) {
+    try { window.Pager.toc(k); } catch (e) {}
+    if (S.overlayOpen) { try { setView(k); } catch (e) {} }
+    return;
+  }
+  setView(k);
+}
+$('#tbLib').addEventListener('click', ()=>tabGo('lib'));
+$('#tbPerform').addEventListener('click', ()=>tabGo('perform'));
+$('#tbScore').addEventListener('click', ()=>tabGo('arrange'));
+
+/* ============================================================
+   1.7.11 — 뷰어·악보 화면 상단 템포 조절(-5 / ♩=BPM / +5 · 슬라이더 · 0.75x·1.0x·1.25x)
+   + 음색 전환(🎻 원음 오케스트라 / 🔔 맑은 벨·합주) — 재생 중에도 즉시 반영
+   ============================================================ */
+function tempoBarHTML(pfx){
+  function chip(v, l){ return '<button type="button" class="vt-chip" data-'+pfx+'-rate="'+v+'" aria-pressed="'+(v===1?'true':'false')+'">'+l+'</button>'; }
+  return '<span class="vt-lbl">템포</span>' +
+    '<button type="button" class="vt-btn" data-'+pfx+'-bpm="-5" aria-label="템포 5 내리기">-5</button>' +
+    '<b class="vt-bpm" id="'+pfx+'BpmV">♩=84</b>' +
+    '<button type="button" class="vt-btn" data-'+pfx+'-bpm="5" aria-label="템포 5 올리기">+5</button>' +
+    '<input type="range" class="vt-range" id="'+pfx+'BpmR" min="30" max="240" step="1" value="84" aria-label="템포 BPM">' +
+    '<span class="vt-sep"></span><span class="vt-lbl">빠르기</span>' +
+    chip(0.75, '0.75x') + chip(1, '1.0x') + chip(1.25, '1.25x') +
+    '<span class="vt-sep"></span>' +
+    '<button type="button" class="vt-chip vt-voice" data-'+pfx+'-voice="orchestra" aria-pressed="true">🎻 원음 오케스트라</button>' +
+    '<button type="button" class="vt-chip vt-voice" data-'+pfx+'-voice="bell" aria-pressed="false">🔔 맑은 벨·합주</button>';
+}
+function mountTempoBar(hostId, pfx, getEngine, getScore){
+  var host = $('#'+hostId);
+  if (!host) return null;
+  host.innerHTML = tempoBarHTML(pfx);
+  function eng(){ try { return getEngine ? getEngine() : null; } catch(e){ return null; } }
+  function upd(){
+    var e = eng(); if (!e) return;
+    var st = null; try { st = e.state(); } catch(e2){ st = null; }
+    if (!st) return;
+    var bpm = Math.round(st.tempo || 84);
+    var bv = $('#'+pfx+'BpmV'); if (bv) bv.textContent = '♩=' + bpm;
+    var rr = $('#'+pfx+'BpmR');
+    if (rr && document.activeElement !== rr) rr.value = bpm;
+    $$('#'+hostId+' [data-'+pfx+'-rate]').forEach(function(b){
+      var on = Math.abs((st.rate || 1) - Number(b.getAttribute('data-'+pfx+'-rate'))) < 0.011;
+      b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    $$('#'+hostId+' [data-'+pfx+'-voice]').forEach(function(b){
+      var on = (st.voice || 'orchestra') === b.getAttribute('data-'+pfx+'-voice');
+      b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+  function setTempo(v){
+    var e = eng(); if (!e) return;
+    var bpm = Math.max(30, Math.min(240, Math.round(v) || 84));
+    if (e.setTempo) e.setTempo(bpm); else if (e.tempo != null) e.tempo = bpm;
+    try { var sc = getScore && getScore(); if (sc) sc.tempo = bpm; } catch (e2) {}
+    upd();
+  }
+  host.addEventListener('click', function(ev){
+    var b = ev.target.closest('button'); if (!b) return;
+    var e = eng(); if (!e) return;
+    var db = b.getAttribute('data-'+pfx+'-bpm');
+    if (db != null) { var st = e.state(); setTempo((st.tempo || 84) + Number(db)); return; }
+    var r = b.getAttribute('data-'+pfx+'-rate');
+    if (r != null) { if (e.setRate) e.setRate(Number(r)); upd(); return; }
+    var vc = b.getAttribute('data-'+pfx+'-voice');
+    if (vc != null) { if (e.setVoice) e.setVoice(vc); upd(); return; }
+  });
+  host.addEventListener('input', function(ev){
+    if (ev.target && ev.target.id === pfx+'BpmR') setTempo(Number(ev.target.value));
+  });
+  host.addEventListener('change', function(ev){
+    if (ev.target && ev.target.id === pfx+'BpmR') setTempo(Number(ev.target.value));
+  });
+  return { update: upd, setTempo: setTempo };
+}
+var TB = {
+  v: mountTempoBar('vTempo', 'v',
+       function(){ return window.ScoreUI && ScoreUI._pv ? ScoreUI._pv.engine : null; },
+       function(){ return window.ScoreUI && ScoreUI._pv ? ScoreUI._pv.score : null; }),
+  s: mountTempoBar('sTempo', 's',
+       function(){ return window.ScoreUI && ScoreUI._sv ? ScoreUI._sv.engine : null; },
+       function(){ return window.ScoreUI && ScoreUI._sv ? ScoreUI._sv.score : null; })
+};
+/* 엔진의 onTick 을 감싸 템포 바 표시도 함께 갱신(재생 막대의 onTick 을 덮지 않음) */
+function hookTempo(pfx, engine){
+  if (!engine) return;
+  var prev = engine.onTick;
+  engine.onTick = function(s){
+    if (prev) { try { prev(s); } catch (e) {} }
+    try { if (TB[pfx]) TB[pfx].update(); } catch (e) {}
+  };
+  try { if (TB[pfx]) TB[pfx].update(); } catch (e) {}
+}
 $('#performAll').addEventListener('click', ()=>{
   S.filter = 'all'; SS.set('sm.filter', 'all');
   renderLibrary(); renderPerform();
@@ -3369,7 +3482,7 @@ async function renderStorage(){
   }
 })();
 </script>
-<script src="app-enhancements.js?v=1750"></script>
+<script src="app-enhancements.js?v=1811"></script>
 <script src="illus.js?v=178"></script>
 </body>
 </html>

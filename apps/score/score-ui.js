@@ -147,6 +147,7 @@
         if (!T.engine) return;
         if (T.engine.playing) T.engine.pause();
         else {
+          if (opts.beforePlay) { try { opts.beforePlay(T.engine); } catch (e) {} }
           /* 반복 구간 밖에서 누르면 A마디부터 시작합니다 */
           var L0 = T.loop;
           if (L0.on && L0.a != null && L0.b != null) {
@@ -352,6 +353,7 @@
       });
     }
     SV.tp.use(e);
+    if (global.hookTempo) { try { global.hookTempo('s', e); } catch (err) {} }
   }
 
   function closeScore() {
@@ -395,12 +397,14 @@
 
   var PV = {
     piece: null, engine: null, tp: null, score: null, pageMap: null, pageSide: null, pageSrc: null,
-    sheetBars: null, barsPerPage: 8, reading: false, om: null, mode: 'metronome'
+    sheetBars: null, barsPerPage: 8, reading: false, om: null, mode: 'metronome',
+    leadSkipQ: 0   /* 1.7.11 — 맨 앞 쉼표·빈 마디 건너뛰기(OMR 122 첫 음 위치) */
   };
 
   function viewerOpened(piece) {
     PV.piece = piece || null;
     PV.om = null; PV.score = null; PV.pageMap = null; PV.pageSide = null; PV.pageSrc = null; PV.sheetBars = null; PV.mode = 'metronome';
+    PV.leadSkipQ = 0;
     if (PV.engine) { try { PV.engine.stop(); } catch (e) {} PV.engine = null; }
     var host = q('#vpBar');
     if (!host) return;
@@ -410,6 +414,14 @@
         label: function (s) {
           var pg = pageOfMeasure(s.measure);
           return (pg + 1) + '쪽 · ' + (s.measure + 1) + '마디';
+        },
+        /* 1.7.11 — 앞 쉼표·빈 마디(멀티마디 쉼표)는 건너뛰고 첫 음부터 재생 */
+        beforePlay: function (eng) {
+          if (!PV.leadSkipQ || !eng) return;
+          try {
+            var s0 = eng.state();
+            if (!s0.playing && !s0.counting && s0.q < 0.001) { eng.seekQ(PV.leadSkipQ, { noCount: true }); PV.leadSkipQ = 0; }
+          } catch (e) {}
         },
         onTick: function (s, stopped) {
           if (!s) return;
@@ -540,6 +552,8 @@
       PV.engine.setScore(score);
       PV.engine.setMetronome(true);
       PV.tp.use(PV.engine);
+      if (global.hookTempo) { try { global.hookTempo('v', PV.engine); } catch (err) {} }
+      PV.leadSkipQ = (score.meta && score.meta.leadSkipQ) || 0;
       if (global.SMPlay) {
         try {
           global.SMPlay.setGeom({
@@ -562,6 +576,8 @@
       PV.engine.setScore(score2);
       PV.engine.setMetronome(true);
       PV.tp.use(PV.engine);
+      if (global.hookTempo) { try { global.hookTempo('v', PV.engine); } catch (err) {} }
+      PV.leadSkipQ = 0;
       if (global.SMPlay) { try { global.SMPlay.setGeom(null); } catch (e) {} }
       if (note) note.textContent = '아직 악보를 읽지 않았습니다 · [사진 악보 읽기]를 누르면 악보의 음으로 재생합니다';
     }

@@ -3073,8 +3073,9 @@
     opts = opts || {};
     var GTO = global.GTO;
     if (!GTO) throw new Error('사진 악보 읽기 도구를 찾지 못했어요');
+    /* 1.7.11 — 박자표는 OMR 이 읽은 값(2/4·3/4·4/4·6/8)을 씁니다. 명시적으로 준 opts.num/den 이 우선 */
     var built = GTO.build(om, {
-      num: opts.num || 4, den: opts.den || 4,
+      num: opts.num || om.num || 4, den: opts.den || om.den || 4,
       tempo: opts.tempo || 84, title: opts.title || '사진 악보',
       key: opts.key || om.key || 0
     });
@@ -3146,7 +3147,11 @@
       /* 재생선·마디 하이라이트용 좌표 — 쪽 폭·높이를 1로 본 비율(확대·양면 분리·한/두 쪽 어디서나 1:1) */
       sheetBars: sheetBars.length ? sheetBars : null,
       measureNos: built.measureNos || null,
-      measureCheck: built.measureCheck || []
+      measureCheck: built.measureCheck || [],
+      /* 1.7.11 — 앞 쉼표 건너뛰기(첫 음이 울리는 박), 박자표 판독 여부, OMR 122 */
+      leadSkipQ: built.leadSkipQ || 0,
+      tsFound: !!om.tsFound,
+      omrV: om.omrV || 0
     };
     return score;
   }
