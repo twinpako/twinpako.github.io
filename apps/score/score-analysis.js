@@ -23,7 +23,7 @@
 
   var Sc = global.Score, A = global.Arrange;
 
-  var OMR_VERSION = 5; /* 1.7.11: OMR 122(박자표 2/4·3/4·4/4·6/8 · 붙임줄 병합 · 멀티마디 쉼표 · 속빈머리 headHeightOk 0.30 · 앞 쉼표) — 옛 OMR 결과는 다시 읽는다 */
+  var OMR_VERSION = 6; /* OMR 123: 임시표 판정 버그 수정·마디 내 유지·음자리표 사용·붙임줄 마디 넘김 — 옛 OMR 결과는 다시 읽는다 */
   var queue = [];
   var queued = {};
   var busy = false;

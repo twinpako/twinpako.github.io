@@ -549,7 +549,7 @@
     return pieces.filter(function (p) {
       var a = p.analysis;
       return a && (a.status === 'queued' || a.status === 'running' ||
-        (a.engine === 'omr' && a.status === 'done' && (a.omrVersion || 0) < 4));
+        (a.engine === 'omr' && a.status === 'done' && (a.omrVersion || 0) < 6 /* score-analysis.js OMR_VERSION 과 동기 */));
     }).map(function (p) { return p.id; });
   }
 

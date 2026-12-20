@@ -13,7 +13,7 @@
 (function(){
 "use strict";
 const WN=1920; /* PDF·사진을 더 크게 읽어 가는 오선·작은 숫자(마디 번호)를 살린다 */
-const OMR_VER=122;  /* 1.7.11 — 플루트 홈티처 1.1.12 OMR 122 기준(박자표·붙임줄·멀티마디쉼표·headHeightOk 0.30·앞 쉼표 건너뛰기) */
+const OMR_VER=123;  /* 123 — 임시표 마디 내 유지·음자리표 실제 사용·붙임줄 마디 넘김/화음·박자표 확장 (122: 박자표·붙임줄·멀티마디쉼표·headHeightOk 0.30) */
 const O={WN};
 const DIA=[0,2,4,5,7,9,11];
 function loadImg(blob){return new Promise((res,rej)=>{const u=URL.createObjectURL(blob);const im=new Image();im.onload=()=>res(im);im.onerror=()=>rej(new Error("이미지를 열 수 없어요"));im.src=u})}
@@ -269,9 +269,9 @@ function barBounds(st,sy,per,relax){const near=(L,x)=>L.some(b=>Math.abs(b.x-x)<
  if(relax)xs=regularBars(xs,sy);
  const bd=[sy.x1];xs.forEach(x=>{if(x-bd[bd.length-1]>=2.2*sy.sp)bd.push(x)});if(sy.x2-bd[bd.length-1]<2.2*sy.sp&&bd.length>1)bd.pop();bd.push(sy.x2);return bd}
 /* 음자리표(clef) 읽기 — 오선 왼쪽 첫 글자.
-   높은음자리표는 3칸 안팎으로 크고, 낮은음자리표는 낮으면서 오른쪽에 점 두 개가 붙습니다.
-   1.7.5 부터는 ‘두 번째 오선은 무조건 낮은음자리표’라는 가정을 버리고, 읽었을 때만
-   그 자리표로 음을 계산합니다. */
+   높은음자리표는 오선을 꿰뚫는 큰 글자(약 5~7.5칸 높이)이고, 낮은음자리표는 약 2.5~4칸으로 낮으면서
+   오른쪽에 점 두 개가 붙습니다. 1.7.12: 세로 5.4칸 제한을 풀어(큰 높은음자리표가 잘리지 않게)
+   높이 4.8칸 이상=높은음자리표, 2.2~4.6칸 또는 점 2개=낮은음자리표로 판단합니다. */
 function clefOf(R,W,H,s){
  const sp=s.sp,out={type:null,h:0,dots:0};
  const xa=Math.round(s.x1-0.6*sp),xb=Math.round(s.x1+3.6*sp);
@@ -280,7 +280,7 @@ function clefOf(R,W,H,s){
  comps.forEach(function(c){
   const h=c.h/sp,w=c.w/sp;
   if(w<0.28||w>3.4)return;
-  if(h<1.0||h>5.4)return;
+  if(h<0.9||h>8.5)return;
   if(!tall||c.h>tall.h)tall=c});
  if(!tall)return out;
  out.h=+(tall.h/sp).toFixed(2);
@@ -288,10 +288,10 @@ function clefOf(R,W,H,s){
  comps.forEach(function(c){
   if(c===tall)return;
   const h=c.h/sp,w=c.w/sp;
-  if(h<0.42&&w<0.42&&c.n>=3&&c.x0>=tall.x1-0.3*sp&&c.x0<=tall.x1+1.8*sp&&c.y0>tall.y0&&c.y1<tall.y1+0.6*sp)dots++});
+  if(h>0.12&&h<0.9&&w>0.12&&w<0.55&&c.n>=3&&c.x0>=tall.x1-0.3*sp&&c.x0<=tall.x1+2.6*sp&&c.y0>tall.y0&&c.y1<tall.y1+0.6*sp)dots++});
  out.dots=dots;
- if(out.h>=2.65)out.type='treble';
- else if(dots>=2||out.h<=2.15)out.type='bass';
+ if(out.h>=4.8)out.type='treble';
+ else if(dots>=2||(out.h>=2.2&&out.h<=4.6))out.type='bass';
  return out}
 function enclosed(B,W,H,x0,y0,sp){x0=Math.round(x0);y0=Math.round(y0);if(B[y0*W+x0])return 0;const bx0=x0-Math.round(0.75*sp),bx1=x0+Math.round(0.75*sp),by0=y0-Math.round(0.6*sp),by1=y0+Math.round(0.6*sp);const seen=new Set();const st=[[x0,y0]];let n=0,minx=x0,maxx=x0;
  while(st.length){const[x,y]=st.pop();const i=y*W+x;if(seen.has(i))continue;seen.add(i);if(x<=bx0||x>=bx1||y<=by0||y>=by1)return 0;if(B[i])continue;n++;if(n>sp*sp)return 0;if(x<minx)minx=x;if(x>maxx)maxx=x;st.push([x+1,y],[x-1,y],[x,y+1],[x,y-1])}
@@ -404,12 +404,19 @@ const ACC_T=[
  [0,[".........",".....#...",".....#...",".#######.","..#..#...","..#..#...","..#..#...",".#######.",".....#...",".....#...",".........","........."]]];
 function glyphScore(rows,t){
  const h=rows.length,w=rows[0].length;if(!h||!w)return 0;
+ /* 템플릿 여백을 빼고 잉크 영역끼리 견줍니다. 컴포넌트 rows 는 잉크 경계로
+    잘려 있어, 여백 포함 템플릿과 그대로 견주면 #와 ♮가 같은 점수가 됩니다. */
+ let ty0=1e9,ty1=-1,tx0=1e9,tx1=-1;
+ t.forEach((r,y)=>{for(let x=0;x<r.length;x++)if(r[x]==="#"||r[x]==="1"){if(y<ty0)ty0=y;if(y>ty1)ty1=y;if(x<tx0)tx0=x;if(x>tx1)tx1=x}});
+ if(ty1<0)return 0;
  const GW=9,GH=12;let diff=0;
  for(let gy=0;gy<GH;gy++)for(let gx=0;gx<GW;gx++){
   const x0=gx*w/GW,x1=(gx+1)*w/GW,y0=gy*h/GH,y1=(gy+1)*h/GH;let s=0,n=0;
   for(let y=Math.floor(y0);y<Math.ceil(y1);y++)for(let x=Math.floor(x0);x<Math.ceil(x1);x++){
    if(y<0||y>=h||x<0||x>=w)continue;n++;if(rows[y][x]==="1")s++}
-  const v=n?s/n:0;const tv=t[gy][gx]==="1"?1:0;diff+=Math.abs(v-tv)}
+  const v=n?s/n:0;
+  const tty=ty0+Math.floor((gy+0.5)/GH*(ty1-ty0+1)),ttx=tx0+Math.floor((gx+0.5)/GW*(tx1-tx0+1));
+  const tv=(t[tty][ttx]==="#"||t[tty][ttx]==="1")?1:0;diff+=Math.abs(v-tv)}
  return 1-diff/(GW*GH)}
 function glyphBest(rows){
  let best=null,second=0;
@@ -450,6 +457,10 @@ function detectAcc(B,W,H,s,h){
   const w=c.w/sp,hh=c.h/sp;
   if(w<0.12||w>1.6)return false;
   if(hh<0.35||hh>3.2)return false;
+  /* 세로 정렬: 임시표 중심은 머리 높이 근처다(#·♮는 같은 높이, b는 위로 치우침).
+     화음의 다른 음 임시표나 이웃 기호를 이 음 것으로 붙이지 않게 멀리 떨어진 조각은 뺀다. */
+  const cy=(c.y0+c.y1)/2+lb.y0;
+  if(cy<h.y-1.9*sp||cy>h.y+0.95*sp)return false;
   return true});
  if(!cand.length)return null;
  let best=null;
@@ -559,7 +570,7 @@ function staffSymbolEnd(R,W,H,s,key){
    1.7.11 (플루트 홈티처 1.1.12 OMR 122) — 박자표 · headHeightOk · 붙임줄 · 멀티마디 쉼표
    -------------------------------------------------------------------------- */
 /* 박자표 허용값: 2/4 · 3/4 · 4/4 · 6/8 (홈티처 1.1.12 와 같은 네 가지) */
-function validTs(nu,de){return (de===4&&(nu===2||nu===3||nu===4))||(de===8&&nu===6)}
+function validTs(nu,de){return (de===2&&(nu===2||nu===3))||(de===4&&(nu>=2&&nu<=5))||(de===8&&(nu===3||nu===6||nu===7||nu===9))} /* 12/8 등 두 자리 분자는 아직 못 읽음 */
 
 /* PDF 글자 정보에서 박자표("4/4" 또는 위아래로 쌓인 한 자리 숫자 두 개) 찾기 */
 function detectTimeSigTexts(texts,sy,W,H,xEnd){
@@ -844,9 +855,16 @@ async function analyzePagePass(src,pi,opt,P,texts){
    let ylim=null;if(st.length>1){const sp0=s.sp;let lo2=s.top-4.2*sp0,hi2=s.bot+3.2*sp0;
     if(j>0)lo2=Math.max(lo2,(st[j-1].bot+s.top)/2);if(j<st.length-1)hi2=Math.min(hi2,(s.bot+st[j+1].top)/2);ylim=[lo2,hi2]}
    const hs=heads(B,R,W,H,s,rB,rR,clefX,s.x2-0.6*s.sp,null,exclude,ylim);
-   /* 자리표는 참고용으로만 읽어 둡니다(음높이 기준은 예전과 같이 줄 순서로). */
-   sy.clefs=sy.clefs||[];sy.clefs[st.filter(q=>!q.tab).indexOf(s)]=clefOf(R,W,H,s).type;
-   const bass=stdN===2&&st.filter(q=>!q.tab).indexOf(s)===1;
+   /* 자리표를 실제로 음높이 기준에 씁니다. 읽힌 자리표가 우선이고,
+      못 읽었을 때는 예전 규칙으로 떨어집니다.
+      1.7.12 보강: 큰보표(피아노 두 줄)는 왼쪽 큰 묶음줄(브레이스)이 아래 줄의 낮은음자리표와
+      이어져 자리표 높이를 방해하므로 예전 규칙(위=높은음자리표, 아래=낮은음자리표)을 씁니다.
+      단선 낮은음자리표(첼로·베이스)와 총보(3줄 이상)의 낮은음자리표 파트는 읽힌 자리표를 씁니다.
+      알토·테너(C자리표)는 아직 구분 못 합니다. */
+   sy.clefs=sy.clefs||[];const clefT=clefOf(R,W,H,s).type;const stdIx=st.filter(q=>!q.tab).indexOf(s);
+   const effClef=stdN===2?(stdIx===1?'bass':'treble'):(clefT||(stdN>2?'treble':null));
+   sy.clefs[stdIx]=effClef;
+   const bass=effClef==='bass'||(effClef==null&&stdN===2&&stdIx===1);
    /* 1.7.5 — 임시표(#·b·♮)와 점음표를 음표머리마다 확인해 음높이·길이에 반영 */
    hs.forEach(h=>{const a=detectAcc(B,W,H,s,h);if(a){h.acc=1;h.alt=a.alt}h.dot=detectDot(R,W,H,s,h,rR)?1:0;
     const d=(bass?26:38)-h.k;const oc=Math.floor(d/7),stp=((d%7)+7)%7;h.step=stp;h.midi=DIA[stp]+12*(oc+1)+(h.alt||0);h.staff=j;h.staffNo=(st.filter(q=>!q.tab).indexOf(s)+1)||1;sy.heads.push(h)})});
@@ -854,11 +872,11 @@ async function analyzePagePass(src,pi,opt,P,texts){
   /* 1.7.11 — 붙임줄(타이) 곡선: 같은 줄에서 바로 이어지는 같은 음높이 두 머리 사이에 볼록한 아치가 있으면 tieNext */
   (function(){const byS={};sy.heads.forEach(h=>{const k=h.staffNo||1;(byS[k]=byS[k]||[]).push(h)});
    Object.keys(byS).forEach(k=>{const arr=byS[k].slice().sort((a,b)=>a.x-b.x);
-    for(let i=0;i+1<arr.length;i++){const a=arr[i],b=arr[i+1];
-     if(a.whole||b.whole)continue;
-     if(a.midi!==b.midi||Math.abs(a.y-b.y)>0.55*sy.sp)continue;
-     if(b.x-a.x<1.0*sy.sp||b.x-a.x>12*sy.sp)continue;
-     if(detectTieArc(R,W,H,a,b,sy.sp))a.tieNext=1}});
+    /* 화음 붙임줄·온음표 붙임줄도 잡도록, 바로 다음 머리가 아니라
+       같은 음높이로 가장 먼저 이어지는 머리와 짝짓습니다. */
+    arr.forEach(a=>{
+     const b=arr.find(q=>q.x>a.x+1.0*sy.sp&&q.x-a.x<=12*sy.sp&&q.midi===a.midi&&Math.abs(q.y-a.y)<=0.55*sy.sp);
+     if(b&&detectTieArc(R,W,H,a,b,sy.sp))a.tieNext=1})});
   })();
   /* 1.7.11 — 멀티마디 쉼표(음이 없고 가운데 굵은 막대 + 숫자) 찾기 */
   sy.multiRests=[];
@@ -1018,8 +1036,10 @@ O.build=function(om,o){const num=o.num||om.num||4,den=o.den||om.den||4,barQ=num*
      runLen=run.length;
      const heads=[];
      run.forEach((rs,ri)=>{rs.heads.forEach(h=>{
-      if(run.length===2&&ri===1){const d=26-h.k,oc=Math.floor(d/7),stp=((d%7)+7)%7;
-       heads.push(Object.assign({},h,{staff:1,staffNo:2,step:stp,midi:DIA[stp]+12*(oc+1)}))}
+      /* 아래 줄이 높은음자리표로 읽혔으면 낮은음자리표로 강제하지 않습니다.
+         임시표(alt)도 다시 계산할 때 빠뜨리지 않습니다(예전에는 자연음으로 돌아갔음). */
+      if(run.length===2&&ri===1&&!(rs.clefs&&rs.clefs[0]==='treble')){const d=26-h.k,oc=Math.floor(d/7),stp=((d%7)+7)%7;
+       heads.push(Object.assign({},h,{staff:1,staffNo:2,step:stp,midi:DIA[stp]+12*(oc+1)+(h.alt||0)}))}
       else heads.push(Object.assign({},h,{staff:ri,staffNo:ri+1}))})});
      const boundsSys=run.find(rs=>rs.bounds&&rs.bounds.length>1)||sy;
      merged=Object.assign({},sy,{
@@ -1061,6 +1081,14 @@ O.build=function(om,o){const num=o.num||om.num||4,den=o.den||om.den||4,barQ=num*
    const thisNo=curNo;curNo++;const isP=bars.length===0&&pick>0;const q=isP?pick*4/den:barQ;const slots=isP?pick:num;
    const start=j===0?Math.max(x0+0.5*sp,sy.cstart):x0+0.6*sp,end=Math.max(start+sp,x1-0.6*sp);
    const evs=[];const hs=usePitch?sy.heads.filter(h=>h.x>x0+0.2*sp&&h.x<x1-0.2*sp):[];
+    /* 임시표 마디 내 유지: 같은 줄·같은 음자리(k)의 뒤 음은 임시표가 없어도
+       마디 끝까지 그 임시표를 이어받습니다. 마디가 바뀌면 조표로 돌아갑니다. */
+    (function(){const state={};
+     hs.slice().sort((a,b)=>a.x-b.x||a.k-b.k).forEach(h=>{
+      const sn=h.staffNo||((h.staff||0)+1),dk=sn+':'+h.k,nat=h.midi-(h.alt||0);
+      if(h.acc){state[dk]=h.alt||0;h._midiEff=nat+(h.alt||0)}
+      else if(dk in state)h._midiEff=nat+state[dk];
+      else h._midiEff=nat+keyAdj(h.step,key)})})();
    /* 1.7.11 — 멀티마디 쉼표: 이 마디가 N마디 쉼표 블록이면 N개의 빈 마디로 펼칩니다 */
    const mmR=(sy.multiRests||[]).filter(m=>m.bar===j)[0];const mm=(mmR&&hs.length===0)?Math.max(1,Math.min(64,mmR.n|0)):1;
    if(hs.length){
@@ -1098,7 +1126,7 @@ O.build=function(om,o){const num=o.num||om.num||4,den=o.den||om.den||4,barQ=num*
      if(g&&g.pos===c.pos){g.cols.push(c);g.x=(g.x*g.n+c.x)/(g.n+1);g.n++}else grouped.push({pos:c.pos,x:c.x,n:1,cols:[c]})});
     if(grouped[0].pos>0)evs.push({d:grouped[0].pos*unit,notes:[],rest:true,h:false,pos:{s:si,x:start}});
     grouped.forEach((g,i)=>{const d=((i+1<grouped.length?grouped[i+1].pos:S)-g.pos)*unit;const ns=[];
-     g.cols.forEach(c=>{c.h.forEach(h=>{const m=h.midi+(h.acc?0:keyAdj(h.step,key));const sn=h.staffNo||((h.staff||0)+1);
+     g.cols.forEach(c=>{c.h.forEach(h=>{const m=(h._midiEff!=null?h._midiEff:h.midi+(h.acc?0:keyAdj(h.step,key)));const sn=h.staffNo||((h.staff||0)+1);
       /* 점음표는 길이를 1.5배로 — 점을 읽었을 때만 */
       const nd=h.dot?Math.min(unit*6,c.noteDur*1.5):c.noteDur;
       const ex=ns.find(n=>n[0]===m-40&&n[2]===sn);
@@ -1141,27 +1169,29 @@ O.build=function(om,o){const num=o.num||om.num||4,den=o.den||om.den||4,barQ=num*
  /* 1.7.11 — 붙임줄(타이) 병합: tieNext 표시가 있는 음이 바로 다음에 같은 음높이·같은 줄로 이어지면
     다시 치지 않고 두 길이를 하나로 잇습니다(플루트 1.1.12 붙임줄 병합). */
  let tiesMerged=0;
- bars.forEach(evs=>{
-  for(let i=0;i<evs.length;i++){
-   const ev=evs[i];if(ev.rest||!ev.notes)continue;
-   for(const n of ev.notes){
-    if(!n[3])continue;
-    for(let j=i+1;j<evs.length;j++){
-     const nx=evs[j];
+ /* 마디를 넘는 붙임줄까지 잇습니다. 이어진 음을 지운 자리는 쉼표 사건으로 남겨
+    뒤 음 시작박과 마디 총길이가 밀리지 않게 합니다(예전에는 사건을 지워 밀렸음). */
+ (function(){
+  const flat=[];bars.forEach((evs,bi)=>evs.forEach(ev=>flat.push({ev,bi})));
+  flat.forEach((slot,idx)=>{
+   const ev=slot.ev;if(ev.rest||!ev.notes)return;
+   ev.notes.slice().forEach(n=>{
+    if(!n[3])return;
+    for(let j=idx+1;j<flat.length;j++){
+     const nx=flat[j].ev;
      if(nx.rest||!nx.notes||!nx.notes.length)break;   /* 쉼표·빈 사건 뒤로는 잇지 않음 */
      const m2=nx.notes.find(q=>q[0]===n[0]&&(q[2]||1)===(n[2]||1));
      if(!m2)break;
      const ext=m2[1]||nx.d;
      n[1]+=ext;n[3]=m2[3]?1:0;tiesMerged++;
      nx.notes=nx.notes.filter(q=>q!==m2);
-     if(!nx.notes.length){const rem=(nx.d||0)-ext;if(rem>1e-6){nx.rest=true;nx.d=rem}else nx._merged=true}
+     if(!nx.notes.length)nx.rest=true;   /* d 는 그대로 — 시작박 유지 */
      if(n[3])continue;
      break;
     }
-   }
-  }
-  for(let i=evs.length-1;i>=0;i--)if(evs[i]._merged)evs.splice(i,1);
- });
+   });
+  });
+ })();
  /* 1.7.11 — 앞 쉼표 건너뛰기: 맨 앞의 쉼표·빈 마디(멀티마디 쉼표 포함)는 재생 시작에서 건너뜁니다 */
  let leadSkipQ=0;
  for(const evs of bars){let found=false;
@@ -1182,5 +1212,5 @@ O.debugDraw=function(om,pi){const p=om.pages[pi];const c=document.createElement(
 window.GTO=O;
 O.OMR_VER=OMR_VER;
 O._pass=analyzePagePass;   // 테스트·진단용(쪽 한 번 분석)
-O._clefOf=clefOf;O._barCands=barCands;O._regularBars=regularBars;O._ocrDigit=ocrDigit;O._componentsIn=componentsIn;O._measureNumbersFromText=measureNumbersFromText;O._aboveStaffText=aboveStaffText;   // 테스트·진단용
+O._clefOf=clefOf;O._detectAcc=detectAcc;O._glyphBest=glyphBest;O._componentsIn2=componentsIn;O._detectTimeSig=detectTimeSig;O._validTs=validTs;O._barCands=barCands;O._regularBars=regularBars;O._ocrDigit=ocrDigit;O._componentsIn=componentsIn;O._measureNumbersFromText=measureNumbersFromText;O._aboveStaffText=aboveStaffText;   // 테스트·진단용
 })();

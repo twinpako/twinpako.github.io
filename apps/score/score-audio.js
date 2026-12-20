@@ -1793,7 +1793,9 @@
     var on = o.humanize !== false;
     var seed = o.seed || 0x1f3d5b79;
     var stats = { on: on, count: events.length, jitter: [], rolls: [], vel: [], baseVel: [],
-                  dyn: 0, stacc: 0, accent: 0, fermata: 0, phrase: 0, contour: 0 };
+                  dyn: 0, stacc: 0, accent: 0, fermata: 0, phrase: 0, contour: 0,
+                  /* 1.7.12 — 합주 동시 발음 검증용: 같은 박자(q) 이벤트들 사이의 최대 시각 편차(ms) */
+                  simulSpreadMs: 0, maxAbsDelayMs: 0 };
 
     events.forEach(function (e, i) {
       e.delay = 0;
@@ -1869,9 +1871,10 @@
       }
       e.vel = clamp(Math.round(v), 16, 127);
 
-      /* --- 미세 타이밍(±4~7ms): 강박은 또박또박, 약박·엇박은 조금 더 */
-      var amp = off ? 0.0028 : (bi === 0 ? 0.0016 : 0.0022);
-      e.delay = (r1 * 2 - 1) * amp;
+      /* 1.7.12 — 합주 발음 동기화(0.0ms): 타이밍 지터(±4~7ms) 제거.
+         파트마다 같은 박자의 음이 서로 다른 시각으로 밀리던 원인이라 모든 e.delay = 0 으로 고정합니다.
+         (강약·음높이 윤곽·프레이즈 아치 같은 셈여림 표현은 그대로 유지) */
+      e.delay = 0;
 
       stats.jitter.push(e.delay);
       stats.baseVel.push(e.baseVel);
@@ -1895,7 +1898,8 @@
       if (e.st) return;
       e.dur *= 1.08;
       e.vel = clamp(Math.round(e.vel * 0.93), 14, 127);
-      e.delay += 0.012;
+      /* 1.7.12 — 악구 끝 지연(+12ms) 제거: 악기마다 마지막 음 박자가 달라 서로 밀리던 원인 */
+      e.delay = 0;
       stats.phrase++;
     });
 
@@ -1910,17 +1914,44 @@
       if (!isPluck || grp[0].grand) return;
       var up = grp[0].strum === 'up';
       grp.sort(function (a, b) { return up ? b.midi - a.midi : a.midi - b.midi; });
-      var step = 0.007 + 0.004 * rnd(seed + Math.round(grp[0].q * 192) * 31 + grp.length);
-      var cap = 0.032;
-      var acc = 0;
-      for (var i = 1; i < grp.length; i++) {
-        acc += step;
-        grp[i].delay += Math.min(acc, cap);
-      }
-      stats.rolls.push({ n: grp.length, span: Math.min(acc, cap), q: grp[0].q });
+      /* 1.7.12 — 화음 롤링 지연 제거: 기타·하프 등 발현 악기도 합주에서는 같은 박자를 동시에 발음합니다 */
+      stats.rolls.push({ n: grp.length, span: 0, q: grp[0].q });
     });
 
+    /* 1.7.12 최종 보장 — 어떤 경로로도 지연은 남지 않습니다 */
+    events.forEach(function (e) { e.delay = 0; });
+    (function () {
+      var byQ = {};
+      events.forEach(function (e) {
+        var k = Math.round(e.q * 1e6);
+        var w = e.when != null ? e.when : e.q;
+        var g = byQ[k];
+        if (!g) g = byQ[k] = { mn: w, mx: w };
+        if (w < g.mn) g.mn = w; if (w > g.mx) g.mx = w;
+      });
+      var spread = 0;
+      Object.keys(byQ).forEach(function (k) { var d = byQ[k].mx - byQ[k].mn; if (d > spread) spread = d; });
+      stats.simulSpreadMs = +(spread * 1000).toFixed(4);
+      stats.maxAbsDelayMs = +(events.reduce(function (a, e) { return Math.max(a, Math.abs(e.delay || 0)); }, 0) * 1000).toFixed(4);
+    })();
+
     return stats;
+  }
+
+  /* 1.7.12 — 같은 박자(e.q)에 속한 모든 악기 이벤트의 when 최대 편차(ms). 0 이면 완전 동시 발음 */
+  function simulSpreadMsOf(evs) {
+    var g = {}, spread = 0;
+    for (var i = 0; i < evs.length; i++) {
+      var e = evs[i];
+      if (e.when == null) continue;
+      var k = Math.round(e.q * 1e6);
+      var o = g[k];
+      if (!o) { g[k] = { mn: e.when, mx: e.when }; continue; }
+      if (e.when < o.mn) o.mn = e.when;
+      if (e.when > o.mx) o.mx = e.when;
+      if (o.mx - o.mn > spread) spread = o.mx - o.mn;
+    }
+    return +(spread * 1000).toFixed(4);
   }
 
   /* --------------------------------------------------------- 오프라인 렌더
@@ -1945,6 +1976,7 @@
     var stats = humanizePlan(evs, { humanize: human, seed: opts.seed });
     var spq = 60 / tempo;
     evs.forEach(function (e) { e.when = e.q * spq + e.delay; });
+    stats.simulSpreadMs = simulSpreadMsOf(evs);
 
     var oc = new OC(2, Math.ceil(sr * secs), sr);
     var mix = makeMaster(oc, { humanize: human, wet: opts.wet, irSeconds: opts.irSeconds });
@@ -2063,8 +2095,9 @@
   }
 
   /* 파트를 출력에 잇는 공통 배선 (재생·오프라인 렌더가 같은 소리를 내도록)
-     1.7.5 — 반주 계열(화음·내성부·리듬 반주·패드)은 반대편으로 6~11ms 늦춰
-     조금 더해 줍니다(Haas). 중음역이 좌우로 퍼지고 얇은 소리가 몸통을 얻습니다. */
+     1.7.5 — 반주 계열(화음·내성부·리듬 반주·패드)은 중음역을 살짝 올리고 패닝으로 좌우를 넓힙니다.
+     1.7.12 — Haas 지연(파트별 6~11ms delayTime) 제거: 반주 계열이 주선율보다 늦게 닿아
+     어택 시점이 엇갈리던 원인. 스테레오감은 패닝(pn.pan)만으로 유지합니다. */
   function routePart(c, node, dest, inst, i, role) {
     if (!c.createStereoPanner) { node.connect(dest); return null; }
     var pan = defPan(inst, i);
@@ -2084,17 +2117,6 @@
       } catch (e) { src = node; }
     }
     src.connect(pn); pn.connect(dest);
-    if (wide && c.createDelay) {
-      try {
-        var d = c.createDelay(0.05);
-        d.delayTime.value = 0.006 + 0.0025 * (((i || 0) % 3));
-        var g2 = c.createGain(); g2.gain.value = 0.40;
-        var pn2 = c.createStereoPanner();
-        pn2.pan.value = clamp(-pan * 1.15 + (pan >= 0 ? -0.12 : 0.12), -0.9, 0.9);
-        src.connect(d); d.connect(g2); g2.connect(pn2); pn2.connect(dest);
-        return { pan: pn, wide: pn2, delay: d, gain: g2 };
-      } catch (e) {}
-    }
     return { pan: pn };
   }
 
@@ -2659,25 +2681,36 @@
       }
       var gains = null;
       var before = E.nextEv;
+      /* 1.7.12 — 박자(e.q) 단위 동시 스케줄링: 같은 q 에 속한 모든 파트의 음은
+         하나의 when 으로 함께 예약한다. 지연 클램핑(when < currentTime+0.004)이 걸려도
+         같은 박자의 일부만 늦게 밀려 쪼개지는 일이 없습니다. */
       while (E.nextEv < E.events.length) {
-        var e = E.events[E.nextEv];
-        var when = E.t0 + (e.q - E.q0) * secQ + (e.delay || 0);
+        var e0 = E.events[E.nextEv];
+        var when = E.t0 + (e0.q - E.q0) * secQ;
         if (when > horizon) break;
+        var gEnd = E.nextEv + 1;
+        while (gEnd < E.events.length && Math.abs(E.events[gEnd].q - e0.q) < 1e-6) gEnd++;
+        /* 이미 30ms 넘게 지난 박자는 통째로 건너뛴다 — 여러 음이 지금 시각에 몰려 화음처럼 뭉치는 것 방지 */
+        if (when < c.currentTime - 0.03) { E.nextEv = gEnd; continue; }
+        if (when < c.currentTime + 0.004) when = c.currentTime + 0.004;
         if (!E.metroOnly) {
-          if (!gains) gains = E.parts.map(function (_, i) { return partGain(i); });
-          var gi = gains[e.part];
-          if (gi) {
-            var eff = effectiveNote(E.categoryInst, E.writtenTranspose, E.saxType, e, E.parts[e.part]);
-            voice(E.ctx, gi, eff.inst, eff.midi, when, e.dur * secQ, e.vel, {
-              legato: e.legato, stop: reg, saxType: eff.saxType, eco: E.eco,
-              role: e.role, lead: e.lead, st: e.st, ac: e.ac,
-              bell: E.voice === 'bell' && !!e.lead,
-              onSample: function () { E.stats.sampleVoices++; }
-            });
-            E.stats.voices++;
+          for (var gv = E.nextEv; gv < gEnd; gv++) {
+            var e = E.events[gv];
+            if (!gains) gains = E.parts.map(function (_, i) { return partGain(i); });
+            var gi = gains[e.part];
+            if (gi) {
+              var eff = effectiveNote(E.categoryInst, E.writtenTranspose, E.saxType, e, E.parts[e.part]);
+              voice(E.ctx, gi, eff.inst, eff.midi, when, e.dur * secQ, e.vel, {
+                legato: e.legato, stop: reg, saxType: eff.saxType, eco: E.eco,
+                role: e.role, lead: e.lead, st: e.st, ac: e.ac,
+                bell: E.voice === 'bell' && !!e.lead,
+                onSample: function () { E.stats.sampleVoices++; }
+              });
+              E.stats.voices++;
+            }
           }
         }
-        E.nextEv++;
+        E.nextEv = gEnd;
       }
       E.load = (E.load || 0) + (E.nextEv - before);
       if (E.metro) {
@@ -2852,6 +2885,11 @@
     plan: function (score, o) {
       var evs = collectEvents(score, null, (o && o.transpose) || 0);
       var stats = humanizePlan(evs, { humanize: !o || o.humanize !== false, seed: o && o.seed });
+      var tempo = (o && o.tempo) || score.tempo || 90;
+      var spq = 60 / tempo;
+      evs.forEach(function (e) { e.when = e.q * spq + e.delay; });
+      stats.simulSpreadMs = simulSpreadMsOf(evs);
+      stats.maxAbsDelayMs = +(evs.reduce(function (a, e) { return Math.max(a, Math.abs(e.delay || 0)); }, 0) * 1000).toFixed(4);
       return { events: evs, stats: stats };
     }
   };
