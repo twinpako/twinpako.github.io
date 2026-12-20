@@ -719,10 +719,14 @@
   };
 
   var PRESETS = [
-    /* 1.7.7 — 🎻 풀 오케스트라(교향악단): 현악 5부(violin·pad(제2바이올린)·viola·cello·contrabass)
-       + 목관 4(플루트·오보에·클라리넷·바순) + 금관 4(호른·트럼펫·트롬본·튜바) + 팀파니 + 하프 = 15파트
-       (General MIDI 멜로디 15채널에 그대로 담깁니다. 피콜로는 관악 합주 프리셋에) */
-    { id: 'orchestra', name: '🎻 풀 오케스트라(교향악단)', insts: ['flute', 'oboe', 'clarinet', 'bassoon', 'horn', 'trumpet', 'trombone', 'tuba', 'timpani', 'harp', 'violin', 'pad', 'viola', 'cello', 'contrabass'] },
+    /* 1.1.6 — 🎻 풀 오케스트라(교향악단) 최대 편성: 19파트
+       · 목관 7: 피콜로·플루트·오보에·잉글리시호른·클라리넷·베이스클라리넷·바순
+       · 금관 4: 호른·트럼펫·트롬본·튜바
+       · 타악 3: 팀파니·마림바(+하프)
+       · 현악 5부: 바이올린·스트링 앙상블(제2바이올린/패드)·비올라·첼로·콘트라베이스
+       앱 내 편곡·WebAudio 합주는 파트 수 제한이 없습니다(최대 32파트).
+       MIDI 내보내기만 General MIDI 16채널에 맞춰 채널을 안전하게 공유합니다. */
+    { id: 'orchestra', name: '🎻 풀 오케스트라(교향악단)', insts: ['piccolo', 'flute', 'oboe', 'ehorn', 'clarinet', 'bclarinet', 'bassoon', 'horn', 'trumpet', 'trombone', 'tuba', 'timpani', 'harp', 'violin', 'pad', 'viola', 'cello', 'contrabass', 'marimba'] },
     { id: 'wwq', name: '목관 5중주', insts: ['flute', 'oboe', 'clarinet', 'bassoon', 'horn'] },
     { id: 'brassq', name: '금관 5중주', insts: ['trumpet', 'horn', 'trombone', 'euphonium', 'tuba'] },
     { id: 'saxq', name: '색소폰 4중주', insts: ['ssax', 'asax', 'tsax', 'bsax'] },
@@ -1153,6 +1157,23 @@
             /* 3음·7음 등은 한 옥타브 올려 C3 위로 (음역을 넘으면 그대로) */
             var raised = n.midi;
             while (raised < LOW_LIMIT && raised + 12 <= range[1]) raised += 12;
+            if (raised < LOW_LIMIT && score.parts.length >= 15) {
+              /* 1.1.6 — 큰 편성에서 음역 끝(예: 콘트라베이스 B1→B2=47)에 걸려 아직 C3 아래면
+                 코드의 근음·5도 중 가장 가까운 음으로 옮겨 저음역 2·3도 밀집을 막습니다
+                 (15파트 미만 소편성은 1.1.5 동작 그대로) */
+              var bestM = raised, bestD = 99;
+              allow.forEach(function (pc) {
+                var up = (((pc - S.pcOf(raised)) % 12) + 12) % 12;
+                [0, -12, 12].forEach(function (d2) {
+                  var m2 = raised + up + d2;
+                  if (m2 < range[0] || m2 > range[1] || m2 >= LOW_LIMIT) return;
+                  if (m2 === raised) return;
+                  var dd = Math.abs(m2 - raised);
+                  if (dd < bestD) { bestD = dd; bestM = m2; }
+                });
+              });
+              if (bestM !== raised) raised = bestM;
+            }
             if (raised !== n.midi) {
               n.midi = raised; n.s = null; n.f = null; changed = true;
             }
@@ -1364,11 +1385,37 @@
     }
     /* 악기가 많을수록 각 파트는 절제 */
     var dens = n >= 10 ? 0.55 : n >= 7 ? 0.7 : n >= 5 ? 0.85 : 1;
+    /* 1.1.6 — 15파트 이상 큰 편성: 내성부가 각자 화음(2~3음) 통째로 치면
+       성부가 겹쳐 충돌 청소에서 음이 대거 덜어져 파트가 비어 버립니다.
+       내성부마다 배정된 화음 구성음 한 음(근음·3음·5음·7음)만 맡아
+       실제 관현악처럼 성부를 나눠 두께를 유지합니다. */
+    var singleInner = n >= 15;
     ids.forEach(function (id) {
       if (id === '__lead') return;
       plans[id].density = dens;
+      if (plans[id].role === 'inner') plans[id].single = singleInner;
       plans[id].label = labelOf(id, plans[id]);
     });
+    if (singleInner) {
+      /* 내성부를 낮은 악기부터 정렬해 C3 위~높은 음역까지 균등한 목표 음높이를 주고,
+         화음 구성음(근음·3음·5음·7음)을 번갈아 배정합니다. 각 성부가 서로 다른
+         음높이 띠를 맡아 겹침·충돌 없이 관현악 내성을 채웁니다. */
+      var innerIds = ids.filter(function (id) { return plans[id].role === 'inner'; });
+      innerIds.sort(function (a, b) {
+        var ra = S.instOf(a).range, rb = S.instOf(b).range;
+        return (ra[0] + ra[1]) - (rb[0] + rb[1]);
+      });
+      var tLo = 49, tHi = 72, m = innerIds.length;
+      var innerTones = ['root', 'third', 'fifth'];
+      innerIds.forEach(function (id, k) {
+        var r = S.instOf(id).range;
+        var t = m === 1 ? (r[0] + r[1]) / 2 : tLo + (tHi - tLo) * k / (m - 1);
+        t = clamp(t, r[0] + 2, r[1] - 2);
+        plans[id].singleTarget = t;
+        plans[id].tone = innerTones[k % innerTones.length];
+        plans[id].label = labelOf(id, plans[id]);
+      });
+    }
     return plans;
   }
 
@@ -2285,6 +2332,45 @@
 
   /* ------------------------------------------------------------ 파트 만들기 */
 
+  function tonePcOf(ch, tone) {
+    var pcs = (ch && ch.pcs) || [];
+    if (!pcs.length) return null;
+    if (tone === 'root') return ch.root;
+    if (tone === 'third') return pcs[1] != null ? pcs[1] : ch.root;
+    if (tone === 'fifth') return pcs[2] != null ? pcs[2] : (ch.root + 7) % 12;
+    if (tone === 'seventh') return pcs[3] != null ? pcs[3] : (pcs[1] != null ? pcs[1] : ch.root);
+    return null;
+  }
+
+  /* 큰 편성 내성부 — 마디마다 배정된 화음 구성음 한 음만 남깁니다 */
+  function singleToneEvents(evs, ch, tone, I, target) {
+    var pc = tonePcOf(ch, tone);
+    if (pc == null) return evs;
+    var center = (target != null) ? target : (I ? (I.range[0] + I.range[1]) / 2 : 60);
+    var out = [];
+    (evs || []).forEach(function (e) {
+      if (!e || !e.notes || !e.notes.length) { out.push(e); return; }
+      var mn = e.notes.filter(function (n) { return typeof n.midi === 'number'; });
+      if (!mn.length) { out.push(e); return; }
+      var cands = mn.filter(function (n) { return S.pcOf(n.midi) === pc; });
+      var pick = null;
+      if (cands.length) {
+        cands.sort(function (a, b) { return Math.abs(a.midi - center) - Math.abs(b.midi - center); });
+        pick = cands[0];
+      } else if (I) {
+        var src = mn.slice().sort(function (a, b) { return Math.abs(a.midi - center) - Math.abs(b.midi - center); })[0];
+        var delta = ((pc - S.pcOf(src.midi)) % 12 + 12) % 12;
+        var opts = [src.midi + delta, src.midi + delta - 12].filter(function (m) { return m >= I.range[0] && m <= I.range[1]; });
+        if (!opts.length) return;       /* 음역 안에 그 구성음이 없으면 쉼 */
+        opts.sort(function (a, b) { return Math.abs(a - center) - Math.abs(b - center); });
+        pick = { midi: opts[0], dur: src.dur, vel: src.vel, staff: src.staff };
+      }
+      if (!pick) return;
+      out.push({ q: e.q, dur: e.dur, notes: [pick], strum: e.strum });
+    });
+    return out;
+  }
+
   function build(base, inst, diff, octx) {
     diff = DIFFS[diff] ? diff : 'orig';
     octx = octx || {};
@@ -2318,6 +2404,7 @@
       var evs;
       try { evs = genMeasure(inst, diff, ts, len, step, nBeats, ch, base, mi, I, ctx); }
       catch (e) { evs = [ev(0, len, [])]; }
+      if (ctx.plan && ctx.plan.role === 'inner' && ctx.plan.single) evs = singleToneEvents(evs, ch, ctx.plan.tone, I, ctx.plan.singleTarget);
       var notes = [];
       (evs || []).forEach(function (e) {
         if (!e || e.q >= len - 1e-6) return;
@@ -2381,6 +2468,11 @@
   function voiceSpacing(score, plans, base) {
     if (!score || !score.parts || score.parts.length < 2) return;
     var parts = score.parts;
+    /* 1.1.6 — 15파트 이상 큰 편성: 19성부가 3~4옥타브에 들어가면 같은 음(유니슨)·옥타브 중복은
+       실제 관현악처럼 당연한 겹침(doubling)입니다. 유니슨을 충돌로 보고 옮기다 자리가 없어
+       음을 덜어 내면 파트가 통째로 비므로, 큰 편성에서는 유니슨을 허용하고
+       반음 충돌(단2도·단9도)·저음 밀집만 정리합니다. */
+    var bigEns = parts.length >= 15;
     var nbars = 0; parts.forEach(function (p) { nbars = Math.max(nbars, p.measures.length); });
     var leadInst = (plans && plans.__lead) || (score.meta && score.meta.lead) || '';
     var infos = parts.map(function (p) {
@@ -2409,7 +2501,7 @@
       var out = [m - 12, m + 12, m - 24, m + 24, m - 3, m + 3, m - 4, m + 4, m - 2, m + 2, m - 5, m + 5];
       return out.filter(function (x) { return x >= info.range[0] && x <= info.range[1]; });
     }
-    function badPair(d) { return d === 0 || d === 1 || d === 11 || d === 13; }
+    function badPair(d) { return (!bigEns && d === 0) || d === 1 || d === 11 || d === 13; }
 
     for (var mi = 0; mi < nbars; mi++) {
       /* 이 마디의 모든 음 이벤트(파트별) */
@@ -2487,7 +2579,7 @@
                 if (evs[t].pi === e.pi || evs[t].n.midi !== e.n.midi) continue;
                 if (overlaps(e, evs[t])) cnt++;
               }
-              if (cnt >= 3 && o.pi > e.pi) fix = true;
+              if (!bigEns && cnt >= 3 && o.pi > e.pi) fix = true;
             }
           }
           if (!fix) continue;
@@ -2687,6 +2779,7 @@
   function finalConflictSweep(score, plans, base) {
     if (!score || !score.parts) return;
     var parts = score.parts;
+    var bigEns = parts.length >= 15;      /* 큰 편성: 유니슨·옥타브 중복(doubling) 허용 */
     var nbars = 0; parts.forEach(function (p) { nbars = Math.max(nbars, (p.measures || []).length); });
     var leadInst = (plans && plans.__lead) || (score.meta && score.meta.lead) || '';
     var infos = parts.map(function (p) {
@@ -2735,7 +2828,7 @@
           if (clashD(dd)) return true;
           if (isLow && o.n.midi < 48 && dd >= 1 && dd <= 4) return true;
           if (!evx.info.isBass && o.info.isBass && midi < o.n.midi) return true;   /* 저음보다 아래로 내려가지 않는다 */
-          if (dd === 0) {
+          if (dd === 0 && !bigEns) {
             if (!evx.info.isLead && o.info.isLead) return true;        /* 반주가 주선율과 유니슨이면 뭉친다 */
             if (evx.info.isLead && o.info.isLead && evx.pi !== o.pi) return true;
             /* 같은 음에 세 파트 이상이 겹치면 뭉침 — 두 파트(옥타브/유니슨 중복)까지는 허용 */
@@ -2762,7 +2855,7 @@
             if (e2 === e1 || e2.bad || e2.pi === e1.pi) continue;
             if (e2.n.midi === e1.n.midi && overlap(e1, e2)) sameN++;
           }
-          if (sameN >= 2) {
+          if (sameN >= 2 && !bigEns) {
             var up0 = e1.n.midi + 12;
             if (up0 <= e1.info.range[1] && !badWith(e1, up0, up0 < 48)) { e1.n.midi = up0; changed = true; }
             else { e1.bad = true; changed = true; }
@@ -2865,7 +2958,8 @@
     });
   }
 
-  /* 여러 악기를 한꺼번에 → 하나의 곡(총보). General MIDI 16채널을 넘지 않습니다. */
+  /* 여러 악기를 한꺼번에 → 하나의 곡(총보). 최대 32파트(S.MAX_PARTS_MIDI)까지이며,
+     MIDI 내보내기에서만 General MIDI 16채널로 안전하게 접힙니다. */
   function buildSet(base, list, opts) {
     opts = opts || {};
     var max = S.MAX_PARTS_MIDI || 16;
@@ -3042,7 +3136,7 @@
           cursor = Math.max(cursor, s.end);
         });
         if (len - cursor >= 0.5) gaps.push({ start: cursor, end: len });
-        if (gaps.length) {
+        if (gaps.length && !(role === 'inner' && plan.single)) {
           var tones = atStart.map(function (n) { return fit(n.midi); });
           gaps.forEach(function (g) {
             var dur = Math.min(1.5, g.end - g.start);

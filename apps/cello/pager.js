@@ -218,6 +218,18 @@
       ST[key].view = 'page';
       if (HOSTS[key]) { draw(key); scrollToHost(HOSTS[key]); }
     },
+    /* 1.1.10 — 상세(한 장 보기·전체 보기)를 닫고 목차(메뉴 목록)로 돌아간다.
+       상단 탭을 누를 때마다(이미 활성화된 탭을 다시 눌러도) 이 함수로 목차를 펼친다. */
+    toc: function (key, opts) {
+      if (!OPTS[key] && !HOSTS[key]) return false;
+      if (!ST[key]) ST[key] = { i: 0, view: 'toc' };
+      ST[key].view = 'toc';
+      if (HOSTS[key]) {
+        draw(key);
+        if (!(opts && opts.noScroll)) scrollToHost(HOSTS[key]);
+      }
+      return true;
+    },
     state: function (key) { return st(key); },
     reset: function () { ST = {}; }
   };
