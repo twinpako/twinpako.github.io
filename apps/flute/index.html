@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" sizes="512x512" href="icon-512.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<title>플루트 홈티처 v1.1.10</title>
+<title>플루트 홈티처 v1.1.11</title>
 <style>
 :root{--bg:#f7f5f0;--card:#fff;--ink:#1d1d1b;--mute:#6b6a65;--line:#e4e1d9;--acc:#1f6f5c;--acc2:#e8f2ee;--warn:#c2552d;--ok:#2e7d4f;--mid:#c9962b}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -245,12 +245,19 @@ body.fs-lock{overflow:hidden}
 .il-flutterwave{animation:il-flutterwave .28s linear infinite;transform-box:fill-box;transform-origin:center}
 .il-breathev{animation:il-breathev 2.4s ease-in-out infinite}
 @media (prefers-reduced-motion: reduce){.illus *{animation:none !important}}
+
+/* 1.1.11 — 맑은 벨·화음 음색 선택 · 템포 패널 */
+.pv-sound .chip{font-weight:700;padding:8px 12px;min-height:40px}
+.pv-sound .chip.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.pv-tempo .pv-step{min-width:46px}
+.pv-tempo .chip{padding:6px 10px;font-weight:700}
+.pv-tempo .chip.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 </style>
 <link rel="stylesheet" href="ensemble/ensemble.css">
 </head>
 <body>
 <header class="top">
-  <h1 id="appTitle">🪈 플루트 홈티처 <span class="ver">v1.1.10</span></h1>
+  <h1 id="appTitle">🪈 플루트 홈티처 <span class="ver">v1.1.11</span></h1>
   <nav class="jump" id="navJump"></nav>
 </header>
 <main id="app"></main>
@@ -259,6 +266,7 @@ body.fs-lock{overflow:hidden}
   <div class="fbar ftop">
     <button class="x" id="fsClose">✕ 닫기</button>
     <div class="ftitle"><b id="fsTitle">악보</b><span id="fsSub"></span></div>
+    <button id="fsVoice" title="음색 전환(맑은 벨 ↔ 플루트 실음)">🔔 벨</button>
     <button id="fsTone" title="악기 소리">🔊</button>
   </div>
   <div class="stage" id="fsStage"><div class="fit" id="fsFit"></div></div>
