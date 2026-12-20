@@ -10,7 +10,8 @@
 |---|---|
 | `app/src/main/assets/index.html` | 웹 플레이어 + 안드로이드 브릿지(`tools/android-bridge.js`). `tools/make_assets.py`로 생성합니다. |
 | `Library.kt` | SAF 폴더 재귀 탐색(`DocumentsContract`), 메타데이터(`MediaMetadataRetriever`) 읽기, `library.json` 캐시 (IO 백그라운드) |
-| `LyricsFetcher.kt` / `LyricsParser.kt` | 3차 가사 소스 — Google·네이버 등 검색 결과에서 광고·메뉴·저작권을 걷어내고 가사 본문 줄만 정제 추출(브라우저 UA, Dispatchers.IO) |
+| `LyricsFetcher.kt` / `LyricsParser.kt` | 3차 가사 소스 — Google 백그라운드 WebView(구글 내장 가사 박스·렌더된 결과 링크), 네이버 가사정보 패널, Bugs 가사 등에서 광고·메뉴·저작권을 걷어내고 가사 본문 줄만 정제 추출(Dispatchers.IO) |
+| `GoogleLyricsExtractor.kt` | 구글 검색을 실제로 렌더링하는 비표시 1×1 백그라운드 WebView(JS 켜짐, 모바일 Chrome UA, 8초 타임아웃) — `[data-lyricid]`/`jsname="YS01Ge"`/`data-attrid*="lyrics"` 가사 박스와 렌더된 검색 결과 링크를 회수 |
 | `StreamServer.kt` | `127.0.0.1` 로컬 HTTP 서버 — 화면·음원 스트리밍(Range/206)·가사·앨범아트 |
 | `MainActivity.kt` / `Bridge.kt` | WebView + `AndroidBridge` (폴더 선택, 재스캔, 뒤로가기, 재생 상태) |
 | `PlaybackService.kt` | 화면이 꺼져도 재생이 끊기지 않도록 포그라운드 서비스 + wake lock |
@@ -29,7 +30,8 @@
 ### 가사·노래방 (핵심 기능)
 - 파일명/태그에서 트랙번호·연도·`(Live)`·`[320kbps]` 같은 잡음을 걷어내고 **가수 + 곡명**만 뽑아 검색합니다.
 - ① `.lrc` / 파일 내장 가사 → ② LRCLIB(싱크 우선, 후보 선택·검색어 수정 재검색) → ③ Kotlin 백그라운드 헬퍼가
-  Google 검색 결과·네이버 가사정보 패널 등에서 **가사 본문 줄만** 정제해 반환(결과는 WebView localStorage 캐시).
+  **Google 백그라운드 WebView(1.2)**로 구글 검색을 실제로 렌더링해 구글 내장 가사 박스에서 바로 추출하고, 없으면 렌더된 검색 결과 상위 링크(Bugs·Melon·Genie·Musixmatch·Genius·블로그) → 네이버 가사정보 패널 → Bugs 가사 → 다음·Bing 순으로 **가사 본문 줄만** 정제해 반환(결과는 WebView localStorage 캐시).
+  '다시 찾기'나 검색어 수정 재검색은 같은 곡이라도 캐시를 건너뛰고 매번 새 `reqId`로 다시 검색합니다.
 - 🎤 노래방 전체화면: 큰 글씨 색 채움 싱크 가사, 줄 터치 점프, 일반 가사 자동/수동 스크롤, 글자 크기 조절.
 - 🎤 보컬 줄이기(MR): Web Audio 스테레오 L−R 위상 반전(저역 180Hz 이하는 유지). Web Audio를 못 쓰면 원곡으로 안전 폴백.
 - 🎤 유튜브 노래방: 정제 검색어로 `youtube.com/results?search_query=...`를 외부 YouTube 앱/브라우저로 엽니다(임베드 아님 → Error 150/153 없음).

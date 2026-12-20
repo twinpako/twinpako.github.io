@@ -14,7 +14,10 @@ import java.net.URLEncoder
 /**
  * 3차 가사 소스: 웹/구글 가사 검색 결과에서 '가사 본문 줄'만 정제 추출합니다.
  *  - Dispatchers.IO 백그라운드에서 브라우저 User-Agent 로 HTTP 요청 (WebView CORS 제약 없음)
- *  - 순서: lyrics.ovh(서양곡) → Google 결과 링크 → 네이버 '가사정보' 패널 → 다음·Bing 결과 링크
+ *  - 구글은 비표시 백그라운드 WebView(GoogleLyricsExtractor)로 실제 렌더링한 뒤
+ *     ① 구글 내장 가사 박스([data-lyricid] / jsname="YS01Ge" / data-attrid*="lyrics") 직접 추출
+ *     ② 가사 박스가 없으면 렌더된 검색 결과 상위 링크(Bugs·Melon·Genie·Musixmatch·Genius·블로그) 본문 추출
+ *  - 순서: lyrics.ovh(서양곡) → (검색어마다) Google WebView → 네이버 '가사정보' 패널 → Bugs 가사 → 다음·Bing 결과 링크
  *  - 광고·메뉴·스크립트·저작권 문구는 LyricsParser 가 걷어냅니다.
  *  - 결과는 Library.emit("lyrics", ...) 로 WebView 에 전달하고, JS가 localStorage에 캐시합니다.
  */
@@ -42,6 +45,9 @@ object LyricsFetcher {
                 fetchBlocking(artist, title, q)
             } catch (e: Exception) {
                 JSONObject().put("ok", false).put("message", "가사 검색 중 오류: " + (e.message ?: ""))
+            } finally {
+                // 같은 reqId(또는 같은 곡)로 '다시 찾기'를 눌렀을 때 막히지 않도록 완료 후 항상 해제합니다.
+                requested.remove(reqId)
             }
             val matched = out.optJSONObject("matched") ?: JSONObject().put("artist", artist).put("title", title)
             // 결과는 작게 정리해서 이벤트로 전달
@@ -59,7 +65,7 @@ object LyricsFetcher {
         }
     }
 
-    private fun fetchBlocking(artist: String, title: String, q: String): JSONObject {
+    private suspend fun fetchBlocking(artist: String, title: String, q: String): JSONObject {
         val (ca, ct) = LyricsParser.buildQuery(artist, title, q)
         val matched = JSONObject().put("artist", ca).put("title", ct)
         val queries = LinkedHashSet<String>()
@@ -77,22 +83,22 @@ object LyricsFetcher {
         }
 
         for (query in queries) {
-            // 1) Google 검색 결과 링크 → 가사 페이지 본문 정제 추출
-            val g = trySearchFollow(
-                "https://www.google.com/search?q=" + enc("$query 가사") + "&hl=ko&num=10",
-                UA_DESKTOP, ct, "Google 가사", matched
-            )
+            // 1) Google — 백그라운드 WebView 로 실제 렌더링 → 내장 가사 박스 → 렌더된 결과 링크
+            val g = tryGoogleWebView(query, ct, matched)
             if (g != null) return g
-            // 2) 네이버 '가사정보' 패널 — 한국 대중가요에 가장 정확하고 깔끔
+            // 2) 네이버 '가사정보' 패널 — 한국 대중가요에 가장 정확하고 깔끔 (데스크톱 → 모바일)
             val n = tryNaver(query, matched)
             if (n != null) return n
-            // 3) 다음 검색 결과 링크
+            // 3) Bugs(music.bugs.co.kr) 가사 직접 탐색 — 한국 곡 성공률 보강
+            val bg = tryBugs(query, ct, matched)
+            if (bg != null) return bg
+            // 4) 다음 검색 결과 링크
             val d = trySearchFollow(
                 "https://search.daum.net/search?w=tot&q=" + enc("$query 가사"),
                 UA_DESKTOP, ct, "다음 웹 가사", matched
             )
             if (d != null) return d
-            // 4) Bing 검색 결과 링크
+            // 5) Bing 검색 결과 링크
             val b = trySearchFollow(
                 "https://www.bing.com/search?q=" + enc("$query 가사") + "&setlang=ko&cc=KR",
                 UA_DESKTOP, ct, "Bing 가사", matched
@@ -128,10 +134,116 @@ object LyricsFetcher {
     }
 
     private fun tryNaver(query: String, matched: JSONObject): JSONObject? {
-        val html = httpGet("https://search.naver.com/search.naver?query=" + enc("$query 가사"), UA_DESKTOP) ?: return null
-        val txt = LyricsParser.extractNaverPanel(html)
-        if (!LyricsParser.isValidLyrics(txt, 3, 24)) return null
-        return okObject(txt, "네이버 가사정보", "https://search.naver.com/search.naver?query=" + enc("$query 가사"), matched)
+        val desktopUrl = "https://search.naver.com/search.naver?query=" + enc("$query 가사")
+        val html = httpGet(desktopUrl, UA_DESKTOP)
+        if (html != null) {
+            val txt = LyricsParser.extractNaverPanel(html)
+            if (LyricsParser.isValidLyrics(txt, 3, 24)) return okObject(txt, "네이버 가사정보", desktopUrl, matched)
+        }
+        val mobileUrl = "https://m.search.naver.com/search.naver?query=" + enc("$query 가사")
+        val mhtml = httpGet(mobileUrl, UA_MOBILE)
+        if (mhtml != null) {
+            val txt = LyricsParser.extractNaverPanel(mhtml)
+            if (LyricsParser.isValidLyrics(txt, 3, 24)) return okObject(txt, "네이버 가사정보", mobileUrl, matched)
+        }
+        return null
+    }
+
+    /**
+     * 구글 검색을 백그라운드 WebView 로 실제 렌더링해서 가사를 얻습니다.
+     *  ① 렌더된 DOM 의 구글 내장 가사 박스([data-lyricid] / jsname="YS01Ge" / data-attrid*="lyrics")
+     *  ② 가사 박스가 없으면 렌더된 검색 결과 상위 링크(Bugs·Melon·Genie·Musixmatch·Genius·블로그) 본문 추출
+     */
+    private suspend fun tryGoogleWebView(query: String, titleHint: String, matched: JSONObject): JSONObject? {
+        val searchUrl = "https://www.google.com/search?q=" + enc("$query 가사") + "&hl=ko&num=10"
+        val res = try {
+            GoogleLyricsExtractor.search(searchUrl)
+        } catch (e: Exception) {
+            Log.d(TAG, "Google WebView 실패: ${e.message}")
+            null
+        } ?: return null
+
+        // ① 구글 내장 가사 박스
+        val boxes = res.optJSONArray("boxes")
+        if (boxes != null) {
+            for (i in 0 until boxes.length()) {
+                val boxHtml = boxes.optString(i, "")
+                val txt = LyricsParser.extractGoogleLyricsBox(boxHtml)
+                if (LyricsParser.isValidLyrics(txt, 3, 24)) {
+                    return okObject(txt, "Google 가사 박스", searchUrl, matched)
+                }
+            }
+        }
+
+        // ② 렌더된 검색 결과 링크 → 가사 페이지 본문 정제 추출
+        val links = res.optJSONArray("links")
+        val raw = ArrayList<String>()
+        if (links != null) {
+            for (i in 0 until links.length()) {
+                val u = links.optString(i, "")
+                if (u.isBlank()) continue
+                if (SKIP_HOSTS.any { u.contains(it, ignoreCase = true) }) continue
+                raw.add(u)
+            }
+        }
+        val ordered = (raw.filter { LYRICISH.containsMatchIn(it) } + raw.filter { !LYRICISH.containsMatchIn(it) }).distinct()
+        var fetched = 0
+        for (link in ordered) {
+            if (fetched >= 3) break
+            val host = hostOf(link) ?: continue
+            fetched++
+            val ua = if (host.startsWith("m.") || host.contains("m.blog") || host.contains("m.tistory")) UA_MOBILE else UA_DESKTOP
+            val page = httpGet(link, ua) ?: continue
+            if (titleHint.isNotBlank() && !LyricsParser.containsHint(page, titleHint)) continue
+            val txt = LyricsParser.extractPageLyrics(page, titleHint)
+            if (!LyricsParser.isValidLyrics(txt, 4, 40)) continue
+            return okObject(txt, "Google 가사 · $host", link, matched)
+        }
+        return null
+    }
+
+    /**
+     * Bugs(music.bugs.co.kr) 가사 직접 탐색.
+     *  - 검색 페이지에서 트랙 ID 를 찾고
+     *  - 웹 플레이어 가사 JSON(https://music.bugs.co.kr/player/lyrics/N/{id}) → 실패 시 트랙 페이지의 <xmp> 가사
+     */
+    private fun tryBugs(query: String, titleHint: String, matched: JSONObject): JSONObject? {
+        val searchUrl = "https://music.bugs.co.kr/search/integrated?q=" + enc(query)
+        val html = httpGet(searchUrl, UA_DESKTOP) ?: return null
+        val snippets = LinkedHashMap<String, String>()
+        val re = Regex("""(?i)(?:https?://music\.bugs\.co\.kr)?/track/(\d+)""")
+        for (m in re.findAll(html)) {
+            val id = m.groupValues[1]
+            if (snippets.containsKey(id)) continue
+            val st = maxOf(0, m.range.first - 400)
+            val en = minOf(html.length, m.range.last + 700)
+            snippets[id] = html.substring(st, en)
+        }
+        if (snippets.isEmpty()) return null
+        val hinted = snippets.filterValues { titleHint.isBlank() || LyricsParser.containsHint(it, titleHint) }.keys
+        val ordered = (if (hinted.isNotEmpty()) hinted else snippets.keys).take(4)
+        var tries = 0
+        for (id in ordered) {
+            if (tries >= 3) break
+            tries++
+            val jsonUrl = "https://music.bugs.co.kr/player/lyrics/N/$id"
+            val body = httpGet(jsonUrl, UA_DESKTOP, "application/json, text/plain, */*", referer = "https://music.bugs.co.kr/")
+            if (body != null) {
+                val lyr = try { JSONObject(body).optString("lyrics", "") } catch (e: Exception) { "" }
+                val cleaned = LyricsParser.cleanLyricLines(lyr)
+                if (LyricsParser.isValidLyrics(cleaned, 3, 24)) {
+                    return okObject(cleaned, "Bugs 가사", "https://music.bugs.co.kr/track/$id", matched)
+                }
+            }
+            val trackUrl = "https://music.bugs.co.kr/track/$id"
+            val page = httpGet(trackUrl, UA_DESKTOP) ?: continue
+            if (titleHint.isNotBlank() && !LyricsParser.containsHint(page, titleHint)) continue
+            val txt = LyricsParser.extractPageLyrics(page, titleHint)
+            if (LyricsParser.isValidLyrics(txt, 4, 40)) {
+                return okObject(txt, "Bugs 가사", trackUrl, matched)
+            }
+        }
+        return null
     }
 
     /** 검색 결과 페이지에서 링크를 뽑아 상위 3개 페이지를 열어 가사 본문을 정제 추출합니다. */
@@ -189,7 +301,7 @@ object LyricsFetcher {
 
     private fun enc(s: String): String = try { URLEncoder.encode(s, "UTF-8") } catch (e: Exception) { s }
 
-    private fun httpGet(url: String, ua: String, accept: String = "text/html,application/xhtml+xml,application/json;q=0.9,*/*;q=0.8"): String? {
+    private fun httpGet(url: String, ua: String, accept: String = "text/html,application/xhtml+xml,application/json;q=0.9,*/*;q=0.8", referer: String? = null): String? {
         var conn: HttpURLConnection? = null
         return try {
             conn = (URL(url).openConnection() as HttpURLConnection).apply {
@@ -201,6 +313,7 @@ object LyricsFetcher {
                 setRequestProperty("Accept", accept)
                 setRequestProperty("Accept-Language", "ko-KR,ko;q=0.9,en-US;q=0.8,en;q=0.6")
                 setRequestProperty("Cache-Control", "no-cache")
+                if (!referer.isNullOrBlank()) runCatching { setRequestProperty("Referer", referer) }
             }
             val code = conn.responseCode
             if (code !in 200..299) return null

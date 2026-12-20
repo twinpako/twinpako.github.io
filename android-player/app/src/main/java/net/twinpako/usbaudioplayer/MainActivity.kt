@@ -99,6 +99,9 @@ class MainActivity : ComponentActivity() {
         }
         setContentView(web)
 
+        // 구글 가사를 실제로 렌더링해 뽑을 비표시 백그라운드 WebView 가 Activity 에 붙을 수 있게 합니다.
+        GoogleLyricsExtractor.attach(this)
+
         // Android 15 부터는 화면이 상태바 아래까지 그려지므로, 상태바·내비게이션바 높이만큼 안쪽으로 밀어 줍니다.
         ViewCompat.setOnApplyWindowInsetsListener(web) { v, insets ->
             val bars = insets.getInsets(
@@ -141,6 +144,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onDestroy() {
         Library.eventSink = null
+        GoogleLyricsExtractor.detach(this)
         PlaybackService.stop(this)
         runCatching { web.destroy() }
         super.onDestroy()

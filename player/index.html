@@ -1916,6 +1916,7 @@ const S = {
   playing: false,
   lyr: null,
   lyrFor: null,
+  lyrSeq: 0,
   lyrOffset: parseFloat(lsGet(K.lyrOff, '0')) || 0,
   lyricDragScroll: 0,
   scanning: false,
@@ -4424,9 +4425,12 @@ async function resolveLyrics(t, force, opts) {
   const customQuery = opts.query ? String(opts.query).trim() : '';
   if (!customQuery && !force && S.lyrFor === t.id && S.lyr) { renderLyrics(); return; }
   S.lyrFor = t.id;
+  // 수동 '다시 찾기'가 이전 검색보다 먼저 끝나도 이전 결과가 화면을 덮어쓰지 않도록 요청 번호를 붙입니다.
+  S.lyrSeq = (S.lyrSeq || 0) + 1;
+  const myLyrSeq = S.lyrSeq;
   const base = lyricQueryFor(t);
   S.lyrQFor = customQuery;
-  const verify = () => S.lyrFor === t.id;
+  const verify = () => S.lyrFor === t.id && S.lyrSeq === myLyrSeq;
   const setsrc = (kind, text) => { const el = $('#lyrSrc'); if (!el) return; el.textContent = text || '—'; el.className = 'src-chip mono ' + (kind || ''); };
   const usable = (p) => !!(p && (p.synced || (p.plain && p.plain.some((x) => String(x).trim()))));
 

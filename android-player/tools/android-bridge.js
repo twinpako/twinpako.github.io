@@ -358,7 +358,8 @@
     }
   }
 
-  /* ---- 7-b) 안드로이드 네이티브 가사 헬퍼(Google·웹 가사 정제 추출) 비동기 요청 ---- */
+  /* ---- 7-b) 안드로이드 네이티브 가사 헬퍼(Google 백그라운드 WebView·네이버·Bugs 가사 정제 추출) 비동기 요청 ---- */
+  /* '다시 찾기'마다 새 reqId('ly1','ly2',...)로 요청합니다 — 네이티브가 같은 곡이라도 새로 검색합니다. */
   const pendingLyrics = new Map();
   let lyricReqSeq = 1;
   window.__MWNativeLyrics = function (p) {
@@ -371,7 +372,7 @@
       } catch (e) { if (id) pendingLyrics.delete(id); resolve(null); return; }
       setTimeout(function () {
         if (pendingLyrics.has(id)) { pendingLyrics.delete(id); resolve(null); }
-      }, 24000);
+      }, 45000);
     });
   };
 

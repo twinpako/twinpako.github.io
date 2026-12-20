@@ -35,7 +35,8 @@ object LyricsParser {
         "홈", "메뉴", "검색", "로그인", "회원가입", "장바구니", "마이페이지", "고객센터", "이용약관",
         "개인정보처리방침", "공지사항", "뉴스", "스포츠", "연예", "경제", "쇼핑", "동영상", "이미지", "지도",
         "전체메뉴", "본문 바로가기", "메뉴 바로가기", "바로가기", "닫기", "열기", "목록", "이전", "다음",
-        "재생", "일시정지", "좋아요", "공유", "더보기", "접기", "펼치기", "가사", "Lyrics", "LYRICS"
+        "재생", "일시정지", "좋아요", "공유", "더보기", "접기", "펼치기", "가사", "Lyrics", "LYRICS",
+        "Genius", "genius", "Musixmatch", "musixmatch", "Melon", "melone", "지니뮤직", "벅스", "Bugs", "FLO"
     )
 
     fun nfkc(s: String): String = Normalizer.normalize(s, Normalizer.Form.NFKC)
@@ -262,8 +263,56 @@ object LyricsParser {
         return extractContainerText(scope)
     }
 
+    /**
+     * 구글 검색 결과에 렌더링된 '구글 내장 가사 박스'를 추출합니다.
+     *  - div[data-lyricid] / div[data-attrid*="lyrics"] 같은 컨테이너
+     *  - div[jsname="YS01Ge"] 줄들 (구글 가사 박스의 한 줄 한 줄)
+     * 광고·출처 표기 등 잡음 줄은 cleanLyricLines 가 걷어냅니다.
+     */
+    fun extractGoogleLyricsBox(html: String): String {
+        if (html.isBlank()) return ""
+        // 구글 가사 박스는 한 줄 = 한 div 라서 마크업 줄바꿈으로 생기는 빈 줄은 걷어냅니다.
+        fun compact(t: String): String = t.replace("\r", "").split('\n')
+            .map { it.trim() }.filter { it.isNotEmpty() }.joinToString("\n")
+        // 1) data-lyricid / data-attrid="...lyrics..." 컨테이너
+        for (attr in listOf("data-lyricid", "data-attrid")) {
+            var from = 0
+            var tries = 0
+            while (tries < 8) {
+                val idx = html.indexOf(attr, from, ignoreCase = true)
+                if (idx < 0) break
+                tries++
+                from = idx + attr.length
+                if (attr == "data-attrid") {
+                    val seg = html.substring(idx, minOf(html.length, idx + 90)).lowercase()
+                    if (!seg.contains("lyric")) continue
+                }
+                val lt = html.lastIndexOf('<', idx)
+                if (lt < 0 || idx - lt > 600) continue
+                val block = extractElementAt(html, lt)
+                if (block.isEmpty()) continue
+                val txt = compact(cleanLyricLines(htmlFragmentToText(block)))
+                if (isValidLyrics(txt, 3, 24)) return txt
+            }
+        }
+        // 2) jsname="YS01Ge" 줄들 (컨테이너를 못 찾았을 때) — WebView 추출기가 합쳐 준 mw-gl-line 도 같게 처리
+        val lines = Regex("""(?is)<(div|span)[^>]*(?:jsname\s*=\s*["']YS01Ge["']|class\s*=\s*["'][^"']*mw-gl-line[^"']*["'])[^>]*>(.*?)</\1>""").findAll(html)
+            .map { htmlFragmentToText(it.groupValues[2]).trim() }
+            .filter { it.isNotEmpty() }
+            .joinToString("\n")
+        val fromLines = compact(cleanLyricLines(lines))
+        if (isValidLyrics(fromLines, 3, 24)) return fromLines
+        return ""
+    }
+
     /** 일반 웹 페이지: 알려진 가사 컨테이너 → 문서 전체의 '가사' 이후 본문 순으로 시도 */
     fun extractPageLyrics(html: String, titleHint: String): String {
+        // Bugs 등 일부 음악 사이트는 <xmp> 안에 가사를 그대로 담습니다
+        val xmp = Regex("""(?is)<xmp\b[^>]*>(.*?)</xmp>""").find(html)?.groupValues?.get(1)
+        if (xmp != null) {
+            val t = cleanLyricLines(htmlFragmentToText(xmp))
+            if (isValidLyrics(t, 3, 24)) return t
+        }
         val fromContainer = extractContainerText(html)
         if (isValidLyrics(fromContainer, 4, 32)) return fromContainer
         val doc = documentToText(html)
