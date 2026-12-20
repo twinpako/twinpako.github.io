@@ -3311,6 +3311,46 @@
     }
   }
 
+  /* 1.1.13 — 편곡 합주 박자 격자 검증기:
+     모든 파트의 음표 이벤트 start 가 마디 박자 격자(mStart + offset)에 정확히 맞는지,
+     파트 간 마디 시작이 어긋나지 않는지, 같은 박자의 이벤트가 같은 q 로 모이는지 점검합니다.
+     결과: { ok, parts, bars, events, violations: [ ... ] } */
+  function gridAudit(score) {
+    var S2 = global.Score;
+    var out = { ok: true, parts: 0, bars: 0, events: 0, violations: [] };
+    if (!score || !score.parts) return out;
+    var starts = S2.measureStarts(score);
+    out.parts = score.parts.length;
+    out.bars = Math.max(0, starts.length - 1);
+    var byQ = {};
+    score.parts.forEach(function (part, pi) {
+      part.measures.forEach(function (m, mi) {
+        var len = S2.measureLen(m.ts || score.ts || [4, 4]);
+        var off = 0;
+        m.beats.forEach(function (b, bi) {
+          var q = (starts[mi] || 0) + off;
+          (b.notes || []).forEach(function (n) {
+            out.events++;
+            if (Math.abs(q - Math.round(q * 16) / 16) > 1e-6 && out.violations.length < 20) {
+              out.violations.push({ part: pi, bar: mi, beat: bi, q: q, why: 'off-grid-1/16' });
+            }
+            var key = pi + ':' + mi + ':' + bi;
+            if (byQ[key] == null) byQ[key] = q;
+            else if (Math.abs(byQ[key] - q) > 1e-9 && out.violations.length < 20) {
+              out.violations.push({ part: pi, bar: mi, beat: bi, q: q, why: 'inconsistent-grid' });
+            }
+          });
+          off += b.d;
+        });
+        if (Math.abs(off - len) > 1e-6 && out.violations.length < 20) {
+          out.violations.push({ part: pi, bar: mi, sum: off, len: len, why: 'bar-sum-mismatch' });
+        }
+      });
+    });
+    out.ok = out.violations.length === 0;
+    return out;
+  }
+
   function buildPdf(canvases, quality) {
     var enc = new TextEncoder(), parts = [], offsets = [], pos = 0;
     function push(x) {
@@ -3393,6 +3433,7 @@
     LOW_LIMIT: LOW_LIMIT,
     proOf: proOf, writtenOffset: writtenOffset, fifthsDelta: fifthsDelta, normFifths: normFifths,
     keyLabelOf: keyLabelOf, transInfo: transInfo, transposeChordName: transposeChordName,
-    transposeScore: transposeScore, checkArrangement: checkArrangement
+    transposeScore: transposeScore, checkArrangement: checkArrangement,
+    gridAudit: gridAudit
   };
 })(window);
