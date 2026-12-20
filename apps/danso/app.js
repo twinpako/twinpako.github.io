@@ -69,36 +69,68 @@
      플루트 1.0.4: 게인 0.35 + 소프트 리미터(-3dBFS) — 겹쳐도 0dBFS 를 넘지 않는다. */
   function masterChain(ctx, dest) {
     var g = ctx.createGain();
-    if (I.id === 'sax') {
-      g.gain.value = 0.9;
-      g.connect(dest);
-      return g;
-    }
-    g.gain.value = 0.6;
+    g.gain.value = I.id === 'sax' ? 0.72 : 0.6;
     var lim = ctx.createDynamicsCompressor();
     lim.threshold.value = -3;
     lim.knee.value = 6;
     lim.ratio.value = 20;
     lim.attack.value = 0.003;
     lim.release.value = 0.12;
-    g.connect(lim); lim.connect(dest);
+    g.connect(lim);
+    /* 마지막 소프트 리미터(tanh) — 여러 음이 겹쳐도 0dBFS 를 넘어 찌그러지지 않게 */
+    var soft = ctx.createWaveShaper();
+    var sn = 2048, sc = new Float32Array(sn);
+    for (var si = 0; si < sn; si++) {
+      var sx = (si / (sn - 1)) * 2 - 1, sa = Math.abs(sx);
+      /* 0.8 아래는 그대로(소리 크기 변화 없음), 0.8 위는 완만하게 0.95 에서 눌러 찌그러짐 방지 */
+      var sy = sa <= 0.8 ? sa : 0.8 + 0.2 * Math.tanh((sa - 0.8) / 0.2);
+      sc[si] = sx < 0 ? -sy : sy;
+    }
+    soft.curve = sc; soft.oversample = '2x';
+    lim.connect(soft); soft.connect(dest);
     return g;
   }
+  /* ---------- 오디오 준비·첫 소리 타이밍 ----------
+     AudioContext 는 처음엔 suspended 이고 resume() 은 비동기다. 예전처럼 resume() 을
+     기다리지 않고 t0 = currentTime + 0.12 를 잡으면 첫 클릭·첫 본음이 이미 지난
+     시각으로 예약되어 첫 박이 씹혔다. 이제는 running 이 된 뒤에만 시각을 잡고,
+     안전 마진(0.18초)을 두고, 시작하자마자 바로 예약한다. */
   function ensureCtx() {
     if (!AC) {
       var C = window.AudioContext || window.webkitAudioContext;
       AC = new C();
       master = masterChain(AC, AC.destination);
     }
-    if (AC.state === 'suspended') AC.resume();
+    if (AC.state === 'suspended' && AC.resume) {
+      try { var pr = AC.resume(); if (pr && pr.catch) pr.catch(function () { }); } catch (e) { }
+    }
     return AC;
   }
   function unlockAudio() {
     try {
+      if (!AC) return;
+      var b = AC.createBuffer(1, 1, 22050), s = AC.createBufferSource();
+      s.buffer = b; s.connect(master);
+      try { s.start(0); } catch (e) { }
       var o = AC.createOscillator(), g = AC.createGain();
       g.gain.value = 0.0001; o.connect(g); g.connect(master); o.start(); o.stop(AC.currentTime + 0.02);
     } catch (e) { }
   }
+  /* 컨텍스트가 실제 running 이 된 뒤에 시작 예약을 하도록 한 번 기다린다. */
+  function whenAudioReady(cb) {
+    ensureCtx();
+    if (!AC) { cb(null); return; }
+    var done = false;
+    function fire() { if (done) return; done = true; unlockAudio(); cb(AC); }
+    if (AC.state === 'running') { setTimeout(fire, 0); return; }
+    var p = null;
+    try { p = AC.resume(); } catch (e) { p = null; }
+    if (p && p.then) {
+      var guard = setTimeout(fire, 700);
+      p.then(function () { clearTimeout(guard); fire(); }, function () { clearTimeout(guard); fire(); });
+    } else setTimeout(fire, 80);
+  }
+  function safeStart(ctx, margin) { return (ctx || AC).currentTime + (margin == null ? 0.18 : margin); }
 
   /* ---------- 공용 음색 합성 (1.0.1) ----------
      플루트: 순음 위주의 맑은 기본음 + 텅잉 입김(노이즈 버스트) + 지속 공기 + 홀 잔향
@@ -261,6 +293,27 @@
     return best;
   }
   function sampleOk() { return !!(SAMP.ready && SAMP.count > 0); }
+  /* 지속음 샘플 루프 이음새에 파형이 튀는 곳(클릭)이 있으면 끝 20ms 를 루프 시작 직전 파형과
+     크로스페이드해 이어 붙인다 — 반복 재생 중 '틱' 소리 방지. */
+  function fixLoopSeam(b, r) {
+    try {
+      var ls = r.loopStart || 0, le = r.loopEnd || 0;
+      if (!(ls > 0.02 && le > ls + 0.05 && le <= b.duration)) return;
+      var sr = b.sampleRate, arr = b.getChannelData(0);
+      /* WebAudio 는 round(loopEnd*sr)-1 샘플까지 재생하고 loopStart 로 되돌아간다 → 그 경계를 맞춘다 */
+      var L = Math.floor(ls * sr), R = Math.round(le * sr);
+      var xf = Math.min(Math.floor(0.02 * sr), L, R - L - 2);
+      if (xf < 8) return;
+      var localMax = 0, i;
+      for (i = R - xf; i < R; i++) { var d = Math.abs(arr[i] - arr[i - 1]); if (d > localMax) localMax = d; }
+      var seam = Math.abs(arr[L] - arr[R - 1]);   /* 루프 끝 → 시작으로 되돌아갈 때의 실제 이음새 */
+      if (seam <= localMax * 1.5 + 0.001) return;
+      for (var k = 0; k < xf; k++) {
+        var t = k / (xf - 1);
+        arr[R - xf + k] = arr[R - xf + k] * (1 - t) + arr[L - xf + k] * t;
+      }
+    } catch (e) { }
+  }
   function ensureSamples(cb) {
     if (SAMP.ready || SAMP.failed || !SAMP.data) { if (cb) cb(sampleOk()); return; }
     if (cb) SAMP.waiters.push(cb);
@@ -274,10 +327,10 @@
       var q = SAMP.waiters; SAMP.waiters = [];
       var ok = sampleOk();
       for (var i = 0; i < q.length; i++) { try { q[i](ok); } catch (e) { } }
-      try { if (c && c.close) c.close(); } catch (e) { }
+      /* 아이폰: 샘플 디코딩이 끝나기 전에 닫으면 "AudioContext is closed." 오류가 나므로 닫지 않는다 */
     }
     if (!c) { SAMP.failed = true; finish(); return; }
-    try { if (c.state === 'suspended' && c.resume) c.resume(); } catch (e) { }
+    try { if (c.state === 'suspended' && c.resume) { var pr0 = c.resume(); if (pr0 && pr0.catch) pr0.catch(function () { }); } } catch (e) { }
     var list = SAMP.data.roots || [], i = 0;
     SAMP.roots = list;
     (function next() {
@@ -286,7 +339,7 @@
       var u;
       try { u = b64bytes(r.b64); } catch (e) { next(); return; }
       var done = false;
-      function ok(b) { if (done) return; done = true; SAMP.buf[r.name] = b; SAMP.count++; next(); }
+      function ok(b) { if (done) return; done = true; fixLoopSeam(b, r); SAMP.buf[r.name] = b; SAMP.count++; next(); }
       function bad() { if (done) return; done = true; SAMP.failed = true; next(); }
       try { c.decodeAudioData(u.buffer, ok, bad); }
       catch (e) { bad(); }
@@ -313,13 +366,17 @@
     /* 럼블만 걷어내고 고역은 열어 둔다 — 1.0.4의 8.5kHz 컷처럼 플루트의 날카로움을 덮지 않는다 */
     var hp = ctx.createBiquadFilter();
     hp.type = 'highpass'; hp.frequency.value = Math.max(60, Math.min(300, f * 0.4)); hp.Q.value = 0.6;
+    /* 플루트는 날카롭게 뻗는 고역이 특성이지만 7kHz 위 '쉬익' 하는 잡음은 살짝 눌러 다듬는다 */
     var edge = ctx.createBiquadFilter();
-    edge.type = 'highshelf'; edge.frequency.value = 3500; edge.gain.value = 1.5;
-    src.connect(hp); hp.connect(edge); edge.connect(out);
+    edge.type = 'highshelf'; edge.frequency.value = 3500; edge.gain.value = 1.0;
+    var silk = ctx.createBiquadFilter();
+    silk.type = 'highshelf'; silk.frequency.value = 6800; silk.gain.value = -1.8;
+    src.connect(hp); hp.connect(edge); edge.connect(silk); silk.connect(out);
 
     var peak = Math.min(6.0, (vol == null ? 0.32 : vol) * SAMP.gain);
-    var rel = Math.min(0.20, Math.max(0.05, D * 0.28));
-    var relT = t + Math.max(0.02, D - rel);
+    /* 음가의 약 90%까지 유지하고 릴리즈가 다음 음 시작을 살짝 넘어가며 잦아든다 — 뚝 끊김·클릭 방지 */
+    var rel = Math.min(0.22, Math.max(0.06, D * 0.26));
+    var relT = t + Math.max(0.025, D - rel * 0.35);
     var endT = relT + rel;
     var g = out.gain;
     g.setValueAtTime(0, t);
@@ -357,8 +414,8 @@
     var pk = Math.min(0.96, (vol == null ? 0.32 : vol) * 3.0) * rg;
     var D = Math.max(0.06, dur);
     var A = Math.min(0.045, Math.max(0.012, D * 0.30));      /* 어택 */
-    var R = Math.min(0.17, Math.max(0.055, D * 0.28));       /* 릴리즈 */
-    var relT = t + Math.max(A + 0.025, D - R);
+    var R = Math.min(0.20, Math.max(0.06, D * 0.26));        /* 릴리즈 — 음 끝을 살짝 넘어간다 */
+    var relT = t + Math.max(A + 0.025, D - R * 0.35);
     var endT = relT + R;
 
     var o = ctx.createOscillator();
@@ -371,7 +428,7 @@
     var body = ctx.createBiquadFilter();
     body.type = 'peaking'; body.frequency.value = 1200; body.Q.value = 0.85; body.gain.value = 1.5;
     var top = ctx.createBiquadFilter();
-    top.type = 'lowpass'; top.frequency.value = 8500; top.Q.value = 0.4;
+    top.type = 'lowpass'; top.frequency.value = 9200; top.Q.value = 0.4;
     var tone = ctx.createGain(); tone.gain.value = 1;
     o.connect(hp); hp.connect(body); body.connect(top); top.connect(tone); tone.connect(out);
 
@@ -1660,9 +1717,16 @@
 
   function prepare(pc) {
     var evs = [], beat = 0, bars = [];
-    (pc.bars || []).forEach(function (bar, bi) {
+    /* 혹시 악보 데이터에 마디 배열이 한 겹 더 중첩돼 있어도([ [마디,마디] ]) 펴서 읽는다 */
+    var srcBars = [];
+    (pc.bars || []).forEach(function (b) {
+      if (Array.isArray(b) && b.length && Array.isArray(b[0])) b.forEach(function (x) { srcBars.push(x); });
+      else srcBars.push(b);
+    });
+    srcBars.forEach(function (bar, bi) {
       var st = beat;
       (bar || []).forEach(function (e) {
+        if (!e || typeof e.d !== 'number' || Array.isArray(e)) return;
         evs.push({ m: e.m, d: e.d, rest: !!e.rest, beat: beat, bar: bi });
         beat += e.d;
       });
@@ -1859,7 +1923,7 @@
     piece: null, playing: false, paused: false, speed: 100, metro: true, tone: true,
     countIn: true, loop: false, selA: null, selB: null,
     nodes: [], clicks: [], timer: null, raf: null, startT: 0, startBeat: 0, endBeat: 0, secBeat: 0.5,
-    curBeat: 0, metroVol: 0.45, W: 0, H: 0, pdf: null, loops: 0
+    curBeat: 0, pending: false, playToken: 0, metroVol: 0.45, W: 0, H: 0, pdf: null, loops: 0
   };
 
   /* 클릭 한 번 — 실시간 재생과 오프라인 렌더가 같은 함수를 쓴다(ctx/dest 생략 시 화면 출력) */
@@ -1879,6 +1943,7 @@
   }
 
   function stopPlay() {
+    P.playToken = (P.playToken || 0) + 1; P.pending = false;
     P.playing = false; P.paused = false;
     if (P.timer) { clearTimeout(P.timer); P.timer = null; }
     if (P.raf) { cancelAnimationFrame(P.raf); P.raf = null; }
@@ -1953,9 +2018,9 @@
     var pc = P.piece;
     if (!pc) return false;
     stopPlay();
-    ensureCtx(); unlockAudio();
+    var token = ++P.playToken;
     var bpm = pc.tempo * P.speed / 100;
-    P.secBeat = 60 / bpm;
+    var secBeat = 60 / bpm;
     var bq = pc.num * 4 / pc.den;
     var startBeat = 0;
     if (fromBar != null && pc.barInfo[fromBar]) startBeat = pc.barInfo[fromBar].start;
@@ -1963,58 +2028,80 @@
     var endBeat = pc.totalBeats;
     if (P.selA != null && P.selB != null && pc.barInfo[P.selB]) endBeat = pc.barInfo[P.selB].start + pc.barInfo[P.selB].len;
     var lead = P.countIn ? bq : 0;
-    var t0 = AC.currentTime + 0.2;
-    P.startT = t0; P.startBeat = startBeat - lead; P.endBeat = endBeat; P.baseBeat = startBeat;
-    P.playing = true; P.paused = false; P.loops = 0; P._bi = -1;
+    P.secBeat = secBeat;
+    P.pending = true;
+    syncBar();
 
-    pc.ev.forEach(function (e) {
-      if (e.t + e.td <= startBeat - 1e-6) return;
-      if (e.t >= endBeat - 1e-6) return;
-      if (e.rest) return;
-      var t = t0 + (e.t - (startBeat - lead)) * P.secBeat;
-      if (t < AC.currentTime) t = AC.currentTime + 0.001;
-      if (P.tone) {
-        var dur = Math.max(0.12, e.td * P.secBeat * 0.96);
-        var mi = pc.image ? fitToRange(e.m) : e.m;
-        var node = playTone(I.horns ? w2c(mi) : mi, dur, { vol: 0.3, a4: 442, vib: 0, at: t });
-        P.nodes.push(node);
-      }
-    });
-    /* 음표를 못 찾은 악보: 박자마다 소리를 내어 최소한 템포에 맞춰 연주되게 */
-    if (pc.beatTone && P.tone) {
-      var bm = fitToRange(((I.range && I.range[0]) || 60) + 12);
-      for (var bb = Math.max(0, Math.ceil(startBeat - 1e-6)); bb < endBeat - 1e-6; bb += 1) {
-        var bt = t0 + (bb - (startBeat - lead)) * P.secBeat;
-        if (bt < AC.currentTime) continue;
-        P.nodes.push(playTone(I.horns ? w2c(bm) : bm, Math.max(0.14, P.secBeat * 0.5), { vol: 0.22, a4: 442, vib: 0, at: bt }));
-      }
-    }
-    scheduleMetro(t0, P.startBeat, endBeat, bq);
+    function begin() {
+      if (token !== P.playToken || !P.pending) return;
+      P.pending = false;
+      /* resume 이 끝나 실제 시각이 흐르는 지금부터 안전 마진 뒤를 첫 예약 시각으로 잡는다 */
+      var t0 = safeStart(AC, 0.20);
+      P.startT = t0; P.startBeat = startBeat - lead; P.endBeat = endBeat; P.baseBeat = startBeat;
+      P.playing = true; P.paused = false; P.loops = 0; P._bi = -1;
 
-    var startAt = performance.now();
-    function loop() {
-      if (!P.playing) return;
-      var beat = P.startBeat + (AC.currentTime - P.startT) / P.secBeat;
-      P.curBeat = beat;
-      paintCursor(pc, beat);
-      /* 화면의 '마디 n/N' 표시도 커서와 같이 움직이게 (마디가 바뀔 때만 갱신) */
-      var biNow = barIndexAt(pc, beat);
-      if (biNow !== P._bi) { P._bi = biNow; syncBar(); if (FS.on) syncFs(); }
-      if (beat >= endBeat) {
-        if (P.loop) {
-          P.loops++;
-          playPiece(P.selA != null ? P.selA : 0);
+      pc.ev.forEach(function (e) {
+        if (e.t + e.td <= startBeat - 1e-6) return;
+        if (e.t >= endBeat - 1e-6) return;
+        if (e.rest) return;
+        var t = t0 + (e.t - (startBeat - lead)) * secBeat;
+        if (t < AC.currentTime) t = AC.currentTime + 0.004;
+        if (P.tone) {
+          var dur = Math.max(0.12, e.td * secBeat * 0.98);
+          var mi = pc.image ? fitToRange(e.m) : e.m;
+          var node = playTone(I.horns ? w2c(mi) : mi, dur, { vol: 0.3, a4: 442, vib: 0, at: t });
+          P.nodes.push(node);
+        }
+      });
+      /* 음표를 못 찾은 악보: 박자마다 소리를 내어 최소한 템포에 맞춰 연주되게 */
+      if (pc.beatTone && P.tone) {
+        var bm = fitToRange(((I.range && I.range[0]) || 60) + 12);
+        for (var bb = Math.max(0, Math.ceil(startBeat - 1e-6)); bb < endBeat - 1e-6; bb += 1) {
+          var bt = t0 + (bb - (startBeat - lead)) * secBeat;
+          if (bt < AC.currentTime) continue;
+          P.nodes.push(playTone(I.horns ? w2c(bm) : bm, Math.max(0.14, secBeat * 0.5), { vol: 0.22, a4: 442, vib: 0, at: bt }));
+        }
+      }
+      /* 카운트인: 매 박 클릭. 예비박 마지막 클릭(beat -1)에서 정확히 1박 뒤(beat 0)가 첫 본음이고
+         그 beat 0 에서 강박 클릭과 첫 음이 같은 시각으로 함께 울린다. */
+      scheduleMetro(t0, P.startBeat, endBeat, bq);
+
+      function loop() {
+        if (!P.playing || token !== P.playToken) return;
+        var beat = P.startBeat + (AC.currentTime - P.startT) / secBeat;
+        P.curBeat = beat;
+        paintCursor(pc, beat);
+        var biNow = barIndexAt(pc, beat);
+        if (biNow !== P._bi) { P._bi = biNow; syncBar(); if (FS.on) syncFs(); }
+        if (beat >= endBeat) {
+          if (P.loop) {
+            P.loops++;
+            playPiece(P.selA != null ? P.selA : 0);
+            return;
+          }
+          stopPlay();
+          logSession(pc);
           return;
         }
-        stopPlay();
-        logSession(pc);
-        return;
+        P.raf = requestAnimationFrame(loop);
       }
       P.raf = requestAnimationFrame(loop);
+      syncBar();
+      if (FS.on) syncFs();
     }
-    P.raf = requestAnimationFrame(loop);
-    syncBar();
-    if (FS.on) syncFs();
+
+    /* ① 컨텍스트가 살아난 뒤 ② 실녹음 샘플이 있으면 준비된 뒤(최대 0.9초) 첫 음을 낸다.
+       샘플 준비 전에 시작하면 첫 음만 합성음으로 들려 음색이 갑자기 바뀐다. */
+    whenAudioReady(function () {
+      if (token !== P.playToken || !P.pending) return;
+      var hasSamples = !!(SAMP && SAMP.data && !SAMP.ready && !SAMP.failed);
+      if (hasSamples) {
+        var started = false;
+        function go() { if (started || token !== P.playToken || !P.pending) return; started = true; begin(); }
+        try { whenSamples().then(go, go); } catch (e) { go(); }
+        setTimeout(go, 900);
+      } else begin();
+    });
     return true;
   }
 
@@ -2416,15 +2503,23 @@
   };
   function metSecBeat() { return 60 / MET.bpm / 1; }
   function metStart() {
-    ensureCtx(); unlockAudio();
-    MET.on = true; MET.beat = -1; MET.next = 0;
-    MET.t0 = AC.currentTime + 0.12; MET.started = performance.now();
-    clearInterval(MET.timer);
-    MET.timer = setInterval(metSchedule, 25);
-    metMaybeLog();
-    renderMetro();
+    MET.want = true;
+    if (MET.starting) return;
+    MET.starting = true;
+    whenAudioReady(function () {
+      MET.starting = false;
+      if (!MET.want || !AC) return;
+      MET.on = true; MET.beat = -1; MET.next = 0;
+      MET.t0 = safeStart(AC, 0.18); MET.started = performance.now();
+      clearInterval(MET.timer);
+      MET.timer = setInterval(metSchedule, 25);
+      metSchedule();                 /* 첫 박을 타이머(25ms) 뒤로 미루지 않고 바로 예약 */
+      metMaybeLog();
+      renderMetro();
+    });
   }
   function metStop() {
+    MET.want = false; MET.starting = false;
     MET.on = false;
     clearInterval(MET.timer); MET.timer = null;
     MET.beat = -1;
@@ -2439,7 +2534,7 @@
   function metSchedule() {
     if (!MET.on) return;
     var sb = metSecBeat();
-    var ahead = AC.currentTime + 0.15;
+    var ahead = AC.currentTime + 0.32;
     while (MET.t0 + MET.next * sb < ahead) {
       var t = MET.t0 + MET.next * sb;
       var idx = MET.next;
@@ -2448,7 +2543,7 @@
       var isMain = (MET.sub === 1) || (idx % MET.sub === 0);
       var beatInBar = Math.floor(idx / MET.sub) % MET.num;
       var acc = MET.acc && beatInBar === 0 && isMain;
-      if (t >= AC.currentTime) clickAt(t, acc, MET.vol * (isMain ? 1 : 0.55));
+      if (t >= AC.currentTime - 0.02) clickAt(Math.max(t, AC.currentTime + 0.004), acc, MET.vol * (isMain ? 1 : 0.55));
       (function (i, tt, main, b) {
         var delay = Math.max(0, (tt - AC.currentTime) * 1000);
         setTimeout(function () {
@@ -2479,11 +2574,8 @@
     }
   }
   function metRestart() {
-    var was = MET.on;
-    if (was) metStop();
-    MET.on = true; MET.beat = -1; MET.next = 0; MET.t0 = AC.currentTime + 0.1;
-    clearInterval(MET.timer); MET.timer = setInterval(metSchedule, 25);
-    renderMetro();
+    if (MET.on || MET.starting) metStop();
+    metStart();
   }
 
   function renderMetro() {
@@ -2737,21 +2829,35 @@
     return { systems: best.systems.length, bars: bars, notes: notes, nbars: Math.max(1, bars.length) };
   }
 
-  /* 한 오선(5줄)이 실제로 그어진 가로 범위 — 첫·마지막 마디선이 없어도 마디를 만들 수 있게 */
+  /* 한 오선(5줄)이 실제로 그어진 가로 범위 — 첫·마지막 마디선이 없어도 마디를 만들 수 있게.
+     ★ 제목·가사·여백처럼 오선이 끊긴 곳은 범위에서 뺀다(5줄 중 3줄 이상이 이어진 열만 인정). */
   function staffExtent(W, s, dark) {
-    /* dark 는 임계값 하나로 만든 것이라 흐린 선이 끊길 수 있다 — 여기서는 호출 쪽에서 느슨한 판을 넘긴다 */
-    var best = { x0: 0, x1: W - 1 };
-    for (var li = 0; li < 5; li++) {
-      var y = Math.round(s.top + li * s.sp);
-      if (y < 0 || y >= dark.length / W) continue;
-      var a = -1, b = -1;
-      for (var x = 0; x < W; x++) { if (dark[y * W + x]) { if (a < 0) a = x; b = x; } }
-      if (a >= 0 && b - a > W * 0.3) {
-        if (li === 2) return { x0: a, x1: b };
-        if (best === null || (b - a) > (best.x1 - best.x0)) best = { x0: a, x1: b };
+    var H = dark.length / W;
+    var tol = Math.max(1, Math.round(s.sp * 0.22));
+    var col = new Uint8Array(W), x, li;
+    for (x = 0; x < W; x++) {
+      var hit = 0;
+      for (li = 0; li < 5; li++) {
+        var yc = Math.round(s.top + li * s.sp), ok = 0;
+        for (var y = Math.max(0, yc - tol); y <= Math.min(H - 1, yc + tol); y++) {
+          if (dark[y * W + x]) { ok = 1; break; }
+        }
+        hit += ok;
+      }
+      col[x] = hit >= 3 ? 1 : 0;
+    }
+    var gapMax = Math.max(4, Math.round(s.sp * 1.6));
+    var best = null, cur = null, last = -1e9;
+    for (x = 0; x < W; x++) {
+      if (col[x]) {
+        if (cur && x - last <= gapMax) cur.x1 = x;
+        else cur = { x0: x, x1: x };
+        last = x;
+        if (!best || cur.x1 - cur.x0 > best.x1 - best.x0) best = { x0: cur.x0, x1: cur.x1 };
       }
     }
-    return best || { x0: 0, x1: W - 1 };
+    if (best && best.x1 - best.x0 >= s.sp * 8) return best;
+    return { x0: 0, x1: -1 };       /* 오선으로 볼 만한 가로 범위가 없으면 빈 범위(무시) */
   }
 
   /* 임계값 하나로 오선·마디·음표를 찾는다 (모두 픽셀 좌표)
@@ -2772,15 +2878,28 @@
       for (var x = 0; x < W; x++) c += dark[base + x];
       rows[y] = c;
     }
+    /* 가로로 길게 이어진 '선'만 오선 후보로 인정한다 — 제목·가사·글자 줄은 짧은 획이라 걸러진다 */
+    var runLen = new Int32Array(H);
+    for (y = 0; y < H; y++) {
+      var base2 = y * W, run2 = 0, best2 = 0, gap2 = 0;
+      for (var x2 = 0; x2 < W; x2++) {
+        if (dark[base2 + x2]) { run2 += 1 + gap2; gap2 = 0; if (run2 > best2) best2 = run2; }
+        else if (run2 > 0 && gap2 < 2) gap2++;
+        else { run2 = 0; gap2 = 0; }
+      }
+      runLen[y] = best2;
+    }
     var cand = [];
-    for (y = 0; y < H; y++) if (rows[y] > W * 0.30) cand.push(y);
+    for (y = 0; y < H; y++) if (rows[y] > W * 0.22 && runLen[y] >= W * 0.16) cand.push(y);
     var lines = [];
     for (i = 0; i < cand.length; i++) {
       var st = cand[i], en = st;
       while (i + 1 < cand.length && cand[i + 1] - cand[i] <= 2) { i++; en = cand[i]; }
-      lines.push({ y: (st + en) / 2, t: en - st + 1 });
+      var lrun = 0;
+      for (var yy4 = st; yy4 <= en; yy4++) if (runLen[yy4] > lrun) lrun = runLen[yy4];
+      lines.push({ y: (st + en) / 2, t: en - st + 1, run: lrun });
     }
-    /* 오선 묶음 (5줄) */
+    /* 오선 묶음 (5줄) — 다섯 줄 모두 가로로 충분히 이어져 있어야 한다 */
     var staffs = [];
     var k = 0;
     while (k + 4 < lines.length) {
@@ -2789,18 +2908,26 @@
       for (var q = 1; q < 5; q++) gaps.push(g[q].y - g[q - 1].y);
       var mn = Math.min.apply(null, gaps), mx = Math.max.apply(null, gaps);
       if (mx < mn * 1.7 && mn > 3.2 && mn < H / 6) {
-        staffs.push({ top: g[0].y, bot: g[4].y, sp: (g[4].y - g[0].y) / 4 });
-        k += 5;
-      } else k++;
+        var refRun = 0;
+        g.forEach(function (L) { if (L.run > refRun) refRun = L.run; });
+        if (g.every(function (L) { return L.run >= refRun * 0.55 && L.run >= W * 0.14; })) {
+          staffs.push({ top: g[0].y, bot: g[4].y, sp: (g[4].y - g[0].y) / 4 });
+          k += 5; continue;
+        }
+      }
+      k++;
     }
     var systems = [], allNotes = [];
     staffs.forEach(function (s) {
       var ext = staffExtent(W, s, loose);
+      /* 오선이 실제로 없는 영역(제목·가사·여백·장식)과 너무 짧은 조각은 완전히 무시한다 */
+      if (ext.x1 - ext.x0 < Math.max(W * 0.18, s.sp * 9)) return;
       var top = Math.max(0, Math.round(s.top - 2)), bot = Math.min(H - 1, Math.round(s.bot + 2));
 
       /* ---------- 1) 음표 머리 ---------- */
-      var y0 = Math.max(0, Math.round(s.top - s.sp * 2.0));
-      var y1 = Math.min(H - 1, Math.round(s.bot + s.sp * 3.4));
+      /* 덧줄(최대 3~4개)까지 볼 수 있는 오선 위아래 좁은 띠만 본다 — 가사·코드 영역은 제외 */
+      var y0 = Math.max(0, Math.round(s.top - s.sp * 2.4));
+      var y1 = Math.min(H - 1, Math.round(s.bot + s.sp * 2.4));
       var hh = y1 - y0 + 1;
       var raw = new Uint8Array(W * hh);    /* 오선 줄 그대로 (음표 밀도 판정) */
       var strip = new Uint8Array(W * hh);  /* 오선 줄만 지운 판 (머리 모양·중심 판정) */
@@ -2811,8 +2938,10 @@
           for (var li = 0; li < 5; li++) {
             if (Math.abs(yy2 - (s.top + li * s.sp)) <= Math.max(1.2, s.sp * 0.18)) { isLine = true; break; }
           }
-          raw[rowBase + xx] = dark[yy2 * W + xx];
-          if (!isLine) strip[rowBase + xx] = dark[yy2 * W + xx];
+          /* 오선이 그어진 가로 범위(ext) 밖의 픽셀은 아예 0으로 지워 인식 대상에서 뺀다 */
+          var inX = (xx >= Math.floor(ext.x0) && xx <= Math.ceil(ext.x1));
+          raw[rowBase + xx] = inX ? dark[yy2 * W + xx] : 0;
+          if (!isLine) strip[rowBase + xx] = inX ? dark[yy2 * W + xx] : 0;
         }
       }
       var ii = (function (a) {
@@ -2843,14 +2972,16 @@
       var rx0 = Math.max(2, Math.round(s.sp * 0.60));
       var ry0 = Math.max(1.5, Math.round(s.sp * 0.34));
       var cands = [];
+      var cxMin = Math.max(rx0, Math.floor(ext.x0) + rx0);
+      var cxMax = Math.min(W - rx0 - 1, Math.ceil(ext.x1) - rx0);
       for (var cy2 = 0; cy2 < hh; cy2++) {
-        for (var cx2 = rx0; cx2 < W - rx0; cx2++) {
+        for (var cx2 = cxMin; cx2 <= cxMax; cx2++) {
           if (!raw[cy2 * W + cx2]) continue;
           var b = boxC(ii, cx2 - rx0, cy2 - ry0, cx2 + rx0, cy2 + ry0);
           if (!b.n) continue;
           /* 오선 밖(위·아래)은 가사·코드 이름 같은 글자가 많다 — 훨씬 진한 것만 음표로 본다 */
           var outside = (cy2 + y0) < s.top - s.sp * 0.4 || (cy2 + y0) > s.bot + s.sp * 0.4;
-          if (b.s / b.n < (outside ? 0.74 : 0.48)) continue;
+          if (b.s / b.n < (outside ? 0.82 : 0.48)) continue;
           if (rowRun(cy2, cx2) > s.sp * 2.8) continue;
           cands.push({ x: cx2, y: cy2, d: b.s / b.n });
         }
@@ -2957,6 +3088,7 @@
         if (dia < 20 || dia > 52) return;
         var oct = Math.floor(dia / 7), stp = ((dia % 7) + 7) % 7;
         var midi = (oct + 1) * 12 + PMS[stp];
+        if (p.x < ext.x0 - 1 || p.x > ext.x1 + 1) return;   /* 오선 영역 밖은 무시 */
         if (p.x < bars[0].x0 + s.sp * 0.4 || p.x < headEnd - s.sp * 0.2) return;   /* 음자리표·박자표 자리 */
         var bi = 0;
         for (var bj = 0; bj < bars.length; bj++) if (p.x >= bars[bj].x0 - s.sp * 0.5) bi = bj;

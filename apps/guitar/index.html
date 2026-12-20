@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" sizes="512x512" href="icon-512.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<title>클래식기타 홈티처 v1.33</title>
+<title>클래식기타 홈티처 v1.35</title>
 <style>
 :root{--bg:#f7f5f0;--card:#fff;--ink:#1d1d1b;--mute:#6b6a65;--line:#e4e1d9;--acc:#1f6f5c;--acc2:#e8f2ee;--warn:#c2552d;--ok:#2e7d4f;--mid:#c9962b}
 *{box-sizing:border-box}
@@ -345,7 +345,7 @@ nav.jump a.on{background:var(--acc);border-color:var(--acc);color:#fff;font-weig
 section.page>.pgbar+.card,section.page .spgtop+.card{margin-top:0}
 main{min-height:calc(100vh - 190px)}
 
-/* ===== v1.33 삽화(설명 전 움직이는 SVG 도해) ===== */
+/* ===== v1.35 삽화(설명 전 움직이는 SVG 도해) ===== */
 .illus{margin:2px 0 12px;background:linear-gradient(160deg,#f3faf7 0%,#eef5f2 55%,#f8faf9 100%);border:1px solid #d5e5de;border-radius:12px;padding:8px 8px 2px;overflow:hidden}
 .illus svg{display:block;width:100%;height:auto}
 .illus .illus-cap{font-size:11.5px;line-height:1.35;color:#466055;font-weight:700;padding:2px 2px 5px;text-align:center;letter-spacing:-.1px}
@@ -977,18 +977,20 @@ function skewAngle(B,W,H){const pts=[];const step=W>1000?2:1;for(let y=0;y<H;y+=
  let best=0,bs=-1;for(let a=-5;a<=5.001;a+=0.25){const s=sc(a);if(s>bs){bs=s;best=a}}
  let b2=best;for(let a=best-0.25;a<=best+0.25;a+=0.05){const s=sc(a);if(s>bs){bs=s;b2=a}}return b2}
 function rotate(c,a){const W=c.width,H=c.height;const o=document.createElement("canvas");o.width=W;o.height=H;const g=o.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,W,H);g.translate(W/2,H/2);g.rotate(-a*Math.PI/180);g.drawImage(c,-W/2,-H/2);return o}
-function findLines(B,W,H){const L=Math.max(24,Math.round(W*0.02));const prof=new Float32Array(H);
- for(let y=0;y<H-1;y++){let run=0,s=0;const o=y*W,o2=o+W;for(let x=0;x<=W;x++){if(x<W&&(B[o+x]||B[o2+x]))run++;else{if(run>=L)s+=run;run=0}}prof[y]=s}
+function findLines(B,W,H){const L=Math.max(24,Math.round(W*0.02));const prof=new Float32Array(H);const runMax=new Int32Array(H);
+ for(let y=0;y<H-1;y++){let run=0,s=0,mr=0;const o=y*W,o2=o+W;for(let x=0;x<=W;x++){if(x<W&&(B[o+x]||B[o2+x]))run++;else{if(run>=L)s+=run;if(run>mr)mr=run;run=0}}prof[y]=s;runMax[y]=mr}
  const thr=W*0.09;const lines=[];let y=0;
- while(y<H){if(prof[y]>=thr){let y2=y,sw=0,sy=0,mx=0;while(y2<H&&prof[y2]>=thr){sw+=prof[y2];sy+=prof[y2]*y2;mx=Math.max(mx,prof[y2]);y2++}
+ while(y<H){if(prof[y]>=thr){let y2=y,sw=0,sy=0,mx=0,mr=0;while(y2<H&&prof[y2]>=thr){sw+=prof[y2];sy+=prof[y2]*y2;mx=Math.max(mx,prof[y2]);if(runMax[y2]>mr)mr=runMax[y2];y2++}
    // OR(행,다음행) 때문에 1행 넓어짐 → 중심 보정
-   lines.push({y:sy/sw+0.5,t:Math.max(1,y2-y-1),w:mx});y=y2}else y++}
+   lines.push({y:sy/sw+0.5,t:Math.max(1,y2-y-1),w:mx,run:mr});y=y2}else y++}
  return lines}
 function lineThick(B,W,H,sv){const ts=[];sv.forEach(s=>s.ys.forEach(yc=>{for(let k=1;k<40;k++){const x=Math.round(s.x1+(s.x2-s.x1)*k/40);let y=Math.round(yc);if(!B[y*W+x]){if(B[(y-1)*W+x])y--;else if(B[(y+1)*W+x])y++;else continue}let a=y,b=y;while(a>0&&B[(a-1)*W+x]&&y-a<20)a--;while(b<H-1&&B[(b+1)*W+x]&&b-y<20)b++;ts.push(b-a+1)}}));ts.sort((a,b)=>a-b);return ts.length?ts[Math.floor(ts.length/2)]:0}
-function groupStaves(lines0){const lines=lines0.filter((l,i)=>{let mx=0;for(let j=Math.max(0,i-2);j<=Math.min(lines0.length-1,i+2);j++)if(j!==i&&Math.abs(lines0[j].y-l.y)<40)mx=Math.max(mx,lines0[j].w);return l.w>=0.35*mx});const st=[];let i=0;
+function groupStaves(lines0,W){/* 가로로 길게 이어진 선만 오선 후보로 남긴다 — 제목·가사·글자 줄은 짧은 획이라 짧은 runMax 를 가진다 */
+ const lines=lines0.filter((l,i)=>{if(l.run!=null&&l.run<W*0.12)return false;let mx=0;for(let j=Math.max(0,i-2);j<=Math.min(lines0.length-1,i+2);j++)if(j!==i&&Math.abs(lines0[j].y-l.y)<40)mx=Math.max(mx,lines0[j].w);return l.w>=0.35*mx});const st=[];let i=0;
  while(i<lines.length){let took=false;
   for(const n of [6,5]){if(i+n>lines.length)continue;const g=lines.slice(i,i+n);const gaps=g.slice(1).map((l,j)=>l.y-g[j].y);const mg=gaps.reduce((a,b)=>a+b,0)/gaps.length;if(mg<4||mg>70)continue;const tol=Math.max(1.6,mg*0.2);if(!gaps.every(d=>Math.abs(d-mg)<=tol))continue;
    const md=g.map(l=>l.w).sort((a,b)=>a-b)[Math.floor(n/2)];if(g.some(l=>l.w<md*0.55))continue;
+   if(g.some(l=>l.run!=null&&l.run<md*0.5))continue;
    const nx=lines[i+n];if(nx&&Math.abs(nx.y-g[n-1].y-mg)<=tol&&nx.w>=md*0.55)continue;
    st.push({ys:g.map(l=>l.y),t:Math.max(...g.map(l=>l.t)),sp:mg,top:g[0].y,bot:g[n-1].y,tab:n===6});i+=n;took=true;break}
   if(!took)i++}
@@ -1032,7 +1034,8 @@ function detectKey(R,W,H,s,xEnd){const sp=s.sp,y0=Math.max(0,Math.round(s.top-1.
   const t=runs>=2||wT>=0.6*wB?1:-1;if(type&&t!==type)break;type=t;n++;if(n>=7)break}
  return n*type}
 function heads(B,R,W,H,s,rB,rR,xs,xe,clef){const sp=s.sp,out=[];const cands=[];
- for(let k=-6;k<=14;k++){const y=s.top+k*sp/2;if(y<sp||y>H-sp)continue;
+ /* 오선 위아래 덧줄 두어 개 범위만 본다 — 그 밖(가사·제목)은 이미 M 에서 지워졌다 */
+ for(let k=-6;k<=14;k++){const y=s.top+k*sp/2;if(y<sp||y>H-sp)continue;if(y<s.top-2.6*sp||y>s.bot+2.6*sp)continue;
   for(let x=Math.round(xs);x<=Math.round(xe);x++){
    const f=rR(x-0.45*sp,y-0.28*sp,x+0.45*sp,y+0.28*sp);
    if(f>=0.8){const sl=rR(x-1.2*sp,y-0.15*sp,x-0.75*sp,y+0.15*sp),sr=rR(x+0.75*sp,y-0.15*sp,x+1.2*sp,y+0.15*sp);if(sl>0.6&&sr>0.6)continue;
@@ -1058,20 +1061,26 @@ function heads(B,R,W,H,s,rB,rR,xs,xe,clef){const sp=s.sp,out=[];const cands=[];
 async function analyzePage(src,pi,opt){
  let c=normCanvas(src);let W=c.width,H=c.height;let g=gray(c);const nz=noiseLevel(g,W,H);const prep=a=>nz>4?blur3(a,W,H):a;let B=binarize(prep(g),W,H);
  const ang=skewAngle(B,W,H);if(Math.abs(ang)>=0.1){c=rotate(c,ang);g=gray(c);B=binarize(prep(g),W,H)}
- const lines=findLines(B,W,H);const staves=groupStaves(lines);staves.forEach(s=>staffExtent(B,W,H,s));
- const sv=staves.filter(s=>s.x2-s.x1>s.sp*12);
+ const lines=findLines(B,W,H);const staves=groupStaves(lines,W);staves.forEach(s=>staffExtent(B,W,H,s));
+ /* 오선으로 인정할 최소 가로 폭 — 자잘한 장식·밑줄은 스태프가 아니다 */
+ const sv=staves.filter(s=>s.x2-s.x1>Math.max(s.sp*14,W*0.12));
  // 사진처럼 선이 굵게 잡히면 더 엄격하게 다시 이진화(음표·조표용)
  let Bs=B,K=0.84;if(sv.length){const spm=sv.map(s=>s.sp).sort((a,b)=>a-b)[Math.floor(sv.length/2)];const lim=Math.max(2.5,0.16*spm);let t=lineThick(B,W,H,sv);
   while(t>lim&&K>0.62){K-=0.07;const b2=binarize(prep(g),W,H,K);const t2=lineThick(b2,W,H,sv);if(!t2)break;Bs=b2;t=t2}}
  const B0=B;B=Bs;
- const R=removeLines(B,W,H,sv);const rB=mkRect(integral(B,W,H),W,H),rR=mkRect(integral(R,W,H),W,H);
+ /* ★ OMR 비악보 영역 무시: 오선(5선/6줄 타브)이 실제로 그어진 영역 밖(제목·가사·여백·빈 공간)의
+      검은 픽셀을 모두 지운 M 으로만 마디선·음표·조표를 찾는다. */
+ const M=new Uint8Array(B.length);const inBox=new Uint8Array(B.length);
+ sv.forEach(s=>{const xa=Math.max(0,Math.floor(s.x1-0.6*s.sp)),xb=Math.min(W-1,Math.ceil(s.x2+0.6*s.sp));const ya=Math.max(0,Math.floor(s.top-3*s.sp)),yb=Math.min(H-1,Math.ceil(s.bot+3*s.sp));for(let y=ya;y<=yb;y++){const o=y*W;for(let x=xa;x<=xb;x++)inBox[o+x]=1}});
+ for(let i=0;i<M.length;i++)if(inBox[i])M[i]=B[i];
+ const R=removeLines(M,W,H,sv);const rB=mkRect(integral(M,W,H),W,H),rR=mkRect(integral(R,W,H),W,H);
  // 줄(시스템) 묶기
  const sys=[];sv.forEach((s,i)=>{const prev=sv[i-1];let link=false;
   if(prev){const gap=s.top-prev.bot,spm=Math.max(s.sp,prev.sp);if(gap<20*spm&&Math.abs(s.x1-prev.x1)<3*spm){const xl=Math.min(s.x1,prev.x1);let mx=0;for(let x=Math.max(1,xl-3);x<=xl+4;x++)mx=Math.max(mx,colDark(B,W,x,prev.bot,s.top));if(mx>=0.85)link=true;if(!prev.tab&&s.tab&&gap<7*spm)link=true;if(gap>=8*spm&&!(mx>=0.92))link=false}}
   if(link)sys[sys.length-1].staves.push(s);else sys.push({p:pi,staves:[s]})});
  sys.forEach((sy,si)=>{const st=sy.staves;sy.x1=Math.min(...st.map(s=>s.x1));sy.x2=Math.max(...st.map(s=>s.x2));const std=st.find(s=>!s.tab)||st[0];sy.sp=std.sp;sy.top=st[0].top;sy.bot=st[st.length-1].bot;sy.hasTab=st.some(s=>s.tab);sy.hasStd=st.some(s=>!s.tab);
   // 마디선
-  const per=st.map((s,j)=>barCands(B,R,W,H,s,rR).filter(b=>{const upOk=b.up<0.6||(j>0&&colDark(B,W,Math.round(b.x),st[j-1].bot,s.top)>0.85);const dnOk=b.dn<0.6||(j<st.length-1&&colDark(B,W,Math.round(b.x),s.bot,st[j+1].top)>0.85);return upOk&&dnOk&&(s.tab||b.head<0.6)}));
+  const per=st.map((s,j)=>barCands(M,R,W,H,s,rR).filter(b=>{const upOk=b.up<0.6||(j>0&&colDark(B,W,Math.round(b.x),st[j-1].bot,s.top)>0.85);const dnOk=b.dn<0.6||(j<st.length-1&&colDark(B,W,Math.round(b.x),s.bot,st[j+1].top)>0.85);return upOk&&dnOk&&(s.tab||b.head<0.6)}));
   let xs;const near=(L,x)=>L.some(b=>Math.abs(b.x-x)<0.7*sy.sp);
   if(sy.hasTab){const ti=st.findIndex(s=>s.tab);xs=per[ti].map(b=>b.x)}
   else if(st.length===1)xs=per[0].map(b=>b.x);
@@ -1079,7 +1088,7 @@ async function analyzePage(src,pi,opt){
   xs=xs.filter(x=>x>sy.x1+1.5*sy.sp&&x<sy.x2-1.0*sy.sp).sort((a,b)=>a-b);
   const bd=[sy.x1];xs.forEach(x=>{if(x-bd[bd.length-1]>=2.2*sy.sp)bd.push(x)});if(sy.x2-bd[bd.length-1]<2.2*sy.sp&&bd.length>1)bd.pop();bd.push(sy.x2);sy.bounds=bd;sy.auto=bd.slice();
   // 음표머리 (오선보)
-  sy.heads=[];st.forEach((s,j)=>{if(s.tab)return;const clefX=s.x1+3.2*s.sp;const hs=heads(B,R,W,H,s,rB,rR,clefX,s.x2-0.6*s.sp);const bass=st.filter(q=>!q.tab).indexOf(s)===1;
+  sy.heads=[];st.forEach((s,j)=>{if(s.tab)return;const clefX=s.x1+3.2*s.sp;const hs=heads(M,R,W,H,s,rB,rR,clefX,s.x2-0.6*s.sp);const bass=st.filter(q=>!q.tab).indexOf(s)===1;
    hs.forEach(h=>{const d=(bass?26:38)-h.k;const oc=Math.floor(d/7),stp=((d%7)+7)%7;h.step=stp;h.midi=DIA[stp]+12*(oc+1)-12;h.staff=j;sy.heads.push(h)})});
   sy.heads.sort((a,b)=>a.x-b.x);
   const fs=st.find(q=>!q.tab);if(fs){const fh0=sy.heads.find(h=>h.staff===st.indexOf(fs));sy.key=detectKey(R,W,H,fs,fh0?fh0.x-0.8*fs.sp:fs.x1+12*fs.sp)}else sy.key=0;
@@ -1389,7 +1398,7 @@ function shell(){
  SECTIONS.forEach(s=>{
   mainHtml+=`<section class="page" id="sec-${s[0]}"></section>`;
  });
- app.innerHTML=`<header class="top"><h1>🎸 ${esc(G.title)} <span class="mute" style="font-size:12px">v1.33</span></h1><nav class="jump">${SECTIONS.map((s,i)=>`<a href="#sec-${s[0]}" data-tab="${s[0]}"${i===0?` class="on"`:""}>${s[1]}</a>`).join("")}</nav></header><main>${mainHtml}</main><footer>타브 재생: 자체 엔진 · alphaTab · 자세 추정: MediaPipe · 수치는 참고용 추정치입니다. · v1.33 · 퍼블릭 도메인 곡만 수록</footer>`;
+ app.innerHTML=`<header class="top"><h1>🎸 ${esc(G.title)} <span class="mute" style="font-size:12px">v1.35</span></h1><nav class="jump">${SECTIONS.map((s,i)=>`<a href="#sec-${s[0]}" data-tab="${s[0]}"${i===0?` class="on"`:""}>${s[1]}</a>`).join("")}</nav></header><main>${mainHtml}</main><footer>타브 재생: 자체 엔진 · alphaTab · 자세 추정: MediaPipe · 수치는 참고용 추정치입니다. · v1.35 · 퍼블릭 도메인 곡만 수록</footer>`;
  activateTab("home");
  document.addEventListener("click",e=>{const g=e.target.closest("[data-scroll]");if(g){scrollToSec(g.dataset.scroll);if(g.dataset.scroll!=="sec-tuner"&&window.GTTuner)window.GTTuner.stop();}});
  $$("nav.jump a").forEach(a=>a.addEventListener("click",function(ev){ev.preventDefault();activateTab(a.getAttribute("data-tab")||a.textContent);}));
@@ -1482,7 +1491,7 @@ const G=window.GT,S=window.GTS,{$,$$,esc}=window.GTU;
 const OPEN={1:64,2:59,3:55,4:50,5:45,6:40};
 let ctx=null,master=null,ksCache={};
 const P={piece:null,playing:false,paused:false,speed:100,metro:true,metroVol:.7,guitar:true,guitarVol:.8,countIn:true,loop:false,ramp:false,selA:null,selB:null,
- anchorT:0,anchorQ:0,secPerQ:1,nextEv:0,nextClickQ:0,timer:null,raf:null,qEnd:0,qStartRange:0,playStartPerf:0,playedSec:0,mode:"own",at:null,atReady:false,onNote:null,onBeat:null,onStateChange:null};
+ anchorT:0,anchorQ:0,secPerQ:1,nextEv:0,nextClickQ:0,timer:null,raf:null,qEnd:0,qStartRange:0,playStartPerf:0,playedSec:0,mode:"own",at:null,atReady:false,onNote:null,onBeat:null,onStateChange:null,playToken:0,pending:false};
 window.GTP=P;
 
 // ---------- parsing ----------
@@ -1535,12 +1544,35 @@ function layout(pc){
 }
 P.parseTex=parseTex;P.layout=layout;P.stdSvg=stdSvg;P.scoreHtml=scoreHtml;
 
-// ---------- audio ----------
-function unlockAudio(){try{const b=ctx.createBuffer(1,1,22050),s=ctx.createBufferSource();s.buffer=b;s.connect(ctx.destination);s.start(0)}catch(_){}try{const r=ctx.resume&&ctx.resume();r&&r.catch&&r.catch(()=>{})}catch(_){}}
-function ensureCtx(){if(!ctx){const AC=window.AudioContext||window.webkitAudioContext;try{ctx=new AC({latencyHint:"interactive"})}catch(_){ctx=new AC()}master=ctx.createGain();master.gain.value=1;master.connect(ctx.destination)}if(ctx.state==="suspended")ctx.resume();return ctx}
-function ksBuf(midi){if(ksCache[midi])return ksCache[midi];const sr=ctx.sampleRate,f=440*Math.pow(2,(midi-69)/12),N=Math.round(sr/f),len=Math.round(sr*1.6);const b=ctx.createBuffer(1,len,sr),d=b.getChannelData(0);const ring=new Float32Array(N);for(let i=0;i<N;i++)ring[i]=Math.random()*2-1;let p=0;for(let i=0;i<len;i++){const nx=(p+1)%N;const v=ring[p];ring[p]=.996*.5*(ring[p]+ring[nx]);d[i]=v*.5;p=nx}ksCache[midi]=b;return b}
-function pluck(t,f,s){if(!P.guitar)return;const src=ctx.createBufferSource();src.buffer=ksBuf(OPEN[s]+f+((P.piece&&P.piece.capo)||0));const g=ctx.createGain();g.gain.value=P.guitarVol*.6;src.connect(g);g.connect(master);src.start(t);src.stop(t+1.6)}
-function click(t,acc){if(!P.metro)return;const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=acc?1600:1000;g.gain.setValueAtTime(P.metroVol*(acc?1:.6),t);g.gain.exponentialRampToValueAtTime(.001,t+.05);o.connect(g);g.connect(master);o.start(t);o.stop(t+.06)}
+// ---------- audio (v1.35: 첫 음 타이밍 · 실제 녹음 · 부드러운 엔벨로프) ----------
+function unlockAudio(){try{const b=ctx.createBuffer(1,1,22050),s=ctx.createBufferSource();s.buffer=b;s.connect(master);s.start(0);const o=ctx.createOscillator(),g=ctx.createGain();g.gain.value=.0001;o.connect(g);g.connect(master);o.start();o.stop(ctx.currentTime+.02)}catch(_){}try{const r=ctx.resume&&ctx.resume();r&&r.catch&&r.catch(()=>{})}catch(_){}}
+function ensureCtx(){if(!ctx){const AC=window.AudioContext||window.webkitAudioContext;try{ctx=new AC({latencyHint:"interactive"})}catch(_){ctx=new AC()}master=ctx.createGain();master.gain.value=.78;const comp=ctx.createDynamicsCompressor();comp.threshold.value=-10;comp.knee.value=14;comp.ratio.value=4;comp.attack.value=.004;comp.release.value=.18;master.connect(comp);comp.connect(ctx.destination);try{TUN_SOUND.preload()}catch(_){}}if(ctx.state==="suspended"&&ctx.resume){try{const r=ctx.resume();r&&r.catch&&r.catch(()=>{})}catch(_){}}return ctx}
+/* AudioContext 는 처음엔 suspended, resume() 은 비동기다. running 이 된 뒤에만 시각을 잡는다 */
+function whenAudioReady(cb){ensureCtx();if(!ctx){cb(null);return}let done=false;const fire=()=>{if(done)return;done=true;unlockAudio();cb(ctx)};if(ctx.state==="running"){setTimeout(fire,0);return}let p=null;try{p=ctx.resume()}catch(_){p=null}if(p&&p.then){const guard=setTimeout(fire,700);p.then(()=>{clearTimeout(guard);fire()},()=>{clearTimeout(guard);fire()})}else setTimeout(fire,80)}
+function safeStart(margin){return ctx.currentTime+(margin==null?.2:margin)}
+function ksBuf(midi){if(ksCache[midi])return ksCache[midi];const sr=ctx.sampleRate,f=440*Math.pow(2,(midi-69)/12),N=Math.round(sr/f),len=Math.round(sr*1.9);const b=ctx.createBuffer(1,len,sr),d=b.getChannelData(0);const ring=new Float32Array(N);for(let i=0;i<N;i++)ring[i]=Math.random()*2-1;let p=0,prev=0;for(let i=0;i<len;i++){const nx=(p+1)%N;const v=ring[p];ring[p]=.997*.5*(ring[p]+ring[nx]);prev=prev+.35*(v*.5-prev);d[i]=prev;p=nx}ksCache[midi]=b;return b}
+/* 실제 나일론 클래식 기타 녹음(sounds/*.mp3, 16음)을 튜너와 같은 버퍼(TUN_SOUND.buf)로 재생한다.
+   ±4반음 안이면 실녹음을 playbackRate 로 옮기고, 그 밖이면 카플러스-스트롱 폴백을 쓴다.
+   고역은 부드럽게 눌러(로우패스 5.2kHz · 4.5kHz 하이셸프 -2.5dB) 날카로움을 다듬고,
+   음가 끝에서 뚝 끊지 않고 자연 감쇠 페이드로 여운을 남긴다. */
+function pluck(t,f,s,dur){if(!P.guitar)return;const midi=OPEN[s]+f+((P.piece&&P.piece.capo)||0);const vol=P.guitarVol;
+ const src=ctx.createBufferSource(),g=ctx.createGain();let used=false;
+ try{const pk=TUN_SOUND&&TUN_SOUND.buf&&TUN_SOUND.pick?TUN_SOUND.pick(midi):null;const buf=pk&&Math.abs(pk.semi)<=4?TUN_SOUND.buf[pk.file]:null;if(buf){src.buffer=buf;src.playbackRate.value=pk.rate;used=true}}catch(_){}
+ if(!used)src.buffer=ksBuf(midi);
+ const lp=ctx.createBiquadFilter();lp.type="lowpass";lp.frequency.value=5200;lp.Q.value=.5;
+ const hs=ctx.createBiquadFilter();hs.type="highshelf";hs.frequency.value=4500;hs.gain.value=-2.5;
+ src.connect(lp);lp.connect(hs);hs.connect(g);g.connect(master);
+ const peak=vol*.72,D=Math.max(.12,dur||.6),ring=used?1.45:1.8;
+ const end=Math.max(t+.42,Math.min(t+ring,t+D+.58));
+ const sus=Math.max(t+.06,Math.min(t+D*.95,end-.14));
+ const fStart=Math.max(sus+.005,end-.26);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+.003);
+ g.gain.exponentialRampToValueAtTime(Math.max(.0001,peak*.52),sus);
+ g.gain.setValueAtTime(Math.max(.0001,peak*.52),fStart);
+ g.gain.exponentialRampToValueAtTime(.0001,end);
+ src.start(t);try{src.stop(end+.04)}catch(_){}
+}
+function click(t,acc,force){if(!P.metro&&!force)return;try{const o=ctx.createOscillator(),g=ctx.createGain();o.type="sine";o.frequency.setValueAtTime(acc?1568:1046,t);o.frequency.exponentialRampToValueAtTime(acc?1180:800,t+.045);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(P.metroVol*(acc?1:.6),t+.003);g.gain.exponentialRampToValueAtTime(.0001,t+.06);o.connect(g);g.connect(master);o.start(t);o.stop(t+.07)}catch(_){}}
 P.ctxTime=()=>ctx?nowT():0;
 
 // ---------- own scheduler ----------
@@ -1553,19 +1585,19 @@ function perfAt(t){return performance.now()+(t-nowT())*1000}
 function isBarStart(q){return P.piece.barInfo.some(b=>Math.abs(b.start-q)<1e-6)}
 function nowT(){return P.fb?P.ct0+(performance.now()-P.fbP0)/1000:ctx.currentTime}
 function tick(){
- if(!P.playing)return;const pc=P.piece,ahead=nowT()+.15;const[qa,qb]=rangeQ();P.qEnd=qb;
+ if(!P.playing)return;const pc=P.piece,ahead=nowT()+.30;const[qa,qb]=rangeQ();P.qEnd=qb;
  while(qToT(P.nextClickQ)<ahead&&P.nextClickQ<qb-1e-6){const t=qToT(P.nextClickQ);click(t,isBarStart(P.nextClickQ));const cq=P.nextClickQ;if(P.onBeat)P.onBeat(perfAt(t),cq);P.nextClickQ+=pc.bq}
- while(P.nextEv<pc.events.length&&pc.events[P.nextEv].q<qb-1e-6&&qToT(pc.events[P.nextEv].q)<ahead){const e=pc.events[P.nextEv],t=qToT(e.q);if(!e.rest&&!e.tie){e.notes.forEach(n=>pluck(t,n[0],n[1]));if(P.onNote)P.onNote(perfAt(t),e)}P.nextEv++}
+ while(P.nextEv<pc.events.length&&pc.events[P.nextEv].q<qb-1e-6&&qToT(pc.events[P.nextEv].q)<ahead){const e=pc.events[P.nextEv];let t=qToT(e.q);if(t<ctx.currentTime+.004)t=ctx.currentTime+.004;if(!e.rest&&!e.tie){e.notes.forEach(n=>pluck(t,n[0],n[1],e.d*P.secPerQ));if(P.onNote)P.onNote(perfAt(t),e)}P.nextEv++}
  if(qToT(qb)<ahead&&(P.nextEv>=pc.events.length||pc.events[P.nextEv].q>=qb-1e-6)&&P.nextClickQ>=qb-1e-6){
   const endT=qToT(qb);
   if(P.loop){P.loops=(P.loops||0)+1;if(P.ramp&&P.speed<100){P.speed=Math.min(100,P.speed+5);updSpeedUI()}anchor(qa,endT);}
   else{setTimeout(()=>{if(P.playing&&nowT()>=endT-.01)stop(true)},(endT-nowT())*1000+50)}
  }
 }
-function countIn(t0){const pc=P.piece,barQ=pc.num*4/pc.den,n=Math.round(barQ/pc.bq),sp=secPerQ()*pc.bq;for(let i=0;i<n;i++)click(t0+i*sp,i===0);return t0+n*sp}
-function playOwn(fromQ,withCount){ensureCtx();unlockAudio();P.fb=false;P.ct0=ctx.currentTime;P.fbP0=performance.now();const[qa]=rangeQ();let q=fromQ!=null?fromQ:qa;let t=ctx.currentTime+.12;if(withCount&&P.countIn)t=countIn(t);anchor(q,t);P.playing=true;P.paused=false;P.playStartPerf=perfAt(t);P.segStart=performance.now();clearInterval(P.timer);P.timer=setInterval(tick,25);tick();cancelAnimationFrame(P.raf);P.raf=requestAnimationFrame(ui);stateUI()}
-function stop(natural){if(P.mode==="at"){try{P.at.stop()}catch(e){}}P.playing=false;P.paused=false;clearInterval(P.timer);cancelAnimationFrame(P.raf);logSeg();$$(".tcol.now,.score-slot.now").forEach(c=>c.classList.remove("now"));stateUI();if(P.onStop)P.onStop(natural)}
-function pause(){if(P.mode==="at"){try{P.at.pause()}catch(e){}P.paused=true;P.playing=false;logSeg();stateUI();return}if(!P.playing)return;P.pauseQ=tToQ(nowT());P.playing=false;P.paused=true;clearInterval(P.timer);cancelAnimationFrame(P.raf);logSeg();stateUI()}
+function countIn(t0){const pc=P.piece,barQ=pc.num*4/pc.den,n=Math.max(1,Math.round(barQ/pc.bq)),sp=secPerQ()*pc.bq;for(let i=0;i<n;i++)click(t0+i*sp,i===0,true);return t0+n*sp}
+function playOwn(fromQ,withCount){ensureCtx();const token=++P.playToken;P.pending=true;const[qa]=rangeQ();const q=fromQ!=null?fromQ:qa;const begin=()=>{if(token!==P.playToken||!P.pending)return;P.pending=false;P.fb=false;P.ct0=ctx.currentTime;P.fbP0=performance.now();const t0=safeStart(.22);const t=(withCount&&P.countIn)?countIn(t0):t0;anchor(q,t);P.playing=true;P.paused=false;P.playStartPerf=perfAt(t);P.segStart=performance.now();clearInterval(P.timer);P.timer=setInterval(tick,25);tick();cancelAnimationFrame(P.raf);P.raf=requestAnimationFrame(ui);stateUI()};whenAudioReady(()=>{if(token!==P.playToken||!P.pending)return;let started=false;const go=()=>{if(started)return;started=true;begin()};try{if(window.TUN_SOUND&&TUN_SOUND.preload&&Object.keys(TUN_SOUND.buf||{}).length<16){TUN_SOUND.preload().then(go,go);setTimeout(go,700)}else go()}catch(_){go()}})}
+function stop(natural){P.playToken=(P.playToken||0)+1;P.pending=false;if(P.mode==="at"){try{P.at.stop()}catch(e){}}P.playing=false;P.paused=false;clearInterval(P.timer);cancelAnimationFrame(P.raf);logSeg();$$(".tcol.now,.score-slot.now").forEach(c=>c.classList.remove("now"));stateUI();if(P.onStop)P.onStop(natural)}
+function pause(){P.playToken=(P.playToken||0)+1;P.pending=false;if(P.mode==="at"){try{P.at.pause()}catch(e){}P.paused=true;P.playing=false;logSeg();stateUI();return}if(!P.playing)return;P.pauseQ=tToQ(nowT());P.playing=false;P.paused=true;clearInterval(P.timer);cancelAnimationFrame(P.raf);logSeg();stateUI()}
 function resume(){if(P.mode==="at"){try{P.at.play()}catch(e){}P.paused=false;P.playing=true;P.segStart=performance.now();stateUI();return}if(!P.paused)return;playOwn(P.pauseQ,false)}
 function start(withCount){if(!P.piece&&P.mode!=="at")return false;if(P.mode==="at"){try{P.at.countInVolume=P.countIn?1:0;P.at.play();P.playing=true;P.segStart=performance.now();stateUI();return true}catch(e){return false}}playOwn(null,withCount!==false);return true}
 P.start=start;P.stop=stop;P.pause=pause;P.resume=resume;
@@ -1581,7 +1613,7 @@ function ui(){if(!P.playing||P.mode!=="own")return;if(!P.fb&&performance.now()-P
  if(idx!==lastCol){$$(".tcol.now,.score-slot.now").forEach(c=>c.classList.remove("now"));const c=document.querySelector('#tabWrap .score-slot[data-idxs~="'+idx+'"]')||$("#ev-"+idx);if(c){c.classList.add("now");const w=$("#tabWrap");if(w&&c.dataset.x){const r=+c.dataset.x-w.clientWidth/2;if(Math.abs(w.scrollLeft-r)>40)w.scrollLeft=r}}lastCol=idx}
  const b=Math.floor(q/pc.bq+1e-6);if(b!==lastBeatShown&&q>=0){lastBeatShown=b;const el=$("#beat");if(el){const acc=isBarStart(b*pc.bq);el.className="beat "+(acc?"acc":"on");setTimeout(()=>el.className="beat",90)}const bn=$("#posInfo");if(bn){const bar=pc.barInfo.findIndex(x=>q>=x.start-1e-6&&q<x.start+x.len);bn.textContent=pc.sheet&&pc.sheet.bars[bar]?`마디 ${pc.sheet.bars[bar].n} (${bar+1}/${pc.barInfo.length})`:`마디 ${bar+1}/${pc.barInfo.length}`}}
  P.raf=requestAnimationFrame(ui)}
-P.reanchorSpeed=()=>{if(P.mode==="at"){try{P.at.playbackSpeed=P.speed/100}catch(e){}return}if(P.playing){const pe=P.nextEv,pc=P.nextClickQ;const t=nowT()+.03;const q=tToQ(t);anchor(q,t);P.nextEv=Math.max(P.nextEv,pe);P.nextClickQ=Math.max(P.nextClickQ,pc)}};
+P.reanchorSpeed=()=>{if(P.mode==="at"){try{P.at.playbackSpeed=P.speed/100}catch(e){}return}if(P.playing){const pe=P.nextEv,pc=P.nextClickQ;const t=nowT()+.08;const q=tToQ(t);anchor(q,t);P.nextEv=Math.max(P.nextEv,pe);P.nextClickQ=Math.max(P.nextClickQ,pc)}};
 
 // ---------- render ----------
 
@@ -2085,7 +2117,7 @@ async function addFiles(files){const IMG=["jpg","jpeg","png","webp"];const isImg
 
 P.addFiles=addFiles;
 P.init=()=>{
- $("#sec-practice").innerHTML=`<h2>연습 <span class="mute" style="font-size:12px">v1.33</span></h2>
+ $("#sec-practice").innerHTML=`<h2>연습 <span class="mute" style="font-size:12px">v1.35</span></h2>
  <div class="card lib" id="libCard"><div class="row" style="justify-content:space-between"><h3 style="margin:0">📂 내 악보</h3><span class="btn sm" id="libAddBtn" style="position:relative;overflow:hidden;display:inline-flex;align-items:center">파일 추가<input id="libFile" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.txt,.tex,.gp,.gp3,.gp4,.gp5,.gpx,.gp7,.xml,.musicxml,.mxl,application/pdf,image/jpeg,image/png,image/*,text/plain,*/*" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:40px"></span></div><div class="mute" style="margin:6px 0">버튼이 안 열리면 여기를 눌러 고르세요: <input id="libFile2" type="file" multiple accept="application/pdf,image/jpeg,image/png,image/*,*/*"></div><div id="libDrop" class="mute" style="border:1px dashed var(--line);border-radius:10px;padding:8px;margin:8px 0;text-align:center">PDF·JPG·PNG 악보(스캔·사진도 가능, 사진 여러 장은 한 곡으로)·Guitar Pro·MusicXML·텍스트 타브 · 여기로 끌어 놓아도 돼요</div><div id="libList"></div></div>
  <details class="card lib" id="drillCard"><summary><b>기본 연습 패턴 (기술용)</b></summary><div id="builtList"></div></details>
  <div class="card" id="playCard"><div class="row" style="justify-content:space-between"><b id="posInfo">마디 -</b><span id="selInfo" class="mute">구간: 전체</span></div><div class="beat" id="beat" style="margin:8px auto"></div>

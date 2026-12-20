@@ -41,7 +41,7 @@
   var LOOKAHEAD = 0.75;
   var TICK_MS = 80;
   var ECO_LOAD = 90;
-  function START_DELAY() { return 0.12; }
+  function START_DELAY() { return 0.18; }
 
   /* ============================================ 공용 깨우기 시계(Web Worker)
 
@@ -248,9 +248,9 @@
       body = c.createBiquadFilter(); body.type = 'peaking';
       body.frequency.value = 420; body.Q.value = 0.9; body.gain.value = 1.8;
       pres = c.createBiquadFilter(); pres.type = 'peaking';
-      pres.frequency.value = 3200; pres.Q.value = 0.7; pres.gain.value = 2.1;
+      pres.frequency.value = 3200; pres.Q.value = 0.7; pres.gain.value = 1.1;   /* 날카로움 완화 */
       air = c.createBiquadFilter(); air.type = 'highshelf';
-      air.frequency.value = 8200; air.gain.value = 2.0;
+      air.frequency.value = 8200; air.gain.value = 0.4;
     }
 
     var lim = softLimit(c);
@@ -335,6 +335,19 @@
     return best;
   }
 
+  /* 코사인 페이드아웃 곡선 — 샘플·합성 릴리즈를 뚝 끊기지 않게 매끄럽게 */
+  var FADE_CACHE = {};
+  function fadeOutArr(c, n, level) {
+    var key = n + ':' + level.toFixed(4);
+    if (FADE_CACHE[key]) return FADE_CACHE[key];
+    var a = new Float32Array(n);
+    for (var i = 0; i < n; i++) a[i] = level * (0.5 + 0.5 * Math.cos(Math.PI * i / (n - 1)));
+    a[n - 1] = 0;
+    if (Object.keys(FADE_CACHE).length > 64) FADE_CACHE = {};
+    FADE_CACHE[key] = a;
+    return a;
+  }
+
   /* 내장 샘플로 한 음을 울립니다. 없는 악기·너무 먼 음이면 false */
   function sampleVoice(c, dest, inst, midi, t, dur, peak, o) {
     o = o || {};
@@ -352,43 +365,53 @@
     var total = buf.duration;
     var g = c.createGain();
     var tail = dest;
-    /* 주선율은 살짝 앞으로 — 존재감(3kHz)과 공기감(7kHz)을 조금 더 */
+    /* 주선율은 살짝 앞으로 — 존재감(3kHz)은 남기되 고역 공기감은 눌러 날카롭지 않게 */
     if (o.lead && c.createBiquadFilter) {
       var pr = c.createBiquadFilter();
-      pr.type = 'peaking'; pr.frequency.value = 3100; pr.Q.value = 0.9; pr.gain.value = 2.6;
+      pr.type = 'peaking'; pr.frequency.value = 3000; pr.Q.value = 0.9; pr.gain.value = 1.2;
       var ai = c.createBiquadFilter();
-      ai.type = 'highshelf'; ai.frequency.value = 7000; ai.gain.value = 2.0;
+      ai.type = 'highshelf'; ai.frequency.value = 7000; ai.gain.value = 0.2;
       g.connect(pr); pr.connect(ai); ai.connect(dest);
     } else {
       g.connect(dest);
     }
-    var level = peak * (o.lead ? 1.1 : 1.0);
-    var atk = o.st ? 0.003 : o.ac ? 0.004 : kind === 'sus' ? 0.028 : 0.005;
-    var rel = o.st ? 0.04 : kind === 'sus' ? 0.11 : 0.09;
+    var level = peak * (o.lead ? 1.08 : 1.0);
+    var atk = o.st ? 0.003 : o.ac ? 0.005 : kind === 'sus' ? 0.030 : 0.006;
+    var rel = o.st ? 0.05 : kind === 'sus' ? 0.14 : 0.12;
     var end = t + Math.max(0.05, dur);
     g.gain.setValueAtTime(FLOOR, t);
     g.gain.linearRampToValueAtTime(level, t + atk);
     /* 지속음은 남은 길이보다 길게 울릴 때 루프로 이어 붙입니다 */
+    var looping = false;
     if (kind === 'sus' && pick.ls > 0 && end - t > total - pick.ls + 0.02) {
       try {
         src.loop = true;
         src.loopStart = pick.ls;
         src.loopEnd = Math.max(pick.ls + 0.08, total - 0.004);
+        looping = true;
       } catch (e) {}
     }
-    /* 뜯거나 치는 악기(피아노·하프·마림바)는 음 길이와 상관없이
-       샘플이 자연히 감쇠하도록 두고, 끝에서만 살짝 닫습니다. */
+    /* 뜯거나 치는 악기(피아노·하프·마림바)는 타건의 자연 감쇠를 살리되,
+       음가보다 조금만 더 울리고 끝에서 코사인으로 잦아들게 합니다(길게 뭉치지 않게). */
     var stop;
     if (o.st) stop = Math.min(t + total, t + Math.max(0.07, dur * 1.05));
-    else if (kind === 'one') stop = t + total;
-    else stop = Math.min(end + rel, t + total + 0.5);
+    else if (kind === 'one') stop = Math.min(t + total, t + Math.max(0.52, dur * 1.18 + 0.42));
+    else if (looping) stop = end + rel;                 /* v1.35: 루프 중에는 조기 절단 없이 음가 끝까지 */
+    else stop = Math.min(end + rel, t + total + 0.35);
     if (kind === 'one' && !o.st) {
-      g.gain.setTargetAtTime(level, t + atk, 0.001);
-      g.gain.setValueAtTime(level, Math.max(t + atk, stop - 0.09));
-      g.gain.linearRampToValueAtTime(FLOOR, stop);
+      var fade = Math.min(0.24, Math.max(0.06, stop - t - 0.08));
+      var fStart = Math.max(t + atk, stop - fade);
+      try {
+        g.gain.setValueAtTime(level, fStart);
+        g.gain.setValueCurveAtTime(fadeOutArr(c, 96, level), fStart, fade);
+      } catch (e) {
+        g.gain.setValueAtTime(level, Math.max(t + atk, stop - 0.12));
+        g.gain.linearRampToValueAtTime(FLOOR, stop);
+      }
     } else {
       g.gain.setValueAtTime(level, Math.max(t + atk, stop - rel));
-      g.gain.linearRampToValueAtTime(FLOOR, stop);
+      try { g.gain.setValueCurveAtTime(fadeOutArr(c, 96, level), Math.max(t + atk, stop - rel), rel); }
+      catch (e) { g.gain.linearRampToValueAtTime(FLOOR, stop); }
     }
     src.connect(g);
     src.start(t);
@@ -722,13 +745,14 @@
       node.connect(bd); node = bd;
     }
     if (spec.pres) {
+      /* v1.35: 악기별 프레즌스·공기감 부스트를 줄여 전체적으로 날카로운 느낌을 다듬는다 */
       var pr = c.createBiquadFilter(); pr.type = 'peaking';
-      pr.frequency.value = spec.pres[0]; pr.Q.value = 0.8; pr.gain.value = spec.pres[1];
+      pr.frequency.value = spec.pres[0]; pr.Q.value = 0.8; pr.gain.value = spec.pres[1] * 0.55;
       node.connect(pr); node = pr;
     }
     if (spec.air) {
       var ai = c.createBiquadFilter(); ai.type = 'highshelf';
-      ai.frequency.value = 8500; ai.gain.value = spec.air;
+      ai.frequency.value = 8500; ai.gain.value = spec.air * 0.35;
       node.connect(ai); node = ai;
     }
     node.connect(dest);
@@ -784,13 +808,13 @@
       } catch (e) {}
     }
     var g = c.createGain();
-    var attack = sustain ? 0.035 : 0.008;
-    var release = sustain ? 0.18 : 0.12;
+    var attack = sustain ? 0.030 : 0.009;
+    var release = sustain ? 0.16 : 0.15;
     var level = peak * (inst === 'guitar' ? 1.38 : inst === 'piano' ? 1.18 : 1.05);
     /* 기타·하프처럼 뜯는 악기는 음 길이에서 뚝 끊지 않고 자연히 울리게 둡니다.
        짧은 음마다 샘플을 잘라 버리면 소리가 얇고 한심하게 들립니다. */
-    var ring = inst === 'guitar' ? clamp(2.3 - (midi - 40) * 0.022, 1.15, 2.5) :
-      inst === 'harp' ? 1.8 : inst === 'harpsi' ? 1.1 : 0;
+    var ring = inst === 'guitar' ? clamp(Math.max(dur * 1.35 + 0.30, 0.62), 0.62, 1.75) :
+      inst === 'harp' ? clamp(Math.max(dur * 1.30 + 0.30, 0.6), 0.6, 1.6) : inst === 'harpsi' ? 0.95 : 0;
     var end = t + Math.max(dur, 0.08, ring) + release;
     g.gain.setValueAtTime(FLOOR, t);
     g.gain.linearRampToValueAtTime(level, t + attack);
@@ -2097,7 +2121,7 @@
       if (E.playing) {
         var q = curQ();
         E.q0 = q;
-        E.t0 = ctx().currentTime + 0.05;
+        E.t0 = ctx().currentTime + 0.12;
         E.nextEv = firstEvAt(q);
         E.nextMet = firstMetAt(q);
       }
@@ -2158,7 +2182,9 @@
       E.events.forEach(function (e) {
         if (e.q < fromQ - 0.0001) return;
         var eff = effectiveNote(E.categoryInst, E.writtenTranspose, E.saxType, e, E.parts[e.part]);
-        if (eff.inst === 'drums' || smHas(eff.inst) || !soundfontName(eff.inst, eff.saxType)) return;
+        /* 악기 홈티처 데스크톱/오프라인 앱은 원격 사운드폰트를 받지 않는다 — 내장 샘플이 있으면 이미 smWarm 이 준비하고,
+           없으면 합성음으로 바로 낸다. 그래서 시작 전에 기다릴 원격 샘플이 없다. */
+        if (true) return;
         var key = eff.inst + '|' + (eff.saxType || '');
         var slot = byInst[key] || (byInst[key] = { inst: eff.inst, saxType: eff.saxType, midis: {} });
         slot.midis[clamp(Math.round(eff.midi), 12, 120)] = true;
@@ -2217,6 +2243,20 @@
       E.load = 0; E.eco = false;
       refreshGains();
       var token = ++E.playToken;
+      /* AudioContext 가 suspended 면 resume() 이 끝나 running 이 된 뒤에만 t0 를 잡는다.
+         예전에는 suspended 중에 t0 = currentTime + 0.12 로 예약하고 80ms 뒤 첫 schedule 이
+         과거 시각을 받아 첫 음·첫 클릭이 씹히거나 한꺼번에 몰렸다. */
+      var beginRunning = function () {
+        if (c.state === 'running') { begin(); return; }
+        var armed = false;
+        var go = function () { if (armed) return; armed = true; begin(); };
+        var pr = null;
+        try { pr = c.resume(); } catch (e) { pr = null; }
+        if (pr && pr.then) {
+          var guard = setTimeout(go, 700);
+          pr.then(function () { clearTimeout(guard); go(); }, function () { clearTimeout(guard); go(); });
+        } else setTimeout(go, 80);
+      };
       var begin = function () {
         if (!E.playing || token !== E.playToken) return;   /* 기다리는 동안 멈췄으면 취소 */
         E.starting = false;
@@ -2227,6 +2267,7 @@
         E.nextCnt = 0;
         startTimer();
         startUI();
+        schedule();                 /* 첫 음·첫 클릭을 타이머(80ms) 뒤로 미루지 않고 바로 예약 */
         if (E.onTick) E.onTick(state());
       };
       /* 악기 샘플이 준비되기 전에 시작하면 파트마다 준비 시점이 달라
@@ -2234,13 +2275,13 @@
          필요한 샘플을 먼저 불러온 뒤 한꺼번에 시작합니다.
          이미 준비됐으면 기다리지 않고, 오래 걸리면 합성음 폴백으로 시작합니다. */
       var need = (opts && opts.noPreload) ? [] : neededSamples(q);
-      if (!need.length || samplesReadySync(need)) { begin(); return true; }
+      if (!need.length || samplesReadySync(need)) { beginRunning(); return true; }
       E.starting = true;
       E.t0 = c.currentTime + 3600;    /* 프리로드 중에는 curQ를 시작점에 고정 */
       startUI();
       if (E.onTick) E.onTick(state());
       var timeout = new Promise(function (res) { setTimeout(res, 2500); });
-      Promise.race([preloadSamples(need, c), timeout]).then(begin, begin);
+      Promise.race([preloadSamples(need, c), timeout]).then(beginRunning, beginRunning);
       return true;
     }
 
@@ -2382,7 +2423,7 @@
           var ce = E.countEvents[E.nextCnt];
           var wc = E.t0 + (ce.q - E.q0) * secQ;
           if (wc > horizon) break;
-          click(wc, ce.accent);
+          if (wc >= c.currentTime - 0.03) click(Math.max(wc, c.currentTime + 0.004), ce.accent);
           E.stats.clicks++;
           E.nextCnt++;
         }
@@ -2394,6 +2435,9 @@
         var e = E.events[E.nextEv];
         var when = E.t0 + (e.q - E.q0) * secQ + (e.delay || 0);
         if (when > horizon) break;
+        /* 이미 30ms 넘게 지난 음은 건너뛴다 — 여러 음이 지금 시각에 몰려 화음처럼 뭉치는 것 방지 */
+        if (when < c.currentTime - 0.03) { E.nextEv++; continue; }
+        if (when < c.currentTime + 0.004) when = c.currentTime + 0.004;
         if (!E.metroOnly) {
           if (!gains) gains = E.parts.map(function (_, i) { return partGain(i); });
           var gi = gains[e.part];
@@ -2415,7 +2459,7 @@
           var m = E.metroEvents[E.nextMet];
           var w = E.t0 + (m.q - E.q0) * secQ;
           if (w > horizon) break;
-          click(w, m.accent);
+          if (w >= c.currentTime - 0.03) click(Math.max(w, c.currentTime + 0.004), m.accent);
           E.stats.clicks++;
           E.nextMet++;
         }

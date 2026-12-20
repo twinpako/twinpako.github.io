@@ -747,7 +747,8 @@
                     'piccolo', 'eguitar', 'marimba', 'piano', 'cguitar', 'guitar', 'ukulele', 'harp', 'accordion',
                     'harpsi', 'organ', 'ep', 'viola', 'cello', 'bassoon', 'horn', 'trombone', 'euphonium',
                     'bclarinet', 'bsax', 'bass', 'contrabass', 'tuba', 'pad', 'timpani'];
-  var BASS_ORDER = ['contrabass', 'bass', 'cello', 'trombone', 'tuba', 'bassoon', 'euphonium', 'bsax', 'bclarinet', 'timpani', 'piano'];
+  /* v1.35: 피아노는 반주(화음) 악기로 남기고, 진짜 저음 악기가 있을 때만 저음으로 세운다 */
+  var BASS_ORDER = ['contrabass', 'bass', 'cello', 'trombone', 'tuba', 'bassoon', 'euphonium', 'bsax', 'bclarinet', 'timpani'];
   var INNER_ORDER = ['viola', 'horn', 'pad', 'bassoon', 'trombone', 'euphonium', 'accordion', 'oboe', 'clarinet',
                      'tsax', 'asax', 'cello', 'bclarinet', 'tuba', 'bsax', 'organ', 'harpsi', 'ep'];
 
@@ -2107,6 +2108,41 @@
     return out;
   }
 
+  /* 악기 음역 안에서 center 에 가장 가까운 옥타브로 옮긴다(경계에 붙어 잘리지 않게) */
+  function placeInRange(midi, range, center) {
+    var lo = range[0], hi = range[1], best = null;
+    for (var k = -5; k <= 5; k++) {
+      var m = midi + 12 * k;
+      if (m < lo || m > hi) continue;
+      if (best == null || Math.abs(m - center) < Math.abs(best - center)) best = m;
+    }
+    return best != null ? best : clamp(midi, lo, hi);
+  }
+
+  /* 화음 파트 음을 '실제 주선율 음(lead)' 기준으로 만들고 이 악기의 음역·스윗 스팟 안에 놓는다.
+     유니슨(같은 음)·단2도/단9도 충돌은 옥타브를 옮겨 피한다. */
+  function placeHarmony(lead, ch, scale, interval, slot) {
+    var center = (slot[0] + slot[1]) / 2, raw, i, m;
+    if (interval === 8) raw = lead - 12;
+    else if (interval < 0) {
+      var iv = -interval;
+      var up = iv === 6 ? [8, 9, 7, 10] : [3, 4, 5, 2];
+      raw = lead + up[0];
+      for (i = 0; i < up.length; i++) { m = lead + up[i]; if (ch.pcs.indexOf(S.pcOf(m)) >= 0) { raw = m; break; } }
+    } else raw = harmonyBelow(lead, ch, scale, interval);
+    var h = placeInRange(raw, slot, center);
+    for (var t = 0; t < 5; t++) {
+      var d = Math.abs(h - lead), md = d % 12;
+      var bad = (d === 0) || (md === 1) || (md === 11) || (d === 13);
+      if (!bad) break;
+      var alt = h + (h <= lead ? -12 : 12);
+      if (alt < slot[0] || alt > slot[1]) alt = h + (h <= lead ? 12 : -12);
+      if (alt < slot[0] || alt > slot[1]) break;
+      h = alt;
+    }
+    return h;
+  }
+
   /* --- 주선율 악기 (바이올린·플루트·클라리넷·오보에·색소폰·트럼펫) --- */
   function melodyBar(diff, len, step, nBeats, ch, mel, I, ctx, mi, inst) {
     var out = [];
@@ -2174,14 +2210,18 @@
       return out;
     }
     var line = melodyLine(mel, I, diff, 0);
+    var leadInst = ctx.leadInst || '';
     line.forEach(function (n) {
-      var lead = fit(n.midi, I.range);
-      var h;
-      if (interval === 8) h = fit(lead - 12, slot);
-      else if (interval < 0) h = fit(2 * lead - harmonyBelow(lead, ch, ctx.keyInfo && ctx.keyInfo.scale, -interval), slot);
-      else h = avoidClash(harmonyBelow(lead, ch, ctx.keyInfo && ctx.keyInfo.scale, interval), [lead], slot);
+      /* 주선율 악기의 실제 소리 음(플루트는 +12)을 기준으로 화음을 만든다 —
+         예전에는 이 악기의 음역으로 주선율을 먼저 옮겨, 주선율과 같은 음(유니슨)이나
+         반대쪽 성부에 놓이는 일이 있었다. */
+      var lead = n.midi + (leadInst === 'flute' ? 12 : 0);
+      var h = placeHarmony(lead, ch, ctx.keyInfo && ctx.keyInfo.scale, interval, slot);
       var notes = [nt(h, n.dur, 74)];
-      if (diff === 'rich') notes.push(nt(lead, n.dur, 58));
+      if (diff === 'rich') {
+        var ld = placeInRange(lead, I.range, (slot[0] + slot[1]) / 2);
+        if (ld !== h) notes.push(nt(ld, n.dur, 52));
+      }
       out.push(ev(n.q, n.dur, notes));
       st.v = [h];
     });
@@ -2259,6 +2299,7 @@
       keyInfo: base.keyInfo || null,
       inst: inst,
       leadExists: !!octx.leadExists,
+      leadInst: octx.leadInst || '',
       chordNext: null
     };
     ctx.state = function (k) {
@@ -2327,6 +2368,232 @@
       });
     }
     return part;
+  }
+
+  /* ------------------------------------------------------------ 성부 배분 다듬기 (v1.35)
+
+     편곡이 전체적으로 뭉쳐 들리는 원인을 마지막에 기계적으로 걷어낸다.
+       ① 저음 파트가 실제로 가장 낮은 음을 낸다(반주·화음이 저음 아래로 내려가지 않음)
+       ② 주선율과 반주·화음의 유니슨(같은 음)·단2도/단9도 충돌을 옥타브 이동으로 피한다
+       ③ 같은 시각에 세 파트 이상이 같은 음을 겹쳐 치지 않는다(뭉침 방지)
+       ④ 모든 음이 악기 음역 안에 머물고, 화음·내성부는 가능하면 스윗 스팟 안에 둔다
+       ⑤ 최종 확인 뒤에도 음역을 벗어난 음은 옥타브 이동, 불가능하면 덜어 낸다 */
+  function voiceSpacing(score, plans, base) {
+    if (!score || !score.parts || score.parts.length < 2) return;
+    var parts = score.parts;
+    var nbars = 0; parts.forEach(function (p) { nbars = Math.max(nbars, p.measures.length); });
+    var leadInst = (plans && plans.__lead) || (score.meta && score.meta.lead) || '';
+    var infos = parts.map(function (p) {
+      var I = S.instOf(p.inst) || { range: [40, 96] };
+      var P = proOf(p.inst);
+      var plan = (plans && plans[p.inst]) || null;
+      var role = p.planRole || p.role || (plan && plan.role) || '';
+      return { p: p, I: I, range: I.range.slice(), sweet: (P && P.sweet) ? P.sweet.slice() : I.range.slice(),
+               role: role, inst: p.inst, isLead: p.inst === leadInst || role === 'melody' || role === 'lead',
+               isBass: role === 'bass' || (role === '' && (p.inst === 'bass' || p.inst === 'contrabass' || p.inst === 'tuba' ||
+                       p.inst === 'trombone' || p.inst === 'bassoon' || p.inst === 'euphonium' || p.inst === 'bsax' ||
+                       p.inst === 'timpani')) };
+    });
+    var bassIdx = -1;
+    for (var b = 0; b < infos.length; b++) if (infos[b].isBass && !infos[b].isLead) { bassIdx = b; break; }
+    if (bassIdx < 0) { for (b = 0; b < infos.length; b++) if (infos[b].isBass) { bassIdx = b; break; } }
+    var leadIdx = -1;
+    for (b = 0; b < infos.length; b++) if (infos[b].isLead) { leadIdx = b; break; }
+
+    function midiOK(m, info, strictSweet) {
+      var r = info.range;
+      if (m < r[0] || m > r[1]) return false;
+      return true;
+    }
+    function shiftCandidates(m, info) {
+      var out = [m - 12, m + 12, m - 24, m + 24, m - 3, m + 3, m - 4, m + 4, m - 2, m + 2, m - 5, m + 5];
+      return out.filter(function (x) { return x >= info.range[0] && x <= info.range[1]; });
+    }
+    function badPair(d) { return d === 0 || d === 1 || d === 11 || d === 13; }
+
+    for (var mi = 0; mi < nbars; mi++) {
+      /* 이 마디의 모든 음 이벤트(파트별) */
+      var evs = [];
+      infos.forEach(function (info, pi) {
+        var m = info.p.measures[mi]; if (!m || info.inst === 'drums') return;
+        var q = 0;
+        (m.beats || []).forEach(function (beat) {
+          (beat.notes || []).forEach(function (n) {
+            evs.push({ pi: pi, info: info, n: n, beat: beat, start: q,
+                       end: q + Math.max(0.12, Math.min(n.dur || beat.d || 1, 16)) });
+          });
+          q += beat.d || 0;
+        });
+      });
+      if (!evs.length) continue;
+      var chord = null;
+      try { chord = parseChord((base && base.chords && base.chords[mi]) || ''); } catch (e) { chord = null; }
+      function overlaps(a, b2) { return Math.min(a.end, b2.end) - Math.max(a.start, b2.start) >= 0.10; }
+      function othersAt(ev, skipPi) {
+        var out = [];
+        for (var i = 0; i < evs.length; i++) {
+          var o = evs[i];
+          if (o === ev || o.pi === ev.pi) continue;
+          if (skipPi != null && o.pi === skipPi) continue;
+          if (overlaps(ev, o)) out.push(o);
+        }
+        return out;
+      }
+      function numSamePitch(midi, skipPi) {
+        var c = 0, seen = {};
+        for (var i = 0; i < evs.length; i++) {
+          var o = evs[i];
+          if (o.pi === skipPi) continue;
+          if (o.n.midi === midi && o._t && Math.abs(o._t - arguments[2]) < 0.12) c++;
+        }
+        return c;
+      }
+      /* 여러 번 돌며 충돌을 고친다 */
+      for (var pass = 0; pass < 4; pass++) {
+        var changed = false;
+        /* ① 저음보다 낮은 다른 파트 음은 옥타브 위로 */
+        if (bassIdx >= 0) {
+          var bassEvs = evs.filter(function (e) { return e.pi === bassIdx; });
+          evs.forEach(function (e) {
+            if (e.pi === bassIdx) return;
+            if (bassEvs.length && e.info.isLead && e.pi !== bassIdx) { /* 주선율도 저음 아래로 내려가면 올린다 */ }
+            for (var k = 0; k < bassEvs.length; k++) {
+              var be = bassEvs[k];
+              if (!overlaps(e, be)) continue;
+              if (e.n.midi < be.n.midi) {
+                var up = e.n.midi + 12;
+                while (up < be.n.midi && up + 12 <= e.info.range[1]) up += 12;
+                if (up <= e.info.range[1]) { e.n.midi = up; changed = true; }
+                break;
+              }
+            }
+          });
+        }
+        /* ②③ 유니슨·단2도 충돌·삼중 유니슨 정리 — 반주·화음·내성부를 우선 옮긴다 */
+        for (var i = 0; i < evs.length; i++) {
+          var e = evs[i];
+          if (e.info.isLead || e.pi === bassIdx) continue;      /* 주선율·저음은 고정(우선순위) */
+          var near = othersAt(e, -1);
+          var fix = false, strongLead = false;
+          for (var j = 0; j < near.length; j++) {
+            var o = near[j], d = Math.abs(e.n.midi - o.n.midi);
+            if (badPair(d)) {
+              if (o.info.isLead || o.pi === bassIdx) strongLead = true;
+              fix = true;
+            } else if (e.pi !== o.pi) {
+              /* 같은 음을 세 파트 이상 겹쳐 치면 뭉친다 — 2개까지는 허용(옥타브 중복), 3개째부터 옮김 */
+              var cnt = 1;
+              for (var t = 0; t < evs.length; t++) {
+                if (evs[t].pi === e.pi || evs[t].n.midi !== e.n.midi) continue;
+                if (overlaps(e, evs[t])) cnt++;
+              }
+              if (cnt >= 3 && o.pi > e.pi) fix = true;
+            }
+          }
+          if (!fix) continue;
+          var cands = shiftCandidates(e.n.midi, e.info);
+          /* 스윗 스팟에 가까운 후보를 먼저 */
+          var sc = (e.info.sweet[0] + e.info.sweet[1]) / 2;
+          cands.sort(function (x, y) { return Math.abs(x - sc) - Math.abs(y - sc); });
+          var placed = false;
+          for (var c = 0; c < cands.length; c++) {
+            var m2 = cands[c], good = true;
+            for (var q = 0; q < near.length; q++) {
+              var dd = Math.abs(m2 - near[q].n.midi);
+              if (badPair(dd)) { good = false; break; }
+            }
+            if (!good) continue;
+            /* 옥타브 중복이 3개가 되지 않는지 */
+            var same = 1;
+            for (var q2 = 0; q2 < near.length; q2++) if (near[q2].n.midi === m2) same++;
+            if (same >= 3) continue;
+            e.n.midi = m2; placed = true; changed = true; break;
+          }
+          if (!placed && strongLead) {
+            /* 옮길 자리가 없으면 이 반주 음은 덜어 낸다(주선율과 유니슨으로 뭉치느니 쉼이 낫다) */
+            e.n._drop = true; changed = true;
+          }
+        }
+        if (!changed) break;
+      }
+      /* ②-b 저음 한계(C3=48 아래)에서 두 음이 2도~3도(1~4반음)로 겹치면 위 음을 옥타브 올려 비운다.
+         파트 안(같은 파트의 화음)이든 파트 사이든 모두 정리한다. */
+      for (var lp = 0; lp < 4; lp++) {
+        var lchanged = false;
+        for (var li = 0; li < evs.length; li++) {
+          var la = evs[li];
+          if (la.n._drop || la.n.midi >= 48) continue;
+          for (var lj = 0; lj < evs.length; lj++) {
+            if (li === lj) continue;
+            var lb = evs[lj];
+            if (lb.n._drop || lb.n.midi >= 48) continue;
+            if (!overlaps(la, lb)) continue;
+            var ld = Math.abs(la.n.midi - lb.n.midi);
+            if (ld < 1 || ld > 4) continue;
+            /* 위쪽 음(더 높은 쪽)을 옥타브 위로 — 단, 주선율·저음은 되도록 그대로 둔다 */
+            var hiE = la.n.midi >= lb.n.midi ? la : lb;
+            var loE = hiE === la ? lb : la;
+            function tryRaise(evx) {
+              var up = evx.n.midi + 12;
+              if (up > evx.info.range[1]) return false;
+              for (var t = 0; t < evs.length; t++) {
+                var o = evs[t];
+                if (o === evx || o.n._drop || !overlaps(evx, o)) continue;
+                var dd = Math.abs(up - o.n.midi);
+                if (dd === 1 || dd === 13) return false;
+                if (o.n.midi < 48 && up < 48 && dd >= 1 && dd <= 4) return false;
+                if (dd === 0 && !evx.info.isLead && !o.info.isLead) return false;
+              }
+              evx.n.midi = up; evx.n.s = null; evx.n.f = null;
+              return true;
+            }
+            var ok = false;
+            if (!hiE.info.isLead && !hiE.info.isBass) ok = tryRaise(hiE);
+            if (!ok && !loE.info.isLead && !loE.info.isBass) ok = tryRaise(loE);
+            if (!ok && !hiE.info.isLead) ok = tryRaise(hiE);
+            if (!ok && !loE.info.isLead) ok = tryRaise(loE);
+            if (!ok && !hiE.info.isLead && !hiE.info.isBass) { hiE.n._drop = true; ok = true; }
+            else if (!ok && !loE.info.isLead && !loE.info.isBass) { loE.n._drop = true; ok = true; }
+            if (ok) lchanged = true;
+          }
+        }
+        if (!lchanged) break;
+      }
+      /* 덜어 낸 음 제거 */
+      var dropped = false;
+      evs.forEach(function (e) { if (e.n._drop) dropped = true; });
+      if (dropped) {
+        infos.forEach(function (info, pi) {
+          var m = info.p.measures[mi]; if (!m) return;
+          (m.beats || []).forEach(function (beat) {
+            if (!beat.notes) return;
+            var kept = beat.notes.filter(function (n) { return !n._drop; });
+            if (kept.length !== beat.notes.length) beat.notes = kept;
+          });
+        });
+      }
+    }
+
+    /* ⑤ 최종 음역 확인 — 모든 파트 모든 음을 음역 안으로(옥타브 이동, 불가능하면 제거) */
+    infos.forEach(function (info) {
+      if (info.inst === 'drums') return;
+      var R = info.range;
+      info.p.measures.forEach(function (m) {
+        (m.beats || []).forEach(function (beat) {
+          if (!beat.notes || !beat.notes.length) return;
+          var kept = [];
+          beat.notes.forEach(function (n) {
+            var x = Math.round(n.midi);
+            while (x < R[0]) x += 12;
+            while (x > R[1]) x -= 12;
+            if (x < R[0] || x > R[1]) return;
+            n.midi = x; kept.push(n);
+          });
+          beat.notes = kept;
+          beat.rest = !kept.length;
+        });
+      });
+    });
   }
 
   /* ------------------------------------------------------------ 반음 충돌 정리 */
@@ -2411,6 +2678,193 @@
     }
   }
 
+  /* ------------------------------------------------------------ 최종 충돌 청소 (v1.35)
+
+     빌드·shapeBacking·resolveClashes·voiceSpacing·snapLowToChord 를 모두 거친 뒤에도
+     남는 반음 충돌(단2도·단9도)·저음(C3 아래)의 2~3도 밀집·삼중 유니슨·같은 파트 중복음을
+     한 번 더 전수 확인해 정리한다. 주선율·저음은 최대한 보존하고, 반주·화음·내성부를
+     옥타브 이동(스윗 스팟 우선) → 다른 화음음 → 제거 순으로 다룬다. */
+  function finalConflictSweep(score, plans, base) {
+    if (!score || !score.parts) return;
+    var parts = score.parts;
+    var nbars = 0; parts.forEach(function (p) { nbars = Math.max(nbars, (p.measures || []).length); });
+    var leadInst = (plans && plans.__lead) || (score.meta && score.meta.lead) || '';
+    var infos = parts.map(function (p) {
+      var I = S.instOf(p.inst) || { range: [40, 96] };
+      var P = proOf(p.inst) || {};
+      var role = p.planRole || p.role || '';
+      return { p: p, range: I.range.slice(), sweet: (P.sweet || I.range).slice(), role: role, inst: p.inst,
+               isLead: p.inst === leadInst || role === 'melody' || role === 'lead', isBass: role === 'bass' };
+    });
+    function overlap(a, b) { return Math.min(a.end, b.end) - Math.max(a.start, b.start) >= 0.12; }
+    function clashD(d) { return d === 1 || d === 13; }
+    for (var mi = 0; mi < nbars; mi++) {
+      /* 같은 파트 같은 시작·같은 음 중복 제거(유니슨 뭉침) */
+      infos.forEach(function (inf) {
+        if (inf.inst === 'drums') return;
+        var m = inf.p.measures[mi]; if (!m) return;
+        (m.beats || []).forEach(function (b) {
+          if (!b.notes || b.notes.length < 2) return;
+          var seen = {}, kept = [];
+          b.notes.forEach(function (n) {
+            var k = n.midi + '@' + Math.round((n.dur || b.d || 0) * 48);
+            if (seen[k]) return; seen[k] = 1; kept.push(n);
+          });
+          b.notes = kept;
+        });
+      });
+      var evs = [];
+      infos.forEach(function (inf, pi) {
+        var m = inf.p.measures[mi]; if (!m || inf.inst === 'drums') return;
+        var q = 0;
+        (m.beats || []).forEach(function (b) {
+          (b.notes || []).forEach(function (n) {
+            evs.push({ pi: pi, info: inf, n: n, beat: b, start: q, end: q + Math.max(0.12, Math.min(n.dur || b.d || 1, 16)) });
+          });
+          q += b.d || 0;
+        });
+      });
+      if (!evs.length) continue;
+      var ch = null; try { ch = parseChord((base && base.chords && base.chords[mi]) || ''); } catch (e) {}
+      function badWith(evx, midi, isLow) {
+        for (var t = 0; t < evs.length; t++) {
+          var o = evs[t];
+          if (o === evx || o.bad) continue;
+          if (!overlap(evx, o)) continue;
+          var dd = Math.abs(midi - o.n.midi);
+          if (clashD(dd)) return true;
+          if (isLow && o.n.midi < 48 && dd >= 1 && dd <= 4) return true;
+          if (!evx.info.isBass && o.info.isBass && midi < o.n.midi) return true;   /* 저음보다 아래로 내려가지 않는다 */
+          if (dd === 0) {
+            if (!evx.info.isLead && o.info.isLead) return true;        /* 반주가 주선율과 유니슨이면 뭉친다 */
+            if (evx.info.isLead && o.info.isLead && evx.pi !== o.pi) return true;
+            /* 같은 음에 세 파트 이상이 겹치면 뭉침 — 두 파트(옥타브/유니슨 중복)까지는 허용 */
+            var sameCnt = 0;
+            for (var t3 = 0; t3 < evs.length; t3++) {
+              var o3 = evs[t3];
+              if (o3 === evx || o3 === o || o3.bad || o3.n.midi !== midi) continue;
+              if (overlap(evx, o3)) sameCnt++;
+            }
+            if (sameCnt >= 2) return true;
+          }
+        }
+        return false;
+      }
+      for (var pass = 0; pass < 8; pass++) {
+        var changed = false;
+        /* 삼중 이상 유니슨: 같은 음에 3파트 이상 */
+        for (var t1 = 0; t1 < evs.length; t1++) {
+          var e1 = evs[t1]; if (e1.bad) continue;
+          if (e1.info.isLead || e1.info.isBass) continue;
+          var sameN = 0;
+          for (var t2 = 0; t2 < evs.length; t2++) {
+            var e2 = evs[t2];
+            if (e2 === e1 || e2.bad || e2.pi === e1.pi) continue;
+            if (e2.n.midi === e1.n.midi && overlap(e1, e2)) sameN++;
+          }
+          if (sameN >= 2) {
+            var up0 = e1.n.midi + 12;
+            if (up0 <= e1.info.range[1] && !badWith(e1, up0, up0 < 48)) { e1.n.midi = up0; changed = true; }
+            else { e1.bad = true; changed = true; }
+          }
+        }
+        for (var i = 0; i < evs.length; i++) {
+          var a = evs[i]; if (a.bad) continue;
+          for (var j = i + 1; j < evs.length; j++) {
+            var b2 = evs[j]; if (b2.bad) continue;
+            if (!overlap(a, b2)) continue;
+            var d = Math.abs(a.n.midi - b2.n.midi);
+            var belowA = (!a.info.isBass && b2.info.isBass && a.n.midi < b2.n.midi);
+            var belowB = (!b2.info.isBass && a.info.isBass && b2.n.midi < a.n.midi);
+            var conflict = clashD(d) || belowA || belowB;
+            var isLow = (d >= 1 && d <= 4 && a.n.midi < 48 && b2.n.midi < 48);
+            if (!conflict && !isLow) continue;
+            /* 옮길 쪽: 주선율·저음이 아닌 쪽(반주·화음 우선) → 고음 쪽 */
+            var mv = null, other = null;
+            if (belowA) { mv = a; other = b2; }
+            else if (belowB) { mv = b2; other = a; }
+            else if (!a.info.isLead && !a.info.isBass) { mv = a; other = b2; }
+            else if (!b2.info.isLead && !b2.info.isBass) { mv = b2; other = a; }
+            else if (!a.info.isLead && !b2.info.isLead) { mv = a.n.midi >= b2.n.midi ? a : b2; other = mv === a ? b2 : a; }
+            else if (!a.info.isBass) { mv = a; other = b2; }
+            else if (!b2.info.isBass) { mv = b2; other = a; }
+            else { mv = a.n.midi >= b2.n.midi ? a : b2; other = mv === a ? b2 : a; }
+            var base0 = mv.n.midi, cands = [];
+            [12, -12, 24, -24].forEach(function (dd2) { cands.push(base0 + dd2); });
+            if (ch && ch.pcs) ch.pcs.forEach(function (pc) {
+              for (var oct = 2; oct <= 6; oct++) {
+                var m2 = oct * 12 + pc;
+                if (m2 !== base0) cands.push(m2);
+              }
+            });
+            var sm = (mv.info.sweet[0] + mv.info.sweet[1]) / 2;
+            cands = cands.filter(function (m2) { return m2 >= mv.info.range[0] && m2 <= mv.info.range[1]; });
+            cands.sort(function (x, y) {
+              var sx = (x >= mv.info.sweet[0] && x <= mv.info.sweet[1]) ? 0 : 1;
+              var sy = (y >= mv.info.sweet[0] && y <= mv.info.sweet[1]) ? 0 : 1;
+              return sx - sy || Math.abs(x - sm) - Math.abs(y - sm);
+            });
+            var placed = false;
+            for (var c = 0; c < cands.length && c < 16; c++) {
+              var m2 = cands[c];
+              if (m2 === other.n.midi) continue;
+              if (badWith(mv, m2, m2 < 48)) continue;
+              mv.n.midi = m2; mv.n.s = null; mv.n.f = null; placed = true; changed = true; break;
+            }
+            if (!placed) {
+              if (!mv.info.isLead) { mv.bad = true; changed = true; }          /* 반주·화음 음은 덜어 낸다 */
+              else if (!other.info.isLead) { other.bad = true; changed = true; }
+            }
+            if (placed || mv.bad) break;
+          }
+          if (changed) break;
+        }
+        if (!changed) break;
+      }
+      var anyBad = false;
+      evs.forEach(function (e) { if (e.bad) anyBad = true; });
+      if (anyBad || true) {
+        infos.forEach(function (inf) {
+          var m = inf.p.measures[mi]; if (!m) return;
+          (m.beats || []).forEach(function (b) {
+            if (!b.notes) return;
+            var kept = b.notes.filter(function (n) { return !n._bad; });
+            if (kept.length !== b.notes.length) { b.notes = kept; b.rest = !kept.length; }
+          });
+        });
+      }
+      /* bad 표시를 실제 음 객체에 반영 */
+      evs.forEach(function (e) { if (e.bad) e.n._bad = true; });
+      infos.forEach(function (inf) {
+        var m = inf.p.measures[mi]; if (!m) return;
+        (m.beats || []).forEach(function (b) {
+          if (!b.notes || !b.notes.length) return;
+          var kept = b.notes.filter(function (n) { return !n._bad; });
+          if (kept.length !== b.notes.length) { b.notes = kept; b.rest = !kept.length; }
+        });
+      });
+    }
+    /* 최종 음역 확인 */
+    infos.forEach(function (inf) {
+      if (inf.inst === 'drums') return;
+      var R = inf.range;
+      inf.p.measures.forEach(function (m) {
+        (m.beats || []).forEach(function (b) {
+          if (!b.notes || !b.notes.length) return;
+          var kept = [];
+          b.notes.forEach(function (n) {
+            var x = Math.round(n.midi);
+            while (x < R[0]) x += 12;
+            while (x > R[1]) x -= 12;
+            if (x < R[0] || x > R[1]) return;
+            n.midi = x; kept.push(n);
+          });
+          b.notes = kept; b.rest = !kept.length;
+        });
+      });
+    });
+  }
+
   /* 여러 악기를 한꺼번에 → 하나의 곡(총보). General MIDI 16채널을 넘지 않습니다. */
   function buildSet(base, list, opts) {
     opts = opts || {};
@@ -2428,6 +2882,7 @@
     var parts = use.map(function (item) {
       var plan = plans[item.inst] || null;
       var p = build(base, item.inst, item.diff, { plan: plan, st: shared, keyInfo: base.keyInfo,
+        leadInst: plans.__lead || '',
         leadExists: !!(plans.__lead && plans.__lead !== item.inst) });
       /* 파트 역할 — 오디오 믹서가 이 이름으로 계층을 잡습니다.
          대선율(obligato)은 오디오 계층으로는 화음(harmony)에 들어갑니다. */
@@ -2459,12 +2914,15 @@
     };
     shapeBacking(score, plans);
     resolveClashes(score);
+    /* v1.35: 성부 충돌·뭉침·음역 이탈을 마지막으로 다듬는다 */
+    voiceSpacing(score, plans, base);
     /* 충돌 정리 뒤 다시 한 번 저음 한계를 확인합니다 */
     parts.forEach(function (p) {
       var st = p.proStats || (p.proStats = { shifted: 0, lowFixed: 0, breath: 0 });
       lowLimitPart(p, p.inst, S.instOf(p.inst), st);
     });
     snapLowToChord(score, base.chords);
+    finalConflictSweep(score, plans, base);
     var diag = { parts: {}, shifted: 0, lowFixed: 0, breath: 0 };
     parts.forEach(function (p) {
       var st = p.proStats || {};
@@ -2520,7 +2978,8 @@
       if (!plan || plan.role === 'lead' || plan.role === 'bass' || part.inst === 'drums') return;
       var role = plan.role;
       var range = (S.instOf(part.inst) || {}).range || [40, 96];
-      var fit = function (midi) { return Math.max(range[0], Math.min(range[1], Math.round(midi))); };
+      /* 경계에 붙여 자르지 않고 옥타브를 옮겨 음역 안에 넣는다 — 같은 끝음이 뭉치지 않게 */
+      var fit = function (midi) { var m = Math.round(midi); while (m < range[0]) m += 12; while (m > range[1]) m -= 12; return m; };
       part.measures.forEach(function (m, mi) {
         var ts = m.ts || [4, 4];
         var len = S.measureLen(ts);

@@ -25,7 +25,7 @@ copyright notices and full license texts reproduced in this file.
 내장 연습곡 가운데 작은별·런던브리지·메리의 어린 양·그린슬리브스·미뉴에트 G장조·
 환희의 송가(베토벤)·어메이징 그레이스는 저작권이 만료된 전래곡·고전곡이고,
 나머지(롱톤·스케일·텅잉·아르페지오·반음계·슬러·비브라토·블루스·스윙 등)는
-이 앱을 위해 새로 만든 연습 패턴입니다. 외부의 음원·사진·악보 이미지를 쓰지 않습니다.
+이 앱을 위해 새로 만든 연습 패턴입니다. 샘플 음원은 위 5) FluidR3_GM alto saxophone(CC BY 3.0)만 쓰고, 그 밖의 외부 음원·사진·악보 이미지는 쓰지 않습니다.
 
 The rest of the app — screens, code, text, icons and practice patterns — was
 written for this app. The built-in practice tunes are public-domain folk and
@@ -337,3 +337,11 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
+
+
+5) 색소폰 샘플 음원 — FluidR3_GM (Alto Saxophone)
+   Copyright Frank Wen (FluidR3_GM) · MIDI 음원 가공 Benjamin Gleitzman (midi-js-soundfonts)
+   License: Creative Commons Attribution 3.0 (CC BY 3.0)
+   Files: assets/samples-data.js (alto_sax 녹음 11음 Db2~C6, 24kHz mono WAV → base64)
+   Source: https://gleitz.github.io/midi-js-soundfonts/FluidR3_GM/
+   Changes: 어택 트리밍·루프 크로스페이드·음량 정규화·음정 실측 (work/instr-audio-20261220/bake_sax.py)
