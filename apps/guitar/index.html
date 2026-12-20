@@ -1878,7 +1878,7 @@ function tick(){
  if(!P.playing)return;const pc=P.piece,ahead=nowT()+GT_LOOKAHEAD;const[qa,qb]=rangeQ();P.qEnd=qb;
  while(qToT(P.nextClickQ)<ahead&&P.nextClickQ<qb-1e-6){let t=qToT(P.nextClickQ);if(t<ctx.currentTime+.004)t=ctx.currentTime+.004;const c=click(t,isBarStart(P.nextClickQ));if(c)P.clicks.push(c);const cq=P.nextClickQ;if(P.onBeat)P.onBeat(perfAt(t),cq);P.nextClickQ+=pc.bq}
  while(P.nextEv<pc.events.length&&pc.events[P.nextEv].q<qb-1e-6&&qToT(pc.events[P.nextEv].q)<ahead){const e=pc.events[P.nextEv];let t=qToT(e.q);if(t<ctx.currentTime+.004)t=ctx.currentTime+.004;if(!e.rest&&!e.tie){e.notes.forEach(n=>{const nd=pluck(t,n[0],n[1],e.d*P.secPerQ);if(nd)P.nodes.push(nd)});if(P.onNote)P.onNote(perfAt(t),e)}P.nextEv++}
- if(P.hjobs&&P.hjobs.length){while(P.nextH<P.hjobs.length&&qToT(P.hjobs[P.nextH].q)<ahead){const h=P.hjobs[P.nextH];if(h.q<(P.anchorQ||0)-1e-6){P.nextH++;continue}if(h.q>=qb-1e-6)break;P.nextH++;let t=qToT(h.q);if(t<ctx.currentTime+.004)t=ctx.currentTime+.004;const nd=gtPlayHarm(t,h.midi,h.dur*P.secPerQ,h.vol,h.pad);if(nd)P.nodes.push(nd)}}
+ if(P.guitar&&P.hjobs&&P.hjobs.length){while(P.nextH<P.hjobs.length&&qToT(P.hjobs[P.nextH].q)<ahead){const h=P.hjobs[P.nextH];if(h.q<(P.anchorQ||0)-1e-6){P.nextH++;continue}if(h.q>=qb-1e-6)break;P.nextH++;let t=qToT(h.q);if(t<ctx.currentTime+.004)t=ctx.currentTime+.004;const nd=gtPlayHarm(t,h.midi,h.dur*P.secPerQ,h.vol,h.pad);if(nd)P.nodes.push(nd)}}
  const cut=ctx.currentTime-0.05;if(P.nodes.length)P.nodes=gtPrune(P.nodes,cut);if(P.clicks.length)P.clicks=gtPrune(P.clicks,cut);
  if(qToT(qb)<ahead&&(P.nextEv>=pc.events.length||pc.events[P.nextEv].q>=qb-1e-6)&&P.nextClickQ>=qb-1e-6){
   const endT=qToT(qb);
