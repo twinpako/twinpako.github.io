@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1, viewport-fit=cover" />
-<title>비올라 홈티처 v1.0.3</title>
+<title>비올라 홈티처 v1.0.4</title>
 <style>
 :root{--bg:#f7f5f0;--card:#fff;--ink:#1d1d1b;--mute:#6b6a65;--line:#e4e1d9;--acc:#1f6f5c;--acc2:#e8f2ee;--warn:#c2552d;--ok:#2e7d4f;--mid:#c9962b}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -263,7 +263,7 @@ body.fs-lock{overflow:hidden}
 </head>
 <body>
 <header class="top">
-  <h1 id="appTitle">🎻 비올라 홈티처 <span class="ver">v1.0.3</span></h1>
+  <h1 id="appTitle">🎻 비올라 홈티처 <span class="ver">v1.0.4</span></h1>
   <nav class="jump" id="navJump"></nav>
 </header>
 <main id="app"></main>
@@ -281,6 +281,7 @@ body.fs-lock{overflow:hidden}
     <div class="grp"><button id="fsPrevBar">◀</button><b id="fsBar">1</b><button id="fsNextBar">▶</button></div>
     <div class="grp"><button id="fsMinus">−</button><b id="fsSpd">100%</b><button id="fsPlus">+</button></div>
     <button id="fsMetro">메트로놈</button>
+    <label class="mute small" style="display:inline-flex;align-items:center;gap:3px;color:#333">싱크 <input id="fsSyncR" type="range" min="-200" max="400" step="10" value="0" style="width:84px"> <b id="fsSyncV" style="min-width:42px;display:inline-block;text-align:right">0ms</b></label>
   </div>
 </div>
 <script src="instrument.js"></script>

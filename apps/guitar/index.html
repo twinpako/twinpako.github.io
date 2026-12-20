@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" sizes="512x512" href="icon-512.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<title>클래식기타 홈티처 v1.35</title>
+<title>클래식기타 홈티처 v1.36</title>
 <style>
 :root{--bg:#f7f5f0;--card:#fff;--ink:#1d1d1b;--mute:#6b6a65;--line:#e4e1d9;--acc:#1f6f5c;--acc2:#e8f2ee;--warn:#c2552d;--ok:#2e7d4f;--mid:#c9962b}
 *{box-sizing:border-box}
@@ -345,7 +345,7 @@ nav.jump a.on{background:var(--acc);border-color:var(--acc);color:#fff;font-weig
 section.page>.pgbar+.card,section.page .spgtop+.card{margin-top:0}
 main{min-height:calc(100vh - 190px)}
 
-/* ===== v1.35 삽화(설명 전 움직이는 SVG 도해) ===== */
+/* ===== v1.36 삽화(설명 전 움직이는 SVG 도해) ===== */
 .illus{margin:2px 0 12px;background:linear-gradient(160deg,#f3faf7 0%,#eef5f2 55%,#f8faf9 100%);border:1px solid #d5e5de;border-radius:12px;padding:8px 8px 2px;overflow:hidden}
 .illus svg{display:block;width:100%;height:auto}
 .illus .illus-cap{font-size:11.5px;line-height:1.35;color:#466055;font-weight:700;padding:2px 2px 5px;text-align:center;letter-spacing:-.1px}
@@ -1398,7 +1398,7 @@ function shell(){
  SECTIONS.forEach(s=>{
   mainHtml+=`<section class="page" id="sec-${s[0]}"></section>`;
  });
- app.innerHTML=`<header class="top"><h1>🎸 ${esc(G.title)} <span class="mute" style="font-size:12px">v1.35</span></h1><nav class="jump">${SECTIONS.map((s,i)=>`<a href="#sec-${s[0]}" data-tab="${s[0]}"${i===0?` class="on"`:""}>${s[1]}</a>`).join("")}</nav></header><main>${mainHtml}</main><footer>타브 재생: 자체 엔진 · alphaTab · 자세 추정: MediaPipe · 수치는 참고용 추정치입니다. · v1.35 · 퍼블릭 도메인 곡만 수록</footer>`;
+ app.innerHTML=`<header class="top"><h1>🎸 ${esc(G.title)} <span class="mute" style="font-size:12px">v1.36</span></h1><nav class="jump">${SECTIONS.map((s,i)=>`<a href="#sec-${s[0]}" data-tab="${s[0]}"${i===0?` class="on"`:""}>${s[1]}</a>`).join("")}</nav></header><main>${mainHtml}</main><footer>타브 재생: 자체 엔진 · alphaTab · 자세 추정: MediaPipe · 수치는 참고용 추정치입니다. · v1.36 · 퍼블릭 도메인 곡만 수록</footer>`;
  activateTab("home");
  document.addEventListener("click",e=>{const g=e.target.closest("[data-scroll]");if(g){scrollToSec(g.dataset.scroll);if(g.dataset.scroll!=="sec-tuner"&&window.GTTuner)window.GTTuner.stop();}});
  $$("nav.jump a").forEach(a=>a.addEventListener("click",function(ev){ev.preventDefault();activateTab(a.getAttribute("data-tab")||a.textContent);}));
@@ -1493,6 +1493,10 @@ let ctx=null,master=null,ksCache={};
 const P={piece:null,playing:false,paused:false,speed:100,metro:true,metroVol:.7,guitar:true,guitarVol:.8,countIn:true,loop:false,ramp:false,selA:null,selB:null,
  anchorT:0,anchorQ:0,secPerQ:1,nextEv:0,nextClickQ:0,timer:null,raf:null,qEnd:0,qStartRange:0,playStartPerf:0,playedSec:0,mode:"own",at:null,atReady:false,onNote:null,onBeat:null,onStateChange:null,playToken:0,pending:false};
 window.GTP=P;
+/* 싱크(ms) 미세조정 — localStorage gt.syncMs 에 저장(1.36) */
+try{P.syncMs=+localStorage.getItem("gt.syncMs")||0;if(!(P.syncMs>=-200&&P.syncMs<=400))P.syncMs=0;}catch(_){P.syncMs=0;}
+function setSyncMs(v){P.syncMs=Math.max(-200,Math.min(400,Math.round(+v||0)));try{localStorage.setItem("gt.syncMs",String(P.syncMs))}catch(_){}
+ $$("#syncR").forEach(function(r){if(+r.value!==P.syncMs)r.value=P.syncMs});const sv=$("#syncV");if(sv)sv.textContent=P.syncMs+"ms";}
 
 // ---------- parsing ----------
 function parseTex(src){
@@ -1544,7 +1548,7 @@ function layout(pc){
 }
 P.parseTex=parseTex;P.layout=layout;P.stdSvg=stdSvg;P.scoreHtml=scoreHtml;
 
-// ---------- audio (v1.35: 첫 음 타이밍 · 실제 녹음 · 부드러운 엔벨로프) ----------
+// ---------- audio (v1.36: 첫 음 타이밍 · 실제 녹음 · 부드러운 엔벨로프) ----------
 function unlockAudio(){try{const b=ctx.createBuffer(1,1,22050),s=ctx.createBufferSource();s.buffer=b;s.connect(master);s.start(0);const o=ctx.createOscillator(),g=ctx.createGain();g.gain.value=.0001;o.connect(g);g.connect(master);o.start();o.stop(ctx.currentTime+.02)}catch(_){}try{const r=ctx.resume&&ctx.resume();r&&r.catch&&r.catch(()=>{})}catch(_){}}
 function ensureCtx(){if(!ctx){const AC=window.AudioContext||window.webkitAudioContext;try{ctx=new AC({latencyHint:"interactive"})}catch(_){ctx=new AC()}master=ctx.createGain();master.gain.value=.78;const comp=ctx.createDynamicsCompressor();comp.threshold.value=-10;comp.knee.value=14;comp.ratio.value=4;comp.attack.value=.004;comp.release.value=.18;master.connect(comp);comp.connect(ctx.destination);try{TUN_SOUND.preload()}catch(_){}}if(ctx.state==="suspended"&&ctx.resume){try{const r=ctx.resume();r&&r.catch&&r.catch(()=>{})}catch(_){}}return ctx}
 /* AudioContext 는 처음엔 suspended, resume() 은 비동기다. running 이 된 뒤에만 시각을 잡는다 */
@@ -1553,15 +1557,14 @@ function safeStart(margin){return ctx.currentTime+(margin==null?.2:margin)}
 function ksBuf(midi){if(ksCache[midi])return ksCache[midi];const sr=ctx.sampleRate,f=440*Math.pow(2,(midi-69)/12),N=Math.round(sr/f),len=Math.round(sr*1.9);const b=ctx.createBuffer(1,len,sr),d=b.getChannelData(0);const ring=new Float32Array(N);for(let i=0;i<N;i++)ring[i]=Math.random()*2-1;let p=0,prev=0;for(let i=0;i<len;i++){const nx=(p+1)%N;const v=ring[p];ring[p]=.997*.5*(ring[p]+ring[nx]);prev=prev+.35*(v*.5-prev);d[i]=prev;p=nx}ksCache[midi]=b;return b}
 /* 실제 나일론 클래식 기타 녹음(sounds/*.mp3, 16음)을 튜너와 같은 버퍼(TUN_SOUND.buf)로 재생한다.
    ±4반음 안이면 실녹음을 playbackRate 로 옮기고, 그 밖이면 카플러스-스트롱 폴백을 쓴다.
-   고역은 부드럽게 눌러(로우패스 5.2kHz · 4.5kHz 하이셸프 -2.5dB) 날카로움을 다듬고,
+   1.36: 고역을 깎던 로우패스(5.2kHz)·하이셸프(-2.5dB)를 걷어내 실녹음의 맑은 배음·윤기를 그대로 낸다.
    음가 끝에서 뚝 끊지 않고 자연 감쇠 페이드로 여운을 남긴다. */
 function pluck(t,f,s,dur){if(!P.guitar)return;const midi=OPEN[s]+f+((P.piece&&P.piece.capo)||0);const vol=P.guitarVol;
  const src=ctx.createBufferSource(),g=ctx.createGain();let used=false;
  try{const pk=TUN_SOUND&&TUN_SOUND.buf&&TUN_SOUND.pick?TUN_SOUND.pick(midi):null;const buf=pk&&Math.abs(pk.semi)<=4?TUN_SOUND.buf[pk.file]:null;if(buf){src.buffer=buf;src.playbackRate.value=pk.rate;used=true}}catch(_){}
  if(!used)src.buffer=ksBuf(midi);
- const lp=ctx.createBiquadFilter();lp.type="lowpass";lp.frequency.value=5200;lp.Q.value=.5;
- const hs=ctx.createBiquadFilter();hs.type="highshelf";hs.frequency.value=4500;hs.gain.value=-2.5;
- src.connect(lp);lp.connect(hs);hs.connect(g);g.connect(master);
+ /* [고역 보존] 샘플의 고음 배음은 깎지 않는다 — 클리핑은 마스터 컴프레서가 막는다 */
+ src.connect(g);g.connect(master);
  const peak=vol*.72,D=Math.max(.12,dur||.6),ring=used?1.45:1.8;
  const end=Math.max(t+.42,Math.min(t+ring,t+D+.58));
  const sus=Math.max(t+.06,Math.min(t+D*.95,end-.14));
@@ -1595,7 +1598,7 @@ function tick(){
  }
 }
 function countIn(t0){const pc=P.piece,barQ=pc.num*4/pc.den,n=Math.max(1,Math.round(barQ/pc.bq)),sp=secPerQ()*pc.bq;for(let i=0;i<n;i++)click(t0+i*sp,i===0,true);return t0+n*sp}
-function playOwn(fromQ,withCount){ensureCtx();const token=++P.playToken;P.pending=true;const[qa]=rangeQ();const q=fromQ!=null?fromQ:qa;const begin=()=>{if(token!==P.playToken||!P.pending)return;P.pending=false;P.fb=false;P.ct0=ctx.currentTime;P.fbP0=performance.now();const t0=safeStart(.22);const t=(withCount&&P.countIn)?countIn(t0):t0;anchor(q,t);P.playing=true;P.paused=false;P.playStartPerf=perfAt(t);P.segStart=performance.now();clearInterval(P.timer);P.timer=setInterval(tick,25);tick();cancelAnimationFrame(P.raf);P.raf=requestAnimationFrame(ui);stateUI()};whenAudioReady(()=>{if(token!==P.playToken||!P.pending)return;let started=false;const go=()=>{if(started)return;started=true;begin()};try{if(window.TUN_SOUND&&TUN_SOUND.preload&&Object.keys(TUN_SOUND.buf||{}).length<16){TUN_SOUND.preload().then(go,go);setTimeout(go,700)}else go()}catch(_){go()}})}
+function playOwn(fromQ,withCount){ensureCtx();const token=++P.playToken;P.pending=true;const[qa]=rangeQ();const q=fromQ!=null?fromQ:qa;const begin=()=>{if(token!==P.playToken||!P.pending)return;P.pending=false;P.fb=false;P.ct0=ctx.currentTime;P.fbP0=performance.now();const t0=safeStart(.22);const t=(withCount&&P.countIn)?countIn(t0):t0;anchor(q,t);P.playQ=q;P.playing=true;P.paused=false;P.playStartPerf=perfAt(t);P.segStart=performance.now();clearInterval(P.timer);P.timer=setInterval(tick,25);tick();cancelAnimationFrame(P.raf);P.raf=requestAnimationFrame(ui);stateUI()};whenAudioReady(()=>{if(token!==P.playToken||!P.pending)return;let started=false;const go=()=>{if(started)return;started=true;begin()};try{if(window.TUN_SOUND&&TUN_SOUND.preload&&Object.keys(TUN_SOUND.buf||{}).length<16){TUN_SOUND.preload().then(go,go);setTimeout(go,700)}else go()}catch(_){go()}})}
 function stop(natural){P.playToken=(P.playToken||0)+1;P.pending=false;if(P.mode==="at"){try{P.at.stop()}catch(e){}}P.playing=false;P.paused=false;clearInterval(P.timer);cancelAnimationFrame(P.raf);logSeg();$$(".tcol.now,.score-slot.now").forEach(c=>c.classList.remove("now"));stateUI();if(P.onStop)P.onStop(natural)}
 function pause(){P.playToken=(P.playToken||0)+1;P.pending=false;if(P.mode==="at"){try{P.at.pause()}catch(e){}P.paused=true;P.playing=false;logSeg();stateUI();return}if(!P.playing)return;P.pauseQ=tToQ(nowT());P.playing=false;P.paused=true;clearInterval(P.timer);cancelAnimationFrame(P.raf);logSeg();stateUI()}
 function resume(){if(P.mode==="at"){try{P.at.play()}catch(e){}P.paused=false;P.playing=true;P.segStart=performance.now();stateUI();return}if(!P.paused)return;playOwn(P.pauseQ,false)}
@@ -1605,7 +1608,7 @@ function logSeg(){if(P.segStart){const sec=(performance.now()-P.segStart)/1000;i
 let lastBeatShown=-1,lastCol=-1;
 function audT(){let lat=0;try{lat=(ctx.outputLatency||0)+(ctx.baseLatency||0)}catch(_){}if(!(lat>0&&lat<1))lat=0;if(P.fb)lat=0;return nowT()-lat-(P.syncMs||0)/1000}
 P.audT=()=>ctx?audT():0;
-function ui(){if(!P.playing||P.mode!=="own")return;if(!P.fb&&performance.now()-P.fbP0>700&&ctx.currentTime-P.ct0<.1){P.fb=true;try{ctx.resume()}catch(_){}if(window.GT_SHOWERR)GT_SHOWERR("휴대폰이 소리 재생을 막고 있어요. 커서는 계속 움직여요. 미디어 볼륨을 올리고 ■ 후 ▶를 다시 눌러 보세요.")}const q=tToQ(audT());const pc=P.piece;
+function ui(){if(!P.playing||P.mode!=="own")return;if(!P.fb&&performance.now()-P.fbP0>700&&ctx.currentTime-P.ct0<.1){P.fb=true;try{ctx.resume()}catch(_){}if(window.GT_SHOWERR)GT_SHOWERR("휴대폰이 소리 재생을 막고 있어요. 커서는 계속 움직여요. 미디어 볼륨을 올리고 ■ 후 ▶를 다시 눌러 보세요.")}const qRaw=tToQ(audT());const q=qRaw<(P.playQ||0)?(P.playQ||0):qRaw;const pc=P.piece;
  let idx=-1;for(let i=Math.max(0,P.nextEv-8);i<pc.events.length;i++){if(pc.events[i].q<=q+1e-6)idx=i;else break}
  if(window.GTK&&pc.sheet){try{GTK.tick(q,idx)}catch(_){}}
  if(idx!==lastCol&&pc.sheet){lastCol=idx;sheetCursor(pc.events[idx])}
@@ -1945,7 +1948,7 @@ function renderSheet(pc,box){if(window.GTFS&&GTFS.on)GTFS.close();const sh=pc.sh
   const bars=Object.keys(first).filter(k=>+k.split(":")[0]===si).map(k=>{const bi=first[k],b=sh.bars[bi];return `<div class="sbar ${sheetSel(bi)?'sel':''}" data-bar="${bi}" style="left:${(b.x0-sh.cx0)/cw*100}%;width:${(b.x1-b.x0)/cw*100}%"></div>`}).join("");
   return `<div class="sstrip" id="ss-${si}" style="aspect-ratio:${cw}/${h}"><img src="${sh.imgs[sy.p]}" alt="" style="width:${pg.w/cw*100}%;margin-left:${-sh.cx0/cw*100}%;margin-top:${-sy.y0/cw*100}%">${bars}</div>`}).join("");
  box.innerHTML=`<div class="viewbar"><button class="btn sm ghost" id="fsBtn" title="악보만 화면 가득 보기">⛶ 전체화면</button><label class="mute" style="display:inline-flex;align-items:center;gap:4px">싱크 <input id="syncR" type="range" min="-200" max="400" step="20" value="${P.syncMs||0}" style="width:110px"><span id="syncV">${P.syncMs||0}ms</span></label></div><div class="mute">${esc(pc.title)} · ${pc.num}/${pc.den} · 원래 템포 ${pc.tempo}${pc.capo?` · 카포 ${pc.capo}프렛`:""} · 원본 악보 위로 빨간 선이 소리와 함께 움직여요.${pc.fromPdf?"":" 도돌이표 순서대로 연주해요."}</div>${pc.omr?omrBar(pc):""}<div class="tabwrap sheetwrap ${pc.omr&&P.barEdit?"editing":""}" id="tabWrap">${strips}<div id="scur" class="scur" style="display:none"></div></div><div class="fsbar"><button class="btn" id="fsPlay">${P.playing?"⏸ 일시정지":"▶ 재생"}</button><button class="btn ghost" id="fsExit">닫기</button></div><div class="mute">마디를 누르면 반복 구간(시작→끝) 선택, 세 번째 누르면 해제.</div>`;
- const r=$("#syncR");if(r)r.oninput=()=>{P.syncMs=+r.value;$("#syncV").textContent=r.value+"ms"};
+ const r=$("#syncR");if(r){r.value=P.syncMs||0;r.oninput=()=>setSyncMs(r.value);}const sv0=$("#syncV");if(sv0)sv0.textContent=(P.syncMs||0)+"ms";
  $("#fsBtn").onclick=async()=>{const t=$("#tabWrap")||box;if(window.GTFS&&GTFS.open(t,{title:pc.title||"악보",which:"sheet"}))return;try{await box.requestFullscreen();try{await screen.orientation.lock("landscape")}catch(e){}}catch(e){box.scrollIntoView({block:"center"})}};
  $("#fsExit").onclick=()=>{if(document.fullscreenElement)document.exitFullscreen()};
  $("#fsPlay").onclick=()=>{const b=$("#playBtn");if(b)b.click();setTimeout(()=>{const f=$("#fsPlay");if(f)f.textContent=P.playing?"⏸ 일시정지":"▶ 재생"},80)};
@@ -1983,7 +1986,7 @@ function renderTab(){
  if(!P.view)P.view="both";box.classList.add("wide","big");const vS=P.view!=="tab",vT=P.view!=="std";
  box.innerHTML=`<div class="viewbar"><button class="btn sm ${P.view==="both"?"on":""}" data-view="both">오선+타브</button><button class="btn sm ${P.view==="std"?"on":""}" data-view="std">오선보</button><button class="btn sm ${P.view==="tab"?"on":""}" data-view="tab">타브</button><button class="btn sm ghost" id="fsBtn" title="악보만 화면 가득 보기">⛶ 전체화면</button><label class="mute" style="display:inline-flex;align-items:center;gap:4px">싱크 <input id="syncR" type="range" min="-200" max="400" step="20" value="${P.syncMs||0}" style="width:110px"><span id="syncV">${P.syncMs||0}ms</span></label></div><div class="mute">${esc(pc.title)} · ${pc.num}/${pc.den} · 원래 템포 ${pc.tempo}${pc.capo?` · 카포 ${pc.capo}프렛`:""}${pc.assumed?" · 리듬은 8분음표로 가정했어요":""}</div><div class="tabwrap scorewrap" id="tabWrap"><div class="score-inner">${scoreHtml(pc,{showStaff:vS,showTab:vT,barClick:true,slotId:true,selA:P.selA,selB:P.selB,durLabel:!vS})}</div></div><div class="fsbar"><button class="btn" id="fsPlay">${P.playing?"⏸ 일시정지":"▶ 재생"}</button><button class="btn ghost" id="fsExit">닫기</button></div><div class="mute">마디 번호를 누르면 반복 구간(시작→끝) 선택, 세 번째 누르면 해제. 오선보는 기타 표기(실음보다 한 옥타브 위), 소리는 카포까지 반영해요. 악보 불빛이 소리보다 빠르거나 느리면 '싱크'를 조절하세요.</div>`;
  $$("#ownView [data-view]").forEach(b=>b.onclick=()=>{P.view=b.dataset.view;renderTab()});
- {const r=$("#syncR");if(r)r.oninput=()=>{P.syncMs=+r.value;$("#syncV").textContent=r.value+"ms"}}
+ {const r=$("#syncR");if(r){r.value=P.syncMs||0;r.oninput=()=>setSyncMs(r.value);}const sv0=$("#syncV");if(sv0)sv0.textContent=(P.syncMs||0)+"ms";}
  $("#fsBtn").onclick=async()=>{const t=$("#tabWrap")||box;if(window.GTFS&&GTFS.open(t,{title:pc.title||"악보",which:"tab"}))return;try{await box.requestFullscreen();try{await screen.orientation.lock("landscape")}catch(e){}}catch(e){box.scrollIntoView({block:"center"})}};
  $("#fsExit").onclick=()=>{if(document.fullscreenElement)document.exitFullscreen()};
  $("#fsPlay").onclick=()=>{const b=$("#playBtn");if(b)b.click();setTimeout(()=>{const f=$("#fsPlay");if(f)f.textContent=P.playing?"⏸ 일시정지":"▶ 재생"},80)};
@@ -2117,7 +2120,7 @@ async function addFiles(files){const IMG=["jpg","jpeg","png","webp"];const isImg
 
 P.addFiles=addFiles;
 P.init=()=>{
- $("#sec-practice").innerHTML=`<h2>연습 <span class="mute" style="font-size:12px">v1.35</span></h2>
+ $("#sec-practice").innerHTML=`<h2>연습 <span class="mute" style="font-size:12px">v1.36</span></h2>
  <div class="card lib" id="libCard"><div class="row" style="justify-content:space-between"><h3 style="margin:0">📂 내 악보</h3><span class="btn sm" id="libAddBtn" style="position:relative;overflow:hidden;display:inline-flex;align-items:center">파일 추가<input id="libFile" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.txt,.tex,.gp,.gp3,.gp4,.gp5,.gpx,.gp7,.xml,.musicxml,.mxl,application/pdf,image/jpeg,image/png,image/*,text/plain,*/*" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:40px"></span></div><div class="mute" style="margin:6px 0">버튼이 안 열리면 여기를 눌러 고르세요: <input id="libFile2" type="file" multiple accept="application/pdf,image/jpeg,image/png,image/*,*/*"></div><div id="libDrop" class="mute" style="border:1px dashed var(--line);border-radius:10px;padding:8px;margin:8px 0;text-align:center">PDF·JPG·PNG 악보(스캔·사진도 가능, 사진 여러 장은 한 곡으로)·Guitar Pro·MusicXML·텍스트 타브 · 여기로 끌어 놓아도 돼요</div><div id="libList"></div></div>
  <details class="card lib" id="drillCard"><summary><b>기본 연습 패턴 (기술용)</b></summary><div id="builtList"></div></details>
  <div class="card" id="playCard"><div class="row" style="justify-content:space-between"><b id="posInfo">마디 -</b><span id="selInfo" class="mute">구간: 전체</span></div><div class="beat" id="beat" style="margin:8px auto"></div>

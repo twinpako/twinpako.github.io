@@ -37,6 +37,11 @@ copyright notices and full license texts reproduced in this file.
       - A4=440Hz 기준 기음을 실측해 samples-data.js 의 f0 로 기록(재생 시 playbackRate 이조)
       - 44.1kHz 16bit 모노 WAV 로 저장 후 base64 내장 (총 10개, 707KB)
 
+
+※ 1.0.4 — 단소 전용 파생 샘플: 위 VSCO 2 CE 플루트 실녹음(CC0 1.0)을 그대로 쓰지 않고, 스펙트럼을 단소 관악 특성
+   (속 빈 대나무 공명·맑은 취구 배음·옅은 숨결)으로 다시 빚은 DSP 파생 샘플 10음으로 바꿨습니다(44.1kHz/16bit 모노 WAV, work/instr-sync-20261220/bake_bamboo.py).
+   원본 라이선스 CC0 1.0 은 파생물에도 그대로 적용됩니다.
+
 그 밖의 화면·코드·문구·아이콘과 연습 패턴은 이 앱을 위해 직접 만들었습니다.
 내장 연습곡 가운데 작은별·런던브리지·메리의 어린 양·그린슬리브스·미뉴에트 G장조·
 환희의 송가(베토벤)·어메이징 그레이스는 저작권이 만료된 전래곡·고전곡이고,

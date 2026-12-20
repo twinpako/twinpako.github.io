@@ -363,14 +363,14 @@
     }
     var hp = ctx.createBiquadFilter();
     hp.type = 'highpass'; hp.frequency.value = Math.max(40, Math.min(220, f * 0.35)); hp.Q.value = 0.6;
-    /* 몸통(320Hz)을 살짝 살리고 6kHz 위 활·해머의 날카로움은 눌러 부드럽게 */
+    /* 몸통(320Hz)만 살짝 살린다. [고역 보존] 활·해머의 맑은 고음 배음과 공기감을 깎는
+       하이셸프 감쇄는 걸지 않는다(클리핑은 마스터 소프트 리미터가 막는다). */
     var body = ctx.createBiquadFilter();
     body.type = 'peaking'; body.frequency.value = 320; body.Q.value = 0.9;
     body.gain.value = (I.id === 'violin' ? 1.2 : 1.6);
-    var silk = ctx.createBiquadFilter();
-    silk.type = 'highshelf'; silk.frequency.value = 6200;
-    silk.gain.value = (I.id === 'piano' ? -1.6 : -2.4);
-    src.connect(hp); hp.connect(body); body.connect(silk); silk.connect(out);
+    var air = ctx.createBiquadFilter();
+    air.type = 'highshelf'; air.frequency.value = 4200; air.gain.value = 2.5;
+    src.connect(hp); hp.connect(body); body.connect(air); air.connect(out);
     var g = out.gain;
     var peak = Math.min(4.0, (vol == null ? 0.32 : vol) * SAMP.gain);
     if (one) {
@@ -425,7 +425,7 @@
       var o = ctx.createOscillator(); o.type = 'triangle'; o.frequency.value = f;
       var o2 = ctx.createOscillator(); o2.type = 'sine'; o2.frequency.value = f * 2;
       var g2 = ctx.createGain(); g2.gain.value = 0.22;
-      var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = Math.min(9000, 1600 + f * 4);
+      var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = Math.min(14000, 6000 + f * 6);
       o.connect(lp); o2.connect(g2); g2.connect(lp); lp.connect(out);
       g.setValueAtTime(0, t);
       g.linearRampToValueAtTime(pk, t + 0.008);
@@ -444,7 +444,7 @@
     var s2 = ctx.createOscillator(); s2.type = 'sawtooth'; s2.frequency.value = f * (opts.steady ? 1.0004 : 1.004);
     var mix = ctx.createGain(); mix.gain.value = 0.55;
     var lp2 = ctx.createBiquadFilter(); lp2.type = 'lowpass';
-    lp2.frequency.value = Math.min(5600, Math.max(900, f * 4.2)); lp2.Q.value = 0.7;
+    lp2.frequency.value = Math.min(12000, Math.max(2000, f * 8)); lp2.Q.value = 0.7;
     var body = ctx.createBiquadFilter(); body.type = 'peaking';
     body.frequency.value = Math.min(3000, f * 3); body.Q.value = 1; body.gain.value = 3;
     s.connect(mix); s2.connect(mix); mix.connect(lp2); lp2.connect(body); body.connect(out);
@@ -1936,6 +1936,8 @@
     return { x: an[an.length - 1].x, y: y, h: h, bar: bi };
   }
 
+  /* 내장 SVG 악보의 박자 → x 좌표(SVG viewBox 단위).
+     음표 사이를 뚝뚝 뛰지 않고 '앞 음표 → 다음 음표(또는 마디 끝 선)' 사이를 연속 선형 보간한다. */
   function beatToX(pc, beat) {
     if (pc.image) {
       var p = beatToPos(pc, beat);
@@ -1943,11 +1945,27 @@
     }
     var list = pc.ev.filter(function (e) { return e.x != null; });
     if (!list.length) return 0;
-    var prev = list[0];
+    if (beat <= list[0].t + 1e-9) return list[0].x;      /* 카운트인·시작 전: 첫 음 위치에 대기 */
+    var prev = list[0], next = null;
     for (var j = 0; j < list.length; j++) {
-      if (list[j].t <= beat) prev = list[j]; else break;
+      if (list[j].t <= beat + 1e-9) prev = list[j];
+      else { next = list[j]; break; }
     }
-    return prev.x;
+    var bi = barIndexAt(pc, beat), gi = (pc.barInfo || [])[bi];
+    var t0, x0 = prev.x, t1, x1;
+    if (next && (!gi || next.t <= gi.start + gi.len + 1e-6)) {
+      t0 = prev.t; t1 = next.t; x1 = next.x;
+      if (t1 <= t0 + 1e-9) return x0;
+    } else {
+      /* 마지막 음 이후 — 마디 끝 선까지 쭉 이동 */
+      t0 = prev.t;
+      t1 = gi ? (gi.start + gi.len) : (prev.t + (prev.d || 1));
+      x1 = (pc._barX && pc._barX[bi + 1] != null) ? pc._barX[bi + 1] : (pc._W ? pc._W - 9 : x0);
+      if (x1 < x0) x1 = x0;
+      if (t1 <= t0 + 1e-9) return x0;
+    }
+    var f = clamp((beat - t0) / (t1 - t0), 0, 1);
+    return x0 + (x1 - x0) * f;
   }
 
   /* ================= 악보 보기·연주 ================= */
@@ -1955,8 +1973,27 @@
     piece: null, playing: false, paused: false, speed: 100, metro: true, tone: true,
     countIn: true, loop: false, selA: null, selB: null,
     nodes: [], clicks: [], timer: null, raf: null, startT: 0, startBeat: 0, endBeat: 0, secBeat: 0.5,
-    curBeat: 0, pending: false, playToken: 0, metroVol: 0.45, W: 0, H: 0, pdf: null, loops: 0
+    curBeat: 0, pending: false, playToken: 0, metroVol: 0.45, W: 0, H: 0, pdf: null, loops: 0,
+    syncMs: clamp(+(LS('syncMs') || 0), -200, 400)      /* 사용자 싱크 미세조정(ms) — localStorage ht.syncMs */
   };
+
+  /* ---------- 출력 지연 보정 ----------
+     AudioContext.currentTime 은 '지금 소리를 만들고 있는 시각'이다. 스피커에서 실제로 들리기까지는
+     outputLatency + baseLatency(안드로이드 100~250ms)가 더 걸린다. 커서는 지금 들리고 있는 시각(audT)을
+     기준으로 움직여야 카운트인 동안 첫 음 위치에 머물다가 첫 본음이 울리는 순간(beat 0) 정확히 출발한다. */
+  function audioLatency() {
+    var l = 0;
+    try { l = (AC.outputLatency || 0) + (AC.baseLatency || 0); } catch (e) { l = 0; }
+    if (!(l > 0 && l < 1)) l = 0;
+    return l;
+  }
+  function audT() { return (AC ? AC.currentTime : 0) - audioLatency() - ((P.syncMs || 0) / 1000); }
+  function setSync(ms) {
+    P.syncMs = clamp(Math.round(+ms || 0), -200, 400);
+    LS('syncMs', String(P.syncMs));
+    $$('#pvSyncR, #fsSyncR').forEach(function (r) { if (+r.value !== P.syncMs) r.value = P.syncMs; });
+    $$('#pvSyncV, #fsSyncV').forEach(function (v) { v.textContent = P.syncMs + 'ms'; });
+  }
 
   /* 클릭 한 번 — 실시간 재생과 오프라인 렌더가 같은 함수를 쓴다(ctx/dest 생략 시 화면 출력) */
   function clickAt(t, acc, vol, ctx, dest) {
@@ -2100,7 +2137,8 @@
 
       function loop() {
         if (!P.playing || token !== P.playToken) return;
-        var beat = P.startBeat + (AC.currentTime - P.startT) / secBeat;
+        /* 지금 스피커로 '들리는' 시각 기준 박자 — 카운트인(음수) 동안은 paintCursor 가 첫 음 위치에 붙잡는다 */
+        var beat = P.startBeat + (audT() - P.startT) / secBeat;
         P.curBeat = beat;
         paintCursor(pc, beat);
         var biNow = barIndexAt(pc, beat);
@@ -2179,6 +2217,14 @@
       return;
     }
     var x = beatToX(pc, beat);
+    /* SVG viewBox 폭과 실제 화면에 그려진 폭(clientWidth)의 비율을 정확히 맞춘다 —
+       좁은 화면에서는 svg{max-width:100%} 로 줄어들므로, 비율을 곱해야 커서가 음표 머리 위에 겹친다. */
+    var svgNode = inner.querySelector('svg.score-svg');
+    var svgW = svgNode ? (+svgNode.getAttribute('width') || pc._W || 0) : (pc._W || 0);
+    if (svgW > 1 && svgNode) {
+      var sxk = (svgNode.clientWidth || svgW) / svgW;
+      x = x * sxk;
+    }
     sc.style.display = 'block';
     sc.style.left = x + 'px';
     /* 자동 스크롤 — 커서가 보이게 */
@@ -2326,6 +2372,7 @@
         '<button class="btn ghost sm" data-tbpm="10">+10</button>' +
         '<input type="range" id="pvBpmR" min="40" max="220" step="1" value="' + pc.tempo + '" style="flex:1;min-width:110px"></div>' : '') +
       '<div class="row" style="margin-top:6px"><input type="range" id="pvSpeedR" min="40" max="140" step="5" value="' + P.speed + '">' +
+      '<label class="mute small" style="display:inline-flex;align-items:center;gap:4px">싱크 <input type="range" id="pvSyncR" min="-200" max="400" step="10" value="' + (P.syncMs || 0) + '" style="width:96px"> <b id="pvSyncV" style="min-width:46px;text-align:right;font-variant-numeric:tabular-nums">' + (P.syncMs || 0) + 'ms</b></label>' +
       '<label class="mute small"><input type="checkbox" id="pvCount"' + (P.countIn ? ' checked' : '') + '> 카운트인 1마디</label>' +
       '<label class="mute small"><input type="checkbox" id="pvLoop"' + (P.loop ? ' checked' : '') + '> 구간 반복</label>' +
       '<label class="mute small"><input type="checkbox" id="pvMetro"' + (P.metro ? ' checked' : '') + '> 메트로놈</label>' +
@@ -2363,6 +2410,7 @@
     var sr = $('#pvSpeedR');
     if (sr) sr.oninput = function () { P.speed = +this.value; var l = $('#pvSpeed'); if (l) l.textContent = '속도 ' + P.speed + '%'; syncBar(); if (FS.on) syncFs(); };
     var ci = $('#pvCount'); if (ci) ci.onchange = function () { P.countIn = this.checked; };
+    var syr = $('#pvSyncR'); if (syr) syr.oninput = function () { setSync(this.value); };
     var lp = $('#pvLoop'); if (lp) lp.onchange = function () { P.loop = this.checked; syncBar(); };
     var mt = $('#pvMetro'); if (mt) mt.onchange = function () { P.metro = this.checked; syncBar(); if (FS.on) syncFs(); };
     var tn = $('#pvTone'); if (tn) tn.onchange = function () { P.tone = this.checked; syncBar(); if (FS.on) syncFs(); };
@@ -2461,6 +2509,8 @@
     FS.scale = s;
   }
   function syncFs() {
+    var fsyr = $('#fsSyncR'); if (fsyr && +fsyr.value !== (P.syncMs || 0)) fsyr.value = P.syncMs || 0;
+    var fsv = $('#fsSyncV'); if (fsv) fsv.textContent = (P.syncMs || 0) + 'ms';
     var b = $('#fsPlay'); if (b) b.textContent = P.playing ? '⏸ 일시정지' : '▶ 재생';
     var sp = $('#fsSpd'); if (sp) sp.textContent = P.speed + '%';
     var br = $('#fsBar'); if (br) br.textContent = barLabel(P.piece, P.curBeat);
@@ -2469,6 +2519,9 @@
   }
   function wireFs() {
     $('#fsClose').onclick = fsClose;
+    var fsyr = $('#fsSyncR');
+    if (fsyr) { fsyr.value = P.syncMs || 0; fsyr.oninput = function () { setSync(this.value); }; }
+    var fsv = $('#fsSyncV'); if (fsv) fsv.textContent = (P.syncMs || 0) + 'ms';
     $('#fsPlay').onclick = function () {
       if (P.playing) { P.paused = true; P.pauseBeat = P.curBeat; stopPlay(); this.textContent = '▶ 이어서'; return; }
       playPiece(P.paused && P.pauseBeat != null ? barOfBeat(P.piece, P.pauseBeat) : soundStartBar(P.piece));
@@ -3466,7 +3519,11 @@
     state: P,
     /* 검증·진단용 — 실제 화면과 같은 함수를 그대로 부른다 */
     paintCursor: paintCursor,
+    beatToX: beatToX,
     beatToPos: beatToPos,
+    audT: audT,
+    audioLatency: audioLatency,
+    setSync: setSync,
     barIndexAt: barIndexAt,
     analyzeCanvas: function (cv) { return analyze(cv); },
     openSheet: openSheet,

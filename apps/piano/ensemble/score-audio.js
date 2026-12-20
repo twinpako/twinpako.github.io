@@ -248,9 +248,9 @@
       body = c.createBiquadFilter(); body.type = 'peaking';
       body.frequency.value = 420; body.Q.value = 0.9; body.gain.value = 1.8;
       pres = c.createBiquadFilter(); pres.type = 'peaking';
-      pres.frequency.value = 3200; pres.Q.value = 0.7; pres.gain.value = 1.1;   /* 날카로움 완화 */
+      pres.frequency.value = 3200; pres.Q.value = 0.7; pres.gain.value = 2.1;   /* 상큼한 존재감 복원 */
       air = c.createBiquadFilter(); air.type = 'highshelf';
-      air.frequency.value = 8200; air.gain.value = 0.4;
+      air.frequency.value = 8200; air.gain.value = 2.0;                         /* 공기감 복원 */
     }
 
     var lim = softLimit(c);
@@ -365,17 +365,17 @@
     var total = buf.duration;
     var g = c.createGain();
     var tail = dest;
-    /* 주선율은 살짝 앞으로 — 존재감(3kHz)은 남기되 고역 공기감은 눌러 날카롭지 않게 */
+    /* 주선율은 살짝 앞으로 — 존재감(3kHz)과 공기감(7kHz)을 조금 더 (고역 감쇄 없음) */
     if (o.lead && c.createBiquadFilter) {
       var pr = c.createBiquadFilter();
-      pr.type = 'peaking'; pr.frequency.value = 3000; pr.Q.value = 0.9; pr.gain.value = 1.2;
+      pr.type = 'peaking'; pr.frequency.value = 3100; pr.Q.value = 0.9; pr.gain.value = 2.6;
       var ai = c.createBiquadFilter();
-      ai.type = 'highshelf'; ai.frequency.value = 7000; ai.gain.value = 0.2;
+      ai.type = 'highshelf'; ai.frequency.value = 7000; ai.gain.value = 2.0;
       g.connect(pr); pr.connect(ai); ai.connect(dest);
     } else {
       g.connect(dest);
     }
-    var level = peak * (o.lead ? 1.08 : 1.0);
+    var level = peak * (o.lead ? 1.1 : 1.0);
     var atk = o.st ? 0.003 : o.ac ? 0.005 : kind === 'sus' ? 0.030 : 0.006;
     var rel = o.st ? 0.05 : kind === 'sus' ? 0.14 : 0.12;
     var end = t + Math.max(0.05, dur);
@@ -745,14 +745,14 @@
       node.connect(bd); node = bd;
     }
     if (spec.pres) {
-      /* v1.35: 악기별 프레즌스·공기감 부스트를 줄여 전체적으로 날카로운 느낌을 다듬는다 */
+      /* 악기별 프레즌스·공기감을 본래 값대로 살린다(먹먹한 고역 감쇄 없음) */
       var pr = c.createBiquadFilter(); pr.type = 'peaking';
-      pr.frequency.value = spec.pres[0]; pr.Q.value = 0.8; pr.gain.value = spec.pres[1] * 0.55;
+      pr.frequency.value = spec.pres[0]; pr.Q.value = 0.8; pr.gain.value = spec.pres[1];
       node.connect(pr); node = pr;
     }
     if (spec.air) {
       var ai = c.createBiquadFilter(); ai.type = 'highshelf';
-      ai.frequency.value = 8500; ai.gain.value = spec.air * 0.35;
+      ai.frequency.value = 8500; ai.gain.value = spec.air;
       node.connect(ai); node = ai;
     }
     node.connect(dest);
@@ -826,16 +826,8 @@
       g.gain.setValueAtTime(level, Math.max(t + attack, end - release));
       g.gain.exponentialRampToValueAtTime(FLOOR, end);
     }
-    /* 세게 칠수록 밝아지는 저역 통과 — 벨로시티가 음량만이 아니라 음색에도 닿게 */
-    var velN = clamp((o.vel || 88) / 127, 0.15, 1);
-    if (c.createBiquadFilter && !sustain) {
-      var lp = c.createBiquadFilter();
-      lp.type = 'lowpass'; lp.Q.value = 0.4;
-      lp.frequency.value = 2600 + 9800 * velN * velN;
-      src.connect(lp); lp.connect(g);
-    } else {
-      src.connect(g);
-    }
+    /* [고역 보존] 실녹음 샘플에 저역통과(로우패스)를 걸지 않는다 — 맑은 고음 배음을 그대로 낸다 */
+    src.connect(g);
     g.connect(instEQ(c, dest, inst));
     try { src.start(t, offset); } catch (e) { return false; }
     try { src.stop(end + 0.03); } catch (e) {}
@@ -1910,16 +1902,14 @@
     var pn = c.createStereoPanner();
     pn.pan.value = pan;
     var wide = role === 'harmony' || role === 'inner' || role === 'comp' || role === 'accompaniment' || inst === 'pad';
-    /* 반주 계열은 중음역(450~600Hz)을 살짝 올려 몸통을 만들고, 6kHz 를 살짝 덜어
-       주선율의 프레즌스가 가리지 않게 합니다. */
+    /* 반주 계열은 중음역(520Hz)을 살짝 올려 몸통을 만들되, 고역 감쇄(6kHz 하이셸프 -1.6dB)는
+       걸지 않는다 — 반주 악기의 맑은 고음 배음·공기감도 그대로 살린다. */
     var src = node;
     if (wide && c.createBiquadFilter) {
       try {
         var body = c.createBiquadFilter();
         body.type = 'peaking'; body.frequency.value = 520; body.Q.value = 0.8; body.gain.value = 2.6;
-        var soft = c.createBiquadFilter();
-        soft.type = 'highshelf'; soft.frequency.value = 6000; soft.gain.value = -1.6;
-        node.connect(body); body.connect(soft); src = soft;
+        node.connect(body); src = body;
       } catch (e) { src = node; }
     }
     src.connect(pn); pn.connect(dest);
@@ -2128,10 +2118,25 @@
     }
 
     function secOfQ(q) { return q * 60 / Math.max(20, E.tempo) / E.rate; }
+    /* [커서 싱크] 스피커에서 실제로 '들리는' 시각 기준 — 출력 지연(outputLatency+baseLatency)과
+       사용자 싱크(ht.syncMs / gt.syncMs, ms)를 뺀 시각으로 박자를 계산한다. */
+    function ensLatency(c) {
+      var l = 0;
+      try { l = (c.outputLatency || 0) + (c.baseLatency || 0); } catch (e) { l = 0; }
+      if (!(l > 0 && l < 1)) l = 0;
+      return l;
+    }
+    function ensSyncSec() {
+      var v = 0;
+      try { v = +(global.localStorage && global.localStorage.getItem('ht.syncMs')) || +(global.localStorage && global.localStorage.getItem('gt.syncMs')) || 0; } catch (e) { v = 0; }
+      if (!(v >= -200 && v <= 400)) v = 0;
+      return v / 1000;
+    }
     function curQ() {
       if (!E.playing) return E.curQ;
       var c = E.ctx; if (!c) return E.q0;
-      return E.q0 + Math.max(0, (c.currentTime - E.t0)) * Math.max(20, E.tempo) * E.rate / 60;
+      var now = c.currentTime - ensLatency(c) - ensSyncSec();
+      return E.q0 + Math.max(0, (now - E.t0)) * Math.max(20, E.tempo) * E.rate / 60;
     }
 
     function firstEvAt(q) {
@@ -2543,7 +2548,10 @@
     }
 
     function state() {
-      var q = E.playing ? curQ() : E.curQ;
+      var qRaw = E.playing ? curQ() : E.curQ;
+      /* 카운트인(예비박) 동안에는 커서를 시작 음(playFrom) 위치에 정확히 붙잡아 둔다 —
+         첫 본음이 울리는 순간(beat=playFrom)부터 커서가 출발한다. */
+      var q = (E.playing && E.playFrom != null && qRaw < E.playFrom) ? E.playFrom : qRaw;
       var starts = E.measureStarts;
       var mi = 0;
       for (var i = 0; i + 1 < starts.length; i++) { if (q >= starts[i] - 1e-6) mi = i; }
