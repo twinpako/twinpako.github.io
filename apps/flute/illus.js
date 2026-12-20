@@ -1,4 +1,4 @@
-/* 플루트 홈티처 1.1.1 — 설명 전에 보여 주는 맞춤형 애니메이션 SVG 삽화
+/* 플루트 홈티처 1.1.2 — 설명 전에 보여 주는 맞춤형 애니메이션 SVG 삽화
    window.FLILLUS.get(kind, key): kind = 'basic' | 'gloss' | 'level' | 'scale' */
 (function () {
   'use strict';

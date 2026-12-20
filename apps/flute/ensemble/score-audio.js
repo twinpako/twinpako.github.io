@@ -41,7 +41,7 @@
   var LOOKAHEAD = 0.75;
   var TICK_MS = 80;
   var ECO_LOAD = 90;
-  function START_DELAY() { return 0.18; }
+  function START_DELAY() { return 0.24; }
 
   /* ============================================ 공용 깨우기 시계(Web Worker)
 
@@ -134,12 +134,31 @@
     return ws;
   }
 
-  /* 마지막에 걸어 두는 소프트 리밋 — 어떤 화음이 겹쳐도 찢어지지 않게 */
-  function softLimit(c) {
-    var ws = c.createWaveShaper();
-    ws.curve = tanhCurve(1.18);
-    ws.oversample = 'none';
-    return ws;
+  /* 1.1.9 — 마지막 소프트 리미터.
+     예전 softLimit(tanhCurve(1.18)) 은 작은 소리에도 기울기 1.42(+3dB)·큰 소리 1.0 의 포화 곡선을
+     전 구간에 씌워 합주 화음이 겹칠 때마다 3~5% 고조파 왜곡('지글거림')을 만들었다.
+     이제는 0.84 아래 완전 선형, 0.84~0.97 만 부드럽게 누른다(기울기 연속).
+     입력을 1/2 로 줄여 곡선(정의역 ±1)에 넣고 다시 ×2 — 원래 ±2.0(6dB 여유)까지 딱딱하게 잘리지 않는다. */
+  var LIM_KNEE = 0.84, LIM_CEIL = 0.97;
+  var LIM_CURVE = null;
+  function limCurve() {
+    if (LIM_CURVE) return LIM_CURVE;
+    var n = 4096, curve = new Float32Array(n), k2 = LIM_KNEE / 2, c2 = LIM_CEIL / 2, L = c2 - k2;
+    for (var i = 0; i < n; i++) {
+      var x = i * 2 / n - 1, a = Math.abs(x);
+      var y = a <= k2 ? a : k2 + L * Math.tanh((a - k2) / L);
+      curve[i] = x < 0 ? -y : y;
+    }
+    LIM_CURVE = curve;
+    return curve;
+  }
+  function softLimit(c, dest) {
+    var pre = c.createGain(); pre.gain.value = 0.5;
+    var ws = c.createWaveShaper(); ws.curve = limCurve(); ws.oversample = '2x';
+    var post = c.createGain(); post.gain.value = 2.0;
+    pre.connect(ws); ws.connect(post);
+    if (dest) post.connect(dest);
+    return pre;
   }
 
   function osc(c, type, freq, gain, dest) {
@@ -229,16 +248,12 @@
     /* 자연 연주를 꺼도 홀 울림은 조금 남깁니다(완전 건조하면 소리가 얇아집니다) */
     wet.gain.value = human ? wetLevel : wetLevel * 0.35;
 
-    var comp = c.createDynamicsCompressor();
-    comp.threshold.value = -17;
-    comp.knee.value = 15;
-    comp.ratio.value = 2.4;
-    comp.attack.value = 0.012;
-    comp.release.value = 0.28;
-
+    /* 1.1.9 — DynamicsCompressor 제거.
+       Chrome 의 컴프레서는 메이크업 게인이 붙어 있어(threshold -17 에서 조용한 소리 +3.1dB,
+       큰 소리 0dB) 합주가 진행되는 동안 게인을 ±3dB 씩 오르내리게 했다 — 이것이 '지글지글 끓는' 소리.
+       이제 사슬은 고정 게인 + EQ + 소프트 리미터뿐이라 평소엔 100% 선형이고 펌핑이 없다. */
     var make = c.createGain();
-    /* 1.7.5 — 반주를 올린 만큼 마스터 총량을 낮춰 피크 여유를 지킵니다(클리핑 0). */
-    make.gain.value = 0.98;
+    make.gain.value = 1.62;
 
     /* 마스터 EQ — 저역 웅웅거림을 걷고, 중음역(몸통)을 따뜻하게 살리며
        프레즌스로 폰 스피커에서도 또렷하게. 1.7.5 에서 420Hz 중음역을 더했습니다. */
@@ -253,26 +268,24 @@
       air.frequency.value = 8200; air.gain.value = 2.0;                         /* 공기감 복원 */
     }
 
-    var lim = softLimit(c);
     var out = c.createGain();
     out.gain.value = 0.92;
+    var lim = softLimit(c, out);
 
     input.connect(dry);
-    dry.connect(comp);
+    dry.connect(make);
     input.connect(conv);
     conv.connect(wet);
-    wet.connect(comp);
-    comp.connect(make);
+    wet.connect(make);
     if (hp && pres && air) {
       make.connect(hp); hp.connect(body); body.connect(pres); pres.connect(air); air.connect(lim);
     } else {
       make.connect(lim);
     }
-    lim.connect(out);
     out.connect(c.destination);
 
     return { input: input, dry: dry, conv: conv, wet: wet, wetLevel: wetLevel,
-             comp: comp, make: make, lim: lim, out: out };
+             comp: null, make: make, lim: lim, out: out };
   }
 
   /* ============================================ 앱에 내장한 실제 악기 녹음
@@ -2182,10 +2195,29 @@
       if (!(v >= -200 && v <= 400)) v = 0;
       return v / 1000;
     }
+    /* 1.1.9 — 지금 스피커에서 들리는 시각. getOutputTimestamp() 가 유효하면 그것을(블루투스 지연 포함),
+       없으면 currentTime - (outputLatency + baseLatency) 를 쓴다. */
+    function ensAudibleT(c) {
+      try {
+        if (c.getOutputTimestamp) {
+          var ts = c.getOutputTimestamp();
+          if (ts && ts.contextTime > 0 && ts.performanceTime > 0) {
+            var nowP = (global.performance && global.performance.now) ? global.performance.now() : Date.now();
+            var dt = (nowP - ts.performanceTime) / 1000;
+            if (dt >= -0.08 && dt < 0.36) {
+              var tt = ts.contextTime + dt;
+              if (tt > c.currentTime) tt = c.currentTime;
+              if (c.currentTime - tt <= 0.9) return tt;
+            }
+          }
+        }
+      } catch (e) {}
+      return c.currentTime - ensLatency(c);
+    }
     function curQ() {
       if (!E.playing) return E.curQ;
       var c = E.ctx; if (!c) return E.q0;
-      var now = c.currentTime - ensLatency(c) - ensSyncSec();
+      var now = ensAudibleT(c) - ensSyncSec();
       return E.q0 + Math.max(0, (now - E.t0)) * Math.max(20, E.tempo) * E.rate / 60;
     }
 
