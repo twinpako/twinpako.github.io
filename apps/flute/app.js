@@ -291,8 +291,10 @@
     return best;
   }
   function sampleOk() { return !!(SAMP.ready && SAMP.count > 0); }
-  /* 지속음 샘플 루프 이음새에 파형이 튀는 곳(클릭)이 있으면 끝 20ms 를 루프 시작 직전 파형과
-     크로스페이드해 이어 붙인다 — 반복 재생 중 '틱' 소리 방지. */
+  /* 1.1.7 — 지속음 샘플 루프 이음새(틱) 제거.
+     버퍼 끝 25ms 를 루프 시작 직전 25ms 와 항상 코사인 크로스페이드해 둔다.
+     그러면 버퍼 끝 샘플 == (루프 시작 - 1) 샘플이 되어, 루프가 되돌아갈 때
+     파형 점프가 0이다(예전에는 이음새가 작을 때만 조건부로 적용했습니다). */
   function fixLoopSeam(b, r) {
     try {
       var ls = r.loopStart || 0, le = r.loopEnd || 0;
@@ -300,16 +302,13 @@
       var sr = b.sampleRate, arr = b.getChannelData(0);
       /* WebAudio 는 round(loopEnd*sr)-1 샘플까지 재생하고 loopStart 로 되돌아간다 → 그 경계를 맞춘다 */
       var L = Math.floor(ls * sr), R = Math.round(le * sr);
-      var xf = Math.min(Math.floor(0.02 * sr), L, R - L - 2);
+      var xf = Math.min(Math.floor(0.025 * sr), L, R - L - 2);
       if (xf < 8) return;
-      var localMax = 0, i;
-      for (i = R - xf; i < R; i++) { var d = Math.abs(arr[i] - arr[i - 1]); if (d > localMax) localMax = d; }
-      var seam = Math.abs(arr[L] - arr[R - 1]);   /* 루프 끝 → 시작으로 되돌아갈 때의 실제 이음새 */
-      if (seam <= localMax * 1.5 + 0.001) return;
       for (var k = 0; k < xf; k++) {
-        var t = k / (xf - 1);
+        var t = 0.5 - 0.5 * Math.cos(Math.PI * (k + 1) / xf);   /* 0 → 1 (양 끝 기을기 0) */
         arr[R - xf + k] = arr[R - xf + k] * (1 - t) + arr[L - xf + k] * t;
       }
+      arr[R - 1] = arr[L - 1];
     } catch (e) { }
   }
   function ensureSamples(cb) {
@@ -377,7 +376,7 @@
     var endT = relT + rel;
     var g = out.gain;
     g.setValueAtTime(0, t);
-    g.linearRampToValueAtTime(peak, t + 0.004);      /* 클릭 방지용 최소 페이드(샘플 자체가 12ms 어택) */
+    g.linearRampToValueAtTime(peak, t + 0.008);      /* 1.1.7: 어택 8ms — 샘플 자체 12ms 어택과 겹쳐도 클릭 0 */
     if (relT > t + 0.01) g.setValueAtTime(peak, relT);
     try { g.setValueCurveAtTime(fadeOutCurve(72, peak), relT, rel); }
     catch (e) { g.linearRampToValueAtTime(0, endT); }
@@ -483,7 +482,7 @@
     var send = ctx.createGain(); send.gain.value = 0.13;
     out.connect(send); send.connect(hall(ctx, dest).inp);
 
-    nz.start(t); nz.stop(endT + 0.04);
+    nz.start(t); nz.stop(Math.max(endT, nSet + 0.02) + 0.04);
     o.start(t); o.stop(endT + 0.04);
     return { t: t, dur: dur, osc: o, oscs: [o], g: out, lfo: lfo, noise: nz };
   }
