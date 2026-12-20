@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" sizes="512x512" href="icon-512.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<title>클래식기타 홈티처 v1.37</title>
+<title>클래식기타 홈티처 v1.38</title>
 <style>
 :root{--bg:#f7f5f0;--card:#fff;--ink:#1d1d1b;--mute:#6b6a65;--line:#e4e1d9;--acc:#1f6f5c;--acc2:#e8f2ee;--warn:#c2552d;--ok:#2e7d4f;--mid:#c9962b}
 *{box-sizing:border-box}
@@ -953,7 +953,8 @@ window.GT_SHEETS={"sor":{"title":"Study Op.35 No.14 (F. 소르)","tempo":50,"num
 (function(){
 "use strict";
 const WN=1600;
-const O={WN};
+const OMR_VER=123; /* 1.38 — 임시표·박자표·붙임줄·음자리표 (악보 서재 OMR 123 이식) */
+const O={WN,OMR_VER};
 const DIA=[0,2,4,5,7,9,11];
 function loadImg(blob){return new Promise((res,rej)=>{const u=URL.createObjectURL(blob);const im=new Image();im.onload=()=>res(im);im.onerror=()=>rej(new Error("이미지를 열 수 없어요"));im.src=u})}
 O.loadImg=loadImg;
@@ -1033,6 +1034,278 @@ function detectKey(R,W,H,s,xEnd){const sp=s.sp,y0=Math.max(0,Math.round(s.top-1.
   const wT=wd(g.a+0.2*h),wB=wd(g.a+0.78*h);
   const t=runs>=2||wT>=0.6*wB?1:-1;if(type&&t!==type)break;type=t;n++;if(n>=7)break}
  return n*type}
+/* ---- 1.38 OMR 보강: 악보 서재 omr.js(OMR 123)에서 이식 ----
+   임시표(#·b·♮)·점음표·박자표 숫자·붙임줄 곡선·음자리표 판정을 그대로 가져왔다.
+   예전 기타 엔진은 조표만 적용하고 임시표·박자표·붙임줄을 읽지 않았다. */
+function componentsIn(B,W,H,x0,y0,x1,y1){
+ x0=Math.max(0,Math.round(x0));y0=Math.max(0,Math.round(y0));
+ x1=Math.min(W-1,Math.round(x1));y1=Math.min(H-1,Math.round(y1));
+ const seen=new Uint8Array((x1-x0+1)*(y1-y0+1)),rw=x1-x0+1,out=[];
+ const stack=[];
+ for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
+  const si=(y-y0)*rw+(x-x0);if(seen[si]||!B[y*W+x])continue;
+  let minx=x,maxx=x,miny=y,maxy=y;const pts=[];stack.length=0;stack.push(x,y);seen[si]=1;
+  while(stack.length){const cy=stack.pop(),cx=stack.pop();pts.push(cx,cy);
+   if(cx<minx)minx=cx;if(cx>maxx)maxx=cx;if(cy<miny)miny=cy;if(cy>maxy)maxy=cy;
+   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;
+    const nx=cx+dx,ny=cy+dy;if(nx<x0||nx>x1||ny<y0||ny>y1)continue;
+    const ni=(ny-y0)*rw+(nx-x0);if(seen[ni]||!B[ny*W+nx])continue;seen[ni]=1;stack.push(nx,ny)}}
+  const w=maxx-minx+1,h=maxy-miny+1;
+  const rows=[];for(let r=0;r<h;r++)rows.push(new Array(w).fill("0"));
+  for(let i=0;i<pts.length;i+=2)rows[pts[i+1]-miny][pts[i]-minx]="1";
+  out.push({x0:minx,y0:miny,x1:maxx,y1:maxy,w,h,n:pts.length/2,
+   rows:rows.map(r=>r.join(""))})}
+ return out}
+const ACC_T=[
+ [1,[".........","..#...#..","..#...#..",".#######.","..#...#..","..#...#..",".#######.","..#...#..","..#...#..",".........",".........","........."]],
+ [-1,[".........","..#......","..#......","..#......","..###....","..#..##..","..#...#..","..#...#..","..#####..","..#......","..#......","........."]],
+ [0,[".........",".....#...",".....#...",".#######.","..#..#...","..#..#...","..#..#...",".#######.",".....#...",".....#...",".........","........."]]];
+function glyphScore(rows,t){
+ const h=rows.length,w=rows[0].length;if(!h||!w)return 0;
+ /* 템플릿 여백을 빼고 잉크 영역끼리 견줍니다. 컴포넌트 rows 는 잉크 경계로
+    잘려 있어, 여백 포함 템플릿과 그대로 견주면 #와 ♮가 같은 점수가 됩니다. */
+ let ty0=1e9,ty1=-1,tx0=1e9,tx1=-1;
+ t.forEach((r,y)=>{for(let x=0;x<r.length;x++)if(r[x]==="#"||r[x]==="1"){if(y<ty0)ty0=y;if(y>ty1)ty1=y;if(x<tx0)tx0=x;if(x>tx1)tx1=x}});
+ if(ty1<0)return 0;
+ const GW=9,GH=12;let diff=0;
+ for(let gy=0;gy<GH;gy++)for(let gx=0;gx<GW;gx++){
+  const x0=gx*w/GW,x1=(gx+1)*w/GW,y0=gy*h/GH,y1=(gy+1)*h/GH;let s=0,n=0;
+  for(let y=Math.floor(y0);y<Math.ceil(y1);y++)for(let x=Math.floor(x0);x<Math.ceil(x1);x++){
+   if(y<0||y>=h||x<0||x>=w)continue;n++;if(rows[y][x]==="1")s++}
+  const v=n?s/n:0;
+  const tty=ty0+Math.floor((gy+0.5)/GH*(ty1-ty0+1)),ttx=tx0+Math.floor((gx+0.5)/GW*(tx1-tx0+1));
+  const tv=(t[tty][ttx]==="#"||t[tty][ttx]==="1")?1:0;diff+=Math.abs(v-tv)}
+ return 1-diff/(GW*GH)}
+function glyphBest(rows){
+ let best=null,second=0;
+ ACC_T.forEach(([alt,t])=>{const sc=glyphScore(rows,t);
+  if(!best||sc>best.score){if(best)second=Math.max(second,best.score);best={alt,score:sc}}
+  else second=Math.max(second,sc)});
+ if(!best)return null;best.margin=best.score-second;return best}
+function localBin(B,W,H,x0,y0,x1,y1,minRun){
+ x0=Math.max(0,Math.floor(x0));y0=Math.max(0,Math.floor(y0));
+ x1=Math.min(W-1,Math.ceil(x1));y1=Math.min(H-1,Math.ceil(y1));
+ const w=Math.max(1,x1-x0+1),h=Math.max(1,y1-y0+1);
+ const a=new Uint8Array(w*h);
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++)a[y*w+x]=B[(y0+y)*W+(x0+x)];
+ for(let y=0;y<h;y++){let run=0;
+  for(let x=0;x<=w;x++){const on=(x<w)&&a[y*w+x];
+   if(on)run++;else{if(run>=minRun)for(let k=x-run;k<x;k++)a[y*w+k]=0;run=0}}}
+ return {a,w,h,x0,y0}}
+function unionComps(comps){
+ if(!comps.length)return null;
+ let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+ comps.forEach(c=>{x0=Math.min(x0,c.x0);y0=Math.min(y0,c.y0);x1=Math.max(x1,c.x1);y1=Math.max(y1,c.y1)});
+ const w=x1-x0+1,h=y1-y0+1;if(w<2||h<2||w>200||h>300)return null;
+ const rows=[];for(let r=0;r<h;r++)rows.push(new Array(w).fill("0"));
+ comps.forEach(c=>{for(let r=0;r<c.h;r++){const sr=c.rows[r];for(let x=0;x<c.w;x++)if(sr[x]==="1")rows[c.y0-y0+r][c.x0-x0+x]="1"}});
+ return {rows:rows.map(r=>r.join("")),w,h}}
+function detectAcc(B,W,H,s,h){
+ const sp=s.sp;if(!sp)return null;
+ const lb=localBin(B,W,H,h.x-1.9*sp,h.y-1.7*sp,h.x-0.08*sp,h.y+1.7*sp,Math.round(1.7*sp));
+ const comps=componentsIn(lb.a,lb.w,lb.h,0,0,lb.w-1,lb.h-1);
+ const cand=comps.filter(c=>{
+  const x0=c.x0+lb.x0,x1=c.x1+lb.x0;
+  if(x1>h.x-0.02*sp)return false;
+  if(x1-h.x<-2.0*sp)return false;
+  const w=c.w/sp,hh=c.h/sp;
+  if(w<0.12||w>1.6)return false;
+  if(hh<0.35||hh>3.2)return false;
+  /* 세로 정렬: 임시표 중심은 머리 높이 근처다(#·♮는 같은 높이, b는 위로 치우침).
+     화음의 다른 음 임시표나 이웃 기호를 이 음 것으로 붙이지 않게 멀리 떨어진 조각은 뺀다. */
+  const cy=(c.y0+c.y1)/2+lb.y0;
+  if(cy<h.y-1.9*sp||cy>h.y+0.95*sp)return false;
+  return true});
+ if(!cand.length)return null;
+ let best=null;
+ cand.forEach(c=>{const g=glyphBest(c.rows);if(g&&(!best||g.score>best.score))best={alt:g.alt,score:g.score,margin:g.margin}});
+ const u=unionComps(cand);
+ if(u){const g=glyphBest(u.rows);if(g&&(!best||g.score>best.score))best={alt:g.alt,score:g.score,margin:g.margin}}
+ if(!best||best.score<0.70||best.margin<0.04)return null;
+ return best}
+function detectDot(R,W,H,s,h,rR){
+ const sp=s.sp;if(!sp)return 0;
+ for(const dx of [0.62,0.78,0.95,1.12]){
+  const x=h.x+dx*sp;
+  if(rR(x-0.14*sp,h.y-0.14*sp,x+0.14*sp,h.y+0.14*sp)>0.42){
+   if(rR(x-0.34*sp,h.y-0.34*sp,x+0.34*sp,h.y+0.34*sp)<0.26)return 1}}
+ return 0}
+const DIGIT_T=[
+ ["01110","10001","10011","10101","11001","10001","01110"],                 // 0
+ ["00100","01100","00100","00100","00100","00100","01110"],                 // 1 (받침 있는 모양)
+ ["00010","00110","01010","00010","00010","00010","00010"],                 // 1 (깃발만 있는 모양)
+ ["01110","10001","00001","00010","00100","01000","11111"],                 // 2
+ ["11111","00010","00100","00010","00001","10001","01110"],                 // 3
+ ["01110","10001","00001","00110","00001","10001","01110"],                 // 3 (둥근 모양)
+ ["00010","00110","01010","10010","11111","00010","00010"],                 // 4
+ ["00010","00110","01010","10010","11111","00010","00010"],                 // 4
+ ["11111","10000","11110","00001","00001","10001","01110"],                 // 5
+ ["00110","01000","10000","11110","10001","10001","01110"],                 // 6
+ ["11111","00001","00010","00100","01000","01000","01000"],                 // 7
+ ["01110","10001","10001","01110","10001","10001","01110"],                 // 8
+ ["01110","10001","10001","01111","00001","00010","01100"]];
+const DIGIT_OF=[0,1,1,2,3,3,4,4,5,6,7,8,9];
+function ocrDigit(rows){
+ const h=rows.length,w=rows[0].length;if(h<5||w<2)return null;
+ const GW=10,GH=14,grid=new Float32Array(GW*GH);
+ for(let gy=0;gy<GH;gy++)for(let gx=0;gx<GW;gx++){
+  const x0=gx*w/GW,x1=(gx+1)*w/GW,y0=gy*h/GH,y1=(gy+1)*h/GH;let s=0,n=0;
+  for(let y=Math.floor(y0);y<Math.ceil(y1);y++)for(let x=Math.floor(x0);x<Math.ceil(x1);x++){
+   if(y<0||y>=h||x<0||x>=w)continue;n++;if(rows[y][x]==="1")s++}
+  grid[gy*GW+gx]=n?s/n:0}
+ const aspect=w/h;
+ /* 모양 특징: 왼쪽 위/오른쪽 위/왼쪽 아래 잉크 비율로 3·5·6·9처럼
+    본보기 점수가 붙는 숫자를 가른다 (5는 왼쪽 위 기둥, 3은 오른쪽 위 곡선) */
+ const feat=(x0,x1,y0,y1)=>{let s2=0,n=0;
+  for(let y=Math.floor(y0*h);y<Math.ceil(y1*h);y++)for(let x=Math.floor(x0*w);x<Math.ceil(x1*w);x++){
+   if(y<0||y>=h||x<0||x>=w)continue;n++;if(rows[y][x]==="1")s2++}
+  return n?s2/n:0};
+ const LU=feat(0,0.34,0.16,0.46),RU=feat(0.66,1,0.16,0.46),
+       LL=feat(0,0.34,0.56,0.86),RL=feat(0.66,1,0.56,0.86),
+       TOP=feat(0,1,0,0.14),BOT=feat(0,1,0.86,1);
+ const featAdj=d=>{
+  switch(d){
+   case 3:return (RU-LU)*0.16+(RL-LL)*0.08;
+   case 5:return (LU-RU)*0.16+TOP*0.05-LL*0.12;
+   case 6:return LU*0.05+(LL-RL)*0.10+LL*0.08;
+   case 9:return (RU-LU)*0.06+(RL-LL)*0.10;
+   case 8:return Math.min(LU,RU,LL,RL)*0.10;
+   case 0:return Math.min(LU,RU,LL,RL)*0.06;
+   case 2:return (RU-LU)*0.08+BOT*0.06;
+   case 7:return TOP*0.08-LL*0.08;
+   default:return 0}};
+ let best=null,second=0;
+ DIGIT_T.forEach((t,ti)=>{
+  let diff=0;
+  for(let gy=0;gy<GH;gy++)for(let gx=0;gx<GW;gx++){
+   const tv=t[gy>>1][gx>>1]==="1"?1:0;diff+=Math.abs(grid[gy*GW+gx]-tv)}
+  let score=1-diff/(GW*GH);
+  /* '1' 은 다른 숫자보다 좁다 — 폭 비율이 안 맞으면 감점 */
+  const d=DIGIT_OF[ti];
+  if(d===1&&aspect>0.62)score-=0.12;
+  if(d!==1&&aspect<0.34)score-=0.12;
+  score+=featAdj(d);
+  if(!best||score>best.score){if(best&&best.digit!==d)second=Math.max(second,best.score);best={digit:d,score}}
+  else if(d!==best.digit)second=Math.max(second,score)});
+ if(!best)return null;
+ best.margin=best.score-second;return best}
+function staffSymbolEnd(R,W,H,s,key){
+ const sp=s.sp,y0=Math.max(0,Math.round(s.top-1.9*sp)),y1=Math.min(H-1,Math.round(s.bot+1.5*sp));
+ const xa=Math.round(s.x1-0.2*sp),xb=Math.round(Math.min(s.x2,s.x1+18*sp));
+ const col=x=>{let a=-1,b=-1;for(let y=y0;y<=y1;y++)if(R[y*W+x]){if(a<0)a=y;b=y}return[a,b]};
+ const gl=[];let cur=null;
+ for(let x=xa;x<=xb;x++){const[a,b]=col(x);
+  if(a>=0){if(cur&&x-cur.x1<=1){cur.x1=x;cur.a=Math.min(cur.a,a);cur.b=Math.max(cur.b,b)}
+   else{cur={x0:x,x1:x,a,b};gl.push(cur)}}}
+ let i=0;while(i<gl.length&&(gl[i].b-gl[i].a)<4.2*sp)i++;   // 음자리표(큰 기호)
+ if(i>=gl.length)return s.x1+3.2*sp;
+ let end=gl[i].x1;i++;
+ const need=Math.abs(key||0);let got=0;
+ while(i<gl.length&&got<need){const g=gl[i],h=g.b-g.a,w=g.x1-g.x0+1;
+  if(g.x0-end>1.7*sp||h<1.8*sp||h>3.8*sp||w<0.35*sp||w>1.4*sp)break;
+  end=g.x1;got++;i++}
+ /* 박자표: 위아래 숫자 두 개가 한 덩어리로 잡히거나(높이 약 4칸) C 기호 */
+ if(i<gl.length){const g=gl[i],h=g.b-g.a,w=g.x1-g.x0+1;
+  if(g.x0-end<1.7*sp&&h>=3.3*sp&&h<=4.8*sp&&w>=0.75*sp&&w<=1.9*sp){end=g.x1;i++}}
+ return Math.max(s.x1+3.2*sp,Math.min(end+0.5*sp,s.x1+18*sp))}
+function validTs(nu,de){return (de===2&&(nu===2||nu===3))||(de===4&&(nu>=2&&nu<=5))||(de===8&&(nu===3||nu===6||nu===7||nu===9))}
+function glyphBinLocal(R,W,H,x0,y0,x1,y1,gapMax){
+ x0=Math.max(0,Math.floor(x0));y0=Math.max(0,Math.floor(y0));
+ x1=Math.min(W-1,Math.ceil(x1));y1=Math.min(H-1,Math.ceil(y1));
+ const w=Math.max(1,x1-x0+1),h=Math.max(1,y1-y0+1);
+ const a=new Uint8Array(w*h);
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++)a[y*w+x]=R[(y0+y)*W+(x0+x)]?1:0;
+ for(let x=0;x<w;x++){let last=-1;
+  for(let y=0;y<h;y++){if(a[y*w+x]){if(last>=0&&y-last-1>0&&y-last-1<=gapMax)for(let k=last+1;k<y;k++)a[k*w+x]=1;last=y}}
+ }
+ return {a,w,h,x0,y0};
+}
+function headerClefEnd(R,W,H,st){
+ const sp=st.sp,y0=Math.max(0,Math.round(st.top-1.9*sp)),y1=Math.min(H-1,Math.round(st.bot+1.5*sp));
+ const xa=Math.round(st.x1-0.2*sp),xb=Math.round(Math.min(W-1,st.x1+14*sp));
+ const gl=[];let cur=null;
+ for(let x=xa;x<=xb;x++){let a=-1,b=-1;for(let y=y0;y<=y1;y++)if(R[y*W+x]){if(a<0)a=y;b=y}
+  if(a>=0){if(cur&&x-cur.x1<=1){cur.x1=x;cur.a=Math.min(cur.a,a);cur.b=Math.max(cur.b,b)}else{cur={x0:x,x1:x,a,b};gl.push(cur)}}}
+ let i=0;while(i<gl.length&&(gl[i].b-gl[i].a)<4.2*sp)i++;
+ if(i<gl.length)return gl[i].x1;
+ return st.x1+3.0*sp;
+}
+function detectTimeSig(B,R,W,H,st,xEnd,texts,sy){
+ if(!st||!st.sp)return{num:4,den:4,found:false};
+ const sp=st.sp;
+ const txt=null; /* 기타 경로는 PDF 글자 정보를 넘기지 않음 */
+ if(txt)return txt;
+ const ce=(sy&&sy._clefEnd!=null)?sy._clefEnd:headerClefEnd(R,W,H,st);
+ const xa=Math.max(0,Math.round(ce-0.15*sp)),xb=Math.min(W-1,Math.round(Math.min(xEnd,st.x1+18*sp)));
+ const ya=Math.max(0,Math.round(st.top-1.1*sp)),yb=Math.min(H-1,Math.round(st.bot+1.1*sp));
+ if(xb-xa<sp*0.8||yb-ya<sp*1.5)return{num:4,den:4,found:false};
+ const lb=glyphBinLocal(R,W,H,xa,ya,xb,yb,Math.max(3,Math.round(0.115*sp)));
+ const comps=componentsIn(lb.a,lb.w,lb.h,0,0,lb.w-1,lb.h-1);
+ const digs=[];
+ comps.forEach(c=>{
+  const w=c.w/sp,h=c.h/sp;
+  if(w<0.28||w>1.55||h<0.80||h>2.25)return;
+  const fill=c.n/(c.w*c.h);if(fill<0.10||fill>0.90)return;
+  const o=ocrDigit(c.rows);if(!o||o.score<0.60||o.margin<0.015)return;
+  const y0=c.y0+lb.y0,y1=c.y1+lb.y0,x0=c.x0+lb.x0,x1=c.x1+lb.x0;
+  digs.push({digit:o.digit,score:o.score,x0,x1,y0,y1,cx:(x0+x1)/2,cy:(y0+y1)/2});
+ });
+ let best=null;
+ for(let i=0;i<digs.length;i++)for(let j=0;j<digs.length;j++){
+  const a=digs[i],b=digs[j];if(a===b)continue;
+  if(!validTs(a.digit,b.digit))continue;
+  if(a.cy>=b.cy||Math.abs(a.cx-b.cx)>0.75*sp)continue;
+  const gap=b.y0-a.y1;
+  if(gap<-0.1*sp||gap>0.95*sp)continue;
+  const totH=(b.y1-a.y0)/sp;if(totH<2.6||totH>4.9)continue;
+  const sc=a.score+b.score;
+  if(!best||sc>best.sc||(sc===best.sc&&a.x0<best.x0))best={num:a.digit,den:b.digit,found:true,src:"ocr",sc,x0:a.x0};
+ }
+ return best?{num:best.num,den:best.den,found:true,src:best.src}:{num:4,den:4,found:false};
+}
+function clefOf(R,W,H,s){
+ const sp=s.sp,out={type:null,h:0,dots:0};
+ const xa=Math.round(s.x1-0.6*sp),xb=Math.round(s.x1+3.6*sp);
+ const comps=componentsIn(R,W,H,xa,s.top-2.4*sp,xb,s.bot+2.4*sp);
+ let tall=null;
+ comps.forEach(function(c){
+  const h=c.h/sp,w=c.w/sp;
+  if(w<0.28||w>3.4)return;
+  if(h<1.0||h>5.4)return;
+  if(!tall||c.h>tall.h)tall=c});
+ if(!tall)return out;
+ out.h=+(tall.h/sp).toFixed(2);
+ let dots=0;
+ comps.forEach(function(c){
+  if(c===tall)return;
+  const h=c.h/sp,w=c.w/sp;
+  if(h<0.42&&w<0.42&&c.n>=3&&c.x0>=tall.x1-0.3*sp&&c.x0<=tall.x1+1.8*sp&&c.y0>tall.y0&&c.y1<tall.y1+0.6*sp)dots++});
+ out.dots=dots;
+ if(out.h>=2.65)out.type='treble';
+ else if(dots>=2||out.h<=2.15)out.type='bass';
+ return out}
+function detectTieArc(R,W,H,a,b,sp){
+ const xa=Math.round(a.x+0.55*sp),xb=Math.round(b.x-0.55*sp);
+ if(xb-xa<Math.max(2,Math.round(0.45*sp)))return false;
+ for(const dir of [-1,1]){
+  const ya=Math.round(dir<0?a.y-2.3*sp:a.y+0.62*sp),yb=Math.round(dir<0?a.y-0.62*sp:a.y+2.3*sp);
+  if(ya<0||yb>=H)continue;
+  const ys=[];let hit=0,tot=0;
+  for(let x=xa;x<=xb;x++){let fy=-1;
+   for(let y=ya;y<=yb;y++){if(R[y*W+x]){fy=y;break}}
+   if(fy>=0)hit++;tot++;ys.push(fy)}
+  if(!tot)continue;
+  if(hit/tot<0.72)continue;
+  const n=ys.length;
+  const val=i=>{let c=0,k=0;const lo=Math.max(0,i-2),hi=Math.min(n-1,i+2);for(let j=lo;j<=hi;j++){if(ys[j]>=0){c+=ys[j];k++}}return k?c/k:NaN};
+  const eA=val(0),eB=val(n-1),mid=val(Math.floor(n/2));
+  if(!isFinite(eA)||!isFinite(eB)||!isFinite(mid))continue;
+  const bulge=(eA+eB)/2-mid;
+  if(dir<0&&bulge>=0.16*sp)return true;
+  if(dir>0&&bulge<=-0.16*sp)return true;
+ }
+ return false;
+}
 function heads(B,R,W,H,s,rB,rR,xs,xe,clef){const sp=s.sp,out=[];const cands=[];
  /* 오선 위아래 덧줄 두어 개 범위만 본다 — 그 밖(가사·제목)은 이미 M 에서 지워졌다 */
  for(let k=-6;k<=14;k++){const y=s.top+k*sp/2;if(y<sp||y>H-sp)continue;if(y<s.top-2.6*sp||y>s.bot+2.6*sp)continue;
@@ -1091,10 +1364,23 @@ async function analyzePage(src,pi,opt){
   /* 1.37 — OMR 122: 대보표(피아노그랜드스태프)로 두 오선이 한 시스템에 묶이면 윗오선(높은음자리표·주선율)만 읽는다.
      예전에는 아랫오선(왼손 반주)까지 한 선율로 섞여 들어가 음이 겹치고 음높이가 엉켰다. */
   const stdStaves=st.filter(q=>!q.tab);const topStd=stdStaves[0];
-  sy.heads=[];st.forEach((s,j)=>{if(s.tab)return;if(s!==topStd)return;const clefX=s.x1+3.2*s.sp;const hs=heads(M,R,W,H,s,rB,rR,clefX,s.x2-0.6*s.sp);const bass=false;
-   hs.forEach(h=>{const d=(bass?26:38)-h.k;const oc=Math.floor(d/7),stp=((d%7)+7)%7;h.step=stp;h.midi=DIA[stp]+12*(oc+1)-12;h.staff=j;sy.heads.push(h)})});
+  /* 조표·박자표·음자리표를 머리보다 먼저 읽어 머리부(자리표·조표·박자표)를 음표로 읽지 않는다 */
+  const fs=topStd||null;
+  sy.key=fs?detectKey(R,W,H,fs,Math.min(bd[1]||fs.x1+14*fs.sp,fs.x1+14*fs.sp)):0;
+  sy.timeSig=(function(){if(!fs)return{num:4,den:4,found:false};sy._clefEnd=headerClefEnd(R,W,H,fs);const hx=Math.max(fs.x1+3.2*fs.sp,Math.min(staffSymbolEnd(R,W,H,fs,sy.key),(bd[1]||fs.x2)-1.6*fs.sp));return detectTimeSig(M,R,W,H,fs,hx+1.6*fs.sp,null,sy)})();
+  sy.clef=fs?clefOf(R,W,H,fs).type:null;
+  sy.heads=[];st.forEach((s,j)=>{if(s.tab)return;if(s!==topStd)return;
+   let clefX=staffSymbolEnd(R,W,H,s,sy.key);clefX=Math.max(s.x1+3.2*s.sp,Math.min(clefX,(bd[1]||s.x2)-1.6*s.sp));
+   const hs=heads(M,R,W,H,s,rB,rR,clefX,s.x2-0.6*s.sp);
+   /* 높은음자리표는 기타 기보(실음보다 1옥타브 위)라 -12, 낮은음자리표는 기보 그대로.
+      알토·테너(C자리표)는 아직 구분하지 못해 높은음자리표로 읽힌다. */
+   const bass=sy.clef==='bass';
+   hs.forEach(h=>{const a=detectAcc(M,W,H,s,h);if(a){h.acc=1;h.alt=a.alt}h.dot=detectDot(R,W,H,s,h,rR)?1:0;
+    const d=(bass?26:38)-h.k;const oc=Math.floor(d/7),stp=((d%7)+7)%7;h.step=stp;h.midi=DIA[stp]+12*(oc+1)+(bass?0:-12)+(h.alt||0);h.staff=j;h.staffNo=1;sy.heads.push(h)})});
   sy.heads.sort((a,b)=>a.x-b.x);
-  const fs=st.find(q=>!q.tab);if(fs){const fh0=sy.heads.find(h=>h.staff===st.indexOf(fs));sy.key=detectKey(R,W,H,fs,fh0?fh0.x-0.8*fs.sp:fs.x1+12*fs.sp)}else sy.key=0;
+  /* 붙임줄: 같은 음높이로 가장 먼저 이어지는 머리와 짝지어 곡선이 있으면 tieNext */
+  sy.heads.forEach(a=>{const b=sy.heads.find(q=>q.x>a.x+1.0*sy.sp&&q.x-a.x<=12*sy.sp&&q.midi===a.midi&&Math.abs(q.y-a.y)<=0.55*sy.sp);
+   if(b&&detectTieArc(R,W,H,a,b,sy.sp))a.tieNext=1});
   // 첫 마디 음표 시작 위치(음자리표·조표 건너뛰기)
   const fh=sy.heads.find(h=>h.x<bd[1]);sy.cstart=fh?Math.max(sy.x1+2*sy.sp,fh.x-0.9*sy.sp):Math.min(sy.x1+(sy.hasStd?6:4)*sy.sp,(bd[0]+bd[1])/2)});
  // 화면용 세로 범위
@@ -1106,6 +1392,8 @@ async function analyzePage(src,pi,opt){
 O.analyze=async function(srcs,prog,opt){const om={pages:[],systems:[],key:0};
  for(let i=0;i<srcs.length;i++){if(prog)prog(i+1,srcs.length);await new Promise(r=>setTimeout(r,10));const r=await analyzePage(srcs[i],i,opt);om.pages.push(r.page);r.systems.forEach(s=>om.systems.push(s))}
  const ks={};om.systems.forEach(s=>{if(s.hasStd)ks[s.key]=(ks[s.key]||0)+1});const kb=Object.keys(ks).sort((a,b)=>ks[b]-ks[a])[0];om.key=kb!=null?+kb:0;
+ const tsc={};let tsBest=null,tsN=0;om.systems.forEach(s=>{if(s.timeSig&&s.timeSig.found){const k2=s.timeSig.num+'/'+s.timeSig.den;tsc[k2]=(tsc[k2]||0)+1;if(tsc[k2]>tsN){tsN=tsc[k2];tsBest=s.timeSig}}});
+ om.num=tsBest?tsBest.num:4;om.den=tsBest?tsBest.den:4;om.tsFound=!!tsBest;om.omrV=OMR_VER;
  O.score(om);return om};
 O.score=function(om){let bars=0,withH=0,tooMany=0,n=0,inRange=0;
  om.systems.forEach(sy=>{if(!sy.hasStd)return;for(let j=0;j<sy.bounds.length-1;j++){bars++;const hs=sy.heads.filter(h=>h.x>sy.bounds[j]&&h.x<sy.bounds[j+1]);if(hs.length)withH++;if(hs.length>28)tooMany++;n+=hs.length;hs.forEach(h=>{if(h.midi>=40-1&&h.midi<=88)inRange++})}});
@@ -1122,16 +1410,58 @@ O.build=function(om,o){const num=o.num||4,den=o.den||4,barQ=num*4/den,pick=o.pic
   for(let j=0;j<b.length-1;j++){const x0=b[j],x1=b[j+1];const isP=bars.length===0&&pick>0;const q=isP?pick*4/den:barQ;const slots=isP?pick:num;
    const start=j===0?Math.max(x0+0.5*sp,sy.cstart):x0+0.6*sp,end=Math.max(start+sp,x1-0.6*sp);
    const evs=[];const hs=usePitch?sy.heads.filter(h=>h.x>x0+0.2*sp&&h.x<x1-0.2*sp):[];
+   /* 임시표 마디 내 유지: 같은 음자리(k)의 뒤 음은 마디 끝까지 이어받고, 마디가 바뀌면 조표로 돌아간다 */
+   (function(){const state={};hs.slice().sort((a,b)=>a.x-b.x||a.k-b.k).forEach(h=>{
+     const nat=h.midi-(h.alt||0);
+     if(h.acc){state[h.k]=h.alt||0;h._midiEff=nat+(h.alt||0)}
+     else if(h.k in state)h._midiEff=nat+state[h.k];
+     else h._midiEff=nat+keyAdj(h.step,key)})})();
    if(hs.length){const cols=[];hs.forEach(h=>{const c=cols[cols.length-1];if(c&&h.x-c.x0<0.7*sp)c.h.push(h);else cols.push({x0:h.x,h:[h]})});cols.forEach(c=>c.x=c.h.reduce((a,h)=>a+h.x,0)/c.h.length);
     let S=slots;if(cols.length>S)S=slots*2;if(cols.length>S)S=slots*4;if(cols.length>S)S=cols.length;const unit=q/S;
     const sx=Math.min(start,cols[0].x);let pos=cols.map(c=>Math.round((c.x-sx)/(end-sx)*S));pos[0]=Math.max(0,Math.min(pos[0],S-1));
     for(let i=1;i<pos.length;i++)if(pos[i]<=pos[i-1])pos[i]=pos[i-1]+1;for(let i=pos.length-1;i>=0;i--){const mx=S-(pos.length-i);if(pos[i]>mx)pos[i]=mx}
-    if(pos[0]>0)evs.push({d:pos[0]*unit,notes:[],rest:true,h:false,pos:{s:si,x:start}});
-    cols.forEach((c,i)=>{const d=((i+1<cols.length?pos[i+1]:S)-pos[i])*unit;const ns=[];c.h.forEach(h=>{const m=h.midi+keyAdj(h.step,key);if(!ns.some(n=>n[0]===m-40)){ns.push([m-40,6]);nNotes++}});evs.push({d,notes:ns,rest:false,h:false,pos:{s:si,x:c.x}})})}
+    cols.forEach((c,i)=>{c.onsetQ=pos[i]*unit;c.durQ=((i+1<cols.length?pos[i+1]:S)-pos[i])*unit});
+    /* 셋잇단 보정: 한 박 안에 고르게 놓인 3열(간격이 박 너비의 약 1/3)이면 각 1/3박으로.
+       16분음표 무리와 헷갈리지 않게 앞뒤 간격이 뚜렷이 넓을 때만 적용하고,
+       격자가 부풀린 길이는 다음 음 길이에 돌려 마디 총길이를 지킨다. */
+    (function(){const beatQ=4/den,beatW=Math.max(1,(end-start)/Math.max(1,slots));
+     for(let i=0;i+2<cols.length;i++){
+      if(cols[i].trip||cols[i+1].trip||cols[i+2].trip)continue;
+      const g1=cols[i+1].x-cols[i].x,g2=cols[i+2].x-cols[i+1].x,avg=(g1+g2)/2;
+      if(avg<0.18*beatW||avg>0.48*beatW)continue;
+      if(Math.min(g1,g2)/Math.max(g1,g2)<0.72)continue;
+      const prevGap=i>0?cols[i].x-cols[i-1].x:beatW;
+      const nextGap=i+3<cols.length?cols[i+3].x-cols[i+2].x:beatW;
+      if(prevGap<1.35*avg||nextGap<1.35*avg)continue;
+      if(i>0&&(cols[i-1].durQ<0.5*beatQ||cols[i-1].durQ>1.5*beatQ))continue;
+      const oldSum=cols[i].durQ+cols[i+1].durQ+cols[i+2].durQ;
+      if(oldSum<1.2*beatQ)continue;
+      for(let k2=0;k2<3;k2++){cols[i+k2].trip=1;cols[i+k2].durQ=beatQ/3}
+      if(i+3<cols.length)cols[i+3].durQ+=oldSum-beatQ;
+      i+=2}})();
+    if(cols[0].onsetQ>1e-6)evs.push({d:cols[0].onsetQ,notes:[],rest:true,h:false,pos:{s:si,x:start}});
+    cols.forEach((c,i)=>{const d=c.durQ;const ns=[];c.h.forEach(h=>{const m=(h._midiEff!=null?h._midiEff:h.midi+keyAdj(h.step,key));
+      /* 음표 배열: [프렛(6번줄 기준), 줄, 줄번호, 붙임줄, 길이, 실음-40] — 뒤쪽은 합주 엔진용 */
+      if(!ns.some(n=>n[5]===m-40)){ns.push([m-40,6,1,h.tieNext?1:0,d,m-40]);nNotes++}});
+     evs.push({d,notes:ns,rest:false,h:false,pos:{s:si,x:c.x}})})}
    else{for(let i=0;i<slots;i++)evs.push({d:q/slots,notes:[],rest:true,h:false,pos:{s:si,x:start+(end-start)*i/slots}})}
    bars.push(evs);SHt.bars.push({s:si,x0,x1,n:bars.length})}});
- SHt.cx0=Math.max(0,SHt.cx0);SHt.cx1=Math.min(Math.max(...SHt.pages.map(p=>p.w)),SHt.cx1);
- const pc={title:o.title||"내 악보",tempo:o.tempo||72,num,den,bars,fromPdf:true,assumed:true,sheet:SHt,omr:true,omrPlay:usePitch&&nNotes>0,nNotes};
+ /* 붙임줄 병합(마디 넘김 포함): 이어진 음은 다시 치지 않고 길이를 잇는다.
+     지운 자리는 쉼표 사건으로 남겨 뒤 음 시작박이 밀리지 않게 한다. */
+  let tiesMerged=0;
+  (function(){const flat=[];bars.forEach(evs=>evs.forEach(ev=>flat.push(ev)));
+   flat.forEach((ev,idx)=>{if(ev.rest||!ev.notes)return;
+    ev.notes.slice().forEach(n=>{if(!n[3])return;
+     for(let j=idx+1;j<flat.length;j++){const nx=flat[j];
+      if(nx.rest||!nx.notes||!nx.notes.length)break;
+      const m2=nx.notes.find(q2=>q2[5]===n[5]);
+      if(!m2)break;
+      n[4]=(n[4]||ev.d)+(m2[4]||nx.d);n[3]=m2[3]?1:0;tiesMerged++;
+      nx.notes=nx.notes.filter(q2=>q2!==m2);
+      if(!nx.notes.length)nx.rest=true;
+      if(n[3])continue;break}})})})();
+  SHt.cx0=Math.max(0,SHt.cx0);SHt.cx1=Math.min(Math.max(...SHt.pages.map(p=>p.w)),SHt.cx1);
+ const pc={title:o.title||"내 악보",tempo:o.tempo||72,num,den,bars,fromPdf:true,assumed:true,sheet:SHt,omr:true,omrPlay:usePitch&&nNotes>0,nNotes,tiesMerged,omrV:OMR_VER};
  return o.layout?o.layout(pc):pc};
 // 테스트용 그림
 O.debugDraw=function(om,pi){const p=om.pages[pi];const c=document.createElement("canvas");c.width=p.w;c.height=p.h;const g=c.getContext("2d");return new Promise(res=>{const im=new Image();im.onload=()=>{g.drawImage(im,0,0);
@@ -1139,6 +1469,7 @@ O.debugDraw=function(om,pi){const p=om.pages[pi];const c=document.createElement(
   g.strokeStyle="rgba(255,0,0,.8)";g.lineWidth=3;sy.bounds.forEach(x=>{g.beginPath();g.moveTo(x,sy.top-10);g.lineTo(x,sy.bot+10);g.stroke()});
   g.strokeStyle="rgba(0,170,0,.9)";g.lineWidth=2;sy.heads.forEach(h=>{g.beginPath();g.ellipse(h.x,h.y,sy.sp*0.6,sy.sp*0.45,0,0,7);g.stroke()});
   g.fillStyle="rgba(255,150,0,.9)";g.fillRect(sy.cstart-2,sy.top-14,4,10)});res(c)};im.src=p.img})};
+O._detectAcc=detectAcc;O._glyphBest=glyphBest;O._componentsIn2=componentsIn;O._ocrDigit=ocrDigit;O._detectTimeSig=detectTimeSig;O._clefOf=clefOf;O._validTs=validTs;
 window.GTO=O;
 })();
 
@@ -1401,7 +1732,7 @@ function shell(){
  SECTIONS.forEach(s=>{
   mainHtml+=`<section class="page" id="sec-${s[0]}"></section>`;
  });
- app.innerHTML=`<header class="top"><h1>🎸 ${esc(G.title)} <span class="mute" style="font-size:12px">v1.37</span></h1><nav class="jump">${SECTIONS.map((s,i)=>`<a href="#sec-${s[0]}" data-tab="${s[0]}"${i===0?` class="on"`:""}>${s[1]}</a>`).join("")}</nav></header><main>${mainHtml}</main><footer>타브 재생: 자체 엔진 · alphaTab · 자세 추정: MediaPipe · 수치는 참고용 추정치입니다. · v1.37 · 퍼블릭 도메인 곡만 수록</footer>`;
+ app.innerHTML=`<header class="top"><h1>🎸 ${esc(G.title)} <span class="mute" style="font-size:12px">v1.38</span></h1><nav class="jump">${SECTIONS.map((s,i)=>`<a href="#sec-${s[0]}" data-tab="${s[0]}"${i===0?` class="on"`:""}>${s[1]}</a>`).join("")}</nav></header><main>${mainHtml}</main><footer>타브 재생: 자체 엔진 · alphaTab · 자세 추정: MediaPipe · 수치는 참고용 추정치입니다. · v1.38 · 퍼블릭 도메인 곡만 수록</footer>`;
  activateTab("home");
  document.addEventListener("click",e=>{const g=e.target.closest("[data-scroll]");if(g){scrollToSec(g.dataset.scroll);if(g.dataset.scroll!=="sec-tuner"&&window.GTTuner)window.GTTuner.stop();}});
  $$("nav.jump a").forEach(a=>a.addEventListener("click",function(ev){ev.preventDefault();activateTab(a.getAttribute("data-tab")||a.textContent);}));
@@ -2327,7 +2658,7 @@ async function renderImgs(it){const box=$("#pdfPages"),msg=$("#pdfMsg");showPdfC
  try{const ims=[];for(const f of it.files){const im=await window.GTO.loadImg(f);ims.push(im);const c=document.createElement("canvas");c.width=Math.min(1200,im.naturalWidth);c.height=Math.round(im.naturalHeight*c.width/im.naturalWidth);c.style.cssText="width:100%;display:block;margin-bottom:8px;background:#fff";c.getContext("2d").drawImage(im,0,0,c.width,c.height);box.appendChild(c)}
   if(P.pdfItem!==it)return;await rasterRun(it,ims)}catch(e){console.error(e);msg.textContent="사진을 열지 못했어요("+(e.message||e)+"). JPG·PNG 파일인지 확인해 주세요."}}
 async function rasterRun(it,srcs){const msg=$("#pdfMsg");msg.textContent="악보 이미지에서 오선·마디선 찾는 중…";
- try{const om=await window.GTO.analyze(srcs,(i,n)=>{msg.textContent=`악보 분석 중… ${i}/${n}쪽`});if(P.pdfItem!==it)return;it.omr=om;if(!it.keySet)it.key=om.key||0;showPdfCtl(it);applyOmr(it)}
+ try{const om=await window.GTO.analyze(srcs,(i,n)=>{msg.textContent=`악보 분석 중… ${i}/${n}쪽`});if(P.pdfItem!==it)return;it.omr=om;if(!it.keySet)it.key=om.key||0;if(om.tsFound&&!it.tsSet){it.num=om.num;it.den=om.den}showPdfCtl(it);applyOmr(it)}
  catch(e){console.error(e);msg.textContent="악보 이미지를 분석하지 못했어요("+(e.message||e)+"). 메트로놈과 함께 악보를 보며 연습할 수 있어요.";$("#pdfDet").open=true}}
 function applyOmr(it){const om=it.omr,msg=$("#pdfMsg");if(P.playing)stop();
  if(!om.systems.length){P.piece=metroPiece(it);showMode();$("#pdfDet").open=true;msg.innerHTML=`<span class="omrwarn" style="display:block">이 이미지에서 오선을 찾지 못했어요. 악보가 화면에 꽉 차고 반듯하게 나오도록 다시 찍어 보세요. 지금은 메트로놈과 함께 악보를 보며 연습할 수 있어요.</span>`;return}
@@ -2425,7 +2756,7 @@ async function addFiles(files){const IMG=["jpg","jpeg","png","webp"];const isImg
 
 P.addFiles=addFiles;
 P.init=()=>{
- $("#sec-practice").innerHTML=`<h2>연습 <span class="mute" style="font-size:12px">v1.37</span></h2>
+ $("#sec-practice").innerHTML=`<h2>연습 <span class="mute" style="font-size:12px">v1.38</span></h2>
  <div class="card lib" id="libCard"><div class="row" style="justify-content:space-between"><h3 style="margin:0">📂 내 악보</h3><span class="btn sm" id="libAddBtn" style="position:relative;overflow:hidden;display:inline-flex;align-items:center">파일 추가<input id="libFile" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.txt,.tex,.gp,.gp3,.gp4,.gp5,.gpx,.gp7,.xml,.musicxml,.mxl,application/pdf,image/jpeg,image/png,image/*,text/plain,*/*" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:40px"></span></div><div class="mute" style="margin:6px 0">버튼이 안 열리면 여기를 눌러 고르세요: <input id="libFile2" type="file" multiple accept="application/pdf,image/jpeg,image/png,image/*,*/*"></div><div id="libDrop" class="mute" style="border:1px dashed var(--line);border-radius:10px;padding:8px;margin:8px 0;text-align:center">PDF·JPG·PNG 악보(스캔·사진도 가능, 사진 여러 장은 한 곡으로)·Guitar Pro·MusicXML·텍스트 타브 · 여기로 끌어 놓아도 돼요</div><div id="libList"></div></div>
  <details class="card lib" id="drillCard"><summary><b>기본 연습 패턴 (기술용)</b></summary><div id="builtList"></div></details>
  <div class="card" id="playCard"><div class="row" style="justify-content:space-between"><b id="posInfo">마디 -</b><span id="selInfo" class="mute">구간: 전체</span></div><div class="beat" id="beat" style="margin:8px auto"></div>
@@ -2455,7 +2786,7 @@ P.init=()=>{
  $$("#atBox [data-prof]").forEach(c=>c.onclick=()=>{P.atProfile=c.dataset.prof;$$("#atBox [data-prof]").forEach(x=>x.classList.toggle("on",x===c));if(P.at){P.at.settings.display.staveProfile=alphaTab.StaveProfile[c.dataset.prof];P.at.updateSettings();P.at.render()}});
  const pdfTempo=()=>{const it=P.pdfItem;if(!it)return;it.tempo=Math.max(20,Math.min(240,+$("#pdfTempo").value||60));it.tempoSet=true;if(P.playing)stop();P.piece.tempo=it.tempo;updSpeedUI();renderTab()};
  const omrSet=()=>{const it=P.pdfItem;if(!it||!it.omr)return;it.pickup=+$("#pdfPick").value||0;it.key=+$("#pdfKey").value||0;it.keySet=true;applyOmr(it)};$("#pdfPick").onchange=omrSet;$("#pdfKey").onchange=omrSet;
- const pdfTs=async()=>{const it=P.pdfItem;if(!it)return;if(it.omr){const t=$("#pdfTs").value.split("/");it.num=+t[0];it.den=+t[1];if(it.pickup>=it.num)it.pickup=0;showPdfCtl(it);applyOmr(it);return}P._pdfImgs=it.imgs;const ts=$("#pdfTs").value.split("/");if(P.playing)stop();const doc=pdfDocs[it.id];let pc=null;if(P.piece&&!P.piece.pdf&&doc){try{pc=await convertPdf(doc,pdfLib,+ts[0],+ts[1])}catch(e){}}
+ const pdfTs=async()=>{const it=P.pdfItem;if(!it)return;it.tsSet=true;if(it.omr){const t=$("#pdfTs").value.split("/");it.num=+t[0];it.den=+t[1];if(it.pickup>=it.num)it.pickup=0;showPdfCtl(it);applyOmr(it);return}P._pdfImgs=it.imgs;const ts=$("#pdfTs").value.split("/");if(P.playing)stop();const doc=pdfDocs[it.id];let pc=null;if(P.piece&&!P.piece.pdf&&doc){try{pc=await convertPdf(doc,pdfLib,+ts[0],+ts[1])}catch(e){}}
   if(pc&&!(pc.num===+ts[0]&&pc.den===+ts[1])){pc.num=+ts[0];pc.den=+ts[1];layout(pc)}it.num=+ts[0];it.den=+ts[1];if(pc){pc.tempo=it.tempo;pc.title=it.name;P.piece=pc;renderTab()}else P.piece=metroPiece(it);selInfo();updSpeedUI()};
  $("#pdfTempo").onchange=pdfTempo;$("#pdfTs").onchange=pdfTs;
  $("#tScroll").onclick=()=>{scrollOn=!scrollOn;$("#tScroll").classList.toggle("on",scrollOn);lastS=0;if(scrollOn)scrollRaf=requestAnimationFrame(autoScroll)};
@@ -2801,7 +3132,7 @@ function convertPiece(pc){
   pc.events.forEach(function(e){
     if(e.rest||!e.notes||!e.notes.length)return;
     var used={};
-    var items=e.notes.map(function(n){return{m:noteMidi(n)};}).sort(function(a,b){return b.m-a.m;});
+    var items=e.notes.map(function(n){return{m:noteMidi(n),extra:n.slice(2)};}).sort(function(a,b){return b.m-a.m;});
     e.notes=items.map(function(it){
       var best=null;
       for(var s=1;s<=6;s++){
@@ -2813,7 +3144,7 @@ function convertPiece(pc){
       }
       if(!best)best=bestFret(it.m,prev);
       used[best.string]=1; prev=best.fret;
-      return [best.fret,best.string];
+      return [best.fret,best.string].concat(it.extra||[]);
     });
   });
   return pc;
