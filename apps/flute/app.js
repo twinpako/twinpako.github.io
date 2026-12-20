@@ -268,6 +268,22 @@
     return c;
   }
 
+  /* 1.1.10 — 레가토 지속 엔벨로프.
+     · 음표는 자기 박자 길이(D) 끝까지 꽉 차게(피크 레벨 유지) 지속한다 — 중간에 꺼지거나 끊기지 않는다.
+     · 다음 음 시작(D) 20ms 전부터 짧게 내려가며, 다음 음 시작 뒤 30ms 동안 크로스페이드로 겹친다(중간 공백 0).
+     · 같은 음을 바로 다시 부는 연타(opts.sameRepeat)일 때만 다음 음 시작 12ms 전에 완전히 닫아 최소 12ms 숨을 둔다. */
+  var LEG_HOLD_BEFORE = 0.020;   /* 페이드 시작 = 음 끝 20ms 전 */
+  var LEG_CROSS_AFTER = 0.030;   /* 다음 음 시작 뒤 겹치는 크로스페이드 꼬리(초) */
+  var SAME_REPEAT_GAP = 0.012;   /* 같은 음 연타 최소 숨(초) */
+  function voiceEnvelope(t, D, sameRepeat) {
+    var endOfSound = sameRepeat ? (t + Math.max(0.03, D - SAME_REPEAT_GAP)) : (t + D + LEG_CROSS_AFTER);
+    var fadeLen = sameRepeat ? Math.min(0.030, Math.max(0.012, D - 0.016)) : (LEG_HOLD_BEFORE + LEG_CROSS_AFTER);
+    var relT = endOfSound - fadeLen;
+    if (relT < t + 0.008) relT = t + 0.008;
+    if (relT > endOfSound - 0.004) relT = Math.max(t + 0.004, endOfSound - 0.004);
+    return { relT: relT, fadeLen: Math.max(0.004, endOfSound - relT), endT: endOfSound };
+  }
+
   /* ---------- 실제 플루트 샘플 엔진 (1.0.5) ----------
      VSCO 2 Community Edition(CC0 1.0)의 실제 어쿠스틱 플루트 녹음 10음(C4·E4·A4·C5·E5·A5·C6·E6·A6·C7)을
      앱에 내장했다(samples-data.js, base64). fetch/XHR 을 쓰지 않고 atob → decodeAudioData 로 열기 때문에
@@ -299,9 +315,12 @@
   }
   function sampleOk() { return !!(SAMP.ready && SAMP.count > 0); }
   /* 1.1.7 — 지속음 샘플 루프 이음새(틱) 제거.
-     버퍼 끝 25ms 를 루프 시작 직전 25ms 와 항상 코사인 크로스페이드해 둔다.
-     그러면 버퍼 끝 샘플 == (루프 시작 - 1) 샘플이 되어, 루프가 되돌아갈 때
-     파형 점프가 0이다(예전에는 이음새가 작을 때만 조건부로 적용했습니다). */
+     1.1.10 — 선형(진폭) 크로스페이드 대신 '위상 정렬 + 등전력(cos/sin) 크로스페이드'로 다시 만든다.
+     예전에는 꼴리 25ms 와 루프 시작 직전 25ms 의 파형 위상이 맞지 않아(상관 ~0.18)
+     루프가 돌 때마다(0.5초마다) −5dB 짜리 10ms 깜박임이 생겨, 긴 음(2분·온음표)이
+     이어지는 동안 소리가 웅웅 끊기는 느낌을 주었다(1.1.7 의 선형 크로스페이드는 위상을 맞춰 주지 못했다).
+     이제 ① 루프 시작점을 기음 한 주기 안에서 꼴리와 가장 상관이 높은 지점으로 미세 이동(위상 정렬),
+     ② 등전력(cos/sin) 크로스페이드로 합쳐 구간이 겹쳐도 RMS 가 일정하게 유지된다. */
   function fixLoopSeam(b, r) {
     try {
       var ls = r.loopStart || 0, le = r.loopEnd || 0;
@@ -311,11 +330,31 @@
       var L = Math.floor(ls * sr), R = Math.round(le * sr);
       var xf = Math.min(Math.floor(0.025 * sr), L, R - L - 2);
       if (xf < 8) return;
-      for (var k = 0; k < xf; k++) {
-        var t = 0.5 - 0.5 * Math.cos(Math.PI * (k + 1) / xf);   /* 0 → 1 (양 끝 기을기 0) */
-        arr[R - xf + k] = arr[R - xf + k] * (1 - t) + arr[L - xf + k] * t;
+      var period = Math.max(8, Math.round(sr / Math.max(40, r.f0 || 440)));
+      var bestD = 0, bestC = -2, k, delta;
+      for (delta = -period - 20; delta <= period + 20; delta++) {
+        var L2 = L + delta;
+        if (L2 - xf < 0 || L2 + 2 > R) continue;
+        var dot = 0, na = 0, nb = 0;
+        for (k = 0; k < xf; k += 2) {
+          var a = arr[R - xf + k], bv = arr[L2 - xf + k];
+          dot += a * bv; na += a * a; nb += bv * bv;
+        }
+        var c = dot / (Math.sqrt(na * nb) + 1e-9);
+        if (c > bestC) { bestC = c; bestD = delta; }
       }
-      arr[R - 1] = arr[L - 1];
+      var Ls = L + bestD;
+      /* 상관도(cc)에 맞춘 전력 보존 크로스페이드:
+         w1² + w2² + 2·cc·w1·w2 = 1 → 상관이 높으면 선형처럼(합이 일정), 낮으면 등전력(cos/sin)처럼
+         구간이 겹쳐도 RMS 가 오르거나 꺼지지 않는다. */
+      var cc = Math.max(-0.9, Math.min(1, bestC));
+      for (k = 0; k < xf; k++) {
+        var th = (Math.PI / 2) * (k + 1) / xf;
+        var g = 1 / Math.sqrt(Math.max(0.2, 1 + cc * Math.sin(2 * th)));
+        arr[R - xf + k] = arr[R - xf + k] * Math.cos(th) * g + arr[Ls - xf + k] * Math.sin(th) * g;
+      }
+      arr[R - 1] = arr[Ls - 1];
+      r.loopStart = Ls / sr;        /* sampleVoice 가 이 값을 그대로 src.loopStart 로 쓴다 */
     } catch (e) { }
   }
   function ensureSamples(cb) {
@@ -418,15 +457,16 @@
     src.connect(hp); hp.connect(air); air.connect(out);
 
     var peak = Math.min(6.0, (vol == null ? 0.32 : vol) * SAMP.gain);
-    /* 음가의 약 90%까지 유지하고 릴리즈가 다음 음 시작을 살짝 넘어가며 잦아든다 — 뚝 끊김·클릭 방지 */
-    var rel = Math.min(0.22, Math.max(0.06, D * 0.26));
-    var relT = t + Math.max(0.025, D - rel * 0.35);
-    var endT = relT + rel;
+    /* 1.1.10 — 레가토 지속: 음가 끝까지 피크로 유지하고, 다음 음과는 짧은 크로스페이드로만 겹친다.
+       같은 음 연타일 때만 다음 음 시작 12ms 전에 완전히 닫는다(숨 구분). */
+    var env = voiceEnvelope(t, D, !!opts.sameRepeat);
+    var relT = env.relT, rel = env.fadeLen, endT = env.endT;
     var g = out.gain;
     g.setValueAtTime(0, t);
     g.linearRampToValueAtTime(peak, t + 0.008);      /* 1.1.7: 어택 8ms — 샘플 자체 12ms 어택과 겹쳐도 클릭 0 */
-    if (relT > t + 0.01) g.setValueAtTime(peak, relT);
-    try { g.setValueCurveAtTime(fadeOutCurve(72, peak), relT, rel); }
+    if (relT > t + 0.015) g.setValueAtTime(peak, relT);
+    var fn = Math.max(32, Math.min(128, Math.round(rel * 2000)));
+    try { g.setValueCurveAtTime(fadeOutCurve(fn, peak), relT, rel); }
     catch (e) { g.linearRampToValueAtTime(0, endT); }
 
     /* 비브라토: 실제 플루트처럼 0.4초 뒤부터 아주 얕게(±5센트). 튜너 기준음은 그대로 둔다 */
@@ -458,10 +498,12 @@
     var rg = reg === 0 ? 1.0 : (reg === 1 ? 0.95 : 0.84);   /* 음역별 세기 보정 */
     var pk = Math.min(0.96, (vol == null ? 0.32 : vol) * 3.0) * rg;
     var D = Math.max(0.06, dur);
-    var A = Math.min(0.045, Math.max(0.012, D * 0.30));      /* 어택 */
-    var R = Math.min(0.20, Math.max(0.06, D * 0.26));        /* 릴리즈 — 음 끝을 살짝 넘어간다 */
-    var relT = t + Math.max(A + 0.025, D - R * 0.35);
-    var endT = relT + R;
+    var A = Math.min(0.030, Math.max(0.010, D * 0.30));      /* 어택 */
+    /* 1.1.10 — 합성음 폴백도 같은 레가토 지속 엔벨로프를 쓴다 */
+    var env = voiceEnvelope(t, D, !!opts.sameRepeat);
+    var relT = Math.max(t + A + 0.004, env.relT);
+    var endT = Math.max(env.endT, relT + 0.012);
+    var R = endT - relT;
 
     var o = ctx.createOscillator();
     o.setPeriodicWave(fluteWave(ctx, reg));
@@ -483,8 +525,8 @@
     try { g.setValueCurveAtTime(fadeInCurve(96, pk), t, A); }
     catch (e) { g.linearRampToValueAtTime(pk, t + A); }
     var swT = t + A + Math.min(0.24, Math.max(0.08, D * 0.35));
-    if (swT < relT) g.linearRampToValueAtTime(pk * 0.93, swT);
-    var atRel = (swT < relT) ? pk * 0.93 : pk;
+    if (swT < relT) g.linearRampToValueAtTime(pk * 0.97, swT);
+    var atRel = (swT < relT) ? pk * 0.97 : pk;
     try { g.setValueCurveAtTime(fadeOutCurve(96, atRel), relT, R); }
     catch (e) { g.linearRampToValueAtTime(0, relT + R); }
 
@@ -663,12 +705,32 @@
     $('#foot').textContent = I.name + ' v' + I.version + ' · 개인 연습용 앱 · 마이크 소리는 기기 안에서만 분석합니다';
   }
 
+  /* 1.1.10 — 곱·상세 화면을 닫고 목록으로 돌아가는 공통 처리.
+     상단 탭을 누를 때(이미 켜진 탭을 다시 눌러도) 열려 있던 곡 연주 화면을 닫고
+     그 탭의 메뉴(목차·곡 목록)가 바로 열리게 한다 — 곱을 다 듣고 다른 곡을 고를 때 한 번에 목록으로 온다. */
+  function closePieceView() {
+    try { stopPlay(); } catch (e) { }
+    try { if (typeof FS !== 'undefined' && FS.on && fsClose) fsClose(); } catch (e) { }
+    P.piece = null; P.selA = null; P.selB = null; P.curBeat = 0; P.paused = false;
+    var ov = $('#ownView');
+    if (ov) { ov.style.display = 'none'; ov.innerHTML = ''; }
+    var bar = $('#bar'); if (bar) bar.classList.remove('on');
+    try { document.body.classList.remove('pb-on'); } catch (e) { }
+  }
+  function pagerKeyOf(sec) {
+    if (sec === 'lv1' || sec === 'lv2' || sec === 'lv3') return 'sec-' + sec;
+    return sec;
+  }
+
   function go(sec) {
-    if (S.sec === 'practice' && sec !== 'practice') { /* 연주는 계속 */ }
+    /* 1.1.10 — 상단 탭은 언제 눌러도(이미 활성화된 탭을 다시 눌러도) 그 탭의 메뉴(목차 목록)를 연다.
+       연습곡 탭이면 열려 있던 곡 연주 화면(#ownView)을 닫고 곡 목록이 바로 펼쳐진다. */
+    if (sec === 'practice') closePieceView();
     S.sec = sec;
     $$('#navJump a').forEach(function (a) { a.classList.toggle('on', a.dataset.sec === sec); });
     $$('section.page').forEach(function (s) { s.style.display = (s.id === 'sec-' + sec) ? '' : 'none'; });
     renderSec(sec);
+    try { if (window.Pager && Pager.toc) Pager.toc(pagerKeyOf(sec)); } catch (e) { }
     window.scrollTo(0, 0);
     syncBar();
   }
@@ -2073,6 +2135,31 @@
     return x;
   }
 
+  /* 1.1.10 — 같은 음 연타(재발음) 판별: 바로 앞 음이 끝나는 바로 그 시각(±20ms)에 같은 음이 바로 이어지면 true.
+     이 경우에만 12ms 숨을 두고, 나머지 모든 이어지는 음은 박자 끝까지 꽉 채운 레가토(짧은 크로스페이드)로 잇는다. */
+  function noteRepeatMask(evs, pc) {
+    var mask = [];
+    if (!evs) return mask;
+    for (var i = 0; i < evs.length; i++) {
+      var e = evs[i];
+      if (e.rest) continue;
+      var mi = pc.image ? fitToRange(e.m) : e.m;
+      var endT = e.t + e.td;
+      for (var j = 0; j < evs.length; j++) {
+        var n = evs[j];
+        if (n.t <= e.t + 1e-6) continue;                /* 같은 시각(화음)·앞 음 */
+        if (n.t > endT + 0.02) break;                   /* 정렬된 목록 — 더 뒤는 볼 필요 없다 */
+        if (n.rest) break;                              /* 사이에 쉬면 재발음 구분 불필요 */
+        if (n.t >= endT - 0.02) {
+          var mj = pc.image ? fitToRange(n.m) : n.m;
+          if (mj === mi) mask[i] = true;
+        }
+        break;
+      }
+    }
+    return mask;
+  }
+
   function playPiece(fromBar) {
     var pc = P.piece;
     if (!pc) return false;
@@ -2099,16 +2186,20 @@
       P.startT = t0; P.startBeat = startBeat - lead; P.endBeat = endBeat; P.baseBeat = startBeat;
       P.playing = true; P.paused = false; P.loops = 0; P._bi = -1;
 
-      pc.ev.forEach(function (e) {
+      var repMask = noteRepeatMask(pc.ev, pc);
+      pc.ev.forEach(function (e, ei) {
         if (e.t + e.td <= startBeat - 1e-6) return;
         if (e.t >= endBeat - 1e-6) return;
         if (e.rest) return;
         var t = t0 + (e.t - (startBeat - lead)) * secBeat;
         if (t < AC.currentTime) t = AC.currentTime + 0.004;
         if (P.tone) {
-          var dur = Math.max(0.12, e.td * secBeat * 0.98);
+          /* 1.1.10 — 음표는 자기 박자 길이(e.td * secBeat) 끝까지 꽉 차게 지속(레가토).
+             예전의 0.98·0.96 배 인위적 단축을 없앴다. 절대 시각(t0 기준)으로 한 번에 예약되므로
+             JS 프레임 흔들림과 무관하게 AC.currentTime 시계로 정확히 울린다. */
+          var dur = Math.max(0.05, e.td * secBeat);
           var mi = pc.image ? fitToRange(e.m) : e.m;
-          var node = playTone(I.horns ? w2c(mi) : mi, dur, { vol: 0.3, a4: 442, vib: 0, at: t });
+          var node = playTone(I.horns ? w2c(mi) : mi, dur, { vol: 0.3, a4: 442, vib: 0, at: t, sameRepeat: !!repMask[ei] });
           P.nodes.push(node);
         }
       });
@@ -2118,7 +2209,7 @@
         for (var bb = Math.max(0, Math.ceil(startBeat - 1e-6)); bb < endBeat - 1e-6; bb += 1) {
           var bt = t0 + (bb - (startBeat - lead)) * secBeat;
           if (bt < AC.currentTime) continue;
-          P.nodes.push(playTone(I.horns ? w2c(bm) : bm, Math.max(0.14, secBeat * 0.5), { vol: 0.22, a4: 442, vib: 0, at: bt }));
+          P.nodes.push(playTone(I.horns ? w2c(bm) : bm, Math.max(0.08, secBeat), { vol: 0.22, a4: 442, vib: 0, at: bt, sameRepeat: true }));
         }
       }
       /* 카운트인: 매 박 클릭. 예비박 마지막 클릭(beat -1)에서 정확히 1박 뒤(beat 0)가 첫 본음이고
@@ -2349,7 +2440,7 @@
     var isImg = !!pc.image;
     box.innerHTML = '<div class="card"><div class="row" style="justify-content:space-between">' +
       '<div><h3 style="margin:0">' + esc(pc.title || '악보') + '</h3><div class="mute small">' + esc(pc.sub || '') + (isImg ? ' · 가져온 악보' : ' · ' + esc(pc.lv || '')) + '</div></div>' +
-      '<button class="btn ghost sm" id="fsBtn">⛶ 전체화면</button></div>' +
+      '<div class="row" style="gap:6px"><button class="btn ghost sm" id="pvToList">← 곡 목록</button><button class="btn ghost sm" id="fsBtn">⛶ 전체화면</button></div></div>' +
       '<div class="row" style="margin-top:8px">' +
       '<label class="mute small">템포 <input type="number" id="pvTempo" value="' + pc.tempo + '" min="30" max="240" style="width:74px;display:inline-block"> ♩</label>' +
       '<label class="mute small">박자 <select id="pvTs" style="width:auto;display:inline-block">' + ['2/4', '3/4', '4/4', '6/8', '9/8', '12/8'].map(function (t) { return '<option' + (t === pc.num + '/' + pc.den ? ' selected' : '') + '>' + t + '</option>'; }).join('') + '</select></label>' +
@@ -2396,6 +2487,7 @@
     var gtk = $('#pvGotoKey');
     if (gtk) gtk.onclick = function () { S.sec = 'mine'; renderSec('mine'); if (window.Pager) Pager.open('mine', 2); };
     var fsb = $('#fsBtn'); if (fsb) fsb.onclick = function () { fsOpen($('#scoreBox'), pc.title || '악보', pc.sub || ''); };
+    var tlb = $('#pvToList'); if (tlb) tlb.onclick = function () { go('practice'); };
     var tp = $('#pvTempo');
     if (tp) tp.onchange = function () {
       setTempo(pc, +this.value || pc.tempo, true);
@@ -2713,8 +2805,10 @@
 
   /* ================= 내 악보 · OMR ================= */
   /* 1.1.9: 음가(속빈/속찬 머리·기둥·빔·꼬리·점)·쉼표까지 읽도록 분석기가 바뀌었다.
-     이전 버전에서 저장된 악보(omrV<119)는 열 때 그림에서 자동으로 다시 분석한다. */
-  var OMR_VER = 119;
+     1.1.10: 마디 음가를 표준 박자 격자(0.25·0.5·0.75·1·1.5·2·3·4박) 안에서만 맞추고, 실제로 검출된
+     쉼표만 쉼표로 두며, 쉼표 없이 비어 있는 자리는 앞 음의 지속 음가로 늘린다(긴 음이 끊기지 않게).
+     이전 버전에서 저장된 악보(omrV<120)는 열 때 그림에서 자동으로 다시 분석한다. */
+  var OMR_VER = 120;
   var sheetSeq = 0;
   /* ================= 1.1.9 — AI 정밀 악보 인식(Gemini) · MusicXML · MIDI =================
      · Gemini 키는 사용자 개인 무료 키를 설정 화면에서 받아 이 기기의 localStorage(ht.geminiKey)에만 둔다.
@@ -2731,10 +2825,18 @@
     '- Read every system (staff line) from top to bottom, every bar left to right.',
     '- Pitch: MIDI note number from the pitch on the staff (treble clef unless another clef is printed). C4 = 60.',
     '- Duration in quarter-note beats: whole=4, half=2, quarter=1, eighth=0.5, sixteenth=0.25, thirty-second=0.125.',
-    '  Dotted notes multiply by 1.5 (dotted half=3, dotted quarter=1.5, dotted eighth=0.75). Ties merge the durations.',
+    '  Dotted notes multiply by 1.5 (dotted half=3, dotted quarter=1.5, dotted eighth=0.75).',
+    '- LONG NOTES: read the notehead fill, stem and dot carefully — hollow notehead with stem = half note (2 beats),',
+    '  hollow without stem = whole note (4 beats), hollow with dot = dotted half (3 beats), filled with dot = dotted quarter (1.5 beats).',
+    '  A long note must keep its FULL sustained duration; the blank space after it belongs to that sustained note.',
+    '- TIES: merge tied notes into ONE event whose dur is the summed sustained duration (e.g. quarter tied to quarter = 2 beats,',
+    '  half tied to half = 4 beats, also across barlines). Never return tied notes as separate short notes.',
+    '- STRICT NOTE vs REST: output rest:true ONLY where a rest symbol (quarter/half/whole/eighth rest glyph) is actually printed.',
+    '  NEVER insert a rest just because there is empty space after a long note or before the next note — extend the previous note instead.',
     '- Determine durations from the actual notation: hollow vs filled note heads, stems, beams (1 beam = eighth, 2 beams = sixteenth),',
-    '  flags, dots and rests (quarter/half/whole/eighth rests). Do not guess from horizontal spacing alone.',
-    '- Rests are events with rest:true and their own dur; include every rest.',
+    '  flags, dots and printed rests. Do not guess from horizontal spacing alone.',
+    '- Every complete bar must sum to exactly num*4/den beats (e.g. 4/4 = 4 beats) and every note onset must land on a standard',
+    '  beat subdivision (0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4 beats). Rests are events with rest:true and their own dur; include every printed rest.',
     '- If several notes sound at the same moment (chord), give the highest note for a flute melody and list the others in m2 (optional).',
     '- x: horizontal position of the notehead (or rest) center as a fraction of the WHOLE image width, 0=left edge, 1=right edge.',
     '- sys: 1-based system (staff line) index.',
@@ -3586,8 +3688,7 @@
       function isNoteHead(p) {
         /* 1.1.9 — 머리 모양(높이·면적·네 낲루 잉크, 속찬/속빈 구분)을 함께 본다. 쉼표·꼬리 획·빔은 머리가 아니다 */
         if (typeof headHeightOk === 'function' && !headHeightOk(p)) return false;
-        var fl = typeof interiorFill === 'function' ? interiorFill(p) : 1;
-        if (fl > 0.42 && fl < 0.72) return false;
+        if (typeof headFillClass === 'function' && headFillClass(p) < 0) return false;
         if (stemSpOf(p) >= 3.0) return true;                 /* 기둥 있는 음표 */
         var bb = inkBoxOf(p, s.sp * 0.95, s.sp * 1.25);       /* 기둥 없는 온음표: 속 빈 둥근 링(약 1.2sp × 0.9sp) */
         return bb.w >= s.sp * 0.95 && bb.w <= s.sp * 1.55 && bb.h >= s.sp * 0.62 && bb.h <= s.sp * 1.12;
@@ -3728,13 +3829,54 @@
         var qmin = Math.min(q[0] / Math.max(1, qt[0]), q[1] / Math.max(1, qt[1]), q[2] / Math.max(1, qt[2]), q[3] / Math.max(1, qt[3]));
         return qmin >= 0.03;
       }
-      function interiorFill(p) {                /* 머리 중심 상자(rstrip)의 잉크 비율 — 속찬 머리 ≈0.8~1, 속빈 머리 ≈0.05~0.35 */
+      function interiorFill(p) {                /* 머리 중심 상자(rstrip)의 잉크 비율 — 속찬 머리 ≈0.8~1, 속빈 머리 ≈0.05~0.35
+                                                  1.1.10 — 오선 줄 행은 빼고 센다. 오선 줄 위에 놓인 속빈 머리(2분·온음표)는
+                                                  줄이 머리 구멍을 가로질러 중심 잉크 비율이 0.5 안팎으로 올라가,
+                                                  속찬 머리나 '음표 아님'으로 잘못 분류돼 긴 음이 사라지거나 짧게 끊겼다. */
         var hw = Math.max(1, Math.round(s.sp * 0.26)), hh2 = Math.max(1, Math.round(s.sp * 0.30));
         var xa = Math.max(0, Math.round(p.x - hw)), xb = Math.min(W - 1, Math.round(p.x + hw));
         var ya = Math.max(0, Math.round(p.y - hh2)), yb = Math.min(hh - 1, Math.round(p.y + hh2));
-        var ink = 0, tot = 0;
-        for (var yy = ya; yy <= yb; yy++) for (var xx = xa; xx <= xb; xx++) { tot++; if (rstrip[yy * W + xx]) ink++; }
+        var ink = 0, tot = 0, tolL = Math.max(1.2, s.sp * 0.18);
+        for (var yy = ya; yy <= yb; yy++) {
+          var ay = yy + y0, onLine = false;
+          for (var li6 = 0; li6 < 5; li6++) if (Math.abs(ay - (s.top + li6 * s.sp)) <= tolL) { onLine = true; break; }
+          if (onLine) continue;
+          for (var xx = xa; xx <= xb; xx++) { tot++; if (rstrip[yy * W + xx]) ink++; }
+        }
         return tot ? ink / tot : 0;
+      }
+      /* 1.1.10 — 머리 구멍 판정: 머리 중심 띠(세로 ±0.42sp)에서 오선 줄 행을 뺀 뒤, 각 행의
+         왼쪽 끝~오른쪽 끝 잉크 사이에 '빈틈'(구멍)이 차지하는 비율.
+         속찬 머리·빔 조각은 한 덩어리(0~0.05), 속빈 머리(2분·온음표)는 가운데 구멍(0.2~0.5)이 있다.
+         오선 줄을 빼고 재므로 줄 위에 놓인 속빈 머리도 그대로 잡힌다. */
+      function headHoleFrac(p) {
+        var hw = Math.max(2, Math.round(s.sp * 0.62)), hh3 = Math.max(2, Math.round(s.sp * 0.45));
+        var xa = Math.max(0, Math.round(p.x - hw)), xb = Math.min(W - 1, Math.round(p.x + hw));
+        var ya = Math.max(0, Math.round(p.y - hh3)), yb = Math.min(hh - 1, Math.round(p.y + hh3));
+        var tolL = Math.max(1.2, s.sp * 0.18), holes = 0, spans = 0, rows = 0;
+        for (var yy = ya; yy <= yb; yy++) {
+          var ay = yy + y0, onLine = false;
+          for (var li7 = 0; li7 < 5; li7++) if (Math.abs(ay - (s.top + li7 * s.sp)) <= tolL) { onLine = true; break; }
+          if (onLine) continue;
+          var lf = -1, rt = -1;
+          for (var xx = xa; xx <= xb; xx++) if (rstrip[yy * W + xx]) { lf = xx; break; }
+          for (var xx2 = xb; xx2 >= xa; xx2--) if (rstrip[yy * W + xx2]) { rt = xx2; break; }
+          if (lf < 0 || rt - lf < Math.round(s.sp * 0.7)) continue;      /* 잉크가 거의 없는 행·짧은 조각은 세지 않는다 */
+          var inkRow = 0;
+          for (var xx3 = lf; xx3 <= rt; xx3++) if (rstrip[yy * W + xx3]) inkRow++;
+          holes += (rt - lf + 1) - inkRow; spans += (rt - lf + 1); rows++;
+        }
+        return (spans > 0 && rows >= 2) ? holes / spans : 0;
+      }
+      /* 1.1.10 — 머리 속빈/속찬 판정: 1 = 속빈 머리(2분·온음표), 0 = 속찬 머리(4분·8분·16분), -1 = 머리 아님.
+         예전에는 중심 채움이 0.42~0.72인 후보를 무조건 버렸는데, 오선 줄 위에 놓인 속빈 머리는
+         줄이 구멍을 지나 채움 비율이 0.6 안팎이 돼 긴 음(2분·온음표)이 통째로 사라졌다.
+         이제는 '구멍'의 비율(headHoleFrac)로 구분해 줄 위 속빈 머리도 제대로 읽는다. */
+      function headFillClass(p) {
+        var fl = interiorFill(p);
+        if (fl >= 0.86) return 0;                            /* 중심이 꽉 찬 속찬 머리 */
+        if (headHoleFrac(p) >= 0.12) return 1;              /* 가운데 구멍이 뚜렷한 속빈 머리 */
+        return fl < 0.42 ? 1 : -1;                           /* 구멍이 안 보이는 희미한 머리는 예전 기준만 인정(빔·꼬리 조각 배제) */
       }
       function stemInfo(p) {                     /* 머리 옆 기둥: 제일 긴 세로 잉크줄의 x·위/아래 끝·길이(sp)·방향 */
         var best = 0, bsx = -1, btop = 0, bbot = 0;
@@ -3832,8 +3974,8 @@
       picked.forEach(function (p) {
         p.st = stemInfo(p);
         /* 실제 음표 머리인지 — 쉼표 글리프의 자국을 음표로 오인해 쉼표 영역을 막지 않도록 구분한다 */
-        var f0 = interiorFill(p);
-        p.real = p.refOk && headHeightOk(p) && !(f0 > 0.42 && f0 < 0.72);
+        p.fcls = headFillClass(p);
+        p.real = p.refOk && headHeightOk(p) && p.fcls >= 0;
         p.flg = (p.real && p.st.has) ? flagCountOf(p, p.st) : 0;
         p.beams = (p.real && p.st.has) ? beamCountOf(p, p.st) : 0;
       });
@@ -3866,8 +4008,7 @@
         for (var bj = 0; bj < bars.length; bj++) if (p.x >= bars[bj].x0 - s.sp * 0.5) bi = bj;
         var st = p.st || { len: 0, has: false, x: p.x, top: p.y, bot: p.y, up: true };
         if (!p.real) return;                                /* 머리 모양 검사를 통과한 실제 음표만 */
-        var fill = interiorFill(p);
-        var hollow = fill < 0.42;                           /* 속빈 머리 = 2분·온음표 */
+        var hollow = (p.fcls === 1);                        /* 속빈 머리 = 2분·온음표 (1.1.10: 구멍 비율로 판정) */
         var beams = beamCountOf(p, st), flags = beams ? 0 : flagCountOf(p, st);
         var dot = hasDotOf(p, nextNoteXof(p.x));
         var base;
@@ -3878,7 +4019,8 @@
         else base = 1;
         var dur = base * (dot && base < 4 ? 1.5 : 1);
         sysNotes.push({ x: p.x, y: cy, m: midi, sp: s.sp, sysBar: bi, dur: dur, base: base,
-          hollow: hollow, stem: st.has, beams: beams, flags: flags, dot: dot });
+          hollow: hollow, stem: st.has, beams: beams, flags: flags, dot: dot,
+          hole: +headHoleFrac(p).toFixed(3) });
       });
 
       /* ---------- 3.5) 쉼표(온·2분·4분·8분) 찾기 (1.1.9) ---------- */
@@ -4116,13 +4258,111 @@
       if (!items.length) {
         pc.ev.push({ rest: true, d: bq, t: start, td: bq, beat: start, bar: b });
       } else {
-        var sumDur = 0; items.forEach(function (it) { sumDur += it.dur; });
-        var kk2 = (sumDur > bq + 1e-6) ? (bq / sumDur) : 1;    /* 마디 길이를 넘으면 비율로 맞춘다 */
+        /* 1.1.10 — 마디 음가 맞추기(템포 흔들림 제거 · 레가토 지속):
+           ① 합이 넘치면 마디 전체를 bq/sumD 비율로 곱해 찌그러뜨리지 않는다(마디마다 빨라졌다 느려지던 원인).
+              대신 표준 음가 격자(0.25·0.5·0.75·1·1.5·2·3·4박) 안에서만 조정해 합을 bq 에 정확히 맞춘다.
+           ② 모자랄 때 실제로 검출된 쉼표만 쉼표로 두고, 쉼표 없이 비어 있는 자리는
+              뒤에 빈 자리가 넓은 음표(특히 속빈 머리·점음표)의 지속 음가를 늘려 메운다 — 음이 짧게 끊기지 않는다.
+           ③ 모든 음가가 표준 격자 위에 있으므로 모든 onset 도 표준 박자 격자 위에 놓인다. */
+        var GRID = [0.125, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 4.5, 6].filter(function (v) { return v <= bq + 1e-9; });
+        function snapToGrid(v) {
+          var best = GRID[0], bd = 1e9;
+          for (var q = 0; q < GRID.length; q++) { var dd = Math.abs(GRID[q] - v); if (dd < bd - 1e-9) { bd = dd; best = GRID[q]; } }
+          return best;
+        }
+        function gridUp(v) { for (var q = 0; q < GRID.length; q++) if (GRID[q] > v + 1e-6) return GRID[q]; return null; }
+        function gridDown(v) { for (var q = GRID.length - 1; q >= 0; q--) if (GRID[q] < v - 1e-6) return GRID[q]; return null; }
+        var bx0 = gi.x0 * W, bx1 = gi.x1 * W;
+        var totalW = Math.max(1, bx1 - bx0);
+        var hasNoteItem = false;
+        items.forEach(function (it) { if (it.kind === 'n') hasNoteItem = true; });
+        var durs = items.map(function (it) { return snapToGrid(Math.max(0.125, it.dur)); });
+        function sumOf(arr) { var s = 0; for (var q = 0; q < arr.length; q++) s += arr[q]; return s; }
+        /* 이 항목의 오른쪽에 비어 있는 자리를 박자로 환산한 기하 추정 */
+        function geomAfter(i) {
+          var x0i = items[i].x;
+          var x1i = (i + 1 < items.length) ? items[i + 1].x : Math.max(bx1, x0i + 1);
+          return Math.max(0, bq * (x1i - x0i) / totalW);
+        }
+        function itemNoteOf(i) {             /* 이 항목의 대표 음표(음가가 같거나 첫 음) */
+          if (items[i].kind !== 'n') return {};
+          var ns = items[i].notes || [], n0 = ns[0] || {};
+          for (var q7 = 0; q7 < ns.length; q7++) if (ns[q7].dur === items[i].dur) { n0 = ns[q7]; break; }
+          return n0;
+        }
+        function itemScoreMeta(i) {          /* 속빈 머리 가능성(0~1): hollow 플래그 + 머리 구멍 비율 + 점 */
+          var n0 = itemNoteOf(i);
+          var hv = n0.hollow ? 1 : Math.min(1, (n0.hole != null ? n0.hole : 0) / 0.25);
+          if (n0.dot) hv = Math.max(hv, 0.5);
+          return hv;
+        }
+        var sumD = sumOf(durs);
+        var guard = 0, seenSig = {};
+        /* 비율 곱셈 대신 표준 격자 안에서 한 단계씩 맞춘다:
+           A) 마디 합이 넘치면 → 자리보다 길게 읽혔거나 점이 잘못 붙은 음표부터 표준 값으로 줄인다.
+           B) 모자라면 → 검출된 쉼표는 그대로 두고, 속빈 머리·점음표·넓은 뒤 빈자리를 가진 음표를
+              '한 번에' 표준 값(2·3·4박 등)으로 늘려 모자란 양을 정확히 채운다. */
+        while (Math.abs(sumD - bq) > 1e-6 && guard++ < 60) {
+          var sig = durs.join(',');
+          if (seenSig[sig]) break; seenSig[sig] = 1;
+          if (sumD > bq + 1e-6) {
+            var excess = sumD - bq, bestI = -1, bestSc = -1e9, bestDrop = 0;
+            for (var i = 0; i < items.length; i++) {
+              var lo = gridDown(durs[i]); if (lo == null) continue;
+              var drop = durs[i] - lo; if (drop > excess + 1e-6) continue;
+              var g = geomAfter(i), ni = itemNoteOf(i);
+              var sc = (durs[i] - g) * 0.8;
+              if (ni.dot) sc += 0.8;            /* 점을 잘못 읽었을 가능성 → 먼저 줄인다 */
+              if (ni.hollow) sc -= 0.5;         /* 속빈 머리는 믿을 만하다 → 뒤로 */
+              if (items[i].kind === 'r') sc -= 1.2;      /* 쉼표는 최대한 유지 */
+              if (i === items.length - 1) sc += 0.15;
+              if (sc > bestSc) { bestSc = sc; bestI = i; bestDrop = drop; }
+            }
+            if (bestI < 0) break;
+            durs[bestI] -= bestDrop; sumD = sumOf(durs);
+          } else {
+            var deficit = bq - sumD, addI = -1, addSc = null, bTarget = 0;
+            for (var j = 0; j < items.length; j++) {
+              if (items[j].kind !== 'n' && hasNoteItem) continue;   /* 쉼표는 늘이지 않는다(음표가 하나도 없을 때만) */
+              var gj = geomAfter(j), hj = itemScoreMeta(j), nbj = itemNoteOf(j);
+              for (var tq = 0; tq < GRID.length; tq++) {
+                var T = GRID[tq];
+                if (T <= durs[j] + 1e-6) continue;
+                var ext = T - durs[j];
+                if (ext > deficit + 1e-6) continue;          /* 모자란 양을 넘겨 늘이지 않는다 */
+                var scj = (gj - Math.abs(gj - T) * 0.35) + hj * 0.8;
+                if (Math.abs(ext - deficit) < 1e-6) scj += 0.45;      /* 이 음 하나로 마디를 꽉 채우는 해 */
+                if (j === items.length - 1) scj += 0.12;
+                if (T === 1.5 || T === 3) scj += 0.25;                /* 점음표(점4분·점2분) */
+                if ((nbj.base != null ? nbj.base : durs[j]) <= 0.5 && T > 1) scj -= 0.5;   /* 꼬리·빔으로 음가가 분명한 짧은 음표는 뒤로 */
+                if (items[j].kind === 'r') scj -= 0.5;
+                if (addSc == null || scj > addSc) { addSc = scj; addI = j; bTarget = T; }
+              }
+            }
+            if (addI < 0) {
+              /* 모자란 양보다 큰 증분만 남은 경우: 가장 작은 증분 하나 적용 후, 넘친 만큼은 다음 회차 A)에서 되맞춘다 */
+              var bestJ = -1, bestEx = 1e9, bestT = 0;
+              for (var j2 = 0; j2 < items.length; j2++) {
+                if (items[j2].kind !== 'n' && hasNoteItem) continue;
+                var hi2 = gridUp(durs[j2]); if (hi2 == null) continue;
+                var ex2 = hi2 - durs[j2] - deficit;
+                if (ex2 < bestEx) { bestEx = ex2; bestJ = j2; bestT = hi2; }
+              }
+              if (bestJ < 0) break;
+              durs[bestJ] = bestT; sumD = sumOf(durs);
+              continue;
+            }
+            durs[addI] = bTarget; sumD = sumOf(durs);
+          }
+        }
+        /* 정확히 떨어지는 값이 없었으면 마디의 마지막 항목에서 남는 차이만 보정(뒤 onset 에 영향 없음) */
+        if (Math.abs(sumD - bq) > 1e-6) {
+          var li = items.length - 1;
+          durs[li] = Math.max(0.125, durs[li] + (bq - sumD));
+        }
         var acc = 0;
-        items.forEach(function (it) {
-          if (acc >= bq - 1e-6) return;
-          var d = it.dur * kk2;
-          if (acc + d > bq + 1e-6) d = bq - acc;
+        items.forEach(function (it, ii) {
+          var d = durs[ii];
           if (d < 0.03) return;
           var t = start + acc;
           if (it.kind === 'n') {
@@ -4136,7 +4376,6 @@
           gi.anchor.push({ b: t, x: clamp(it.x / W, 0, 1) });
           acc += d;
         });
-        if (acc < bq - 1e-6) pc.ev.push({ rest: true, d: bq - acc, t: start + acc, td: bq - acc, beat: start + acc, bar: b });
       }
       /* 마디 시작·끝 앵커 (음표가 없는 빈 마디도 커서가 지나가게) */
       var an = gi.anchor;
@@ -4353,13 +4592,14 @@
     var lim = opts.bars ? Math.min(pc.barInfo.length, opts.bars) : pc.barInfo.length;
     var endBeat = (lim < pc.barInfo.length) ? pc.barInfo[lim].start : pc.totalBeats;
     var t0 = 0.2, tones = [];
-    (pc.ev || []).forEach(function (e) {
+    var maskP = noteRepeatMask(pc.ev, pc);
+    (pc.ev || []).forEach(function (e, ei) {
       if (e.rest || e.t >= endBeat - 1e-6) return;
       tones.push({
         at: t0 + (e.t + lead) * secBeat,
         midi: I.horns ? w2c(e.m) : e.m,
-        dur: Math.max(0.12, e.td * secBeat * 0.96),
-        beat: e.t
+        dur: Math.max(0.05, e.td * secBeat),
+        beat: e.t, sameRepeat: !!maskP[ei]
       });
     });
     return {
@@ -4374,18 +4614,19 @@
     var secBeat = 60 / ((pc.tempo || 80) * (opts.speed || 100) / 100);
     var lead = opts.countIn ? (pc.num * 4 / pc.den) : 0;
     var t0 = 0.2, tones = [];
-    (pc.ev || []).forEach(function (e) {
+    var maskI = noteRepeatMask(pc.ev, pc);
+    (pc.ev || []).forEach(function (e, ei) {
       if (e.rest) return;
       var mi = fitToRange(e.m);
       tones.push({
         at: t0 + (e.t + lead) * secBeat, midi: I.horns ? w2c(mi) : mi,
-        dur: Math.max(0.12, e.td * secBeat * 0.96), beat: e.t
+        dur: Math.max(0.05, e.td * secBeat), beat: e.t, sameRepeat: !!maskI[ei]
       });
     });
     if (pc.beatTone) {
       var bm = fitToRange(((I.range && I.range[0]) || 60) + 12);
       for (var bb = 0; bb < pc.totalBeats - 1e-6; bb += 1) {
-        tones.push({ at: t0 + (bb + lead) * secBeat, midi: I.horns ? w2c(bm) : bm, dur: Math.max(0.14, secBeat * 0.5), beat: bb });
+        tones.push({ at: t0 + (bb + lead) * secBeat, midi: I.horns ? w2c(bm) : bm, dur: Math.max(0.08, secBeat), beat: bb, sameRepeat: true });
       }
     }
     return {
@@ -4404,7 +4645,7 @@
       var oc = new C(2, Math.ceil(sr * plan.total), sr);
       var m = masterChain(oc, oc.destination);
       plan.tones.forEach(function (tn) {
-        playTone(tn.midi, tn.dur, { vol: 0.3, a4: 442, vib: 0, at: tn.at, ctx: oc, dest: m });
+        playTone(tn.midi, tn.dur, { vol: 0.3, a4: 442, vib: 0, at: tn.at, ctx: oc, dest: m, sameRepeat: !!tn.sameRepeat });
       });
       /* opts.metro: 화면 재생과 같은 클릭 예약 함수로 카운트인·박자를 함께 렌더(미리듣기·검증용) */
       if (opts.metro && plan.piece && plan.piece.num) {
