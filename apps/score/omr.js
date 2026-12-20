@@ -169,6 +169,20 @@ function groupStaves(lines0){const lines=lines0.filter((l,i)=>{let mx=0;for(let 
    st.push({ys:g.map(l=>l.y),t:Math.max(...g.map(l=>l.t)),sp:mg,top:g[0].y,bot:g[n-1].y,tab:n===6});i+=n;took=true;break}
   if(!took)i++}
  return st}
+/* 1.7.10 — 오선 비슷한 선(제목 밑 장식줄·표·밑줄 뭉치)을 악보로 착각하지 않게
+   ‘진짜 음악 내용’이 있는 오선만 남깁니다(음자리표·마디선·음표머리). */
+function staffHasMusic(B,R,W,H,s,rR){
+ const sp=s.sp;if(sp<=0||s.x2-s.x1<sp*10)return false;
+ let bc=0;try{bc=barCands(B,R,W,H,s,rR,false).length}catch(e){}
+ if(s.tab)return bc>=1;
+ if(bc>=2)return true;
+ try{const cl=clefOf(R,W,H,s);if(cl&&cl.type)return true}catch(e){}
+ /* 1.7.10 — 오선을 지우고 남은 잉크(음표·쉼표·기둥)가 오선 안에 있으면 악보.
+    (장식 밑줄·표는 줄을 지우면 아무것도 남지 않습니다. 열린 음표머리도 여기서 살아납니다) */
+ let ink=0;const xa=Math.max(0,Math.round(s.x1+1.2*sp)),xb=Math.min(W-1,Math.round(s.x2-1.0*sp));
+ const ya=Math.max(0,Math.round(s.top-0.6*sp)),yb=Math.min(H-1,Math.round(s.bot+0.6*sp));
+ for(let y=ya;y<=yb;y++){const o=y*W;for(let x=xa;x<=xb;x++)if(R[o+x])ink++}
+ return ink>=Math.max(24,sp*sp*0.8)}
 function staffExtent(B,W,H,s){const cnt=new Uint8Array(W);const tol=Math.max(3,Math.ceil(s.t/2)+1,Math.round(s.sp*0.42));
  for(const yc of s.ys){const y0=Math.max(0,Math.round(yc)-tol),y1=Math.min(H-1,Math.round(yc)+tol);for(let x=0;x<W;x++){for(let y=y0;y<=y1;y++)if(B[y*W+x]){cnt[x]++;break}}}
  const need=s.ys.length-1,gapMax=Math.max(6,s.sp*3.5);let best=null,cur=null,last=-1e9;
@@ -179,6 +193,13 @@ function mkRect(I,W,H){return(x0,y0,x1,y1)=>{x0=Math.max(0,Math.round(x0));y0=Ma
 function removeLines(B,W,H,staves){const R=new Uint8Array(B);
  staves.forEach(s=>{const h=Math.max(1,Math.ceil(s.t/2));s.ys.forEach(yc=>{const a=Math.round(yc)-h,b=Math.round(yc)+h;if(a<1||b>=H-1)return;for(let x=Math.max(0,s.x1-2);x<=Math.min(W-1,s.x2+2);x++){if(!B[(a-1)*W+x]&&!B[(b+1)*W+x])for(let y=a;y<=b;y++)R[y*W+x]=0}})});return R}
 function colDark(B,W,x,y0,y1){let c=0,n=0;for(let y=Math.round(y0);y<=Math.round(y1);y++){n++;const o=y*W+x;if(B[o]||B[o+1])c++}return n?c/n:0}
+/* 1.7.10 — 오선 위·아래로 ‘끊김 없이 이어진’ 세로 잉크 길이(단위: sp).
+   예전에는 오선 바로 위 띠(0.45~1.2sp)의 잉크 비율을 봤기 때문에, 마디선 바로 위에
+   코드명(E·D·C…) 글자가 떠 있으면 진짜 마디선까지 거부되었습니다.
+   글자는 오선과 맞닿지 않아 ‘이어진 길이’가 0 입니다 — 기둥·덧줄만 길게 이어집니다. */
+function overRun(B,W,bx,H,from,dir,sp){let run=0,gap=0;let y=Math.round(from);const lim=Math.round(2.2*sp);
+ for(let k=0;k<lim;k++){y+=dir;if(y<1||y>=H-1)break;const o=y*W+bx;if(B[o]||B[o-1]||B[o+1]){run+=1+gap;gap=0}else{gap++;if(gap>1)break}}
+ return run/sp}
 function barCands(B,R,W,H,s,rR,relax){const sp=s.sp,top=Math.round(s.top),bot=Math.round(s.bot);const res=[];let grp=null;
  const cov=new Float32Array(W);for(let x=Math.max(1,s.x1-3);x<=Math.min(W-2,s.x2+3);x++)cov[x]=colDark(B,W,x,top,bot);
  /* relax: 흐린 스캔에서는 마디선 위·아래에 코드·가사·음표가 붙어 있어 엄격한 조건이
@@ -191,10 +212,21 @@ function barCands(B,R,W,H,s,rR,relax){const sp=s.sp,top=Math.round(s.top),bot=Ma
   if(relax){if(cov[g.a-2]>0.94||cov[g.b+2]>0.94)return;
    out.push({x:(g.a+g.b)/2,w,cov:bc,up:0,dn:0,head:0});return}
   if(cov[g.a-2]>0.5||cov[g.b+2]>0.5)return;
-  const up=colDark(B,W,bx,Math.max(0,top-1.2*sp),top-0.45*sp),dn=colDark(B,W,bx,bot+0.45*sp,Math.min(H-2,bot+1.2*sp));
+  const up=overRun(B,W,bx,H,top,-1,sp),dn=overRun(B,W,bx,H,bot,1,sp);
   // 음표머리 옆이면 기둥(stem)
-  let head=0;for(let yy=s.bot-0.9*sp;yy<=s.bot+0.9*sp;yy+=sp*0.2)head=Math.max(head,rR(g.a-1.0*sp,yy-0.3*sp,g.a-0.15*sp,yy+0.3*sp));
-  for(let yy=s.top-0.9*sp;yy<=s.top+0.9*sp;yy+=sp*0.2)head=Math.max(head,rR(g.b+1+0.15*sp,yy-0.3*sp,g.b+1+1.0*sp,yy+0.3*sp));
+  /* 1.7.10 — ‘기둥 옆 음표머리’ 판정: 맨 윗줄·아랫줄 바로 옆(±0.27sp)만 보고,
+     머리가 기둥에 맞닿아(사이 1~2px 도 검음) 있을 때만 기둥으로 봅니다.
+     마디선 바로 옆에 음표가 놓이면 사이에 흰 틈이 있어 진짜 마디선이 살아납니다. */
+  let head=0;
+  for(const sd of [-1,1]){const edge=sd<0?g.a:g.b+1;
+   const a0=sd<0?edge-1.0*sp:edge+0.15*sp,a1=sd<0?edge-0.15*sp:edge+1.0*sp;
+   const t0=Math.round(edge),tx=sd<0?Math.max(0,t0-2):Math.min(W-2,t0+1);
+   for(const yy of [s.top,s.bot]){
+    if(rR(a0,yy-0.27*sp,a1,yy+0.27*sp)>0.6){
+     /* 줄을 지운 그림(R)에서 맞닿았나 봅니다 — 줄 자체가 ‘맞닿음’으로 잡히지 않게 */
+     let touch=false;for(let y=Math.round(yy-0.27*sp);y<=Math.round(yy+0.27*sp);y++){if(R[y*W+tx]||R[y*W+tx+1]){touch=true;break}}
+     if(touch)head=Math.max(head,rR(a0,yy-0.27*sp,a1,yy+0.27*sp));
+    }}}
   const sL=rR(g.a-0.7*sp,top+1,g.a-0.25*sp,bot-1),sR=rR(g.b+1+0.25*sp,top+1,g.b+1+0.7*sp,bot-1);if(Math.min(sL,sR)>0.2)return;
   out.push({x:(g.a+g.b)/2,w,up,dn,head,cov:bc})});
  return out}
@@ -437,7 +469,7 @@ function detectDot(R,W,H,s,h,rR){
    오선에 닿은 것(기둥·빔 조각)은 글자가 아니므로 뺀다. */
 function aboveStaffText(B,W,H,sy){
  const sp=sy.sp,top=sy.top;
- const comps=componentsIn(B,W,H,sy.x1-2.2*sp,top-3.9*sp,sy.x2+1.2*sp,top-0.05*sp);
+ const comps=componentsIn(B,W,H,sy.x1-2.2*sp,Math.max(0,top-3.6*sp),sy.x2+1.2*sp,top-0.05*sp);
  return comps.filter(c=>{
   if(c.y1>top-0.18*sp)return false;                 // 오선·기둥에 붙은 것
   if(c.h<0.5*sp||c.h>2.4*sp)return false;           // 너무 작거나 큰 것
@@ -521,10 +553,15 @@ function staffSymbolEnd(R,W,H,s,key){
  if(i<gl.length){const g=gl[i],h=g.b-g.a,w=g.x1-g.x0+1;
   if(g.x0-end<1.7*sp&&h>=3.3*sp&&h<=4.8*sp&&w>=0.75*sp&&w<=1.9*sp){end=g.x1;i++}}
  return Math.max(s.x1+3.2*sp,Math.min(end+0.5*sp,s.x1+18*sp))}
-function heads(B,R,W,H,s,rB,rR,xs,xe,clef,exclude){const sp=s.sp,out=[];const cands=[];
+function heads(B,R,W,H,s,rB,rR,xs,xe,clef,exclude,ylim){const sp=s.sp,out=[];const cands=[];
  const LD=0.30;   /* rB 는 0~1 비율 */
- for(let k=-8;k<=16;k++){const y=s.top+k*sp/2;if(y<sp||y>H-sp)continue;
-  for(let x=Math.round(xs);x<=Math.round(xe);x++){
+ /* 1.7.10 — 오선 검출 영역(bounding box + 상·하 여유폭) 바깥은 아예 읽지 않습니다.
+    위: 덧줄 4칸(top-4sp)까지, 아래: 덧줄 3칸(bot+3sp)까지. 그 밖(여백·제목·가사·빈 곳)은 무시. */
+ let yLo=Math.max(0,s.top-4.2*sp),yHi=Math.min(H-1,s.bot+3.2*sp);
+ if(ylim){yLo=Math.max(yLo,ylim[0]);yHi=Math.min(yHi,ylim[1])}
+ const xLo=Math.max(0,Math.round(xs)),xHi=Math.min(W-2,Math.round(Math.min(xe,s.x2+0.4*sp)));
+ for(let k=-8;k<=16;k++){const y=s.top+k*sp/2;if(y<yLo||y>yHi)continue;
+  for(let x=xLo;x<=xHi;x++){
    const f=rR(x-0.45*sp,y-0.28*sp,x+0.45*sp,y+0.28*sp);
    /* 덧줄 밖 음(오선 위·아래)은 덧줄이 실제로 있어야 음으로 인정합니다.
       가사·셈여림 글자는 덧줄이 없으므로 이 관문에서 걸립니다. */
@@ -534,6 +571,9 @@ function heads(B,R,W,H,s,rB,rR,xs,xe,clef,exclude){const sp=s.sp,out=[];const ca
     // 위아래로 너무 길면(굵은 선/글자) 제외
     const tall=rR(x-0.25*sp,y-0.85*sp,x+0.25*sp,y+0.85*sp);if(tall>0.93)continue;
     if(rR(x-0.2*sp,y-0.45*sp,x+0.2*sp,y-0.3*sp)<0.45||rR(x-0.2*sp,y+0.3*sp,x+0.2*sp,y+0.45*sp)<0.45)continue;
+    /* 1.7.10 — 기둥 끝의 깃발(꼬리) 곡선은 머리 한가운데가 비어 있습니다.
+       음표머리는 중심 세로줄과 왼쪽 절반이 꽉 차 있어야 합니다. */
+    if(rR(x-0.07*sp,y-0.24*sp,x+0.07*sp,y+0.24*sp)<0.72||rR(x-0.42*sp,y-0.1*sp,x-0.16*sp,y+0.1*sp)<0.72)continue;
     cands.push({x,y,k,f,open:false});continue}
    if(f<0.5&&f>0.12){const core=rR(x-0.2*sp,y-0.1*sp,x+0.2*sp,y+0.1*sp);if(core>0.22)continue;
     const L=rR(x-0.62*sp,y-0.18*sp,x-0.33*sp,y+0.18*sp),Rr=rR(x+0.33*sp,y-0.18*sp,x+0.62*sp,y+0.18*sp);if(L<0.45||Rr<0.45)continue;
@@ -570,9 +610,14 @@ async function analyzePagePass(src,pi,opt,P,texts){
   const minK=P.minK||0.78;
   while(t>lim&&K>minK){K-=0.06;if(K<minK)K=minK;const b2=binarize(prep(g),W,H,K);const t2=lineThick(b2,W,H,sv);if(!t2)break;Bs=b2;t=t2}}
  const B0=B;B=Bs;
- const R=removeLines(B,W,H,sv);const rB=mkRect(integral(B,W,H),W,H),rR=mkRect(integral(R,W,H),W,H);
+ const R0=removeLines(B,W,H,sv);const rR0=mkRect(integral(R0,W,H),W,H);
+ /* 1.7.10 — 악보가 아닌 선 뭉치(장식 밑줄·표 등)는 여기서 완전히 버립니다 */
+ const kept=staves.filter(s=>staffHasMusic(B,R0,W,H,s,rR0));
+ if(kept.length!==staves.length)staves=kept;
+ const sv2=staves.filter(s=>s.x2-s.x1>s.sp*12);
+ const R=removeLines(B,W,H,sv2);const rB=mkRect(integral(B,W,H),W,H),rR=mkRect(integral(R,W,H),W,H);
  // 줄(시스템) 묶기
- const sys=[];const stdList=sv.filter(s=>!s.tab);sv.forEach((s,i)=>{const prev=sv[i-1];let link=false;
+ const sys=[];const stdList=sv2.filter(s=>!s.tab);sv2.forEach((s,i)=>{const prev=sv2[i-1];let link=false;
   if(prev){const gap=s.top-prev.bot,spm=Math.max(s.sp,prev.sp);const cur=sys[sys.length-1];const curStd=cur?cur.staves.filter(q=>!q.tab).length:0;const curTab=cur?cur.staves.some(q=>q.tab):false;
    const aligned=Math.abs(s.x1-prev.x1)<3.2*spm&&Math.abs(s.x2-prev.x2)<5*spm&&Math.abs(s.sp-prev.sp)<0.28*spm;
    if(gap>-2*spm&&gap<20*spm&&aligned){let mx=0;const xa=Math.max(1,Math.round(Math.min(s.x1,prev.x1)-0.45*spm)),xb=Math.round(Math.max(s.x1,prev.x1)+0.55*spm);
@@ -585,7 +630,8 @@ async function analyzePagePass(src,pi,opt,P,texts){
         (예전에는 간격 8sp 이상 + 세로선 0.92 미만이면 갈라져 왼손이 뒤에 붙었다) */
      const pi2=stdList.indexOf(prev),nextStd=stdList[pi2+2];
      const gapAfter=nextStd?nextStd.top-s.bot:null,gapBefore=pi2>0?prev.top-stdList[pi2-1].bot:null;
-     const pairPattern=stdList.length===2||(pi2%2===0&&((gapAfter!=null&&gap<gapAfter*0.86)||(gapBefore!=null&&gap<gapBefore*0.86)));
+     /* 1.7.10 — 두 오선이 위·아래 이웃보다 서로 가깝고(2.2~4.5칸) 좌우 끝이 맞으면 한 세트로 묶습니다(짝수 순번 가정 제거) */
+     const pairPattern=stdList.length===2||(gap>=2.2*spm&&gap<4.5*spm&&(gapAfter==null||gap<gapAfter*0.86)&&(gapBefore==null||gap<gapBefore*0.86));
      /* 3줄 이상(현악 4중주·색소폰 4중주 등)은 왼쪽 세로선이 전 줄을 잇는
         경우에만 한 시스템으로 묶는다. 줄마다 따로 있는 단선율 시스템이
         잘못 합쳐져 차례로 울려야 할 마디가 겹치는 일을 막기 위해서다. */
@@ -598,7 +644,7 @@ async function analyzePagePass(src,pi,opt,P,texts){
   if(link)sys[sys.length-1].staves.push(s);else sys.push({p:pi,staves:[s]})});
  sys.forEach((sy,si)=>{const st=sy.staves;sy.x1=Math.min(...st.map(s=>s.x1));sy.x2=Math.max(...st.map(s=>s.x2));const std=st.find(s=>!s.tab)||st[0];sy.sp=std.sp;sy.top=st[0].top;sy.bot=st[st.length-1].bot;sy.hasTab=st.some(s=>s.tab);sy.hasStd=st.some(s=>!s.tab);
   // 마디선
-  const per=st.map((s,j)=>barCands(B,R,W,H,s,rR).filter(b=>{const upOk=b.up<0.6||(j>0&&colDark(B,W,Math.round(b.x),st[j-1].bot,s.top)>0.85);const dnOk=b.dn<0.6||(j<st.length-1&&colDark(B,W,Math.round(b.x),s.bot,st[j+1].top)>0.85);return upOk&&dnOk&&(s.tab||b.head<0.6)}));
+  const per=st.map((s,j)=>barCands(B,R,W,H,s,rR).filter(b=>{const upOk=b.up<1.35||(j>0&&colDark(B,W,Math.round(b.x),st[j-1].bot,s.top)>0.85);const dnOk=b.dn<1.35||(j<st.length-1&&colDark(B,W,Math.round(b.x),s.bot,st[j+1].top)>0.85);const ok=upOk&&dnOk&&(s.tab||b.head<0.6);return ok}));
   let bd=barBounds(st,sy,per);
   /* 흐린 스캔: 마디선을 거의 못 찾았거나(2마디 이하) 기둥까지 잡혀 너무 많으면
      ‘한 마디 폭(약 27칸)’을 바탕으로 줄을 고르게 나누고, 근처의 진짜 마디선에 붙입니다 */
@@ -628,7 +674,11 @@ async function analyzePagePass(src,pi,opt,P,texts){
   sy.heads=[];const stdN=st.filter(q=>!q.tab).length;st.forEach((s,j)=>{if(s.tab)return;
    let clefX=staffSymbolEnd(R,W,H,s,sy.key);
    clefX=Math.max(s.x1+3.2*s.sp,Math.min(clefX,(bd[1]||s.x2)-1.6*s.sp));
-   const hs=heads(B,R,W,H,s,rB,rR,clefX,s.x2-0.6*s.sp,null,exclude);
+   /* 1.7.10 — 큰보표(피아노 두 줄)에서 한 오선의 탐색 높이가 이웃 오선을 침범하지 않게
+      두 오선 사이의 가운데에서 자릅니다(검출 영역 bounding box 바깥 무시). */
+   let ylim=null;if(st.length>1){const sp0=s.sp;let lo2=s.top-4.2*sp0,hi2=s.bot+3.2*sp0;
+    if(j>0)lo2=Math.max(lo2,(st[j-1].bot+s.top)/2);if(j<st.length-1)hi2=Math.min(hi2,(s.bot+st[j+1].top)/2);ylim=[lo2,hi2]}
+   const hs=heads(B,R,W,H,s,rB,rR,clefX,s.x2-0.6*s.sp,null,exclude,ylim);
    /* 자리표는 참고용으로만 읽어 둡니다(음높이 기준은 예전과 같이 줄 순서로). */
    sy.clefs=sy.clefs||[];sy.clefs[st.filter(q=>!q.tab).indexOf(s)]=clefOf(R,W,H,s).type;
    const bass=stdN===2&&st.filter(q=>!q.tab).indexOf(s)===1;
@@ -649,9 +699,9 @@ async function analyzePagePass(src,pi,opt,P,texts){
  const cover=sys.length?Math.max(0,Math.min(1,(bot0-top0+1)/span)):0;
  const barsOf=sys.reduce((a,s)=>a+Math.max(0,(s.bounds?s.bounds.length-1:0)),0);
  const headsN=sys.reduce((a,s)=>a+(s.heads?s.heads.length:0),0);
- const page={dbgLines:lines.map(l=>[Math.round(l.y),l.t,Math.round(l.w)]),w:W,h:H,img,angle:ang,noise:nz,K:KK,thr:THR,lines:lines.length,staves:sv.length,
+ const page={dbgLines:lines.map(l=>[Math.round(l.y),l.t,Math.round(l.w)]),w:W,h:H,img,angle:ang,noise:nz,K:KK,thr:THR,lines:lines.length,staves:sv2.length,
   systems:sys.length,coverage:cover,bars:barsOf,ink:{first:ink.first,last:ink.last}};
- if(opt&&opt.debug){const bc=document.createElement('canvas');bc.width=W;bc.height=H;const bx=bc.getContext('2d'),id=bx.createImageData(W,H);for(let i=0;i<W*H;i++){const v=B[i]?0:255;id.data[i*4]=id.data[i*4+1]=id.data[i*4+2]=v;id.data[i*4+3]=255}bx.putImageData(id,0,0);page.bin=bc.toDataURL('image/png');page.rR=rR;page.rB=rB;page.sv=sv;page.BB=B}
+ if(opt&&opt.debug){const bc=document.createElement('canvas');bc.width=W;bc.height=H;const bx=bc.getContext('2d'),id=bx.createImageData(W,H);for(let i=0;i<W*H;i++){const v=B[i]?0:255;id.data[i*4]=id.data[i*4+1]=id.data[i*4+2]=v;id.data[i*4+3]=255}bx.putImageData(id,0,0);page.bin=bc.toDataURL('image/png');page.rR=rR;page.rB=rB;page.sv2=sv2;page.BB=B}
  return{page,systems:sys,bars:barsOf,coverage:cover,heads:headsN,mNos:sys.reduce((a,sy)=>a+(sy.measureNos?sy.measureNos.length:0),0)}}
 /* 오선다발이 있는 행의 세로 범위(쪽의 위·아래 끝) */
 function inkExtent(B,W,H){let first=-1,last=-1;const lim=Math.max(6,W*0.05);
@@ -661,7 +711,9 @@ function inkExtent(B,W,H){let first=-1,last=-1;const lim=Math.max(6,W*0.05);
 /* 한 쪽 분석 — 기본 설정으로 읽고, 줄을 놓쳤거나 마디선이 빠졌으면
    문턱·이진화를 바꿔 두 번 더 읽은 뒤 가장 많이 읽힌 결과를 씁니다.
    (사진처럼 위·아래 노출이 다른 쪽은 이 두 번째 읽기에서 살아납니다) */
-function omrScore(R){return (R.bars||0)*1000+(R.heads||0)*2+(R.coverage||0)*10+(R.mNos||0)*5}
+/* 1.7.10 — 빈 마디(음이 하나도 없는 마디)를 크게 깎아, 오선을 잘못 붙여 ‘마디 수’만
+   부풀린 패스가 이기지 않게 했습니다. */
+function omrScore(R){const eb=R&&R.systems?emptyBars(R).n:0;return (R.bars||0)*200+(R.heads||0)*100+(R.coverage||0)*40+(R.mNos||0)*5-eb*500}
 /* 빈 마디(음이 하나도 안 읽힌 마디) 수 — 문턱이 안 맞아 통째로 놓친 곳 */
 function emptyBars(A){
  let n=0,tot=0;
@@ -692,7 +744,7 @@ function fillEmptyBars(best,others){
   sy.heads.sort((a,b)=>a.x-b.x)});
  return added}
 async function analyzePage(src,pi,opt,texts){
- let A=await analyzePagePass(src,pi,opt,{K:0.84,thr:0.09},texts);A.page.pass='A';
+ let A=await analyzePagePass(src,pi,opt,(opt&&opt.pass0)||{K:0.84,thr:0.09},texts);A.page.pass='A';if(opt&&opt.pass0)return A;
  const thin=A.systems.filter(s=>s.bounds&&s.bounds.length<=2).length;
  const eb=emptyBars(A);
  const bad=A.systems.length===0||A.coverage<0.62||thin>0||(A.systems.length>1&&A.bars<A.systems.length*2)||(eb.tot>0&&eb.n/eb.tot>0.18);

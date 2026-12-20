@@ -139,6 +139,9 @@
     '- Read the clef of each staff (treble, bass, alto). Do not assume the lower staff is bass when its clef is treble.',
     '- Report repeats, first/second endings and tempo changes only through the measures you can see; never invent measures that are not there.',
     '- If something is unreadable, use your best reading.',
+    '- IGNORE everything that is not music on a five-line staff: page titles, composer/arranger names, page numbers, lyrics syllables, chord-letter names above the staff, dynamics text, instructions, captions in blank margins, and any empty area. Never turn letters, digits or ruled lines outside the staves into notes or measures.',
+    '- Transcribe only what lies inside detected staves (the five-line bounding box and its normal note margins). If a region has no staff, it has no notes — do not create a part, measure or note for it.',
+    '- If the page contains no readable staff music at all, return { "parts": [] } rather than inventing notes.',
     '- Keep the JSON compact: numbers only where the schema asks for numbers.'
   ].join('\n');
 
@@ -311,8 +314,13 @@
   function buildScore(data, opts) {
     opts = opts || {};
     if (!data || !Array.isArray(data.parts) || !data.parts.length) throw err('badjson', '악보를 찾지 못했습니다');
-    data.parts = data.parts.filter(function (p) { return p && Array.isArray(p.measures) && p.measures.length; });
-    if (!data.parts.length) throw err('badjson', '악보를 찾지 못했습니다');
+    /* 1.7.10 — 음이 하나도 없는 파트(글자·가사·빈 곳에서 잘못 생긴 것)는 버립니다 */
+    var hadParts = data.parts.length;
+    data.parts = data.parts.filter(function (p) {
+      return p && Array.isArray(p.measures) && p.measures.length &&
+        p.measures.some(function (m) { return m && Array.isArray(m.notes) && m.notes.length; });
+    });
+    if (!data.parts.length) throw err(hadParts ? 'empty' : 'badjson', '음표를 찾지 못했습니다');
     var ts0 = normTs(data.timeSignature) || [4, 4];
     var tempo = Math.round(num(data.tempo, opts.tempo || 84, 30, 260));
     var keyF = Math.round(num(data.keyFifths, 0, -7, 7));

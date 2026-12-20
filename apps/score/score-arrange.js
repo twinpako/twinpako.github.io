@@ -1149,9 +1149,25 @@
           (b.notes || []).forEach(function (n) {
             if (typeof n.midi !== 'number' || n.midi >= LOW_LIMIT) return;
             if (allow.indexOf(S.pcOf(n.midi)) >= 0) return;
-            /* 3음·7음 등은 한 옥타브 올려 C3 위로 (음역을 넘으면 그대로) */
+            /* 3음·7음 등은 한 옥타브 올려 C3 위로.
+               1.7.10: 옥타브로 못 올리면(콘트라베이스처럼 음역 끝이 C3 근처면)
+               음역 안의 근음·5도(또는 C3 위 근음·5도)로 바꿉니다. */
             var raised = n.midi;
             while (raised < LOW_LIMIT && raised + 12 <= range[1]) raised += 12;
+            if (raised < LOW_LIMIT) {
+              /* 한 옥타브 올려도 아직 C3 아래(음역 끝이 낮은 악기)면 근음·5도로 바꿉니다 */
+              var opts = [];
+              allow.forEach(function (pc) {
+                for (var mm = range[0]; mm < LOW_LIMIT && mm <= range[1]; mm++) {
+                  if (((mm % 12) + 12) % 12 === pc) opts.push(mm);
+                }
+                for (var mh = LOW_LIMIT; mh <= range[1]; mh++) {
+                  if (((mh % 12) + 12) % 12 === pc) { opts.push(mh); break; }
+                }
+              });
+              opts.sort(function (a, b) { return Math.abs(a - n.midi) - Math.abs(b - n.midi); });
+              if (opts.length) raised = opts[0];
+            }
             if (raised !== n.midi) {
               n.midi = raised; n.s = null; n.f = null; changed = true;
             }
@@ -1291,10 +1307,18 @@
       MELODIC.forEach(function (id) {
         if (id !== lead && has(id)) harmony.push(id);
       });
+      /* 1.7.10 — 높은 음역 악기부터 3도·6도·옥타브 아래 병행 화음을 맡습니다
+         (피콜로처럼 높은 악기가 내성부로 내려가면 음역이 맞지 않아 쉬게 되었습니다) */
+      harmony.sort(function (a, b) { return natCenterOf(b) - natCenterOf(a); });
     }
     plans.__lead = lead;
     var tones = ['third', 'fifth', 'seventh'];
     var tonal = 0;
+    /* 1.7.10 — 병행 선율(화음)은 **주선율 아래**로만: 3도 아래 → 6도 아래 → 한 옥타브 아래.
+       예전처럼 3도·6도를 ‘위’에 두거나 네다섯 개 선율악기가 한꺼번에 같은 선율을
+       따라가 주선율을 덮는 일을 막습니다. 4번째 이후 선율악기는 화성음을 길게
+       받쳐 주는 내성부로 돌립니다. */
+    var HARMONY_MAX = 3, HARMONY_BELOW = [3, 6, 8];
     ids.forEach(function (id) {
       var p = { role: 'comp', slot: SLOTS[id] || null, rhythm: 'on', density: 1, harmonyInterval: 3, tone: null };
       if (id === lead) {
@@ -1303,9 +1327,14 @@
       } else if (id === bass) {
         p.role = 'bass';
       } else if (harmony.indexOf(id) >= 0) {
-        p.role = 'harmony';
         var hi = harmony.indexOf(id);
-        p.harmonyInterval = [3, 6, 8, -3, -6][hi % 5];
+        if (hi < HARMONY_MAX) {
+          p.role = 'harmony';
+          p.harmonyInterval = HARMONY_BELOW[hi];
+        } else {
+          p.role = 'inner';
+          p.tone = tones[tonal++ % 3];
+        }
       } else if (INNER_ORDER.indexOf(id) >= 0) {
         p.role = 'inner';
         p.tone = tones[tonal++ % 3];
@@ -1327,10 +1356,11 @@
           ovLead = id;
         } else if (ov === 'obligato') {
           p.role = 'obligato';
-          if (!p.harmonyInterval || p.harmonyInterval === 3) p.harmonyInterval = 3;
+          if (!p.harmonyInterval || p.harmonyInterval === 3 || p.harmonyInterval < 0) p.harmonyInterval = 3;
           if (!p.slot) p.slot = SLOTS[id] || null;
         } else if (ov === 'harmony') {
           p.role = 'harmony';
+          if (p.harmonyInterval == null || p.harmonyInterval < 0) p.harmonyInterval = 3;
         } else if (ov === 'inner') {
           p.role = 'inner';
           if (!p.tone) p.tone = 'third';
@@ -1345,7 +1375,9 @@
       plans.__lead = ovLead;
       ids.forEach(function (id) {
         if (id !== ovLead && plans[id].role === 'lead') {
-          plans[id].role = MELODIC.indexOf(id) >= 0 ? 'harmony' : 'inner';
+          var hUsed = ids.filter(function (x) { return plans[x] && plans[x].role === 'harmony'; }).length;
+          plans[id].role = (MELODIC.indexOf(id) >= 0 && hUsed < HARMONY_MAX) ? 'harmony' : 'inner';
+          if (plans[id].role === 'harmony') plans[id].harmonyInterval = HARMONY_BELOW[hUsed % HARMONY_BELOW.length];
           if (plans[id].role === 'inner' && !plans[id].tone) plans[id].tone = 'fifth';
         }
       });
@@ -1393,6 +1425,344 @@
     var lo = Math.max(I.range[0], s[0]), hi = Math.min(I.range[1], s[1]);
     if (hi - lo < 12) return I.range;
     return [lo, hi];
+  }
+
+  /* ======================================================================
+     1.7.10 — 성부 배분(레지스터·수직 보이싱) 전면 개선
+     ----------------------------------------------------------------------
+     문제: 악기마다 자기 음역 슬롯 안에서 따로 화음을 쌓다 보니
+       · 선율악기 4~5개가 주선율과 같은 높이(또는 위)에서 같은 선율을 따라가 주선율을 덮고
+       · 내성부 7~8개가 저마다 2~4음 화음을 울려 한 순간 15~25음이 겹치고
+       · 서로 같은 높이(유니슨)를 대량으로 중복해 소리가 뭉개졌습니다.
+     고침:
+       · 주선율 바로 아래에만 3도→6도→옥타브 아래 병행 선율을 두고(최대 3개)
+       · 내성부는 위에서부터 차례로 겹치지 않는 음역 띠(band)를 넘겨주고
+       · 마디마다 화성음(근음·3음·5음·7음)을 위에서 아래로 한 성부씩 나누어 주며
+         직전 마디와 가장 가까운 음으로 이어 갑니다(보이스 리딩).
+     ====================================================================== */
+
+  function natCenterOf(id) {
+    var I = S.instOf(id), P = proOf(id), sl = SLOTS[id] || I.range;
+    var c = (sl[0] + sl[1]) / 2;
+    var sw = P.sweet || I.range;
+    return clamp(c, sw[0], sw[1]);
+  }
+
+  /* 주선율이 실제로 우는 음들(음역 맞춤 후) — 음역 배치의 기준 */
+  function leadMelodyNotes(base, inst) {
+    var I = S.instOf(inst) || { range: [48, 96] };
+    var off = inst === 'flute' ? 12 : 0;
+    var out = [];
+    (base.melody.measures || []).forEach(function (m, mi) {
+      melodyNotes(base.melody, mi).forEach(function (g) { out.push(fit(g.midi + off, I.range)); });
+    });
+    return out;
+  }
+
+  function planRegisters(plans, base, ids) {
+    var lead = plans && plans.__lead;
+    if (!lead) return;
+    var mel = leadMelodyNotes(base, lead);
+    if (!mel.length) return;
+    var sorted = mel.slice().sort(function (a, b) { return a - b; });
+    var melLo = sorted[0], melHi = sorted[sorted.length - 1], melMed = sorted[Math.floor(sorted.length / 2)];
+    /* 마디별 주선율 음들 — 반주·내성부의 천장(ceiling)을 잡는 데 씁니다
+       (피아노처럼 주선율 악기가 왼손 반주를 함께 치면 그 낮은 음이 천장을 끌어내리지 않도록) */
+    var melBar = [];
+    (base.melody.measures || []).forEach(function (m, mi) {
+      var arr = [];
+      melodyNotes(base.melody, mi).forEach(function (g) { arr.push(leadPitchOf({ leadInst: lead }, g.midi)); });
+      melBar.push(arr);
+    });
+    /* 병행 화음(3도·6도·옥타브 아래)은 주선율 바로 아래 띠에서 논다 */
+    var minHarm = null;
+    ids.forEach(function (id) {
+      var p = plans[id]; if (!p) return;
+      if (p.role !== 'harmony' && p.role !== 'obligato') return;
+      var I = S.instOf(id);
+      var drop = p.harmonyInterval === 8 ? 12 : (p.harmonyInterval === 6 ? 9 : 5);
+      var lo = Math.max(I.range[0], melLo - drop - 2), hi = Math.min(I.range[1], melHi - 1);
+      if (hi - lo < 8) lo = Math.max(I.range[0], hi - 8);
+      if (hi - lo > 24) hi = lo + 24;
+      p.band = [lo, hi];
+      var actualLow = Math.max(I.range[0], melLo - drop);
+      if (minHarm == null || actualLow < minHarm) minHarm = actualLow;
+    });
+    /* 내성부 — 병행 화음의 가장 낮은 음 아래부터 저음(~32)까지 고르게 펼쳐 놓습니다.
+       높은 악기부터 차례로 내려가며 겹치지 않는 목표 높이(타깃)를 하나씩 받습니다. */
+    var topCeil = (minHarm != null ? minHarm - 2 : (melLo - 3));
+    var inners = ids.filter(function (id) { return plans[id] && plans[id].role === 'inner'; });
+    inners.sort(function (a, b) { return natCenterOf(b) - natCenterOf(a); });
+    var nIn = inners.length, botTarget = 32;
+    inners.forEach(function (id, i) {
+      var I = S.instOf(id), P = proOf(id), sw = P.sweet || I.range;
+      var lin = nIn === 1 ? topCeil - 3 : (topCeil - 3) - ((topCeil - 3) - botTarget) * i / (nIn - 1);
+      var loSw = Math.max(I.range[0] + 3, sw[0]), hiSw = Math.min(I.range[1] - 3, sw[1]);
+      if (hiSw < loSw) { loSw = I.range[0] + 3; hiSw = I.range[1] - 3; }
+      var t = clamp(lin, loSw, hiSw);
+      plans[id].target = Math.round(t);
+      plans[id].band = [Math.max(I.range[0], Math.round(t - 5)), Math.min(I.range[1], Math.round(t + 5))];
+    });
+    var ceiling = botTarget;
+    ids.forEach(function (id) {
+      var p = plans[id]; if (!p || p.role !== 'bass') return;
+      var I = S.instOf(id);
+      var sl = SLOTS[id] || I.range;
+      var hi = Math.min(I.range[1], Math.max(sl[1], I.range[0] + 20));
+      p.band = [I.range[0], Math.min(hi, Math.max(I.range[0] + 22, ceiling + 14))];
+    });
+    var ceilBar = melBar.map(function (arr) { return arr && arr.length ? Math.min.apply(null, arr) - 2 : null; });
+    plans.__reg = { melLo: melLo, melHi: melHi, melMed: melMed, topCeil: topCeil, melBar: melBar, ceilBar: ceilBar };
+  }
+
+  /* 마디마다 내성부 하나에 화성음 하나를 배정 — 위→아래로 겹치지 않게, 직전 마디에서
+     가장 가까운 음으로(보이스 리딩), 3음·7음을 우선해 화음을 완성합니다. */
+  function alignBed(score, base, plans) {
+    var leadId = plans && plans.__lead;
+    if (!leadId) return;
+    var parts = score.parts;
+    var leadPart = parts.filter(function (p) { return p.inst === leadId; })[0];
+    var nbars = 0;
+    parts.forEach(function (p) { nbars = Math.max(nbars, (p.measures || []).length); });
+    var bed = parts.filter(function (p) {
+      var pl = plans[p.inst];
+      return pl && pl.role === 'inner' && p.inst !== 'drums';
+    });
+    if (!bed.length) return;
+    bed.sort(function (a, b) {
+      function c(p) { var bdn = plans[p.inst].band || plans[p.inst].slot || S.instOf(p.inst).range; return bdn[0] + bdn[1]; }
+      return c(b) - c(a);
+    });
+    function barEvents(part) {
+      var out = [];
+      (part.measures || []).forEach(function (m, mi) {
+        var q = 0;
+        (m.beats || []).forEach(function (b) {
+          (b.notes || []).forEach(function (n) {
+            if (typeof n.midi === 'number') out.push({ mi: mi, midi: n.midi });
+          });
+          q += b.d || 0;
+        });
+      });
+      return out;
+    }
+    var leadEv = leadPart ? barEvents(leadPart) : [];
+    var bedEv = bed.map(barEvents);
+    /* 1.7.10 — 병행 화음(3도·6도·옥타브 아래)도 같은 마디에서 겹치지 않게
+       ‘이미 쓰인 높이’에 넣습니다. */
+    var harmEvs = [];
+    parts.forEach(function (p) {
+      var pl = plans[p.inst];
+      if (pl && (pl.role === 'harmony' || pl.role === 'obligato') && p.inst !== 'drums') harmEvs.push(barEvents(p));
+    });
+    /* 자유롭게 만들어진 반주(comp)·저음 파트 — 계획된 성부와 같은 높이로 겹치면 비켜 줍니다 */
+    var compParts = parts.filter(function (p) {
+      var pl = plans[p.inst];
+      return pl && pl.role === 'comp' && p.inst !== 'drums';
+    });
+    var prev = {};
+    var restCount = {};
+    var lastCeil = null;
+    var stats = { moved: 0, unisons: 0, chords: 0, rests: 0 };
+    var INF = 1e9, SKIP = 7;
+    for (var mi = 0; mi < nbars; mi++) {
+      var chName = (base.chords && (base.chords[mi] || base.chords[base.chords.length - 1])) || 'C';
+      var ch = parseChord(chName) || parseChord('C');
+      if (!ch) continue;
+      var pcs = ch.pcs;
+      var fifthPc = pcs.length > 2 ? pcs[2] : (ch.root + 7) % 12;
+      var ln = [];
+      if (plans.__reg && plans.__reg.melBar && plans.__reg.melBar[mi] && plans.__reg.melBar[mi].length) {
+        ln = plans.__reg.melBar[mi].slice();
+      } else {
+        for (var le = 0; le < leadEv.length; le++) if (leadEv[le].mi === mi) ln.push(leadEv[le].midi);
+      }
+      var hln = [];
+      for (var he = 0; he < harmEvs.length; he++) {
+        for (var hk = 0; hk < harmEvs[he].length; hk++) if (harmEvs[he][hk].mi === mi) hln.push(harmEvs[he][hk].midi);
+      }
+      var ceil = ln.length ? Math.min.apply(null, ln) - 2 : (lastCeil != null ? lastCeil : (plans.__reg ? plans.__reg.melMed - 2 : 80));
+      /* 1.7.10 — 병행 화음(3도·6도·옥타브 아래)까지 포함해 그보다 아래에서만 내성부를 놓습니다 */
+      if (hln.length) ceil = Math.min(ceil, Math.min.apply(null, hln) - 2);
+      var usedPitch = ln.concat(hln);
+      var usedPc = {};
+      usedPitch.forEach(function (m) { usedPc[S.pcOf(m)] = 1; });
+      /* 이 마디에 실제로 음이 있는 성부만 자리를 배정합니다(쉬는 성부는 그대로 둠) */
+      var voices = [];
+      for (var bi = 0; bi < bed.length; bi++) {
+        var hasNotes = false;
+        for (var k0 = 0; k0 < bedEv[bi].length; k0++) if (bedEv[bi][k0].mi === mi) { hasNotes = true; break; }
+        if (hasNotes) voices.push(bi);
+      }
+      /* 화성음 계단 — 천장(주선율·병행 화음의 가장 낮은 음) 아래로 내려가며
+         이미 쓰인 높이는 뺀 화성음을 높은 순으로.
+         C3(48) 아래는 근음·5도만 섞이지 않게 경사합니다. */
+      var ladder = [];
+      for (var m0 = Math.floor(ceil); m0 >= 28; m0--) {
+        var pc1 = ((m0 % 12) + 12) % 12;
+        if (pcs.indexOf(pc1) < 0 || usedPitch.indexOf(m0) >= 0) continue;
+        if (m0 < LOW_LIMIT && pc1 !== ch.root && pc1 !== fifthPc) continue;
+        ladder.push(m0);
+      }
+      var nv = voices.length, nl = ladder.length;
+      var picks = [];
+      if (nv && nl) {
+        function vCost(bi, m) {
+          var p = bed[bi], pl = plans[p.inst], I = S.instOf(p.inst), P = proOf(p.inst);
+          if (m < I.range[0] || m > I.range[1]) return INF;
+          var band = pl.band || slotRange(I, pl || {});
+          var target = prev[p.inst] != null ? prev[p.inst] : (pl.target != null ? pl.target : (band[0] + band[1]) / 2);
+          var pc = ((m % 12) + 12) % 12;
+          var c = Math.abs(m - target);
+          /* 지난 마디에 쉰 성부는 이번 마디에 더 앞세웁니다(번갈아 쉬게 — 오래 쉬면 더 세게) */
+          c -= 2.0 * Math.min(6, restCount[p.inst] || 0);
+          if (m < band[0] - 2) c += (band[0] - 2 - m) * 0.7;
+          if (m > band[1] + 2) c += (m - band[1] - 2) * 0.7;
+          if (P && P.sweet) { if (m < P.sweet[0] || m > P.sweet[1]) c += 3.2; else c -= 0.6; }
+          if (usedPc[pc]) c += 0.7; else c -= 0.5;
+          if (pcs.length > 1 && pc === pcs[1] && !usedPc[pc]) c -= 1.6;
+          if (pcs.length > 3 && pc === pcs[3] && !usedPc[pc]) c -= 1.0;
+          return c;
+        }
+        /* 동적 계획법 — 성부를 높은 순서대로 계단의 높이에 맞춥니다.
+           상태 (k, s): k번째 성부까지 처리, 마지막으로 쓴 계단 자리 s (인덱스 s+1, 0=없음).
+           같은 높이에 두 성부가 겹치는 유니슨 증폭은 비용 DUP 만큼 비싸고,
+           빈자리가 없으면 쉬게(SKIP) 합니다. */
+        var DUP = 9, M = nl + 1;
+        var dp = [], tk = [];
+        function emptyRow(v) { var a = new Array(M); for (var x = 0; x < M; x++) a[x] = v; return a; }
+        dp.push(emptyRow(INF)); tk.push(emptyRow(-9));
+        dp[0][0] = 0;
+        for (var k = 0; k < nv; k++) {
+          var row = emptyRow(INF), tr = emptyRow(-9);
+          var prevRow = dp[k];
+          var pref = INF;
+          for (var j = 0; j < nl; j++) {
+            var cc = vCost(voices[k], ladder[j]);
+            if (cc < INF) {
+              /* 앞 성부가 j 보다 높은 자리(인덱스 ≤ j)에 적한 경우 */
+              pref = Math.min(pref, prevRow[j]);
+              if (pref < INF) { row[j + 1] = pref + cc; tr[j + 1] = -1; }
+              /* 바로 직전 성부와 같은 높이(유니슨 증폭) */
+              if (prevRow[j + 1] + cc + DUP < row[j + 1]) { row[j + 1] = prevRow[j + 1] + cc + DUP; tr[j + 1] = -3; }
+            }
+          }
+          /* 이 성부는 쉰다 — 마지막 자리 유지 + SKIP */
+          for (var s2 = 0; s2 < M; s2++) {
+            if (prevRow[s2] + SKIP < row[s2]) { row[s2] = prevRow[s2] + SKIP; tr[s2] = -2; }
+          }
+          dp.push(row); tk.push(tr);
+        }
+        /* 가장 좋은 끝 상태에서 거꾸로 되짚기 */
+        var endS = 0;
+        for (var s3 = 1; s3 < M; s3++) if (dp[nv][s3] < dp[nv][endS]) endS = s3;
+        if (dp[nv][endS] < INF) {
+          var sCur = endS;
+          for (var kk = nv; kk >= 1; kk--) {
+            var t = tk[kk][sCur];
+            if (t === -2) { /* 이 성부는 쉼 — 자리 유지 */ }
+            else if (t === -3) { picks.push({ bi: voices[kk - 1], m: ladder[sCur - 1], unison: true }); }
+            else {
+              picks.push({ bi: voices[kk - 1], m: ladder[sCur - 1] });
+              /* 앞 성부의 자리: 인덱스 ≤ sCur 중 가장 좋았던 곳 */
+              var bp = 0;
+              for (var ss = 1; ss < sCur; ss++) if (dp[kk - 1][ss] < dp[kk - 1][bp]) bp = ss;
+              sCur = bp;
+            }
+          }
+          picks.reverse();
+        }
+        /* 이미 고른 높이는 아래 성부가 다시 쓰지 않게 */
+        picks.forEach(function (pk) { prev[bed[pk.bi].inst] = pk.m; restCount[bed[pk.bi].inst] = 0; usedPc[S.pcOf(pk.m)] = 1; });
+        voices.forEach(function (bi) {
+          var id = bed[bi].inst;
+          if (!picks.some(function (x) { return x.bi === bi; })) restCount[id] = (restCount[id] || 0) + 1;
+        });
+        if (picks.length >= 3) stats.chords++;
+      }
+      /* 고른 음 하나로 그 마디를 다시 씁니다 (기존 화음의 중복 음은 덜어 냄). */
+      for (var bj = 0; bj < bed.length; bj++) {
+        var pk = null;
+        for (var pkx = 0; pkx < picks.length; pkx++) if (picks[pkx].bi === bj) { pk = picks[pkx]; break; }
+        var p = bed[bj];
+        var m = p.measures[mi]; if (!m) continue;
+        var ts = m.ts || [4, 4];
+        var mlen = S.measureLen(ts);
+        var chord = (m.beats[0] && m.beats[0].chord) || '';
+        var vel = 0, staff = null, n0 = 0;
+        (m.beats || []).forEach(function (b) {
+          (b.notes || []).forEach(function (n) { n0++; if ((n.vel || 0) > vel) vel = n.vel || 0; if (n.staff != null) staff = n.staff; });
+        });
+        if (!n0) continue;
+        var list2 = pk ? [{ start: 0, dur: mlen, midi: pk.m, vel: Math.min(78, vel || 68), staff: staff, s: null, f: null, e: '' }] : [];
+        var meas = S.makeMeasure(ts, list2);
+        if (meas.beats.length && chord) meas.beats[0].chord = chord;
+        p.measures[mi] = meas;
+        if (pk) stats.moved++; else stats.rests++;
+      }
+      /* 반주·저음은 주선율·화음 위로 올라가지 않고(천장 ceil 아래), 계획된 성부와
+         같은 높이(유니슨)로 겹치면 화성음·옥타브로 비켜 줍니다. */
+      var usedNow = ln.concat(hln).concat(picks.map(function (x) { return x.m; }));
+      function compOk(m2, crange, allowUni) {
+        if (m2 < crange[0] || m2 > crange[1] || m2 > ceil) return false;
+        if (!allowUni && usedNow.indexOf(m2) >= 0) return false;
+        for (var u = 0; u < usedNow.length; u++) {
+          var ud = Math.abs(usedNow[u] - m2);
+          if (ud === 1 || ud === 13) return false;
+          if (m2 < LOW_LIMIT && usedNow[u] < LOW_LIMIT && ud <= 4) return false;
+        }
+        return true;
+      }
+      for (var cp = 0; cp < compParts.length; cp++) {
+        var cpart = compParts[cp];
+        var cm = cpart.measures[mi]; if (!cm) continue;
+        var crange = S.instOf(cpart.inst).range;
+        var droppedN = 0;
+        (cm.beats || []).forEach(function (b) {
+          (b.notes || []).forEach(function (n) {
+            if (n.midi <= ceil && usedNow.indexOf(n.midi) < 0) return;
+            var base = n.midi;
+            var opts = [];
+            if (n.midi > ceil) {
+              opts.push(base - 12, base - 24, base - 36);
+              for (var q1 = ceil; q1 > base - 12 && q1 >= ceil - 9; q1--) if (pcs.indexOf(S.pcOf(q1)) >= 0) opts.push(q1);
+            } else {
+              opts.push(base - 12, base + 12);
+              for (var dm = 1; dm <= 7; dm++) {
+                if (pcs.indexOf(S.pcOf(base + dm)) >= 0) opts.push(base + dm);
+                if (pcs.indexOf(S.pcOf(base - dm)) >= 0) opts.push(base - dm);
+              }
+            }
+            var moved = false, bestM = null, bestPen = 9;
+            for (var oi = 0; oi < opts.length; oi++) {
+              var m2 = opts[oi];
+              if (!compOk(m2, crange, true)) continue;
+              var pen = 0;
+              for (var w = 0; w < usedNow.length; w++) if (usedNow[w] === m2) pen++;
+              if (pen === 0) { bestM = m2; bestPen = 0; break; }
+              if (pen < bestPen) { bestPen = pen; bestM = m2; }
+            }
+            if (bestM != null) {
+              n.midi = bestM; n.s = null; n.f = null; usedNow.push(bestM);
+              stats.compMoved = (stats.compMoved || 0) + 1;
+              moved = true;
+            }
+            if (!moved) {
+              /* 1.7.10 — 옮길 자리가 없어도 주선율 아래(천장 안) 음이면 그대로 두어
+                 반주 성부가 통째로 비는 일을 막습니다(겹침보다 무음이 더 나쁩니다). */
+              if (n.midi <= ceil) { usedNow.push(n.midi); stats.compKept = (stats.compKept || 0) + 1; }
+              else { n._drop = true; droppedN++; stats.compDropped = (stats.compDropped || 0) + 1; }
+            }
+          });
+          if (b.notes && droppedN) { b.notes = b.notes.filter(function (n) { return !n._drop; }); if (!b.notes.length) b.rest = true; }
+        });
+      }
+      lastCeil = picks.length ? Math.min.apply(null, picks.map(function (x) { return x.m; })) - 2 : ceil;
+    }
+    if (score.meta) {
+      score.meta.bed = stats;
+      if (score.meta.diag) score.meta.diag.bed = stats;
+    }
   }
 
   /* --------------------------------------------------------------- 공통 재료 */
@@ -1888,6 +2258,7 @@
     var plan = ctx.plan || {};
     var st = ctx.state();
     if (plan.role === 'lead') return melodyBar(diff, len, step, nBeats, ch, mel, I, ctx, mi, 'cello');
+    if (plan.role === 'harmony' || plan.role === 'obligato') return harmonyLeadBar(diff, len, step, nBeats, ch, mel, I, ctx, mi, 'cello');
     var slot = slotRange(I, plan);
     var root = nearestPitch(ch.root, 43, slot);
     var fifthPc = ch.pcs.length > 2 ? ch.pcs[2] : (ch.root + 7) % 12;
@@ -1934,6 +2305,7 @@
     var plan = ctx.plan || {};
     var st = ctx.state();
     if (plan.role === 'lead') return melodyBar(diff, len, step, nBeats, ch, mel, I, ctx, mi, 'viola');
+    if (plan.role === 'harmony' || plan.role === 'obligato') return harmonyLeadBar(diff, len, step, nBeats, ch, mel, I, ctx, mi, 'viola');
     var slot = slotRange(I, plan);
     var voice = voiceChord(ch, { range: slot, n: diff === 'rich' ? 3 : 2, prev: st.v, center: (slot[0] + slot[1]) / 2 });
     st.v = voice;
@@ -2154,35 +2526,76 @@
     return out;
   }
 
-  /* 두 번째 선율 악기 — 3도·6도 화음 또는 빈 구간의 대선율 */
+  /* 주선율 실제 음높이 — 주선율 악기의 음역·옥타브 이동(플루트 +12)까지 반영 */
+  function leadPitchOf(ctx, raw) {
+    var li = ctx && ctx.leadInst;
+    if (!li) return raw;
+    var I = S.instOf(li) || { range: [0, 127] };
+    var off = li === 'flute' ? 12 : 0;
+    return fit(raw + off, I.range);
+  }
+
+  /* 두 번째 선율 악기 — 주선율 **아래** 3도·6도·옥타브 아래 병행 화음
+     1.7.10: 예전에는 악기 슬롯(예: 플루트 72~96) 안에서 화음을 만들어 3도 아래 음이
+     슬롯 아래로 내려가면 한 옥타브 위로 올려 버려 주선율을 덮었습니다.
+     이제는 주선율의 실제 음에서 바로 아래로 내려가고, 악기 범위·음역 띠를 벗어나면
+     그 음은 쉬게 합니다 — 절대 주선율 위로 올라가지 않습니다. */
   function harmonyLeadBar(diff, len, step, nBeats, ch, mel, I, ctx, mi, inst) {
     var out = [];
     var plan = ctx.plan || {};
     var st = ctx.state();
     var slot = slotRange(I, plan);
+    var band = plan.band || null;
     var interval = plan.harmonyInterval || 3;
+    if (interval < 0) interval = 3;          /* 위쪽 화음 금지 — 주선율을 덮습니다 */
+    var scale = ctx.keyInfo && ctx.keyInfo.scale;
     if (!mel.length) {
-      /* 멜로디가 쉬는 마디 — 화성음을 따라가는 대선율 */
-      var voice = voiceChord(ch, { range: slot, n: 3, prev: st.v, center: (slot[0] + slot[1]) / 2 });
+      /* 주선율이 쉬는 마디 — 대선율 악기(obligato)만 화성음을 길게 받칩니다.
+         병행 화음 악기는 주선율과 함께 쉽니다. */
+      if (plan.role !== 'obligato' && ctx.leadExists) return out;
+      var vrange = band ? [Math.max(slot[0], band[0]), Math.min(slot[1], band[1])] : slot;
+      if (vrange[1] - vrange[0] < 7) vrange = slot;
+      var voice = voiceChord(ch, { range: vrange, n: 2, prev: st.v, center: (vrange[0] + vrange[1]) / 2 });
       st.v = voice;
-      var seq = voice.concat(voice.slice(0, 2).map(function (m) { return fit(m + 12, slot); }));
-      var unit = Math.max(0.5, step / 2);
-      var count = Math.round(len / unit);
-      for (var i = 0; i < count; i++) {
-        out.push(ev(i * unit, unit, [nt(seq[(i + mi) % seq.length], unit * 0.95, i === 0 ? 76 : 66)]));
-      }
+      var top = voice[voice.length - 1];
+      if (ctx.leadInst && ctx.leadExists) top = Math.min(top, band ? band[1] : top);
+      var hold = diff === 'easy' ? len : len / 2;
+      out.push(ev(0, hold, [nt(top, hold, 70)]));
+      if (hold < len) out.push(ev(hold, len - hold, [nt(top, len - hold, 62)]));
       return out;
     }
-    var line = melodyLine(mel, I, diff, 0);
+    var line = melodyLine(mel, { range: [0, 127] }, diff, 0);
+    var prevH = null;
     line.forEach(function (n) {
-      var lead = fit(n.midi, I.range);
+      var lead = leadPitchOf(ctx, n.midi);
       var h;
-      if (interval === 8) h = fit(lead - 12, slot);
-      else if (interval < 0) h = fit(2 * lead - harmonyBelow(lead, ch, ctx.keyInfo && ctx.keyInfo.scale, -interval), slot);
-      else h = avoidClash(harmonyBelow(lead, ch, ctx.keyInfo && ctx.keyInfo.scale, interval), [lead], slot);
-      var notes = [nt(h, n.dur, 74)];
-      if (diff === 'rich') notes.push(nt(lead, n.dur, 58));
+      if (interval === 8) h = lead - 12;
+      else h = harmonyBelow(lead, ch, scale, interval);
+      while (h >= lead - 1) h -= 12;
+      while (h < I.range[0]) h += 12;
+      while (h > I.range[1]) h -= 12;
+      /* 음역 띠 밖이거나 주선율과 반음·단9도로 부딪히면 그 음은 쉽니다 */
+      if (h >= lead - 1 || h < I.range[0] || h > I.range[1]) { prevH = null; return; }
+      var d = lead - h;
+      if (d === 1 || d === 13) { prevH = null; return; }
+      if (band && (h < band[0] - 2 || h > band[1] + 2)) {
+        /* 띠 안의 다른 옥타브로 */
+        var alt = h;
+        while (alt < band[0] && alt + 12 < lead - 1) alt += 12;
+        while (alt > band[1]) alt -= 12;
+        if (alt >= band[0] - 2 && alt <= band[1] + 2 && alt < lead - 1) h = alt;
+      }
+      /* 같은 음이 계속되면 살짝 다른 화성음으로 (반복감 완화) — 주선율 아래 유지 */
+      if (prevH != null && h === prevH && n.dur >= 1 && diff !== 'easy') {
+        var alt2 = harmonyBelow(lead, ch, scale, interval === 3 ? 4 : interval);
+        if (alt2 < lead - 1 && alt2 >= I.range[0] && alt2 <= I.range[1] && Math.abs(alt2 - h) <= 2) h = alt2;
+      }
+      var notes = [nt(h, n.dur, 72)];
+      if (diff === 'rich' && n.dur >= 0.75 && lead >= I.range[0] && lead <= I.range[1] && lead - h <= 12) {
+        notes.push(nt(lead, n.dur, 56));
+      }
       out.push(ev(n.q, n.dur, notes));
+      prevH = h;
       st.v = [h];
     });
     return out;
@@ -2213,7 +2626,11 @@
     if (inst === 'harp') return harpBar(diff, len, step, nBeats, ch, mel, I, ctx, mi);
     if (inst === 'guitar' || inst === 'cguitar') return guitarBar(diff, len, step, nBeats, ch, mel, I, ctx, mi);
     if (inst === 'ukulele') return ukuleleBar(diff, len, step, nBeats, ch, mel, I, ctx, mi);
-    if (inst === 'eguitar') return eguitarBar(diff, len, step, nBeats, ch, mel, I, ctx, mi);
+    if (inst === 'eguitar') {
+      if (planRole === 'harmony' || planRole === 'obligato') return harmonyLeadBar(diff, len, step, nBeats, ch, mel, I, ctx, mi, inst);
+      if (planRole === 'lead') return melodyBar(diff, len, step, nBeats, ch, mel, I, ctx, mi, inst);
+      return eguitarBar(diff, len, step, nBeats, ch, mel, I, ctx, mi);
+    }
     if (inst === 'bass') return bassBar(diff, len, step, nBeats, ch, mel, I, ctx, mi);
     if (inst === 'contrabass') {
       if (planRole === 'lead') return melodyBar(diff, len, step, nBeats, ch, mel, I, ctx, mi, inst);
@@ -2238,7 +2655,11 @@
     if (inst === 'pad') return padBar(diff, len, step, nBeats, ch, mel, I, ctx, mi);
     if (inst === 'horn') return hornBar(diff, len, step, nBeats, ch, mel, I, ctx, mi);
     if (inst === 'trombone') return tromboneBar(diff, len, step, nBeats, ch, mel, I, ctx, mi);
-    if (inst === 'marimba') return marimbaBar(diff, len, step, nBeats, ch, mel, I, ctx, mi);
+    if (inst === 'marimba') {
+      if (planRole === 'harmony' || planRole === 'obligato') return harmonyLeadBar(diff, len, step, nBeats, ch, mel, I, ctx, mi, inst);
+      if (planRole === 'lead') return melodyBar(diff, len, step, nBeats, ch, mel, I, ctx, mi, inst);
+      return marimbaBar(diff, len, step, nBeats, ch, mel, I, ctx, mi);
+    }
     if (inst === 'timpani') return timpaniBar(diff, len, step, nBeats, ch, mel, I, ctx, mi);
     return melodyBar(diff, len, step, nBeats, ch, mel, I, ctx, mi, inst);
   }
@@ -2259,6 +2680,7 @@
       keyInfo: base.keyInfo || null,
       inst: inst,
       leadExists: !!octx.leadExists,
+      leadInst: octx.leadInst || null,
       chordNext: null
     };
     ctx.state = function (k) {
@@ -2295,11 +2717,14 @@
       if (meas.beats.length) meas.beats[0].chord = chName;
       part.measures.push(meas);
     }
-    /* 1.7.6 전문가 후처리 — 프레이즈 옥타브 보정 · 저음 한계 · 관악기 호흡 */
+    /* 1.7.6 전문가 후처리 — 프레이즈 옥타브 보정 · 저음 한계 · 관악기 호흡
+       1.7.10: 병행 화음(harmony/obligato)은 주선율 아래 띠에 이미 맞춰 놓았으므로
+       프레이즈 옥타브 보정을 건너뜁니다(위로 옮겨지면 주선율을 덮습니다). */
     part.proStats = { shifted: 0, lowFixed: 0, breath: 0 };
     if (inst !== 'drums') {
       if (!octx.noPro) {
-        phraseSweetFit(part, inst, I, part.proStats);
+        var prole = ctx.plan && ctx.plan.role;
+        if (prole !== 'harmony' && prole !== 'obligato' && prole !== 'inner') phraseSweetFit(part, inst, I, part.proStats);
         lowLimitPart(part, inst, I, part.proStats);
         addBreathRests(part, inst, I, part.proStats);
       }
@@ -2331,15 +2756,20 @@
 
   /* ------------------------------------------------------------ 반음 충돌 정리 */
 
-  function resolveClashes(score) {
+  function resolveClashes(score, chords, ceilBar) {
     var nbars = 0;
     score.parts.forEach(function (p) { nbars = Math.max(nbars, p.measures.length); });
     var prio = [];
     score.parts.forEach(function (p, i) {
+      /* 1.7.10 — 계획된 성부(주선율·화음·내성부)는 지키고, 자유롭게 만든 반주(comp)와
+         저음 쪽을 먼저 움직입니다. */
       prio[i] = p.role === 'melody' ? 0 : (p.iinst === 'drums' || p.inst === 'drums') ? 4 :
-               (p.inst === 'bass' ? 1 : 2);
+               (p.planRole === 'harmony' || p.planRole === 'obligato') ? 1 :
+               (p.planRole === 'inner') ? 1 :
+               (p.inst === 'bass' || p.planRole === 'bass') ? 2 : 3;
     });
     for (var mi = 0; mi < nbars; mi++) {
+      var chNow = chords ? parseChord(chords[mi] || chords[chords.length - 1] || '') : null;
       var evs = [];
       score.parts.forEach(function (p, pi) {
         var m = p.measures[mi];
@@ -2361,8 +2791,9 @@
             if (Math.min(a.end, b2.end) - Math.max(a.start, b2.start) < 0.12) continue;
             var d = Math.abs(a.n.midi - b2.n.midi);
             if (!(d === 0 || d === 1 || d === 13)) continue;   /* 단2도·단9도만 충돌 */
-            /* 같은 음을 두 악기가 겹쳐 치면 한 쪽을 옥타브 옮겨 층을 나눕니다 */
-            if (d === 0 && (prio[a.pi] === 0 || prio[b2.pi] === 0)) continue;
+            /* 같은 음을 두 악기가 겹쳐 치면 한 쪽을 옥타브 옮겨 층을 나눕니다.
+               1.7.10: 주선율과 유니슨으로 겹치는 반주도 반주 쪽을 옮깁니다(주선율이 드러나게). */
+            if (d === 0 && prio[a.pi] === 0 && prio[b2.pi] === 0) continue;
             /* 줄악기(기타·베이스)는 같은 음을 같이 내도 됩니다 — 코드 모양 유지 */
             if (d === 0 && (a.p.strings || b2.p.strings)) continue;
             var mv;
@@ -2374,19 +2805,32 @@
             }
             if (prio[mv.pi] === 0) continue;
             var range = S.instOf(mv.p.inst).range;
-            var cands = (d === 0)
-              ? [mv.n.midi - 12, mv.n.midi + 12]
-              : [mv.n.midi - 12, mv.n.midi + 12, mv.n.midi - 2, mv.n.midi + 2, mv.n.midi - 1, mv.n.midi + 1];
+            var isUnison = (d === 0);
+            var cands;
+            if (isUnison) {
+              cands = [mv.n.midi - 12, mv.n.midi + 12];
+              /* 옥타브 밖으로 못 가면 같은 마디 화성음(±1~7)으로 피합니다 */
+              if (chNow) {
+                for (var dm = 1; dm <= 7; dm++) {
+                  if (chNow.pcs.indexOf(S.pcOf(mv.n.midi + dm)) >= 0) cands.push(mv.n.midi + dm);
+                  if (chNow.pcs.indexOf(S.pcOf(mv.n.midi - dm)) >= 0) cands.push(mv.n.midi - dm);
+                }
+              }
+            } else {
+              cands = [mv.n.midi - 12, mv.n.midi + 12, mv.n.midi - 2, mv.n.midi + 2, mv.n.midi - 1, mv.n.midi + 1];
+            }
             for (var k = 0; k < cands.length; k++) {
               var m2 = cands[k];
               if (m2 < range[0] || m2 > range[1]) continue;
+              /* 1.7.10 — 반주·화음은 주선율 천장(그 마디 주선율 가장 낮은 음 - 2) 위로 올라가지 않습니다 */
+              if (ceilBar && ceilBar[mi] != null && m2 > ceilBar[mi]) continue;
               var ok = true;
               for (var t = 0; t < evs.length; t++) {
                 var o = evs[t];
                 if (!o || o === mv || o.pi === mv.pi) continue;
                 if (Math.min(o.end, mv.end) - Math.max(o.start, mv.start) < 0.12) continue;
                 var dd = Math.abs(o.n.midi - m2);
-                if (dd === 1 || dd === 13) { ok = false; break; }
+                if (dd === 1 || dd === 13 || (isUnison && dd === 0)) { ok = false; break; }
               }
               if (ok) { mv.n.midi = m2; changed = true; break; }
             }
@@ -2424,11 +2868,13 @@
       dropped = list.filter(function (x) { return use.indexOf(x) < 0; }).map(function (x) { return x.inst; });
     }
     var plans = planEnsemble(use, opts);
+    /* 1.7.10 — 성부별 음역 띠 배분(주선율 아래로 · 서로 겹치지 않게) */
+    planRegisters(plans, base, use.map(function (x) { return x.inst; }));
     var shared = {};
     var parts = use.map(function (item) {
       var plan = plans[item.inst] || null;
       var p = build(base, item.inst, item.diff, { plan: plan, st: shared, keyInfo: base.keyInfo,
-        leadExists: !!(plans.__lead && plans.__lead !== item.inst) });
+        leadExists: !!(plans.__lead && plans.__lead !== item.inst), leadInst: plans.__lead || null });
       /* 파트 역할 — 오디오 믹서가 이 이름으로 계층을 잡습니다.
          대선율(obligato)은 오디오 계층으로는 화음(harmony)에 들어갑니다. */
       if (plan) {
@@ -2457,8 +2903,15 @@
       lead: plans.__lead || null, leadName: plans.__lead ? S.instOf(plans.__lead).name : '',
       roles: parts.map(function (p, i) { return { inst: p.inst, role: p.role, planRole: p.planRole || p.role, name: p.name }; })
     };
+    /* 1.7.10 — 수직 보이싱: 내성부 하나에 화성음 하나, 위→아래로 겹치지 않게 */
+    alignBed(score, base, plans);
+    score.meta.registers = {};
+    use.forEach(function (it) {
+      var pl = plans[it.inst];
+      if (pl) score.meta.registers[it.inst] = { role: pl.role, band: pl.band || null, interval: pl.harmonyInterval || 0 };
+    });
     shapeBacking(score, plans);
-    resolveClashes(score);
+    resolveClashes(score, base.chords, plans.__reg && plans.__reg.ceilBar);
     /* 충돌 정리 뒤 다시 한 번 저음 한계를 확인합니다 */
     parts.forEach(function (p) {
       var st = p.proStats || (p.proStats = { shifted: 0, lowFixed: 0, breath: 0 });
@@ -2474,7 +2927,7 @@
     });
     score.meta.diag = diag;
     score.meta.viewMode = 'concert';
-    score.meta.engine = '1.7.7-pro';
+    score.meta.engine = '1.7.10-pro';
     return S.normalizeGrandStaffParts ? S.normalizeGrandStaffParts(score) : score;
   }
 
@@ -2541,15 +2994,25 @@
         var out = [];
 
         if (role === 'inner') {
-          /* 화음을 마디 내내 지속 — 중음역을 끊기지 않게 채웁니다 */
+          /* 화음을 마디 내내 지속 — 중음역을 끊기지 않게 채웁니다.
+             1.7.10: 첫 음은 가운데 박까지만 울리고 가운데 박에서 다시 짚습니다.
+             같은 높이가 겹쳐 울리거나(음량·위상 뭉침) 같은 음이 중복되던 것을 없앱니다. */
+          var firstDur = mid, restDur = Math.max(0.25, len - mid - len * 0.02);
+          var seenM = {};
           atStart.forEach(function (n) {
-            out.push({ start: 0, dur: len * 0.98, midi: fit(n.midi), vel: Math.min(78, (n.vel || 80) * 0.92), staff: n.staff });
+            var mm = fit(n.midi);
+            if (seenM[mm]) return;
+            seenM[mm] = 1;
+            out.push({ start: 0, dur: firstDur, midi: mm, vel: Math.min(78, (n.vel || 80) * 0.92), staff: n.staff });
           });
           /* 가운데 박에서 한 번 더 짚어 숨을 만들어 줍니다(살짝 낮게) */
           var restrike = notes.filter(function (n) { return n.start > mid - 0.6 && n.start < mid + 0.6; });
-          var pick = restrike.length ? restrike : atStart;
-          pick.forEach(function (n) {
-            out.push({ start: mid, dur: len * 0.46, midi: fit(n.midi), vel: Math.min(70, (n.vel || 80) * 0.8), staff: n.staff });
+          var rseen = {};
+          (restrike.length ? restrike : atStart).forEach(function (n) {
+            var rm = fit(n.midi);
+            if (rseen[rm]) return;
+            rseen[rm] = 1;
+            out.push({ start: mid, dur: restDur, midi: rm, vel: Math.min(70, (n.vel || 80) * 0.8), staff: n.staff });
           });
         } else if (role === 'comp') {
           /* 1박·가운데 박 중심의 가벼운 반주, 마디를 비우지 않습니다 */
@@ -2574,7 +3037,9 @@
           out = notes;        /* 화음 선율은 그대로 (주선율을 따라갑니다) */
         }
 
-        /* 주선율이 쉬는 자리를 반주로 메웁니다 — ‘음이 빠진’ 느낌의 큰 원인 */
+        /* 주선율이 쉬는 자리를 반주로 메웁니다 — ‘음이 빠진’ 느낌의 큰 원인
+           (1.7.10: 내성부는 이미 마디를 지속하므로 메우지 않습니다 — 화성 밖 이웃음을
+           보태지 않도록) */
         var spans = leadSpans[mi] || [];
         var gaps = [];
         var cursor = 0;
@@ -2583,15 +3048,15 @@
           cursor = Math.max(cursor, s.end);
         });
         if (len - cursor >= 0.5) gaps.push({ start: cursor, end: len });
-        if (gaps.length) {
+        if (gaps.length && role === 'comp') {
           var tones = atStart.map(function (n) { return fit(n.midi); });
           gaps.forEach(function (g) {
             var dur = Math.min(1.5, g.end - g.start);
             tones.forEach(function (midi, ti) {
               /* 위·아래로 조금씩 움직여 아르페지오처럼 */
-              var step = role === 'inner' ? [0, 2, -2][ti % 3] : [0, 4, 7][ti % 3];
+              var step = [0, 4, 7][ti % 3];
               out.push({ start: g.start, dur: dur * 0.95, midi: fit(midi + step),
-                         vel: role === 'inner' ? 64 : 68, staff: atStart[0] ? atStart[0].staff : null });
+                         vel: 68, staff: atStart[0] ? atStart[0].staff : null });
             });
           });
         }

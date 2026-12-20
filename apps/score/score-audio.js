@@ -41,7 +41,7 @@
   var LOOKAHEAD = 0.75;
   var TICK_MS = 80;
   var ECO_LOAD = 90;
-  function START_DELAY() { return 0.12; }
+  function START_DELAY() { return 0.08; }
 
   /* ============================================ 공용 깨우기 시계(Web Worker)
 
@@ -213,13 +213,14 @@
   function makeMaster(c, o) {
     o = o || {};
     var human = o.humanize !== false;
-    var wetLevel = o.wet != null ? o.wet : 0.34;
+    /* 1.7.10 — 홀 울림을 조금 줄여 잔향이 음을 뭉개지 않게 (0.34 → 0.29) */
+    var wetLevel = o.wet != null ? o.wet : 0.29;
 
     var input = c.createGain();
     input.gain.value = 1;
 
     var dry = c.createGain();
-    dry.gain.value = 0.84;
+    dry.gain.value = 0.86;
 
     var conv = c.createConvolver();
     conv.normalize = true;
@@ -229,33 +230,38 @@
     /* 자연 연주를 꺼도 홀 울림은 조금 남깁니다(완전 건조하면 소리가 얇아집니다) */
     wet.gain.value = human ? wetLevel : wetLevel * 0.35;
 
+    /* 1.7.10 — 컴프레서 튜닝: 스파이크(어택)를 살짝 눌러 주고 꼬리는 부드럽게
+       (threshold -17→-18, knee 15→20, attack 12→18ms, release 280→240ms, ratio 2.4→2.6) */
     var comp = c.createDynamicsCompressor();
-    comp.threshold.value = -17;
-    comp.knee.value = 15;
-    comp.ratio.value = 2.4;
-    comp.attack.value = 0.012;
-    comp.release.value = 0.28;
+    comp.threshold.value = -18;
+    comp.knee.value = 20;
+    comp.ratio.value = 2.6;
+    comp.attack.value = 0.018;
+    comp.release.value = 0.24;
 
     var make = c.createGain();
-    /* 1.7.5 — 반주를 올린 만큼 마스터 총량을 낮춰 피크 여유를 지킵니다(클리핑 0). */
-    make.gain.value = 0.98;
+    /* 1.7.10 — 다성부 합주에서 피크가 넘지 않게 마스터 게인 단계를 살짝 낮춥니다 */
+    make.gain.value = 0.90;
 
     /* 마스터 EQ — 저역 웅웅거림을 걷고, 중음역(몸통)을 따뜻하게 살리며
-       프레즌스로 폰 스피커에서도 또렷하게. 1.7.5 에서 420Hz 중음역을 더했습니다. */
-    var hp = null, body = null, pres = null, air = null;
+       존재감은 조금만 올립니다. 1.7.10: 3.2kHz·8.2kHz 의 +2dB 대역을 낮춰
+       ‘날카롭다’는 느낌을 덜고 10.5kHz 부드러운 로우패스로 공기를 다듬었습니다. */
+    var hp = null, body = null, pres = null, air = null, lp = null;
     if (c.createBiquadFilter) {
       hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 38; hp.Q.value = 0.5;
       body = c.createBiquadFilter(); body.type = 'peaking';
-      body.frequency.value = 420; body.Q.value = 0.9; body.gain.value = 1.8;
+      body.frequency.value = 420; body.Q.value = 0.9; body.gain.value = 1.5;
       pres = c.createBiquadFilter(); pres.type = 'peaking';
-      pres.frequency.value = 3200; pres.Q.value = 0.7; pres.gain.value = 2.1;
+      pres.frequency.value = 3000; pres.Q.value = 0.7; pres.gain.value = 1.2;
       air = c.createBiquadFilter(); air.type = 'highshelf';
-      air.frequency.value = 8200; air.gain.value = 2.0;
+      air.frequency.value = 8000; air.gain.value = 0.6;
+      lp = c.createBiquadFilter(); lp.type = 'lowpass';
+      lp.frequency.value = 10800; lp.Q.value = 0.5;
     }
 
     var lim = softLimit(c);
     var out = c.createGain();
-    out.gain.value = 0.92;
+    out.gain.value = 0.90;
 
     input.connect(dry);
     dry.connect(comp);
@@ -263,8 +269,8 @@
     conv.connect(wet);
     wet.connect(comp);
     comp.connect(make);
-    if (hp && pres && air) {
-      make.connect(hp); hp.connect(body); body.connect(pres); pres.connect(air); air.connect(lim);
+    if (hp && pres && air && lp) {
+      make.connect(hp); hp.connect(body); body.connect(pres); pres.connect(air); air.connect(lp); lp.connect(lim);
     } else {
       make.connect(lim);
     }
@@ -346,53 +352,66 @@
     if (!buf) return false;
     var src = c.createBufferSource();
     src.buffer = buf;
-    var rate = hz(midi) / (pick.hz || hz(pick.m));
-    src.playbackRate.value = clamp(rate, 0.42, 2.6);
+    var rate = clamp(hz(midi) / (pick.hz || hz(pick.m)), 0.42, 2.6);
+    src.playbackRate.value = rate;
     var kind = SM.inst[smKey(inst)].k;
-    var total = buf.duration;
+    /* 1.7.10 — 실제 재생 길이(초)는 ‘버퍼 길이 ÷ 재생 속도’.
+       예전에는 버퍼 길이를 그대로 써서, 낮은 음(rate<1)은 샘플 중간에서 잘리고
+       높은 음(rate>1)은 이미 끝난 뒤까지 기다리다 덮었습니다. */
+    var total = buf.duration / rate;
+    var ls = (pick.ls || 0) / rate;
     var g = c.createGain();
-    var tail = dest;
-    /* 주선율은 살짝 앞으로 — 존재감(3kHz)과 공기감(7kHz)을 조금 더 */
+    /* 주선율 — 살짝 앞으로: 존재감(3kHz)·공기감(7kHz)을 조금만 더
+       (1.7.10: 2.6dB·2.0dB → 1.5dB·0.9dB 로 낮춰 날카로움을 덜었습니다) */
     if (o.lead && c.createBiquadFilter) {
       var pr = c.createBiquadFilter();
-      pr.type = 'peaking'; pr.frequency.value = 3100; pr.Q.value = 0.9; pr.gain.value = 2.6;
+      pr.type = 'peaking'; pr.frequency.value = 2900; pr.Q.value = 0.9; pr.gain.value = 1.5;
       var ai = c.createBiquadFilter();
-      ai.type = 'highshelf'; ai.frequency.value = 7000; ai.gain.value = 2.0;
+      ai.type = 'highshelf'; ai.frequency.value = 6500; ai.gain.value = 0.9;
       g.connect(pr); pr.connect(ai); ai.connect(dest);
     } else {
       g.connect(dest);
     }
-    var level = peak * (o.lead ? 1.1 : 1.0);
-    var atk = o.st ? 0.003 : o.ac ? 0.004 : kind === 'sus' ? 0.028 : 0.005;
-    var rel = o.st ? 0.04 : kind === 'sus' ? 0.11 : 0.09;
-    var end = t + Math.max(0.05, dur);
+    var level = peak * (o.lead ? 1.08 : 0.96);
+    /* 1.7.10 — 8~16ms 부드러운 어택 (예전 3~5ms 는 첫머리가 딱딱하게 튀었습니다) */
+    var atk = o.st ? 0.008 : (kind === 'sus' ? 0.016 : 0.010);
+    atk = Math.min(atk, Math.max(0.006, dur * 0.5));
+    var end = t + Math.max(0.04, dur);
     g.gain.setValueAtTime(FLOOR, t);
     g.gain.linearRampToValueAtTime(level, t + atk);
     /* 지속음은 남은 길이보다 길게 울릴 때 루프로 이어 붙입니다 */
-    if (kind === 'sus' && pick.ls > 0 && end - t > total - pick.ls + 0.02) {
+    var looping = false;
+    if (kind === 'sus' && ls > 0 && (end - t) > (total - ls) + 0.02) {
       try {
         src.loop = true;
         src.loopStart = pick.ls;
-        src.loopEnd = Math.max(pick.ls + 0.08, total - 0.004);
+        src.loopEnd = Math.max(pick.ls + 0.08, buf.duration - 0.004);
+        looping = true;
       } catch (e) {}
     }
-    /* 뜯거나 치는 악기(피아노·하프·마림바)는 음 길이와 상관없이
-       샘플이 자연히 감쇠하도록 두고, 끝에서만 살짝 닫습니다. */
-    var stop;
-    if (o.st) stop = Math.min(t + total, t + Math.max(0.07, dur * 1.05));
-    else if (kind === 'one') stop = t + total;
-    else stop = Math.min(end + rel, t + total + 0.5);
-    if (kind === 'one' && !o.st) {
-      g.gain.setTargetAtTime(level, t + atk, 0.001);
-      g.gain.setValueAtTime(level, Math.max(t + atk, stop - 0.09));
-      g.gain.linearRampToValueAtTime(FLOOR, stop);
+    var stop, release;
+    if (kind === 'sus') {
+      release = o.st ? 0.05 : 0.14;
+      /* 1.7.10 — 루프로 이어 붙인 긴 음은 샘플 길이에서 끊지 않고 적힌 길이만큼 끝까지 울립니다.
+         (예전에는 stop 을 total+0.4초로 자르는 바람에 긴 지속음이 중간에 뚝 끊겼습니다) */
+      stop = o.st ? Math.min(t + total, t + Math.max(0.06, dur * 1.04))
+                  : (looping ? end + release : Math.min(end + release, t + total + 0.4));
     } else {
-      g.gain.setValueAtTime(level, Math.max(t + atk, stop - rel));
-      g.gain.linearRampToValueAtTime(FLOOR, stop);
+      /* 치거나 뜯는 악기(피아노·하프·마림바·팀파니) — 적힌 길이만큼 울리고
+         꼬리를 남겨 자연스럽게 식힙니다. 예전처럼 샘플 끝(1.45초)까지 전부 울려
+         겹치거나 반대로 중간에 뚝 끊기지 않습니다. */
+      var tail = inst === 'harp' ? 0.70 : inst === 'timpani' ? 0.45 : inst === 'marimba' ? 0.16 :
+                 inst === 'piano' ? clamp(0.10 + (84 - midi) * 0.012, 0.10, 0.55) : 0.30;
+      var hold = o.st ? Math.max(0.05, dur * 0.6) : Math.max(0.08, dur);
+      stop = Math.min(t + total - 0.01, t + hold + tail);
+      release = Math.min(tail, 0.22);
     }
+    if (stop < t + atk + 0.012) stop = Math.min(t + total, t + atk + 0.014);
+    g.gain.setValueAtTime(level, Math.max(t + atk, stop - release));
+    g.gain.linearRampToValueAtTime(FLOOR, stop);
     src.connect(g);
     src.start(t);
-    src.stop(stop + 0.02);
+    try { src.stop(stop + 0.02); } catch (e) {}
     var reg = o.stop || function () {};
     reg(src, stop + 0.03);
     if (o.onSample) o.onSample();
@@ -774,30 +793,41 @@
       } catch (e) {}
     }
     var g = c.createGain();
-    var attack = sustain ? 0.035 : 0.008;
-    var release = sustain ? 0.18 : 0.12;
-    var level = peak * (inst === 'guitar' ? 1.38 : inst === 'piano' ? 1.18 : 1.05);
+    /* 1.7.10 — 어택을 8~20ms 로 다듬습니다(예전 35ms 지속음·8ms 치는음 유지, 비브라토 전 어택 부드럽게) */
+    var attack = sustain ? 0.020 : 0.008;
+    var release = sustain ? 0.20 : 0.14;
+    var level = peak * (inst === 'guitar' ? 1.32 : inst === 'piano' ? 1.12 : 1.02);
     /* 기타·하프처럼 뜯는 악기는 음 길이에서 뚝 끊지 않고 자연히 울리게 둡니다.
-       짧은 음마다 샘플을 잘라 버리면 소리가 얇고 한심하게 들립니다. */
+       짧은 음마다 샘플을 잘라 버리면 소리가 얇고 한심하게 들립니다.
+       1.7.10 — 피아노·일렉피아노 같은 건반도 적힌 길이 + 꼬리를 남기는 형태로 다듬어
+       ‘너무 길게 겹침’과 ‘뚝 끊김’을 함께 줄입니다. */
     var ring = inst === 'guitar' ? clamp(2.3 - (midi - 40) * 0.022, 1.15, 2.5) :
       inst === 'harp' ? 1.8 : inst === 'harpsi' ? 1.1 : 0;
-    var end = t + Math.max(dur, 0.08, ring) + release;
+    var tail = sustain || ring ? 0 :
+      inst === 'piano' ? clamp(0.10 + (84 - midi) * 0.012, 0.10, 0.50) :
+      inst === 'ep' ? 0.45 : inst === 'bass' ? 0.22 : 0.28;
+    var end = t + Math.max(dur, 0.08, ring) + release + tail;
     g.gain.setValueAtTime(FLOOR, t);
     g.gain.linearRampToValueAtTime(level, t + attack);
     if (ring) {
       g.gain.exponentialRampToValueAtTime(Math.max(FLOOR, level * 0.32),
         t + Math.min(end - release, attack + Math.max(dur, 0.35)));
       g.gain.exponentialRampToValueAtTime(FLOOR, end);
+    } else if (tail) {
+      /* 적힌 길이까지 유지 → 자연스러운 꼬리로 식힘 */
+      g.gain.setValueAtTime(level, Math.max(t + attack, t + Math.max(dur, 0.06)));
+      g.gain.exponentialRampToValueAtTime(FLOOR, end);
     } else {
       g.gain.setValueAtTime(level, Math.max(t + attack, end - release));
       g.gain.exponentialRampToValueAtTime(FLOOR, end);
     }
-    /* 세게 칠수록 밝아지는 저역 통과 — 벨로시티가 음량만이 아니라 음색에도 닿게 */
+    /* 세게 칠수록 밝아지는 저역 통과 — 벨로시티가 음량만이 아니라 음색에 닿게
+       (1.7.10: 컷오프 최고음역 12.4kHz → 8kHz 로 낮쳐 고역 날카로움 완화) */
     var velN = clamp((o.vel || 88) / 127, 0.15, 1);
     if (c.createBiquadFilter && !sustain) {
       var lp = c.createBiquadFilter();
-      lp.type = 'lowpass'; lp.Q.value = 0.4;
-      lp.frequency.value = 2600 + 9800 * velN * velN;
+      lp.type = 'lowpass'; lp.Q.value = 0.45;
+      lp.frequency.value = 1900 + 6100 * velN * velN;
       src.connect(lp); lp.connect(g);
     } else {
       src.connect(g);
@@ -1013,7 +1043,7 @@
     var level = peak * 1.3;
     var end = t + Math.min(src.buffer.duration, Math.max(dur + 0.9, 1.5));
     g.gain.setValueAtTime(FLOOR, t);
-    g.gain.linearRampToValueAtTime(level, t + 0.004);
+    g.gain.linearRampToValueAtTime(level, t + 0.008);
     g.gain.exponentialRampToValueAtTime(Math.max(FLOOR, level * 0.3),
       t + Math.min(end - 0.25, Math.max(dur, 0.45)));
     g.gain.exponentialRampToValueAtTime(FLOOR, end);
@@ -1061,7 +1091,7 @@
       n.connect(nf); nf.connect(ng); ng.connect(dest);
     }
 
-    var a = 0.004;
+    var a = 0.008;                 /* 1.7.10 — 어택 4ms → 8ms (딱딱하게 튀지 않게) */
     var sus = Math.max(a + 0.05, dur + (leg ? 0.05 : 0));
     var decay = Math.max(sus + 0.06, Math.min((spec.decay || 1.4) + dur * 0.55, 4.2));
     var rel = leg ? 0.1 : (spec.release || 0.3);
@@ -1159,7 +1189,7 @@
     mod.connect(mg); mg.connect(car.frequency);
     car.connect(g);
     var tine = osc(c, 'sine', f * 2.004, 0.15, g);
-    var a = 0.005;
+    var a = 0.008;                 /* 1.7.10 — 어택 5ms → 8ms */
     var sus = Math.max(a + 0.1, dur);
     var rel = 0.3;
     g.gain.setValueAtTime(FLOOR, t);
@@ -1217,7 +1247,7 @@
       n.connect(nf); nf.connect(ng); ng.connect(dist);
     }
 
-    var a = 0.004;
+    var a = 0.008;                 /* 1.7.10 — 어택 4ms → 8ms */
     var sus = Math.max(a + 0.06, dur);
     var decay = Math.max(sus + 0.05, Math.min(dur * 0.95 + 0.3, 2.6));
     g.gain.setValueAtTime(FLOOR, t);
@@ -1269,7 +1299,7 @@
     n.connect(nf); nf.connect(ng); ng.connect(g);
     var sus = Math.max(0.1, dur);
     g.gain.setValueAtTime(FLOOR, t);
-    g.gain.linearRampToValueAtTime(peak, t + 0.006);
+    g.gain.linearRampToValueAtTime(peak, t + 0.008);
     g.gain.exponentialRampToValueAtTime(Math.max(FLOOR, peak * 0.4), t + sus);
     g.gain.exponentialRampToValueAtTime(FLOOR, t + Math.min(2.2, sus + Math.max(0.6, dur)));
     var end = t + Math.min(2.4, sus + 1.0);
@@ -2087,7 +2117,7 @@
       if (E.playing) {
         var q = curQ();
         E.q0 = q;
-        E.t0 = ctx().currentTime + 0.05;
+        E.t0 = ctx().currentTime + START_DELAY();
         E.nextEv = firstEvAt(q);
         E.nextMet = firstMetAt(q);
       }
@@ -2097,6 +2127,7 @@
     function curQ() {
       if (!E.playing) return E.curQ;
       var c = E.ctx; if (!c) return E.q0;
+      if (E.starting) return E.playFrom;     /* 시작 대기 중에는 시작점에 머무름 */
       return E.q0 + Math.max(0, (c.currentTime - E.t0)) * Math.max(20, E.tempo) * E.rate / 60;
     }
 
@@ -2210,28 +2241,67 @@
       var begin = function () {
         if (!E.playing || token !== E.playToken) return;   /* 기다리는 동안 멈췄으면 취소 */
         E.starting = false;
-        /* 모든 파트가 하나의 공통 시작 시각(t0)으로 동시에 출발합니다 */
+        /* 모든 파트가 하나의 공통 시작 시각(t0)으로 동시에 출발합니다.
+           1.7.10 — t0 는 반드시 ‘살아 있는 오디오 시계’ 위에서 잡습니다. */
         E.t0 = c.currentTime + (START_DELAY());
         E.nextEv = firstEvAt(q);
         E.nextMet = firstMetAt(q);
         E.nextCnt = 0;
+        warmGraph(c, E.t0);
         startTimer();
         startUI();
+        /* 첫 음(박 0)을 타이머를 기다리지 않고 바로 예약합니다 —
+           예전에는 첫 틱(80ms)·화면 프레임을 기다리다 첫 박이 늦거나 빠졌습니다. */
+        schedule();
         if (E.onTick) E.onTick(state());
       };
-      /* 악기 샘플이 준비되기 전에 시작하면 파트마다 준비 시점이 달라
-         초반 음색·어택이 어긋납니다(특히 파일이 큰 피아노).
-         필요한 샘플을 먼저 불러온 뒤 한꺼번에 시작합니다.
-         이미 준비됐으면 기다리지 않고, 오래 걸리면 합성음 폴백으로 시작합니다. */
-      var need = (opts && opts.noPreload) ? [] : neededSamples(q);
-      if (!need.length || samplesReadySync(need)) { begin(); return true; }
+      /* 1.7.10 — 예전에는 사운드폰트(원거리) 샘플을 최대 2.5초 기다렸다가 시작해서
+         ‘메트로놈을 켜면 첫 음이 한참 없다’는 느낌을 주었습니다.
+         이제는 기다리지 않고 바로 시작하며(내장 샘플·화성음으로 대신 울림),
+         사운드폰트는 뒤에서 받아 오면 그다음 음부터 저절로 쓰입니다. */
+      if (!(opts && opts.noPreload)) {
+        var need = neededSamples(q);
+        if (need.length && !samplesReadySync(need)) {
+          try { preloadSamples(need, c); } catch (e) {}
+        }
+      }
+      /* AudioContext 가 잠들어(suspended) 있으면 시계가 흐르지 않습니다.
+         resume() 이 끝난 뒤에 t0 를 잡아 첫 음이 ‘과거’로 밀리지 않게 합니다. */
       E.starting = true;
-      E.t0 = c.currentTime + 3600;    /* 프리로드 중에는 curQ를 시작점에 고정 */
+      E.t0 = c.currentTime + 3600;    /* 시작 전에는 curQ를 시작점에 고정 */
       startUI();
       if (E.onTick) E.onTick(state());
-      var timeout = new Promise(function (res) { setTimeout(res, 2500); });
-      Promise.race([preloadSamples(need, c), timeout]).then(begin, begin);
+      if (c.state === 'running') { begin(); }
+      else { resumeCtx(c).then(begin, begin); }
       return true;
+    }
+
+    /* 1.7.10 — AudioContext 살리기: resume() 반환 Promise 를 기다리고,
+       브라우저가 안 물어주면 300ms 후 그대로 진행합니다. */
+    function resumeCtx(c) {
+      if (!c || c.state === 'running') return Promise.resolve();
+      try {
+        var p = c.resume();
+        if (p && typeof p.then === 'function') {
+          return Promise.race([p, new Promise(function (res) { setTimeout(res, 300); })])
+            .then(function () {}, function () {});
+        }
+      } catch (e) {}
+      return new Promise(function (res) { setTimeout(res, 30); });
+    }
+
+    /* 오디오 그래프 사전 워밍업 — 무음 소스 하나를 지금 통과시켜
+       첫 음 때 그래프가 처음 열리며 생기는 지연을 없앱니다. */
+    function warmGraph(c, at) {
+      try {
+        if (!c.createBuffer || !E.mix) return;
+        var b = c.createBuffer(1, 64, c.sampleRate || 44100);
+        var src = c.createBufferSource(); src.buffer = b;
+        var g = c.createGain(); g.gain.value = 0;
+        src.connect(g); g.connect(E.mix.input);
+        /* 시작 시각(t0)에 맞춰 무음 소스를 통과시켜 — 첫 음보다 먼저 그래프가 열립니다 */
+        src.start(Math.max(c.currentTime, at || c.currentTime));
+      } catch (e) {}
     }
 
     function pause() {

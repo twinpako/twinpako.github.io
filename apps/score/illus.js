@@ -1,4 +1,4 @@
-/* 악보 서재 1.7.8 — 설명 전에 보여 주는 편곡·연주·악보 가이드 삽화 (움직이는 SVG)
+/* 악보 서재 1.7.9 — 설명 전에 보여 주는 편곡·연주·악보 가이드 삽화 (움직이는 SVG)
    window.SCILLUS.principles() / .ranges() / .orchestra() / .c3limit() / .notation() / .flow()
    window.SCILLUS.mount() — panePerform·paneScore 의 빈 자리(#scGuidePerform, #scGuideArrange)에 길잡이를 붙입니다. */
 (function () {
