@@ -5109,6 +5109,10 @@
         var med = ws[ws.length >> 1] || 0, mn = ws[0] || 0, mx = ws[ws.length - 1] || 0;
         /* 시간표 숫자·쉼표 글리프의 한 열: 행마다 가로폭이 넓게 변한다(최소 0~2px · 최대 ~1.5sp) → 탈락 */
         var thin = med <= s.sp * 0.34;
+        /* 1.1.17 — 오선 밖으로 조금(0.42~1.2sp) 넘는 얇은 세로획은 음표 기둥(꼬리 달린 긴 기둥 포함)으로 본다.
+           겹오선(그랜드 스태프)을 가로지르는 마디선은 1.2sp 이상 길게 넘어간다. */
+        var smallOver = o.over > s.sp * 0.42 && o.over < s.sp * 1.2, smallUnder = o.under > s.sp * 0.42 && o.under < s.sp * 1.2;
+        if (smallOver || smallUnder) return false;
         if (thin) return true;
         if (mn >= Math.max(4, s.sp * 0.3) && mx <= s.sp * 1.15) return !(o.over > s.sp * 0.42 || o.under > s.sp * 0.42);
         return false;
