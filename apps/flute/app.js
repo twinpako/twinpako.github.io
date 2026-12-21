@@ -2433,12 +2433,56 @@
     var harmScale = bestMinor ? HARM_MINOR : HARM_MAJOR;
     /* 마디별 코드 추론 */
     var bars = (pc.barInfo && pc.barInfo.length) ? pc.barInfo : [{ start: 0, len: pc.totalBeats || 4, index: 0 }];
+    /* 1.1.17 — 줄/코다에서 조가 바뀌는 악보(예: ♭5 D♭장조 1~25마디 → ♯2 D장조 코다)에서 곡 전체에 으뜸음 하나를 쓰면
+       코다 마디에도 D♭장조 화음이 깔려 멜로디와 반음씩 어긋난다(사용자: "무슨 조인가에 따라 변화해야 하는데 무시한 느낌").
+       마디마다 앞뒤 마디를 묶은 음높이 분포로 그 구간의 조(장·단)를 따로 추정하되, 직전 마디의 조에 가중치를 줘서
+       안정적으로 유지하고 실제 전조 지점에서만 바뀌게 한다. */
+    var notePcs = notes.map(function (e) { return { m: pitchOf(pc, e), w: Math.max(0.1, e.td || 1), t: e.t }; });
+    function keyOfWindow(wa, wb, priorTon, priorMinor) {
+      var h2 = new Array(12).fill(0), tw = 0;
+      notePcs.forEach(function (o) { if (o.t >= wa - 1e-6 && o.t < wb - 1e-6) { h2[mod12(o.m)] += o.w; tw += o.w; } });
+      if (!tw) return { ton: priorTon != null ? priorTon : bestTonic, minor: priorTon != null ? !!priorMinor : bestMinor };
+      var bT = priorTon != null ? priorTon : 0, bS = -1e9, bM = priorTon != null ? !!priorMinor : false;
+      for (var ton2 = 0; ton2 < 12; ton2++) {
+        for (var md2 = 0; md2 < 2; md2++) {
+          var mn2 = md2 === 1, so2 = mn2 ? HARM_MINOR : HARM_MAJOR;
+          var in2 = so2.map(function (x) { return mod12(ton2 + x); }), sc2 = 0;
+          for (var q2 = 0; q2 < 12; q2++) if (h2[q2] > 0) sc2 += h2[q2] * (in2.indexOf(q2) >= 0 ? 1.0 : -1.15);
+          if (pc.key) {
+            var majTon2 = mod12(pc.key * 7);
+            if (!mn2 && ton2 === majTon2) sc2 += tw * 0.12;
+            if (mn2 && ton2 === mod12(majTon2 + 9)) sc2 += tw * 0.06;
+          }
+          if (priorTon != null) {
+            if (ton2 === priorTon && mn2 === !!priorMinor) sc2 += tw * 0.42;
+            else if (ton2 === priorTon) sc2 += tw * 0.06;
+          }
+          if (sc2 > bS) { bS = sc2; bT = ton2; bM = mn2; }
+        }
+      }
+      return { ton: bT, minor: bM };
+    }
+    var localKeys = [], prevKeyTon = bestTonic, prevKeyMin = bestMinor;
+    for (var lbi = 0; lbi < bars.length; lbi++) {
+      var wa = bars[Math.max(0, lbi - 1)].start;
+      var wbB = bars[Math.min(bars.length - 1, lbi + 2)];
+      var lk = keyOfWindow(wa, wbB.start + wbB.len, prevKeyTon, prevKeyMin);
+      localKeys.push(lk); prevKeyTon = lk.ton; prevKeyMin = lk.minor;
+    }
+    if (pc._hKeyDbg !== undefined || (typeof window !== 'undefined' && window.__HKEY)) {
+      try { (window.__HKEY = window.__HKEY || []).push(localKeys.map(function (k) { return KEY_NAMES[k.ton] + (k.minor ? 'm' : ''); })); } catch (e) {}
+    }
     var chords = [], prevDeg = null;
     bars.forEach(function (gi, bi) {
+      var lk2 = localKeys[bi] || { ton: bestTonic, minor: bestMinor };
+      var lTon = lk2.ton, lMin = lk2.minor;
+      var lChords = lMin ? HARM_CHORDS_MINOR : HARM_CHORDS;
+      var lScale = lMin ? HARM_MINOR : HARM_MAJOR;
+      var lScalePcs = lScale.map(function (x) { return mod12(lTon + x); });
       var evs = notes.filter(function (e) { return e.t >= gi.start - 1e-6 && e.t < gi.start + gi.len - 1e-6; });
-      var best = harmChords[0], bestSc = -1e9;
-      harmChords.forEach(function (ch) {
-        var pcs = ch.offs.map(function (o) { return mod12(bestTonic + o); });
+      var best = lChords[0], bestSc = -1e9;
+      lChords.forEach(function (ch) {
+        var pcs = ch.offs.map(function (o) { return mod12(lTon + o); });
         var rootPc = pcs[0], sc = 0;
         evs.forEach(function (e) {
           var m = pitchOf(pc, e);
@@ -2447,7 +2491,7 @@
           var onBeat = Math.abs(relBeat - Math.round(relBeat)) < 0.06;
           var w = Math.max(0.08, e.td || 1) * (1 + (strong ? 0.35 : 0) + (onBeat ? 0.12 : 0));
           if (pcs.indexOf(p) >= 0) sc += w * (1.0 + (p === rootPc ? 0.18 : 0));
-          else if (harmScale.map(function (x) { return mod12(bestTonic + x); }).indexOf(p) >= 0) sc -= w * 0.35;
+          else if (lScalePcs.indexOf(p) >= 0) sc -= w * 0.35;
           else sc -= w * 0.85;
         });
         if (ch.deg === 'ii°' || ch.deg === 'iii') sc -= 0.45;   /* Muse 수정: 불안정한 코드 감점 */
@@ -2461,8 +2505,8 @@
         if (!evs.length && ch.deg === (prevDeg || 'I')) sc += 1.0;
         if (sc > bestSc) { bestSc = sc; best = ch; }
       });
-      var pcs = best.offs.map(function (o) { return mod12(bestTonic + o); });
-      chords.push({ bi: bi, deg: best.deg, rootPc: pcs[0], tones: pcs, third: best.third, start: gi.start, len: gi.len });
+      var pcs = best.offs.map(function (o) { return mod12(lTon + o); });
+      chords.push({ bi: bi, deg: best.deg, rootPc: pcs[0], tones: pcs, third: best.third, start: gi.start, len: gi.len, ton: lTon, minor: lMin });
       prevDeg = best.deg;
     });
     if (opts.noHarmony || !monophonic) {
@@ -3309,7 +3353,7 @@
      1.1.10: 마디 음가를 표준 박자 격자(0.25·0.5·0.75·1·1.5·2·3·4박) 안에서만 맞추고, 실제로 검출된
      쉼표만 쉼표로 두며, 쉼표 없이 비어 있는 자리는 앞 음의 지속 음가로 늘린다(긴 음이 끊기지 않게).
      이전 버전에서 저장된 악보(omrV<120)는 열 때 그림에서 자동으로 다시 분석한다. */
-  var OMR_VER = 125;   /* 1.1.16 — 조표(♯2·♭5 글리프 판별)·줄 중간 전조·임시표·유령음 교정, 저장 악보 자동 재분석 */
+  var OMR_VER = 126;   /* 1.1.17 — 온음표·한 마디 한음 누락(마디선 오분할) 교정 · 저음부 반음(조표·임시표) 적용 · 줄 중간 박자표 */
   var sheetSeq = 0;
   /* ================= 1.1.9 — AI 정밀 악보 인식(Gemini) · MusicXML · MIDI =================
      · Gemini 키는 사용자 개인 무료 키를 설정 화면에서 받아 이 기기의 localStorage(ht.geminiKey)에만 둔다.
@@ -3973,7 +4017,8 @@
       s.bars.forEach(function (b, bi) {
         bars.push({
           x0: clamp(b.x0 / W, 0, 1), x1: clamp(b.x1 / W, 0, 1),
-          y: yN, h: hN, sys: sysIdx, sysBar: bi, sp: s.sp
+          y: yN, h: hN, sys: sysIdx, sysBar: bi, sp: s.sp,
+          num: b.num, den: b.den, bq: b.bq
         });
       });
       s.notes.forEach(function (n) {
@@ -4347,10 +4392,10 @@
   function detectTimeSignature(rstrip, raw, y0, hh, W, s, ext, lastKeyX, headerEnd) {
     var sp = s.sp;
     var tpad = Math.ceil(Math.abs(s.slope || 0) * W / 2) + 2;
-    var ya = Math.max(0, Math.round(s.top - 0.8 * sp - y0 - tpad)), yb = Math.min(hh - 1, Math.round(s.bot + 0.8 * sp - y0 + tpad));
+    var ya = Math.max(0, Math.round(s.top + 0.08 * sp - y0 - tpad)), yb = Math.min(hh - 1, Math.round(s.bot - 0.08 * sp - y0 + tpad));
     var xa = Math.min(W - 1, Math.round(lastKeyX + sp * 0.9));
     var xb = Math.min(W - 1, Math.max(xa, Math.round(Math.min(headerEnd, lastKeyX + sp * 8.5))));   /* 1.1.12 — 넓힌 headerEnd(박자표 오른쪽 여유)까지 본다 */
-    if (xb - xa < sp * 0.8) return { num: 4, den: 4, found: false };
+    if (xb - xa < sp * 0.8) return { num: 4, den: 4, found: false, x0: null, x1: null, via: 'none' };
     var cols = [];
     for (var x = xa; x <= xb; x++) {
       var c = 0;
@@ -4373,7 +4418,7 @@
          높이 채움 대신 폭(0.95~2.75sp)과 위치(조표 뒤)로만 고른다. 마디선·반복점은 폭이 1sp 미만이다. */
       cand = r; break;
     }
-    if (!cand) return { num: 4, den: 4, found: false };
+    if (!cand) { if (typeof window !== 'undefined' && window.__TSRAW) { try { window.__TSRAW.push({ top: s.top, xa: xa, xb: xb, nocand: true, runs: runs.map(function (r) { return { x0: r.x0, x1: r.x1, w: r.w }; }) }); } catch (e) {} } return { num: 4, den: 4, found: false, x0: null, x1: null, via: 'none' }; }
     /* y 범위·구멍 수 세기 (흰 영역 flood fill, 테두리에 닿지 않는 빈 칸 = 구멍) */
     var x0 = Math.max(0, cand.x0 - 1), x1 = Math.min(W - 1, cand.x1 + 1);
     var ry0 = ya, ry1 = yb, mnY = ry1, mxY = ry0;
@@ -4382,7 +4427,7 @@
     }
     var hSp = (mxY - mnY + 1) / sp;
     /* 공통박자 C: 한 덩어리이고 높이가 2.65sp 미만(쌓인 두 숫자는 보통 3.2sp 이상) */
-    if (hSp < 2.65) return { num: 4, den: 4, found: true, glyph: 'C' };
+    if (hSp < 2.65) return { num: 4, den: 4, found: true, glyph: 'C', x0: cand.x0, x1: cand.x1, wS: +((cand.x1 - cand.x0 + 1) / sp).toFixed(2), hSp: +hSp.toFixed(2), via: 'C' };
     /* 위·아래 숫자 가르는 빈 행 찾기(가운데 15~85% 범위에서 가장 긴 빈 줄) */
     var rowInk = [];
     for (var ry = mnY; ry <= mxY; ry++) {
@@ -4421,12 +4466,17 @@
     var gridT = tsGridFromMask(getInk, bbT.x0, bbT.x1, bbT.y0, bbT.y1);
     var gridB = tsGridFromMask(getInk, bbB.x0, bbB.x1, bbB.y0, bbB.y1);
     var hT = tsHolesGrid(gridT), hB = tsHolesGrid(gridB);
-    var topNum = tsBestDigit(gridT, [2, 3, 4, 6, 9]);
-    var botDen = tsBestDigit(gridB, [2, 4, 8]);
+    /* 1.1.17 — 숫자 후보를 구멍 수로 먼저 좁힌다: 윗숫자 4·6·9는 구멍 1개, 2·3은 0개 |
+       아랫숫자 8은 구멍 2개, 4는 1개(인쇄에 따라 0), 2는 0개. */
+    var topAllow = hT >= 1 ? [4, 6, 9] : [2, 3];
+    var botAllow = hB >= 2 ? [8] : (hB >= 1 ? [4, 8] : [2, 4]);
+    var topNum = tsBestDigit(gridT, topAllow);
+    var botDen = tsBestDigit(gridB, botAllow);
     var pairs = [[2, 4], [3, 4], [4, 4], [6, 8], [9, 8], [3, 8], [2, 2], [3, 2], [6, 4], [2, 8]];
     var valid = pairs.some(function (pp) { return pp[0] === topNum.d && pp[1] === botDen.d; });
-    if (valid && topNum.s >= 0.25 && botDen.s >= 0.25) {
-      return { num: topNum.d, den: botDen.d, found: true, digits: [topNum.d, botDen.d], score: +(Math.min(topNum.s, botDen.s)).toFixed(2) };
+    if (typeof window !== 'undefined' && window.__TSRAW) { try { var _tS = {}, _bS = {}; for (var _d = 0; _d <= 9; _d++) { _tS[_d] = +tsBestDigit(gridT, [_d]).s.toFixed(2); _bS[_d] = +tsBestDigit(gridB, [_d]).s.toFixed(2); } window.__TSRAW.push({ top: s.top, xa: xa, xb: xb, x0: cand.x0, x1: cand.x1, tS: _tS, bS: _bS, wS: +((cand.x1 - cand.x0 + 1) / sp).toFixed(2), hSp: +hSp.toFixed(2), hT: hT, hB: hB, top: topNum, bot: botDen, valid: valid, wT: +((bbT.x1 - bbT.x0 + 1) / sp).toFixed(2), wB: +((bbB.x1 - bbB.x0 + 1) / sp).toFixed(2), hT2: +((bbT.y1 - bbT.y0 + 1) / sp).toFixed(2), hB2: +((bbB.y1 - bbB.y0 + 1) / sp).toFixed(2) }); } catch (e) {} }
+    if (valid && topNum.s >= 0.25 && botDen.s >= 0.25 && (bbT.x1 - bbT.x0 + 1) >= sp * 1.25 && (bbB.x1 - bbB.x0 + 1) >= sp * 1.25) {
+      return { num: topNum.d, den: botDen.d, found: true, digits: [topNum.d, botDen.d], score: +(Math.min(topNum.s, botDen.s)).toFixed(2), x0: cand.x0, x1: cand.x1, hSp: +hSp.toFixed(2), via: 'digits' };
     }
     /* OCR이 약하면 예전 구멍 개수 방식으로 */
     var bw = x1 - x0 + 1, bh = mxY - mnY + 1, seen = new Uint8Array(bw * bh), holes = 0;
@@ -4442,8 +4492,8 @@
       }
       if (!touch && area >= 3) holes++;
     }
-    if (holes >= 3) return { num: 6, den: 8, found: true, holes: holes, digits: [topNum.d, botDen.d] };
-    return { num: 4, den: 4, found: true, holes: holes, digits: [topNum.d, botDen.d] };
+    if (holes >= 3) return { num: 6, den: 8, found: true, holes: holes, digits: [topNum.d, botDen.d], x0: cand.x0, x1: cand.x1, hSp: +hSp.toFixed(2), via: 'fallback' };
+    return { num: 4, den: 4, found: true, holes: holes, digits: [topNum.d, botDen.d], x0: cand.x0, x1: cand.x1, hSp: +hSp.toFixed(2), via: 'fallback' };
   }
   var KEY_FLAT_LETTERS = [6, 2, 5, 1, 4, 0, 3];    /* B E A D G C F */
   var KEY_SHARP_LETTERS = [3, 0, 4, 1, 5, 2, 6];    /* F C G D A E B */
@@ -4553,8 +4603,10 @@
       melodyStaffs.push(gr.staves[0]);
     });
     var systems = [], allNotes = [];
+    if (typeof window !== 'undefined' && window.__DS_DBG) { try { window.__DS_DBG.push({ staffs: staffs.length, groups: staffGroups.length, melody: melodyStaffs.length, grand: grandGroups, skipped: skippedStaves }); } catch (e) {} }
     melodyStaffs.forEach(function (s) {
       var ext = s._ext || staffExtent(W, s, loose);
+      if (typeof window !== 'undefined' && window.__DS_DBG) { try { window.__DS_DBG.push({ ext: { x0: Math.round(ext.x0), x1: Math.round(ext.x1) }, sp: s.sp, w: W }); } catch (e) {} }
       /* 오선이 실제로 없는 영역(제목·가사·여백·장식)과 너무 짧은 조각은 완전히 무시한다 */
       if (ext.x1 - ext.x0 < Math.max(W * 0.18, s.sp * 9)) return;
       var slopePad = Math.ceil(Math.abs(s.slope || 0) * (ext.x1 - ext.x0) / 2) + 2;
@@ -4734,6 +4786,18 @@
         } else p.refOk = false;
       }
       picked.forEach(function (p) { refineHead(p); });
+      /* 1.1.17 — 머리 중심을 다듬은 뒤 다시 확인: 굵은 마디선·겹세로줄 열로 스냅된 후보는 음표가 아니다
+         (예: 이 곡 끝마디 굵은 끝세로줄에 붙어 있던 페르마타 자리가 속빈 음표로 잡히던 것). */
+      picked = picked.filter(function (p) {
+        var cols2 = [Math.round(p.x), Math.round(p._xi)];
+        for (var ci2 = 0; ci2 < cols2.length; ci2++) {
+          var col = cols2[ci2], dd = 0, nn = 0;
+          if (col < 0 || col >= W) continue;
+          for (var yy = top; yy <= bot; yy++) { nn++; if (dark[yy * W + col]) dd++; }
+          if (dd >= nn * 0.72) return false;
+        }
+        return true;
+      });
 
       /* ---------- 1.5) 머리부(음자리표·조표·박자표) 끝 = 실제 첫 음이 시작되는 자리 (1.1.8) ----------
          인쇄 악보는 첫 마디 왼쪽에 음자리표·조표·박자표가 오선 시작(x0)부터 놓인다. 예전에는 이 머리부를
@@ -4883,6 +4947,21 @@
         if (hS >= 1.0 && hS < 2.3 && wS >= 0.5 && wS <= 1.35 && fill2 <= 0.78 && area >= sp * sp * 0.10) return true;
         return false;
       }
+      /* 1.1.17 — 기둥 없는 속빈 머리(온음표) 판정 보조: 머리 중심 둘레 8방향(0.38~0.66sp)에 잉크 고리가
+         있어야 한다. 빔 끝·붙임줄(아래 활)·기둥 끝자락이 만든 유령 '속빈 머리'는 한쪽에만 잉크가 있어 걸러진다. */
+      function ringOk(p) {
+        var sp = s.sp, hit = 0;
+        for (var kk = 0; kk < 8; kk++) {
+          var ang = kk * Math.PI / 4, dx = Math.cos(ang), dy = Math.sin(ang), okk = false;
+          for (var rr = sp * 0.38; rr <= sp * 0.68 && !okk; rr += 0.5) {
+            var xx = Math.round(p.x + dx * rr), yy = Math.round(p.y + dy * rr);
+            if (xx < 0 || xx >= W || yy < 0 || yy >= hh) continue;
+            if (rstrip[yy * W + xx]) okk = true;
+          }
+          if (okk) hit++;
+        }
+        return hit >= 7;
+      }
       function isNoteHead(p) {
         /* 1.1.9 — 머리 모양(높이·면적·네 낲루 잉크, 속찬/속빈 구분)을 함께 본다. 쉼표·꼬리 획·빔은 머리가 아니다.
            1.1.11 — 기둥 없는 기호는 '속 빈 온음표 링'만 인정한다(쉼표 덩어리·글자를 음표로 오인 금지). */
@@ -4893,11 +4972,11 @@
         if (fc < 0) return false;
         /* 1.1.16 — 기둥은 머리에 실제로 붙어 있어야 한다(옆 마디선·다른 음표 기둥을 기둥으로 세던 것 방지) */
         var ssp = stemSpOfEx(p);
-        if (ssp.len >= 2.6 && ssp.attached) return true;     /* 기둥 있는 음표(4분·2분·8분·16분) */
+        if (ssp.len >= 2.6 && ssp.attached) return fc !== 1 || ringOk(p);     /* 기둥 있는 음표(4분·2분·8분·16분; 속빈 머리는 고리 모양 확인) */
         if (fc !== 1) return false;                          /* 기둥 없는 속찬 덩어리는 음표가 아니다 */
         var bb = inkBoxOf(p, s.sp * 0.95, s.sp * 1.25);       /* 기둥 없는 온음표: 속 빈 둥근 링 */
         /* 1.1.12 — inkBoxOf 는 이미 sp 단위(÷s.sp)로 돌려주므로 픽셀(sp×)이 아니라 sp 배수와 비교한다(예전엔 1.25sp 를 s.sp*0.95=15px 과 비교해 항상 거짓 → 기둥 없는 온음표가 통째로 버려졌다) */
-        return bb.w >= 0.95 && bb.w <= 1.65 && bb.h >= 0.55 && bb.h <= 1.25;
+        return bb.w >= 0.95 && bb.w <= 1.65 && bb.h >= 0.55 && bb.h <= 1.25 && ringOk(p);
       }
       /* 1.1.11 — 머리부(음자리표·조표·박자표) 경계와 조표 개수.
          예전에는 picked(비음표 후보 포함)의 마지막 x로 머리부 끝을 잡아, 마디 시작 쉼표까지 머리부로 먹거나
@@ -4947,38 +5026,22 @@
       var clefBase = clefType === 'bass' ? 18 : (clefType === 'alto' ? 24 : 30);
       var keySig = detectKeySignature(dark, W, H, ext, s, clefEnd, ext.x0 + s.sp * 12.5);
       var lastKeyX = keySig.at.length ? keySig.at[keySig.at.length - 1] : clefEnd;
-      var headerEnd = lastKeyX + s.sp * (keySig.at.length ? 3.9 : 4.8);
-      if (headerEnd < ext.x0 + s.sp * 5.0) headerEnd = ext.x0 + s.sp * 5.0;
-      if (headerEnd > ext.x0 + s.sp * 15.0) headerEnd = ext.x0 + s.sp * 15.0;
-      /* 1.1.12 — 박자표 숫자가 예상 폭(4.8sp)보다 조금 오른쪽에 찍힌 악보에서, 박자표 글자가 첫 마디 내용으로
-         남아 '앞 쉼표'로 오인되지 않도록 한다. headerEnd 바로 뒤에 '위·아래 두 숫자가 빈 행으로 갈린' 세로로 긴
-         덩어리(높이 ≥2.7sp, 가운데 빈 행 ≥1)가 있으면 머리부 끝을 그 끝까지 넓힌다.
-         음표 기둥+머리는 가운데 빈 행이 없어 이 규칙에 걸리지 않는다. */
-      (function () {
-        var hl = Math.min(W - 1, Math.round(headerEnd + s.sp * 3.6));
-        var yaT = Math.max(0, Math.round(s.top - s.sp * 1.0 - y0)), ybT = Math.min(hh - 1, Math.round(s.bot + s.sp * 1.0 - y0));
-        var st = -1, lastInk = -1, runs = [];
-        for (var xx = Math.round(headerEnd + s.sp * 0.1); xx <= hl; xx++) {
-          var ink = 0;
-          for (var yy = yaT; yy <= ybT; yy++) if (rstrip[yy * W + xx]) ink++;
-          if (ink > 0) { if (st < 0) st = xx; lastInk = xx; }
-          else if (st >= 0 && xx - lastInk >= 2) { runs.push({ x0: st, x1: lastInk }); st = -1; }
-        }
-        if (st >= 0) runs.push({ x0: st, x1: lastInk });
-        for (var ri = 0; ri < runs.length; ri++) {
-          if (runs[ri].x0 > headerEnd + s.sp * 1.4) break;
-          var rw = (runs[ri].x1 - runs[ri].x0 + 1) / s.sp;
-          if (rw < 0.75 || rw > 2.9) continue;
-          var mn = 1e9, mx = -1;
-          for (var y2 = yaT; y2 <= ybT; y2++) for (var x2 = runs[ri].x0; x2 <= runs[ri].x1; x2++) if (rstrip[y2 * W + x2]) { if (y2 < mn) mn = y2; if (y2 > mx) mx = y2; }
-          var rh = (mx - mn + 1) / s.sp;
-          if (rh < 2.7) continue;
-          var empty = 0;
-          for (var y3 = mn; y3 <= mx; y3++) { var ri2 = 0; for (var x3 = runs[ri].x0; x3 <= runs[ri].x1; x3++) if (rstrip[y3 * W + x3]) ri2++; if (!ri2) empty++; }
-          if (empty >= 1 && rh <= 5.0) { headerEnd = Math.min(W - 1, runs[ri].x1 + s.sp * 0.4); break; }
-        }
-      })();
-      var timeSig = detectTimeSignature(rstrip, raw, y0, hh, W, s, ext, lastKeyX, headerEnd);
+      /* 1.1.17 — 머리부 끝은 '조표 끝 + 조금'에서 시작해, 박자표 글리프(숫자 짝·공통박자 C)가 있으면
+         그 글리프의 오른쪽 끝까지만 머리부로 본다.
+         예전(1.1.16)은 조표 끝에서 3.9sp(53px)를 무조건 머리부로 잡아, 조표 바로 뒤에 첫 음이 바짝 붙은
+         줄(이 곡 25마디: D.C. al Coda 마디 첫 2분음표가 조표 끝 2.2sp 뒤)에서 첫 음을 머리부로 착각해 버렸다. */
+      var headerBase = lastKeyX + s.sp * (keySig.at.length ? 1.15 : 1.35);
+      if (headerBase < ext.x0 + s.sp * 4.2) headerBase = ext.x0 + s.sp * 4.2;
+      var timeSig = detectTimeSignature(rstrip, raw, y0, hh, W, s, ext, lastKeyX, lastKeyX + s.sp * 9.0);
+      /* 1.1.17 — 머리부 박자표는 via 'digits'(숫자 짝) 또는 'C'(공통박자, 높이 1.5~2.65sp)만 인정한다.
+         구멍 개수 휴리스틱(via 'fallback')은 음표·쉼표를 4/4로 오인할 수 있어 머리부 판정에는 쓰지 않는다. */
+      var tsCok = function (ts) { return !!(ts && ts.via === 'C' && ts.wS >= 0.85 && ts.wS <= 2.1 && ts.hSp >= 1.7 && ts.hSp <= 2.3); };
+      var tsOk = !!(timeSig && timeSig.found && timeSig.x0 != null &&
+        ((timeSig.via === 'digits' && timeSig.score >= 0.25) || tsCok(timeSig)));
+      var headerEnd = tsOk ? Math.min(W - 1, timeSig.x1 + s.sp * 0.55) : headerBase;
+      if (headerEnd < headerBase) headerEnd = headerBase;
+      if (headerEnd > ext.x0 + s.sp * 16.0) headerEnd = ext.x0 + s.sp * 16.0;
+      if (!tsOk) timeSig = { num: 4, den: 4, found: false, x0: null, x1: null, via: 'none' };
 
       /* ---------- 2) 마디선 ---------- */
       var cols = [];
@@ -4991,40 +5054,90 @@
       for (var ci = 0; ci < cols.length; ci++) {
         var a3 = cols[ci], b3 = a3;
         while (ci + 1 < cols.length && cols[ci + 1] - cols[ci] <= 1) { ci++; b3 = cols[ci]; }
-        bs.push({ x: (a3 + b3) / 2, w: b3 - a3 + 1 });
+        bs.push({ x: (a3 + b3) / 2, w: b3 - a3 + 1, x0: a3, x1: b3 });
       }
-      /* 마디선은 얇다 — 음자리표·박자표·기타 덩어리(넓은 세로줄)는 뺀다 */
-      bs = bs.filter(function (o) { return o.w <= Math.max(5, s.sp * 0.78); });
-      /* 음표 기둥은 마디선이 아니다 — 음표 머리로 보이는(진한) 후보 옆(±1.3sp)은 마디선 후보에서 뺄다.
-         1.1.9 — 1.1.9 에서 밀도 0.34 이상의 약한 후보까지 picked 에 들어오므로, 진한(d≥0.5) 후보만 본다
-         (마디선 부근의 약한 자국이 진짜 마디선을 지우지 않게). */
-      /* 1.1.11 — 반복 기호(|: :|)의 굵은+가는 두 줄은 서로 1.1sp 안에 있으므로 '보호'하고,
-         음표 기둥이 마디선으로 잡힌 경우(머리에서 0.25~1.15sp 떨어진 세로줄)만 마디선 후보에서 뺀다. */
-      bs.forEach(function (o) {
-        o.protect = bs.some(function (q) { return q !== o && Math.abs(q.x - o.x) < s.sp * 1.15; });
-      });
+      /* 1.1.17 — 마디선 판별 재작성.
+         예전(1.1.16)에는 ① 음표 머리에서 1.15sp 안의 세로획을 '기둥'으로 보고 지워, 마디선이 음표와 1sp 안팎으로
+         붙은 악보(이 곡 1·2·8단)에서 진짜 마디선까지 사라졌다(이웃 마디와 합쳐지거나 좁은 가짜 마디로 쪼개짐 →
+         한 마디를 한 음으로 꽉 채우는 긴 음이 통째로 빠지거나 박자가 뭉개짐). ② 간격 중복 제거가 먼저 나온
+         가짜 기둥을 남기고 8px 뒤 진짜 마디선을 버리기도 했다(이 곡 8단 37마디).
+         이제 ① 오선 밖으로 길게 뻗는 기둥은 마디선 후보에서 빼고(오선 위·아래 0.42sp 이내만), ② 가로 두께가
+         얇은 선(중앙값 ≤0.34sp) 또는 일정하게 굵은 반복마디선만 남기고, ③ 실제 음표 머리에 '붙은' 기둥만
+         기둥으로 보고 지우며, ④ 1.6sp 안의 가까운 줄(겹세로줄·반복마디선·끝마디선)은 하나의 경계로 합친다. */
+      if (typeof window !== 'undefined' && window.__BL_DBG) { try { window.__BL_DBG.push({ top: s.top, zero: bs.map(function (o) { return [Math.round(o.x0), Math.round(o.x1)]; }) }); } catch (e) {} }
+      bs = bs.filter(function (o) { return o.w <= Math.max(5, s.sp * 1.15); });
+      function blRunOf(o) {
+        var xi = Math.round(o.x);
+        if (xi < 0 || xi >= W) return null;
+        var yA = Math.round(s.top) + 12, yB = Math.round(s.bot) - 12;
+        var top0 = yA, bot0 = yB;
+        if (!dark[yA * W + xi]) {
+          top0 = -1;
+          for (var yy = yA; yy <= yB; yy++) if (dark[yy * W + xi]) { top0 = yy; break; }
+          if (top0 < 0) return null;
+          bot0 = top0; while (bot0 < H - 1 && dark[(bot0 + 1) * W + xi]) bot0++;
+        } else {
+          while (top0 > 0 && dark[(top0 - 1) * W + xi]) top0--;
+          while (bot0 < H - 1 && dark[(bot0 + 1) * W + xi]) bot0++;
+        }
+        return { top: top0, bot: bot0 };
+      }
       bs = bs.filter(function (o) {
-        if (o.protect) return true;
+        var r0 = blRunOf(o); if (!r0) return false;
+        o.top = r0.top; o.bot = r0.bot;
+        o.over = s.top - r0.top; o.under = r0.bot - s.bot;
+        /* 오선 안에서 시작/끝나는 짧은 세로획은 마디선이 아니다. 오선 위·아래로 길게 뻗은 것은
+           겹오선(그랜드 스태프)을 함께 가로지르는 마디선일 수 있으므로 여기서는 남기고, 두께 검사에서 판단한다. */
+        if (o.over < -s.sp * 0.9 || o.under < -s.sp * 0.9) return false;
+        return true;
+      });
+      if (typeof window !== 'undefined' && window.__BL_DBG) { try { window.__BL_DBG.push({ top: s.top, run: bs.map(function (o) { return [Math.round(o.x), Math.round(o.top), Math.round(o.bot)]; }), st: [Math.round(s.top), Math.round(s.bot)] }); } catch (e) {} }
+      bs = bs.filter(function (o) {      /* 가로 두께 분포: 얇은 선 또는 일정하게 굵은 반복마디선 */
+        var ws = [];
+        for (var yy = Math.round(s.top) + 2; yy <= Math.round(s.bot) - 1; yy++) {
+          var best = 0;
+          for (var xx = o.x0; xx <= o.x1; xx++) {
+            if (!dark[yy * W + xx]) continue;
+            var a = xx, b = xx;
+            while (a > 0 && dark[yy * W + a - 1]) a--;
+            while (b < W - 1 && dark[yy * W + b + 1]) b++;
+            if (b - a + 1 > best) best = b - a + 1;
+          }
+          ws.push(best);
+        }
+        ws.sort(function (p, q) { return p - q; });
+        var med = ws[ws.length >> 1] || 0, mn = ws[0] || 0, mx = ws[ws.length - 1] || 0;
+        /* 시간표 숫자·쉼표 글리프의 한 열: 행마다 가로폭이 넓게 변한다(최소 0~2px · 최대 ~1.5sp) → 탈락 */
+        var thin = med <= s.sp * 0.34;
+        if (thin) return true;
+        if (mn >= Math.max(4, s.sp * 0.3) && mx <= s.sp * 1.15) return !(o.over > s.sp * 0.42 || o.under > s.sp * 0.42);
+        return false;
+      });
+      bs = bs.filter(function (o) {      /* 머리부(음자리표·조표 안쪽) 세로획 제외 + 머리에 붙은 기둥 제외 */
+        if (o.x < clefEnd + s.sp * 0.2) return false;
         for (var pj2 = 0; pj2 < picked.length; pj2++) {
-          var pp = picked[pj2], dxb = Math.abs(pp.x - o.x);
-          if (pp.refOk && pp.d >= 0.45 && isNoteHead(pp) && dxb < s.sp * 1.15 && dxb > s.sp * 0.22 && !isRestGlyph(pp)) return false;
+          var pp = picked[pj2];
+          if (!pp.refOk) continue;
+          var dx = o.x - pp.x, ad = Math.abs(dx);
+          if (ad < s.sp * 0.28 || ad > s.sp * 0.95) continue;
+          if (pp._realChk === undefined) {
+            try { pp._realChk = !!(isNoteHead(pp) && !beamLike(pp) && !restShapedAt(pp)); } catch (e0) { pp._realChk = false; }
+          }
+          if (!pp._realChk) continue;
+          var cy2 = pp.y + y0;
+          if (dx > 0) { if (Math.abs(o.bot - (cy2 + s.sp * 0.55)) <= s.sp * 0.85) return false; }   /* 오른쪽 기둥(위로 뻗음) */
+          else { if (Math.abs(o.top - (cy2 - s.sp * 0.55)) <= s.sp * 0.85) return false; }          /* 왼쪽 기둥(아래로 뻗음) */
         }
         return true;
       });
-      /* 머리부(음자리표·조표 안쪽)의 세로획은 마디선이 아니다 */
-      bs = bs.filter(function (o) { return o.x >= clefEnd + s.sp * 0.2; });
-      /* 간격 규칙: 너무 촘촘한 것은 하나로 */
-      var bx = bs.map(function (o) { return o.x; });
-      if (bx.length >= 3) {
-        var gg = [];
-        for (var gi = 1; gi < bx.length; gi++) gg.push(bx[gi] - bx[gi - 1]);
-        gg.sort(function (x, y) { return x - y; });
-        var med = gg[gg.length >> 1] || 0;
-        if (med > 8) {
-          var kept = [bx[0]];
-          for (var ki = 1; ki < bx.length; ki++) if (bx[ki] - kept[kept.length - 1] >= med * 0.45) kept.push(bx[ki]);
-          bx = kept;
-        }
+      if (typeof window !== 'undefined' && window.__BL_DBG) { try { window.__BL_DBG.push({ top: s.top, fin: bs.map(function (o) { return Math.round(o.x); }) }); } catch (e) {} }
+      /* 1.1.17 — 겹세로줄·반복마디선·끝마디선처럼 가까운 줄들은 한 경계로 합친다 */
+      bs.sort(function (p, q) { return p.x - q.x; });
+      var bx = [];
+      for (var bi3 = 0; bi3 < bs.length; bi3++) {
+        var grp0 = [bs[bi3]];
+        while (bi3 + 1 < bs.length && bs[bi3 + 1].x0 - grp0[grp0.length - 1].x1 <= s.sp * 1.6) { bi3++; grp0.push(bs[bi3]); }
+        bx.push((grp0[0].x0 + grp0[grp0.length - 1].x1) / 2);
       }
       /* 1.1.11 — 마디 경계: 머리부 안의 세로획은 버리고, 머리부 바로 뒤의 시작 마디선(반복 기호 |: 포함)은 살린다. */
       var startX = headerEnd;
@@ -5037,7 +5150,8 @@
       bx.forEach(function (v) {
         if (v > startX + s.sp * 0.85 && v < ext.x1 - s.sp * 0.5) ed2.push(v);
       });
-      if (ext.x1 - ed2[ed2.length - 1] > s.sp * 0.5) ed2.push(ext.x1);
+      if (ed2.length > 1 && ext.x1 - ed2[ed2.length - 1] <= s.sp * 1.5) ed2[ed2.length - 1] = ext.x1;
+      else if (ext.x1 - ed2[ed2.length - 1] > s.sp * 0.5) ed2.push(ext.x1);
       var edges = ed2;
       var bars = [];
       for (var ei = 0; ei + 1 < edges.length; ei++) bars.push({ x0: edges[ei], x1: edges[ei + 1] });
@@ -5058,6 +5172,86 @@
 
       /* 1.1.16 — 줄 중간 전조(예: 코다에서 ♮×5 + ♯×2) 검출 */
       var keyChanges = (typeof detectKeyChanges === 'function') ? detectKeyChanges(dark, W, H, ext, s, clefEnd, headerEnd, bars) : [];
+      /* 1.1.17 — 줄 중간 박자표(예: 겹세로줄 뒤 2/4, 그 뒤 C): 마디 첫머리의 숫자 짝/C 글리프를 박자표로 읽는다.
+         (a) 그 글리프 자리는 음표 후보에서 뺀다(예전엔 '4' 의 구멍을 속빈 음표로 오인해 온마디 길이의 유령음을 냈다).
+         (b) 그 마디부터의 박자 길이(bq = num*4/den)를 바꿔 2/4 마디가 4/4 로 늘어나지 않게 한다. */
+      var tsMarks = [];
+      var curTS = { num: timeSig.num || 4, den: timeSig.den || 4 };
+      /* 1.1.17 — 공통박자 'C' 글리프 판별(줄 중간 전조 표기): 마디 첫머리 3.2sp 안에서 높이 1.6~2.45sp,
+         폭 0.85~2.2sp 짜리 둥근 글리프. 가운데 행에 왼쪽엔 잉크가 있고 오른쪽 1/3 은 비어 있으며(열린 C),
+         위·아래 행에도 잉크가 있다. 붙임줄·빔과 붙어 한 덩어리가 돼 detectTimeSignature 가 놓치는
+         'C'를 낱개 글리프로 다시 찾는다. */
+      function cGlyphAt(bx0) {
+        var sp = s.sp;
+        var xa = Math.max(0, Math.round(bx0 + sp * 0.35)), xb = Math.min(W - 1, Math.round(bx0 + sp * 3.2));
+        if (xb - xa < sp * 0.9) return null;
+        var yA2 = Math.max(0, Math.round(s.top + 0.15 * sp - y0)), yB2 = Math.min(hh - 1, Math.round(s.bot - 0.15 * sp - y0));
+        var m0 = Math.max(0, Math.round(s.top + 0.55 * sp - y0)), m1 = Math.min(hh - 1, Math.round(s.bot - 0.55 * sp - y0));
+        var runs = [], st2 = -1, last2 = -1;
+        for (var x = xa; x <= xb; x++) {
+          var c = 0;
+          for (var yy = m0; yy <= m1; yy++) if (rstrip[yy * W + x]) c++;
+          var ink = c >= 2;
+          if (ink) { if (st2 < 0) st2 = x; last2 = x; }
+          else if (st2 >= 0 && x - last2 >= 2) { runs.push({ x0: st2, x1: last2 }); st2 = -1; }
+        }
+        if (st2 >= 0) runs.push({ x0: st2, x1: last2 });
+        if (typeof window !== 'undefined' && window.__TSRAW) { try { window.__TSRAW.push({ cg: true, bx0: bx0, xa: xa, xb: xb, m0: m0, m1: m1, runs: runs.map(function (r) { return [r.x0, r.x1]; }) }); } catch (e) {} }
+        for (var ri = 0; ri < runs.length; ri++) {
+          var r = runs[ri];
+          if (r.x0 > bx0 + sp * 1.7) break;
+          var wS2 = (r.x1 - r.x0 + 1) / sp;
+          if (wS2 < 0.85 || wS2 > 2.2) continue;
+          var mnY = 1e9, mxY = -1;
+          for (var y2 = yA2; y2 <= yB2; y2++) for (var x2 = r.x0; x2 <= r.x1; x2++) if (rstrip[y2 * W + x2]) { if (y2 < mnY) mnY = y2; if (y2 > mxY) mxY = y2; }
+          if (mnY > mxY) continue;
+          var hS2 = (mxY - mnY + 1) / sp;
+          if (hS2 < 1.6 || hS2 > 2.45) continue;
+          /* 가운데(세로 중심)에 가장 가까운 '오선 줄이 아닌' 행에서 왼쪽 1/3엔 잉크, 오른쪽 1/3엔 거의 없음(열린 C) */
+          var yc = Math.round((mnY + mxY) / 2);
+          var x3b = Math.round(r.x0 + (r.x1 - r.x0) * 0.33), x3c = Math.round(r.x1 - (r.x1 - r.x0) * 0.32);
+          var midOk = false, midTried = 0, midLc = 0, midRc = 0;
+          var offs2 = [0, 1, -1, 2, -2, 3, -3, 4, -4];
+          for (var oi2 = 0; oi2 < offs2.length && midTried < 3; oi2++) {
+            var yr = yc + offs2[oi2]; if (yr < mnY || yr > mxY) continue;
+            var ay = yr + y0, onLine = false;
+            for (var lq = 0; lq < 5; lq++) if (Math.abs(ay - staffLineY(s, lq, r.x0)) <= 1.2) { onLine = true; break; }
+            if (onLine) continue;
+            midTried++;
+            var lc2 = 0, rc2 = 0;
+            for (var x3 = r.x0; x3 <= x3b; x3++) if (rstrip[yr * W + x3]) lc2++;
+            for (var x4 = x3c; x4 <= r.x1; x4++) if (rstrip[yr * W + x4]) rc2++;
+            midLc = lc2; midRc = rc2;
+            if (midLc >= 2 && midRc <= 1) { midOk = true; break; }
+            if (midTried >= 1) break;
+          }
+          var topInk = 0, botInk = 0;
+          for (var x5 = r.x0; x5 <= r.x1; x5++) { if (rstrip[(mnY + 1) * W + x5]) topInk++; if (rstrip[(mxY - 1) * W + x5]) botInk++; }
+          if (typeof window !== 'undefined' && window.__TSRAW) { try { window.__TSRAW.push({ cgchk: true, bx0: bx0, r: [r.x0, r.x1], wS2: +wS2.toFixed(2), hS2: +hS2.toFixed(2), mnY: mnY + y0, mxY: mxY + y0, midOk: midOk, midLc: midLc, midRc: midRc, topInk: topInk, botInk: botInk }); } catch (e) {} }
+          if (!midOk) continue;
+          if (topInk < 3 || botInk < 3) continue;
+          return { x0: r.x0, x1: r.x1, hSp: +hS2.toFixed(2), wS: +wS2.toFixed(2), via: 'C', num: 4, den: 4, found: true, score: 0 };
+        }
+        return null;
+      }
+      bars.forEach(function (b, bi) {
+        if (bi > 0) {
+          var ts2 = detectTimeSignature(rstrip, raw, y0, hh, W, s, ext, b.x0 - s.sp * 0.45, b.x0 + s.sp * 4.6);
+          var ok2 = !!(ts2 && ts2.found && ts2.x0 != null && ts2.x0 <= b.x0 + s.sp * 2.4 &&
+            ((ts2.via === 'digits' && ts2.score >= 0.25) ||
+             (tsCok(ts2) && !(curTS.num === 4 && curTS.den === 4))));
+          if (!ok2 && !(curTS.num === 4 && curTS.den === 4)) {
+            var cg = cGlyphAt(b.x0);
+            if (cg) { ts2 = cg; ok2 = true; }
+          }
+          if (ok2) {
+            curTS = { num: ts2.num, den: ts2.den };
+            tsMarks.push({ x0: ts2.x0 - s.sp * 0.3, x1: ts2.x1 + s.sp * 0.3, num: ts2.num, den: ts2.den, via: ts2.via, bi: bi, score: ts2.score || 0, digits: ts2.digits || null });
+          }
+        }
+        b.num = curTS.num; b.den = curTS.den; b.bq = curTS.num * 4 / curTS.den;
+      });
+      if (typeof window !== 'undefined' && window.__TS_DBG) { try { window.__TS_DBG.push({ top: s.top, headerEnd: Math.round(headerEnd), timeSig: timeSig && { num: timeSig.num, den: timeSig.den, found: timeSig.found, via: timeSig.via, x0: timeSig.x0, x1: timeSig.x1, hSp: timeSig.hSp, score: timeSig.score }, marks: tsMarks.map(function (m) { return { bi: m.bi, x0: Math.round(m.x0), x1: Math.round(m.x1), num: m.num, den: m.den, via: m.via, score: m.score }; }), bars: bars.map(function (b) { return { x0: Math.round(b.x0), x1: Math.round(b.x1), bq: b.bq }; }) }); } catch (e) {} }
 
       /* ---------- 2.7) 음가 특징 읽기 — 속빈/속찬 머리·기둥·빔(1줄=8분, 2줄=16분)·꼬리·점 ---------- */
       function headHeightOk(p) {                /* 머리 가운데 띠의 세로 잉크 높이 + 머리 상자 잉크 면적 — 빔 조각·꼬리 획·기둥 교차점은 버린다 */
@@ -5345,6 +5539,8 @@
           var ex = stemSpOfEx(p);
           if (!(ex.len >= 2.6 && ex.loose)) return;
           if (!headHeightOk(p) || !headWidthOk(p) || !ledgerOk(p) || beamLike(p) || restShapedAt(p)) return;
+          /* 1.1.17 — 화음 머리라도 속빈 머리는 고리 모양이어야 한다(빔·붙임줄·기둥 끝자락이 화음으로 살아나던 것 차단) */
+          if (p.fcls === 1 && !ringOk(p)) return;
           for (var ci = 0; ci < rlC.length; ci++) {
             var q = rlC[ci];
             if (q.st && q.st.x != null && Math.abs(q.st.x - ex.x) <= 2.5 && Math.abs(q.y - p.y) >= s.sp * 1.1 && Math.abs(q.y - p.y) <= s.sp * 5) { p.real = true; break; }
@@ -5375,7 +5571,7 @@
             if (a0 === b0 || rl0[b0].real === false) continue;
             var A0 = rl0[a0], B0 = rl0[b0];
             var dx0 = Math.abs(A0.x - B0.x), dy0 = Math.abs(A0.y - B0.y);
-            if (dx0 < s.sp * 0.6 && dy0 > s.sp * 3.0 && dy0 < s.sp * 4.7 && (A0.st && B0.st && A0.st.len >= 4.2 && B0.st.len >= 4.2)) {
+            if (dx0 < s.sp * 0.6 && dy0 > s.sp * 2.5 && dy0 < s.sp * 4.7 && (A0.st && B0.st && A0.st.len >= 3.5 && B0.st.len >= 3.5)) {
               /* 더 진한 쪽(d)을 머리로 남기고 다른 쪽을 버린다 */
               if (A0.d >= B0.d) B0.real = false; else A0.real = false;
             }
@@ -5469,8 +5665,14 @@
         if (p.x < bars[0].x0 - s.sp * 0.6) return;
         /* 1.1.16 — 줄 중간 전조 글리프(♮·♯·♭) 자리를 음표로 오인하지 않는다 */
         for (var kcq = 0; kcq < keyChanges.length; kcq++) {
-          if (p.x >= keyChanges[kcq].x0 - s.sp * 0.15 && p.x <= keyChanges[kcq].x1 + s.sp * 0.15) return;
+          if (p.x >= keyChanges[kcq].x0 - s.sp * 0.15 && p.x <= keyChanges[kcq].x1 + s.sp * 0.15) { p.real = false; return; }
         }
+        /* 1.1.17 — 줄 중간 박자표 글리프(2/4·C) 자리도 음표가 아니다 */
+        for (var ktq = 0; ktq < tsMarks.length; ktq++) {
+          if (p.x >= tsMarks[ktq].x0 && p.x <= tsMarks[ktq].x1) { p.real = false; return; }
+        }
+        /* 1.1.17 — 머리부(음자리표·조표·박자표) 글리프 영역 안의 잔여 후보도 음표가 아니다 */
+        if (tsOk && p.x >= timeSig.x0 - s.sp * 0.3 && p.x <= timeSig.x1 + s.sp * 0.3) { p.real = false; return; }
         var st = p.st || { len: 0, has: false, x: p.x, top: p.y, bot: p.y, up: true };
         var hollow = (p.fcls === 1);                        /* 속빈 머리 = 2분·온음표 (1.1.10: 구멍 비율로 판정) */
         var beams = beamCountOf(p, st), flags = beams ? 0 : flagCountOf(p, st);
@@ -5554,6 +5756,10 @@
               kind = 'e'; rdur = 0.5;
             }
             if (!kind) continue;       /* 1.1.12 — 모양이 맞지 않으면 쉼표가 아니다(1.1.11에서 빠져 kind=null·dur=0 쓰레기 쉼표가 생겼다) */
+            /* 1.1.17 — 줄 중간 박자표 글리프(2/4·C)의 획 조각이 쉼표로 잡히면 버린다 */
+            var inTS = false;
+            for (var krt = 0; krt < tsMarks.length; krt++) if (rcx >= tsMarks[krt].x0 && rcx <= tsMarks[krt].x1) { inTS = true; break; }
+            if (inTS) continue;
             var rbi = 0;
             for (var bj2 = 0; bj2 < bars.length; bj2++) if (rcx >= bars[bj2].x0 - s.sp * 0.5) rbi = bj2;
             if (typeof window !== 'undefined' && window.__RESTDBG2) { try { window.__RESTDBG2.push({ top: s.top, x: Math.round(rcx), hS: +hS.toFixed(2), wS: +wS.toFixed(2), fill: +fill2.toFixed(2), area: Math.round(area), kind: kind, rdur: rdur }); } catch (e) {} }
@@ -5584,7 +5790,9 @@
           var br = sysRests.filter(function (r) { return r.sysBar === bi; }).sort(function (a, c) { return a.x - c.x; });
           if (br.length && br[0].x < bn[0].x - s.sp * 0.2) return;      /* 이미 앞 쉼표가 검출됨 */
           var firstX = bn[0].x;
-          var gx0 = Math.round(b.x0 + s.sp * 1.6), gx1 = Math.round(firstX - s.sp * 0.8);
+          var gxStart = b.x0 + s.sp * 1.6;
+          for (var kts = 0; kts < tsMarks.length; kts++) if (tsMarks[kts].bi === bi) gxStart = Math.max(gxStart, tsMarks[kts].x1 + s.sp * 0.25);
+          var gx0 = Math.round(gxStart), gx1 = Math.round(firstX - s.sp * 0.8);
           if (gx1 - gx0 < s.sp * 0.4) return;
           var minX = 1e9, maxX = -1, minY = 1e9, maxY = -1, cnt = 0;
           for (var gx = gx0; gx <= gx1; gx++) {
@@ -5761,13 +5969,17 @@
       return (groups.length || (restByBar0[bi] || []).length) ? sum : null;
     }
     var barLens = [], rawSums = [];
-    for (var bli = 0; bli < nbars; bli++) { rawSums.push(rawBarSum(bli)); barLens.push(bq); }
+    for (var bli = 0; bli < nbars; bli++) { rawSums.push(rawBarSum(bli)); barLens.push((bars[bli] && bars[bli].bq) || bq); }
     if (nbars >= 2 && rawSums[0] != null && rawSums[0] >= 0.5 && rawSums[0] < bq - 0.26 &&
         rawSums.slice(1).some(function (v) { return v != null && Math.abs(v - bq) <= 0.26; })) {
       barLens[0] = rawSums[0];
       var lastRaw = rawSums[nbars - 1];
       if (lastRaw != null && lastRaw >= 0.5 && lastRaw < bq - 0.26 &&
           Math.abs(lastRaw + rawSums[0] - bq) <= 0.26) barLens[nbars - 1] = lastRaw;
+    }
+    /* 1.1.17 — 줄 중간 박자표(2/4 등)가 읽힌 마디는 그 박자 길이를 따른다(앞 박자와 무관하게 OMR 이 정한 bq). */
+    for (var bqi = 0; bqi < nbars; bqi++) {
+      if (bars[bqi] && bars[bqi].bq && bars[bqi].num) barLens[bqi] = bars[bqi].bq;
     }
     var total = barLens.reduce(function (t, v) { return t + v; }, 0);
     var pc = {
