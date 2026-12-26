@@ -38,8 +38,8 @@
                    먹어 WebView 가 버벅입니다. 80ms 면 충분합니다.
        ECO_LOAD  : 0.8초 동안 예약한 음 수가 이 값을 넘으면 경량 모드.
        START_DELAY: 첫 음까지 여유(초). 0.08초는 화면 그리기에 묻히기 쉬웠습니다. */
-  var LOOKAHEAD = 0.75;
-  var TICK_MS = 80;
+  var LOOKAHEAD = 1.2;
+  var TICK_MS = 40;
   var ECO_LOAD = 90;
   function START_DELAY() { return 0.24; }
 
@@ -299,9 +299,9 @@
   var SM_SR = SM ? (SM.sr || 24000) : 44100;
   var SM_SEEN = {}, SM_MADE = 0;
   /* 1.7.7 — 새 악기 중 내장 VSCO 녹음이 같은 계열인 것은 빌려 씁니다(음정은 playbackRate 로 맞춤) */
-  var SM_ALIAS = { contrabass: 'bass', piccolo: 'flute', ehorn: 'oboe', bclarinet: 'clarinet', euphonium: 'trombone', tuba: 'trombone' };
+  var SM_ALIAS = { contrabass: 'bass' }; /* 2026-12-22 음색 점검: 다른 악기 샘플 차용 제거 — 피콜로·잉글리시호른·베이스클라리넷·유포니움·튜바는 FluidR3 본래 악기 샘플로 */
   function smKey(inst) { return (SM && SM.inst && SM.inst[inst]) ? inst : (SM_ALIAS[inst] || inst); }
-  function smHas(inst) { return !!(SM && SM.inst && SM.inst[smKey(inst)]); }
+  function smHas(inst) { if (inst === 'bass') return false; /* 내장 bass는 콘트라베이스 녹음 — 일렉 베이스 기타 파트에 쓰지 않는다 */ return !!(SM && SM.inst && SM.inst[smKey(inst)]); }
 
   function b64ToBytes(b64) {
     var bin;
@@ -400,10 +400,29 @@
     if (!buf) return false;
     var src = c.createBufferSource();
     src.buffer = buf;
-    var rate = hz(midi) / (pick.hz || hz(pick.m));
-    src.playbackRate.value = clamp(rate, 0.42, 2.6);
+    var rate = clamp(hz(midi) / (pick.hz || hz(pick.m)), 0.42, 2.6);
+    src.playbackRate.value = rate;
     var kind = SM.inst[smKey(inst)].k;
-    var total = buf.duration;
+    /* 2026-12-22 박자 점검: 내장 샘플 어택(t50)이 악기·음마다 0~160ms로 달라
+       (플루트 저음 160ms·비올라 95ms) 박자가 춤추던 주원인. t50을 한 번 실측해
+       잔여 어택이 지속음 18ms·타건음 6ms로 일정해지게 앞부분을 건너뛴다. */
+    if (pick._t50 == null) {
+      try {
+        var ch0 = buf.getChannelData(0), sr0 = buf.sampleRate, w0 = Math.max(16, Math.round(sr0 * 0.005)), rms0 = [];
+        for (var i0 = 0; i0 + w0 < ch0.length && i0 < sr0 * 0.7; i0 += w0) {
+          var s0 = 0; for (var j0 = 0; j0 < w0; j0++) s0 += ch0[i0 + j0] * ch0[i0 + j0];
+          rms0.push(Math.sqrt(s0 / w0));
+        }
+        var refA = rms0.slice(60, 120).sort(function (x, y) { return x - y; });
+        var ref0 = refA.length ? refA[refA.length >> 1] : Math.max.apply(null, rms0);
+        pick._t50 = 0;
+        for (var k0 = 0; k0 < rms0.length; k0++) if (rms0[k0] >= ref0 * 0.5) { pick._t50 = k0 * 0.005; break; }
+      } catch (e) { pick._t50 = 0; }
+    }
+    var onsetOff = clamp(pick._t50 - (kind === 'sus' ? 0.018 : 0.006) * rate, 0, kind === 'sus' ? 0.20 : 0.04);
+    if (pick.ls) onsetOff = Math.min(onsetOff, Math.max(0, pick.ls - 0.03));
+    var total = (buf.duration - onsetOff) / rate;      /* 실제 재생 길이 = 버퍼 길이 ÷ 재생 속도 */
+    var ls = Math.max(0, ((pick.ls || 0) - onsetOff)) / rate;
     if (kind === 'sus' && pick.ls > 0) prepLoopSeam(buf, pick.ls);
     var g = c.createGain();
     /* 주선율은 살짝 앞으로 — 존재감(3kHz)과 공기감(7kHz)을 조금 더 (고역 감쇄 없음).
@@ -411,14 +430,14 @@
     g.connect(o.lead ? instEQ(c, dest, inst, true) : dest);
     var level = peak * (o.lead ? 1.1 : 1.0);
     /* 1.1.7 — 어택 최소 8ms: 스타카토 8ms · 악센트 9ms · 타건 10ms · 지속음 30ms */
-    var atk = o.st ? 0.008 : o.ac ? 0.009 : kind === 'sus' ? 0.030 : 0.010;
-    var rel = o.st ? 0.05 : kind === 'sus' ? 0.14 : 0.12;
+    var atk = o.st ? 0.008 : o.ac ? 0.009 : kind === 'sus' ? 0.012 : 0.010;
+    var rel = o.st ? 0.05 : kind === 'sus' ? (o.legato ? 0.12 : 0.09) : 0.12;
     var end = t + Math.max(0.05, dur);
     g.gain.setValueAtTime(FLOOR, t);
     g.gain.linearRampToValueAtTime(level, t + atk);
     /* 지속음은 남은 길이보다 길게 울릴 때 루프로 이어 붙입니다 */
     var looping = false;
-    if (kind === 'sus' && pick.ls > 0 && end - t > total - pick.ls + 0.02) {
+    if (kind === 'sus' && ls > 0 && end - t > total - ls + 0.02) {
       try {
         src.loop = true;
         src.loopStart = pick.ls;
@@ -434,8 +453,8 @@
     var stop;
     if (o.st) stop = Math.min(t + total, t + Math.max(0.07, dur * 1.05));
     else if (kind === 'one') stop = Math.min(t + total, t + Math.max(0.52, dur * 1.18 + 0.42));
-    else if (looping) stop = end + rel;                 /* v1.35: 루프 중에는 조기 절단 없이 음가 끝까지 */
-    else stop = Math.min(end + rel, t + total + 0.35);
+    else if (looping) stop = end - 0.005 + rel;         /* 릴리즈는 경계 5ms 전부터 코사인으로 겹침 */
+    else stop = Math.min(end - 0.005 + rel, t + total + 0.35);
     if (kind === 'one' && !o.st) {
       var fade = Math.min(0.24, Math.max(0.06, stop - t - 0.08));
       var fStart = Math.max(t + atk, stop - fade);
@@ -452,7 +471,7 @@
       catch (e) { g.gain.linearRampToValueAtTime(FLOOR, stop); }
     }
     src.connect(g);
-    src.start(t);
+    src.start(t, onsetOff);
     /* 릴리즈 커브가 0 에 닿은 뒤 20ms 여유를 두고 정지합니다 */
     src.stop(stop + 0.02);
     var reg = o.stop || function () {};
@@ -840,7 +859,7 @@
        지속음 악기는 어택이 느리므로 인코더 지연분만 건너뜁니다. */
     var offset = Math.min(found.offset || 0, sustain ? 0.03 : 0.12);
     if (offset >= found.buffer.duration - 0.05) offset = 0;
-    if (sustain && dur > 1.15 && found.buffer.duration > 1.45) {
+    if (sustain && dur > 0.45 && found.buffer.duration > 0.8) {
       try {
         src.loop = true;
         src.loopStart = zeroCross(found.buffer,
@@ -853,22 +872,42 @@
       } catch (e) {}
     }
     var g = c.createGain();
-    var attack = sustain ? 0.030 : 0.010;
-    var release = sustain ? 0.16 : 0.15;
+    var attack = sustain ? 0.018 : 0.010;
+    var release = sustain ? (o.legato ? 0.14 : 0.09) : 0.15;
     var level = peak * (inst === 'guitar' ? 1.38 : inst === 'piano' ? 1.18 : 1.05);
     /* 기타·하프처럼 뜯는 악기는 음 길이에서 뚝 끊지 않고 자연히 울리게 둡니다.
        짧은 음마다 샘플을 잘라 버리면 소리가 얇고 한심하게 들립니다. */
-    var ring = inst === 'guitar' ? clamp(Math.max(dur * 1.35 + 0.30, 0.62), 0.62, 1.75) :
+    var ring = (inst === 'guitar' || inst === 'cguitar' || inst === 'ukulele') ? clamp(Math.max(dur + 0.85, 0.65), 0.65, 2.2) :
       inst === 'harp' ? clamp(Math.max(dur * 1.30 + 0.30, 0.6), 0.6, 1.6) : inst === 'harpsi' ? 0.95 : 0;
-    var end = t + Math.max(dur, 0.08, ring) + release;
+    /* 피아노 등 감쇠형 꼬리(악보 서재판 이식): 음가 뒤 자연 감쇠를 남긴다 */
+    var tail = sustain || ring ? 0 :
+      inst === 'piano' ? clamp(0.45 + (72 - midi) * 0.012, 0.35, 1.10) :
+      inst === 'ep' ? 0.45 : inst === 'bass' ? 0.22 : 0.28;
+    var end = sustain ? t + Math.max(attack + 0.01, dur - 0.005) + release
+                      : t + Math.max(dur, 0.08, ring) + release + tail;
     g.gain.setValueAtTime(FLOOR, t);
     g.gain.linearRampToValueAtTime(level, t + attack);
     if (ring) {
-      g.gain.exponentialRampToValueAtTime(Math.max(FLOOR, level * 0.32),
-        t + Math.min(end - release, attack + Math.max(dur, 0.35)));
-      g.gain.exponentialRampToValueAtTime(FLOOR, end);
+      /* 샘플 자연 감쇠를 그대로 두고 마지막 0.3초만 코사인으로 잦아든다(이중 감쇠 제거) */
+      var relR = Math.min(0.30, Math.max(0.08, end - t - dur - 0.02));
+      var relT3 = Math.max(t + dur + 0.02, end - relR);
+      g.gain.setValueAtTime(level, relT3);
+      try { g.gain.setValueCurveAtTime(fadeOutArr(c, 96, level), relT3, Math.max(0.03, end - relT3)); }
+      catch (e) { g.gain.linearRampToValueAtTime(FLOOR, end); }
+    } else if (sustain) {
+      var relT2 = end - release;
+      g.gain.setValueAtTime(level, relT2);
+      try { g.gain.setValueCurveAtTime(fadeOutArr(c, 96, level), relT2, release); }
+      catch (e) { g.gain.linearRampToValueAtTime(FLOOR, end); }
+    } else if (inst === 'piano') {
+      /* 댐퍼 잔향: 음가 뒤 tail 동안 울리다 마지막 0.3초 코사인 페이드 */
+      var relP = Math.min(0.30, Math.max(0.08, end - t - dur - 0.02));
+      var relT4 = Math.max(t + dur + 0.02, end - relP);
+      g.gain.setValueAtTime(level, relT4);
+      try { g.gain.setValueCurveAtTime(fadeOutArr(c, 96, level), relT4, Math.max(0.03, end - relT4)); }
+      catch (e) { g.gain.linearRampToValueAtTime(FLOOR, end); }
     } else {
-      g.gain.setValueAtTime(level, Math.max(t + attack, end - release));
+      g.gain.setValueAtTime(level, Math.max(t + attack, t + Math.max(dur, 0.06)));
       g.gain.exponentialRampToValueAtTime(FLOOR, end);
     }
     /* [고역 보존] 실녹음 샘플에 저역통과(로우패스)를 걸지 않는다 — 맑은 고음 배음을 그대로 낸다 */
@@ -981,7 +1020,7 @@
       var lo = c.createOscillator(), lg = c.createGain();
       lo.type = 'sine';
       lo.frequency.value = spec.vib;
-      var depth = f * (spec.vibCents || 10) / 1200;
+      var depth = f * (spec.vibCents || 10) * Math.LN2 / 1200;   /* 센트→Hz: ln2 반영 */
       var d0 = leg ? 0.03 : 0.18, d1 = leg ? 0.2 : 0.46;
       lg.gain.setValueAtTime(0, t);
       lg.gain.linearRampToValueAtTime(depth * 0.25, t + d0);
@@ -1013,21 +1052,18 @@
       reg(n, t + Math.min(dur + 0.1, 0.72));
     }
 
-    var a = (spec.attack || 0.08) * (leg ? 0.55 : 1);
-    var rel = (spec.release || 0.18) * (leg ? 0.5 : 1);
-    var sus = Math.max(a + 0.1, dur);
+    /* 레가토 엔벨로프: 어택 상한 현악 40/관악 30ms(legato 25/20), 초기 92%→어택+50ms 피크,
+       릴리즈는 경계 10ms 전부터 코사인 140ms(legato)/180ms로 경계 뒤까지 겹친다. */
+    var aCap = spec.str ? (leg ? 0.025 : 0.040) : (leg ? 0.020 : 0.030);
+    var a = Math.min(spec.attack || 0.08, aCap, Math.max(0.008, dur * 0.5));
+    var rel = leg ? 0.140 : 0.180;
+    var relT = t + Math.max(a + 0.05, dur - 0.010);
     g.gain.setValueAtTime(FLOOR, t);
-    if (sus > a + 0.14) {
-      g.gain.linearRampToValueAtTime(peak * (leg ? 0.88 : 0.78), t + a);
-      g.gain.linearRampToValueAtTime(peak, t + a + 0.12);
-      g.gain.setValueAtTime(peak, t + sus);
-      g.gain.exponentialRampToValueAtTime(FLOOR, t + sus + rel);
-    } else {
-      g.gain.linearRampToValueAtTime(peak, t + Math.min(a, sus * 0.6));
-      g.gain.setValueAtTime(peak, t + sus);
-      g.gain.exponentialRampToValueAtTime(FLOOR, t + sus + rel);
-    }
-    var end = t + sus + rel + 0.06;
+    g.gain.linearRampToValueAtTime(peak * 0.92, t + a);
+    g.gain.linearRampToValueAtTime(peak, Math.min(relT, t + a + 0.05));
+    g.gain.setValueAtTime(peak, relT);
+    try { g.gain.setValueCurveAtTime(fadeOutArr(c, 96, peak), relT, rel); } catch (e) { g.gain.linearRampToValueAtTime(FLOOR, relT + rel); }
+    var end = relT + rel + 0.06;
     /* 1.1.7 — 릴리즈 꼬리가 FLOOR 까지 내려간 뒤(+60ms) 발진기를 반드시 정지합니다.
        예전에는 stop 을 부르지 않아 합주 중 합성 파트(바순·패드 등) 발진기가 곡 내내 돌았습니다. */
     oscs.forEach(function (oo) { oo.start(t); try { oo.stop(end); } catch (e) {} reg(oo, end); });
@@ -1053,7 +1089,8 @@
     if (cache[midi]) return cache[midi];
     var sr = c.sampleRate || 44100;
     var f = hz(midi);
-    var N = Math.max(2, Math.round(sr / f));
+    var P = sr / f + 0.5;                 /* 분수 지연 + 평균필터 반샘플 지연 보상: 고음 양자화 오차 제거 */
+    var N = Math.max(2, Math.ceil(P));
     var secs = clamp(3.0 - (midi - 40) * 0.025, 1.6, 3.0);
     var len = Math.round(sr * secs);
     var buf = c.createBuffer(1, len, sr);
@@ -1068,7 +1105,10 @@
     /* 감쇠: 낮은 현은 오래, 높은 현은 짧게. 고역이 먼저 죽습니다. */
     var damp = clamp(0.9985 - (midi - 40) * 0.00035, 0.982, 0.9985);
     for (var j = N; j < len; j++) {
-      d[j] = damp * 0.5 * (d[j - N] + d[j - N + 1 < len ? j - N + 1 : j - N]);
+      var x = j - P, xi = Math.floor(x), xf = x - xi;
+      var d0 = d[xi] * (1 - xf) + d[xi + 1] * xf;              /* y[n-P] 선형 보간 */
+      var d1 = d[xi + 1] * (1 - xf) + d[Math.min(len - 1, xi + 2)] * xf;  /* y[n-P+1] */
+      d[j] = damp * 0.5 * (d0 + d1);
     }
     var peak = 0;
     for (var k = 0; k < len; k++) peak = Math.max(peak, Math.abs(d[k]));
@@ -1090,9 +1130,10 @@
     var end = t + Math.min(src.buffer.duration, Math.max(dur + 0.9, 1.5));
     g.gain.setValueAtTime(FLOOR, t);
     g.gain.linearRampToValueAtTime(level, t + 0.008);   /* 1.1.7: 어택 8ms */
-    g.gain.exponentialRampToValueAtTime(Math.max(FLOOR, level * 0.3),
-      t + Math.min(end - 0.25, Math.max(dur, 0.45)));
-    g.gain.exponentialRampToValueAtTime(FLOOR, end);
+    var relG = Math.max(t + dur + 0.02, end - 0.30);
+    g.gain.setValueAtTime(level, relG);
+    try { g.gain.setValueCurveAtTime(fadeOutArr(c, 96, level), relG, Math.max(0.03, end - relG)); }
+    catch (e) { g.gain.linearRampToValueAtTime(FLOOR, end); }
     src.connect(g);
     connectGuitarEQ(c, g, dest);
     src.start(t);
@@ -1411,11 +1452,11 @@
 
   /* ------------------------------------------------ 지속음 악기별 성격표 */
   var SUSTAIN = {
-    violin: { osc: [[1, 0.5, 'sawtooth', -4], [1.004, 0.34, 'sawtooth', 5], [2, 0.08, 'triangle', 0]],
+    violin: { str: 1, osc: [[1, 0.5, 'sawtooth', -4], [1.004, 0.34, 'sawtooth', 5], [2, 0.08, 'triangle', 0]],
       cutMul: 8, cutMax: 3400, cutEndMul: 5, q: 0.9, vib: 5.2, vibCents: 14, attack: 0.09, release: 0.2, breath: 0.045, breathF: 2400 },
-    viola: { osc: [[1, 0.5, 'sawtooth', -3], [1.003, 0.3, 'sawtooth', 4], [0.5, 0.12, 'triangle', 0]],
+    viola: { str: 1, osc: [[1, 0.5, 'sawtooth', -3], [1.003, 0.3, 'sawtooth', 4], [0.5, 0.12, 'triangle', 0]],
       cutMul: 6, cutMax: 2500, cutEndMul: 4, q: 0.85, vib: 4.4, vibCents: 12, attack: 0.1, release: 0.2, breath: 0.04, breathF: 2000 },
-    cello: { osc: [[1, 0.52, 'sawtooth', -4], [1.003, 0.3, 'sawtooth', 3], [2, 0.07, 'triangle', 0]],
+    cello: { str: 1, osc: [[1, 0.52, 'sawtooth', -4], [1.003, 0.3, 'sawtooth', 3], [2, 0.07, 'triangle', 0]],
       cutMul: 5, cutMax: 2000, cutEndMul: 3.4, q: 0.8, vib: 4.8, vibCents: 10, attack: 0.12, release: 0.22, breath: 0.04, breathF: 1600 },
     flute: { osc: [[1, 0.88, 'sine', 0], [2, 0.14, 'triangle', 2], [3, 0.05, 'sine', 0]],
       cutMul: 6, cutMax: 6800, cutEndMul: 4.4, q: 0.5, vib: 4.8, vibCents: 9, attack: 0.07, release: 0.16, breath: 0.085, breathF: 3100 },
@@ -1432,10 +1473,10 @@
       cutMul: 3.4, cutMax: 2700, cutEndMul: 2.6, q: 0.7, vib: 4.4, vibCents: 7, attack: 0.12, release: 0.22, breath: 0.02, breathF: 1800 },
     trombone: { osc: [[1, 0.56, 'sawtooth', 0], [2, 0.1, 'sawtooth', 2]], shaper: 1.7,
       cutMul: 1.6, cutMax: 3800, cutEndMul: 4.2, q: 0.8, vib: 4.2, vibCents: 8, attack: 0.07, release: 0.2, breath: 0.02, breathF: 1900 },
-    pad: { osc: [[1, 0.34, 'sawtooth', -7], [0.994, 0.34, 'sawtooth', 6], [1.006, 0.34, 'triangle', 0]],
+    pad: { str: 1, osc: [[1, 0.34, 'sawtooth', -7], [0.994, 0.34, 'sawtooth', 6], [1.006, 0.34, 'triangle', 0]],
       cutMul: 5, cutMax: 3800, cutEndMul: 3, q: 0.6, vib: 3.4, vibCents: 5, attack: 0.4, release: 0.5 },
     /* 1.7.7 — 36악기 확장: 새 지속음 악기 성격표 */
-    contrabass: { osc: [[1, 0.56, 'sawtooth', -4], [1.003, 0.32, 'sawtooth', 3], [0.5, 0.16, 'triangle', 0]],
+    contrabass: { str: 1, osc: [[1, 0.56, 'sawtooth', -4], [1.003, 0.32, 'sawtooth', 3], [0.5, 0.16, 'triangle', 0]],
       cutMul: 4, cutMax: 1500, cutEndMul: 2.8, q: 0.8, vib: 4.2, vibCents: 8, attack: 0.14, release: 0.24, breath: 0.04, breathF: 1400 },
     piccolo: { osc: [[1, 0.86, 'sine', 0], [2, 0.18, 'triangle', 2], [3, 0.08, 'sine', 0]],
       cutMul: 6.5, cutMax: 8200, cutEndMul: 4.8, q: 0.5, vib: 5.4, vibCents: 10, attack: 0.05, release: 0.14, breath: 0.08, breathF: 3600 },

@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" sizes="512x512" href="icon-512.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<title>클래식기타 홈티처 v1.38</title>
+<title>클래식기타 홈티처 v1.44</title>
 <style>
 :root{--bg:#f7f5f0;--card:#fff;--ink:#1d1d1b;--mute:#6b6a65;--line:#e4e1d9;--acc:#1f6f5c;--acc2:#e8f2ee;--warn:#c2552d;--ok:#2e7d4f;--mid:#c9962b}
 *{box-sizing:border-box}
@@ -375,6 +375,73 @@ main{min-height:calc(100vh - 190px)}
 .il-shine{animation:il-shine 2.6s ease-in-out infinite}
 .il-metro{animation:il-metro 1.2s ease-in-out infinite;transform-box:fill-box;transform-origin:180px 120px}
 @media (prefers-reduced-motion: reduce){.illus *{animation:none !important}}
+
+/* ===== 영상 강의 카드 (YouTube 외부 링크 · 썸네일 onerror 폴백) ===== */
+.vidgrid{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:700px){.vidgrid{grid-template-columns:1fr 1fr}}
+.vidcard{display:flex;gap:10px;text-decoration:none;color:inherit;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px;align-items:stretch}
+.vidcard:active{background:var(--acc2)}
+.vidthumb{position:relative;flex:0 0 148px;width:148px;height:92px;border-radius:9px;overflow:hidden;background:linear-gradient(135deg,#1f6f5c,#0f3d33);display:flex;align-items:center;justify-content:center}
+.vidthumb img{width:100%;height:100%;object-fit:cover;display:block}
+.vidthumb .vidplay{position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.72);color:#fff;font-size:12px;font-weight:800;border-radius:6px;padding:2px 6px}
+.vidthumb .vidlang{position:absolute;left:6px;top:6px;background:rgba(31,111,92,.92);color:#fff;font-size:11px;font-weight:800;border-radius:999px;padding:2px 7px}
+.vidthumb .vidlang.en{background:#2b4c7e}
+.vidthumb .vidfb{display:none;position:absolute;inset:0;align-items:center;justify-content:center;flex-direction:column;gap:2px;color:#fff;font-size:12px;font-weight:700;text-align:center;padding:4px}
+.vidthumb.noimg .vidfb{display:flex}
+.vidthumb.noimg .vidplay{display:none}
+.vidbody{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.vidlvl{display:inline-block;align-self:flex-start;font-size:11px;font-weight:800;color:var(--acc);background:var(--acc2);border-radius:999px;padding:1px 7px}
+.vidtitle{font-size:14.5px;line-height:1.35;font-weight:800;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.vidch{font-size:12px;color:var(--mute)}
+.vidpoint{font-size:13px;color:var(--ink);line-height:1.4}
+.vidgo{font-size:12px;color:var(--acc);font-weight:800;margin-top:auto}
+@media(max-width:420px){.vidthumb{flex-basis:120px;width:120px;height:76px}}
+</style>
+<style>
+/* ===== v1.44: 코드 그림 확대·선명하게 (코드 사전·오픈 코드·편곡 코드) ===== */
+.card.chc svg.chsvg{display:block;width:100%;height:auto;max-width:264px;margin:6px auto 4px}
+#sec-chords .pgone .chc svg.chsvg{max-width:260px}
+#myarrChordBig .chc svg.chsvg{max-width:264px}
+.chz-hint{font-size:13px;font-weight:800;color:var(--acc);text-align:center;margin:0 0 6px}
+.chz-card{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.chz-card:active{background:var(--acc2)}
+#cdGrid{grid-template-columns:repeat(2,1fr);gap:10px}
+#cdGrid .chc{padding:8px 6px 7px;border-radius:12px;overflow:visible}
+#cdGrid .chc h3{font-size:18px;margin:0 0 2px}
+#cdGrid .chc svg.chsvg{width:100%;height:auto;max-width:none;margin:4px auto 4px}
+#cdGrid .chc .mute{font-size:12px;line-height:1.3;text-align:center;max-width:100%;white-space:normal;overflow:visible;text-overflow:clip}
+#cdGrid .chc .mute + .mute{display:block}
+@media(min-width:768px){
+  #sec-chords .chgrid{grid-template-columns:repeat(4,1fr)}
+  #sec-chords .chc svg.chsvg{width:100%;max-width:230px;height:auto}
+  #sec-chords #cdGrid{grid-template-columns:repeat(4,1fr)}
+  #cdGrid .chc h3{font-size:19px}
+  #cdGrid .chc .mute{font-size:13px}
+  #cdGrid .chc svg.chsvg{max-width:none}
+  .card.chc svg.chsvg{max-width:300px}
+  #myarrChordBig .chc svg.chsvg{max-width:300px}
+  #sec-arrange .myarr-side .chc svg.chsvg{width:100%;height:auto;max-width:300px}
+}
+@media(min-width:768px) and (orientation:landscape){
+  #sec-arrange .myarr-side .chc svg.chsvg{width:100%;height:auto;max-width:320px}
+}
+/* 크게 보기 모달 */
+#chZoom{position:fixed;left:0;top:0;right:0;bottom:0;z-index:9600;display:none;background:rgba(18,24,21,.64);align-items:flex-end;justify-content:center}
+#chZoom.on{display:flex}
+#chZoom .chz-box{background:#fff;color:var(--ink);width:100%;max-width:540px;max-height:96vh;max-height:96dvh;overflow:auto;border-radius:20px 20px 0 0;padding:12px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -8px 32px rgba(0,0,0,.28);text-align:center}
+@media(min-width:600px){#chZoom{align-items:center}#chZoom .chz-box{border-radius:20px;max-height:94vh}}
+#chZoom .chz-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#chZoom .chz-title{font-size:28px;font-weight:900;letter-spacing:-.4px;text-align:left;line-height:1.2}
+#chZoom .chz-close{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:12px;min-width:72px;min-height:44px;padding:0 12px;font-size:15px;font-weight:800;flex:0 0 auto}
+#chZoom .chz-close:active{background:var(--acc2)}
+#chZoom .chz-art{width:100%;max-width:min(82vw,340px);margin:4px auto 0}
+#chZoom .chz-art svg{width:100%;height:auto;display:block}
+#chZoom .chz-nav{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0 0}
+#chZoom .chz-nav button{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:12px;min-width:60px;min-height:44px;padding:0 14px;font-size:16px;font-weight:800}
+#chZoom .chz-nav button:disabled{opacity:.35}
+#chZoom .chz-nav .chz-pos{font-size:14px;font-weight:700;color:var(--mute);min-width:56px}
+#chZoom .chz-tip{font-size:16px;line-height:1.5;text-align:left;background:var(--acc2);color:#154d40;border-radius:12px;padding:10px 12px;margin:8px 0 0;font-weight:600}
+#chZoom .chz-notes{font-size:14px;line-height:1.45;text-align:left;color:var(--mute);margin:6px 0 0}
 </style>
 <link rel="stylesheet" href="ensemble/ensemble.css">
 </head>
@@ -907,24 +974,36 @@ performance: [
  {t:"추천 레퍼토리 순서", b:"작은별·환희의 송가 → 로망스(금지된 장난) → 카르카시 안단티노 → 소르 월츠·에튀드 → 타레가 눈물(Lágrima)·아델리타 → 바리오스 대성당 1악장 → 알함브라의 추억(트레몰로)."}
 ],
 videos: [
- {g:"입문 전체 강좌", t:"클래식기타 왕초보 완강 (12강)", ch:"똑바로뮤직스쿨", url:"https://www.youtube.com/playlist?list=PL_lrBTRQtglABz2gQpaq_2BGZTCUVB8rM"},
- {g:"자세", t:"기본 자세와 시선처리", ch:"정샘", url:"https://www.youtube.com/watch?v=VLPv3HHHqY4"},
- {g:"주법", t:"아포얀도와 알아이레", ch:"정샘", url:"https://www.youtube.com/watch?v=B3Rbvlln6Ug"},
- {g:"기본기", t:"아무리 강조해도 지나치지 않을 필수 기본기", ch:"정샘", url:"https://www.youtube.com/watch?v=u8UdFg7mtBw"},
- {g:"엄지", t:"엄지로 한 줄씩 치기", ch:"고무밴드 기타교실", url:"https://www.youtube.com/watch?v=x6Bb7TTQ9nY"},
- {g:"매일 연습", t:"왕초보 매일연습 — 음계", ch:"로자리오 기타교실", url:"https://www.youtube.com/watch?v=NYn1ve2bZPw"},
- {g:"연습법", t:"초보자를 위한 클래식기타 특강 2", ch:"기타리스트 김경태", url:"https://www.youtube.com/watch?v=IXFXHM9N2Pw"},
- {g:"연습법", t:"박규희 — 클래식기타 연습 비기", ch:"박규희의 진지한 기타이야기", url:"https://www.youtube.com/watch?v=n7IiF1GVUqA"},
- {g:"자세(영어)", t:"How to Sit, Hold and Position", ch:"This is Classical Guitar", url:"https://www.youtube.com/watch?v=dYC9awwT_YQ"},
- {g:"오른손(영어)", t:"Right Hand Position & Technique", ch:"This is Classical Guitar", url:"https://www.youtube.com/watch?v=H1R1y0Aahls"},
- {g:"주법(영어)", t:"Rest and Free Stroke Q&A", ch:"This is Classical Guitar", url:"https://www.youtube.com/watch?v=vi42Tlb_9VU"},
- {g:"슬러(영어)", t:"How to Play Legato", ch:"This is Classical Guitar", url:"https://www.youtube.com/watch?v=sstArwUX2AQ"},
- {g:"첫 곡(영어)", t:"Five Melodies and Ode to Joy", ch:"This is Classical Guitar", url:"https://www.youtube.com/watch?v=cvsyIbLw7rk"},
- {g:"중급 곡(영어)", t:"Method Book 2: Carulli Menuet, Vals", ch:"This is Classical Guitar", url:"https://www.youtube.com/watch?v=aWQlzehxG9o"},
- {g:"기술 루틴(영어)", t:"Well-Rounded Technique Routine", ch:"This is Classical Guitar", url:"https://www.youtube.com/watch?v=hhcOIo-xXYs"},
- {g:"입문(영어)", t:"Your Very First Lesson", ch:"YouTube", url:"https://www.youtube.com/watch?v=G7ah3s1_tio"},
- {g:"연습곡 모음(영어)", t:"Classical Guitar Method Vol.1 전체 재생목록", ch:"This is Classical Guitar", url:"https://www.youtube.com/playlist?list=PLVzwBH6y7aM6H6N2HyUe8Kj-rCaNKvFAQ"},
- {g:"채널", t:"Classical Guitar Shed (1,700편+)", ch:"Allen Mathews", url:"https://www.youtube.com/user/ClassicalGuitarShed"}
+ {"g": "기초 — 자세·악기 잡기", "level": "기초", "t": "클래식기타 배우기 - 기본 자세와 시선처리 (초보자 필독 레슨)", "ch": "정성민SMJ", "url": "https://www.youtube.com/watch?v=VLPv3HHHqY4", "lang": "한국어", "point": "클래식기타 기본 자세와 시선 처리", "id": "VLPv3HHHqY4"},
+ {"g": "기초 — 자세·악기 잡기", "level": "기초", "t": "Classical Guitar Position Lesson: How to Sit, Hold and Position a Classical Guitar", "ch": "This is Classical Guitar", "url": "https://www.youtube.com/watch?v=dYC9awwT_YQ", "lang": "EN", "point": "앉는 법·악기 잡는 법·자세", "id": "dYC9awwT_YQ"},
+ {"g": "기초 — 자세·악기 잡기", "level": "기초", "t": "클래식기타 왕초보(완강) 👉초급I", "ch": "[똑바로뮤직스쿨]클래식기타 독학", "url": "https://www.youtube.com/playlist?list=PL_lrBTRQtglABz2gQpaq_2BGZTCUVB8rM", "lang": "한국어", "point": "똑바로뮤직스쿨 왕초보 완강 12강 재생목록", "id": "PL_lrBTRQtglABz2gQpaq_2BGZTCUVB8rM"},
+ {"g": "기초 — 자세·악기 잡기", "level": "기초", "t": "Classical Guitar for Total Beginners: Your Very First Lesson", "ch": "Eric Harper Music", "url": "https://www.youtube.com/watch?v=G7ah3s1_tio", "lang": "EN", "point": "완전 초보의 첫 레슨", "id": "G7ah3s1_tio"},
+ {"g": "기본기 — 오른손·왼손 주법", "level": "기본기", "t": "클래식기타 초급 - 아포얀도와 알아이레 (초보자 필독 레슨)", "ch": "정성민SMJ", "url": "https://www.youtube.com/watch?v=B3Rbvlln6Ug", "lang": "한국어", "point": "아포얀도(기대기)와 알아이레(튕기기) 구분", "id": "B3Rbvlln6Ug"},
+ {"g": "기본기 — 오른손·왼손 주법", "level": "기본기", "t": "클래식기타 오른손 자세의 정석", "ch": "클래식기타테크닉", "url": "https://www.youtube.com/watch?v=T467Hm2FGmA", "lang": "한국어", "point": "클래식기타 오른손 자세의 정석", "id": "T467Hm2FGmA"},
+ {"g": "기본기 — 오른손·왼손 주법", "level": "기본기", "t": "Lesson: Right Hand Position & Technique for Classical Guitar", "ch": "This is Classical Guitar", "url": "https://www.youtube.com/watch?v=H1R1y0Aahls", "lang": "EN", "point": "오른손 자세와 탄현 기술", "id": "H1R1y0Aahls"},
+ {"g": "기본기 — 오른손·왼손 주법", "level": "기본기", "t": "Q&A Lesson: Rest and Free Stroke on Classical Guitar", "ch": "This is Classical Guitar", "url": "https://www.youtube.com/watch?v=vi42Tlb_9VU", "lang": "EN", "point": "레스토 스트로크와 프리 스트로크 Q&A", "id": "vi42Tlb_9VU"},
+ {"g": "기본기 — 오른손·왼손 주법", "level": "기본기", "t": "클래식기타 레슨 - 아무리 강조해도 지나치지 않을 필수 기본기 - 기초 스케일 연습팁(초보자 필독 레슨)", "ch": "정성민SMJ", "url": "https://www.youtube.com/watch?v=u8UdFg7mtBw", "lang": "한국어", "point": "초보자 필수 기본기 — 기초 스케일 연습 팁", "id": "u8UdFg7mtBw"},
+ {"g": "기본기 — 오른손·왼손 주법", "level": "기본기", "t": "클래식기타 주법 1: 스케일 연습 방법", "ch": "Seyoung Guitar", "url": "https://www.youtube.com/watch?v=vPIQBGoXyuw", "lang": "한국어", "point": "스케일 연습 방법", "id": "vPIQBGoXyuw"},
+ {"g": "기본기 — 오른손·왼손 주법", "level": "기본기", "t": "클래식기타 테크닉 3: 왼손 잘치는 방법 세가지 How to improve your left hand playing classical guitar", "ch": "Seyoung Guitar", "url": "https://www.youtube.com/watch?v=5TyaPJ6NoNM", "lang": "한국어", "point": "왼손을 잘 치게 하는 세 가지", "id": "5TyaPJ6NoNM"},
+ {"g": "기본기 — 오른손·왼손 주법", "level": "기본기", "t": "[고무밴드 기타교실] 16. 엄지로 한 줄씩 치기 / 자막을 보세요♥ Hit strings one by one with thumb / Gomuband Guitar Class", "ch": "Happy Guitar Music Gomuband", "url": "https://www.youtube.com/watch?v=x6Bb7TTQ9nY", "lang": "한국어", "point": "엄지(p)로 한 줄씩 치는 연습", "id": "x6Bb7TTQ9nY"},
+ {"g": "중급기 — 음색·비브라토·슬러·바레", "level": "중급기", "t": "[클래식기타 테크닉]비브라토 연습방법", "ch": "이건화의 클기연(클래식기타 연구소)", "url": "https://www.youtube.com/watch?v=ZsWZBUC0A64", "lang": "한국어", "point": "클래식기타 비브라토 연습 방법", "id": "ZsWZBUC0A64"},
+ {"g": "중급기 — 음색·비브라토·슬러·바레", "level": "중급기", "t": "클래식기타 주법 3: 슬러(리가도) 연습 방법 How to play Slur on classical guitar", "ch": "Seyoung Guitar", "url": "https://www.youtube.com/watch?v=LC2V5dzmEQY", "lang": "한국어", "point": "슬러(레가토) 주법 연습 방법", "id": "LC2V5dzmEQY"},
+ {"g": "중급기 — 음색·비브라토·슬러·바레", "level": "중급기", "t": "Lesson: How to Play Legato on Classical Guitar", "ch": "This is Classical Guitar", "url": "https://www.youtube.com/watch?v=sstArwUX2AQ", "lang": "EN", "point": "레가토로 이어 연주하는 법", "id": "sstArwUX2AQ"},
+ {"g": "중급기 — 음색·비브라토·슬러·바레", "level": "중급기", "t": "클래식 기타 주법 총정리 | 10 Levels of classic guitar | 클래식 기타리스트 박규희 Classical Guitarist Kyuhee Park 朴葵姫", "ch": "클래식톡 Classictalk", "url": "https://www.youtube.com/watch?v=9bxm63L-2eU", "lang": "한국어", "point": "박규희가 정리한 클래식기타 주법 10단계", "id": "9bxm63L-2eU"},
+ {"g": "중급기 — 음색·비브라토·슬러·바레", "level": "중급기", "t": "바레 잘 잡는 방법 - 보시고 포기하지 마세요.", "ch": " Fingerstyle Guitar  [YunJun]", "url": "https://www.youtube.com/watch?v=i0hmtgNW9L4", "lang": "한국어", "point": "바레를 잘 잡는 방법", "id": "i0hmtgNW9L4"},
+ {"g": "중급기 — 음색·비브라토·슬러·바레", "level": "중급기", "t": "Lesson: Barre Exercise and Tips for Classical Guitar", "ch": "This is Classical Guitar", "url": "https://www.youtube.com/watch?v=uvGr-TTYeEw", "lang": "EN", "point": "바레 연습과 요령", "id": "uvGr-TTYeEw"},
+ {"g": "중급기 — 음색·비브라토·슬러·바레", "level": "중급기", "t": "Method Book 2 Lesson: C Major, Menuet, Vals by Carulli for Classical Guitar", "ch": "This is Classical Guitar", "url": "https://www.youtube.com/watch?v=aWQlzehxG9o", "lang": "EN", "point": "카룰리 미뉴에트·발스로 배우는 중급 곡", "id": "aWQlzehxG9o"},
+ {"g": "고급기술 — 트레몰로", "level": "고급기술", "t": "클래식기타 주법 2: 트레몰로 연습 방법", "ch": "Seyoung Guitar", "url": "https://www.youtube.com/watch?v=YQMCMgvT3mE", "lang": "한국어", "point": "트레몰로 연습 방법", "id": "YQMCMgvT3mE"},
+ {"g": "고급기술 — 트레몰로", "level": "고급기술", "t": "트레몰로 훈련법 - 당신도 할 수 있습니다.  (실제 예시 포함)", "ch": " Fingerstyle Guitar  [YunJun]", "url": "https://www.youtube.com/watch?v=h_MmhfBsNNk", "lang": "한국어", "point": "트레몰로 훈련법 — 실제 연주 예시 포함", "id": "h_MmhfBsNNk"},
+ {"g": "고급기술 — 트레몰로", "level": "고급기술", "t": "Tremolo Lesson: Basic Exercise and How to Practice Tremolo for Classical Guitar", "ch": "This is Classical Guitar", "url": "https://www.youtube.com/watch?v=6rDTzdFUBz4", "lang": "EN", "point": "트레몰로 기본 연습과 연습 순서", "id": "6rDTzdFUBz4"},
+ {"g": "고급기술 — 트레몰로", "level": "고급기술", "t": "GUITAR TIP: Tremolo (Part I)", "ch": "Brandon Acker", "url": "https://www.youtube.com/watch?v=K0ODw9QhILQ", "lang": "EN", "point": "브랜든 애커의 트레몰로 팁 1편", "id": "K0ODw9QhILQ"},
+ {"g": "실전 연주 — 연습법·레퍼토리", "level": "실전 연주", "t": "클래식기타 테크닉 연습 루틴", "ch": "Seyoung Guitar", "url": "https://www.youtube.com/watch?v=W-hSAL_Qtjw", "lang": "한국어", "point": "클래식기타 테크닉 연습 루틴", "id": "W-hSAL_Qtjw"},
+ {"g": "실전 연주 — 연습법·레퍼토리", "level": "실전 연주", "t": "[FULL VIDEO::박규희의 진지한 기타이야기] EP07 ETUDE - 천기누설 : 클래식기타 연습 비기", "ch": "MUSIC&ART TV 뮤직앤아트TV", "url": "https://www.youtube.com/watch?v=n7IiF1GVUqA", "lang": "한국어", "point": "박규희의 클래식기타 연습 비기", "id": "n7IiF1GVUqA"},
+ {"g": "실전 연주 — 연습법·레퍼토리", "level": "실전 연주", "t": "Benefits of a Well-Rounded Technique Routine in Music Practice and Classical Guitar", "ch": "This is Classical Guitar", "url": "https://www.youtube.com/watch?v=hhcOIo-xXYs", "lang": "EN", "point": "균형 잡힌 테크닉 루틴의 효과", "id": "hhcOIo-xXYs"},
+ {"g": "실전 연주 — 연습법·레퍼토리", "level": "실전 연주", "t": "왕초보 클래식기타 매일연습- 기본중의 기본 음계 배우기(classical guitar for beginner)", "ch": "로자리오기타교실", "url": "https://www.youtube.com/watch?v=NYn1ve2bZPw", "lang": "한국어", "point": "왕초보 매일 연습 — 기본 음계", "id": "NYn1ve2bZPw"},
+ {"g": "실전 연주 — 연습법·레퍼토리", "level": "실전 연주", "t": "Free PDF Method Lesson: Five Melodies and Ode to Joy for Beginner Classical Guitar", "ch": "This is Classical Guitar", "url": "https://www.youtube.com/watch?v=cvsyIbLw7rk", "lang": "EN", "point": "입문자가 연주할 다섯 멜로디와 환희의 송가", "id": "cvsyIbLw7rk"},
+ {"g": "실전 연주 — 연습법·레퍼토리", "level": "실전 연주", "t": "Classical Guitar Method Book Volume 1 Lessons (Free PDF)", "ch": "This is Classical Guitar", "url": "https://www.youtube.com/playlist?list=PLVzwBH6y7aM6H6N2HyUe8Kj-rCaNKvFAQ", "lang": "EN", "point": "Classical Guitar Method Vol.1 전체 재생목록", "id": "PLVzwBH6y7aM6H6N2HyUe8Kj-rCaNKvFAQ"},
+ {"g": "실전 연주 — 연습법·레퍼토리", "level": "실전 연주", "t": "초보자를 위한 클래식기타 특강 2 - 기타리스트 김경태", "ch": "민들레기타김경태 Classical Guitar", "url": "https://www.youtube.com/watch?v=IXFXHM9N2Pw", "lang": "한국어", "point": "초보자를 위한 클래식기타 특강 2", "id": "IXFXHM9N2Pw"},
 ],
 pieces: [
  {id:"open", lv:"기본기", t:"개방현 i-m 교대 (1~3번줄)", tex:"\\title \"개방현 i-m 교대\" \\tempo 60 . \\ts 4 4 0.1.4 0.1.4 0.1.4 0.1.4 | 0.1.4 0.1.4 0.1.4 0.1.4 | 0.2.4 0.2.4 0.2.4 0.2.4 | 0.2.4 0.2.4 0.2.4 0.2.4 | 0.3.4 0.3.4 0.3.4 0.3.4 | 0.3.4 0.3.4 0.3.4 0.3.4 | 0.1.4 0.2.4 0.3.4 0.2.4 | 0.1.1"},
@@ -953,7 +1032,7 @@ window.GT_SHEETS={"sor":{"title":"Study Op.35 No.14 (F. 소르)","tempo":50,"num
 (function(){
 "use strict";
 const WN=1600;
-const OMR_VER=123; /* 1.38 — 임시표·박자표·붙임줄·음자리표 (악보 서재 OMR 123 이식) */
+const OMR_VER=124; /* 1.38 — 임시표·박자표·붙임줄·음자리표 (악보 서재 OMR 123 이식) */
 const O={WN,OMR_VER};
 const DIA=[0,2,4,5,7,9,11];
 function loadImg(blob){return new Promise((res,rej)=>{const u=URL.createObjectURL(blob);const im=new Image();im.onload=()=>res(im);im.onerror=()=>rej(new Error("이미지를 열 수 없어요"));im.src=u})}
@@ -1125,10 +1204,12 @@ function detectAcc(B,W,H,s,h){
  return best}
 function detectDot(R,W,H,s,h,rR){
  const sp=s.sp;if(!sp)return 0;
- for(const dx of [0.62,0.78,0.95,1.12]){
-  const x=h.x+dx*sp;
-  if(rR(x-0.14*sp,h.y-0.14*sp,x+0.14*sp,h.y+0.14*sp)>0.42){
-   if(rR(x-0.34*sp,h.y-0.34*sp,x+0.34*sp,h.y+0.34*sp)<0.26)return 1}}
+ /* 줄 위 음의 점은 줄과 줄 사이(머리보다 반 칸 위)에 놓인다 */
+ const dys=(h.k!=null&&h.k%2===0)?[0,-0.5]:[0];
+ for(const dy of dys)for(const dx of [0.62,0.78,0.95,1.12,1.28]){
+  const x=h.x+dx*sp,y=h.y+dy*sp;
+  if(rR(x-0.14*sp,y-0.14*sp,x+0.14*sp,y+0.14*sp)>0.42){
+   if(rR(x-0.34*sp,y-0.34*sp,x+0.34*sp,y+0.34*sp)<0.26)return 1}}
  return 0}
 const DIGIT_T=[
  ["01110","10001","10011","10101","11001","10001","01110"],                 // 0
@@ -1681,7 +1762,7 @@ const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>Array.from(r.query
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const S=window.GTS={done:{},checks:[],checkSrc:"기본 점검표",markers:[],clips:[],lib:[],log:[],curPiece:null,reports:[]};
 window.GTU={$,$$,esc};
-const SECTIONS=[["home","홈"],["contest","🏆 대회"],["tuner","튜닝"],["basics","기초·용어"],["lv1","기본기"],["lv2","중급기"],["lv3","고급기술"],["chords","코드·스트로크"],["perf","실전 연주"],["videos","영상 강의"],["practice","연습"],["kit","플레이 키트"],["record","녹화"],["analysis","분석"],["mine","내 기록"],["picker","곡 선택"],["zoom","오선보 + 타브"],["arrange","편곡"],["ensemble","🎻 합주·편곡"]];
+const SECTIONS=[["home","홈"],["contest","🏆 대회"],["tuner","튜닝"],["basics","기초·용어"],["lv1","기본기"],["lv2","중급기"],["lv3","고급기술"],["chords","코드·스트로크"],["perf","실전 연주"],["videos","🎬 영상 강의"],["practice","연습"],["kit","플레이 키트"],["record","녹화"],["analysis","분석"],["mine","내 기록"],["picker","곡 선택"],["zoom","오선보 + 타브"],["arrange","편곡"],["ensemble","🎻 합주·편곡"]];
 function exportText(txt,name){try{const b=new Blob([txt],{type:"text/plain;charset=utf-8"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove();}catch(e){}}
 function showOut(box,txt){let ta=box.querySelector("textarea.out");if(!ta){ta=document.createElement("textarea");ta.className="out";box.appendChild(ta);}ta.value=txt;ta.select();try{navigator.clipboard&&navigator.clipboard.writeText(txt)}catch(e){}try{document.execCommand("copy")}catch(e){}}
 window.GTU.exportText=exportText;window.GTU.showOut=showOut;
@@ -1732,7 +1813,7 @@ function shell(){
  SECTIONS.forEach(s=>{
   mainHtml+=`<section class="page" id="sec-${s[0]}"></section>`;
  });
- app.innerHTML=`<header class="top"><h1>🎸 ${esc(G.title)} <span class="mute" style="font-size:12px">v1.38</span></h1><nav class="jump">${SECTIONS.map((s,i)=>`<a href="#sec-${s[0]}" data-tab="${s[0]}"${i===0?` class="on"`:""}>${s[1]}</a>`).join("")}</nav></header><main>${mainHtml}</main><footer>타브 재생: 자체 엔진 · alphaTab · 자세 추정: MediaPipe · 수치는 참고용 추정치입니다. · v1.38 · 퍼블릭 도메인 곡만 수록</footer>`;
+ app.innerHTML=`<header class="top"><h1>🎸 ${esc(G.title)} <span class="mute" style="font-size:12px">v1.44</span></h1><nav class="jump">${SECTIONS.map((s,i)=>`<a href="#sec-${s[0]}" data-tab="${s[0]}"${i===0?` class="on"`:""}>${s[1]}</a>`).join("")}</nav></header><main>${mainHtml}</main><footer>타브 재생: 자체 엔진 · alphaTab · 자세 추정: MediaPipe · 수치는 참고용 추정치입니다. · v1.44 · 퍼블릭 도메인 곡만 수록</footer>`;
  activateTab("home");
  document.addEventListener("click",e=>{const g=e.target.closest("[data-scroll]");if(g){scrollToSec(g.dataset.scroll);if(g.dataset.scroll!=="sec-tuner"&&window.GTTuner)window.GTTuner.stop();}});
  $$("nav.jump a").forEach(a=>a.addEventListener("click",function(ev){ev.preventDefault();activateTab(a.getAttribute("data-tab")||a.textContent);}));
@@ -1791,8 +1872,9 @@ function renderPerf(){
 }
 function renderVideos(){
  const groups=[];G.videos.forEach(v=>{let g=groups.find(x=>x.g===v.g);if(!g){g={g:v.g,l:[]};groups.push(g)}g.l.push(v)});
- const items=groups.map(g=>({t:g.g,s:`영상 ${g.l.length}개`,h:`<div class="card"><h3>${esc(g.g)}</h3>`+g.l.map(v=>`<a style="display:block;text-decoration:none;color:inherit;border-top:1px solid var(--line);padding:9px 0" href="${esc(v.url)}" target="_blank" rel="noopener"><b>▶ ${esc(v.t)}</b><div class="mute">${esc(v.ch)}</div></a>`).join("")+`</div>`}));
- window.GTPG.mount($("#sec-videos"),"videos",{title:"영상 강의",intro:"유튜브에서 열립니다. 본 뒤 같은 동작을 녹화해 비교해 보세요.",items:items,meta:`${groups.length}묶음 · 영상 ${G.videos.length}개`});
+ const card=v=>{const isList=/[?&]list=/.test(v.url)&&!/[?&]v=/.test(v.url);const id=v.id||'';const en=/EN|영어/.test(v.lang||'');return `<a class="vidcard" href="${esc(v.url)}" target="_blank" rel="noopener" data-yt="${esc(id)}" data-lang="${esc(v.lang||'한국어')}"><span class="vidthumb${isList?' noimg':''}">${isList?'':`<img src="https://i.ytimg.com/vi/${esc(id)}/hqdefault.jpg" alt="" loading="lazy" onerror="this.style.display='none';this.parentNode.classList.add('noimg')"><span class="vidplay">▶</span>`}<span class="vidlang${en?' en':''}">${esc(v.lang||'한국어')}</span><span class="vidfb"><b>${isList?'▶ 재생목록':'🎬 영상'}</b><small>유튜브에서 보기</small></span></span><span class="vidbody"><span class="vidlvl">${esc(v.level||'')}</span><b class="vidtitle">${esc(v.t)}</b><span class="vidch">${esc(v.ch)}</span><span class="vidpoint">${esc(v.point||'')}</span><span class="vidgo">유튜브에서 보기 ↗</span></span></a>`};
+ const items=groups.map(g=>({t:g.g,s:`영상 ${g.l.length}개`,h:`<div class="card"><h3>${esc(g.g)}</h3><div class="mute small" style="margin-bottom:8px">카드를 누르면 유튜브 앱 또는 브라우저에서 열립니다. 영상은 앱에 저장하지 않아요.</div><div class="vidgrid">`+g.l.map(card).join("")+`</div></div>`}));
+ window.GTPG.mount($("#sec-videos"),"videos",{title:"🎬 영상 강의",intro:"단계별로 골라 둔 유튜브 기술 영상입니다. 한국어 강좌를 먼저 두고, 부족한 기법은 영어 유명 채널로 채웠어요. 카드를 누르면 유튜브에서 열립니다.",items:items,meta:`${groups.length}묶음 · 영상 ${G.videos.length}개 · 썸네일은 유튜브에서 불러옵니다`});
 }
 function renderContest(){
  window.GTContest&&window.GTContest.mount($("#sec-contest"));
@@ -1832,8 +1914,8 @@ window.GTP=P;
 try{P.syncMs=+localStorage.getItem("gt.syncMs")||0;if(!(P.syncMs>=-200&&P.syncMs<=400))P.syncMs=0;}catch(_){P.syncMs=0;}
 function setSyncMs(v){P.syncMs=Math.max(-200,Math.min(400,Math.round(+v||0)));try{localStorage.setItem("gt.syncMs",String(P.syncMs))}catch(_){}
  $$("#syncR").forEach(function(r){if(+r.value!==P.syncMs)r.value=P.syncMs});const sv=$("#syncV");if(sv)sv.textContent=P.syncMs+"ms";}
-/* 1.37 — 음색(🔔 맑은 벨·화음 ↔ 나일론 기타 실음) · 자동 화음 반주 기본 ON (1.1.12 엔진과 같은 기본값) */
-try{P.voice=localStorage.getItem("gt.voice")==="guitar"?"guitar":"bell";}catch(_){P.voice="bell";}
+/* 음색 기본값: 나일론 기타 실음 (2026-12-22 — 예전 기본값 벨이 주범이라 한 번만 리셋, 이후 선택 유지) */
+try{if(localStorage.getItem("gt.voice2")!=="1"){localStorage.setItem("gt.voice","guitar");localStorage.setItem("gt.voice2","1");}P.voice=localStorage.getItem("gt.voice")==="bell"?"bell":"guitar";}catch(_){P.voice="guitar";}
 try{P.harmony=localStorage.getItem("gt.harmony")!=="0";}catch(_){P.harmony=true;}
 function gtSetVoice(v){P.voice=(v==="guitar")?"guitar":"bell";try{localStorage.setItem("gt.voice",P.voice)}catch(_){}gtUpdSoundUI();if(P.playing&&P.mode==="own")gtRestartAtNow()}
 function gtSetHarmony(on){P.harmony=!!on;try{localStorage.setItem("gt.harmony",P.harmony?"1":"0")}catch(_){}gtUpdSoundUI();if(P.playing&&P.mode==="own")gtRestartAtNow()}
@@ -1864,12 +1946,13 @@ function gtBellBus(ctx,dest){if(ctx.__gtBellBus){if(ctx.__gtBellBusDest!==dest){
 function gtBellChime(ctx,t,dur,f,vol,midi,opts,out,dest){
  opts=opts||{};var pad=!!opts.pad;var D=Math.max(0.04,dur);var pk=gtClamp(vol==null?0.30:vol,0.008,0.95);
  var A=pad?Math.min(0.040,Math.max(0.012,D*0.35)):Math.min(0.006,Math.max(0.003,D*0.09));
- var R=pad?Math.min(0.09,Math.max(0.02,D*0.30)):gtClamp(D*0.16,0.008,0.032);
- var endRel=t+Math.max(A+0.004,D-(opts.sameRepeat?0.008:0.002));
- var relT=Math.max(t+A+0.002,endRel-R);var endT=relT+Math.max(0.004,endRel-relT);
+ var R=gtClamp(D*0.28,0.040,0.090);
+ var endT=t+(opts.sameRepeat?Math.max(A+0.004,D-0.004):D+0.070);
+ var relT=opts.sameRepeat?Math.max(t+A+0.002,endT-R):Math.max(t+A+0.002,t+D-0.010);
+ R=Math.max(0.004,endT-relT);
  var g=out.gain;g.setValueAtTime(0,t);
  try{g.setValueCurveAtTime(gtFadeIn(48,pk),t,A)}catch(e){g.linearRampToValueAtTime(pk,t+A)}
- var sus=pk*(pad?0.82:(D>0.30?0.76:0.86));var bodyT=t+Math.min(0.16,Math.max(0.04,D*0.45));
+ var sus=pk*0.90;var bodyT=t+Math.min(0.25,D*0.6);
  if(bodyT<relT-0.004)g.linearRampToValueAtTime(sus,bodyT);
  var atRel=(bodyT<relT-0.004)?sus:pk;var fn=Math.max(24,Math.min(64,Math.round(R*2000)));
  try{g.setValueCurveAtTime(gtFadeOut(fn,atRel),relT,Math.max(0.004,endT-relT))}catch(e){g.linearRampToValueAtTime(0,endT)}
@@ -1952,8 +2035,9 @@ function ensureCtx(){if(!ctx){const AC=window.AudioContext||window.webkitAudioCo
 /* AudioContext 는 처음엔 suspended, resume() 은 비동기다. running 이 된 뒤에만 시각을 잡는다 */
 function whenAudioReady(cb){ensureCtx();if(!ctx){cb(null);return}let done=false;const fire=()=>{if(done)return;done=true;unlockAudio();cb(ctx)};if(ctx.state==="running"){setTimeout(fire,0);return}let p=null;try{p=ctx.resume()}catch(_){p=null}if(p&&p.then){const guard=setTimeout(fire,700);p.then(()=>{clearTimeout(guard);fire()},()=>{clearTimeout(guard);fire()})}else setTimeout(fire,80)}
 function safeStart(margin){return ctx.currentTime+(margin==null?.2:margin)}
-function ksBuf(midi){if(ksCache[midi])return ksCache[midi];const sr=ctx.sampleRate,f=440*Math.pow(2,(midi-69)/12),N=Math.round(sr/f),len=Math.round(sr*1.9);const b=ctx.createBuffer(1,len,sr),d=b.getChannelData(0);const ring=new Float32Array(N);for(let i=0;i<N;i++)ring[i]=Math.random()*2-1;let p=0,prev=0;for(let i=0;i<len;i++){const nx=(p+1)%N;const v=ring[p];ring[p]=.997*.5*(ring[p]+ring[nx]);prev=prev+.35*(v*.5-prev);d[i]=prev;p=nx}ksCache[midi]=b;return b}
-/* 실제 나일론 클래식 기타 녹음(sounds/*.mp3, 16음)을 튜너와 같은 버퍼(TUN_SOUND.buf)로 재생한다.
+function ksGain(midi){const f=440*Math.pow(2,(midi-69)/12);const t60=midi<50?2.4:(midi>68?1.3:1.9);return Math.exp(-6.91/(f*t60))} /* 음역별 자연 감쇠 시간 */
+function ksBuf(midi){if(ksCache[midi])return ksCache[midi];const sr=ctx.sampleRate,f=440*Math.pow(2,(midi-69)/12),P=sr/f+0.5,N=Math.max(2,Math.ceil(P)),len=Math.round(sr*1.9);const b=ctx.createBuffer(1,len,sr),d=b.getChannelData(0);let prev=0;for(let i=0;i<N;i++){const v=Math.random()*2-1;prev=prev+.55*(v-prev);d[i]=prev}for(let j=N;j<len;j++){const x=j-P,xi=Math.floor(x),xf=x-xi;const d0=d[xi]*(1-xf)+d[xi+1]*xf,d1=d[xi+1]*(1-xf)+d[Math.min(len-1,xi+2)]*xf;d[j]=ksGain(midi)*.5*(d0+d1)}ksCache[midi]=b;return b}
+/* 나일론 클래식 기타 샘플(sounds/*.mp3, 16음, FluidR3_GM CC BY 3.0)을 튜너와 같은 버퍼(TUN_SOUND.buf)로 재생한다.
    ±4반음 안이면 실녹음을 playbackRate 로 옮기고, 그 밖이면 카플러스-스트롱 폴백을 쓴다.
    1.36: 고역을 깎던 로우패스(5.2kHz)·하이셸프(-2.5dB)를 걷어내 실녹음의 맑은 배음·윤기를 그대로 낸다.
    음가 끝에서 뚝 끊지 않고 자연 감쇠 페이드로 여운을 남긴다. */
@@ -2129,7 +2213,7 @@ function ksBuf(midi){if(ksCache[midi])return ksCache[midi];const sr=ctx.sampleRa
       var steps = Math.max(1, Math.round(gi.len / 0.5));
       for (var sIdx = 0; sIdx < steps; sIdx++) {
         var b = gi.start + sIdx * (gi.len / steps);
-        events.push({ beat: b, dur: Math.min(gi.len / steps * 0.92, 0.42), midi: pat[sIdx % pat.length], vol: 0.042, role: 'arp', pad: false });
+        events.push({ beat: b, dur: Math.min(gi.len / steps * 1.00, 0.42), midi: pat[sIdx % pat.length], vol: 0.042, role: 'arp', pad: false });
       }
       /* ③ 주선율 아래 3도/6도 보조 화음 — 8분음표 이상 길이의 멜로디 음에만 붙인다 */
       notes.forEach(function (e) {
@@ -2145,7 +2229,7 @@ function ksBuf(midi){if(ksCache[midi])return ksCache[midi];const sr=ctx.sampleRa
         if (aux == null) { aux = m - 3; role = 'third'; }
         if (aux < 42) aux += 12; else if (aux > 82) aux -= 12;
         if (aux === m) return;
-        events.push({ beat: e.t, dur: Math.max(0.15, (e.td || 1) * 0.96), midi: aux, vol: 0.068, role: role, pad: false });
+        events.push({ beat: e.t, dur: Math.max(0.15, (e.td || 1) * 1.00), midi: aux, vol: 0.068, role: role, pad: false });
       });
     });
     pc._hPlan = { monophonic: true, events: events, chords: chords, tonic: bestTonic, keyName: KEY_NAMES[bestTonic] };
@@ -2161,26 +2245,49 @@ function ksBuf(midi){if(ksCache[midi])return ksCache[midi];const sr=ctx.sampleRa
   }
 
 
-/* 실제 나일론 기타 녹음 한 음. c/dest 를 넘기면 오프라인 렌더에서도 같은 경로를 쓴다.
+/* 나일론 기타 샘플 한 음(FluidR3_GM). c/dest 를 넘기면 오프라인 렌더에서도 같은 경로를 쓴다.
    [고역 보존] 샘플의 고음 배음은 깎지 않는다 — 클리핑은 마스터 소프트 리미터가 막는다. */
-function gtrTone(t,midi,dur,vol,c,dest){
+var GT_VOICES={}; /* 같은 줄 재연주 시 이전 울림을 죽이기 위한 등록부 */
+function gtrTone(t,midi,dur,vol,c,dest,str){
  const cc=c||ctx,dd=dest||master;
- const src=cc.createBufferSource(),g=cc.createGain();let used=false;
- try{const TS=gtSnd();const pk=TS&&TS.buf&&TS.pick?TS.pick(midi):null;const buf=pk&&Math.abs(pk.semi)<=4?TS.buf[pk.file]:null;if(buf){src.buffer=buf;src.playbackRate.value=pk.rate;used=true}}catch(_){}
+ const src=cc.createBufferSource(),g=cc.createGain();let used=false,rate=1,bufDur=1.9;
+ try{const TS=gtSnd();const pk=TS&&TS.buf&&TS.pick?TS.pick(midi):null;const buf=pk&&Math.abs(pk.semi)<=4?TS.buf[pk.file]:null;if(buf){src.buffer=buf;rate=pk.rate;src.playbackRate.value=rate;bufDur=buf.duration/rate;used=true}}catch(_){}
  if(!used){try{src.buffer=(c&&c!==ctx)?ksBufOff(cc,midi):ksBuf(midi)}catch(_){}}
- src.connect(g);g.connect(dd);
- const peak=vol*.72,D=Math.max(.12,dur||.6),ring=used?1.45:1.8;
- const end=Math.max(t+.42,Math.min(t+ring,t+D+.58));
- const sus=Math.max(t+.06,Math.min(t+D*.95,end-.14));
- const fStart=Math.max(sus+.005,end-.26);
- g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+.003);
- g.gain.exponentialRampToValueAtTime(Math.max(.0001,peak*.52),sus);
- g.gain.setValueAtTime(Math.max(.0001,peak*.52),fStart);
- g.gain.exponentialRampToValueAtTime(.0001,end);
+ /* 몸통 공명 + 벨로시티 밝기 — 세게 칠수록 손톱 질감이 밝게, 여리게 치면 살 소리로 둥글게 */
+ const body=cc.createBiquadFilter();body.type="peaking";body.frequency.value=180;body.Q.value=0.9;body.gain.value=midi<55?1.6:0.8;
+ const lp=cc.createBiquadFilter();lp.type="lowpass";lp.Q.value=0.4;
+ const bright=Math.max(0.3,Math.min(1.6,(vol==null?0.8:vol)/0.8));
+ lp.frequency.value=Math.min(11000,(3200+3800*bright)*(0.75+midi/140));
+ src.connect(body);body.connect(lp);lp.connect(g);g.connect(dd);
+ const peak=(vol==null?0.8:vol)*0.72,D=Math.max(.12,dur||.6);
+ /* 자연 감쇠는 샘플/KS 그대로 두고, 음가 끝 뒤 0.85초까지 울리다 마지막 0.3초만 코사인으로 잦아든다.
+    예전에는 엔벨로프가 음가 끝에서 52%로 눌렀다가 D+0.58(최대 1.45초)에 0으로 잘라 이중 감쇠+절단이었다. */
+ const ring=used?Math.min(bufDur,Math.max(0.65,D+0.85)):Math.min(1.9,Math.max(1.2,D+0.9));
+ const end=t+ring;
+ const fStart=Math.max(t+D+0.04,end-0.30);
+ const key=str!=null?("s"+str):("m"+midi);
+ try{const prev=GT_VOICES[key];
+  if(prev&&prev.cc===cc&&prev.t<t-0.001&&prev.until>t){const pg=prev.g.gain,dampT=Math.max(prev.t+0.01,t-0.025);
+   if(pg.cancelAndHoldAtTime)pg.cancelAndHoldAtTime(dampT);else pg.cancelScheduledValues(dampT);
+   pg.linearRampToValueAtTime(0,t+0.005);prev.until=t+0.01;}}catch(_){}
+ g.gain.setValueAtTime(0,t);
+ try{g.gain.setValueCurveAtTime(gtFadeIn(24,peak),t,0.003)}catch(_){g.gain.linearRampToValueAtTime(peak,t+0.003)}
+ g.gain.setValueAtTime(peak,Math.min(fStart,end-0.03));
+ try{g.gain.setValueCurveAtTime(gtFadeOut(96,peak),Math.min(fStart,end-0.03),Math.max(0.03,end-Math.min(fStart,end-0.03)))}catch(_){g.gain.linearRampToValueAtTime(0,end)}
  src.start(t);try{src.stop(end+.04)}catch(_){}
- return {t:t,dur:D,osc:src,oscs:[src],g:g,until:end+.1};
+ const node={t:t,dur:D,osc:src,oscs:[src],g:g,until:end+.1,cc:cc};
+ GT_VOICES[key]=node;
+ if(!used){try{ /* KS 폴백 손톱 어택 잡음 */
+   const nb=cc.createBuffer(1,Math.floor(cc.sampleRate*0.05),cc.sampleRate),nd=nb.getChannelData(0);
+   let sd=12345;for(let i=0;i<nd.length;i++){sd=(Math.imul(sd,1664525)+1013904223)|0;nd[i]=sd/2147483648}
+   const ns=cc.createBufferSource();ns.buffer=nb;
+   const nf=cc.createBiquadFilter();nf.type="bandpass";nf.frequency.value=Math.min(6500,Math.max(1800,440*Math.pow(2,(midi-69)/12)*6));nf.Q.value=1.0;
+   const ng=cc.createGain();ng.gain.setValueAtTime(peak*0.10*Math.min(1.4,bright),t);ng.gain.exponentialRampToValueAtTime(0.0001,t+0.028);
+   ns.connect(nf);nf.connect(ng);ng.connect(dd);ns.start(t);ns.stop(t+0.06);node.oscs.push(ns);
+ }catch(_){}}
+ return node;
 }
-function ksBufOff(c,midi){const sr=c.sampleRate,f=440*Math.pow(2,(midi-69)/12),N=Math.round(sr/f),len=Math.round(sr*1.9);const b=c.createBuffer(1,len,sr),d=b.getChannelData(0);const ring=new Float32Array(N);for(let i=0;i<N;i++)ring[i]=Math.random()*2-1;let p=0,prev=0;for(let i=0;i<len;i++){const nx=(p+1)%N;const v=ring[p];ring[p]=.997*.5*(ring[p]+ring[nx]);prev=prev+.35*(v*.5-prev);d[i]=prev;p=nx}return b}
+function ksBufOff(c,midi){const sr=c.sampleRate,f=440*Math.pow(2,(midi-69)/12),P=sr/f+0.5,N=Math.max(2,Math.ceil(P)),len=Math.round(sr*1.9);const b=c.createBuffer(1,len,sr),d=b.getChannelData(0);let prev=0;for(let i=0;i<N;i++){const v=Math.random()*2-1;prev=prev+.55*(v-prev);d[i]=prev}for(let j=N;j<len;j++){const x=j-P,xi=Math.floor(x),xf=x-xi;const d0=d[xi]*(1-xf)+d[xi+1]*xf,d1=d[xi+1]*(1-xf)+d[Math.min(len-1,xi+2)]*xf;d[j]=ksGain(midi)*.5*(d0+d1)}return b}
 /* 1.37 — 🔔 맑은 벨·화음 음색: 1.1.12 bellChimeVoice(유리처럼 맑은 정수배음 순음 + 긴 음만 짧은 반짝임) */
 function gtBellTone(t,midi,dur,vol,pad,c,dest){
  const cc=c||ctx,dd=dest||master;const out=cc.createGain();out.connect(gtBellBus(cc,dd).inp);
@@ -2188,7 +2295,7 @@ function gtBellTone(t,midi,dur,vol,pad,c,dest){
 }
 function pluck(t,f,s,dur){if(!P.guitar)return null;const midi=OPEN[s]+f+((P.piece&&P.piece.capo)||0);
  if(P.voice==="bell")return gtBellTone(t,midi,dur,0.24,false);
- return gtrTone(t,midi,dur,P.guitarVol);
+ return gtrTone(t,midi,dur,P.guitarVol,null,null,s);
 }
 function click(t,acc,force){if(!P.metro&&!force)return null;try{const o=ctx.createOscillator(),g=ctx.createGain();o.type="sine";o.frequency.setValueAtTime(acc?1568:1046,t);o.frequency.exponentialRampToValueAtTime(acc?1180:800,t+.045);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(P.metroVol*(acc?1:.6),t+.003);g.gain.exponentialRampToValueAtTime(.0001,t+.06);o.connect(g);g.connect(master);o.start(t);o.stop(t+.07);return {t:t,osc:o,oscs:[o],g:g,until:t+.12}}catch(_){return null}}
 P.ctxTime=()=>ctx?nowT():0;
@@ -2208,7 +2315,7 @@ const GT_LOOKAHEAD=1.2;
 function tick(){
  if(!P.playing)return;const pc=P.piece,ahead=nowT()+GT_LOOKAHEAD;const[qa,qb]=rangeQ();P.qEnd=qb;
  while(qToT(P.nextClickQ)<ahead&&P.nextClickQ<qb-1e-6){let t=qToT(P.nextClickQ);if(t<ctx.currentTime+.004)t=ctx.currentTime+.004;const c=click(t,isBarStart(P.nextClickQ));if(c)P.clicks.push(c);const cq=P.nextClickQ;if(P.onBeat)P.onBeat(perfAt(t),cq);P.nextClickQ+=pc.bq}
- while(P.nextEv<pc.events.length&&pc.events[P.nextEv].q<qb-1e-6&&qToT(pc.events[P.nextEv].q)<ahead){const e=pc.events[P.nextEv];let t=qToT(e.q);if(t<ctx.currentTime+.004)t=ctx.currentTime+.004;if(!e.rest&&!e.tie){e.notes.forEach(n=>{const nd=pluck(t,n[0],n[1],e.d*P.secPerQ);if(nd)P.nodes.push(nd)});if(P.onNote)P.onNote(perfAt(t),e)}P.nextEv++}
+ while(P.nextEv<pc.events.length&&pc.events[P.nextEv].q<qb-1e-6&&qToT(pc.events[P.nextEv].q)<ahead){const e=pc.events[P.nextEv];let t=qToT(e.q);if(t<ctx.currentTime+.004)t=ctx.currentTime+.004;if(!e.rest&&!e.tie){const ns=e.notes.slice().sort((a,b)=>b[1]-a[1]);ns.forEach((n,ni)=>{const nd=pluck(t+(ns.length>=3?ni*0.012:0),n[0],n[1],e.d*P.secPerQ);if(nd)P.nodes.push(nd)});if(P.onNote)P.onNote(perfAt(t),e)}P.nextEv++}
  if(P.guitar&&P.hjobs&&P.hjobs.length){while(P.nextH<P.hjobs.length&&qToT(P.hjobs[P.nextH].q)<ahead){const h=P.hjobs[P.nextH];if(h.q<(P.anchorQ||0)-1e-6){P.nextH++;continue}if(h.q>=qb-1e-6)break;P.nextH++;let t=qToT(h.q);if(t<ctx.currentTime+.004)t=ctx.currentTime+.004;const nd=gtPlayHarm(t,h.midi,h.dur*P.secPerQ,h.vol,h.pad);if(nd)P.nodes.push(nd)}}
  const cut=ctx.currentTime-0.05;if(P.nodes.length)P.nodes=gtPrune(P.nodes,cut);if(P.clicks.length)P.clicks=gtPrune(P.clicks,cut);
  if(qToT(qb)<ahead&&(P.nextEv>=pc.events.length||pc.events[P.nextEv].q>=qb-1e-6)&&P.nextClickQ>=qb-1e-6){
@@ -2218,7 +2325,7 @@ function tick(){
  }
 }
 function countIn(t0){const pc=P.piece,barQ=pc.num*4/pc.den,n=Math.max(1,Math.round(barQ/pc.bq)),sp=secPerQ()*pc.bq;for(let i=0;i<n;i++)click(t0+i*sp,i===0,true);return t0+n*sp}
-function playOwn(fromQ,withCount){ensureCtx();const token=++P.playToken;P.pending=true;const[qa]=rangeQ();const q=fromQ!=null?fromQ:qa;const begin=()=>{if(token!==P.playToken||!P.pending)return;P.pending=false;P.fb=false;P.ct0=ctx.currentTime;P.fbP0=performance.now();const t0=safeStart(.22);const t=(withCount&&P.countIn)?countIn(t0):t0;anchor(q,t);P.playQ=q;P.nodes=[];P.clicks=[];P.hjobs=(P.guitar&&P.harmony)?gtBuildHjobs(P.piece):null;P.nextH=0;P.playing=true;P.paused=false;P.playStartPerf=perfAt(t);P.segStart=performance.now();clearInterval(P.timer);P.timer=setInterval(tick,40);tick();cancelAnimationFrame(P.raf);P.raf=requestAnimationFrame(ui);stateUI()};whenAudioReady(()=>{if(token!==P.playToken||!P.pending)return;let started=false;const go=()=>{if(started)return;started=true;begin()};try{const TS=gtSnd();if(TS&&TS.preload&&Object.keys(TS.buf||{}).length<16){TS.preload().then(go,go);setTimeout(go,700)}else go()}catch(_){go()}})}
+function playOwn(fromQ,withCount){ensureCtx();const token=++P.playToken;P.pending=true;const[qa]=rangeQ();const q=fromQ!=null?fromQ:qa;const begin=()=>{if(token!==P.playToken||!P.pending)return;P.pending=false;P.fb=false;P.ct0=ctx.currentTime;P.fbP0=performance.now();const t0=safeStart(.22);const t=(withCount&&P.countIn)?countIn(t0):t0;anchor(q,t);P.playQ=q;P.nodes=[];P.clicks=[];P.hjobs=(P.guitar&&P.harmony)?gtBuildHjobs(P.piece):null;P.nextH=0;P.playing=true;P.paused=false;P.playStartPerf=perfAt(t);P.segStart=performance.now();clearInterval(P.timer);P.timer=setInterval(tick,40);tick();cancelAnimationFrame(P.raf);P.raf=requestAnimationFrame(ui);stateUI()};whenAudioReady(()=>{if(token!==P.playToken||!P.pending)return;let started=false;const go=()=>{if(started)return;started=true;begin()};try{const TS=gtSnd();if(TS&&TS.preload&&P.voice!=="bell"&&Object.keys(TS.buf||{}).length<16){let tries=0;const waitS=()=>{TS.preload().then(()=>{if(Object.keys(TS.buf||{}).length>=16||tries>=1)go();else{tries++;TS.preloadP=null;waitS()}},go)};waitS();setTimeout(go,4000)}else go()}catch(_){go()}})}
 function stop(natural){P.playToken=(P.playToken||0)+1;P.pending=false;if(P.mode==="at"){try{P.at.stop()}catch(e){}}P.playing=false;P.paused=false;clearInterval(P.timer);cancelAnimationFrame(P.raf);gtKillNodes();logSeg();$$(".tcol.now,.score-slot.now").forEach(c=>c.classList.remove("now"));stateUI();if(P.onStop)P.onStop(natural)}
 function pause(){P.playToken=(P.playToken||0)+1;P.pending=false;if(P.mode==="at"){try{P.at.pause()}catch(e){}P.paused=true;P.playing=false;logSeg();stateUI();return}if(!P.playing)return;P.pauseQ=tToQ(nowT());P.playing=false;P.paused=true;clearInterval(P.timer);cancelAnimationFrame(P.raf);gtKillNodes();logSeg();stateUI()}
 function resume(){if(P.mode==="at"){try{P.at.play()}catch(e){}P.paused=false;P.playing=true;P.segStart=performance.now();stateUI();return}if(!P.paused)return;playOwn(P.pauseQ,false)}
@@ -2246,8 +2353,9 @@ window.GT_OFF={
   var secBeat=60/(pc.tempo*(opts.speed||100)/100);var bq=pc.num*4/pc.den;var lead=opts.countIn?bq:0;var total=(pc.totalQ+lead)*secBeat+2.6;
   var oc=new C(2,Math.ceil(sr*total),sr);var m=gtMasterChain(oc,oc.destination);var t0=0.2;var v=opts.voice||P.voice;var useH=(opts.harmony!=null?!!opts.harmony:P.harmony);
   (pc.events||[]).forEach(function(e){if(e.rest||e.tie)return;var t=t0+(e.q+lead)*secBeat;var dur=Math.max(0.04,e.d*secBeat);
-   (e.notes||[]).forEach(function(n){var midi=OPEN[n[1]]+n[0]+((pc.capo)||0);
-    if(v==="bell")gtBellTone(t,midi,dur,0.24,false,oc,m);else gtrTone(t,midi,dur,P.guitarVol,oc,m)})});
+   var ns=(e.notes||[]).slice().sort(function(a,b){return b[1]-a[1]});
+   ns.forEach(function(n,ni){var midi=OPEN[n[1]]+n[0]+((pc.capo)||0);var tt=t+(ns.length>=3?ni*0.012:0);
+    if(v==="bell")gtBellTone(tt,midi,dur,0.24,false,oc,m);else gtrTone(tt,midi,dur,P.guitarVol,oc,m,n[1])})});
   if(useH){var hp=gtHarmony(pc);if(hp&&hp.events)hp.events.forEach(function(ev){var t=t0+(ev.beat+lead)*secBeat;var dur=Math.max(0.04,ev.dur*secBeat);var vol=ev.vol*0.8;
    if(v==="bell")gtBellTone(t,ev.midi,dur,vol,!!ev.pad,oc,m);else gtrTone(t,ev.midi,dur,Math.min(0.5,vol*3.4),oc,m)})}
   return oc.startRendering()},
@@ -2592,10 +2700,10 @@ function renderSheet(pc,box){if(window.GTFS&&GTFS.on)GTFS.close();const sh=pc.sh
  if(pc.omr)omrWire(pc,box);
  lastCol=-1;lastStrip=-1}
 let lastStrip=-1;
-function smoothCur(q,idx){const pc=P.piece,sh=pc.sheet,e=pc.events[idx],c=$("#scur");if(!e||!e.pos||!c||c.style.display==="none")return;const nx=pc.events[idx+1];const bi=pc.barInfo[e.bar];let xe,qe;
+function smoothCur(q,idx){const pc=P.piece,sh=pc.sheet,e=pc.events[idx],c=$("#scur");if(!e||!e.pos||!c||c.style.display==="none"||P.showLine===false)return;const nx=pc.events[idx+1];const bi=pc.barInfo[e.bar];let xe,qe;
  if(nx&&nx.pos&&nx.pos.s===e.pos.s&&nx.pos.x>e.pos.x&&(nx.bar===e.bar||nx.bar===e.bar+1)){xe=nx.pos.x;qe=nx.q}else{const b=sh.bars[e.bar];xe=b?b.x1-4:e.pos.x;qe=bi.start+bi.len}
  const f=Math.max(0,Math.min(1,(q-e.q)/Math.max(1e-6,qe-e.q)));const x=e.pos.x+(xe-e.pos.x)*f;c.style.left=((x-sh.cx0)/(sh.cx1-sh.cx0)*100)+"%"}
-function sheetCursor(e){const pc=P.piece,sh=pc.sheet,c=$("#scur");if(!c||!e||!e.pos)return;const st=$("#ss-"+e.pos.s);if(!st)return;
+function sheetCursor(e){const pc=P.piece,sh=pc.sheet,c=$("#scur");if(!c||!e||!e.pos)return;if(P.showLine===false){c.style.display="none";return}const st=$("#ss-"+e.pos.s);if(!st)return;
  if(c.parentNode!==st){st.appendChild(c)}c.style.display="block";c.style.left=((e.pos.x-sh.cx0)/(sh.cx1-sh.cx0)*100)+"%";
  const bp=sh.bars[e.bar];$$(".sbar.now").forEach(x=>x.classList.remove("now"));if(bp){const k=$$(".sbar").find(x=>{const b=sh.bars[+x.dataset.bar];return b&&b.s===bp.s&&b.x0===bp.x0});if(k)k.classList.add("now")}
  if(e.pos.s!==lastStrip){lastStrip=e.pos.s;keepVisible(st)}}
@@ -2755,16 +2863,44 @@ async function addFiles(files){const IMG=["jpg","jpeg","png","webp"];const isImg
  P.renderLib();if(S.lib.length)loadLibItem(S.lib.length-1)}
 
 P.addFiles=addFiles;
+/* ---------- 독립 메트로놈 (2026-12-22) — WebAudio lookahead 스케줄링, 지터 없음 ---------- */
+const MET={on:false,bpm:80,num:4,den:4,acc:true,next:0,t0:0,timer:null,taps:[]};
+try{MET.bpm=Math.max(40,Math.min(208,+localStorage.getItem("gt.mbpm")||80))}catch(_){}
+P.showLine=true;try{P.showLine=localStorage.getItem("gt.showLine")!=="0"}catch(_){}
+function metDotsRender(cur){const el=$("#metDots");if(!el)return;let h="";for(let i=0;i<MET.num;i++)h+='<span style="color:'+(i===cur?(i===0&&MET.acc?"#d92b2b":"#1f6f5c"):"#ccc")+'">●</span>';el.innerHTML=h}
+function metSchedule(){if(!MET.on||!ctx)return;const sb=60/MET.bpm,ahead=ctx.currentTime+0.32;
+ while(MET.t0+MET.next*sb<ahead){const t=MET.t0+MET.next*sb,idx=MET.next,beat=idx%MET.num;
+  const acc=MET.acc&&beat===0,subAcc=MET.acc&&MET.den===8&&MET.num%3===0&&beat%3===0&&beat!==0;
+  if(t>=ctx.currentTime-0.02){const keep=P.metroVol;if(subAcc)P.metroVol=keep*0.8;click(Math.max(t,ctx.currentTime+0.004),acc,true);P.metroVol=keep}
+  const delay=Math.max(0,(t-ctx.currentTime)*1000);
+  setTimeout(()=>{if(MET.on)metDotsRender(beat)},delay);
+  MET.next++}}
+function metStart(){ensureCtx();whenAudioReady(()=>{MET.on=true;MET.next=0;MET.t0=safeStart(0.18);
+ clearInterval(MET.timer);MET.timer=setInterval(metSchedule,25);metSchedule();
+ const b=$("#metGo");if(b)b.textContent="■ 메트로놈 멈추기";metDotsRender(-1)})}
+function metStop(){MET.on=false;clearInterval(MET.timer);MET.timer=null;
+ const b=$("#metGo");if(b)b.textContent="▶ 메트로놈 시작";metDotsRender(-1)}
+function metSetBpm(v){MET.bpm=Math.max(40,Math.min(208,Math.round(v)));
+ try{localStorage.setItem("gt.mbpm",String(MET.bpm))}catch(_){}
+ const r=$("#metBpmR"),l=$("#metBpmL");if(r)r.value=MET.bpm;if(l)l.textContent=MET.bpm+" BPM";
+ if(MET.on){metStop();metStart()}}
 P.init=()=>{
- $("#sec-practice").innerHTML=`<h2>연습 <span class="mute" style="font-size:12px">v1.38</span></h2>
+ $("#sec-practice").innerHTML=`<h2>연습 <span class="mute" style="font-size:12px">v1.44</span></h2>
  <div class="card lib" id="libCard"><div class="row" style="justify-content:space-between"><h3 style="margin:0">📂 내 악보</h3><span class="btn sm" id="libAddBtn" style="position:relative;overflow:hidden;display:inline-flex;align-items:center">파일 추가<input id="libFile" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.txt,.tex,.gp,.gp3,.gp4,.gp5,.gpx,.gp7,.xml,.musicxml,.mxl,application/pdf,image/jpeg,image/png,image/*,text/plain,*/*" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:40px"></span></div><div class="mute" style="margin:6px 0">버튼이 안 열리면 여기를 눌러 고르세요: <input id="libFile2" type="file" multiple accept="application/pdf,image/jpeg,image/png,image/*,*/*"></div><div id="libDrop" class="mute" style="border:1px dashed var(--line);border-radius:10px;padding:8px;margin:8px 0;text-align:center">PDF·JPG·PNG 악보(스캔·사진도 가능, 사진 여러 장은 한 곡으로)·Guitar Pro·MusicXML·텍스트 타브 · 여기로 끌어 놓아도 돼요</div><div id="libList"></div></div>
  <details class="card lib" id="drillCard"><summary><b>기본 연습 패턴 (기술용)</b></summary><div id="builtList"></div></details>
  <div class="card" id="playCard"><div class="row" style="justify-content:space-between"><b id="posInfo">마디 -</b><span id="selInfo" class="mute">구간: 전체</span></div><div class="beat" id="beat" style="margin:8px auto"></div>
  <div class="row"><button class="btn" id="playBtn">▶ 재생</button><button class="btn ghost" id="stopBtn">■ 처음으로</button><button class="btn ghost" data-scroll="sec-tuner">🎵 튜너</button></div>
  <div class="lbl">속도</div><div class="row"><button class="btn ghost sm" id="spdM">−5%</button><input type="range" id="spd" min="25" max="150" step="5" value="100" style="flex:1"><button class="btn ghost sm" id="spdP">+5%</button></div><div id="spdL" class="mute">100%</div>
- <div class="chips" id="gtSoundRow" style="margin-top:8px"><span class="mute" style="align-self:center">음색</span><button class="chip" id="vBell" data-gvoice="bell" aria-pressed="false" title="유리처럼 맑은 벨·화음 소리">🔔 맑은 벨·화음</button><button class="chip" id="vGtr" data-gvoice="guitar" aria-pressed="false" title="실녹음 나일론 기타 소리">🎸 나일론 기타 실음</button><button class="chip" id="tHarm" aria-pressed="false">🎹 화음 반주 ON</button></div>
- <div class="chips" style="margin-top:8px"><button class="chip on" id="tMetro">메트로놈</button><button class="chip on" id="tGuitar">기타 소리</button><button class="chip on" id="tCount">카운트인 1마디</button><button class="chip" id="tLoop">구간 반복</button><button class="chip" id="tRamp">점진 속도업 +5%</button></div>
- <div class="row"><span class="mute">메트로놈 볼륨</span><input type="range" id="mVol" min="0" max="1" step=".05" value=".7" style="flex:1"></div>
+ <div class="chips" id="gtSoundRow" style="margin-top:8px"><span class="mute" style="align-self:center">음색</span><button class="chip" id="vBell" data-gvoice="bell" aria-pressed="false" title="유리처럼 맑은 벨·화음 소리">🔔 맑은 벨·화음</button><button class="chip" id="vGtr" data-gvoice="guitar" aria-pressed="false" title="나일론 기타 실음(FluidR3_GM)">🎸 나일론 기타 실음</button><button class="chip" id="tHarm" aria-pressed="false">🎹 화음 반주 ON</button></div>
+ <div class="chips" style="margin-top:8px"><button class="chip on" id="tMetro">메트로놈</button><button class="chip on" id="tLine">빨간선</button><button class="chip on" id="tGuitar">기타 소리</button><button class="chip on" id="tCount">카운트인 1마디</button><button class="chip" id="tLoop">구간 반복</button><button class="chip" id="tRamp">점진 속도업 +5%</button></div>
+ <div class="row"><span class="mute">메트로놈 볼륨 (Volume)</span><input type="range" id="mVol" min="0" max="1" step=".05" value=".7" style="flex:1"></div>
+ <div style="border-top:1px solid #eee;margin-top:10px;padding-top:10px">
+ <div class="row" style="justify-content:space-between"><b>메트로놈 (Metronome)</b><span id="metDots" style="letter-spacing:6px;font-size:18px"></span></div>
+ <div class="row"><button class="btn ghost sm" id="metM">−</button><input type="range" id="metBpmR" min="40" max="208" value="80" style="flex:1"><button class="btn ghost sm" id="metP">+</button><b id="metBpmL" style="min-width:76px;text-align:right">80 BPM</b></div>
+ <div class="row"><span class="mute">박자 (Time)</span><select id="metTs" style="width:auto"><option>2/4</option><option>3/4</option><option selected>4/4</option><option>6/8</option><option>9/8</option><option>12/8</option></select>
+ <button class="chip on" id="metAcc">첫 박 강세 (Accent)</button><button class="chip" id="metFromScore">악보 템포 불러오기</button></div>
+ <div class="row"><button class="btn" id="metGo">▶ 메트로놈 시작</button><button class="btn ghost" id="metTap">TAP 템포 (Tap tempo)</button></div>
+ </div>
  <div id="ownOnly" class="mute">기타 소리를 끄면 메트로놈과 커서만 따라가며 직접 연주할 수 있어요.</div></div>
  <div id="ownView"></div>
  <div id="pdfBox" style="display:none"><div class="card"><div class="row"><label>템포 ♩<input type="number" id="pdfTempo" min="20" max="240" value="60" style="width:80px"></label><label>박자표 <select id="pdfTs" style="width:auto"><option>2/4</option><option selected>4/4</option><option>3/4</option><option>6/8</option><option>9/8</option><option>12/8</option><option>3/8</option><option>2/2</option></select></label></div><div class="row" id="omrCtl" style="display:none;margin-top:6px;gap:10px;flex-wrap:wrap"><label>못갖춘마디 <select id="pdfPick" style="width:auto"><option value="0">없음</option></select></label><label>조표 <select id="pdfKey" style="width:auto">${[0,1,2,3,4,5,6,7,-1,-2,-3,-4,-5,-6,-7].map(k=>`<option value="${k}">${k===0?"없음(C)":k>0?"♯"+k+"개":"♭"+(-k)+"개"}</option>`).join("")}</select></label></div><div class="row" style="margin-top:6px"><button class="chip" id="tScroll">악보 자동 스크롤</button><span class="mute">스크롤 속도</span><input type="range" id="scrSpd" min="5" max="120" value="30" style="flex:1"></div><div id="pdfMsg" class="mute"></div><div class="mute">PDF·사진 악보를 열면 오선과 마디선을 찾아 내 악보 위로 빨간 선이 움직여요. 오선보는 음표도 읽어 소리를 내고, 읽기 어려우면 박자(메트로놈)만 재생해요.</div></div><details id="pdfDet" open class="card"><summary><b>원본 악보 전체 보기</b></summary><div id="pdfPages" style="max-height:75vh;overflow:auto;border-radius:12px"></div></details></div>
@@ -2783,6 +2919,18 @@ P.init=()=>{
  const th=$("#tHarm");if(th)th.onclick=()=>gtSetHarmony(!P.harmony);
  gtUpdSoundUI();
  $("#mVol").oninput=e=>{P.metroVol=+e.target.value;applyAT()};
+ const tl=$("#tLine");if(tl){tl.classList.toggle("on",P.showLine);tl.onclick=()=>{P.showLine=!P.showLine;try{localStorage.setItem("gt.showLine",P.showLine?"1":"0")}catch(_){}tl.classList.toggle("on",P.showLine);const c=$("#scur");if(c&&!P.showLine)c.style.display="none"}}
+ metSetBpm(MET.bpm);metDotsRender(-1);
+ $("#metBpmR").oninput=e=>metSetBpm(+e.target.value);
+ $("#metM").onclick=()=>metSetBpm(MET.bpm-1);$("#metP").onclick=()=>metSetBpm(MET.bpm+1);
+ $("#metTs").onchange=e=>{const a=e.target.value.split("/");MET.num=+a[0];MET.den=+a[1];metDotsRender(-1);if(MET.on){metStop();metStart()}};
+ $("#metAcc").onclick=e=>{MET.acc=!MET.acc;e.target.classList.toggle("on",MET.acc)};
+ $("#metFromScore").onclick=()=>{if(!P.piece)return;MET.num=P.piece.num||4;MET.den=P.piece.den||4;
+  const ts=$("#metTs");if(ts)ts.value=MET.num+"/"+MET.den;metSetBpm(P.piece.tempo*P.speed/100);metDotsRender(-1)};
+ $("#metGo").onclick=()=>{MET.on?metStop():metStart()};
+ $("#metTap").onclick=()=>{const now=performance.now();MET.taps=MET.taps.filter(t=>now-t<3000);MET.taps.push(now);
+  if(MET.taps.length>=2){const n=MET.taps.length-1,dt=(MET.taps[n]-MET.taps[0])/n;
+   if(dt>250&&dt<1500)metSetBpm(60/(dt/1000))}};
  $$("#atBox [data-prof]").forEach(c=>c.onclick=()=>{P.atProfile=c.dataset.prof;$$("#atBox [data-prof]").forEach(x=>x.classList.toggle("on",x===c));if(P.at){P.at.settings.display.staveProfile=alphaTab.StaveProfile[c.dataset.prof];P.at.updateSettings();P.at.render()}});
  const pdfTempo=()=>{const it=P.pdfItem;if(!it)return;it.tempo=Math.max(20,Math.min(240,+$("#pdfTempo").value||60));it.tempoSet=true;if(P.playing)stop();P.piece.tempo=it.tempo;updSpeedUI();renderTab()};
  const omrSet=()=>{const it=P.pdfItem;if(!it||!it.omr)return;it.pickup=+$("#pdfPick").value||0;it.key=+$("#pdfKey").value||0;it.keySet=true;applyOmr(it)};$("#pdfPick").onchange=omrSet;$("#pdfKey").onchange=omrSet;
@@ -3344,20 +3492,91 @@ var STRUMS=[
   {p:"↓ ↑↑ ↓ ↑", b:"8분음표 1마디", d:"박자: 1 & · 3 · 4. 두 번째 박에서 위를 두 번 빠르게 긁어요."},
   {p:"↓ ↓ ↑ ↓ ↑", b:"8분음표 1마디", d:"박자: 1 · 2 & · 3 &. 다섯 번 스트로크, 마지막 박은 비워요."}
 ];
+/* v1.44: 코드 그림 확대 — 4프렛 창(5프렛 이상 코드는 가장 낮은 프렛부터), 벡터 ○·✕, 손가락 점, 바레 띠, 줄 이름(E A D G B E)
+   이전(1.43)에는 4프렛을 넘는 점이 그림 밖으로 나가 잘렸고 '1프렛' 라벨도 왼쪽에서 잘렸음 */
+var CH_STRN=['E','A','D','G','B','E'];
+function chordBase(c){
+  var pos=c.f.filter(function(v){return v>0;});
+  if(!pos.length)return 1;
+  var mx=Math.max.apply(null,pos);
+  if(mx<=4)return 1;
+  return Math.min.apply(null,pos);
+}
 function chordSvg(c){
-  var W=132,H=150, x0=16, dx=20, y0=34, dy=26;
-  var s='<svg width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" style="display:block;margin:0 auto">';
-  for(var i=0;i<6;i++){var x=x0+i*dx;s+='<line x1="'+x+'" y1="'+y0+'" x2="'+x+'" y2="'+(y0+4*dy)+'" stroke="#999" stroke-width="1"/>';}
-  for(var f=0;f<=4;f++){var y=y0+f*dy;s+='<line x1="'+x0+'" y1="'+y+'" x2="'+(x0+5*dx)+'" y2="'+y+'" stroke="'+(f===0?'#333':'#bbb')+'" stroke-width="'+(f===0?3:1)+'"/>';}
+  var W=184,H=232, x0=42, dx=24, y0=46, dy=38;
+  var base=chordBase(c);
+  var nm=esc(c.n||'');
+  var s='<svg class="chsvg" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+nm+' 코드 다이어그램">';
+  for(var i=0;i<6;i++){var x=x0+i*dx;s+='<line x1="'+x+'" y1="'+y0+'" x2="'+x+'" y2="'+(y0+4*dy)+'" stroke="#8d8a82" stroke-width="2.2"/>';}
+  for(var f=0;f<=4;f++){var y=y0+f*dy;s+='<line x1="'+x0+'" y1="'+y+'" x2="'+(x0+5*dx)+'" y2="'+y+'" stroke="'+(f===0?'#1d1d1b':'#c3bfb4')+'" stroke-width="'+(f===0?5:2)+'"/>';}
+  /* 바레 띠: 1번(검지)이 가장 낮은 프렛에서 양 끝 줄 쪽으로 두 줄 이상 이어지면 띠로 표시 */
+  var minP=99;c.f.forEach(function(fr){if(fr>0&&fr<minP)minP=fr;});
+  var run=[];
+  function flush(){if(run.length>=2&&(run[0]===0||run[run.length-1]===5)){var ya=y0+(minP-base+0.5)*dy;var xa=x0+run[0]*dx;var xb=x0+run[run.length-1]*dx;s+='<rect x="'+(xa-12)+'" y="'+(ya-12)+'" width="'+(xb-xa+24)+'" height="24" rx="12" fill="rgba(31,111,92,.22)"/>';}run=[];}
+  for(var bi=0;bi<=6;bi++){var isB=bi<6&&c.f[bi]===minP&&String(c.g[bi])==='1'&&minP<99;if(isB)run.push(bi);else flush();}
   c.f.forEach(function(fr,i){
     var x=x0+i*dx;
-    if(fr===-1){s+='<text x="'+x+'" y="18" font-size="13" text-anchor="middle" fill="#c2552d">✕</text>';}
-    else if(fr===0){s+='<text x="'+x+'" y="18" font-size="13" text-anchor="middle" fill="#2e7d4f">○</text>';}
-    else{s+='<circle cx="'+x+'" cy="'+(y0+(fr-0.5)*dy)+'" r="9" fill="#1f6f5c"/><text x="'+x+'" y="'+(y0+(fr-0.5)*dy+4)+'" font-size="11" text-anchor="middle" fill="#fff">'+c.g[i]+'</text>';}
+    if(fr===-1){s+='<line x1="'+(x-6)+'" y1="17" x2="'+(x+6)+'" y2="29" stroke="#c2552d" stroke-width="3.2" stroke-linecap="round"/><line x1="'+(x+6)+'" y1="17" x2="'+(x-6)+'" y2="29" stroke="#c2552d" stroke-width="3.2" stroke-linecap="round"/>';}
+    else if(fr===0){s+='<circle cx="'+x+'" cy="23" r="7" fill="#fff" stroke="#1f6f5c" stroke-width="2.8"/>';}
+    else{var row=fr-base;if(row<0)row=0;if(row>3)row=3;var cy=y0+(row+0.5)*dy;s+='<circle cx="'+x+'" cy="'+cy+'" r="11.5" fill="#1f6f5c"/><text x="'+x+'" y="'+(cy+6)+'" font-size="17" font-weight="800" text-anchor="middle" fill="#fff">'+esc(c.g[i])+'</text>';}
   });
-  s+='<text x="'+(x0-8)+'" y="'+(y0+10)+'" font-size="9" fill="#999" text-anchor="end">1프렛</text></svg>';
+  s+='<text x="19" y="'+(y0+dy*0.5+7)+'" font-size="21" font-weight="800" text-anchor="middle" fill="#1d1d1b">'+base+'</text>';
+  s+='<text x="19" y="'+(y0+dy*0.5+26)+'" font-size="13.5" text-anchor="middle" fill="#6b6a65">프렛</text>';
+  for(var k=0;k<6;k++){s+='<text x="'+(x0+k*dx)+'" y="'+(y0+4*dy+24)+'" font-size="14" text-anchor="middle" fill="#6b6a65">'+CH_STRN[k]+'</text>';}
+  s+='</svg>';
   return s;
 }
+/* ---------- v1.44: 코드 그림 크게 보기(모달) — 카드를 누르면 화면 가득 선명하게 ---------- */
+var CHZ_ITEMS={}, CHZ_SEQ=0;
+function chzReg(item){var id='cz'+(++CHZ_SEQ);CHZ_ITEMS[id]=item;return id;}
+(function(){
+  if(document.getElementById('chZoom'))return;
+  var d=document.createElement('div');d.id='chZoom';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','코드 그림 크게 보기');
+  d.innerHTML='<div class="chz-box" role="document"><div class="chz-top"><div class="chz-title" id="chzTitle"></div><button type="button" class="chz-close" id="chzClose" aria-label="크게 보기 닫기">✕ 닫기</button></div><div class="chz-art" id="chzArt"></div><div class="chz-nav" id="chzNav"><button type="button" id="chzPrev" aria-label="이전 코드">◀</button><span class="chz-pos" id="chzPos"></span><button type="button" id="chzNext" aria-label="다음 코드">▶</button></div><div class="chz-tip" id="chzTip"></div><div class="chz-notes" id="chzNotes"></div></div>';
+  document.body.appendChild(d);
+  var cur={list:[],i:0};
+  function draw(){
+    var it=cur.list&&cur.list[cur.i];if(!it)return;
+    document.getElementById('chzTitle').textContent=it.n||'';
+    document.getElementById('chzArt').innerHTML=chordSvg(it);
+    var many=cur.list.length>1;
+    document.getElementById('chzNav').style.display=many?'flex':'none';
+    if(many){
+      document.getElementById('chzPos').textContent=(cur.i+1)+' / '+cur.list.length;
+      document.getElementById('chzPrev').disabled=cur.i<=0;
+      document.getElementById('chzNext').disabled=cur.i>=cur.list.length-1;
+    }
+    var tip=it.tip;
+    if(!tip){var base=chordBase(it);tip=(base>1?('그림은 '+base+'프렛부터 4칸이에요. '):'')+'숫자 = 왼손 손가락(1 검지 · 2 중지 · 3 약지 · 4 새끼), ○ = 개방현, ✕ = 안 치는 줄.';}
+    document.getElementById('chzTip').textContent=tip;
+    var notes=[];if(it.tones)notes.push('구성음: '+it.tones);if(it.desc)notes.push(it.desc);
+    var ne=document.getElementById('chzNotes');ne.textContent=notes.join(' · ');ne.style.display=notes.length?'block':'none';
+  }
+  function close(){d.classList.remove('on');}
+  d.addEventListener('click',function(e){if(e.target===d)close();});
+  document.getElementById('chzClose').onclick=close;
+  document.getElementById('chzPrev').onclick=function(){if(cur.list&&cur.i>0){cur.i--;draw();}};
+  document.getElementById('chzNext').onclick=function(){if(cur.list&&cur.i<cur.list.length-1){cur.i++;draw();}};
+  document.addEventListener('keydown',function(e){if((e.key==='Escape'||e.key==='Esc')&&d.classList.contains('on'))close();});
+  window.GTChordZoom={
+    open:function(item,list,idx){
+      cur.list=(list&&list.length)?list:[item];
+      cur.i=(typeof idx==='number')?idx:cur.list.indexOf(item);
+      if(cur.i<0)cur.i=0;
+      draw();d.classList.add('on');
+      var box=d.querySelector('.chz-box');if(box)box.scrollTop=0;
+    },
+    close:close,
+    isOpen:function(){return d.classList.contains('on');}
+  };
+  document.addEventListener('click',function(e){
+    var el=e.target&&e.target.closest?e.target.closest('[data-chz-id]'):null;
+    if(!el)return;
+    if(e.target.closest('button,a,input,select'))return;
+    var it=CHZ_ITEMS[el.getAttribute('data-chz-id')];
+    if(it&&window.GTChordZoom)window.GTChordZoom.open(it,it.list,it.i);
+  });
+})();
 /* ---------- 코드표 (코드 사전) ----------
    코드 자체의 사전이에요. 특정 곡의 코드 진행은 싣지 않아요.
    루트 음 12개 × 코드 종류 9개 = 108개 코드. */
@@ -3435,14 +3654,24 @@ function renderChordDict(){
   var grid=$("#cdGrid");if(!grid)return;
   var types=CHORDDICT.type==="all"?CHORD_TYPES:CHORD_TYPES.filter(function(t){return t.id===CHORDDICT.type;});
   var roots=CHORDDICT.type==="all"?[CHORDDICT.root]:CHORD_ROOTS;
-  var html="";
+  var dictList=[];
+  roots.forEach(function(rn){
+    var rp=CHORD_ROOTS.indexOf(rn);
+    types.forEach(function(ty){
+      var sh=chordShape(rp,ty);if(!sh)return;
+      dictList.push({n:rn+ty.suf,f:sh.f,g:sh.g,tones:chordTonesText(rp,ty),desc:ty.d});
+    });
+  });
+  var html="",di=0;
   roots.forEach(function(rn){
     var rp=CHORD_ROOTS.indexOf(rn);
     types.forEach(function(ty){
       var sh=chordShape(rp,ty);
       var name=rn+ty.suf;
       if(!sh){html+='<div class="card chc"><h3>'+esc(name)+'</h3><div class="mute">이 위치에서는 편한 운지가 없어요. 다른 루트·종류를 골라보세요.</div></div>';return;}
-      html+='<div class="card chc"><h3>'+esc(name)+'</h3>'+chordSvg({n:name,f:sh.f,g:sh.g})
+      var ci=di++;
+      var id=chzReg({n:name,f:sh.f,g:sh.g,tones:dictList[ci].tones,desc:ty.d,list:dictList,i:ci});
+      html+='<div class="card chc chz-card" data-chz-id="'+id+'" role="button" tabindex="0" aria-label="'+esc(name)+' 코드 크게 보기"><h3>'+esc(name)+'</h3>'+chordSvg({n:name,f:sh.f,g:sh.g})
         +'<div class="mute">구성음: '+esc(chordTonesText(rp,ty))+'</div><div class="mute">'+esc(ty.d)+'</div></div>';
     });
   });
@@ -3467,12 +3696,13 @@ window.GTChordDict={open:function(name){
 }};
 function renderChords(){
   var el=$("#sec-chords");if(!el)return;
-  var items=CHORDS.map(function(c){return {t:c.n+" 코드",s:c.tip,
-    h:'<div class="card chc"><h3>'+c.n+'</h3>'+chordSvg(c)+'<div class="mute">'+esc(c.tip)+'</div></div>'};});
+  var ocList=CHORDS.map(function(c){return {n:c.n,f:c.f,g:c.g,tip:c.tip};});
+  var items=CHORDS.map(function(c,ci){var cid=chzReg({n:c.n,f:c.f,g:c.g,tip:c.tip,list:ocList,i:ci});return {t:c.n+" 코드",s:c.tip,
+    h:'<div class="card chc chz-card" data-chz-id="'+cid+'" role="button" tabindex="0" aria-label="'+esc(c.n)+' 코드 크게 보기"><h3>'+esc(c.n)+'</h3>'+chordSvg(c)+'<div class="chz-hint">🔍 누르면 크게 보기</div><div class="mute">'+esc(c.tip)+'</div></div>'};});
   STRUMS.forEach(function(sp,i){items.push({t:"스트로크 "+(i+1),s:sp.b,
     h:'<div class="card"><h3>'+(i+1)+'. <span style="font-size:20px;letter-spacing:2px">'+sp.p+'</span></h3>'+(window.GTILLUS?GTILLUS.get("strum",String(i)):"")+'<div><span class="badge">'+esc(sp.b)+'</span></div><div style="margin-top:6px">'+esc(sp.d)+'</div></div>'});});
   items.push({t:"코드표 (코드 사전)",s:"루트 12 × 코드 종류 9 = 108코드",k:"코드 사전 코드표",
-    h:'<div class="card"><h3>📖 코드표 (코드 사전)</h3><p class="mute">루트와 종류를 고르면 코드가 바로 나와요.</p>'
+    h:'<div class="card"><h3>📖 코드표 (코드 사전)</h3><p class="mute">루트와 종류를 고르면 코드가 바로 나와요. <b style="color:var(--acc)">코드 그림을 누르면 크게 볼 수 있어요.</b></p>'
     +'<div class="lbl">루트 음</div><div class="chordchips" id="cdRoots">'+CHORD_ROOTS.map(function(r){return '<button data-cdr="'+r+'" class="'+(CHORDDICT.root===r?"on":"")+'">'+r+'</button>';}).join("")+'</div>'
     +'<div class="lbl">코드 종류</div><div class="chordchips" id="cdTypes"><button data-cdt="all" class="'+(CHORDDICT.type==="all"?"on":"")+'">전체</button>'+CHORD_TYPES.map(function(t){return '<button data-cdt="'+t.id+'" class="'+(CHORDDICT.type===t.id?"on":"")+'">'+esc(t.label)+'</button>';}).join("")+'</div>'
     +'<div class="chgrid" id="cdGrid" style="margin-top:10px"></div></div>'});
@@ -3773,7 +4003,7 @@ function myarrChordBigHtml(){
   if(!selCh)return '<div class="mute">코드 칩을 눌러 다이어그램을 크게 보세요.</div>';
   var obj=CHORDS.find(function(x){return x.n===selCh.name;});
   var dictBtn=(selCh.name&&selCh.name!=="?"&&selCh.name!=="—")?'<div class="row" style="margin-top:8px;justify-content:center"><button class="btn ghost sm" data-goto-chord="'+esc(selCh.name)+'">📖 코드표에서 '+esc(selCh.name)+' 보기</button></div>':'';
-  if(obj)return '<div class="card chc" style="text-align:center;margin:8px 0 0"><h3>'+selCh.name+' ('+(selCh.bar+1)+'마디)</h3>'+chordSvg(obj)+'<div class="mute">'+esc(obj.tip)+'</div>'+dictBtn+'</div>';
+  if(obj){var zid=chzReg({n:obj.n,f:obj.f,g:obj.g,tip:obj.tip});return '<div class="card chc chz-card" data-chz-id="'+zid+'" role="button" tabindex="0" aria-label="'+esc(obj.n)+' 코드 크게 보기" style="text-align:center;margin:8px 0 0"><h3>'+selCh.name+' ('+(selCh.bar+1)+'마디)</h3>'+chordSvg(obj)+'<div class="chz-hint">🔍 누르면 크게 보기</div><div class="mute">'+esc(obj.tip)+'</div>'+dictBtn+'</div>';}
   return '<div class="card" style="margin:8px 0 0"><h3>'+esc(selCh.name)+' ('+(selCh.bar+1)+'마디)</h3><div class="mute">이 코드는 오픈 코드 9개 목록에 없어서 다이어그램 대신 구성음을 보여줘요. 구성 음높이: '+selCh.pcs.map(function(p){return NAMES[p];}).join(" · ")+' · 코드 섹션에서 비슷한 오픈 코드를 찾아보세요.</div>'+dictBtn+'</div>';
 }
 function myarrWireChordBig(){
@@ -4464,7 +4694,7 @@ function tunSmooth(f,key){
   return tunMed(h);
 }
 
-/* ---------- 실제 기타 녹음 MP3 엔진 (웹앱 sounds/*.mp3) ----------
+/* ---------- 나일론 기타 샘플 MP3 엔진 (sounds/*.mp3, FluidR3_GM CC BY 3.0) ----------
    16음은 모두 나일론 클래식 기타 개방현·반음 녹음(E2~Eb4, 각 2.45초, 44.1kHz)이고 실측 음높이는
    목표의 ±0.5센트 안쪽입니다. 조율에 그 음이 있으면 그대로, 없으면 가장 가까운 녹음을 playbackRate 로
    옮겨 씁니다(예: C3 ← Db3 를 0.9439배 = 반음 내림). 재생은 ① 내장 디코드(버퍼) ② WebView 가 fetch 를
@@ -4607,10 +4837,10 @@ var TUN_SOUND=(function(){
     return rec;
   };
   S.text=function(){
-    if(this.mode==="idle")return "내장 실제 기타 녹음 16음(E2~Eb4) · 아직 불러오지 않음";
-    if(this.mode==="buffer")return "내장 실제 기타 녹음 16음(E2~Eb4) · "+this.loaded+"개 준비됨";
-    if(this.mode==="buffer-part")return "내장 실제 기타 녹음 16음 · "+this.loaded+"개 디코드, 나머지는 <audio> 재생";
-    return "내장 실제 기타 녹음 16음 · <audio> 로 재생(WebView 가 파일 직접 읽기를 막은 경우)";
+    if(this.mode==="idle")return "내장 나일론 기타 샘플 16음(FluidR3_GM, CC BY 3.0)(E2~Eb4) · 아직 불러오지 않음";
+    if(this.mode==="buffer")return "내장 나일론 기타 샘플 16음(FluidR3_GM, CC BY 3.0)(E2~Eb4) · "+this.loaded+"개 준비됨";
+    if(this.mode==="buffer-part")return "내장 나일론 기타 샘플 16음(FluidR3_GM, CC BY 3.0) · "+this.loaded+"개 디코드, 나머지는 <audio> 재생";
+    return "내장 나일론 기타 샘플 16음(FluidR3_GM, CC BY 3.0) · <audio> 로 재생(WebView 가 파일 직접 읽기를 막은 경우)";
   };
   return S;
 })();

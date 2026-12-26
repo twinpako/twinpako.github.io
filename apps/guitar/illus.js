@@ -537,37 +537,34 @@
     return wrap('0 0 360 226', '첫 멜로디 — 환희의 송가와 작은별 계이름', s);
   }
 
-  /* b7 기본 화음 5개 */
+  /* b7 기본 화음 5개 — v1.44: 코드 그림을 키우고 3+2 배치로 겹침없이 (이전엔 5개를 한 줄에 욱어넣어 G7·Dm 이름과 그림이 겹치고 숫자가 6.5px) */
   function miniChord(x, y, name, frets, fingers, col) {
-    var s = '';
-    s += T(x + 36, y - 6, name, { fs: 11, c: col || A, w: 700, a: 'middle' });
-    for (var i = 0; i < 6; i++) s += Ln(x + i * 12, y, x + i * 12, y + 52, { c: '#bdb7a8', w: 1 });
-    for (var f = 0; f <= 4; f++) s += Ln(x, y + f * 13, x + 60, y + f * 13, { c: f === 0 ? '#555' : '#c9c3b5', w: f === 0 ? 2.4 : 1 });
+    var s = '', dx = 15, dy = 22, GW = 75, GH = 88, SN = ['E', 'A', 'D', 'G', 'B', 'E'];
+    s += T(x + GW / 2, y - 42, name, { fs: 18, c: col || A, w: 800, a: 'middle' });
+    for (var i = 0; i < 6; i++) s += Ln(x + i * dx, y, x + i * dx, y + GH, { c: '#8d8a82', w: 1.9 });
+    for (var f = 0; f <= 4; f++) s += Ln(x, y + f * dy, x + GW, y + f * dy, { c: f === 0 ? '#1d1d1b' : '#c3bfb4', w: f === 0 ? 3.8 : 1.7 });
     frets.forEach(function (fr, i) {
-      if (fr === -1) s += T(x + i * 12, y - 8, '×', { fs: 9, c: WARN, a: 'middle' });
-      else if (fr === 0) s += Ci(x + i * 12, y - 8, 3.4, { f: 'none', s: OK, w: 1.4 });
-      else s += badge(x + i * 12, y + (fr - 0.5) * 13, 6.5, fingers[i], { fs: 7.5, f: col || A, s: '#fff', w: 1 });
+      var cx = x + i * dx;
+      if (fr === -1) s += Ln(cx - 4.6, y - 25, cx + 4.6, y - 16, { c: WARN, w: 2.4, cap: 'round' }) + Ln(cx + 4.6, y - 25, cx - 4.6, y - 16, { c: WARN, w: 2.4, cap: 'round' });
+      else if (fr === 0) s += Ci(cx, y - 20.5, 5.2, { f: 'none', s: OK, w: 2.2 });
+      else s += Ci(cx, y + (fr - .5) * dy, 9.2, { f: col || A }) + T(cx, y + (fr - .5) * dy + 4.5, fingers[i], { fs: 12.5, c: '#fff', a: 'middle', w: 800 });
     });
+    for (var j = 0; j < 6; j++) s += T(x + j * dx, y + GH + 16, SN[j], { fs: 11, c: MUT, a: 'middle' });
     return s;
   }
   function lvChords() {
     var s = '';
-    s += miniChord(16, 62, 'Am', [-1, 0, 2, 2, 1, 0], ['', '', '2', '3', '1', ''], A);
-    s += miniChord(92, 62, 'E', [0, 2, 2, 1, 0, 0], ['', '2', '3', '1', '', ''], A);
-    s += miniChord(168, 62, 'C', [-1, 3, 2, 0, 1, 0], ['', '3', '2', '', '1', ''], A);
-    s += miniChord(244, 62, 'G7', [3, 2, 0, 0, 0, 1], ['3', '2', '', '', '', '1'], A);
-    s += miniChord(292, 62, 'Dm', [-1, -1, 0, 2, 3, 1], ['', '', '', '2', '3', '1'], A);
-    // 전환 화살표
-    s += arrow(84, 88, 94, 88, WARN, { w: 2 });
-    s += arrow(160, 88, 170, 88, WARN, { w: 2 });
-    s += arrow(236, 88, 246, 88, WARN, { w: 2 });
-    s += arrow(287, 88, 297, 88, WARN, { w: 2 });
-    s += T(180, 142, 'Am ↔ C 는 1번 손가락(검지)을 떼지 않고 미끄러지듯 — 공통 손가락 유지', { fs: 10.5, c: A, w: 700, a: 'middle' });
-    s += Rc(16, 156, 328, 46, { rx: 8, f: A2 });
-    s += T(28, 174, '화음 전환 목표: 1박 안에 다음 코드로', { fs: 11, c: A, w: 700 });
-    s += T(28, 192, '모양을 통째로 옮기기 · p로 저음, i-m-a 동시에', { fs: 10, c: MUT });
-    s += T(180, 218, '✕ = 안 치는 줄 · ○ = 개방현 · 숫자 = 왼손 손가락', { fs: 10, c: MUT, a: 'middle' });
-    return wrap('0 0 360 226', '기본 화음 Am·E·C·G7·Dm 과 코드 전환', s);
+    s += miniChord(18, 64, 'Am', [-1, 0, 2, 2, 1, 0], ['', '', '2', '3', '1', ''], A);
+    s += miniChord(124, 64, 'E', [0, 2, 2, 1, 0, 0], ['', '2', '3', '1', '', ''], A);
+    s += miniChord(230, 64, 'C', [-1, 3, 2, 0, 1, 0], ['', '3', '2', '', '1', ''], A);
+    s += miniChord(18, 250, 'G7', [3, 2, 0, 0, 0, 1], ['3', '2', '', '', '', '1'], A);
+    s += miniChord(124, 250, 'Dm', [-1, -1, 0, 2, 3, 1], ['', '', '', '2', '3', '1'], A);
+    s += Rc(18, 372, 284, 44, { rx: 8, f: A2 });
+    s += T(30, 390, '화음 전환 목표: 1박 안에 다음 코드로', { fs: 12, c: A, w: 700 });
+    s += T(30, 408, '모양을 통째로 옮기기 · p로 저음, i-m-a 동시에', { fs: 11, c: MUT });
+    s += T(160, 440, '✕ = 안 치는 줄 · ○ = 개방현 · 숫자 = 왼손 손가락', { fs: 11.5, c: MUT, a: 'middle' });
+    s += T(160, 462, 'Am ↔ C 는 1번 손가락(검지)을 떼지 않고 미끄러지듯', { fs: 12, c: A, w: 700, a: 'middle' });
+    return wrap('0 0 320 476', '기본 화음 Am·E·C·G7·Dm 과 코드 전환', s);
   }
 
   /* b8 p-i-m-a 아르페지오 */
